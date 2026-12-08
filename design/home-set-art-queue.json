@@ -11,6 +11,281 @@
   "expectYen": 8,
   "items": [
     {
+      "id": "saturn-p-in",
+      "ja": "土星 たて：今の背景に3つを描き込む",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/saturn-base.jpg",
+        "design/cast/home-objects/saturn-seat.jpg",
+        "design/cast/home-objects/saturn-ride.jpg",
+        "design/cast/home-objects/saturn-mine.jpg"
+      ],
+      "mask": "design/cast/home-set/saturn-in-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the three white areas of the mask; keep everything else exactly as it is (the giant vinyl record floor, its position and size, the clouds, the rainbow and the sky). Inside the white areas paint these three objects INTO the scene, each standing naturally with the scene's perspective, light and soft contact shadows: UPPER-LEFT white area: a raised puffy pastel cloud terrace with a tiny candy-striped landing strip, and on it the cute record kart with vinyl-record wheels (exactly the design of the THIRD reference picture), facing right, filling most of that area. UPPER-RIGHT white area: a raised puffy pastel cloud terrace with the pastel rainbow jukebox standing on it (exactly the design of the FOURTH reference picture), filling most of that area. BOTTOM-LEFT white area: soft pastel cloud cushions in the foreground with the round pastel DJ-booth lounge sofa with heart cushions and a little turntable table on them (exactly the design of the SECOND reference picture), large and near, filling most of that area. Same dreamy pastel candy anime style as the first picture: cotton-candy lavender, peach, mint and baby-pink, glossy highlights, sparkles; high-end anime film key art, painterly cel shading, crisp. No people, no characters, no text, no letters, no logos."
+    },
+    {
+      "id": "jupiter-w-b",
+      "ja": "木星 よこ b（飛行機を大きく）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-jupiter.webp",
+        "design/cast/home-objects/jupiter-seat.jpg",
+        "design/cast/home-objects/jupiter-ride.jpg",
+        "design/cast/home-objects/jupiter-mine.jpg"
+      ],
+      "prompt": "Wide 16:9 picture. The camera looks gently down (about 20 degrees) so the ground reads as a wide stage with clear depth: foreground, mid-ground, far background. Keep the outer 8% at the left and right edges and the top 7% free of anything important (they may be cropped). SCENE: a magical sunlit forest on Jupiter: giant ancient trees with fairy lights frame the left and right edges, the swirling golden-cream Jupiter sky glows through the canopy at the top. A soft mossy meadow fills the picture from about 38% down to the bottom: a wide open clearing in the middle with a gently winding glowing path, ferns and tiny glowing mushrooms at the edges. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the party throne grown from tree roots with a red velvet seat and fairy lights (exactly as in the reference picture), on the moss among ferns and glowing mushrooms, in the bottom-left, filling from about 9% to 31% across, its top at about 58% down and its base at about 95% down, turned toward the centre. 2) BACK-LEFT in the mid-ground: the leaf-winged wooden propeller biplane (exactly as in the reference picture), BIG and fully visible with nothing in front of it, nose pointing to the right, parked on an open sunlit grassy runway clearing in the left mid-ground, its base at about 54% down, filling from about 11% to 29% across, about 22% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the little vine-arch atelier with an easel and a stool (exactly as in the reference picture), at the foot of a big tree, its base at about 56% down, filling from about 71% to 89% across, about 26% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 33% to 67% across and from 35% to 95% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "jupiter-p-clean",
+      "ja": "jupiter-p 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/jupiter-p-a.jpg"
+      ],
+      "mask": "design/cast/home-set/jupiter-p-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
+      "id": "mercury-p-clean",
+      "ja": "mercury-p 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/mercury-p-a.jpg"
+      ],
+      "mask": "design/cast/home-set/mercury-p-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
+      "id": "mercury-w-clean",
+      "ja": "mercury-w 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/mercury-w-a.jpg"
+      ],
+      "mask": "design/cast/home-set/mercury-w-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
+      "id": "mars-p-clean",
+      "ja": "mars-p 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/mars-p-a.jpg"
+      ],
+      "mask": "design/cast/home-set/mars-p-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
+      "id": "mars-w-clean",
+      "ja": "mars-w 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/mars-w-a.jpg"
+      ],
+      "mask": "design/cast/home-set/mars-w-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
+      "id": "venus-p-clean",
+      "ja": "venus-p 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/venus-p-a.jpg"
+      ],
+      "mask": "design/cast/home-set/venus-p-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
+      "id": "venus-w-clean",
+      "ja": "venus-w 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/venus-w-a.jpg"
+      ],
+      "mask": "design/cast/home-set/venus-w-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
+      "id": "neptune-p-clean",
+      "ja": "neptune-p 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/neptune-p-a.jpg"
+      ],
+      "mask": "design/cast/home-set/neptune-p-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
+      "id": "neptune-w-clean",
+      "ja": "neptune-w 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/neptune-w-a.jpg"
+      ],
+      "mask": "design/cast/home-set/neptune-w-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
+      "id": "pluto-p-clean",
+      "ja": "pluto-p 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/pluto-p-a.jpg"
+      ],
+      "mask": "design/cast/home-set/pluto-p-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
+      "id": "pluto-w-clean",
+      "ja": "pluto-w 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/pluto-w-a.jpg"
+      ],
+      "mask": "design/cast/home-set/pluto-w-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
+      "id": "uranus-p-clean",
+      "ja": "uranus-p 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/uranus-p-a.jpg"
+      ],
+      "mask": "design/cast/home-set/uranus-p-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
+      "id": "uranus-w-clean",
+      "ja": "uranus-w 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/uranus-w-a.jpg"
+      ],
+      "mask": "design/cast/home-set/uranus-w-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
       "id": "saturn-p-a",
       "ja": "saturn たて a",
       "model": "openai:gpt-image@2.5-sunburst",
@@ -489,6 +764,435 @@
         "design/cast/home-objects/uranus-mine.jpg"
       ],
       "prompt": "Wide 16:9 picture. The camera looks gently down (about 20 degrees) so the ground reads as a wide stage with clear depth: foreground, mid-ground, far background. Keep the outer 8% at the left and right edges and the top 7% free of anything important (they may be cropped). SCENE: a pastel candy fashion street on Uranus: bright sky blue with pastel rings, floating hearts and stars, a cute pastel town skyline on the horizon. A wide glossy pastel promenade with swirled pastel tiles, like a fashion boulevard, fills the picture from about 40% down to the bottom; the middle is open pavement. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the pink heart-backed velvet chair with a little camera beside it (exactly as in the reference picture), at the edge of a pastel runway, in the bottom-left, filling from about 9% to 31% across, its top at about 58% down and its base at about 95% down, turned toward the centre. 2) BACK-LEFT in the mid-ground: the big bunch of pastel balloons tied to a little gift box (exactly as in the reference picture), tied at the side of the street, its base at about 54% down, filling from about 11% to 29% across, about 22% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the pastel shop cart with a striped awning (exactly as in the reference picture), on the pavement, its base at about 56% down, filling from about 71% to 89% across, about 26% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 33% to 67% across and from 35% to 95% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "jupiter-p-seat-cut",
+      "ja": "jupiter-p seat の切り抜き",
+      "cutFrom": "design/cast/home-set/jupiter-p-seat-crop.jpg",
+      "w": 416,
+      "h": 742,
+      "size": [
+        416,
+        742
+      ]
+    },
+    {
+      "id": "jupiter-p-ride-cut",
+      "ja": "jupiter-p ride の切り抜き",
+      "cutFrom": "design/cast/home-set/jupiter-p-ride-crop.jpg",
+      "w": 366,
+      "h": 258,
+      "size": [
+        366,
+        258
+      ]
+    },
+    {
+      "id": "jupiter-p-mine-cut",
+      "ja": "jupiter-p mine の切り抜き",
+      "cutFrom": "design/cast/home-set/jupiter-p-mine-crop.jpg",
+      "w": 297,
+      "h": 313,
+      "size": [
+        297,
+        313
+      ]
+    },
+    {
+      "id": "mercury-p-seat-cut",
+      "ja": "mercury-p seat の切り抜き",
+      "cutFrom": "design/cast/home-set/mercury-p-seat-crop.jpg",
+      "w": 373,
+      "h": 351,
+      "size": [
+        373,
+        351
+      ]
+    },
+    {
+      "id": "mercury-p-ride-cut",
+      "ja": "mercury-p ride の切り抜き",
+      "cutFrom": "design/cast/home-set/mercury-p-ride-crop.jpg",
+      "w": 254,
+      "h": 267,
+      "size": [
+        254,
+        267
+      ]
+    },
+    {
+      "id": "mercury-p-mine-cut",
+      "ja": "mercury-p mine の切り抜き",
+      "cutFrom": "design/cast/home-set/mercury-p-mine-crop.jpg",
+      "w": 340,
+      "h": 228,
+      "size": [
+        340,
+        228
+      ]
+    },
+    {
+      "id": "mercury-w-seat-cut",
+      "ja": "mercury-w seat の切り抜き",
+      "cutFrom": "design/cast/home-set/mercury-w-seat-crop.jpg",
+      "w": 420,
+      "h": 280,
+      "size": [
+        420,
+        280
+      ]
+    },
+    {
+      "id": "mercury-w-ride-cut",
+      "ja": "mercury-w ride の切り抜き",
+      "cutFrom": "design/cast/home-set/mercury-w-ride-crop.jpg",
+      "w": 343,
+      "h": 271,
+      "size": [
+        343,
+        271
+      ]
+    },
+    {
+      "id": "mercury-w-mine-cut",
+      "ja": "mercury-w mine の切り抜き",
+      "cutFrom": "design/cast/home-set/mercury-w-mine-crop.jpg",
+      "w": 497,
+      "h": 315,
+      "size": [
+        497,
+        315
+      ]
+    },
+    {
+      "id": "mars-p-seat-cut",
+      "ja": "mars-p seat の切り抜き",
+      "cutFrom": "design/cast/home-set/mars-p-seat-crop.jpg",
+      "w": 537,
+      "h": 474,
+      "size": [
+        537,
+        474
+      ]
+    },
+    {
+      "id": "mars-p-ride-cut",
+      "ja": "mars-p ride の切り抜き",
+      "cutFrom": "design/cast/home-set/mars-p-ride-crop.jpg",
+      "w": 390,
+      "h": 221,
+      "size": [
+        390,
+        221
+      ]
+    },
+    {
+      "id": "mars-p-mine-cut",
+      "ja": "mars-p mine の切り抜き",
+      "cutFrom": "design/cast/home-set/mars-p-mine-crop.jpg",
+      "w": 339,
+      "h": 405,
+      "size": [
+        339,
+        405
+      ]
+    },
+    {
+      "id": "mars-w-seat-cut",
+      "ja": "mars-w seat の切り抜き",
+      "cutFrom": "design/cast/home-set/mars-w-seat-crop.jpg",
+      "w": 558,
+      "h": 341,
+      "size": [
+        558,
+        341
+      ]
+    },
+    {
+      "id": "mars-w-ride-cut",
+      "ja": "mars-w ride の切り抜き",
+      "cutFrom": "design/cast/home-set/mars-w-ride-crop.jpg",
+      "w": 512,
+      "h": 233,
+      "size": [
+        512,
+        233
+      ]
+    },
+    {
+      "id": "mars-w-mine-cut",
+      "ja": "mars-w mine の切り抜き",
+      "cutFrom": "design/cast/home-set/mars-w-mine-crop.jpg",
+      "w": 466,
+      "h": 496,
+      "size": [
+        466,
+        496
+      ]
+    },
+    {
+      "id": "venus-p-seat-cut",
+      "ja": "venus-p seat の切り抜き",
+      "cutFrom": "design/cast/home-set/venus-p-seat-crop.jpg",
+      "w": 537,
+      "h": 405,
+      "size": [
+        537,
+        405
+      ]
+    },
+    {
+      "id": "venus-p-ride-cut",
+      "ja": "venus-p ride の切り抜き",
+      "cutFrom": "design/cast/home-set/venus-p-ride-crop.jpg",
+      "w": 384,
+      "h": 221,
+      "size": [
+        384,
+        221
+      ]
+    },
+    {
+      "id": "venus-p-mine-cut",
+      "ja": "venus-p mine の切り抜き",
+      "cutFrom": "design/cast/home-set/venus-p-mine-crop.jpg",
+      "w": 315,
+      "h": 389,
+      "size": [
+        315,
+        389
+      ]
+    },
+    {
+      "id": "venus-w-seat-cut",
+      "ja": "venus-w seat の切り抜き",
+      "cutFrom": "design/cast/home-set/venus-w-seat-crop.jpg",
+      "w": 559,
+      "h": 367,
+      "size": [
+        559,
+        367
+      ]
+    },
+    {
+      "id": "venus-w-ride-cut",
+      "ja": "venus-w ride の切り抜き",
+      "cutFrom": "design/cast/home-set/venus-w-ride-crop.jpg",
+      "w": 390,
+      "h": 185,
+      "size": [
+        390,
+        185
+      ]
+    },
+    {
+      "id": "venus-w-mine-cut",
+      "ja": "venus-w mine の切り抜き",
+      "cutFrom": "design/cast/home-set/venus-w-mine-crop.jpg",
+      "w": 312,
+      "h": 366,
+      "size": [
+        312,
+        366
+      ]
+    },
+    {
+      "id": "neptune-p-seat-cut",
+      "ja": "neptune-p seat の切り抜き",
+      "cutFrom": "design/cast/home-set/neptune-p-seat-crop.jpg",
+      "w": 468,
+      "h": 589,
+      "size": [
+        468,
+        589
+      ]
+    },
+    {
+      "id": "neptune-p-ride-cut",
+      "ja": "neptune-p ride の切り抜き",
+      "cutFrom": "design/cast/home-set/neptune-p-ride-crop.jpg",
+      "w": 366,
+      "h": 320,
+      "size": [
+        366,
+        320
+      ]
+    },
+    {
+      "id": "neptune-p-mine-cut",
+      "ja": "neptune-p mine の切り抜き",
+      "cutFrom": "design/cast/home-set/neptune-p-mine-crop.jpg",
+      "w": 289,
+      "h": 413,
+      "size": [
+        289,
+        413
+      ]
+    },
+    {
+      "id": "neptune-w-seat-cut",
+      "ja": "neptune-w seat の切り抜き",
+      "cutFrom": "design/cast/home-set/neptune-w-seat-crop.jpg",
+      "w": 574,
+      "h": 401,
+      "size": [
+        574,
+        401
+      ]
+    },
+    {
+      "id": "neptune-w-ride-cut",
+      "ja": "neptune-w ride の切り抜き",
+      "cutFrom": "design/cast/home-set/neptune-w-ride-crop.jpg",
+      "w": 390,
+      "h": 228,
+      "size": [
+        390,
+        228
+      ]
+    },
+    {
+      "id": "neptune-w-mine-cut",
+      "ja": "neptune-w mine の切り抜き",
+      "cutFrom": "design/cast/home-set/neptune-w-mine-crop.jpg",
+      "w": 312,
+      "h": 375,
+      "size": [
+        312,
+        375
+      ]
+    },
+    {
+      "id": "pluto-p-seat-cut",
+      "ja": "pluto-p seat の切り抜き",
+      "cutFrom": "design/cast/home-set/pluto-p-seat-crop.jpg",
+      "w": 589,
+      "h": 574,
+      "size": [
+        589,
+        574
+      ]
+    },
+    {
+      "id": "pluto-p-ride-cut",
+      "ja": "pluto-p ride の切り抜き",
+      "cutFrom": "design/cast/home-set/pluto-p-ride-crop.jpg",
+      "w": 349,
+      "h": 236,
+      "size": [
+        349,
+        236
+      ]
+    },
+    {
+      "id": "pluto-p-mine-cut",
+      "ja": "pluto-p mine の切り抜き",
+      "cutFrom": "design/cast/home-set/pluto-p-mine-crop.jpg",
+      "w": 279,
+      "h": 451,
+      "size": [
+        279,
+        451
+      ]
+    },
+    {
+      "id": "pluto-w-seat-cut",
+      "ja": "pluto-w seat の切り抜き",
+      "cutFrom": "design/cast/home-set/pluto-w-seat-crop.jpg",
+      "w": 578,
+      "h": 427,
+      "size": [
+        578,
+        427
+      ]
+    },
+    {
+      "id": "pluto-w-ride-cut",
+      "ja": "pluto-w ride の切り抜き",
+      "cutFrom": "design/cast/home-set/pluto-w-ride-crop.jpg",
+      "w": 405,
+      "h": 167,
+      "size": [
+        405,
+        167
+      ]
+    },
+    {
+      "id": "pluto-w-mine-cut",
+      "ja": "pluto-w mine の切り抜き",
+      "cutFrom": "design/cast/home-set/pluto-w-mine-crop.jpg",
+      "w": 358,
+      "h": 487,
+      "size": [
+        358,
+        487
+      ]
+    },
+    {
+      "id": "uranus-p-seat-cut",
+      "ja": "uranus-p seat の切り抜き",
+      "cutFrom": "design/cast/home-set/uranus-p-seat-crop.jpg",
+      "w": 407,
+      "h": 589,
+      "size": [
+        407,
+        589
+      ]
+    },
+    {
+      "id": "uranus-p-ride-cut",
+      "ja": "uranus-p ride の切り抜き",
+      "cutFrom": "design/cast/home-set/uranus-p-ride-crop.jpg",
+      "w": 332,
+      "h": 497,
+      "size": [
+        332,
+        497
+      ]
+    },
+    {
+      "id": "uranus-p-mine-cut",
+      "ja": "uranus-p mine の切り抜き",
+      "cutFrom": "design/cast/home-set/uranus-p-mine-crop.jpg",
+      "w": 365,
+      "h": 443,
+      "size": [
+        365,
+        443
+      ]
+    },
+    {
+      "id": "uranus-w-seat-cut",
+      "ja": "uranus-w seat の切り抜き",
+      "cutFrom": "design/cast/home-set/uranus-w-seat-crop.jpg",
+      "w": 435,
+      "h": 383,
+      "size": [
+        435,
+        383
+      ]
+    },
+    {
+      "id": "uranus-w-ride-cut",
+      "ja": "uranus-w ride の切り抜き",
+      "cutFrom": "design/cast/home-set/uranus-w-ride-crop.jpg",
+      "w": 421,
+      "h": 453,
+      "size": [
+        421,
+        453
+      ]
+    },
+    {
+      "id": "uranus-w-mine-cut",
+      "ja": "uranus-w mine の切り抜き",
+      "cutFrom": "design/cast/home-set/uranus-w-mine-crop.jpg",
+      "w": 513,
+      "h": 401,
+      "size": [
+        513,
+        401
+      ]
     }
   ]
 }
