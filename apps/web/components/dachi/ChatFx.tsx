@@ -163,7 +163,7 @@ export function ChatFxLayer({ shot, onDone }: { shot: FxShot | null; onDone: () 
     <div className="absolute inset-x-0 top-0 z-[30] h-[min(56svh,520px)] motion-reduce:hidden" onClick={onDone} data-testid="chat-fx" data-shot={shot.kind === 'cut' ? `cut-${shot.style}` : 'drama'}>
       <style>{FX_CSS}</style>
       {shot.kind === 'cut' && shot.style === 'anime' && (
-        <AnimeCutIn out={out} name={shot.who.name} face={shot.who.face ?? shot.who.stand} colour={shot.colour} words={shot.words} wordsKey={shot.key} wordsRef={words} style={{ top: '22%', height: 190, zIndex: 31 }} testId="chat-cutin" />
+        <AnimeCutIn out={out} name={shot.who.name} face={shot.who.face ?? shot.who.stand} colour={shot.colour} words={shot.words} wordsKey={shot.key} wordsRef={words} style={{ top: '22%', left: 0, right: 0, height: 190, zIndex: 31 }} testId="chat-cutin" />
       )}
       {shot.kind === 'cut' && shot.style === 'comic' && <ComicCut shot={shot} out={out} />}
       {shot.kind === 'drama' && <DramaShot shot={shot} out={out} />}
