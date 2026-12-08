@@ -886,7 +886,7 @@ function SkyJumpLayer({
         rot = Math.sin(t * 3) * 0.05;
       }
       // sparkles round the vehicle while it gets ready and goes
-      if (u < 0.7 && Math.random() < dt * 60 * 0.6) puffSpark(vx + (Math.random() - 0.5) * vw, vy + vh * (0.2 + Math.random() * 0.4), short);
+      if (u < 0.7 && Math.random() < dt * 60 * 0.35) puffSpark(vx + (Math.random() - 0.5) * vw, vy + vh * (0.2 + Math.random() * 0.4), short);
       drawSparks(c, dt);
       // the vehicle (Mercury: its wings flap either side)
       drawVehicle(c, vx, vy, vw * sc, vh * sc, rot, t, kind === 'wings' ? easeOut(clamp((u - 0.1) / 0.25, 0, 1)) : 0, kind === 'balloons');
@@ -1196,7 +1196,7 @@ function SkyJumpLayer({
 
     function puffSpark(x: number, y: number, short: number) {
       s.sparks.push({ x, y, vx: (Math.random() - 0.5) * short * 0.25, vy: -short * (0.1 + Math.random() * 0.3), life: 0, max: 0.6 + Math.random() * 0.6, r: short * (0.01 + Math.random() * 0.018) });
-      if (s.sparks.length > 160) s.sparks.splice(0, s.sparks.length - 160);
+      if (s.sparks.length > 80) s.sparks.splice(0, s.sparks.length - 80);
     }
     function drawSparks(c: CanvasRenderingContext2D, dt: number) {
       if (!A.glow) return;

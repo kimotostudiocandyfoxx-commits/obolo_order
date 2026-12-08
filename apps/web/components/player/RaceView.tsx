@@ -158,7 +158,9 @@ interface Preview {
 const isDeviceOrientation = () => typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
 const hoverMouse = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
-export function RaceView({ people, mode: picked, onClose, autoGo }: { people: CypherPerson[]; mode: CypherMode; onClose: () => void; /** client 2026-12-08 (home polish): got into the record kart on the home — no start screen, a 3・2・1 and off */ autoGo?: boolean }) {
+export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false }: { people: CypherPerson[]; mode: CypherMode; onClose: () => void; /** client 2026-12-08 (home polish): got into the record kart on the home — no start screen, a 3・2・1 and off */ autoGo?: boolean; /** client 2026-12-08 (上空ジャンプ): covered by the jump — the track is not drawn */ frozen?: boolean }) {
+  const frozenRef = useRef(frozen);
+  frozenRef.current = frozen;
   // client 2026-12-07: the race has its own driving beats (psytrance), a different one each run; the picked mode keeps
   // its voices and speed
   const [mode, setMode] = useState<CypherMode>(() => withBeat(picked, 'race', RACE_BEATS));
@@ -540,6 +542,11 @@ export function RaceView({ people, mode: picked, onClose, autoGo }: { people: Cy
     if (dbg.includes('time')) (window as unknown as { __slow?: unknown[] }).__slow = [];
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
+      // the sky jump covers the track: nothing is drawn under it
+      if (frozenRef.current) {
+        last = now;
+        return;
+      }
       const T: [string, number][] | null = dbg.includes('time') ? [['start', performance.now()]] : null;
       if (last < 0) last = now;
       // a frame's time can come in a hair before the loop started: never step backwards; a long stall moves at most 50 ms

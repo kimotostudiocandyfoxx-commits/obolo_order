@@ -384,7 +384,7 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
   if (race)
     return (
       <>
-        {!jump.away && <RaceView key={jump.rideKey} people={raceSingers} mode={race} autoGo={auto === 'play' || jump.rideKey > 0} onClose={() => (auto ? leave() : setRace(null))} />}
+        {!jump.away && <RaceView key={jump.rideKey} people={raceSingers} mode={race} autoGo={auto === 'play' || jump.rideKey > 0} frozen={jump.busy} onClose={() => (auto ? leave() : setRace(null))} />}
         {jump.node}
       </>
     );
