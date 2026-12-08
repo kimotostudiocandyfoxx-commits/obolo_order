@@ -42,7 +42,7 @@ LIGHT = {
     ),
     'mars': dict(
         morning="a rose-gold DAWN on Mars: a soft pink and apricot sky, the ringed planet pale and pearly, the crystal spires catching golden light, the neon still softly glowing",
-        day="a bright Martian DAY: a warm peach-and-coral sky, the ringed planet pale in the daylight, the crystal spires gleaming in the sun, glossy reflections on the deck",
+        day="a bright clear Martian MIDDAY, clearly daytime and NOT a sunset: a high bright sun, a light airy sky of pale butterscotch fading to soft lavender-blue at the top with a few white clouds, the ringed planet pale and faint like a daytime moon, the crystal spires white and gleaming, crisp short shadows, the deck bright with sunlit reflections, the neon lights off or faint",
         evening="a magenta DUSK: a sky of hot pink, orange and violet, the ringed planet glowing, the neon lights turning on all over the city, warm reflections on the deck",
     ),
     'venus': dict(
