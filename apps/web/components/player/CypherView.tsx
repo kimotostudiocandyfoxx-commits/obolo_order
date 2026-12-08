@@ -1,5 +1,6 @@
 'use client';
 
+import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
 import { gachaColour, type HomeWork } from '@obolo/shared';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
@@ -155,9 +156,18 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
     let prev: CypherState | null = null;
     const turn = { active: -2, bar: 0 };
     const seed = Math.floor(Math.random() * 4);
+    // client 2026-12-08 (「カタカタ」): this show is drawn by the page, not a canvas — the shared adaptive quality takes
+    // the sweeping beams out first (tier 2), then the kick's big flash (tier 4), while frames run slow
+    const q = adaptiveQuality('saturn-cypher', { startTier: 0 });
+    const lite = () => {
+      const el = lightsRef.current;
+      if (!el) return;
+      el.dataset.lite = q.tier >= 4 ? '2' : q.tier >= 2 ? '1' : '';
+    };
     const loop = () => {
       const e = engine.current;
       const now = performance.now();
+      if (!document.hidden && q.tick(now)) lite();
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       if (e) {
@@ -214,7 +224,10 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      q.dispose();
+    };
   }, [phase, mode, reduced]);
 
   // the pictures the clip draws (same-origin cast art; a member's picture that refuses CORS is simply left out)
@@ -453,7 +466,7 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
             <Beam side="R" colour={tint('#ffffff', 0.34)} dur={barSec * 2} />
             {/* the kick's flash round the ring: only its opacity changes each frame (compositor-only, no blend mode);
                 hidden between kicks so it costs nothing then */}
-            <div className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: ringX, top: ringY, width: 'min(118vmin, 900px)', height: 'min(118vmin, 900px)', background: `radial-gradient(closest-side, ${tint(mode.colour, 0.85)}, transparent)`, opacity: 'var(--flash, 0)', visibility: 'var(--flashOn, hidden)' as CSSProperties['visibility'], willChange: 'opacity' }} />
+            <div className="cyFlash absolute -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: ringX, top: ringY, width: 'min(118vmin, 900px)', height: 'min(118vmin, 900px)', background: `radial-gradient(closest-side, ${tint(mode.colour, 0.85)}, transparent)`, opacity: 'var(--flash, 0)', visibility: 'var(--flashOn, hidden)' as CSSProperties['visibility'], willChange: 'opacity' }} />
           </div>
         )}
       </div>
@@ -960,5 +973,6 @@ const CYPHER_CSS = `
 .cyBeamL { left: 6%; transform-origin: 50% 0%; }
 .cyBeamR { right: 6%; transform-origin: 50% 0%; animation-direction: alternate-reverse; }
 @keyframes cySweep { from { transform: rotate(-22deg); } to { transform: rotate(14deg); } }
+[data-lite='1'] .cyBeam, [data-lite='2'] .cyBeam, [data-lite='2'] .cyFlash { display: none; }
 @media (prefers-reduced-motion: reduce) { .cyRecord, .cyEq, .cyPop, .cyLine, .cyBeam { animation: none; } .cyTok { transform: none; } .cyCallout { animation: cyCallFade 1.4s both; } @keyframes cyCallFade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } }
 `;
