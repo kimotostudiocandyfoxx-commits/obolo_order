@@ -70355,20 +70355,7 @@
       "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 frame in the same lunchtime classroom as the first image (bento boxes on desks, windows on the right, lockers and cork board at the back): seen from the boy's seat, several classmates at nearby desks have turned around in their chairs to look toward the camera, whispering to each other behind their hands, some smirking, some raising eyebrows, one girl giggling. Desks in separate columns with walking aisles between them. Every classmate is a different individual in navy blazer uniform (boys red tie, girls red ribbon). Nobody wears sunglasses, nobody has any gear. Normal hands."
     }
   ],
-  "redo": [
-    "mikiemv/hx/op9-c-field-r27a",
-    "mikiemv/hx/p1-01-door-i-r27a",
-    "mikiemv/hx/p1-06-yui-forced-r27a",
-    "mikiemv/hx/p1-06-here-r27a",
-    "mikiemv/hx/p1-04-panic-r27a",
-    "mikiemv/hx/p1-04-whisper-r27a",
-    "mikiemv/hx/op9-c-field-r27b",
-    "mikiemv/hx/p1-01-door-i-r27b",
-    "mikiemv/hx/p1-06-yui-forced-r27b",
-    "mikiemv/hx/p1-06-here-r27b",
-    "mikiemv/hx/p1-04-panic-r27b",
-    "mikiemv/hx/p1-04-whisper-r27b"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/hx/"
   ]
