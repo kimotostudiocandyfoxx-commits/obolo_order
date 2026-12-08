@@ -1,0 +1,610 @@
+{
+  "note": "依頼主 2026-12-08：人間のユーザーでおすすめのタッチを試す。架空の5人（合成の人物）。いまの作り方（ネオの見た目→土星ミニ・天王星フィギュア）と、新しい2頭身ミニ・4.5頭身ショーフィギュアを並べる。見本だけでアプリは使わない。",
+  "dir": "../../../design/cast/style-samples-human",
+  "png": false,
+  "always": "",
+  "quality": "medium",
+  "redo": [],
+  "ledger": "design/cast/style-samples-human/costs.md",
+  "maxYen": 200,
+  "expectYen": 6,
+  "items": [
+    {
+      "id": "ref-a",
+      "ja": "合成の人物 15歳・女の子（写真の代わり）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "A natural smartphone selfie-style portrait photo of a FICTIONAL person (an original synthetic face that does not resemble any real person or celebrity): a 15-year-old Japanese girl with long straight black hair with see-through bangs, a soft round face, wearing a pastel lilac hoodie, casual and natural, no makeup. Chest-up, facing the camera with a slight friendly smile, soft daylight by a window, plain light wall behind, natural and wholesome. Square format.",
+      "quality": "medium"
+    },
+    {
+      "id": "look-a",
+      "ja": "いまの見た目（ネオ）15歳・女の子",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/ref-a.jpg"
+      ],
+      "prompt": "Paint, do not photograph: turn the person in the attached photo into a painted illustration (brush strokes, painted skin and hair), never a retouched photo. Japanese anime-style semi-realistic illustration, modern Japanese anime key-visual look, clean fine line art, soft cel shading with gentle painterly light, Japanese character design, painted skin and hair — NOT a photograph, no photographic skin texture, no camera depth of field. Chest-up, centered, facing the viewer, a young person in their late teens or early twenties with a friendly, attractive face. A member of a mysterious secret society: an OVERSIZED, deep, mysterious hooded cloak, the big hood pulled up over the head and falling loosely around the shoulders, its edge casting a soft shadow, fine gold embroidery along the hood's edge. Round sunglasses with thin gold frames and pitch-black lenses with a faint golden reflection are always worn: the eyes are never visible. The mouth and the lower face are visible (no face mask, no scarf over the mouth). Modest clothes under the cloak with a high closed neckline, nothing revealing. Background: a dark night with soft golden glints and faint stars, softly blurred. Square image that works as a round profile icon (the face in the middle). Safe for children. No text, no letters, no logo, no watermark. Base the character on the person in the attached photo: draw THEM as a semi-real painted portrait, keeping a clear likeness of their face shape, hairstyle and their own hair colour (painted and flattering). They wear round sunglasses with thin gold frames and pitch-black lenses, so their eyes are not visible. Cat ears come out through openings in the hood, the hood pulled up deep. Colours: the hood and cloak are soft pink, the lining is white; the hair keeps the photo's own colour. Mood: sweet, cute and gentle; a gentle smile. Only this one person, never anyone else from the photo. Avoid: western cartoon, american comic style, 3D render, pixar style, photorealistic. Age: as they are, in their late teens or early twenties."
+    },
+    {
+      "id": "cur-mini-a",
+      "ja": "いまのミニ（土星2頭身）15歳・女の子",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-a.jpg"
+      ],
+      "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a flat 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): a big round head and a tiny body, keeping the character's face, hairstyle, outfit, colours and signature items exactly recognisable. Clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours. Not 3D, not a figure, not a render. Holding a small handheld microphone and singing happily into it, a big happy smile, the other hand up with the beat. Centered, the whole character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow, no ground. Safe for children. No text, no letters.",
+      "cut": true
+    },
+    {
+      "id": "cur-uranus-a",
+      "ja": "いまの天王星フィギュア 15歳・女の子",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-a.jpg",
+        "design/cast/style-samples-human/_style/bstyle-1.jpg",
+        "design/cast/style-samples-human/_style/bstyle-2.jpg",
+        "design/cast/style-samples-human/_style/bstyle-3.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), hanging from a bunch of balloons with a gift box whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "new-mini-a",
+      "ja": "新ミニ（2頭身）15歳・女の子",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-a.jpg"
+      ],
+      "prompt": "A 2-heads-tall mini character of this person: a big head (about half the height) and a small soft body, cute but still stylish — like premium official chibi art of a popular anime. Full body, standing, facing the viewer, a happy little wave. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "new-fig-a",
+      "ja": "新ショーフィギュア（4.5頭身）15歳・女の子",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-a.jpg"
+      ],
+      "prompt": "A full-body SHOW FIGURE of this person in stylish anime proportions about 4.5 head-heights tall (a slightly large head, long legs, slim fashionable body — like a modern idol / rhythm game character card, cooler and more grown-up than a chibi, not realistic). Standing in a confident cool pose, front three-quarter view, the cloak flowing a little, one hand doing a small peace sign or adjusting the sunglasses. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. Soft neutral studio light with a gentle warm rim light. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "ref-b",
+      "ja": "合成の人物 16歳・男の子（写真の代わり）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "A natural smartphone selfie-style portrait photo of a FICTIONAL person (an original synthetic face that does not resemble any real person or celebrity): a 16-year-old Japanese boy with short dark brown messy hair, black rectangular glasses, a slim face, wearing a navy school-style blazer over a grey hoodie like streetwear. Chest-up, facing the camera with a slight friendly smile, soft daylight by a window, plain light wall behind, natural and wholesome. Square format.",
+      "quality": "medium"
+    },
+    {
+      "id": "look-b",
+      "ja": "いまの見た目（ネオ）16歳・男の子",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/ref-b.jpg"
+      ],
+      "prompt": "Paint, do not photograph: turn the person in the attached photo into a painted illustration (brush strokes, painted skin and hair), never a retouched photo. Japanese anime-style semi-realistic illustration, modern Japanese anime key-visual look, clean fine line art, soft cel shading with gentle painterly light, Japanese character design, painted skin and hair — NOT a photograph, no photographic skin texture, no camera depth of field. Chest-up, centered, facing the viewer, a young person in their late teens or early twenties with a friendly, attractive face. A member of a mysterious secret society: an OVERSIZED, deep, mysterious hooded cloak, the big hood pulled up over the head and falling loosely around the shoulders, its edge casting a soft shadow, fine gold embroidery along the hood's edge. Round sunglasses with thin gold frames and pitch-black lenses with a faint golden reflection are always worn: the eyes are never visible. The mouth and the lower face are visible (no face mask, no scarf over the mouth). Modest clothes under the cloak with a high closed neckline, nothing revealing. Background: a dark night with soft golden glints and faint stars, softly blurred. Square image that works as a round profile icon (the face in the middle). Safe for children. No text, no letters, no logo, no watermark. Base the character on the person in the attached photo: draw THEM as a semi-real painted portrait, keeping a clear likeness of their face shape, hairstyle and their own hair colour (painted and flattering). They wear round sunglasses with thin gold frames and pitch-black lenses, so their eyes are not visible. Soft dog ears come out through openings in the hood, the hood pulled up deep. Colours: the hood and cloak are deep blue, the lining is silver; the hair keeps the photo's own colour. Mood: calm, cool and composed; a calm, cool expression. Only this one person, never anyone else from the photo. Avoid: western cartoon, american comic style, 3D render, pixar style, photorealistic. Age: as they are, in their late teens or early twenties."
+    },
+    {
+      "id": "cur-mini-b",
+      "ja": "いまのミニ（土星2頭身）16歳・男の子",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-b.jpg"
+      ],
+      "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a flat 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): a big round head and a tiny body, keeping the character's face, hairstyle, outfit, colours and signature items exactly recognisable. Clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours. Not 3D, not a figure, not a render. Holding a small handheld microphone and singing happily into it, a big happy smile, the other hand up with the beat. Centered, the whole character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow, no ground. Safe for children. No text, no letters.",
+      "cut": true
+    },
+    {
+      "id": "cur-uranus-b",
+      "ja": "いまの天王星フィギュア 16歳・男の子",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-b.jpg",
+        "design/cast/style-samples-human/_style/bstyle-1.jpg",
+        "design/cast/style-samples-human/_style/bstyle-2.jpg",
+        "design/cast/style-samples-human/_style/bstyle-3.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), hanging from a bunch of balloons with a gift box whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "new-mini-b",
+      "ja": "新ミニ（2頭身）16歳・男の子",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-b.jpg"
+      ],
+      "prompt": "A 2-heads-tall mini character of this person: a big head (about half the height) and a small soft body, cute but still stylish — like premium official chibi art of a popular anime. Full body, standing, facing the viewer, a happy little wave. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "new-fig-b",
+      "ja": "新ショーフィギュア（4.5頭身）16歳・男の子",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-b.jpg"
+      ],
+      "prompt": "A full-body SHOW FIGURE of this person in stylish anime proportions about 4.5 head-heights tall (a slightly large head, long legs, slim fashionable body — like a modern idol / rhythm game character card, cooler and more grown-up than a chibi, not realistic). Standing in a confident cool pose, front three-quarter view, the cloak flowing a little, one hand doing a small peace sign or adjusting the sunglasses. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. Soft neutral studio light with a gentle warm rim light. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "ref-c",
+      "ja": "合成の人物 18歳・女の子（写真の代わり）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "A natural smartphone selfie-style portrait photo of a FICTIONAL person (an original synthetic face that does not resemble any real person or celebrity): an 18-year-old Japanese girl with a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face, light natural makeup, wearing a fashionable cropped cream knit cardigan over a black top. Chest-up, facing the camera with a slight friendly smile, soft daylight by a window, plain light wall behind, natural and wholesome. Square format.",
+      "quality": "medium"
+    },
+    {
+      "id": "look-c",
+      "ja": "いまの見た目（ネオ）18歳・女の子",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/ref-c.jpg"
+      ],
+      "prompt": "Paint, do not photograph: turn the person in the attached photo into a painted illustration (brush strokes, painted skin and hair), never a retouched photo. Japanese anime-style semi-realistic illustration, modern Japanese anime key-visual look, clean fine line art, soft cel shading with gentle painterly light, Japanese character design, painted skin and hair — NOT a photograph, no photographic skin texture, no camera depth of field. Chest-up, centered, facing the viewer, a young person in their late teens or early twenties with a friendly, attractive face. A member of a mysterious secret society: an OVERSIZED, deep, mysterious hooded cloak, the big hood pulled up over the head and falling loosely around the shoulders, its edge casting a soft shadow, fine gold embroidery along the hood's edge. Round sunglasses with thin gold frames and pitch-black lenses with a faint golden reflection are always worn: the eyes are never visible. The mouth and the lower face are visible (no face mask, no scarf over the mouth). Modest clothes under the cloak with a high closed neckline, nothing revealing. Background: a dark night with soft golden glints and faint stars, softly blurred. Square image that works as a round profile icon (the face in the middle). Safe for children. No text, no letters, no logo, no watermark. Base the character on the person in the attached photo: draw THEM as a semi-real painted portrait, keeping a clear likeness of their face shape, hairstyle and their own hair colour (painted and flattering). They wear round sunglasses with thin gold frames and pitch-black lenses, so their eyes are not visible. Long rabbit ears come out through openings in the hood, the hood pulled up deep. Colours: the hood and cloak are violet, the lining is white; the hair keeps the photo's own colour. Mood: playful, cheerful and festive; a cheerful open smile. Only this one person, never anyone else from the photo. Avoid: western cartoon, american comic style, 3D render, pixar style, photorealistic. Age: as they are, in their late teens or early twenties."
+    },
+    {
+      "id": "cur-mini-c",
+      "ja": "いまのミニ（土星2頭身）18歳・女の子",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-c.jpg"
+      ],
+      "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a flat 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): a big round head and a tiny body, keeping the character's face, hairstyle, outfit, colours and signature items exactly recognisable. Clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours. Not 3D, not a figure, not a render. Holding a small handheld microphone and singing happily into it, a big happy smile, the other hand up with the beat. Centered, the whole character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow, no ground. Safe for children. No text, no letters.",
+      "cut": true
+    },
+    {
+      "id": "cur-uranus-c",
+      "ja": "いまの天王星フィギュア 18歳・女の子",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-c.jpg",
+        "design/cast/style-samples-human/_style/bstyle-1.jpg",
+        "design/cast/style-samples-human/_style/bstyle-2.jpg",
+        "design/cast/style-samples-human/_style/bstyle-3.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), hanging from a bunch of balloons with a gift box whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "new-mini-c",
+      "ja": "新ミニ（2頭身）18歳・女の子",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-c.jpg"
+      ],
+      "prompt": "A 2-heads-tall mini character of this person: a big head (about half the height) and a small soft body, cute but still stylish — like premium official chibi art of a popular anime. Full body, standing, facing the viewer, a happy little wave. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "new-fig-c",
+      "ja": "新ショーフィギュア（4.5頭身）18歳・女の子",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-c.jpg"
+      ],
+      "prompt": "A full-body SHOW FIGURE of this person in stylish anime proportions about 4.5 head-heights tall (a slightly large head, long legs, slim fashionable body — like a modern idol / rhythm game character card, cooler and more grown-up than a chibi, not realistic). Standing in a confident cool pose, front three-quarter view, the cloak flowing a little, one hand doing a small peace sign or adjusting the sunglasses. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. Soft neutral studio light with a gentle warm rim light. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "ref-d",
+      "ja": "合成の人物 19歳・男の子（写真の代わり）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "A natural smartphone selfie-style portrait photo of a FICTIONAL person (an original synthetic face that does not resemble any real person or celebrity): a 19-year-old Japanese young man with medium-length bleached blond hair parted in the middle with dark roots, silver stud earrings, a sharp jaw, wearing an oversized black hoodie with a silver chain necklace. Chest-up, facing the camera with a slight friendly smile, soft daylight by a window, plain light wall behind, natural and wholesome. Square format.",
+      "quality": "medium"
+    },
+    {
+      "id": "look-d",
+      "ja": "いまの見た目（ネオ）19歳・男の子",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/ref-d.jpg"
+      ],
+      "prompt": "Paint, do not photograph: turn the person in the attached photo into a painted illustration (brush strokes, painted skin and hair), never a retouched photo. Japanese anime-style semi-realistic illustration, modern Japanese anime key-visual look, clean fine line art, soft cel shading with gentle painterly light, Japanese character design, painted skin and hair — NOT a photograph, no photographic skin texture, no camera depth of field. Chest-up, centered, facing the viewer, a young person in their late teens or early twenties with a friendly, attractive face. A member of a mysterious secret society: an OVERSIZED, deep, mysterious hooded cloak, the big hood pulled up over the head and falling loosely around the shoulders, its edge casting a soft shadow, fine gold embroidery along the hood's edge. Round sunglasses with thin gold frames and pitch-black lenses with a faint golden reflection are always worn: the eyes are never visible. The mouth and the lower face are visible (no face mask, no scarf over the mouth). Modest clothes under the cloak with a high closed neckline, nothing revealing. Background: a dark night with soft golden glints and faint stars, softly blurred. Square image that works as a round profile icon (the face in the middle). Safe for children. No text, no letters, no logo, no watermark. Base the character on the person in the attached photo: draw THEM as a semi-real painted portrait, keeping a clear likeness of their face shape, hairstyle and their own hair colour (painted and flattering). They wear round sunglasses with thin gold frames and pitch-black lenses, so their eyes are not visible. Tall pointed fox ears come out through openings in the hood, the hood pulled up deep. Colours: the hood and cloak are crimson, the lining is gold; the hair keeps the photo's own colour. Mood: brave, heroic and cool; a confident little grin. Only this one person, never anyone else from the photo. Avoid: western cartoon, american comic style, 3D render, pixar style, photorealistic. Age: as they are, in their late teens or early twenties."
+    },
+    {
+      "id": "cur-mini-d",
+      "ja": "いまのミニ（土星2頭身）19歳・男の子",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-d.jpg"
+      ],
+      "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a flat 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): a big round head and a tiny body, keeping the character's face, hairstyle, outfit, colours and signature items exactly recognisable. Clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours. Not 3D, not a figure, not a render. Holding a small handheld microphone and singing happily into it, a big happy smile, the other hand up with the beat. Centered, the whole character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow, no ground. Safe for children. No text, no letters.",
+      "cut": true
+    },
+    {
+      "id": "cur-uranus-d",
+      "ja": "いまの天王星フィギュア 19歳・男の子",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-d.jpg",
+        "design/cast/style-samples-human/_style/bstyle-1.jpg",
+        "design/cast/style-samples-human/_style/bstyle-2.jpg",
+        "design/cast/style-samples-human/_style/bstyle-3.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), hanging from a bunch of balloons with a gift box whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "new-mini-d",
+      "ja": "新ミニ（2頭身）19歳・男の子",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-d.jpg"
+      ],
+      "prompt": "A 2-heads-tall mini character of this person: a big head (about half the height) and a small soft body, cute but still stylish — like premium official chibi art of a popular anime. Full body, standing, facing the viewer, a happy little wave. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "new-fig-d",
+      "ja": "新ショーフィギュア（4.5頭身）19歳・男の子",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-d.jpg"
+      ],
+      "prompt": "A full-body SHOW FIGURE of this person in stylish anime proportions about 4.5 head-heights tall (a slightly large head, long legs, slim fashionable body — like a modern idol / rhythm game character card, cooler and more grown-up than a chibi, not realistic). Standing in a confident cool pose, front three-quarter view, the cloak flowing a little, one hand doing a small peace sign or adjusting the sunglasses. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. Soft neutral studio light with a gentle warm rim light. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "ref-e",
+      "ja": "合成の人物 20歳・中性的（写真の代わり）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "A natural smartphone selfie-style portrait photo of a FICTIONAL person (an original synthetic face that does not resemble any real person or celebrity): a 20-year-old androgynous Japanese person with a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a neat narrow face, wearing a loose white shirt and a long beige trench coat, gender-neutral style. Chest-up, facing the camera with a slight friendly smile, soft daylight by a window, plain light wall behind, natural and wholesome. Square format.",
+      "quality": "medium"
+    },
+    {
+      "id": "look-e",
+      "ja": "いまの見た目（ネオ）20歳・中性的",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/ref-e.jpg"
+      ],
+      "prompt": "Paint, do not photograph: turn the person in the attached photo into a painted illustration (brush strokes, painted skin and hair), never a retouched photo. Japanese anime-style semi-realistic illustration, modern Japanese anime key-visual look, clean fine line art, soft cel shading with gentle painterly light, Japanese character design, painted skin and hair — NOT a photograph, no photographic skin texture, no camera depth of field. Chest-up, centered, facing the viewer, a young person in their late teens or early twenties with a friendly, attractive face. A member of a mysterious secret society: an OVERSIZED, deep, mysterious hooded cloak, the big hood pulled up over the head and falling loosely around the shoulders, its edge casting a soft shadow, fine gold embroidery along the hood's edge. Round sunglasses with thin gold frames and pitch-black lenses with a faint golden reflection are always worn: the eyes are never visible. The mouth and the lower face are visible (no face mask, no scarf over the mouth). Modest clothes under the cloak with a high closed neckline, nothing revealing. Background: a dark night with soft golden glints and faint stars, softly blurred. Square image that works as a round profile icon (the face in the middle). Safe for children. No text, no letters, no logo, no watermark. Base the character on the person in the attached photo: draw THEM as a semi-real painted portrait, keeping a clear likeness of their face shape, hairstyle and their own hair colour (painted and flattering). They wear round sunglasses with thin gold frames and pitch-black lenses, so their eyes are not visible. Feathered ear tufts like a small bird come out through openings in the hood, the hood pulled up deep. Colours: the hood and cloak are emerald, the lining is black; the hair keeps the photo's own colour. Mood: calm, cool and composed; a calm, cool expression. Only this one person, never anyone else from the photo. Avoid: western cartoon, american comic style, 3D render, pixar style, photorealistic. Age: as they are, in their late teens or early twenties."
+    },
+    {
+      "id": "cur-mini-e",
+      "ja": "いまのミニ（土星2頭身）20歳・中性的",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-e.jpg"
+      ],
+      "prompt": "A super-deformed 2-heads-tall chibi of the character in the reference picture, drawn as a flat 2D Japanese anime illustration (like official chibi art in a popular TV anime or its character goods): a big round head and a tiny body, keeping the character's face, hairstyle, outfit, colours and signature items exactly recognisable. Clean confident lineart, anime cel shading with soft gradient shadows, big expressive anime eyes with sparkling highlights, soft blush, bright clear colours. Not 3D, not a figure, not a render. Holding a small handheld microphone and singing happily into it, a big happy smile, the other hand up with the beat. Centered, the whole character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow, no ground. Safe for children. No text, no letters.",
+      "cut": true
+    },
+    {
+      "id": "cur-uranus-e",
+      "ja": "いまの天王星フィギュア 20歳・中性的",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-e.jpg",
+        "design/cast/style-samples-human/_style/bstyle-1.jpg",
+        "design/cast/style-samples-human/_style/bstyle-2.jpg",
+        "design/cast/style-samples-human/_style/bstyle-3.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), hanging from a bunch of balloons with a gift box whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "new-mini-e",
+      "ja": "新ミニ（2頭身）20歳・中性的",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-e.jpg"
+      ],
+      "prompt": "A 2-heads-tall mini character of this person: a big head (about half the height) and a small soft body, cute but still stylish — like premium official chibi art of a popular anime. Full body, standing, facing the viewer, a happy little wave. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "new-fig-e",
+      "ja": "新ショーフィギュア（4.5頭身）20歳・中性的",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-e.jpg"
+      ],
+      "prompt": "A full-body SHOW FIGURE of this person in stylish anime proportions about 4.5 head-heights tall (a slightly large head, long legs, slim fashionable body — like a modern idol / rhythm game character card, cooler and more grown-up than a chibi, not realistic). Standing in a confident cool pose, front three-quarter view, the cloak flowing a little, one hand doing a small peace sign or adjusting the sunglasses. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. Soft neutral studio light with a gentle warm rim light. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "open-a",
+      "ja": "参考：フードとサングラスを外したら a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/new-fig-a.jpg",
+        "design/cast/style-samples-human/look-a.jpg"
+      ],
+      "prompt": "A full-body SHOW FIGURE of this person in stylish anime proportions about 4.5 head-heights tall, the same as the first attached figure but with the HOOD PUSHED DOWN onto the shoulders (the animal ears now on the head) and the SUNGLASSES RAISED onto the top of the head, so the face and the eyes are fully visible: draw the eyes the way they would look on this person — friendly, natural, attractive anime eyes matching the second attached portrait. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses (pushed up on the head). Same age as the portrait, a teenager or a young adult — never older, never a child. Soft neutral studio light. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "open-d",
+      "ja": "参考：フードとサングラスを外したら d",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/new-fig-d.jpg",
+        "design/cast/style-samples-human/look-d.jpg"
+      ],
+      "prompt": "A full-body SHOW FIGURE of this person in stylish anime proportions about 4.5 head-heights tall, the same as the first attached figure but with the HOOD PUSHED DOWN onto the shoulders (the animal ears now on the head) and the SUNGLASSES RAISED onto the top of the head, so the face and the eyes are fully visible: draw the eyes the way they would look on this person — friendly, natural, attractive anime eyes matching the second attached portrait. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses (pushed up on the head). Same age as the portrait, a teenager or a young adult — never older, never a child. Soft neutral studio light. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "scene-runway",
+      "ja": "見本：天王星ランウェイ（人間ユーザー）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/style-samples/before/uranus-phone.jpg",
+        "design/cast/style-samples-human/new-fig-c.jpg",
+        "apps/web/public/planets/uranus-show/runway.webp"
+      ],
+      "prompt": "Redraw this Uranus fashion show scene (the first attached picture is the current screen, keep its composition): a glamorous pastel pop fashion runway at night in one-point perspective, the glossy pearly catwalk from the bottom edge to the back, a huge glowing LED screen in a pastel frame high at the back, pastel arches, Uranus' pale ring and stars, audience silhouettes on both sides with camera flashes bursting, pink and cyan spotlights crossing, confetti and soap bubbles. In front, walking toward the viewer mid-stride with a model's confident pose, large in the lower half: the person of the SECOND attached picture as a stylish 4.5-heads-tall anime show figure, exactly the same person, outfit, hooded cloak, animal ears and sunglasses, holding a big bunch of pastel balloons, pink rim light on one side and cyan on the other, lit by the flashes. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. Vertical 9:16.",
+      "quality": "high"
+    },
+    {
+      "id": "scene-drivein",
+      "ja": "見本：火星ドライブイン（人間ユーザー3人）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/style-samples/before/mars-phone.jpg",
+        "design/cast/style-samples-human/new-fig-d.jpg",
+        "design/cast/style-samples-human/new-fig-a.jpg",
+        "design/cast/style-samples-human/new-fig-b.jpg"
+      ],
+      "prompt": "Redraw this Mars sky drive-in theater scene (the first attached picture is the current screen, keep its composition): a neon sci-fi city on Mars at night under a crimson starry sky with a huge red planet, a grand art-deco movie screen with a gold frame and marquee bulbs floating high in the middle showing a glowing blue fantasy city film still, a projector beam with floating dust, a glossy reflective neon deck. In front, three people ride glowing neon hover discs, FACING THE VIEWER in a three-quarter view (we see their faces), each in a cool relaxed pose, drawn as stylish 4.5-heads-tall anime show figures: centre front the person of the SECOND attached picture, left the person of the THIRD, right the person of the FOURTH — each exactly the same person, outfit, hooded cloak in their own colour, animal ears and sunglasses. Lit by the screen's blue glow from above and magenta neon rim light from the deck. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. Vertical 9:16.",
+      "quality": "high"
+    }
+  ]
+}
