@@ -1,44 +1,17 @@
-# UI art — 2026-12-08T04:51:21.565Z
+# UI art — 2026-12-08T04:57:02.847Z
 
-openai:gpt-image@2.5-sunburst / 40枚 / 約409円
+openai:gpt-image@2.5-sunburst / 13枚 / 約117円
 
-- ✅ mikiemv/hx/c6-00-exterior-r21a
-- ✅ mikiemv/hx/c6-00-exterior-r21b
-- ✅ mikiemv/hx/c6-yui-listen-r21a
-- ✅ mikiemv/hx/c6-yui-listen-r21b
-- ✅ mikiemv/hx/p1-03-gap-g3-r21b
-- ✅ mikiemv/hx/p1-05-08-souta-down-r21a
-- ✅ mikiemv/hx/p1-05-08-souta-down-r21b
-- ✅ mikiemv/hx/p1-05-09b-fortune-r21a
-- ✅ mikiemv/hx/p1-05-09b-fortune-r21b
-- ✅ mikiemv/hx/p1-05-09c-data-r21a
-- ✅ mikiemv/hx/p1-05-09c-data-r21b
-- ✅ mikiemv/hx/p1-05-09d-world-r21a
-- ✅ mikiemv/hx/p1-05-09d-world-r21b
-- ✅ mikiemv/hx/p1-05-13b-eyes-k-r21a
-- ✅ mikiemv/hx/p1-05-13b-eyes-k-r21b
-- ✅ mikiemv/hx/p1-05-13c-glasses-off-r21a
-- ✅ mikiemv/hx/p1-05-13c-glasses-off-r21b
-- ✅ mikiemv/hx/p2-00-exterior-r21a
-- ✅ mikiemv/hx/p2-00-exterior-r21b
-- ✅ mikiemv/hx/p2-11-03-glance-r21a
-- ✅ mikiemv/hx/p2-11-03-glance-r21b
-- ✅ mikiemv/hx/p2-17-01-empty-r21a
-- ✅ mikiemv/hx/p2-17-01-empty-r21b
-- ✅ mikiemv/hx/p2-17-05-resolve-st2-r21a
-- ✅ mikiemv/hx/p2-17-05-resolve-st2-r21b
-- ✅ mikiemv/hx/p2-19-04-souta-haze-r21a
-- ✅ mikiemv/hx/p2-19-04-souta-haze-r21b
-- ✅ mikiemv/hx/p2-r09-rina-cu-r21a
-- ✅ mikiemv/hx/p2-r09-rina-cu-r21b
-- ✅ mikiemv/hx/p2-r11-lips-ecu-r21a
-- ✅ mikiemv/hx/p2-r11-lips-ecu-r21b
-- ✅ mikiemv/hx/p2-r12-topdown-r21a
-- ✅ mikiemv/hx/p2-r12-topdown-r21b
-- ✅ mikiemv/hx/p2-r13-silhouette-r21a
-- ✅ mikiemv/hx/s1-d20-faces-r21a
-- ✅ mikiemv/hx/s1-d20-faces-r21b
-- ✅ mikiemv/hx/s1-d26-class-shock-r21a
-- ✅ mikiemv/hx/s1-d26-class-shock-r21b
-- ✅ mikiemv/hx/s7-27-soften-r21a
-- ✅ mikiemv/hx/s7-27-soften-r21b
+- ✅ mikiemv/hx/p2-13-02b-angry-side-r21a
+- ✅ mikiemv/hx/p2-13-02b-angry-side-r21b
+- ✅ mikiemv/hx/p2-13-08f-judgeb-awe-r21a
+- ✅ mikiemv/hx/p2-13-08f-judgeb-awe-r21b
+- ✅ mikiemv/hx/p2-17-02b-host-look-r21a
+- ✅ mikiemv/hx/p2-17-02b-host-look-r21b
+- ✅ mikiemv/hx/p2-r13-silhouette-r21b
+- ✅ mikiemv/hx/p2-r14-pearls-r21a
+- ✅ mikiemv/hx/p2-r14-pearls-r21b
+- ✅ mikiemv/hx/p2-r15-judgeb-gape-r21a
+- ✅ mikiemv/hx/p2-r15-judgeb-gape-r21b
+- ✅ mikiemv/hx/p2-r16-hush-r21a
+- ✅ mikiemv/hx/p2-r16-hush-r21b
