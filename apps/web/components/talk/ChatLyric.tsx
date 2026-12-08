@@ -116,7 +116,7 @@ export function ChatLyric({ text, beats, shown, colour, name, align = 'center', 
 }
 
 const CHAT_LYRIC_CSS = `
-.clBox { display: flex; flex-wrap: wrap; align-items: baseline; line-height: 1.15; font-weight: 900; font-size: calc(clamp(22px, 6vw, 40px) * var(--fit, 1)); letter-spacing: .02em; max-width: 86vw; pointer-events: auto; }
+.clBox { display: flex; flex-wrap: wrap; align-items: baseline; line-height: 1.15; font-weight: 900; font-size: calc(clamp(26px, 7.4vw, 46px) * var(--fit, 1)); letter-spacing: .02em; max-width: 86vw; pointer-events: auto; }
 .clFaded { opacity: .5; font-size: calc(clamp(15px, 4vw, 24px) * var(--fit, 1)); transition: opacity .4s, font-size .4s; }
 .clName { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; margin-bottom: 2px; -webkit-text-stroke: 0; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
 .clTok { display: inline-block; margin: -.3em -.06em; padding: .3em .16em; white-space: nowrap; -webkit-text-stroke: .09em rgba(10,4,20,.82); paint-order: stroke fill; transform: rotate(var(--r, 0deg)); }
