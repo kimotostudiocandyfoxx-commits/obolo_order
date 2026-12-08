@@ -19,7 +19,8 @@ export const PLAZA_ICONS = ['⭐', '🏯', '⛄', '🗽', '🌸', '⛩️', '�
 export const VOICE_MAX_SECONDS = 60;
 /** PLACEHOLDER (P-SAT-1): max upload size for a voice clip. */
 export const VOICE_MAX_BYTES = 3 * 1024 * 1024;
-export const VOICE_MIME_TYPES = ['audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/aac', 'audio/x-m4a'] as const;
+/** client 2026-12-08: audio/wav — a ダチ voice cleaned on the phone (apps/web lib/dachi/cleanTake.ts) */
+export const VOICE_MIME_TYPES = ['audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/aac', 'audio/x-m4a', 'audio/wav'] as const;
 
 /** Spec §2.2 — default free daily quota (admin-tunable). */
 export const BUDDY_FREE_DAILY_MESSAGES = 30;

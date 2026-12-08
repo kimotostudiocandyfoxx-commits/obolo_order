@@ -1,7 +1,9 @@
 'use client';
 
 import { MicAura } from '@/components/mic/MicAura';
-import { CUTE_VOICE_RATE, DACHI_TEXT_MAX, DACHI_VOICE_MAX_SECONDS, VOICE_SOUND_HEADING, VOICE_SOUND_LABEL, VOICE_SOUNDS, VOICE_VERSION_WORDS, type DachiVoiceDraft, type VoiceSound, type VoiceVersion } from '@obolo/shared';
+import { cleanTake } from '@/lib/dachi/cleanTake';
+import { useLiveCaption } from '@/lib/mic/liveCaption';
+import { CUTE_VOICE_RATE, DACHI_PAID_REVOICE, DACHI_TEXT_MAX, DACHI_VOICE_MAX_SECONDS, VOICE_SOUND_HEADING, VOICE_SOUND_LABEL, VOICE_SOUNDS, VOICE_VERSION_WORDS, type DachiVoiceDraft, type VoiceSound, type VoiceVersion } from '@obolo/shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MicNotice } from '@/components/mic/MicCheck';
 import { useVoiceEdit, VoiceText } from '@/components/mic/VoiceText';
@@ -82,23 +84,39 @@ export function TapVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceT
   /** the take itself, in memory only while its card is open: the other version is made of the same take */
   const take = useRef<{ blob: Blob; seconds: number } | null>(null);
   const takes = useRef(0);
-
-  // the take, once the recorder hands it over → made ready on the server
+  // client 2026-12-08 (the mic-first talk): the words show while you speak (where the phone allows it beside the
+  // recorder, lib/mic/liveCaption.ts); kept as the caption when the server hears none
+  const live = useLiveCaption(rec.recording);
+  const liveText = useRef('');
   useEffect(() => {
-    const blob = rec.blob;
-    if (!blob) return;
-    const seconds = Math.min(rec.duration, DACHI_VOICE_MAX_SECONDS);
+    if (live.text) liveText.current = live.text;
+  }, [live.text]);
+
+  // the take, once the recorder hands it over → cleaned on the phone → made ready on the server
+  useEffect(() => {
+    const raw = rec.blob;
+    if (!raw) return;
+    const rawSeconds = Math.min(rec.duration, DACHI_VOICE_MAX_SECONDS);
     rec.reset();
-    if (seconds < MIN_SECONDS) return setTooShort(true);
+    if (rawSeconds < MIN_SECONDS) return setTooShort(true);
     setMaking(true);
     setErr(null);
-    take.current = { blob, seconds };
+    const heardLive = liveText.current.trim();
+    liveText.current = '';
     const n = ++takes.current;
     void (async () => {
       const api = getApi();
+      // client 2026-12-08: your own voice, cleaned here (free): ends trimmed, long pauses shortened, level evened
+      const c = await cleanTake(raw, rawSeconds);
+      if (!alive.current) return;
+      if (c.silent) return setMaking(false), setTooShort(true);
+      const blob = c.blob;
+      const seconds = Math.max(MIN_SECONDS, Math.min(c.seconds, DACHI_VOICE_MAX_SECONDS));
+      take.current = { blob, seconds };
       try {
-        const d = await api.dachiVoiceDraft(blob, seconds);
-        if (alive.current) setDraft({ ...d, ready: true, n });
+        // the paid 「きれい」 re-voicing is off for ordinary messages (shared DACHI_PAID_REVOICE): always your own voice
+        const d = await api.dachiVoiceDraft(blob, seconds, DACHI_PAID_REVOICE ? undefined : 'asis');
+        if (alive.current) setDraft({ ...d, text: d.text || heardLive, ready: true, n });
       } catch (e) {
         if (!alive.current) return;
         const code = e instanceof ApiError ? e.code : '';
@@ -109,7 +127,7 @@ export function TapVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceT
         // it could not be made ready: the take as it is (the voice message of before the trial)
         try {
           const up = await api.uploadVoice(blob);
-          if (alive.current) setDraft({ version: 'asis', mediaId: up.id, seconds: Math.round(seconds * 10) / 10, text: '', sound: 'none', soft: false, clean: { on: false, own: false, rate: CUTE_VOICE_RATE }, ready: false, n });
+          if (alive.current) setDraft({ version: 'asis', mediaId: up.id, seconds: Math.round(seconds * 10) / 10, text: heardLive, sound: 'none', soft: false, clean: { on: false, own: false, rate: CUTE_VOICE_RATE }, ready: false, n });
         } catch {
           if (alive.current) setErr(TAP_VOICE_WORDS.failed);
         }
@@ -189,6 +207,11 @@ export function TapVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceT
         ) : (
           <p className={`mb-1.5 min-h-[18px] px-2 text-center text-xs [text-shadow:0_1px_4px_#000] ${err ? 'text-rose-300' : 'text-[#b9bde6]'}`} data-testid="tapvoice-note" role="status">
             {note}
+          </p>
+        )}
+        {rec.recording && live.text && (
+          <p className="mx-auto mb-2 max-w-sm rounded-2xl border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] px-3 py-2 text-center text-[14px] font-bold leading-snug text-[#f4f1ff] backdrop-blur-[10px]" data-testid="tapvoice-live" aria-live="polite">
+            {live.text}
           </p>
         )}
         <div className="relative flex items-center justify-center pb-1 pt-1">
@@ -338,7 +361,7 @@ function DraftCard({ draft, busy, switching, err, onDrop, onChoose, onSend }: { 
         {draft.ready && !clean && <p className="mt-1.5 px-1 text-[11px] leading-relaxed text-[#b9bde6]/90">{TAP_VOICE_WORDS.voiceFixed}</p>}
 
         {/* the one button: 「そのまま」 (the recording) or 「きれい」 (the words read) — remembered for the next takes */}
-        {draft.ready && draft.clean.on && (
+        {DACHI_PAID_REVOICE && draft.ready && draft.clean.on && (
           <div className="mt-2.5 flex items-center gap-2 px-1">
             <button
               type="button"

@@ -12,7 +12,7 @@ import { Wave } from './HoldMic';
 import { TapVoice, type VoiceToSend } from './TapVoice';
 import { voicePartOf, voiceSendBody } from '@/lib/dachi/voiceSend';
 import { playClip, readyClip, type Clip } from '@/lib/voice/webVoice';
-import { CUTE_VOICE_WORDS, cuteVoiceMana, cuteVoiceMissWords, DACHI_PAGE, DACHI_TEXT_MAX, formatMana, linkDomain, TALK_FIXED_FACE_KEY, wordsAndLinks, type CuteVoiceInfo } from '@obolo/shared';
+import { CUTE_VOICE_WORDS, cuteVoiceMana, DACHI_PAID_REVOICE, cuteVoiceMissWords, DACHI_PAGE, DACHI_TEXT_MAX, formatMana, linkDomain, TALK_FIXED_FACE_KEY, wordsAndLinks, type CuteVoiceInfo } from '@obolo/shared';
 import { DeviceButton } from '@/components/atelier/DeviceButton';
 import { GameById } from '@/components/atelier/GamePlay';
 import { BookById } from '@/components/atelier/BookRead';
@@ -87,7 +87,9 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const [cute, setCute] = useState<CuteVoiceInfo | null>(null);
   const [cuteWanted, setCuteWanted] = useState(true);
   useEffect(() => {
-    if (!me || me.mediaOk) return setCute(null);
+    // client 2026-12-08: typed words go as words (the sender's figure moves without a voice); the voice that costs mana
+    // is a kororin's (shared DACHI_PAID_REVOICE)
+    if (!me || me.mediaOk || !DACHI_PAID_REVOICE) return setCute(null);
     try {
       setCuteWanted(localStorage.getItem(CUTE_KEY) !== '0');
     } catch {

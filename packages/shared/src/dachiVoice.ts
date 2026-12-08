@@ -21,6 +21,12 @@ import type { VoiceCleanInfo, VoiceVersion } from './voiceVersion';
 
 /** longest voice message (seconds); the recorder stops itself here */
 export const DACHI_VOICE_MAX_SECONDS = 60;
+/**
+ * Client 2026-12-08: an ordinary ダチ message is the member's own voice (cleaned on the phone, free) or plain words.
+ * The paid re-voicing of ordinary messages — 「きれい」 and the default cute voice reading typed words — is off; the
+ * "special" voice is a kororin (ElevenLabs Flash, mana). The server paths stay, behind this switch.
+ */
+export const DACHI_PAID_REVOICE = false;
 /** client 2026-11-24: the longest text message in a ダチ talk (characters) */
 export const DACHI_TEXT_MAX = 300;
 /** PLACEHOLDER (P-DACHI-2): how many messages one person may send per hour / per day (all threads) */
