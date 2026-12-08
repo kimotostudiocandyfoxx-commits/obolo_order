@@ -147,3 +147,16 @@ describe('Bati draws a picture (M-R208)', () => {
     expect(batiChatPicturePrompt('a "panda"\nnow')).toContain('Do not draw real people');
   });
 });
+
+describe('a searched answer never shows the beats (client 2026-12-09)', () => {
+  it('the search call opening with [{"e":…}][normal] → only the words', async () => {
+    const llm = {
+      name: 'stub',
+      chat: async () => '[search]',
+      search: async () => ({ text: '[{"e":"thinking","m":"tilt"},{"e":"smile","m":"nod"}][normal]\n夕方になることも、日をまたぐこともあるみたいだよ。', sources: [], searches: 1 }),
+    } as unknown as LlmProvider;
+    const r = await buddyAnswer(llm, ctx, [{ role: 'user', text: '夕方になったりする？' }], () => undefined, { search: true });
+    expect(r.text).toBe('夕方になることも、日をまたぐこともあるみたいだよ。');
+    expect(r.text).not.toContain('"e"');
+  });
+});
