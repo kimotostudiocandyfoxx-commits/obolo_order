@@ -33,6 +33,22 @@ import { SAMPLE_LYRICS, SAMPLE_SONGS, sampleSongOf, sampleSongUrl, shipStandIn }
  * words alone (no 「#」), and under each continent only how many works drifted there, counted the planet's way.
  */
 export const SEARCH_PLACEHOLDER = '大陸の名前・ジャンル';
+/**
+ * What each planet's sky places are called (client 2026-12-08: 「大陸」 is Mercury's word — Pluto's search said
+ * 大陸をさがす). The search button, its field, the list's caption and the landing error use the planet's own word.
+ */
+export const SKY_PLACE: Record<HomePlanet, string> = {
+  mercury: '大陸',
+  jupiter: '森',
+  saturn: '広場',
+  mars: 'シアター街',
+  venus: 'ラジオ局',
+  uranus: 'お店',
+  pluto: '図書館',
+  neptune: 'ゲームドーム',
+};
+export const skySearchLabel = (planet: HomePlanet) => `${SKY_PLACE[planet]}をさがす`;
+export const skySearchPlaceholder = (planet: HomePlanet) => `${SKY_PLACE[planet]}の名前・ジャンル`;
 /** the planets whose sky view is a picture only — no continents, no search, no 〔旅〕 (client 2026-12-04: Mercury) */
 export const SKY_ART_ONLY: readonly string[] = ['mercury'];
 

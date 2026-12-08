@@ -22,6 +22,7 @@ export function AnimeCutIn({
   zoom = 1,
   style,
   testId,
+  rap = false,
 }: {
   out: boolean;
   name: string;
@@ -36,6 +37,8 @@ export function AnimeCutIn({
   /** where it sits (top / left / height / zIndex) */
   style?: CSSProperties;
   testId?: string;
+  /** the words are a rap line (the record race), not a work's title: cut by word to pop in on the beat */
+  rap?: boolean;
 }) {
   // a picture without its own cut-out (a member's photo face) gets a soft round vignette instead of standing on the band
   const [opaque, setOpaque] = useState(false);
@@ -52,7 +55,9 @@ export function AnimeCutIn({
       if (room > 0 && need > room) {
         const px = parseFloat(getComputedStyle(el).fontSize) || 0;
         // never below ~20 px before the strip's scale, so a phone keeps the name ≥ 16 px when the band narrows
-        if (px) el.style.fontSize = `${Math.max(px * 0.6, 20, (px * room) / need - 0.5)}px`;
+        // (a narrow band beside a screen — Mars's drive-in on a wide screen — may go smaller rather than cut the name)
+        const floor = room < 300 ? Math.max(px * 0.3, 12) : Math.max(px * 0.6, 20);
+        if (px) el.style.fontSize = `${Math.max(floor, (px * room) / need - 0.5)}px`;
       }
     };
     fit();
@@ -69,10 +74,13 @@ export function AnimeCutIn({
   // the screen) it shows its flash and name, then slides away after ~1.3 s instead of staying ~2.8 s.
   const cutRef = useRef<HTMLDivElement>(null);
   const [early, setEarly] = useState(false);
+  // leaving early: every word is put in at once first, so the title is never cut short (Mars stopped at 「ゲート・」)
+  const [allIn, setAllIn] = useState(false);
   const [moveTop, setMoveTop] = useState<number | null>(null);
   const [moveH, setMoveH] = useState<number | null>(null);
   useLayoutEffect(() => {
     let away = 0;
+    let all = 0;
     const settle = () => {
       const el = cutRef.current;
       const host = el?.offsetParent as HTMLElement | null;
@@ -121,7 +129,8 @@ export function AnimeCutIn({
         setMoveH(big.b - big.a);
         setMoveTop(big.a);
       } else if (!away) {
-        away = window.setTimeout(() => setEarly(true), 1300);
+        all = window.setTimeout(() => setAllIn(true), 700);
+        away = window.setTimeout(() => setEarly(true), 2000);
       }
     };
     settle();
@@ -130,6 +139,7 @@ export function AnimeCutIn({
     return () => {
       window.clearTimeout(again);
       window.clearTimeout(away);
+      window.clearTimeout(all);
     };
   }, [zoom]);
   return (
@@ -141,7 +151,7 @@ export function AnimeCutIn({
       </style>
       <div
         ref={cutRef}
-        className={out || early ? 'rcCut rcOut' : 'rcCut'}
+        className={`rcCut${out || early ? ' rcOut' : ''}${allIn ? ' rcAll' : ''}`}
         style={{ ...style, ...(moveTop != null ? { top: moveTop } : {}), ...(moveH != null ? { height: moveH } : {}), ['--c' as string]: colour } as CSSProperties}
         data-testid={testId}
         aria-live="polite"
@@ -155,7 +165,7 @@ export function AnimeCutIn({
           <div className="rcText">
             <div ref={nameRef} className="rcName" style={{ fontFamily: MAGIC_SERIF }}>{name}</div>
             <div ref={wordsRef} className="rcWords" style={{ ['--said' as string]: '0' } as CSSProperties}>
-              <LyricBurst key={wordsKey} text={words} colour={colour} accent="#ffffff" />
+              <LyricBurst key={wordsKey} text={words} colour={colour} accent="#ffffff" title={!rap} lines={rap ? 3 : 2} />
             </div>
           </div>
         </div>
@@ -219,6 +229,7 @@ const CUT_CSS = `
 .rcName{font-weight:900;color:#fff;font-size:clamp(26px,7vw,52px);line-height:1.05;letter-spacing:.04em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
  -webkit-text-stroke:.08em color-mix(in srgb,var(--c) 85%,#000);paint-order:stroke fill;text-shadow:0 4px 0 rgba(0,0,0,.45)}
 .rcWords{width:100%}
+.rcAll .cyTok{--p:1}
 .rcWords .cyLyric{justify-content:flex-start;max-width:100%;font-size:max(18px,calc(clamp(20px,5.4vw,40px) * var(--fit,1)))}
 /* client 2026-12-07 (phone: the name and title got tiny once the band narrowed): a narrow screen narrows less, so the
    name stays ≥ 16 px and the words ≥ 14 px on screen */

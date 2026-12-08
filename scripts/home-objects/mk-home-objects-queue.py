@@ -109,8 +109,13 @@ OBJ = {
                    "little round rose-gold side table with a vintage rose-gold RADIO (a big round tuning dial, a fabric speaker "
                    "grille, a warm glow behind the dial). Made for sitting and listening to the radio."),
     "venus-ride": ("金星：雲のサーフボード（のる→雲のサーフィン）",
-                   "ONE glossy SURFBOARD of pearl white and rose-gold with a soft pink stripe, riding on a curling little WAVE MADE "
-                   "OF FLUFFY SUNSET CLOUD, a few sparkles flying off the wave's crest. Pointing to the right, ready to surf."),
+                   # round 2: the board was pale and half hidden in a big cloud wave — now the board is the star, the cloud
+                   # only a small curl under its tail
+                   "ONE big glossy SURFBOARD, clearly the main subject, lying almost flat and angled toward the viewer so its "
+                   "whole top face shows: pearl-white with a bold rose-pink stripe down its middle, rose-gold rails and a small "
+                   "rose-gold star near its nose, a soft shine; it rests on a SMALL low puff of fluffy sunset cloud that curls up "
+                   "only a little behind its tail, a few sparkles. The board fills most of the picture's width. Pointing to the "
+                   "right, ready to surf."),
     "venus-mine": ("金星：マイラジオ局（小さな放送局）",
                    "ONE tiny round RADIO STATION hut standing on a fluffy cloud: rose-gold and cream walls, a round window with a "
                    "vintage studio microphone inside, a small blank ON-AIR lamp glowing red above the door (no letters), a slim "

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { HomeWork } from '@obolo/shared';
-import { countLine, pinchOf, SAMPLE_CONTINENTS, sampleDrift, sampleSky, sampleSkyWorks, sampleSong, SEARCH_PLACEHOLDER, SKY_COUNT_UNIT, SKY_SLOTS, songOf, TRIP_SLOTS } from './sky';
+import { countLine, pinchOf, SAMPLE_CONTINENTS, sampleDrift, sampleSky, sampleSkyWorks, sampleSong, SEARCH_PLACEHOLDER, SKY_COUNT_UNIT, SKY_PLACE, skySearchLabel, skySearchPlaceholder, SKY_SLOTS, songOf, TRIP_SLOTS } from './sky';
 
 const seq = () => {
   let i = 0;
@@ -83,6 +83,21 @@ describe('the search shows no tags (M-R310)', () => {
     expect(countLine('saturn', null)).toBe('0人');
     expect(Object.keys(SKY_COUNT_UNIT)).toHaveLength(8);
     expect(SEARCH_PLACEHOLDER).toBe('大陸の名前・ジャンル');
+  });
+  it('the search says each planet’s own place (大陸 is Mercury’s word only, client 2026-12-08)', () => {
+    expect(Object.keys(SKY_PLACE)).toHaveLength(8);
+    expect(skySearchLabel('pluto')).toBe('図書館をさがす');
+    expect(skySearchLabel('mars')).toBe('シアター街をさがす');
+    expect(skySearchLabel('venus')).toBe('ラジオ局をさがす');
+    expect(skySearchLabel('neptune')).toBe('ゲームドームをさがす');
+    expect(skySearchLabel('uranus')).toBe('お店をさがす');
+    expect(skySearchLabel('saturn')).toBe('広場をさがす');
+    expect(skySearchLabel('jupiter')).toBe('森をさがす');
+    expect(skySearchPlaceholder('pluto')).toBe('図書館の名前・ジャンル');
+    for (const p of ['jupiter', 'saturn', 'mars', 'venus', 'uranus', 'pluto', 'neptune'] as const) {
+      expect(skySearchLabel(p)).not.toContain('大陸');
+      expect(skySearchPlaceholder(p)).not.toContain('大陸');
+    }
   });
 });
 

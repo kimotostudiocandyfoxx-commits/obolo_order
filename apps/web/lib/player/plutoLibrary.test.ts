@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coverOfBook, libraryLayout, pageBox, readingSize, spreadOfPage, spreadsOf, turn } from './plutoLibrary';
+import { coverOfBook, libraryLayout, pageBox, readingSize, spreadOfPage, spreadsOf, tapZoneOf, turn } from './plutoLibrary';
 
 // the step-1 phone shapes (upright; each also turned)
 const SHAPES: [number, number][] = [
@@ -110,5 +110,28 @@ describe('the reading view', () => {
     expect(coverOfBook([{ pic: null }, { pic: '/b.webp' }], '/t.webp')).toBe('/b.webp');
     expect(coverOfBook([{ pic: null }], '/t.webp')).toBe('/t.webp');
     expect(coverOfBook([{ pic: null }], null)).toBeNull();
+  });
+});
+
+describe('turning pages on a touch screen (client 2026-12-08, iPad)', () => {
+  it('a tap on the left / right edge turns, the middle shows the controls', () => {
+    expect(tapZoneOf(0.05)).toBe('prev');
+    expect(tapZoneOf(0.29)).toBe('prev');
+    expect(tapZoneOf(0.5)).toBe('controls');
+    expect(tapZoneOf(0.71)).toBe('next');
+    expect(tapZoneOf(0.98)).toBe('next');
+    expect(tapZoneOf(Number.NaN)).toBe('controls');
+  });
+  it('a six-page book turns from 1 to 6 one page at a time, then ends', () => {
+    let p = 0;
+    const seen = [p];
+    for (;;) {
+      const n = turn(6, null, p, 1);
+      if (n === null) break;
+      p = n;
+      seen.push(p);
+    }
+    expect(seen).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(turn(6, null, 0, -1)).toBeNull();
   });
 });
