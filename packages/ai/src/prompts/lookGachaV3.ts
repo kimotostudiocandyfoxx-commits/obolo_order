@@ -51,7 +51,7 @@ const FORM: Record<AnimalForm, (a: LookAnimal) => string> = {
 };
 /** the animal line of one look: the animal, in this look's form, readable at phone size */
 export function lookV3AnimalLine(a: LookAnimal, form: AnimalForm): string {
-  return `ANIMAL, obvious even as a tiny thumbnail and clearly a ${a.id}: ${FORM[form](a)}; ${a.motif} motifs on a detail or two.`;
+  return `ANIMAL, obvious even as a tiny thumbnail and clearly a ${a.id}: ${FORM[form](a)}; ${a.motif} motif on one detail.`;
 }
 
 const ART =
@@ -72,18 +72,32 @@ export const LOOK_V3_CALM_BASES = ['black', 'charcoal grey', 'deep navy', 'off-w
  */
 export function lookV3PaletteLine(colour: string, keyOn: string, variant: number, planetOwn: string): string {
   void gachaPaletteOf;
-  const base = LOOK_V3_CALM_BASES[((variant % LOOK_V3_CALM_BASES.length) + LOOK_V3_CALM_BASES.length) % LOOK_V3_CALM_BASES.length];
   const c = gachaColour(colour);
+  // a light chosen colour (white, a pastel) vanishes on a light base: the samples' white set had no accent at all
+  const bases = c?.hex && lightHex(c.hex) ? LOOK_V3_DARK_BASES : LOOK_V3_CALM_BASES;
+  const base = bases[((variant % bases.length) + bases.length) % bases.length];
   if (!c?.hex) return `Colour: calm ${base} outfit, ONE quiet accent from the planet's palette (${planetOwn}) on ${keyOn}; never loud.`;
   return `Colour: calm ${base} outfit; the ONE accent is ${c.words ?? colour} (${c.hex}) on ${keyOn} only, small and clean; never loud or many colours.`;
 }
 
+/** the calm bases a light accent shows on (no off-white / light grey) */
+export const LOOK_V3_DARK_BASES = ['black', 'charcoal grey', 'deep navy', 'olive', 'black and charcoal', 'deep navy and black', 'dark grey', 'charcoal and olive'] as const;
+
+/** a colour light enough to vanish on off-white (relative luminance over 0.6) */
+export function lightHex(hex: string): boolean {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) return false;
+  const [r, g, b] = [m[1], m[2], m[3]].map((x) => parseInt(x, 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6;
+}
+
 /**
  * The look's sunglasses (client 2026-12-09: every look wears them, the safe cool formula with the hood). The person's
- * own glasses, if any, become these sunglasses; the lenses let a faint outline of the eyes show for the likeness.
+ * own glasses, if any, become these sunglasses; the lenses are clearly dark or tinted (the samples' white lens tint
+ * read as plain glasses), the eyes only faintly showing for the likeness.
  */
 export function lookV3ShadesLine(shades: string): string {
-  return `SUNGLASSES always on: ${shades}, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses.`;
+  return `SUNGLASSES always on: ${shades}, never comic; dark or tinted lenses, never clear, replacing any own glasses; eyes faintly visible.`;
 }
 
 export interface LookGachaV3Input {
@@ -118,7 +132,7 @@ export function lookGachaPromptV3(o: LookGachaV3Input): { prompt: string; key: G
   // client 2026-12-09: a hood and sunglasses, simple and clean, that suits an ordinary-looking person with plain hair;
   // the planet only as a tiny detail
   const design =
-    `Look, simple and cool on an ordinary person (no costume): ${t.design}; face and fringe visible under the hood. ${lookV3ShadesLine(t.shades)} ${lookV3AnimalLine(animal, t.animal)} ` +
+    `Look, simple and cool on an ordinary person (no costume), clean, not plain (good fit, layers): ${t.design}; face and fringe visible under the hood. ${lookV3ShadesLine(t.shades)} ${lookV3AnimalLine(animal, t.animal)} ` +
     `Must read: ${t.signature}. Pose: ${t.pose}. ${cut} At most one tiny planet detail (${f.motif.split(':')[0]}).`;
   const prompt = [RULES, background(key), who + caption, lookV3BodyLine(body, body === 'sd45' && !!o.proportionRef), design, lookV3PaletteLine(o.colour, t.keyOn, o.variant ?? 0, f.own), ART, AVOID].join(' ');
   return { prompt: prompt.length > LOOK_GACHA_V3_PROMPT_MAX ? prompt.slice(0, LOOK_GACHA_V3_PROMPT_MAX) : prompt, key, uncut: prompt.length };
