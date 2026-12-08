@@ -445,7 +445,6 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
   if (!setup) return null;
   const hidden = fullscreen && !peek && mode === 'idle';
   if (hidden) return null;
-  const look = setup.look ?? 'body';
   const scr = assistScreen();
   const heard = answer?.heard ?? textRef.current;
   const hints = answer && answer.act.kind !== 'go' && answer.act.kind !== 'profile' ? nameHints(heard, scr.people) : [];
@@ -616,7 +615,7 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
         <button
           ref={btn}
           type="button"
-          className={`${s.bati} ${mode === 'listening' ? s.listening : ''} ${mode === 'thinking' ? s.thinking : ''}`}
+          className={`${s.bati} ${mode !== 'idle' ? s.active : ''} ${mode === 'listening' ? s.listening : ''} ${mode === 'thinking' ? s.thinking : ''}`}
           aria-label={mode === 'listening' ? 'バティに送る' : `バティに話す（${PLANET_JA[planet]}）`}
           onPointerDown={onDown}
           onPointerMove={onMove}
@@ -624,16 +623,12 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
           onPointerCancel={onUp}
           onContextMenu={(e) => e.preventDefault()}
           data-testid="bati-button"
-          data-look={small ? 'face' : look}
+          data-look="body"
+          data-active={mode !== 'idle' ? '' : undefined}
         >
-          {look === 'face' || small ? (
-            <span className={s.face}>{setup.bati.image && <img src={setup.bati.image} alt="" draggable={false} />}</span>
-          ) : (
-            <>
-              <span className={s.base} />
-              {setup.bati.image && <img className={s.figure} src={setup.bati.image} alt="" draggable={false} />}
-            </>
-          )}
+          {/* client 2026-12-08 (R59): always the whole {bati} on its glowing disc — never cropped into a circle */}
+          <span className={s.base} />
+          {setup.bati.image && <img className={s.figure} src={setup.bati.image} alt="" draggable={false} />}
           {mode === 'listening' && (
             <span className={s.ear} aria-hidden>
               <EarIcon />

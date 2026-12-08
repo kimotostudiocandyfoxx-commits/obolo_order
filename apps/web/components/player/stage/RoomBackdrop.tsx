@@ -62,7 +62,19 @@ export function RoomBackdrop({
       <img src={src} alt="" draggable={false} decoding="async" className="absolute max-w-none select-none" style={{ left: box.left, top: box.top, width: box.width, height: box.height }} />
       <div
         className="absolute overflow-hidden"
-        style={{ left: a.left, top: a.top, width: a.width, height: a.height, borderRadius: r, background: paper ? "#f3ead2" : "#0c0816", boxShadow: paper ? undefined : `0 0 ${a.width * 0.12}px ${tint(glow, 0.45)}` }}
+        style={{
+          left: a.left,
+          top: a.top,
+          width: a.width,
+          height: a.height,
+          borderRadius: r,
+          // client 2026-12-08 (R59): never a hard rectangle on the painting — a book's print sits on its own paper, a screen's edges fade into the glass
+          background: paper ? "transparent" : "#0c0816",
+          mixBlendMode: paper ? "multiply" : undefined,
+          boxShadow: paper ? undefined : `0 0 ${a.width * 0.08}px ${tint(glow, 0.35)}`,
+          WebkitMaskImage: paper ? "radial-gradient(ellipse at 50% 50%, #000 62%, transparent 100%)" : `linear-gradient(to right, transparent, #000 ${r}px, #000 calc(100% - ${r}px), transparent)`,
+          maskImage: paper ? "radial-gradient(ellipse at 50% 50%, #000 62%, transparent 100%)" : `linear-gradient(to right, transparent, #000 ${r}px, #000 calc(100% - ${r}px), transparent)`,
+        }}
         data-testid={`${testId}-display`}
       >
         {fill ? (
@@ -73,7 +85,7 @@ export function RoomBackdrop({
             {!paper && <i className="absolute inset-0 block" style={{ background: `linear-gradient(160deg, rgba(255,255,255,.18), transparent 38%), radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.45))` }} />}
           </>
         ) : (
-          <i className="absolute inset-0 block" style={{ background: paper ? "radial-gradient(circle at 50% 50%, #fffaf0, #e9dcb8)" : `radial-gradient(circle at 50% 45%, ${tint(glow, 0.5)}, #0c0816 75%)` }} />
+          paper ? null : <i className="absolute inset-0 block" style={{ background: `radial-gradient(circle at 50% 45%, ${tint(glow, 0.5)}, #0c0816 75%)` }} />
         )}
       </div>
     </div>

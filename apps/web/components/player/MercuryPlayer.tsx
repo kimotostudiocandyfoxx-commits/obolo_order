@@ -175,7 +175,7 @@ function Buttons({
  * one song's scene on the track: the maker's scene drawn to cover the screen (w×h px), the record floating in its sky; on
  * the middle one a tap on the deck opens their profile. Its parts carry refs so the track can move them each frame.
  */
-function Scene({ look, pic, playing, chorus, w, h, mid, onPerson, parts }: { look: SceneLook; pic: string | null; playing: boolean; chorus: boolean; w: number; h: number; mid: boolean; onPerson?: () => void; parts: (el: { image: HTMLDivElement | null; record: HTMLDivElement | null; shade: HTMLDivElement | null }) => void }) {
+function Scene({ look, pic, label, playing, chorus, w, h, mid, onPerson, parts }: { look: SceneLook; pic: string | null; label?: { title: string; name?: string | null }; playing: boolean; chorus: boolean; w: number; h: number; mid: boolean; onPerson?: () => void; parts: (el: { image: HTMLDivElement | null; record: HTMLDivElement | null; shade: HTMLDivElement | null }) => void }) {
   const box = coverBox(w, h);
   const [cx, cy, d] = look.disc;
   const size = d * box.width;
@@ -194,7 +194,7 @@ function Scene({ look, pic, playing, chorus, w, h, mid, onPerson, parts }: { loo
       </div>
       <div ref={record} className="absolute will-change-transform" style={{ left: box.left + cx * box.width - size / 2, top: box.top + cy * box.height - size / 2 }}>
         <div style={{ animation: "mercFloat 6s ease-in-out infinite" }}>
-          <VinylDisc pic={pic} glow={look.glow} playing={mid && playing} size={size} chorus={chorus} ship={look.ship} />
+          <VinylDisc pic={pic} glow={look.glow} playing={mid && playing} size={size} chorus={chorus} ship={look.ship} label={label} />
         </div>
       </div>
       {/* the deck (where they DJ): a tap opens their profile */}
@@ -312,6 +312,7 @@ function ShipTrack({ queue, i, pic, playing, chorus, w, h, onPerson, api }: { qu
             <Scene
               look={look}
               pic={mid ? pic : (q.work.thumbUrl ?? null)}
+              label={{ title: q.work.title ?? "", name: q.maker.name }}
               playing={playing}
               chorus={chorus}
               w={w}

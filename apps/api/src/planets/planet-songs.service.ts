@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { PLANET_HOMES, type HomePlanet, type PlanetSongView, type SongMix, type SongPhrase } from '@obolo/shared';
+import { PLANET_HOMES, estimatedLyricTimes, type HomePlanet, type PlanetSongView, type SongMix, type SongPhrase } from '@obolo/shared';
 import { and, eq, or, sql, type SQL } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { timedLyrics } from '../compose/lyrics';
@@ -56,7 +56,10 @@ export class PlanetSongsService {
       .where(and(eq(planetPosts.id, id), eq(planetPosts.kind, 'song'), sql`${users.deletedAt} IS NULL`, songSeenWhere(viewerId)))
       .limit(1)) as { id: string; title: string; url: string; art: string | null; seconds: number | null; phrases: unknown; design: unknown; mix: unknown; voice?: string | null }[];
     if (!r) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Song not found');
-    const lyrics = Array.isArray(r.phrases) ? timedLyrics(r.phrases as SongPhrase[], r.design as { bpm?: number }, r.mix as SongMix) : [];
+    const timed = Array.isArray(r.phrases) ? timedLyrics(r.phrases as SongPhrase[], r.design as { bpm?: number }, r.mix as SongMix) : [];
+    // client 2026-12-08 (R59): a song sung from its sheet with no timed lines kept still shows its words (spread over it)
+    const sheet = (r.design as { lyrics?: { blocks?: unknown } } | null)?.lyrics;
+    const lyrics = timed.length ? timed : estimatedLyricTimes(sheet && Array.isArray(sheet.blocks) ? (sheet as never) : null, r.seconds);
     return {
       kind: 'planet_post',
       id: r.id,
