@@ -7,7 +7,7 @@
   "redo": [],
   "ledger": "design/cast/bluena-orb/costs.md",
   "maxYen": 80,
-  "expectYen": 16,
+  "expectYen": 9,
   "items": [
     {
       "id": "orb-closed",
@@ -72,6 +72,38 @@
       "refs": [],
       "cut": true,
       "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail, crisp clean edges, magical and mysterious, NOT photoreal, NOT a 3D plastic toy render. Palette of a moonlit temple: pearly moonstone white and pale lavender-blue glass, soft gold, deep midnight blue inside, cyan-white starlight. BLUENA: an original mystical storage orb, the size of an apple, that keeps a person's treasures inside. It is a perfect sphere of translucent moonstone crystal with a milky pearly sheen, wrapped by two thin elegant gold bands that cross like the rings of an armillary sphere, the bands engraved with tiny crescent moons. Around its equator runs a thin seam inlaid with small glowing runes. Inside the crystal float tiny constellations (dots of starlight joined by faint lines) and a faint swirl of nebula, glowing softly from within. It is NOT a Poké Ball: no red, no white/red halves, no black band, no centre button. State: OPEN: the upper half has lifted and tilted back like a lid on the gold band hinge, a column of soft white-gold and cyan light pouring up out of it with tiny stars and sparkles rising, the inside glowing like a night sky. The orb alone, centred, filling about 80% of the frame. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals, no hands."
+    },
+    {
+      "id": "phone",
+      "ja": "月のスマホ：入力欄のアイコン",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail, crisp clean edges, magical and mysterious, NOT photoreal, NOT a 3D plastic toy render. Palette of a moonlit temple: pearly moonstone white and pale lavender-blue glass, soft gold, deep midnight blue inside, cyan-white starlight. OBJECT: an original magical little phone, simplified and cutely deformed (chunky, very rounded, like a smooth river pebble standing upright), made of the same pearly translucent moonstone crystal with a thin soft-gold rim engraved with tiny crescent moons. Its front is a softly glowing screen of deep midnight-blue glass with a single bright cyan-white rune-like sparkle and a few tiny stars in it, light seeping from the edges. A small round gold lens like a tiny moon at the top. No buttons, no brand, no real-world device details, no text on the screen. Seen straight from the front, standing upright, slightly tilted, the screen glowing calmly. The phone alone, centred, filling about 80% of the frame. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals, no hands."
+    },
+    {
+      "id": "phone-b",
+      "ja": "月のスマホ：別案",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail, crisp clean edges, magical and mysterious, NOT photoreal, NOT a 3D plastic toy render. Palette of a moonlit temple: pearly moonstone white and pale lavender-blue glass, soft gold, deep midnight blue inside, cyan-white starlight. OBJECT: an original magical little phone, simplified and cutely deformed (chunky, very rounded, like a smooth river pebble standing upright), made of the same pearly translucent moonstone crystal with a thin soft-gold rim engraved with tiny crescent moons. Its front is a softly glowing screen of deep midnight-blue glass with a single bright cyan-white rune-like sparkle and a few tiny stars in it, light seeping from the edges. A small round gold lens like a tiny moon at the top. No buttons, no brand, no real-world device details, no text on the screen. Seen at a gentle three-quarter angle, a little thicker and rounder, a soft halo of starlight around the screen. The phone alone, centred, filling about 80% of the frame. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals, no hands."
     }
   ]
 }
