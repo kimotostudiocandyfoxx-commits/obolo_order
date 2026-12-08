@@ -763,6 +763,9 @@ export class HttpApi implements Api {
   async readDachiThread(thread: string) {
     await this.req('POST', `${talkPath(thread)}/read`, {});
   }
+  bluenaQuery(text: string) {
+    return this.req<Awaited<ReturnType<Api['bluenaQuery']>>>('POST', '/buddy/bluena-query', { text });
+  }
   dachiGroups() {
     return this.req<Awaited<ReturnType<Api['dachiGroups']>>>('GET', '/dachi/groups');
   }

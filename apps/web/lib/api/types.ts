@@ -403,6 +403,8 @@ export interface Api {
    * thread id `g:<group id>` (dachiMessages / sendDachiMessage / readDachiThread); these are the group itself. No read
    * marks, no typing: only your own unread count.
    */
+  /** client 2026-12-08: ask {bati} inside Bluena — the words → a filter (the model, else the rules); matched on the device */
+  bluenaQuery(text: string): Promise<{ query: import('@obolo/shared').BluenaQuery; by: 'model' | 'rules' }>;
   dachiGroups(): Promise<DachiGroupView[]>;
   createDachiGroup(body: CreateGroupBody): Promise<DachiGroupView>;
   updateDachiGroup(id: string, body: UpdateGroupBody): Promise<DachiGroupView>;

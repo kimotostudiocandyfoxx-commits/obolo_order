@@ -35,6 +35,7 @@ import type { DachiGroupView, DachiHistoryRow } from '@obolo/shared';
 import { CreateGroupSheet, GroupLantern, type GroupFriend } from '@/components/dachi/GroupSheets';
 import { groupThreadId } from '@/lib/dachi/groupThread';
 import { useHeads, type Head } from '@/lib/talk/figureBox';
+import { BluenaCarousel } from '@/components/bluena/BluenaCarousel';
 import { whenShort } from './DachiHistory';
 
 /** the Moon chat's three tabs (client 2026-11-24), kept in the URL as ?tab= (none = {bati}) */
@@ -350,6 +351,30 @@ export function BluenaDevice({ onClose, onSend, sendTo, onView, dachi = null }: 
         </header>
         {/* R18: the room, calm and small (a row of bags, 1袋 = 1GB; no numbers) */}
         <StorageBar className="-mt-1.5 mb-1.5 px-4" />
+        {/* client 2026-12-08: in a talk, Bluena opens as an orbit of cards (BluenaCarousel) — the planets' kept works
+            stay one tap above it; elsewhere the list as before */}
+        {send ? (
+          <>
+            {sendTo === 'dachi' && dachi && (
+              <div className="pointer-events-auto px-4 pt-1">
+                <button
+                  onClick={() => {
+                    window.dispatchEvent(new CustomEvent('obolo:dachi-kept', { detail: { to: dachi } }));
+                    onClose();
+                  }}
+                  className="flex min-h-[44px] w-full items-center gap-2.5 rounded-2xl border border-[rgba(240,215,150,.35)] bg-[linear-gradient(90deg,rgba(240,215,150,.16),rgba(16,22,64,.55))] px-3.5 text-left text-[14px] font-bold text-amber-50 backdrop-blur"
+                  data-testid="bluena-kept"
+                >
+                  <span className="text-amber-300">★</span>
+                  <span className="flex-1">惑星でキープした作品</span>
+                  <span className="text-[12px] text-amber-100/70">ひらく ›</span>
+                </button>
+              </div>
+            )}
+            <BluenaCarousel items={withStars} onSend={send} onClose={onClose} onView={(x) => onView({ key: `${x.kind}:${x.id}`, work: x.work, title: x.title || x.work.title || x.work.prompt || KIND_WORD[x.work.kind], createdAt: x.createdAt, mark: { kind: x.kind, id: x.id } })} />
+          </>
+        ) : (
+          <>
         {/* the search box, ★, 〔姿とバティ〕 */}
         <div className="pointer-events-auto flex items-center gap-1.5 px-4">
           <label className="flex h-9 min-w-0 flex-1 items-center gap-1.5 rounded-full border border-[rgba(210,220,255,.3)] bg-[rgba(16,22,64,.6)] px-3 backdrop-blur">
@@ -427,17 +452,14 @@ export function BluenaDevice({ onClose, onSend, sendTo, onView, dachi = null }: 
                   </span>
                 </button>
                 <StarButton kind={x.kind} id={x.id} onRing={(at) => ring.open(x.kind, x.id, at)} />
-                {send && (
-                  <button onClick={() => send(x.work)} className="shrink-0 rounded-full border border-[rgba(210,220,255,.35)] bg-[rgba(10,14,44,.55)] px-2.5 py-1 text-[11px] font-bold text-[#dfe4ff]/90 backdrop-blur" data-testid="bluena-send">
-                    送る
-                  </button>
-                )}
               </li>
             ))}
           </ul>
           {/* Moon UI round 3: the empty line under the 📎 tile (it read as if the tile were empty too) */}
           {found !== null && !shown.length && !(clipsShown && (clips?.length ?? 0) > 0) && <p className="py-8 text-center text-[13.5px] leading-relaxed text-white/75 [text-shadow:0_1px_4px_#000]">{q || starOnly || kind !== 'all' ? 'みつからなかった' : 'つくった作品と、惑星で★した作品が、ここにたまるよ'}</p>}
         </div>
+          </>
+        )}
       </div>
       {ring.node}
       {shelf && (
