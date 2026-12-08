@@ -35,6 +35,10 @@ describe('own-look gacha v2 (client 2026-12-08)', () => {
     expect(b.metal).toBe('silver');
     // the base rotates across the pull
     expect(new Set([0, 1, 2, 3].map((v) => gachaPaletteOf('red', 'x', v, '').base)).size).toBe(4);
+    // a blue key never sits on a navy base (it read as one colour in the samples); other cool keys may
+    expect([0, 1, 2, 3].map((v) => gachaPaletteOf('blue', 'x', v, '').base)).not.toContain('deep navy');
+    expect(gachaPaletteOf('green', 'x', 2, '').base).toBe('deep navy');
+    expect(p.line).toMatch(/shapes, trims and materials, never as extra colour/);
     // white / black keys get a contrasting base
     expect(gachaPaletteOf('white', 'x', 0, '').base).not.toMatch(/white|ivory/);
     expect(gachaPaletteOf('black', 'x', 0, '').base).not.toMatch(/black|charcoal/);
