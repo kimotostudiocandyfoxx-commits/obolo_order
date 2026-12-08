@@ -168,12 +168,23 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
         const pulse = Math.pow(1 - ph, 3);
         const hop = Math.sin(Math.PI * Math.min(1, ph * 1.6));
         const even = ((s.beat % 2) + 2) % 2 === 0;
-        const sg = stageRef.current?.style;
-        if (sg) {
-          sg.setProperty('--spin', spinRef.current.toFixed(2));
-          sg.setProperty('--pulse', pulse.toFixed(3));
-          sg.setProperty('--hopE', (even ? hop : 0).toFixed(3));
-          sg.setProperty('--hopO', (even ? 0 : hop).toFixed(3));
+        // client 2026-12-08 (「カタカタ」): the ring's motion written straight onto the few elements that move — CSS custom
+        // properties on the stage made every element under it restyle each frame
+        const stg = stageRef.current;
+        if (stg) {
+          const spin = spinRef.current;
+          const hopE = even ? hop : 0;
+          const hopO = even ? 0 : hop;
+          for (const el of stg.querySelectorAll<HTMLElement>('[data-cy]')) {
+            const k = el.dataset.cy;
+            if (k === 'ring') el.style.transform = `rotate(${spin.toFixed(2)}deg)`;
+            else if (k === 'k') el.style.transform = `translate(-50%, -50%) rotate(${(-spin).toFixed(2)}deg)`;
+            else if (k === 'hop') {
+              const h = el.dataset.hop;
+              el.style.transform = h === 'on' ? `scale(${(1 + pulse * 0.06).toFixed(4)})` : `translateY(${(-(h === 'E' ? hopE : hopO) * 18).toFixed(2)}%)`;
+            } else if (k === 'glow') el.style.opacity = (0.45 + pulse * 0.55).toFixed(3);
+            else if (k === 'core') el.style.transform = `scale(${(1 + pulse * 0.08).toFixed(4)})`;
+          }
         }
         const fl = flashAt({ beatInBar: ((s.beat % bpb) + bpb) % bpb, phase: ph, beatSec, pattern, reduced, cut: s.cut, count: s.count });
         const ls = lightsRef.current?.style;
@@ -519,21 +530,20 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
           <div ref={stageRef} className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2" style={{ left: ringX, top: ringY, width: `${ringPx}px`, height: `${ringPx}px` }}>
             {painted ? (
               // the painted record is the stage: only a beat glow over it
-              <div className="absolute inset-[6%] rounded-full" style={{ boxShadow: `0 0 48px ${tint(mode.colour, 0.45)}, inset 0 0 36px ${tint(mode.colour, 0.35)}`, opacity: 'calc(.45 + var(--pulse, 0) * .55)' }} />
+              <div className="absolute inset-[6%] rounded-full" style={{ boxShadow: `0 0 48px ${tint(mode.colour, 0.45)}, inset 0 0 36px ${tint(mode.colour, 0.35)}`, opacity: 0.45 }} data-cy="glow" />
             ) : (
               <div className="cyRecord absolute inset-0 rounded-full" style={{ animationDuration: `${(60 / mode.beat.bpm) * 8}s`, boxShadow: `0 0 50px ${tint(mode.colour, 0.5)}` }} />
             )}
-            <div className="absolute inset-[34%] rounded-full" style={{ background: `radial-gradient(circle, ${tint(mode.colour, 0.55)} 0%, ${tint(mode.colour, 0.12)} 60%, transparent 70%)`, transform: 'scale(calc(1 + var(--pulse, 0) * .08))' }} />
+            <div className="absolute inset-[34%] rounded-full" style={{ background: `radial-gradient(circle, ${tint(mode.colour, 0.55)} 0%, ${tint(mode.colour, 0.12)} 60%, transparent 70%)`, transform: 'scale(1)' }} data-cy="core" />
             {/* the ring turns (faster as the round goes on); each kororin turns back so it stays upright */}
-            <div className="absolute inset-0" style={{ transform: 'rotate(calc(var(--spin, 0) * 1deg))' }} data-testid="cypher-ring">
+            <div className="absolute inset-0" style={{ transform: 'rotate(0deg)' }} data-testid="cypher-ring" data-cy="ring">
             {singers.map((p, i) => {
               const on = i === active;
               const ang = (i / Math.max(1, ring)) * Math.PI * 2 - Math.PI / 2;
               const r = 40;
               const x = on ? 50 : 50 + Math.cos(ang) * r;
               const y = on ? 50 : 50 + Math.sin(ang) * r;
-              // every other kororin hops on each beat (the frame loop writes --hopE / --hopO)
-              const hopVar = i % 2 === 0 ? 'var(--hopE, 0)' : 'var(--hopO, 0)';
+              // every other kororin hops on each beat (the frame loop writes each one's transform directly)
               const size = on ? 34 : 15;
               return (
                 <button
@@ -544,16 +554,17 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
                     buzz('tap');
                   }}
                   className="absolute rounded-full"
-                  style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, transform: 'translate(-50%, -50%) rotate(calc(var(--spin, 0) * -1deg))', transition: 'left .45s cubic-bezier(.2,.9,.3,1.2), top .45s cubic-bezier(.2,.9,.3,1.2), width .45s', zIndex: on ? 3 : 2 }}
+                  style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, transform: 'translate(-50%, -50%)', transition: 'left .45s cubic-bezier(.2,.9,.3,1.2), top .45s cubic-bezier(.2,.9,.3,1.2), width .45s', zIndex: on ? 3 : 2 }}
                   aria-label={`${p.name}にマイクを渡す`}
                   data-testid={`cypher-kororin-${i}`}
                   data-on={on ? '1' : undefined}
+                  data-cy="k"
                 >
                   {/* client 2026-12-07 (smooth): no filter shadows on the moving pictures (they cost the most per frame) —
                       a soft painted shadow under each, and a plain glow disc behind whoever is up next */}
                   <i className="pointer-events-none absolute left-1/2 top-[86%] block h-[16%] w-[70%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(closest-side, rgba(0,0,0,.42), transparent)' }} aria-hidden />
                   {!on && i === next && <i className="pointer-events-none absolute inset-[-10%] block rounded-full" style={{ background: `radial-gradient(closest-side, ${tint(mode.colour, 0.55)}, transparent 75%)` }} aria-hidden />}
-                  <div className="relative" style={{ transform: on ? 'scale(calc(1 + var(--pulse, 0) * .06))' : `translateY(calc(${hopVar} * -18%))`, willChange: 'transform' }}>
+                  <div className="relative" style={{ willChange: 'transform' }} data-cy="hop" data-hop={on ? 'on' : i % 2 === 0 ? 'E' : 'O'}>
                     {on && p.chibi ? (
                       <img src={p.chibi} alt="" draggable={false} className="cyPop mx-auto w-full" />
                     ) : (
@@ -939,7 +950,7 @@ const CYPHER_CSS = `
 .cyStreak { animation: cyStreakIn .35s cubic-bezier(.2,1.5,.3,1) both; }
 @keyframes cyStreakIn { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
 .cyConfetto { animation: cyFall 1.9s cubic-bezier(.3,.6,.5,1) forwards; border-radius: 2px; }
-@keyframes cyFall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(110vh) rotate(var(--spin)); opacity: .9; } }
+@keyframes cyFall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(110vh) rotate(540deg); opacity: .9; } }
 .cyRecDot { animation: cyBlink 1s steps(2) infinite; }
 @keyframes cyBlink { 50% { opacity: .2; } }
 .cyCard { transition: transform .15s; }

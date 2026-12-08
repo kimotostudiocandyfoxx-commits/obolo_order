@@ -3,18 +3,21 @@
  *
  * Drawing a big decoded picture (a 1024 px island, a boat) scaled down into a canvas every frame makes the browser
  * resample all of its pixels every frame; on a phone that was most of a ride's frame. `scaled()` keeps a copy of the
- * picture already at the size it is drawn (in device pixels, in ~10 % steps so a gently pulsing size does not rebuild),
+ * picture already at the size it is drawn (in device pixels, in ~20 % steps so a gently pulsing or approaching size seldom rebuilds),
  * and the frame draws that copy nearly 1:1.
  */
 
 type Entry = { c: HTMLCanvasElement; used: number };
 
 const store = new WeakMap<object, Map<string, Entry>>();
-const STEP = 1.1;
-const MAX_PER_IMAGE = 6;
+const STEP = 1.2;
+const MAX_PER_IMAGE = 8;
 let clock = 0;
+/** at most one new copy per ~frame: an approaching crowd of pictures never makes a burst of copies in one frame */
+let builtAt = 0;
+const BUILD_GAP_MS = 14;
 
-/** a size snapped up to the next ~10 % step, so nearby sizes share one copy */
+/** a size snapped up to the next ~20 % step, so nearby sizes share one copy */
 export function bucket(px: number): number {
   if (px <= 8) return 8;
   const n = Math.ceil(Math.log(px / 8) / Math.log(STEP));
@@ -38,8 +41,8 @@ export function scaled(img: CanvasImageSource | null | undefined, dw: number, dh
   if (!sw || !sh || typeof document === 'undefined') return img;
   const bw = Math.min(sw, bucket(dw));
   const bh = Math.max(1, Math.round((bw / sw) * sh));
-  // drawing at most ~1.25× down needs no copy
-  if (bw * 1.25 >= sw && dh * 1.25 >= sh) return img;
+  // drawing at most ~1.5× down needs no copy
+  if (bw * 1.5 >= sw && dh * 1.5 >= sh) return img;
   let m = store.get(img as object);
   if (!m) {
     m = new Map();
@@ -52,6 +55,9 @@ export function scaled(img: CanvasImageSource | null | undefined, dw: number, dh
     hit.used = clock;
     return hit.c;
   }
+  const now = typeof performance !== 'undefined' ? performance.now() : 0;
+  if (now - builtAt < BUILD_GAP_MS) return img;
+  builtAt = now;
   const c = document.createElement('canvas');
   c.width = bw;
   c.height = bh;

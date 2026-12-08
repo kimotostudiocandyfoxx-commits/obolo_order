@@ -86,9 +86,9 @@ describe('adaptive quality: the live object', () => {
 });
 
 describe('sprite cache sizes', () => {
-  it('snaps sizes up in ~10 % steps', () => {
+  it('snaps sizes up in ~20 % steps', () => {
     expect(bucket(100)).toBeGreaterThanOrEqual(100);
-    expect(bucket(100)).toBeLessThan(112);
+    expect(bucket(100)).toBeLessThan(121);
     expect(bucket(101)).toBe(bucket(100));
     expect(bucket(4)).toBe(8);
   });

@@ -1,5 +1,6 @@
 'use client';
 
+import { scaled as sized } from '@/lib/player/spriteCache';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
 import type { HomeWork } from '@obolo/shared';
@@ -1299,7 +1300,7 @@ function UfoChase({
               ctx.scale(-1, 1);
               ctx.drawImage(img, 0, 0, w, h);
               ctx.restore();
-            } else ctx.drawImage(img, x, p.sy - h, w, h);
+            } else ctx.drawImage(sized(img, w * dpr, h * dpr)!, x, p.sy - h, w, h);
           },
         });
       }
@@ -1316,9 +1317,9 @@ function UfoChase({
             const w = span * p.s * xk;
             const h = w * (img.height / img.width);
             ctx.globalAlpha = fadeOf(dz) * (dz < 2.2 ? Math.max(0, (dz - 0.6) / 1.6) : 1);
-            if (sp.kind === 'arch') ctx.drawImage(img, p.sx - w / 2, p.sy - h, w, h);
-            else if (sp.kind === 'ring') ctx.drawImage(img, p.sx - w / 2, p.sy - h / 2, w, h);
-            else ctx.drawImage(img, p.sx - w / 2, p.sy - h * 0.3, w, h);
+            if (sp.kind === 'arch') ctx.drawImage(sized(img, w * dpr, h * dpr)!, p.sx - w / 2, p.sy - h, w, h);
+            else if (sp.kind === 'ring') ctx.drawImage(sized(img, w * dpr, h * dpr)!, p.sx - w / 2, p.sy - h / 2, w, h);
+            else ctx.drawImage(sized(img, w * dpr, h * dpr)!, p.sx - w / 2, p.sy - h * 0.3, w, h);
           },
         });
       }
@@ -1387,7 +1388,7 @@ function UfoChase({
             const w = (c.pic === 2 ? 1.1 : 0.75) * p.s * xk;
             const h = w * (img.height / img.width);
             ctx.globalAlpha = fadeOf(dz) * Math.min(1, (dz - 0.8) / 1.2);
-            ctx.drawImage(img, p.sx - w / 2, p.sy - h / 2, w, h);
+            ctx.drawImage(sized(img, w * dpr, h * dpr)!, p.sx - w / 2, p.sy - h / 2, w, h);
           },
         });
       }
@@ -1463,7 +1464,7 @@ function UfoChase({
           ctx.rotate(bank);
           // a touch shorter while climbing (seen a little more from below), taller while diving
           ctx.scale(1, 1 - Math.max(-0.05, Math.min(0.05, f.vy * 0.03)));
-          ctx.drawImage(A.rider, -w / 2, -h, w, h);
+          ctx.drawImage(sized(A.rider, w * dpr, h * dpr)!, -w / 2, -h, w, h);
           ctx.restore();
         }
       }
