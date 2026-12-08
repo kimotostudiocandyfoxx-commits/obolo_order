@@ -6,28 +6,35 @@ const ROLE_WORDS = /\b(knight|sword|pilot|scholar|astronaut|witch|wizard|agent|w
 
 describe('own-look gacha v3 prompt (client 2026-12-08)', () => {
   it('rules (empty hands) first, the key, the person, the 4.5-head body, the look with the animal, the palette, the cel art', () => {
-    const { prompt, key, uncut } = lookGachaPromptV3({ archetype: 'saturn-v3-gothic', colour: 'red', animal: 'cat', photo: true, lean: 'cute', caption: 'short black bob, round glasses', proportionRef: true });
+    const { prompt, key, uncut } = lookGachaPromptV3({ archetype: 'saturn-v3-cape', colour: 'red', animal: 'cat', photo: true, lean: 'cute', caption: 'short black bob, round glasses', proportionRef: true });
     expect(prompt.startsWith('Rules:')).toBe(true);
     expect(prompt).toMatch(/EMPTY HANDS, nothing held/);
     expect(prompt).toMatch(/round glasses/);
     expect(prompt).toMatch(/EXACTLY 4\.5 heads tall/);
     expect(prompt).toMatch(/NOT tall: no long legs/);
     expect(prompt).toMatch(/LAST reference picture \(a grey silhouette\) is ONLY a proportion guide/);
-    expect(prompt).toMatch(/gothic mystic/);
-    expect(prompt).toMatch(/clearly a cat: real pointed triangular cat ears/);
-    expect(prompt).toMatch(/KEY bright strawberry red/);
-    expect(prompt).toMatch(/SATURATED rich colours, never pale, watercolour or coloured-pencil/);
-    expect(prompt).toMatch(/Clearly CUTE cut/);
+    expect(prompt).toMatch(/short hooded cape/);
+    expect(prompt).toMatch(/SUNGLASSES always on: soft cat-eye/);
+    expect(prompt).toMatch(/these sunglasses replace them/);
+    expect(prompt).toMatch(/clearly a cat: big pointed triangular cat ears sewn on the hood, and a long slender cat tail/);
+    expect(prompt).toMatch(/Colour: calm black outfit; the ONE accent is .* \(#[0-9A-Fa-f]{6}\) on the cape only/);
+    expect(prompt).toMatch(/rich deep colours/);
+    expect(prompt).toMatch(/Soft cute cut: .*no frills or bows/);
+    expect(prompt).toMatch(/novelty or comic glasses/);
     expect(uncut).toBe(prompt.length);
     expect(key).not.toBe('red');
   });
 
-  it('no role words and nothing held in any look; the animal form varies over the 8', () => {
+  it('client 2026-12-09: eight hoods × eight different sunglasses, ears on the hood, no costume words, two unisex', () => {
     for (const t of LOOKS_V3) {
       expect(`${t.design} ${t.signature} ${t.pose}`).not.toMatch(ROLE_WORDS);
       expect(t.pose).not.toMatch(/\bholding\b|\bholds\b/);
+      expect(t.design).toMatch(/hood/i);
+      expect(t.shades).toMatch(/sunglasses/);
+      expect(t.animal).toMatch(/^hood/);
+      expect(t.design).not.toMatch(/frill|lace|sparkl|stud|ribbon|corset|fringe/i);
     }
-    expect(new Set(LOOKS_V3.map((t) => t.animal)).size).toBe(4);
+    expect(new Set(LOOKS_V3.map((t) => t.shades)).size).toBe(8);
     expect(LOOKS_V3.filter((t) => t.unisex)).toHaveLength(2);
   });
 
@@ -46,16 +53,16 @@ describe('own-look gacha v3 prompt (client 2026-12-08)', () => {
     expect(lookV3BodyLine('tall', true)).toMatch(/6\.5 heads/);
     expect(lookV3BodyLine('tall', true)).not.toMatch(/silhouette/);
     expect(lookV3BodyLine('sd45', false)).not.toMatch(/silhouette/);
-    const tall = lookGachaPromptV3({ archetype: 'earth-v3-street', colour: 'blue', animal: 'fox', photo: true, lean: 'mix', body: 'tall', proportionRef: true }).prompt;
+    const tall = lookGachaPromptV3({ archetype: 'earth-v3-hoodie', colour: 'blue', animal: 'fox', photo: true, lean: 'mix', body: 'tall', proportionRef: true }).prompt;
     expect(tall).toMatch(/6\.5 heads/);
     expect(tall).not.toMatch(/4\.5 heads/);
   });
 
   it('おまかせ animal: one per look from the list; words without a photo', () => {
-    const a = lookGachaPromptV3({ archetype: 'mars-v3-stage', colour: 'omakase', animal: 'omakase', photo: false, wish: 'a tall girl with a ponytail', lean: 'cute', variant: 2 }).prompt;
+    const a = lookGachaPromptV3({ archetype: 'mars-v3-knit', colour: 'omakase', animal: 'omakase', photo: false, wish: 'a tall girl with a ponytail', lean: 'cute', variant: 2 }).prompt;
     expect(a).toMatch(/clearly a fox/);
     expect(a).toMatch(/a tall girl with a ponytail/);
-    expect(a).toMatch(/planet's own palette/);
+    expect(a).toMatch(/ONE quiet accent from the planet's palette/);
     expect(() => lookGachaPromptV3({ archetype: 'mars-v2-knight', colour: 'red', photo: true, lean: 'cool' })).toThrow();
   });
 });

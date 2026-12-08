@@ -15,8 +15,8 @@ describe('own-look gacha v3 (client 2026-12-08)', () => {
         expect(gachaArchetype(a.id)?.planet).toBe(p.id);
       }
     }
-    expect(gachaV3ArchetypesOf('neptune')[0].id).toBe('neptune-v3-street');
-    expect(v3Parts('neptune-v3-avant')?.look.vibe).toBe('soft avant-garde');
+    expect(gachaV3ArchetypesOf('neptune')[0].id).toBe('neptune-v3-hoodie');
+    expect(v3Parts('neptune-v3-robe')?.look.vibe).toBe('quiet mystic robe');
     expect(v3Parts('neptune-v2-witch')).toBeUndefined();
     expect(v3Parts('pluto-v3-knight')).toBeUndefined();
   });

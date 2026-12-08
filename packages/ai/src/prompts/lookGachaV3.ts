@@ -44,7 +44,8 @@ export function lookV3BodyLine(body: LookBody, withRef: boolean): string {
 
 const FORM: Record<AnimalForm, (a: LookAnimal) => string> = {
   ears: (a) => `real ${a.ears} on the head, lighter than the hair, and ${a.tail}`,
-  hood: (a) => `big ${a.ears} on the hood`,
+  hood: (a) => `big ${a.ears} sewn on the hood`,
+  hoodtail: (a) => `big ${a.ears} sewn on the hood, and ${a.tail}`,
   headband: (a) => `an ear headband with ${a.ears}, and ${a.tail}`,
   tail: (a) => `real ${a.ears} on the head and ${a.tail}, BIG, swishing out to the side`,
 };
@@ -54,20 +55,35 @@ export function lookV3AnimalLine(a: LookAnimal, form: AnimalForm): string {
 }
 
 const ART =
-  'Art: crisp TV-anime key-visual cel shading: clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; ' +
+  'Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); ' +
   'hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D.';
 
-const AVOID = 'Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour.';
+const AVOID = 'Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour.';
 
 /**
- * The palette in short (v3: the animal and the body need the room): the chosen colour as the KEY accent on this look's
- * piece, the stylist's base, second colour and trims from the shared builder (gachaPaletteOf), never one colour.
+ * Client 2026-12-09 (hood + sunglasses): the base is calm — one of these per look (rotated by the look's place), the
+ * chosen colour only as ONE accent.
+ */
+export const LOOK_V3_CALM_BASES = ['black', 'charcoal grey', 'deep navy', 'off-white', 'olive', 'heather grey', 'black and charcoal', 'navy and off-white'] as const;
+
+/**
+ * The palette in short: a calm base (LOOK_V3_CALM_BASES) and the chosen colour as ONE accent on this look's piece —
+ * never a loud outfit (client 2026-12-09). おまかせ / no colour: a calm base with one quiet accent.
  */
 export function lookV3PaletteLine(colour: string, keyOn: string, variant: number, planetOwn: string): string {
-  const p = gachaPaletteOf(colour, keyOn, variant, planetOwn);
+  void gachaPaletteOf;
+  const base = LOOK_V3_CALM_BASES[((variant % LOOK_V3_CALM_BASES.length) + LOOK_V3_CALM_BASES.length) % LOOK_V3_CALM_BASES.length];
   const c = gachaColour(colour);
-  if (!c?.hex) return `Colour: the planet's own palette (${planetOwn}), one colour leading; never head-to-toe one colour.`;
-  return `Colour: KEY ${p.key} (${c.hex}) on ${keyOn}, about a third of the outfit and nowhere else; ${p.base} base; ${p.second} as a small second colour; ${p.metal} trims; never head-to-toe one colour.`;
+  if (!c?.hex) return `Colour: calm ${base} outfit, ONE quiet accent from the planet's palette (${planetOwn}) on ${keyOn}; never loud.`;
+  return `Colour: calm ${base} outfit; the ONE accent is ${c.words ?? colour} (${c.hex}) on ${keyOn} only, small and clean; never loud or many colours.`;
+}
+
+/**
+ * The look's sunglasses (client 2026-12-09: every look wears them, the safe cool formula with the hood). The person's
+ * own glasses, if any, become these sunglasses; the lenses let a faint outline of the eyes show for the likeness.
+ */
+export function lookV3ShadesLine(shades: string): string {
+  return `SUNGLASSES always on: ${shades}, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses.`;
 }
 
 export interface LookGachaV3Input {
@@ -99,9 +115,11 @@ export function lookGachaPromptV3(o: LookGachaV3Input): { prompt: string; key: G
   const who = o.photo ? FROM_PHOTO : fromWords(o.wish ?? '');
   const caption = o.photo && o.caption ? ` This person: ${o.caption.replace(/["\n\r]/g, ' ').slice(0, 200)}.` : '';
   const cut = t.unisex ? t.cut.mix : t.cut[o.lean];
+  // client 2026-12-09: a hood and sunglasses, simple and clean, that suits an ordinary-looking person with plain hair;
+  // the planet only as a tiny detail
   const design =
-    `Look, unique yet attractive for a 15–20-year-old, bold at phone size: ${t.design}. ${lookV3AnimalLine(animal, t.animal)} ` +
-    `Must read: ${t.signature}. Pose: ${t.pose}. ${cut} Subtle planet flavour (${f.motif.split(':')[0]}): ${f.materials}.`;
+    `Look, simple and cool on an ordinary person (no costume): ${t.design}; face and fringe visible under the hood. ${lookV3ShadesLine(t.shades)} ${lookV3AnimalLine(animal, t.animal)} ` +
+    `Must read: ${t.signature}. Pose: ${t.pose}. ${cut} At most one tiny planet detail (${f.motif.split(':')[0]}).`;
   const prompt = [RULES, background(key), who + caption, lookV3BodyLine(body, body === 'sd45' && !!o.proportionRef), design, lookV3PaletteLine(o.colour, t.keyOn, o.variant ?? 0, f.own), ART, AVOID].join(' ');
   return { prompt: prompt.length > LOOK_GACHA_V3_PROMPT_MAX ? prompt.slice(0, LOOK_GACHA_V3_PROMPT_MAX) : prompt, key, uncut: prompt.length };
 }
