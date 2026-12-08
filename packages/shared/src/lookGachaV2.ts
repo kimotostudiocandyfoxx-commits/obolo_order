@@ -156,7 +156,7 @@ export const PLANET_FLAVOURS: Record<string, PlanetFlavour> = {
   jupiter: { ja: '森の', motif: 'forest and sky adventure: leaf embroidery, propeller pins, aviator details, firefly lights', materials: 'suede, waxed cotton, wood beads', own: 'forest green, cream and gold', prop: 'a tiny propeller cap' },
   saturn: { ja: 'レコードの', motif: 'a pastel record world: vinyl-record discs as buttons and badges, ring shapes, rainbow sheen', materials: 'vinyl, holographic film, soft knit', own: 'pink, mint and lavender', prop: 'a record-shaped bag' },
   uranus: { ja: 'ポップな', motif: 'a pop fashion street: candy colours, balloon charms, heart and star patches', materials: 'glossy PVC, faux fur, denim', own: 'candy pink, sky blue and lemon', prop: 'a small bunch of balloons' },
-  pluto: { ja: '雪夜の', motif: 'a snowy night library: book charms, snowflake knit patterns, lantern glow', materials: 'chunky knit, tweed, leather', own: 'indigo, snow white and lamp orange', prop: 'a book-shaped pouch' },
+  pluto: { ja: '雪夜の', motif: 'a snowy night library worn, not shown: book-shaped charms, snowflake knit patterns, a tiny lantern charm on the belt', materials: 'chunky knit, tweed, leather', own: 'indigo, snow white and lamp orange', prop: 'a book-shaped pouch' },
   neptune: { ja: '深海の', motif: 'a magical deep sea (not scary): shell and coral shapes, bubble-shaped buttons, fin- and wave-shaped trims, a small soft-white jellyfish charm', materials: 'matte technical nylon, frosted acrylic beads, soft knit, brushed silver', own: 'deep blue, sand and coral', prop: 'a little jellyfish lantern' },
 };
 
