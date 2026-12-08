@@ -62,6 +62,7 @@ import { Motes, beatPulse } from './stage/Motes';
 import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
 import { useSkyJump } from './stage/SkyJump';
+import { carried, isHandoff } from '@/lib/player/skyJump';
 
 /**
  * Venus's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Venus home and in マイラジオ局:
@@ -412,7 +413,7 @@ export function VenusShow({ people, own, onClose, auto }: { people: HomePerson[]
     return list;
   }, [people, own]);
   // client 2026-12-08 (上空ジャンプ): a huge wave launches the board into the sky; landed on a station, its shows come first
-  const jump = useSkyJump({ planet: 'venus', active: mounted && phase === 'surf' && !onAir, people: everyone });
+  const jump = useSkyJump({ planet: 'venus', active: mounted && phase === 'surf' && !onAir, people: everyone, continues: true, tilt });
   const stations = useMemo(() => showStations(jump.people), [jump.people]);
   const ownColour = colourOf(own?.works[0]);
   const stageK = useStageScale();
@@ -514,7 +515,7 @@ export function VenusShow({ people, own, onClose, auto }: { people: HomePerson[]
             <DialRadio stations={stations} voice={voice.current} beat={beat.current} noise={noise.current} gen={gen} paused={paused || held} ov={ov} onAir={openOnAir} />
           )}
           {phase === 'surf' && !jump.away && voice.current && beat.current && (
-            <CloudSurf key={jump.rideKey} stations={stations} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held || jump.busy} colour={ownColour} ov={ov} tilt={tilt} onAir={openOnAir} />
+            <CloudSurf key={jump.rideKey} carry={jump.carry} stations={stations} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held || jump.busy} colour={ownColour} ov={ov} tilt={tilt} onAir={openOnAir} />
           )}
 
           {/* top bar */}
@@ -1422,6 +1423,7 @@ function CloudSurf({
   ov,
   tilt,
   onAir,
+  carry,
 }: {
   stations: Station[];
   voice: DigestVoice;
@@ -1432,6 +1434,8 @@ function CloudSurf({
   ov: number;
   tilt: boolean;
   onAir: (s: Station) => void;
+  /** client 2026-12-08 (着地したら旅の続き): kept across a sky jump's landing (where you were; the beat plays on) */
+  carry?: { current: Record<string, unknown> };
 }) {
   const n = stations.length;
   const canvas = useRef<HTMLCanvasElement | null>(null);
@@ -1443,7 +1447,9 @@ function CloudSurf({
   const [caughtN, setCaughtN] = useState(0);
   const art = useRef<SurfArt>({ sky: null, skyWide: null, puffs: [], waves: [], isles: [], surfer: null, bubbles: [], glow: null, gold: null, beacons: [] });
   const input = useRef({ drag: null as null | { x: number; y: number; t: number; moved: boolean }, keys: { l: false, r: false }, tilt: 0, trick: false });
-  const st = useRef({ s: { x: 0, h: 0, z: 0 } as Surfer, live: -1, burstAt: -1e9, saidAt: 0, W: 390, H: 844, dpr: 1, ducked: null as boolean | null, jumpAt: -1e9, jumpNice: false, sparks: [] as Spark[] });
+  // landed from a sky jump: back where you were across, still carving (the sea starts again with that station first)
+  const kept0 = carried<{ x: number; h: number } | null>(carry?.current, 'venusSurf', null);
+  const st = useRef({ s: { x: kept0?.x ?? 0, h: kept0?.h ?? 0, z: 0 } as Surfer, live: -1, burstAt: -1e9, saidAt: 0, W: 390, H: 844, dpr: 1, ducked: null as boolean | null, jumpAt: -1e9, jumpNice: false, sparks: [] as Spark[] });
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
 
@@ -1459,6 +1465,11 @@ function CloudSurf({
     const id = setTimeout(() => setHint(false), 6500);
     return () => {
       clearTimeout(id);
+      // a sky jump's landing hands the surf over to its next mount: the beat plays on, where you were is saved
+      if (carry) {
+        carry.current.venusSurf = { x: st.current.s.x, h: st.current.s.h };
+        if (isHandoff(carry.current)) return;
+      }
       beat.to(0, 0.3);
       setTimeout(() => beat.stop(), 700);
     };
@@ -1665,7 +1676,8 @@ function CloudSurf({
           else playSample('pop', 0.45);
           if (s.jumpNice) {
             buzz('bounce');
-            setNice({ k: now, text: ['ナイス！', 'きれい！', 'いいね！'][Math.floor(Math.random() * 3)] });
+            // quality pass 2026-12-08 (no judgement words): a trick on the beat is a burst of light, not 「ナイス！」
+            setNice({ k: now, text: '✦' });
             for (let j = 0; j < 16; j++) s.sparks.push({ x: W / 2 + (Math.random() - 0.5) * 80, y: H * 0.8, vx: (Math.random() - 0.5) * 220, vy: -160 - Math.random() * 200, life: 0, max: 0.8 + Math.random() * 0.4, col: j % 2 ? '#fff2c8' : colour, size: 5 + Math.random() * 8 });
           }
         }

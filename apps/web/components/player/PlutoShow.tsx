@@ -65,6 +65,7 @@ import { loadDecoded } from './RaceView';
 import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
 import { useSkyJump } from './stage/SkyJump';
+import { carried, isHandoff } from '@/lib/player/skyJump';
 
 /**
  * Pluto's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Pluto home and in マイ図書館:
@@ -384,7 +385,7 @@ export function PlutoShow({ people, own, onClose, auto }: { people: HomePerson[]
     return list;
   }, [people, own]);
   // client 2026-12-08 (上空ジャンプ): the sled jumps off a ski jump into the aurora; landed on a library, its books come first
-  const jump = useSkyJump({ planet: 'pluto', active: mounted && phase === 'sled' && !reading, people: everyone });
+  const jump = useSkyJump({ planet: 'pluto', active: mounted && phase === 'sled' && !reading, people: everyone, continues: true, tilt });
   const books = useMemo(() => showBooks(jump.people), [jump.people]);
   const digests = useMemo(() => books.map(digestOf), [books]);
   const ownColour = colourOf(own?.works[0]);
@@ -480,7 +481,7 @@ export function PlutoShow({ people, own, onClose, auto }: { people: HomePerson[]
           data-phase={phase}
         >
           {phase === 'meteor' && voice.current && beat.current && <Meteor books={books} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} ov={ov} onRead={openBook} />}
-          {phase === 'sled' && !jump.away && voice.current && beat.current && <SnowSled key={jump.rideKey} books={books} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held || jump.busy} colour={ownColour} ov={ov} tilt={tilt} onRead={openBook} />}
+          {phase === 'sled' && !jump.away && voice.current && beat.current && <SnowSled key={jump.rideKey} carry={jump.carry} books={books} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held || jump.busy} colour={ownColour} ov={ov} tilt={tilt} onRead={openBook} />}
 
           {/* top bar */}
           <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
@@ -1415,6 +1416,7 @@ function SnowSled({
   ov,
   tilt,
   onRead,
+  carry,
 }: {
   books: ShowBook[];
   digests: Digest[];
@@ -1426,6 +1428,8 @@ function SnowSled({
   ov: number;
   tilt: boolean;
   onRead: (b: ShowBook) => void;
+  /** client 2026-12-08 (着地したら旅の続き): kept across a sky jump's landing (where you were; the beat plays on) */
+  carry?: { current: Record<string, unknown> };
 }) {
   const n = books.length;
   const canvas = useRef<HTMLCanvasElement | null>(null);
@@ -1433,10 +1437,14 @@ function SnowSled({
   const [ready, setReady] = useState(false);
   const [hint, setHint] = useState(true);
   const [up, setUp] = useState<{ k: number; i: number; out: boolean } | null>(null);
-  const [met, setMet] = useState(0);
+  // landed from a sky jump: back where you were across, the books you had met still counted
+  const kept0 = carried<{ x: number; h: number; met: number } | null>(carry?.current, 'plutoSled', null);
+  const [met, setMet] = useState(kept0?.met ?? 0);
+  const metRef = useRef(met);
+  metRef.current = met;
   const art = useRef<SledArt>({ sky: null, skyWide: null, trees: [], posts: [], figs: [], rider: null, glow: null, warm: null, flake: null });
   const input = useRef({ drag: null as null | { x: number; y: number; t: number }, keys: { l: false, r: false, brake: false }, tilt: 0 });
-  const st = useRef({ s: { x: 0, h: 0, z: 0 } as Sled, upAt: -1e9, upI: -1, upLen: 0, readAt: -1, ducked: null as boolean | null, lastH: 0, flakes: [] as Flake[], puffs: [] as { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number }[] });
+  const st = useRef({ s: { x: kept0?.x ?? 0, h: kept0?.h ?? 0, z: 0 } as Sled, upAt: -1e9, upI: -1, upLen: 0, readAt: -1, ducked: null as boolean | null, lastH: 0, flakes: [] as Flake[], puffs: [] as { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number }[] });
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const hiss = useRef<SnowHiss | null>(null);
@@ -1448,6 +1456,15 @@ function SnowSled({
     const id = setTimeout(() => setHint(false), 7000);
     return () => {
       clearTimeout(id);
+      // a sky jump's landing hands the sled over to its next mount: the beat plays on, where you were is saved
+      if (carry) {
+        carry.current.plutoSled = { x: st.current.s.x, h: st.current.s.h, met: metRef.current };
+        if (isHandoff(carry.current)) {
+          hiss.current?.stop();
+          hiss.current = null;
+          return;
+        }
+      }
       beat.to(0, 0.3);
       setTimeout(() => beat.stop(), 700);
       hiss.current?.stop();

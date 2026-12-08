@@ -53,6 +53,7 @@ import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { loadDecoded } from './RaceView';
 import { Motes, beatPulse } from './stage/Motes';
 import { useSkyJump } from './stage/SkyJump';
+import { carried, isHandoff } from '@/lib/player/skyJump';
 import { AnimeCutIn, useStageScale } from './stage';
 import { TheaterRoom } from './TheaterRoom';
 
@@ -365,7 +366,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
   const screen = useRef<DigestScreen | null>(null);
   const beat = useRef<MarsBeat | null>(null);
   // client 2026-12-08 (上空ジャンプ): the UFO shoots up a light pillar; landed on a theater district, its films come first
-  const jump = useSkyJump({ planet: 'mars', active: mounted && phase === 'chase' && !theater, people });
+  const jump = useSkyJump({ planet: 'mars', active: mounted && phase === 'chase' && !theater, people, continues: true, tilt });
   const films = useMemo(() => {
     const list = showFilms(jump.people);
     // the local preview only: ?showFilm=<url> puts a member's film first (a digest seen playing from its point)
@@ -479,7 +480,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
           data-phase={phase}
         >
           {phase === 'chase' && !jump.away && screen.current && beat.current && (
-            <UfoChase key={jump.rideKey} films={films} screen={screen.current} gen={gen} paused={paused || held || jump.busy} beat={beat.current} disc={ownDisc} colour={ownColour} ov={ov} tilt={tilt} onTheater={openTheater} />
+            <UfoChase key={jump.rideKey} carry={jump.carry} films={films} screen={screen.current} gen={gen} paused={paused || held || jump.busy} beat={beat.current} disc={ownDisc} colour={ownColour} ov={ov} tilt={tilt} onTheater={openTheater} />
           )}
           {phase === 'drive' && screen.current && beat.current && (
             <DriveIn films={films} people={people} ownId={own?.id ?? null} ownRider={ownRider} screen={screen.current} gen={gen} paused={paused || held} beat={beat.current} ov={ov} onTheater={openTheater} onLeave={leave} />
@@ -902,6 +903,7 @@ function UfoChase({
   ov,
   tilt,
   onTheater,
+  carry,
 }: {
   films: ShowFilm[];
   screen: DigestScreen;
@@ -914,6 +916,8 @@ function UfoChase({
   ov: number;
   tilt: boolean;
   onTheater: (f: ShowFilm) => void;
+  /** client 2026-12-08 (着地したら旅の続き): kept across a sky jump's landing (where you were; the beat plays on) */
+  carry?: { current: Record<string, unknown> };
 }) {
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const vidBox = useRef<HTMLDivElement | null>(null);
@@ -924,7 +928,9 @@ function UfoChase({
   const [passed, setPassed] = useState(0);
   const art = useRef<ChaseArt>({ sky: null, skyWide: null, far: null, mid: null, haze: null, towers: [], arch: null, ring: null, bridge: null, frames: [], discs: [], rider: null, glow: null, posters: [] });
   const input = useRef({ drag: null as null | { x: number; y: number }, keys: { l: false, r: false, u: false, d: false }, tiltX: 0, tiltY: 0 });
-  const st = useRef({ f: { x: 0, y: -0.1, vx: 0, vy: 0, z: 0 } as Flyer, live: -1, burstAt: -1e9, burstFilm: -1, saidAt: 0, W: 390, H: 844, dpr: 1, discX: 0, discY: 0, ducked: null as boolean | null });
+  // landed from a sky jump: back where you were across and up (the canyon starts again with that place's films first)
+  const kept0 = carried<{ x: number; y: number } | null>(carry?.current, 'marsChase', null);
+  const st = useRef({ f: { x: kept0?.x ?? 0, y: kept0?.y ?? -0.1, vx: 0, vy: 0, z: 0 } as Flyer, live: -1, burstAt: -1e9, burstFilm: -1, saidAt: 0, W: 390, H: 844, dpr: 1, discX: 0, discY: 0, ducked: null as boolean | null });
   const n = films.length;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -950,6 +956,11 @@ function UfoChase({
     const id = setTimeout(() => setHint(false), 5200);
     return () => {
       clearTimeout(id);
+      // a sky jump's landing hands the chase over to its next mount: the beat plays on, where you were is saved
+      if (carry) {
+        carry.current.marsChase = { x: st.current.f.x, y: st.current.f.y };
+        if (isHandoff(carry.current)) return;
+      }
       beat.to(0, 0.3);
       setTimeout(() => beat.stop(), 700);
     };

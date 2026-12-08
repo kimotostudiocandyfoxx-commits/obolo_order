@@ -40,6 +40,7 @@ import { SCENE_FADE_S, sceneIndex, scenesFor } from '@/lib/player/race/scenery';
 import { captionFor } from './LyricBurst';
 import { useStageScale } from './stage';
 import { countAsked, countDone } from '@/lib/player/loadCount';
+import { carried, isHandoff } from '@/lib/player/skyJump';
 import type { CypherPerson } from './CypherView';
 
 /**
@@ -48,7 +49,7 @@ import type { CypherPerson } from './CypherView';
  * view on it) down a course whose surface is a record — fine grooves, a glossy vinyl sheen, label-coloured rims — under
  * Saturn's sky, over gentle hills. The kororins come in ROWS of three across the lanes, each row arriving on a bar
  * line: steer into the one you want to hear and it takes the mic on the next bar (the cypher engine in manual mode,
- * the same rap voices); the other two come back in later rows. Right on a kororin's line = 「ジャスト」, a small boost;
+ * the same rap voices); the other two come back in later rows. Right on a kororin's line = a small boost and a bigger burst (no judgement words since 2026-12-08);
  * a ring gate passed on the beat flashes. A lap ends when everyone was heard, with the order you picked them.
  * Steering: drag left-right, ← →, or tilt (asked once); a gentle assist only settles you on a lane when you let go.
  * An original look (a record course, Saturn-ring gates, a tonearm kart) — not any existing kart game.
@@ -85,6 +86,8 @@ export const raceBudget = (W: number, H: number) =>
   Math.max(1, Math.min(typeof window === 'undefined' ? 2 : Math.min(2, window.devicePixelRatio || 1), Math.sqrt(2.4e6 / Math.max(1, W * H)), Math.min(W, H) > 700 ? 1.5 : 2));
 
 type Phase = 'load' | 'ready' | 'play' | 'end';
+/** what a race hands over to its next mount on a sky jump's landing (client 2026-12-08: 着地したら旅の続き) */
+type RaceKept = { engine: CypherEngine; hum: EngineHum | null; singers: CypherPerson[]; mode: CypherMode; seed: number; z: number; x: number; heard: number[]; picked: number[] };
 
 /**
  * the race's layout on a screen: the horizon, the kart's width (round 3: right in front of the camera, much bigger), the
@@ -164,19 +167,30 @@ interface Preview {
 const isDeviceOrientation = () => typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
 const hoverMouse = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
-export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false }: { people: CypherPerson[]; mode: CypherMode; onClose: () => void; /** client 2026-12-08 (home polish): got into the record kart on the home — no start screen, a 3・2・1 and off */ autoGo?: boolean; /** client 2026-12-08 (上空ジャンプ): covered by the jump — the track is not drawn */ frozen?: boolean }) {
+export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false, carry }: { people: CypherPerson[]; mode: CypherMode; onClose: () => void; /** client 2026-12-08 (着地したら旅の続き): kept across a sky jump's landing — the race (its beat, singers, who was heard, where you were) carries on */ carry?: { current: Record<string, unknown> }; /** client 2026-12-08 (home polish): got into the record kart on the home — no start screen, a 3・2・1 and off */ autoGo?: boolean; /** client 2026-12-08 (上空ジャンプ): covered by the jump — the track is not drawn */ frozen?: boolean }) {
   const frozenRef = useRef(frozen);
   frozenRef.current = frozen;
   // client 2026-12-07: the race has its own driving beats (psytrance), a different one each run; the picked mode keeps
   // its voices and speed
-  const [mode, setMode] = useState<CypherMode>(() => withBeat(picked, 'race', RACE_BEATS));
-  const singers = useMemo(() => people.filter((p) => voiceOf(p)).slice(0, 12), [people]);
-  const [phase, setPhase] = useState<Phase>('load');
+  // landed from a sky jump: the race carries on (no new 3・2・1) — the same beat engine, singers and progress
+  const [kept] = useState<RaceKept | null>(() => {
+    const k = carry && isHandoff(carry.current) ? carried<RaceKept | null>(carry.current, 'saturnRace', null) : null;
+    if (carry) delete carry.current.saturnRace;
+    return k;
+  });
+  const [mode, setMode] = useState<CypherMode>(() => kept?.mode ?? withBeat(picked, 'race', RACE_BEATS));
+  const singersNew = useMemo(() => people.filter((p) => voiceOf(p)).slice(0, 12), [people]);
+  const singers = kept ? kept.singers : singersNew;
+  const [phase, setPhase] = useState<Phase>(kept ? 'play' : 'load');
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  /** the race's live progress (written by the loop), saved for the next mount on a sky jump's hand-off */
+  const progress = useRef<{ z: number; x: number; heard: number[]; picked: number[] }>({ z: kept?.z ?? 0, x: kept?.x ?? 0, heard: kept?.heard ?? [], picked: kept?.picked ?? [] });
   const [onMic, setOnMic] = useState(-1);
   const [, setHeard] = useState(0);
   const [mounted, setMounted] = useState(false);
   const [back, setBack] = useState<string | null>(null);
-  const [seed, setSeed] = useState(() => (Date.now() & 0xffff) | 1);
+  const [seed, setSeed] = useState(() => kept?.seed ?? (Date.now() & 0xffff) | 1);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [callout, setCallout] = useState<{ text: string; k: number } | null>(null);
   const [order, setOrder] = useState<number[]>([]);
@@ -345,16 +359,34 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
     const t = setTimeout(() => setCut((c) => (c?.out ? null : c)), 380);
     return () => clearTimeout(t);
   }, [onMic]);
+  const singersRef = useRef(singers);
+  singersRef.current = singers;
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+  const seedRef = useRef(seed);
+  seedRef.current = seed;
   useEffect(
     () => () => {
+      if (carry && isHandoff(carry.current) && phaseRef.current === 'play' && engine.current) {
+        const kp: RaceKept = { engine: engine.current, hum: hum.current, singers: singersRef.current, mode: modeRef.current, seed: seedRef.current, ...progress.current };
+        carry.current.saturnRace = kp;
+        return;
+      }
       engine.current?.stop();
       hum.current?.stop();
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 
   // load the beat (the tap that opened the race already unlocked the sound)
   useEffect(() => {
+    if (kept) {
+      // carried on from before the jump: the same engine keeps playing; the hum too
+      engine.current = kept.engine;
+      hum.current = kept.hum;
+      return;
+    }
     const e = new CypherEngine(
       mode,
       singers.map((p) => ({ id: p.id, name: p.name, url: voiceOf(p)?.url ?? null })),
@@ -366,7 +398,10 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
       if (!ok) return onClose();
       setPhase('ready');
     });
-    return () => e.stop();
+    return () => {
+      if (carry && isHandoff(carry.current) && phaseRef.current === 'play') return;
+      e.stop();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -492,10 +527,10 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
     const g = cv.getContext('2d', { alpha: false, desynchronized: true })!;
     let raf = 0;
     let last = -1;
-    let z = 0;
-    let x = 0;
+    let z = progress.current.z;
+    let x = progress.current.x;
     let inpS = 0;
-    let camS = 0;
+    let camS = x;
     let camV = 0;
     let shake = 0;
     let boost = 0;
@@ -503,9 +538,21 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
     // the next row's arrival (beat time, as state().t): one row at a time, arriving when the last voice ends
     let nextAt: number | null = null;
     let waitFor: { who: number; at: number } | null = null;
+    const heardSet = new Set<number>(progress.current.heard);
+    const picked: number[] = progress.current.picked.slice();
+    progress.current.picked = picked;
+    // after a landing, the landed place's makers come first: the first of them (in `people`, landed first) not yet heard
     let cursor = 0;
-    const heardSet = new Set<number>();
-    const picked: number[] = [];
+    if (kept) {
+      const ids = new Map(singers.map((p, i) => [p.id, i] as const));
+      for (const p of people) {
+        const i = ids.get(p.id);
+        if (i != null && !heardSet.has(i)) {
+          cursor = i;
+          break;
+        }
+      }
+    }
     // the scenery section shown, the one it is fading from, and when the fade began (performance.now ms)
     let sceneAt = 0;
     let scenePrev = -1;
@@ -638,6 +685,8 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
       // the course always runs at SPEED (rows are placed by time at this speed, so they reach the kart on their beat);
       // a boost is only seen and heard — the kart surges forward on screen, more speed lines — never a change of pace
       z += SPEED * dt;
+      progress.current.z = z;
+      progress.current.x = x;
       hum.current?.set(1 + boost);
 
       if (T) T.push(['rows', performance.now()]);
@@ -682,6 +731,7 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
         picked.push(who);
         if (!heardSet.has(who)) {
           heardSet.add(who);
+          progress.current.heard = [...heardSet];
           setHeard(heardSet.size);
         }
         const just = isJust(off);
@@ -980,7 +1030,7 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
     };
   });
 
-  // the callout ("ジャスト！" / the name) fades by itself
+  // the callout (the name of whoever was picked) fades by itself
   useEffect(() => {
     if (!callout) return;
     const t = setTimeout(() => setCallout(null), 900);
