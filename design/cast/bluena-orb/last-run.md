@@ -1,8 +1,6 @@
-# UI art — 2026-12-08T11:43:35.568Z
+# UI art — 2026-12-08T11:52:22.741Z
 
-openai:gpt-image@2.5-sunburst / 4枚 / 約33円
+openai:gpt-image@2.5-sunburst / 2枚 / 約16円
 
-- ✅ orb-closed
-- ✅ orb-closed-b
-- ✅ orb-open
-- ✅ orb-opening
+- ✅ phone
+- ✅ phone-b
