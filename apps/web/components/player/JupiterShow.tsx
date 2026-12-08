@@ -139,6 +139,8 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
   // again there with its people's arts first
   const basePeople = useMemo(() => peopleOfArts(allArts), [allArts]);
   const jump = useSkyJump({ planet: 'jupiter', active: mounted && phase === 'play' && play === 'journey', people: basePeople });
+  const jumpBusy = useRef(false);
+  jumpBusy.current = jump.busy;
   const arts = useMemo(() => (jump.rideKey ? showArtsOf(jump.people) : allArts).filter((a) => galleryPic('jupiter', a.work)).slice(0, previewCount() ?? MAX_ARTS), [allArts, jump.rideKey, jump.people]);
   const [seen, setSeen] = useState<number[]>([]);
   const [reveal, setReveal] = useState<{ art: number; out: boolean; k: number } | null>(null);
@@ -596,6 +598,11 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     const auto = previewFlag('showAuto') === '1';
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
+      // the sky jump covers the forest: nothing is drawn under it
+      if (jumpBusy.current) {
+        last = now;
+        return;
+      }
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
       const g = game.current;

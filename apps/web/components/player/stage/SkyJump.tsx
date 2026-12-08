@@ -90,6 +90,12 @@ export function useSkyJump<P extends { id: string } = HomePerson>(o: { planet: H
   const carry = useRef<Record<string, unknown>>({});
   const base = people ?? o.people;
   const can = !!env?.source && env.planet === o.planet;
+  // the jump's pictures and places get ready while the ride runs (after its own start has settled)
+  useEffect(() => {
+    if (!can || !o.active || !env?.source) return;
+    const tm = window.setTimeout(() => void prepareSkyJump(o.planet, env.source!, env.me ?? null), 2500);
+    return () => window.clearTimeout(tm);
+  }, [can, o.active, o.planet, env]);
   const start = useCallback(() => {
     if (phase !== 'idle') return;
     setPhase('lift');
@@ -327,6 +333,63 @@ function mirrored(i: HTMLImageElement): HTMLCanvasElement {
   return c;
 }
 
+/** a picture drawn once at most `max` px on its longer side (the islands: small on screen, big files) */
+function shrunk(i: HTMLImageElement | null, max: number): HTMLCanvasElement | null {
+  if (!i) return null;
+  const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(i.naturalWidth * k));
+  c.height = Math.max(1, Math.round(i.naturalHeight * k));
+  c.getContext('2d')!.drawImage(i, 0, 0, c.width, c.height);
+  return c;
+}
+
+interface Prepared {
+  places: SkyPlace[];
+  pics: Map<string, HTMLCanvasElement | null>;
+  ride: HTMLImageElement | null;
+  me: HTMLImageElement | null;
+  sea: HTMLImageElement | null;
+  circle: HTMLImageElement | null;
+  wing: HTMLImageElement | null;
+  whale: HTMLImageElement | null;
+  ramp: HTMLImageElement | null;
+}
+const prepCache = new WeakMap<SkySource, Map<string, Promise<Prepared>>>();
+
+/**
+ * everything the jump draws, fetched and decoded while the ride is still running (the button showing), so the lift-off
+ * does not stutter on its first frames; kept per sky source and planet
+ */
+export function prepareSkyJump(planet: HomePlanet, source: SkySource, me: string | null): Promise<Prepared> {
+  let m = prepCache.get(source);
+  if (!m) prepCache.set(source, (m = new Map()));
+  const key = `${planet}|${me ?? ''}`;
+  let p = m.get(key);
+  if (!p) {
+    const spec = LIFT[planet];
+    p = (async () => {
+      const places = await source
+        .sky()
+        .then((v) => layoutPlaces(v.continents))
+        .catch(() => [] as SkyPlace[]);
+      const [ride, mePic, sea, circle, wing, whale, ramp, ...pics] = await Promise.all([
+        img(spec.ride),
+        img(me),
+        img(`/planets/continents/${planet}/sea.webp`),
+        spec.kind === 'wings' ? img(SKY_JUMP_ART.circle) : null,
+        spec.kind === 'wings' ? img(SKY_JUMP_ART.wing) : null,
+        spec.kind === 'spout' ? img(SKY_JUMP_ART.whale) : null,
+        spec.kind === 'ramp' ? img(SKY_JUMP_ART.ramp) : null,
+        ...places.map((pl) => img(pl.picture)),
+      ]);
+      return { places, pics: new Map(places.map((pl, i) => [pl.key, shrunk(pics[i] ?? null, 460)])), ride, me: mePic, sea, circle, wing, whale, ramp };
+    })();
+    m.set(key, p);
+  }
+  return p;
+}
+
 type Art = {
   ride: HTMLImageElement | null;
   me: HTMLImageElement | null;
@@ -338,7 +401,7 @@ type Art = {
   ramp: HTMLImageElement | null;
   glow: HTMLCanvasElement | null;
   puff: HTMLCanvasElement | null;
-  places: Map<string, HTMLImageElement | null>;
+  places: Map<string, HTMLCanvasElement | null>;
   land: HTMLImageElement | null;
 };
 
@@ -396,36 +459,25 @@ function SkyJumpLayer({
     st.current.t0 = performance.now();
   }, [phase]);
 
-  // the pictures and the places
+  // the pictures and the places (got ready while the ride was running: prepareSkyJump)
   useEffect(() => {
     let live = true;
     const A = art.current;
     A.glow = glowDot(spec.glow);
     A.puff = cloudPuff(256);
-    void Promise.all([img(spec.ride), img(me), img(`/planets/continents/${planet}/sea.webp`)]).then(([r, m, s]) => {
+    void prepareSkyJump(planet, source, me).then((p) => {
       if (!live) return;
-      A.ride = r;
-      A.me = m;
-      A.sea = s;
+      A.ride = p.ride;
+      A.me = p.me;
+      A.sea = p.sea;
+      A.circle = p.circle;
+      A.wingL = p.wing;
+      A.wingR = p.wing ? mirrored(p.wing) : null;
+      A.whale = p.whale;
+      A.ramp = p.ramp;
+      for (const [k, v] of p.pics) A.places.set(k, v);
+      setPlaces(p.places);
     });
-    if (spec.kind === 'wings')
-      void Promise.all([img(SKY_JUMP_ART.circle), img(SKY_JUMP_ART.wing)]).then(([c, w]) => {
-        if (!live) return;
-        A.circle = c;
-        A.wingL = w;
-        A.wingR = w ? mirrored(w) : null;
-      });
-    if (spec.kind === 'spout') void img(SKY_JUMP_ART.whale).then((w) => live && (A.whale = w));
-    if (spec.kind === 'ramp') void img(SKY_JUMP_ART.ramp).then((w) => live && (A.ramp = w));
-    source
-      .sky()
-      .then((v) => {
-        if (!live) return;
-        const ps = layoutPlaces(v.continents);
-        setPlaces(ps);
-        for (const p of ps) void img(p.picture).then((i) => A.places.set(p.key, i));
-      })
-      .catch(() => live && setPlaces([]));
     return () => {
       live = false;
     };
@@ -609,10 +661,15 @@ function SkyJumpLayer({
     if (!cv || !ctx) return;
     let raf = 0;
     let last = performance.now();
+    // the pixel budget: lower on a slow phone (checked every 1.2 s)
+    let budget = 2.2e6;
+    let frames = 0;
+    let slow = 0;
+    let checkAt = last + 1200;
     const fit = () => {
       const W = window.innerWidth;
       const H = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.2e6 / (W * H)));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget / (W * H)));
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       view.current = { W, H, dpr, U: Math.max(W, H) * 0.62 + Math.min(W, H) * 0.38 };
@@ -621,6 +678,7 @@ function SkyJumpLayer({
     window.addEventListener('resize', fit);
     const s = st.current;
     const A = art.current;
+    const seaPre = { key: '', c: null as HTMLCanvasElement | null, q: 0.5 };
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
@@ -630,6 +688,17 @@ function SkyJumpLayer({
       if (held) {
         s.t0 += dt * 1000;
         return;
+      }
+      frames++;
+      if (dt > 0.021) slow++;
+      if (now > checkAt) {
+        if (slow > frames * 0.3 && budget > 0.6e6) {
+          budget *= 0.65;
+          fit();
+        }
+        frames = 0;
+        slow = 0;
+        checkAt = now + 1200;
       }
       const { W, H, dpr } = view.current;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -652,7 +721,12 @@ function SkyJumpLayer({
         if (p?.key !== s.under?.key) {
           s.under = p;
           setUnder(p);
-          if (p) chime([1318, 1760], 0.12, 0.06);
+          if (p) {
+            chime([1318, 1760], 0.12, 0.06);
+            // its landed scene, early (it is likely the one you will land on)
+            A.land = null;
+            void img(p.land).then((i) => s.under?.key === p.key && (A.land = i));
+          }
         }
         drawSky(ctx, W, H, t, dt, 1);
       } else if (s.phase === 'land') {
@@ -714,9 +788,12 @@ function SkyJumpLayer({
         c.globalAlpha = 1 - clamp((u - 0.62) / 0.12, 0, 1);
         c.translate(bx, by + vh * 0.32);
         if (A.circle) {
-          c.rotate(t * 0.6);
-          c.scale(1, 0.38);
-          c.drawImage(A.circle, -cr, -cr, cr * 2, cr * 2);
+          // the painted circle is already seen at a slant: it breathes and glows (two copies, one a little bigger)
+          const ch = (cr * 2 * A.circle.naturalHeight) / A.circle.naturalWidth;
+          const br = 1 + Math.sin(t * 5) * 0.03;
+          c.drawImage(A.circle, -cr * br, (-ch / 2) * br, cr * 2 * br, ch * br);
+          c.globalAlpha *= 0.35 + Math.sin(t * 3) * 0.15;
+          c.drawImage(A.circle, -cr * 1.12, -ch * 0.56, cr * 2.24, ch * 1.12);
         } else drawCircleCode(c, cr, t, spec.glow);
         c.restore();
         vy = by - vh * 0.08 * Math.sin(ready * Math.PI) - easeIn(go) * (by + vh * 1.8);
@@ -783,7 +860,13 @@ function SkyJumpLayer({
         c.save();
         c.globalAlpha = 1 - clamp((u - 0.6) / 0.15, 0, 1);
         aurora(c, W, H, t, rise);
-        c.fillStyle = '#f4f7ff';
+        const sg = c.createLinearGradient(bx - vw, by - vh, bx + vw * 0.6, H);
+        sg.addColorStop(0, '#ffffff');
+        sg.addColorStop(0.45, '#dfe6ff');
+        sg.addColorStop(1, '#9aa6e6');
+        c.fillStyle = sg;
+        c.shadowColor = '#c9f7ff';
+        c.shadowBlur = 0;
         c.beginPath();
         c.moveTo(0, H);
         c.lineTo(0, by + vh * 0.9);
@@ -814,7 +897,7 @@ function SkyJumpLayer({
         c.globalAlpha = wash;
         skyGradient(c, W, H);
         c.restore();
-        streaks(c, W, H, t, wash, '#ffffff');
+        if (kind !== 'climb') streaks(c, W, H, t, wash, '#ffffff');
       }
       // and then the sky map comes in under you
       const inU = clamp((u - coverU) / (1 - coverU), 0, 1);
@@ -894,9 +977,25 @@ function SkyJumpLayer({
       skyGradient(c, W, H);
       if (A.sea) {
         // the sea picture covers the world, scrolled with you
-        const k = Math.max(Ww / A.sea.naturalWidth, Wh / A.sea.naturalHeight);
-        c.globalAlpha = 0.92;
-        c.drawImage(A.sea, -cx, -cy, A.sea.naturalWidth * k, A.sea.naturalHeight * k);
+        // it covers the world and a screen more round it (you can fly to the very edge); drawn once at half size,
+        // then only the part on screen is copied each frame
+        const mw = Ww + W * 1.2;
+        const mh = Wh + H * 1.2;
+        const key = `${Math.round(mw)}x${Math.round(mh)}`;
+        if (seaPre.key !== key) {
+          const q = 0.5;
+          const o = document.createElement('canvas');
+          o.width = Math.round(mw * q);
+          o.height = Math.round(mh * q);
+          const k = Math.max(o.width / A.sea.naturalWidth, o.height / A.sea.naturalHeight);
+          o.getContext('2d')!.drawImage(A.sea, 0, 0, A.sea.naturalWidth * k, A.sea.naturalHeight * k);
+          Object.assign(seaPre, { key, c: o, q });
+        }
+        if (seaPre.c) {
+          const q = seaPre.q;
+          c.globalAlpha = 0.92;
+          c.drawImage(seaPre.c, (cx + W * 0.6) * q, (cy + H * 0.6) * q, W * q, H * q, 0, 0, W, H);
+        }
         c.globalAlpha = 1;
       }
       // the places
@@ -920,7 +1019,7 @@ function SkyJumpLayer({
         const pic = A.places.get(p.key);
         const sc = on ? 1.08 : 1;
         if (pic) {
-          const ih = (iw * pic.naturalHeight) / pic.naturalWidth;
+          const ih = (iw * pic.height) / pic.width;
           c.drawImage(pic, px - (iw * sc) / 2, py - (ih * sc) / 2 + bob, iw * sc, ih * sc);
         } else {
           c.fillStyle = 'rgba(255,255,255,.25)';
@@ -944,7 +1043,7 @@ function SkyJumpLayer({
       // clouds drifting under you (parallax)
       if (A.puff) {
         c.globalAlpha = 0.38;
-        for (let i = 0; i < 7; i++) {
+        for (let i = 0; i < 4; i++) {
           const pw = U * (0.42 + hash01(i * 3) * 0.3);
           const ph = pw * 0.62;
           const wx = (hash01(i * 7 + 1) * (Ww + pw) - cx * 1.25 + t * U * 0.012 * (1 + i * 0.2)) % (Ww + pw);
@@ -971,7 +1070,7 @@ function SkyJumpLayer({
           const m = 34;
           // where the line from the ring to the place leaves the screen (inset)
           const kx = Math.cos(a) > 0 ? (W - m - rx) / Math.cos(a) : (m - rx) / Math.cos(a);
-          const ky = Math.sin(a) > 0 ? (H - m - 70 - ry) / Math.sin(a) : (m + 70 - ry) / Math.sin(a);
+          const ky = Math.sin(a) > 0 ? (H - m - 96 - ry) / Math.sin(a) : (m + 110 - ry) / Math.sin(a);
           const k = Math.min(Math.abs(kx), Math.abs(ky));
           const ex = rx + Math.cos(a) * k;
           const ey = ry + Math.sin(a) * k;
@@ -981,7 +1080,7 @@ function SkyJumpLayer({
           c.rotate(a);
           c.fillStyle = 'rgba(255,255,255,.92)';
           c.shadowColor = spec.glow;
-          c.shadowBlur = 10;
+          c.shadowBlur = 0;
           c.beginPath();
           c.moveTo(14, 0);
           c.lineTo(-6, -9);
@@ -1008,8 +1107,16 @@ function SkyJumpLayer({
       c.lineWidth = s.under ? 4 : 3;
       c.setLineDash(s.under ? [] : [10, 8]);
       c.lineDashOffset = -t * 30;
-      c.shadowColor = spec.glow;
-      c.shadowBlur = 14;
+      // a wide soft stroke under it for the glow (cheaper than a shadow blur)
+      c.save();
+      c.setLineDash([]);
+      c.strokeStyle = spec.glow;
+      c.globalAlpha = 0.35;
+      c.lineWidth = 12;
+      c.beginPath();
+      c.ellipse(rx, ry, rr * pulse * z, rr * 0.42 * pulse * z, 0, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
       c.beginPath();
       c.ellipse(rx, ry, rr * pulse * z, rr * 0.42 * pulse * z, 0, 0, Math.PI * 2);
       c.stroke();
@@ -1066,7 +1173,16 @@ function SkyJumpLayer({
         if (land) {
           const k = Math.max(W / land.naturalWidth, H / land.naturalHeight) * (1.15 - 0.1 * clamp((u - 0.38) / 0.6, 0, 1));
           c.drawImage(land, W / 2 - (land.naturalWidth * k) / 2, H / 2 - (land.naturalHeight * k) / 2, land.naturalWidth * k, land.naturalHeight * k);
-        } else skyGradient(c, W, H);
+        } else {
+          // no landed scene (not painted, or still coming): the sky and the place's own island, big
+          skyGradient(c, W, H);
+          const isle = s.chosen ? A.places.get(s.chosen.key) : null;
+          if (isle) {
+            const iw = Math.min(W, H) * 0.8;
+            const ih = (iw * isle.height) / isle.width;
+            c.drawImage(isle, W / 2 - iw / 2, H * 0.55 - ih / 2, iw, ih);
+          }
+        }
         c.restore();
       }
       const flash = Math.max(0, 1 - Math.abs(u - 0.5) / 0.08);
@@ -1101,8 +1217,8 @@ function SkyJumpLayer({
       if (A.puff) {
         c.save();
         c.globalAlpha = a * 0.85;
-        for (let i = 0; i < 9; i++) {
-          const pw = Math.max(W, H) * (0.35 + hash01(i * 5) * 0.4);
+        for (let i = 0; i < 6; i++) {
+          const pw = Math.max(W, H) * (0.3 + hash01(i * 5) * 0.28);
           const ph = pw * 0.62;
           const x = hash01(i * 3 + 1) * W;
           const y = ((hash01(i * 7 + 2) * (H + ph) + t * H * (1.4 + hash01(i) * 1.2)) % (H + ph)) - ph / 2;

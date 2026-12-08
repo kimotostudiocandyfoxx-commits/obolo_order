@@ -51,14 +51,14 @@ export interface LiftSpec {
 }
 
 export const LIFT: Record<HomePlanet, LiftSpec> = {
-  saturn: { ride: '/planets/home-objects/saturn-ride.webp', kind: 'ramp', line: 'ジャンプ台だ！', sky: ['#b9a6f2', '#ffd6ec'], glow: '#ffe7a8', at: [0.5, 0.78], size: 0.42 },
-  mercury: { ride: '/planets/home-objects/mercury-ride.webp', kind: 'wings', line: '魔法の羽で、空へ！', sky: ['#0b1b4d', '#3a6fd1'], glow: '#7ff3ff', at: [0.5, 0.74], size: 0.4 },
-  jupiter: { ride: '/planets/home-objects/jupiter-ride.webp', kind: 'climb', line: '雲の上まで、上昇！', sky: ['#6fb2ff', '#fff1c9'], glow: '#fff3b0', at: [0.5, 0.72], size: 0.46 },
-  mars: { ride: '/planets/home-objects/mars-ride.webp', kind: 'pillar', line: '光の柱で、上空へ！', sky: ['#190a2e', '#c2386b'], glow: '#ff7ad9', at: [0.5, 0.72], size: 0.46 },
-  venus: { ride: '/planets/home-objects/venus-ride.webp', kind: 'wave', line: 'でっかい波に乗って、空へ！', sky: ['#f7a8b8', '#ffe1b3'], glow: '#fff0c4', at: [0.5, 0.76], size: 0.44 },
-  neptune: { ride: '/planets/home-objects/neptune-ride.webp', kind: 'spout', line: 'クジラの潮吹きで、空高く！', sky: ['#0a2a52', '#2fb5c9'], glow: '#7ffff0', at: [0.5, 0.7], size: 0.42 },
-  pluto: { ride: '/planets/home-objects/pluto-ride.webp', kind: 'skijump', line: 'ジャンプ台から、オーロラへ！', sky: ['#120d38', '#5a4fb0'], glow: '#9dffcf', at: [0.5, 0.78], size: 0.44 },
-  uranus: { ride: '/planets/home-objects/uranus-ride.webp', kind: 'balloons', line: '風船がふくらんで、ふわっと空へ！', sky: ['#9fd8ff', '#ffd3ee'], glow: '#fff4fb', at: [0.5, 0.7], size: 0.36 },
+  saturn: { ride: '/planets/home-objects/saturn-ride.webp', kind: 'ramp', line: 'ジャンプ台だ！', sky: ['#b9a6f2', '#ffd6ec'], glow: '#ffe7a8', at: [0.5, 0.82], size: 0.42 },
+  mercury: { ride: '/planets/home-objects/mercury-ride.webp', kind: 'wings', line: '魔法の羽で、空へ！', sky: ['#0b1b4d', '#3a6fd1'], glow: '#7ff3ff', at: [0.45, 0.58], size: 0.4 },
+  jupiter: { ride: '/planets/home-objects/jupiter-ride.webp', kind: 'climb', line: '雲の上まで、上昇！', sky: ['#6fb2ff', '#fff1c9'], glow: '#fff3b0', at: [0.36, 0.6], size: 0.46 },
+  mars: { ride: '/planets/home-objects/mars-ride.webp', kind: 'pillar', line: '光の柱で、上空へ！', sky: ['#190a2e', '#c2386b'], glow: '#ff7ad9', at: [0.5, 0.8], size: 0.46 },
+  venus: { ride: '/planets/home-objects/venus-ride.webp', kind: 'wave', line: 'でっかい波に乗って、空へ！', sky: ['#f7a8b8', '#ffe1b3'], glow: '#fff0c4', at: [0.5, 0.82], size: 0.44 },
+  neptune: { ride: '/planets/home-objects/neptune-ride.webp', kind: 'spout', line: 'クジラの潮吹きで、空高く！', sky: ['#0a2a52', '#2fb5c9'], glow: '#7ffff0', at: [0.5, 0.56], size: 0.42 },
+  pluto: { ride: '/planets/home-objects/pluto-ride.webp', kind: 'skijump', line: 'ジャンプ台から、オーロラへ！', sky: ['#120d38', '#5a4fb0'], glow: '#9dffcf', at: [0.5, 0.84], size: 0.44 },
+  uranus: { ride: '/planets/home-objects/uranus-ride.webp', kind: 'balloons', line: '風船がふくらんで、ふわっと空へ！', sky: ['#9fd8ff', '#ffd3ee'], glow: '#fff4fb', at: [0.5, 0.76], size: 0.36 },
 };
 
 /** the shared pictures painted for the lift-offs (design/sky-jump-art-queue.json); missing ones are drawn in code */
