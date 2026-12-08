@@ -76,6 +76,7 @@ import { getApi } from "@/lib/api";
 import { isPlacePlanet } from "@/lib/player/places";
 import { registerShowOpener } from "@/lib/player/showOpener";
 import { HomeObjects } from "./HomeObjects";
+import { setBackground, setLayout, setStageBox } from "@/lib/planetTemplate/homeSet";
 import type { HomeObjectKind } from "@/lib/planetTemplate/homeObjects";
 import type { ShowAuto } from "@/lib/player/showStart";
 import { memberColourOfWork } from "@/lib/player/marsRoom";
@@ -948,8 +949,14 @@ export function PlanetTemplateHome({
 
   // client 2026-12-06 (H2, Saturn as good as Mars): Saturn's picture has its own box — sideways the record's back half
   // under the floor, upright a little closer so the record is bigger and the sky smaller (saturnHomeBox)
-  const sat = planet === "saturn" ? saturnHomeBox(size.W, size.H) : null;
-  const box = sat ? { w: sat.w, h: sat.h } : coverBox(size.W, size.H);
+  // client 2026-12-08 (ホームの設計): outside the story, a home repainted as a stage set (homeSet.ts) shows that painting
+  // (upright or wide) with its seat, vehicle and your place cut out and put back by HomeObjects; the story keeps the
+  // picture it was written on
+  const setLay = !story && !firstVisit ? setLayout(planet, size.W, size.H) : null;
+  const setBox = setLay ? setStageBox(planet, setLay, size.W, size.H) : null;
+  const homeArt = setLay ? setBackground(planet, setLay) : cfg.art.home;
+  const sat = planet === "saturn" && !(setLay === "w") ? saturnHomeBox(size.W, size.H) : null;
+  const box = sat ? { w: sat.w, h: sat.h } : setBox ? { w: setBox.w, h: setBox.h } : coverBox(size.W, size.H);
   const vars = {
     "--accent": cfg.accent,
     "--open-scale": cfg.openLook.scale,
@@ -964,7 +971,7 @@ export function PlanetTemplateHome({
     {stage && (
       <div
         className={s.wideBack}
-        style={{ backgroundImage: `url(${cfg.art.home})` }}
+        style={{ backgroundImage: `url(${homeArt})` }}
         aria-hidden
         data-testid="wide-back"
       />
@@ -1020,7 +1027,7 @@ export function PlanetTemplateHome({
         style={{
           width: box.w,
           height: box.h,
-          backgroundImage: `url(${cfg.art.home})`,
+          backgroundImage: `url(${homeArt})`,
           // client 2026-12-06 (H2): Saturn sideways — the record's back half under the floor, not below the screen
           ...(sat ? { top: sat.y0 + box.h / 2 } : {}),
         }}

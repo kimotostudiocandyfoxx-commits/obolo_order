@@ -113,6 +113,7 @@ export function HomeObjects({
           data-planet={planet}
           data-scene={scene === kind ? '1' : scene ? 'other' : undefined}
           data-tour={tourKind === kind ? '1' : undefined}
+          data-set={b.set ? '1' : undefined}
           style={{ left: b.l, top: b.t, width: b.w, height: b.h, '--i': i } as CSSProperties}
           aria-label={kind === 'mine' ? OBJECT_NAME[planet].mine : `${OBJECT_NAME[planet][kind]}（${OBJECT_WHAT[planet][kind]}）`}
           data-testid={`home-object-${kind}`}
@@ -137,14 +138,14 @@ export function HomeObjects({
             act(kind);
           }}
         >
-          {b.pad ? <i className={s.pad} aria-hidden /> : <i className={s.shadow} aria-hidden />}
+          {b.set ? null : b.pad ? <i className={s.pad} aria-hidden /> : <i className={s.shadow} aria-hidden />}
           <i className={s.glow} aria-hidden />
           <span className={s.bob}>
             {/* its own little life (the UFO's beam under it) */}
             {kind === 'ride' && planet === 'mars' && <i className={s.beam} aria-hidden />}
             <img
               className={s.pic}
-              src={objectArt(planet, kind)}
+              src={objectArt(planet, kind, W, H)}
               alt=""
               draggable={false}
               decoding="async"

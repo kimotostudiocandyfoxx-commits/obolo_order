@@ -5,6 +5,7 @@ import { marsSpotBox, MARS_SPOTS } from './marsSky';
 import { figScale, ROW_SPOTS, ROW_SPOTS_LAND, rowBox } from './rows';
 import { batiBox, BOTTOM_SAFE_PX, TOP_BAR_PX, uiScale } from './viewport';
 import BOXES from '../../public/planets/home-objects/boxes.json';
+import { setLayout, setObjectArt, setObjectBox } from './homeSet';
 
 /**
  * Client 2026-12-08 (ホームの設計): every planet's home has the same three things, so nobody reads a button —
@@ -78,7 +79,11 @@ export function objectAspect(planet: HomePlanet, kind: HomeObjectKind): number {
   return b ? b.w / b.h : 1;
 }
 
-export const objectArt = (planet: HomePlanet, kind: HomeObjectKind) => `/planets/home-objects/${planet}-${kind}.webp`;
+/** the thing's picture: on a home repainted as a stage set (homeSet.ts) its cut-out of that painting, else the separate cut-out */
+export const objectArt = (planet: HomePlanet, kind: HomeObjectKind, W?: number, H?: number) => {
+  const lay = W && H ? setLayout(planet, W, H) : null;
+  return lay ? setObjectArt(planet, lay, kind) : `/planets/home-objects/${planet}-${kind}.webp`;
+};
 
 type Box = { l: number; r: number; t: number; b: number };
 /** the drifting homes (rows.ts) */
@@ -102,7 +107,7 @@ export function residentBoxes(planet: HomePlanet, W: number, H: number): Box[] {
 /** the air kept between a thing and a resident, the {bati} button or another thing (px) */
 const GAP = 4;
 const cache = new Map<string, ObjectBoxOut>();
-interface ObjectBoxOut { l: number; r: number; t: number; b: number; w: number; h: number; cx: number; feet: number; flip: boolean; pad: boolean }
+interface ObjectBoxOut { l: number; r: number; t: number; b: number; w: number; h: number; cx: number; feet: number; flip: boolean; pad: boolean; /** painted into the home (homeSet.ts): exactly where it was painted */ set?: boolean }
 
 /**
  * a thing's box on a W×H screen (px): where its planet puts it, clear of the top bar and the bottom, never off the
@@ -113,6 +118,13 @@ export function objectBox(planet: HomePlanet, kind: HomeObjectKind, W: number, H
   const key = `${planet}-${kind}-${W}x${H}`;
   const hit = cache.get(key);
   if (hit) return hit;
+  // a home repainted as a stage set: the thing stands where it was painted (the residents' middle was left open for them)
+  const lay = setLayout(planet, W, H);
+  if (lay) {
+    const box = { ...setObjectBox(planet, lay, kind, W, H), flip: false, pad: false, set: true };
+    cache.set(key, box);
+    return box;
+  }
   const p = objectPlace(planet, kind, W, H);
   const k = figScale(W, H);
   const top0 = TOP_BAR_PX * uiScale(W, H) + 4;

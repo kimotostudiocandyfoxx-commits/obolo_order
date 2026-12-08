@@ -614,3 +614,17 @@
     animation: nameIn 0.3s reverse both;
   }
 }
+
+/* client 2026-12-08 (ホームの設計, the homes repainted as stage sets): a thing painted into the home is its own cut-out of
+   that painting, put back exactly where it was painted — it keeps still like the set it is (the seat and your place do
+   not bob, the vehicle only idles a little), and its own painted shadow is in the cut-out (no drawn shadow) */
+.obj[data-set='1'] .pic {
+  object-fit: fill;
+}
+.obj[data-set='1'][data-kind='seat'] .bob,
+.obj[data-set='1'][data-kind='mine'] .bob {
+  animation: none;
+}
+.obj[data-set='1'] .glow {
+  inset: -6% -8% -4%;
+}
