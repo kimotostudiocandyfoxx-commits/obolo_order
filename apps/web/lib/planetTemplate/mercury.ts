@@ -1,6 +1,7 @@
 import type { SongLyricLine, WorkTags } from '@obolo/shared';
 import { clamp, lerpPts, type AllowedArea } from './layout';
 import { makeBody, type FigureMotion } from './motion';
+import { setsOn } from './setMode';
 import { liftForBati } from './viewport';
 
 /**
@@ -146,7 +147,25 @@ export const HARBOUR_SPOTS_WIDE: readonly HarbourSpot[] = [
   [0.7, 0.42, 0.6, 0],
 ];
 const wide = (W: number, H: number) => W / H > 1.2;
-const spotsOf = (W: number, H: number) => (wide(W, H) ? HARBOUR_SPOTS_WIDE : HARBOUR_SPOTS);
+/** client 2026-12-08 (ホームの設計): the repainted harbour — the beach chair's pier low on the left, the lantern boat at its
+ * jetty and your island far out under the shore: the boats keep to the open sea (the same six places) */
+export const HARBOUR_SPOTS_SET: readonly HarbourSpot[] = [
+  [0.52, 0.72, 0.85, 1],
+  [0.7, 0.905, 1.2, 2],
+  [0.42, 0.56, 0.6, 0],
+  [0.66, 0.56, 0.6, 0],
+  [0.86, 0.71, 0.85, 1],
+  [0.24, 0.53, 0.55, 0],
+];
+export const HARBOUR_SPOTS_WIDE_SET: readonly HarbourSpot[] = [
+  [0.56, 0.72, 0.85, 1],
+  [0.43, 0.92, 1.15, 2],
+  [0.72, 0.92, 1.15, 2],
+  [0.44, 0.48, 0.6, 0],
+  [0.57, 0.45, 0.6, 0],
+  [0.86, 0.72, 0.85, 1],
+];
+const spotsOf = (W: number, H: number) => (setsOn() ? (wide(W, H) ? HARBOUR_SPOTS_WIDE_SET : HARBOUR_SPOTS_SET) : wide(W, H) ? HARBOUR_SPOTS_WIDE : HARBOUR_SPOTS);
 /** the home's figure slot (PlanetTemplateHome .fig: 104 × 120, its centre at the body, the mini HARBOUR_MINI_SCALE× its width at the bottom) */
 const FIG_W = 104;
 /** client 2026-12-06: the boats are detailed — bigger than other planets' residents (was 1.6), the front row big, the back row small */
@@ -172,7 +191,7 @@ const SQUEEZE_FROM = 0.4;
 const squeezeX = (x: number, q: number) => (x <= SQUEEZE_FROM ? x : SQUEEZE_FROM + (x - SQUEEZE_FROM) * q);
 const fitCache = new Map<string, { lift: number; squeeze: number }>();
 function harbourFit(all: readonly HarbourSpot[], W: number, H: number): { lift: number; squeeze: number } {
-  const key = `${W}x${H}`;
+  const key = `${W}x${H}${setsOn() ? 's' : ''}`;
   const hit = fitCache.get(key);
   if (hit) return hit;
   const boxOf = ([x0, bottom, size0]: HarbourSpot, lift: number, q: number) => {

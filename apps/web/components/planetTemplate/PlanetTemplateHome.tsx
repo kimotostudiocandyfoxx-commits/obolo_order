@@ -77,6 +77,7 @@ import { isPlacePlanet } from "@/lib/player/places";
 import { registerShowOpener } from "@/lib/player/showOpener";
 import { HomeObjects } from "./HomeObjects";
 import { setBackground, setLayout, setStageBox } from "@/lib/planetTemplate/homeSet";
+import { applySetMode } from "@/lib/planetTemplate/setMode";
 import type { HomeObjectKind } from "@/lib/planetTemplate/homeObjects";
 import type { ShowAuto } from "@/lib/player/showStart";
 import { memberColourOfWork } from "@/lib/player/marsRoom";
@@ -953,6 +954,8 @@ export function PlanetTemplateHome({
   // (upright or wide) with its seat, vehicle and your place cut out and put back by HomeObjects; the story keeps the
   // picture it was written on
   const setLay = !story && !firstVisit ? setLayout(planet, size.W, size.H) : null;
+  // the residents keep off the painted three (rows / marsSky / mercury set tables) while the set is on screen
+  applySetMode(!!setLay);
   const setBox = setLay ? setStageBox(planet, setLay, size.W, size.H) : null;
   const homeArt = setLay ? setBackground(planet, setLay) : cfg.art.home;
   const sat = planet === "saturn" && !(setLay === "w") ? saturnHomeBox(size.W, size.H) : null;

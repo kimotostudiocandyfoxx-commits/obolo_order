@@ -69,7 +69,10 @@ def prepare() -> None:
         # the edit's mask: white = paint here (as design/gpt-test-art-queue.json), the same size as the painting
         Image.fromarray(m).convert('RGB').save(os.path.join(CAST, f'{key}-mask.png'))
         cid = f'{key}-clean'
-        items[cid] = dict(id=cid, ja=f'{key} 3つを抜いた背景', model='openai:gpt-image@2.5-sunburst', w=w, h=h, size=[w, h], quality='high', always=False,
+        # a home painted INTO its own old picture (Saturn: the record floor stays exactly where its kororins hop): the old
+        # picture is the clean plate already
+        if not pk.get('clean'):
+          items[cid] = dict(id=cid, ja=f'{key} 3つを抜いた背景', model='openai:gpt-image@2.5-sunburst', w=w, h=h, size=[w, h], quality='high', always=False,
                           refs=[f'design/cast/home-set/{key}-{pk["v"]}.jpg'], mask=f'design/cast/home-set/{key}-mask.png', prompt=CLEAN_PROMPT)
         for k, (l, t, r, b) in boxes_px(pk, w, h, 0.012).items():
             crop = os.path.join(CAST, f'{key}-{k}-crop.jpg')
@@ -92,7 +95,9 @@ def export() -> None:
         h, w, _ = paint.shape
         clean_src = os.path.join(CAST, f'{key}-clean.jpg')
         mbw = Image.open(os.path.join(CAST, f'{key}-mask.png')).convert('L')
-        if os.path.exists(clean_src):
+        if pk.get('clean'):
+            clean = np.asarray(Image.open(os.path.join(CAST, pk['clean'])).convert('RGB').resize((w, h), Image.LANCZOS)).astype(np.float32)
+        elif os.path.exists(clean_src):
             edit = np.asarray(Image.open(clean_src).convert('RGB').resize((w, h), Image.LANCZOS)).astype(np.float32)
             soft = np.asarray(mbw.filter(ImageFilter.GaussianBlur(10))).astype(np.float32)[..., None] / 255
             clean = paint * (1 - soft) + edit * soft
@@ -121,7 +126,7 @@ def export() -> None:
             Image.fromarray(rgba[y0:y1, x0:x1], 'RGBA').save(os.path.join(PUB, f'{key}-{k}.webp'), quality=90, method=6)
             obj[k] = [round((l + x0) / w, 4), round((t + y0) / h, 4), round((l + x1) / w, 4), round((t + y1) / h, 4)]
         if len(obj) == 3:
-            sets.setdefault(planet, {})[lay] = dict(aw=9 if lay == 'p' else 16, ah=16 if lay == 'p' else 9, obj=obj)
+            sets.setdefault(planet, {})[lay] = dict(aw=9 if lay == 'p' else 16, ah=16 if lay == 'p' else 9, obj=obj, **({'sc': pk['sc']} if pk.get('sc') else {}))
     json.dump(sets, open(os.path.join(PUB, 'sets.json'), 'w'), indent=1)
     open(os.path.join(PUB, 'sets.json'), 'a').write('\n')
     print('exported', {p: list(v) for p, v in sets.items()})

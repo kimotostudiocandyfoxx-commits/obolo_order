@@ -22,6 +22,9 @@ interface SetArt {
   aw: number;
   ah: number;
   obj: Record<SetKind, Frac>;
+  /** drawn a little smaller than painted where the residents need the room (the seat about its bottom-left corner, the far
+   * two about their feet — the clean plate has the ground under them, so it still stands on its spot) */
+  sc?: Partial<Record<SetKind, number>>;
 }
 const ALL = SETS as Partial<Record<HomePlanet, Partial<Record<SetLayout, SetArt>>>>;
 
@@ -55,11 +58,15 @@ export function setStageBox(planet: HomePlanet, lay: SetLayout, W: number, H: nu
 
 /** one thing's box on the screen (px) */
 export function setObjectBox(planet: HomePlanet, lay: SetLayout, kind: SetKind, W: number, H: number) {
-  const [fl, ft, fr, fb] = ALL[planet]![lay]!.obj[kind];
+  const art = ALL[planet]![lay]!;
+  const [fl, ft, fr, fb] = art.obj[kind];
+  const sc = art.sc?.[kind] ?? 1;
   const b = setStageBox(planet, lay, W, H);
-  const l = b.x0 + fl * b.w;
-  const r = b.x0 + fr * b.w;
-  const t = b.y0 + ft * b.h;
+  const w0 = (fr - fl) * b.w * sc;
+  const h0 = (fb - ft) * b.h * sc;
   const bt = b.y0 + fb * b.h;
+  const l = kind === 'seat' ? b.x0 + fl * b.w : b.x0 + ((fl + fr) / 2) * b.w - w0 / 2;
+  const r = l + w0;
+  const t = bt - h0;
   return { l, r, t, b: bt, w: r - l, h: bt - t, cx: (l + r) / 2, feet: bt };
 }
