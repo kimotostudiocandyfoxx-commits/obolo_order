@@ -405,8 +405,7 @@ const PARTY_CSS = `
 .jpCard{position:absolute;left:50%;top:52%;width:44%;aspect-ratio:1;margin-left:-22%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.3,1.5,.5,1);transform:perspective(900px) rotateY(180deg)}
 .jpCard.jpTurn{transform:perspective(900px) rotateY(0deg) scale(1.12)}
 .jpBackFace,.jpFrontFace{position:absolute;inset:0;border-radius:6px;-webkit-backface-visibility:hidden;backface-visibility:hidden;border:6px solid #d9a43a;box-shadow:0 6px 16px rgba(0,0,0,.45)}
-.jpBackFace{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#6b3a14 0 10px,#7d4818 10px 20px)}
-.jpBackFace::after{content:'?';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd36b;font-weight:900;font-size:min(14vw,9vh)}
+.jpBackFace{transform:rotateY(180deg);border:0;border-radius:0;box-shadow:none;background:url(${SHOW_ASSET}/gift.webp) 50% 60%/contain no-repeat;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45)) drop-shadow(0 0 18px rgba(255,214,120,.45))}
 .jpFrontFace{background:#20140a}
 .jpFrontFace img{width:100%;height:100%;object-fit:contain}
 @media (prefers-reduced-motion: reduce){.jpCard{transition:none}}

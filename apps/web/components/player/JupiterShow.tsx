@@ -48,6 +48,7 @@ import { artTitleOf } from '@/lib/planetTemplate/jupiter';
 import { lookOfMe, type HomePerson } from '@/lib/planetTemplate/people';
 import { showArtsOf } from '@/lib/player/jupiter/showArts';
 import { useSkyJump } from './stage/SkyJump';
+import { barShift } from '@/lib/player/skyJump';
 import { getApi } from '@/lib/api';
 import { ownBack } from '@/lib/talk/ownBack';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
@@ -139,14 +140,20 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
   // client 2026-12-08 (上空ジャンプ): the plane climbs steeply through the clouds; landed on a forest, the journey starts
   // again there with its people's arts first
   const basePeople = useMemo(() => peopleOfArts(allArts), [allArts]);
-  const jump = useSkyJump({ planet: 'jupiter', active: mounted && phase === 'play' && play === 'journey', people: basePeople });
+  const [tilt, setTilt] = useState(false);
+  // client 2026-12-08 (着地したら旅の続き): the journey carries on after landing — the beat plays on, the plane stays in
+  // its stretch, only the butterflies change to the new forest's makers
+  const jump = useSkyJump({ planet: 'jupiter', active: mounted && phase === 'play' && play === 'journey', people: basePeople, continues: true, tilt });
   const jumpBusy = useRef(false);
   jumpBusy.current = jump.busy;
   const arts = useMemo(() => (jump.rideKey ? showArtsOf(jump.people) : allArts).filter((a) => galleryPic('jupiter', a.work)).slice(0, previewCount() ?? MAX_ARTS), [allArts, jump.rideKey, jump.people]);
+  const artsRef = useRef(arts);
+  artsRef.current = arts;
+  /** bumped on every landing: the frame loop forgets its butterfly sprites (they are kept by place in the list) */
+  const landRef = useRef(0);
   const [seen, setSeen] = useState<number[]>([]);
   const [reveal, setReveal] = useState<{ art: number; out: boolean; k: number } | null>(null);
   const [secChip, setSecChip] = useState<{ sec: JourneySec; k: number } | null>(null);
-  const [tilt, setTilt] = useState(false);
   const [hint, setHint] = useState(true);
   // sideways / a computer: the artwork stands on the right, the maker's cut-in on the left (they never overlap)
   const [wide, setWide] = useState(false);
@@ -255,6 +262,8 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     secSeen: 0,
     depth: 0,
     trans: null as null | { from: JourneySec; to: JourneySec; start: number },
+    /** just landed from a sky jump: the next wave is set a moment after the loop resumes */
+    landed: false,
   });
 
   const start = async () => {
@@ -307,15 +316,32 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     buzz('tap');
     setTimeout(() => setHint(false), 4200);
   };
-  // landed somewhere new (上空ジャンプ): the pictures were kept by place in the list — forget them, and fly again from there
+  // landed somewhere new (上空ジャンプ): the journey carries on (client 2026-12-08) — the beat plays on and the plane
+  // stays in its stretch; only the butterflies are the new forest's makers now (the pictures were kept by place in the
+  // list: forgotten, and loaded for the new list). The next wave comes a moment after the landing (the frame loop).
   useEffect(() => {
     if (!jump.rideKey) return;
     const p = pics.current;
     p.arts.clear();
     p.figs.clear();
-    beatRef.current?.stop();
-    beatRef.current = null;
-    void start();
+    landRef.current += 1;
+    const g = game.current;
+    if (!beatRef.current || !arts.length) {
+      // nothing to carry on (the journey had not started, or nothing here): start afresh
+      beatRef.current?.stop();
+      beatRef.current = null;
+      void start();
+      return;
+    }
+    g.left = arts.map((_, i) => i);
+    g.offered = new Map();
+    g.flyers = [];
+    g.reveal = null;
+    g.done = false;
+    g.landed = true;
+    setReveal(null);
+    setSeen([]);
+    void loadAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jump.rideKey]);
 
@@ -456,7 +482,8 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
       far = p.far ? hStrip(p.far, DH) : null;
       mid = p.mid ? hStrip(p.mid, Math.round(DH * (wide ? 0.62 : 0.5))) : null;
       front = p.front ? hStrip(p.front, Math.round(DH * (wide ? 0.42 : 0.34))) : null;
-      planeW = Math.round(Math.min(DW * (wide ? 0.3 : 0.64), DH * (wide ? 0.38 : 0.4)));
+      // the home's biplane fills its square more than the old plane did: a touch smaller, so the butterflies have room
+      planeW = Math.round(Math.min(DW * (wide ? 0.27 : 0.56), DH * (wide ? 0.34 : 0.35)));
       planeSide = p.side ? planeSprite(p.side, p.pilot ?? null, 'side', planeW) : null;
       built = { trunk: false, rear: false, floorBack: false, floorFront: false };
       buildLate();
@@ -516,7 +543,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
         // the maker themselves when their Jupiter figure is there; else the plain butterfly. The artwork keeps its
         // size while the butterfly got smaller (「でかすぎる」), so it stays readable.
         // Only the wings fold (like the home), cut where the figure's wings meet its body.
-        const it = arts[f.art];
+        const it = artsRef.current[f.art];
         const m = fig ? makerSprite(fig, Math.round(flyerPx * 1.2), it?.figure ?? null, it?.wings ?? null) : null;
         const plain = wings[f.colour] ?? wings[0] ?? blankWings();
         s = m
@@ -597,16 +624,45 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     const bt = beatSeconds(beat.mode.beat);
     const life = waveSeconds(beat.mode);
     const auto = previewFlag('showAuto') === '1';
+    let busyAt: number | null = null;
+    let seenLand = landRef.current;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
-      // the sky jump covers the forest: nothing is drawn under it
+      // the sky jump covers the forest: nothing is drawn under it; the music plays on, so when it is back (landed, or
+      // 〔もどる〕) every time anchor moves on by the wait in whole bars — it picks up where it was, still on the beat
+      // (client 2026-12-08: no jump ahead)
       if (jumpBusy.current) {
+        if (busyAt === null) busyAt = audioCtx()?.currentTime ?? now / 1000;
         last = now;
         return;
       }
+      const g = game.current;
+      if (busyAt !== null) {
+        const ac0 = audioCtx()?.currentTime ?? now / 1000;
+        const sh = barShift(ac0 - busyAt, bt * 4);
+        busyAt = null;
+        g.t0 += sh;
+        g.secStart += sh;
+        g.nextWave += sh;
+        if (g.endAt) g.endAt += sh;
+        if (g.trans) g.trans.start += sh;
+        if (g.reveal) {
+          g.reveal.start += sh;
+          g.reveal.end += sh;
+        }
+        for (const f of g.flyers) f.t0 += sh;
+        g.clock = ac0;
+        if (g.landed) {
+          g.landed = false;
+          g.nextWave = waveAt(ac0 + 1.4, g.t0, beat.mode);
+        }
+      }
+      if (seenLand !== landRef.current) {
+        seenLand = landRef.current;
+        flyerSprites.clear();
+      }
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
-      const g = game.current;
       buildLate();
       // the clock: smooth between the audio clock's coarse ticks, gently pulled back to it (no snapping)
       const ac = audioCtx()?.currentTime ?? g.clock + dt;
@@ -678,7 +734,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
               f.done = true;
               // the maker's voice (their title in their own voice), the beat dipping under it; the reveal lasts at
               // least as long as the voice, in whole bars
-              const url = showVoiceOf(arts[f.art].work);
+              const url = showVoiceOf(artsRef.current[f.art].work);
               const v = voices.current.play(url, t + 0.12, 1);
               const len = revealLength(beat.mode, v?.seconds ?? null);
               if (v) beatRef.current?.duck(v.start, v.start + v.seconds, -5);
@@ -881,11 +937,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
           {SHOW_MODES.find((m) => m.id === play)?.label}
         </div>
         <div className="flex items-center gap-2">
-          {phase === 'play' && (
-            <div className="min-w-[44px] rounded-full bg-black/40 px-3 py-1 text-center text-xs font-bold" data-testid="show-count">
-              {seen.length}/{arts.length}
-            </div>
-          )}
+          {/* client 2026-12-08: no 0/12 counter on the journey (no scores — the butterflies are the thing) */}
           <SfxVolumeButton />
         </div>
       </div>

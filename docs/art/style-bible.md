@@ -3,6 +3,11 @@
 2026-12-08 の相談で決めた方向：**キャラはデフォルメのまま、世界は映画のように豊かに**。
 これから作る絵は、このルールに合わせる。見本は `design/style-samples/`（作り方は `scripts/style-samples/mk-queue.py`）。
 
+見本でわかったこと（2026-12-08）：
+- 背の高い今の絵（火星のライダー）だけを参照に付けると、ふつうの等身（6〜7頭身）で描かれる。3.5頭身にしたいときは、ちびキャラの絵を**1枚目**の参照にして、頭身をはっきり文章で書く（下の「頭身の文」）。
+- 人のキャラ（MIKIE）は 3.5頭身を頼んでも 5頭身くらいになりやすい。人でないキャラ（オニモンク、KIMORIN）はきれいに 3.5頭身になる。人のキャラは 4〜5頭身まで許す。
+- 火星のライダーは、客席に背を向けると顔が見えない。主役は**こちら向き（斜め前）**に描く。
+
 ## 1. キャラは2つの段階
 
 | 段階 | どこで使う | 頭身 | 方向 |
@@ -51,6 +56,15 @@ characters in crisp cel shading with soft gradient shading, clean confident line
 STYLISH 3.5-HEADS-TALL ANIME FIGURE PROPORTIONS: taller, cooler and more fashionable than a 2-head chibi, NOT babyish,
 NOT realistic, NOT a 3D render, NOT a photo. LIGHT RULE: every character is lit by the scene's own light, with a coloured
 rim light that matches the background's light sources. No text, no letters, no numbers, no logos, no watermark, no UI.
+```
+
+頭身の文（3.5頭身にしたいとき、上の文に足す）：
+
+```
+PROPORTIONS ARE THE MOST IMPORTANT RULE: a stylish DEFORMED anime figure exactly 3.5 head-heights tall — the head is big
+(about 29% of the whole height), the body and legs short, hands and feet slightly oversized, like a premium anime
+collectible figure in deformed proportions. Still cool and fashionable: sharp confident eyes, a stylish pose, detailed
+costume — NOT a round baby chibi, NOT normal tall proportions.
 ```
 
 公式キャラを描くとき：そのキャラの今の絵（`apps/web/public/planets/mars-rider/cast-<key>.webp` と

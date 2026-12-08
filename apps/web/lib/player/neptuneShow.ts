@@ -67,7 +67,8 @@ export interface SubBox {
   window: readonly [number, number, number];
   aspect: number;
 }
-export const SUB_BOX: SubBox = { window: [0.6093, 0.4347, 0.1293], aspect: 1.0493 };
+// client 2026-12-08: the home's own round yellow-and-blue submarine (design/cast/quality-a2, quality-a2-export.py)
+export const SUB_BOX: SubBox = { window: [0.6341, 0.6429, 0.1177], aspect: 1.291 };
 
 /** a game in the show */
 export interface Cabinet {

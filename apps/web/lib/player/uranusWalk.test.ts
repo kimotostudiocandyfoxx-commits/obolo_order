@@ -1,4 +1,26 @@
 import { describe, expect, it } from 'vitest';
+import { passersIn } from './uranusWalk';
+
+describe('the passers-by (client 2026-12-08: the street felt empty)', () => {
+  it('stroll on both pavements, in range, and keep to their own stretch as time goes on', () => {
+    const a = passersIn(0, 40, 0, 4);
+    expect(a.length).toBeGreaterThan(10);
+    expect(a.some((p) => p.x < 0) && a.some((p) => p.x > 0)).toBe(true);
+    for (const p of a) {
+      expect(p.z).toBeGreaterThanOrEqual(0);
+      expect(p.z).toBeLessThan(40);
+      expect(Math.abs(p.x)).toBeGreaterThan(1.3);
+      expect(p.pic).toBeGreaterThanOrEqual(0);
+      expect(p.pic).toBeLessThan(4);
+    }
+    const later = passersIn(0, 40, 5, 4);
+    expect(later.length).toBeGreaterThan(10);
+    expect(later.map((p) => p.z.toFixed(2))).not.toEqual(a.map((p) => p.z.toFixed(2)));
+  });
+  it('none without pictures', () => {
+    expect(passersIn(0, 40, 0, 0)).toEqual([]);
+  });
+});
 import {
   FAN_LEAN,
   GUST,

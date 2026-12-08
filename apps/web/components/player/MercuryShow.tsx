@@ -41,7 +41,8 @@ import { radio } from '@/lib/player/radio';
 import { miniLookOf, sceneOf, type MiniLook, type SceneLook } from '@/lib/player/ship';
 import { SongDeck } from '@/lib/player/songDeck';
 import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
-import type { HomePerson } from '@/lib/planetTemplate/people';
+import { lookOfMe, type HomePerson } from '@/lib/planetTemplate/people';
+import { getApi } from '@/lib/api';
 import { holdMusic, playSample, playSfx } from '@/lib/planetTemplate/sfx';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { loadDecoded } from './RaceView';
@@ -120,7 +121,8 @@ export function MercuryShow({
   const deck = useRef<SongDeck | null>(null);
   // client 2026-12-08 (上空ジャンプ): a magic circle opens under the boat and it flies on magic wings; landed on a continent,
   // its people's songs come first
-  const jump = useSkyJump({ planet: 'mercury', active: mounted && phase === 'hop' && !warp, people });
+  // carries on after landing in one go (the song playing goes on; the new continent's islands are around you)
+  const jump = useSkyJump({ planet: 'mercury', active: mounted && phase === 'hop' && !warp, people, continues: true, tilt });
   const songs = useMemo(() => showSongs(jump.people), [jump.people]);
   const songOf = useSongs(load);
   const stageK = useStageScale();
@@ -869,8 +871,34 @@ interface HopArt {
   lighthouse: HTMLImageElement | null;
   minis: Map<string, HTMLImageElement | null>;
   mine: HTMLImageElement | null;
+  /** your boat: the home's own sailboat (client 2026-12-08: the same vehicle as at home) with you sitting in it */
+  boat: { c: HTMLCanvasElement; wl: number } | null;
   tags: Map<string, HTMLCanvasElement>;
   glows: Map<string, HTMLCanvasElement>;
+}
+
+/** the home's sailboat (seen from the side, bow to the RIGHT) and where its seat is (fractions of the picture) */
+const HOP_BOAT = { src: '/planets/mercury-ship/hop-boat.webp', seat: { cx: 0.25, waistY: 0.74 }, waterline: 0.93 } as const;
+
+/** your boat drawn once: you (your chibi, if there is one) on the cushion, the boat over your legs; its top padded for your head */
+function hopBoatSprite(boat: HTMLImageElement, me: HTMLImageElement | null): { c: HTMLCanvasElement; wl: number } {
+  const bw = boat.naturalWidth;
+  const bh = boat.naturalHeight;
+  const figH = bh * 0.42;
+  const figW = me ? (figH * me.naturalWidth) / me.naturalHeight : 0;
+  const top = me ? Math.max(0, Math.ceil(figH - HOP_BOAT.seat.waistY * bh + figH * 0.45)) : 0;
+  const c = document.createElement('canvas');
+  c.width = bw;
+  c.height = bh + top;
+  const g = c.getContext('2d')!;
+  if (me) {
+    // sitting: the lower ~45% of the figure goes down inside the hull
+    const fy = top + HOP_BOAT.seat.waistY * bh - figH * 0.55;
+    g.drawImage(me, HOP_BOAT.seat.cx * bw - figW / 2, fy, figW, figH);
+  }
+  g.drawImage(boat, 0, top, bw, bh);
+  // where its waterline is (a fraction of the sprite's height)
+  return { c, wl: (top + HOP_BOAT.waterline * bh) / c.height };
 }
 
 /** the sea picture mirrored 2×2, so it tiles with no seams */
@@ -983,7 +1011,25 @@ function IslandHop({
   const [later, setLater] = useState<string[]>([]);
   const [hint, setHint] = useState(true);
   const dockRef = useRef<HTMLDivElement | null>(null);
-  const art = useRef<HopArt>({ sea: null, isle: { a: null, b: null, c: null }, lighthouse: null, minis: new Map(), mine: null, tags: new Map(), glows: new Map() });
+  const art = useRef<HopArt>({ sea: null, isle: { a: null, b: null, c: null }, lighthouse: null, minis: new Map(), mine: null, boat: null, tags: new Map(), glows: new Map() });
+  // your boat: the home's sailboat, you in it (your chibi comes from your profile; the boat alone until it does)
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      const boatImg = await loadDecoded(HOP_BOAT.src);
+      if (!live || !boatImg) return;
+      art.current.boat = hopBoatSprite(boatImg, null);
+      const me = await getApi()
+        .me()
+        .catch(() => null);
+      const chibi = me ? lookOfMe(me as Parameters<typeof lookOfMe>[0], 'mercury').chibi : null;
+      const ci = chibi ? await loadDecoded(chibi) : null;
+      if (live && ci) art.current.boat = hopBoatSprite(boatImg, ci);
+    })();
+    return () => {
+      live = false;
+    };
+  }, []);
   const input = useRef({ drag: null as null | { x: number; y: number; sx: number; sy: number; t: number }, keys: { l: false, r: false, u: false, d: false }, tiltX: 0, tiltY: 0 });
   const boat = useRef<Boat>({ x: LIGHTHOUSE.x + 40, y: LIGHTHOUSE.y + 420, vx: 0, vy: 0, right: true });
   const view = useRef({ k: 1, W: 390, H: 844, dpr: 1 });
@@ -1268,7 +1314,18 @@ function IslandHop({
           ctx.beginPath();
           ctx.ellipse(x, y + bs * 0.2, bs * 0.46, bs * 0.15, 0, 0, Math.PI * 2);
           ctx.fill();
-          if (A.mine) {
+          if (A.boat) {
+            // the home's sailboat (its bow to the right: mirrored when sailing left), you in it, its waterline on the sea
+            const bw = bs * 1.4;
+            const bh = (bw * A.boat.c.height) / A.boat.c.width;
+            const wl = bh * A.boat.wl;
+            ctx.save();
+            ctx.translate(x, y + bob);
+            ctx.rotate(roll);
+            if (!b.right) ctx.scale(-1, 1);
+            ctx.drawImage(A.boat.c, -bw / 2, -wl + bs * 0.06, bw, bh);
+            ctx.restore();
+          } else if (A.mine) {
             ctx.save();
             ctx.translate(x, y + bob);
             ctx.rotate(roll);

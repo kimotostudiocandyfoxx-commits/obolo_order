@@ -43,8 +43,8 @@ export const WALK = {
   maxHeading: 0.55,
   turn: 3.4,
   /** a booth every this much z (sides in turn), the first this far ahead */
-  boothGap: 12,
-  boothFirst: 9,
+  boothGap: 8,
+  boothFirst: 6,
   /** where the booths stand across (beyond the walkable ±1) */
   boothX: 1.28,
   /** a booth wakes when it is this near ahead and you are on its side at least this far */
@@ -192,6 +192,42 @@ export function boothPull(w: Walker, b: Booth | null, dt: number, steer = 0): nu
 
 /** how far across the booth is from your line, as a −1 … 1 hint for the edge glow (0: you are on its side already) */
 export const boothLean = (w: Walker, b: Booth) => (w.x * b.side >= WALK.side ? 0 : clamp((b.x - w.x) / 1.6, -1, 1));
+
+/** a passer-by on the pavement: where (world x, z now), which picture, its height, which way it walks (+1 away) */
+export interface Passer {
+  x: number;
+  z: number;
+  pic: number;
+  size: number;
+  dir: -1 | 1;
+  /** its step's phase (a little bob) */
+  ph: number;
+}
+
+/**
+ * the passers-by in [z0, z1) at time `t` (s): one in every `gap` of street on each side, strolling up or down the
+ * pavement at their own pace (they wrap inside their own stretch, so they never bunch up); shared pastel figures
+ * (client 2026-12-08: the street felt empty)
+ */
+export function passersIn(z0: number, z1: number, t: number, pics: number, gap = 3.6): Passer[] {
+  const out: Passer[] = [];
+  if (pics <= 0) return out;
+  for (let i = Math.floor(z0 / gap) - 1; i * gap < z1 + gap; i++) {
+    for (const side of [-1, 1] as const) {
+      const r = hash01(i * 2 + (side > 0 ? 1 : 0) + 4271);
+      if (r < 0.18) continue; // a few gaps, so it is not a parade
+      const dir: -1 | 1 = hash01(i * 7 + side + 131) < 0.5 ? -1 : 1;
+      const v = (0.45 + hash01(i * 3 + side + 77) * 0.5) * dir;
+      const span = gap;
+      const base = i * gap;
+      const off = (((r * span + v * t) % span) + span) % span;
+      const z = base + off;
+      if (z < z0 || z >= z1) continue;
+      out.push({ x: side * (1.48 + hash01(i + side * 13 + 5) * 0.22), z, pic: Math.floor(hash01(i * 5 + side + 19) * pics) % pics, size: 1.22 + hash01(i * 11 + side) * 0.22, dir, ph: r * 6.28 });
+    }
+  }
+  return out;
+}
 
 export interface Prop {
   side: -1 | 1;
