@@ -44,6 +44,8 @@ export class RunwareGeminiProvider implements LlmProvider {
     private readonly model: string = RUNWARE_GEMINI_MODEL,
     private readonly timeoutMs = 45_000,
     private readonly fetcher: typeof fetch = fetch,
+    /** the answer's cap when the request sets none (a book chapter / a game's code: none, the model's own) */
+    private readonly defaultMax: number | null = 800,
   ) {}
 
   private async ask(body: Record<string, unknown>): Promise<{ text: string; sources: SearchAnswer['sources']; usage?: { prompt_tokens?: number; completion_tokens?: number } }> {
@@ -76,7 +78,8 @@ export class RunwareGeminiProvider implements LlmProvider {
   }
 
   async chat(req: ChatRequest): Promise<string> {
-    const r = await this.ask({ messages: this.messages(req), max_tokens: req.maxOutputTokens ?? 800, ...(req.json ? { response_format: { type: 'json_object' } } : {}) });
+    const max = req.maxOutputTokens ?? this.defaultMax;
+    const r = await this.ask({ messages: this.messages(req), ...(max ? { max_tokens: max } : {}), ...(req.json ? { response_format: { type: 'json_object' } } : {}) });
     this.meter(r.usage);
     return r.text;
   }
@@ -450,10 +453,10 @@ export function createLlm(cfg: LlmConfig): LlmProvider {
   const chain: LlmProvider[] = [];
   // P-AI-1: Flash-Lite for every text call (Bati chat on all planets, song design) — client, 2026-10-06 (cost).
   // The "-latest" alias follows Google's current Flash-Lite, so a retired version never breaks the app.
-  if (cfg.geminiApiKey) chain.push(new GeminiProvider(cfg.geminiApiKey, cfg.geminiModel ? [cfg.geminiModel] : ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite']));
-  // client 2026-12-08: Gemini on Runware behind it (the same model family, one bill) — an outage of Google's own
-  // endpoint (credits run out, 402) is answered there instead of failing; the compass keeps reading YouTube on Gemini
+  // client 2026-12-08 (Google's prepaid credit ran out, 402): every Gemini call on Runware first (one bill), Google's own
+  // endpoint only behind it; the compass keeps reading YouTube on Gemini (Runware's)
   if (cfg.runwareApiKey) chain.push(new RunwareGeminiProvider(cfg.runwareApiKey, cfg.runwareGeminiModel || RUNWARE_GEMINI_MODEL));
+  if (cfg.geminiApiKey) chain.push(new GeminiProvider(cfg.geminiApiKey, cfg.geminiModel ? [cfg.geminiModel] : ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite']));
   if (cfg.openaiApiKey) chain.push(new OpenAiProvider(cfg.openaiApiKey, cfg.openaiModel || 'gpt-4o-mini'));
   if (chain.length === 0) return new MockProvider();
   return chain.length === 1 ? chain[0] : new FallbackProvider(chain, cfg.onError);

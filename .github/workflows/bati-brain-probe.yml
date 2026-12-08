@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: ['.github/workflows/bati-brain-probe.yml', 'scripts/bati-brain/probe.mjs']
+    paths: ['.github/workflows/bati-brain-probe.yml', 'scripts/bati-brain/probe.mjs', 'scripts/bati-brain/probe-all.mjs']
 
 concurrency:
   group: bati-brain-probe-${{ github.ref }}
@@ -45,4 +45,4 @@ jobs:
           echo "::add-mask::$RUNWARE_API_KEY"
           echo "::add-mask::$GEMINI_API_KEY"
           export RUNWARE_API_KEY GEMINI_API_KEY
-          GEMINI_DIRECT_MODEL=gemini-flash-lite-latest node scripts/bati-brain/probe.mjs
+          if [ "${PROBE:-all}" = all ]; then node scripts/bati-brain/probe-all.mjs; else GEMINI_DIRECT_MODEL=gemini-flash-lite-latest node scripts/bati-brain/probe.mjs; fi

@@ -43,13 +43,13 @@ describe('Claude Haiku through Runware', () => {
 describe('Bati brain chain', () => {
   it('defaults to Haiku on Runware, with Gemini behind it and Gemini for looking and searching', () => {
     const llm = createBuddyLlm({ runwareApiKey: 'rw', geminiApiKey: 'g' });
-    expect(llm.name).toBe('claude-runware>gemini>gemini-runware|look:gemini-runware>gemini>gemini-runware');
+    expect(llm.name).toBe('claude-runware>gemini-runware>gemini|look:gemini-runware>gemini-runware>gemini');
     expect(llm.oneCall).toBe(true);
     expect(typeof llm.search).toBe('function');
     expect(typeof llm.perceive).toBe('function');
   });
   it('BATI_BRAIN switches: gemini = the ordinary chain, claude-direct = Anthropic key, no key = the ordinary chain', () => {
-    expect(createBuddyLlm({ runwareApiKey: 'rw', geminiApiKey: 'g', batiBrain: 'gemini' }).name).toBe('gemini>gemini-runware');
+    expect(createBuddyLlm({ runwareApiKey: 'rw', geminiApiKey: 'g', batiBrain: 'gemini' }).name).toBe('gemini-runware>gemini');
     expect(createBuddyLlm({ runwareApiKey: 'rw', anthropicApiKey: 'a', geminiApiKey: 'g', batiBrain: 'claude-direct' }).name).toMatch(/^claude>/);
     expect(createBuddyLlm({ geminiApiKey: 'g' }).name).toBe('gemini');
     expect(createBuddyLlm({ anthropicApiKey: 'a', geminiApiKey: 'g' }).name).toMatch(/^claude>gemini\|look:gemini$/);
@@ -93,7 +93,7 @@ describe('Gemini through Runware', () => {
 describe('the compass stays on Gemini', () => {
   it("the ordinary chain looks with Google's Gemini first and Runware's Gemini only if it fails", async () => {
     const llm = createLlm({ geminiApiKey: 'g', runwareApiKey: 'rw' });
-    expect(llm.name).toBe('gemini>gemini-runware');
+    expect(llm.name).toBe('gemini-runware>gemini');
     // no Claude anywhere in the chain the compass (LLM token) uses
     expect(llm.name).not.toMatch(/claude/);
   });

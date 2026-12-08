@@ -8,7 +8,7 @@ describe('R17: each picture use paints on the model of its config', () => {
     expect(klein).toBeInstanceOf(RunwareImageProvider);
     expect((klein as RunwareImageProvider).model).toBe('runware:400@4');
     expect(createPictureProvider('bytedance:seedream@5.0-pro', { runwareKey: 'rk' }).name).toBe('seedream');
-    expect(createPictureProvider('gemini-2.5-flash-image', { runwareKey: 'rk', geminiApiKey: 'gk' })).toBeInstanceOf(GeminiImageProvider);
+    expect(createPictureProvider('gemini-2.5-flash-image', { runwareKey: 'rk', geminiApiKey: 'gk' })).toBeInstanceOf(RunwareImageProvider); // client 2026-12-08: Gemini image → Nano Banana on Runware
     // a Runware model without the Runware key: Gemini's picture model, or the offline mock
     expect(createPictureProvider('runware:400@4', { geminiApiKey: 'gk' })).toBeInstanceOf(GeminiImageProvider);
     expect(createPictureProvider('runware:400@4', {})).toBeInstanceOf(MockImageProvider);

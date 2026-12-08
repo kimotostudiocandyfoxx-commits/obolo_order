@@ -1,4 +1,4 @@
-import { meteredGemini, meterRunware, reportCost, timed } from '@obolo/ai';
+import { meteredGemini, meterRunware, reportCost, RUNWARE_GEMINI_IMAGE_MODEL, RunwareImageProvider, runwareKeyFromEnv, timed } from '@obolo/ai';
 import { Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
@@ -86,7 +86,7 @@ export class KeyArtist {
       const out = await this.runware(src).catch((e) => log.warn(`runware: ${String(e).slice(0, 200)}`));
       if (out) return out;
     }
-    if (this.o.geminiKey && !this.novita && !this.runwareOn) {
+    if ((this.o.geminiKey || runwareKeyFromEnv()) && !this.novita && !this.runwareOn) {
       const out = await this.gemini(src).catch((e) => log.warn(`gemini image: ${String(e).slice(0, 200)}`));
       if (out) return out;
     }
@@ -263,6 +263,15 @@ export class KeyArtist {
   }
 
   private async gemini(src: Buffer): Promise<Buffer | null> {
+    // client 2026-12-08 (Google's prepaid credit ran out): Gemini's image model on Runware (Nano Banana) first
+    const rw = runwareKeyFromEnv();
+    if (rw) {
+      const out = await new RunwareImageProvider(rw, SIDE, 4, 90_000, RUNWARE_GEMINI_IMAGE_MODEL)
+        .generate(`Redraw this picture as an ${PROMPT}. Keep the layout, poses and faces recognisable. Square image, no text, no frame.`, undefined, [{ data: src, mime: 'image/jpeg' }])
+        .catch((e) => (log.warn(`runware gemini image: ${String(e).slice(0, 200)}`), null));
+      if (out) return out.data;
+      if (!this.o.geminiKey) return null;
+    }
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${this.o.geminiModel}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': this.o.geminiKey! },

@@ -1,4 +1,4 @@
-import { meteredGemini } from '@obolo/ai';
+import { meteredGemini, runwareGeminiSpeech, runwareKeyFromEnv } from '@obolo/ai';
 import { Inject, Injectable, Logger, Optional, type OnModuleInit } from '@nestjs/common';
 import { BATI_VOICE_SPEED, batiSpeakSpeed, fillNames, OBOLON_NAME_LINES, readNamesAloud, speakText, spokenChars, spokenName, storyVoiceFilter, storyVoicePrompt, ttsText, type LineVoiceNowBody, type LineVoiceNowView, type LineVoicesBody, type LineVoicesView, type NameLines, type StoryNames } from '@obolo/shared';
 import { and, eq, inArray } from 'drizzle-orm';
@@ -151,7 +151,7 @@ export class LineVoiceService implements OnModuleInit {
 
   async get(userId: string, body: LineVoicesBody, origin: string): Promise<LineVoicesView> {
     const nl = await this.lines();
-    if (!nl || (!this.cfg.GEMINI_API_KEY && !this.cfg.FISH_API_KEY)) return { voices: {}, pending: 0 };
+    if (!nl || (!this.cfg.GEMINI_API_KEY && !this.cfg.FISH_API_KEY && !runwareKeyFromEnv())) return { voices: {}, pending: 0 };
     // M-R342: {bati}'s lines are read in the fixed Fish voice of the member's {bati}'s egg (not the story list's old
     // Gemini voice), at the story's tempo (1.3×, ffmpeg atempo: the pitch stays). Without the voice service: as listed.
     const wanted = [...new Set(body.keys)].map((k) => nl.lines[k]);
@@ -200,7 +200,7 @@ export class LineVoiceService implements OnModuleInit {
    */
   async queueAllNameLines(userId: string, origin: string): Promise<number> {
     const nl = await this.lines();
-    if (!nl || (!this.cfg.GEMINI_API_KEY && !this.cfg.FISH_API_KEY)) return 0;
+    if (!nl || (!this.cfg.GEMINI_API_KEY && !this.cfg.FISH_API_KEY && !runwareKeyFromEnv())) return 0;
     const [u] = await this.db.write.select({ displayName: users.displayName, invitedByName: users.invitedByName }).from(users).where(eq(users.id, userId));
     const name = u?.displayName?.trim();
     if (!name) return 0;
@@ -254,7 +254,7 @@ export class LineVoiceService implements OnModuleInit {
     if (own) return keep((await this.media.storeAudio(userId, 'audio/mpeg', own, origin)).url);
     const nl = await this.lines();
     const bati = nl && Object.values(nl.lines).find((l) => l.who === BATI);
-    if (!nl || !bati || !this.cfg.GEMINI_API_KEY) return null;
+    if (!nl || !bati || (!this.cfg.GEMINI_API_KEY && !runwareKeyFromEnv())) return null;
     // M-R250: the Gemini voice for this {bati}'s egg and personality
     const dv = await this.batiVoice?.defaultVoice(userId).catch(() => null);
     const spec = { ...bati.spec, model: undefined, ...(dv ? { voice: dv.gemini, pitch: dv.pitch } : {}) };
@@ -282,7 +282,7 @@ export class LineVoiceService implements OnModuleInit {
       return { url, ms };
     };
     const nl = await this.lines();
-    if (!nl || (!this.cfg.GEMINI_API_KEY && !this.cfg.FISH_API_KEY)) return done(null, 'no voice service');
+    if (!nl || (!this.cfg.GEMINI_API_KEY && !this.cfg.FISH_API_KEY && !runwareKeyFromEnv())) return done(null, 'no voice service');
     const listed = nl.lines[body.key];
     // M-R350 the member's name; client 2026-12-03: {bati}'s too (OBOLON says it right after it is given)
     if (!listed || !/\{(name|bati)\}/.test(listed.text)) return done(null, 'not a name line');
@@ -375,9 +375,17 @@ export class LineVoiceService implements OnModuleInit {
   }
 
   private async gemini(p: JobPayloads['voice.line'], filter: string, attempts = 4): Promise<Buffer> {
+    const prompt = storyVoicePrompt(p.spec.brief ?? p.brief, p.act, p.text);
+    // client 2026-12-08 (Google's prepaid credit ran out): Gemini TTS on Runware first, the same prebuilt voice
+    const rw = runwareKeyFromEnv();
+    if (rw) {
+      for (let attempt = 0; attempt < Math.min(attempts, 2); attempt++) {
+        const got = await runwareGeminiSpeech(rw, { text: prompt, voice: p.spec.voice, model: p.model }).catch((e) => (this.log.warn(`runware tts: ${String(e).slice(0, 200)}`), null));
+        if (got) return finish(got.data, [], filter);
+      }
+    }
     const key = this.cfg.GEMINI_API_KEY;
     if (!key) throw new Error('GEMINI_API_KEY is not set');
-    const prompt = storyVoicePrompt(p.spec.brief ?? p.brief, p.act, p.text);
     for (let attempt = 0; attempt < attempts; attempt++) {
       const res = await fetch(`${GEMINI}/models/${p.model}:generateContent`, {
         method: 'POST',

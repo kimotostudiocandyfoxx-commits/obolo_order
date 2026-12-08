@@ -1,4 +1,4 @@
-import { meteredGemini } from '@obolo/ai';
+import { geminiFetch, meteredGemini, runwareKeyFromEnv } from '@obolo/ai';
 import type { MvHands } from '@obolo/shared';
 import sharp from 'sharp';
 
@@ -12,12 +12,12 @@ export const MV_HANDS_MODEL = 'gemini-2.5-flash';
  * nothing found → {} (the MV then draws no pompom for that hand).
  */
 export async function findHands(png: Buffer, apiKey: string | undefined, model = MV_HANDS_MODEL): Promise<MvHands> {
-  if (!apiKey) return {};
+  if (!apiKey && !runwareKeyFromEnv()) return {};
   try {
     const flat = await sharp(png).flatten({ background: '#ffffff' }).resize(512, 512, { fit: 'inside' }).jpeg({ quality: 85 }).toBuffer();
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    const res = await geminiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey ?? '' },
       body: JSON.stringify({
         contents: [
           {

@@ -1,4 +1,4 @@
-import { meteredGemini } from '@obolo/ai';
+import { geminiFetch, meteredGemini, runwareKeyFromEnv } from '@obolo/ai';
 import { Logger } from '@nestjs/common';
 import { readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
@@ -24,7 +24,7 @@ export function ruleParallax(n: number): Parallax[] {
 /** Gemini picks a move per picture (in order) — e.g. a slow push in on the food, a sideways orbit around the character. */
 export async function directParallax(pictures: Buffer[], notes: string[], apiKey: string | undefined, model: string): Promise<Parallax[]> {
   const rule = ruleParallax(pictures.length);
-  if (!apiKey || !pictures.length) return rule;
+  if ((!apiKey && !runwareKeyFromEnv()) || !pictures.length) return rule;
   try {
     const parts: Record<string, unknown>[] = [];
     for (const [k, p] of pictures.entries()) {
@@ -39,9 +39,9 @@ For every picture choose:
 - strength: 0.6 (calm) .. 1.4 (bold).
 Neighbouring pictures should not repeat the same move; vary it like a real film.`,
     });
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    const res = await geminiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey ?? '' },
       body: JSON.stringify({
         contents: [{ role: 'user', parts }],
         generationConfig: {

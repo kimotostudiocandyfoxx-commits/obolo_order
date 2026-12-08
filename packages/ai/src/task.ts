@@ -1,5 +1,6 @@
 import { ClaudeProvider } from './claude';
-import { FallbackProvider, GeminiProvider, MockProvider, OpenAiProvider } from './providers';
+import { FallbackProvider, GeminiProvider, MockProvider, OpenAiProvider, RunwareGeminiProvider } from './providers';
+import { runwareGeminiModelFor } from './runwareGemini';
 import type { ChatRequest, LlmProvider } from './types';
 
 /**
@@ -61,9 +62,24 @@ export class TimeoutProvider implements LlmProvider {
   }
 }
 
-export function createTaskLlm(spec: string, keys: { geminiApiKey?: string; anthropicApiKey?: string; openaiApiKey?: string }, o: { timeoutMs?: number; onError?: (provider: string, err: unknown) => void } = {}): LlmProvider {
+export function createTaskLlm(spec: string, keys: { geminiApiKey?: string; anthropicApiKey?: string; openaiApiKey?: string; runwareApiKey?: string }, o: { timeoutMs?: number; onError?: (provider: string, err: unknown) => void } = {}): LlmProvider {
   const chain: LlmProvider[] = [];
-  for (const s of parseModelSpec(spec)) {
+  const steps = parseModelSpec(spec);
+  // client 2026-12-08 (Google's prepaid credit ran out, 402): each Gemini step on Runware first (the closest Gemini
+  // there, one bill), every step of the chain kept behind those (Google's own Gemini last)
+  if (keys.runwareApiKey) {
+    const seen = new Set<string>();
+    for (const s of steps) {
+      if (s.provider !== 'gemini') continue;
+      const air = runwareGeminiModelFor(s.model);
+      if (seen.has(air)) continue;
+      seen.add(air);
+      const p = new RunwareGeminiProvider(keys.runwareApiKey, air, o.timeoutMs ? o.timeoutMs + 5_000 : 180_000, fetch, null);
+      const named = Object.assign(Object.create(Object.getPrototypeOf(p)), p, { name: `runware:${air}` }) as LlmProvider;
+      chain.push(o.timeoutMs ? new TimeoutProvider(named, o.timeoutMs) : named);
+    }
+  }
+  for (const s of steps) {
     const p =
       s.provider === 'gemini' && keys.geminiApiKey
         ? new GeminiProvider(keys.geminiApiKey, s.model, s.think != null ? { thinkingBudget: s.think } : {})

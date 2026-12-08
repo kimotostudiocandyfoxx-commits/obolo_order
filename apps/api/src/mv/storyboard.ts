@@ -1,4 +1,4 @@
-import { meteredGemini } from '@obolo/ai';
+import { geminiFetch, meteredGemini, runwareKeyFromEnv } from '@obolo/ai';
 import { Logger } from '@nestjs/common';
 import sharp from 'sharp';
 import type { MvEffect, MvMotion, MvPlan, MvSegment, MvTextEffect } from './plan';
@@ -35,11 +35,11 @@ export function isHuman(heroTags: string) {
 
 /** The profile picture → tags for the hero (Gemini Flash-Lite, vision). */
 export async function describeHero(picture: Buffer | null, apiKey: string | undefined, model: string): Promise<string> {
-  if (!picture || !apiKey) return DEFAULT_HERO;
+  if (!picture || (!apiKey && !runwareKeyFromEnv())) return DEFAULT_HERO;
   try {
-    const res = await fetch(gemini(model), {
+    const res = await geminiFetch(gemini(model), {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey ?? '' },
       body: JSON.stringify({
         contents: [
           {
@@ -205,7 +205,7 @@ const SCHEMA = {
 
 /** Ask Gemini (Flash-Lite) for the storyboard; falls back to the rule storyboard. */
 export async function planStory(i: StoryInput, apiKey: string | undefined, model: string): Promise<StoryPlan> {
-  if (!apiKey) return ruleStory(i);
+  if (!apiKey && !runwareKeyFromEnv()) return ruleStory(i);
   const n = sceneCount(i);
   const beat = 60 / (i.bpm || 100);
   const prompt = [
@@ -220,9 +220,9 @@ export async function planStory(i: StoryInput, apiKey: string | undefined, model
     `Scene durations are whole beats and add up to ${i.seconds.toFixed(1)} seconds. Give exactly ${i.lyrics.length} lyric effects.`,
   ].join('\n');
   try {
-    const res = await fetch(gemini(model), {
+    const res = await geminiFetch(gemini(model), {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey ?? '' },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.7, maxOutputTokens: 8192 },
