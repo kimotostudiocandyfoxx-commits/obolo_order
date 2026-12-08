@@ -169,7 +169,7 @@ function Gate({ onSkip }: { onSkip: () => void }) {
       <span className="absolute right-0 top-0 h-full w-1/2 animate-[atelier-door-r_1.5s_cubic-bezier(.7,0,.3,1)_forwards] border-l border-sky-200/40 bg-gradient-to-r from-[#0e1840] to-[#03040b]" />
       <span className="absolute h-16 w-16 animate-[atelier-key_1.5s_ease-out_forwards] overflow-hidden rounded-full border border-sky-200/60 shadow-[0_0_30px_rgba(140,220,255,0.9)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ui/bluena-icon.webp" alt="" className="h-full w-full scale-125 object-cover" />
+        <img src="/ui/bluena/orb-closed.webp" alt="" className="h-full w-full object-contain drop-shadow-[0_0_6px_rgba(180,200,255,.55)]" />
       </span>
     </button>
   );

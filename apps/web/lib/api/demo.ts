@@ -2450,7 +2450,7 @@ export class DemoApi implements Api {
             // the price it would cost
             { id: uid(), fromMe: true, character: null, kind: 'voice', audioUrl: null, seconds: null, text: body.text, work: null, face: body.face ?? null, createdAt: now(), cute: { mana: cuteVoiceMana(body.text) } }
         : 'text' in body
-          ? { id: uid(), fromMe: true, character: null, kind: 'text', audioUrl: null, seconds: null, text: body.text, work: null, face: body.face ?? null, createdAt: now() }
+          ? { id: uid(), fromMe: true, character: null, kind: 'text', audioUrl: null, seconds: null, text: body.text, work: null, face: body.face ?? null, ...(body.stage ? { stage: body.stage } : {}), createdAt: now() }
           : 'fileId' in body
           ? { id: uid(), fromMe: true, character: null, kind: 'file', audioUrl: null, seconds: null, text: null, work: null, file: (this.s.clips ?? []).find((f) => f.id === body.fileId) ?? null, face: body.face ?? null, createdAt: now() }
           : 'kept' in body

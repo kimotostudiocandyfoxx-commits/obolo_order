@@ -1,5 +1,7 @@
 'use client';
 
+import { BubbleFx, BUBBLE_FX_ANIM } from './BubbleFx';
+import type { ChatTextFx, GagFx } from '@/lib/talk/chatFx';
 import { ruleBeats, talkChunks, talkPlain, talkRuns, talkSentences, type TalkMark, type TalkIn, type TalkShape, type MarkedKind, type TalkBeat, type TalkFace, type TalkLook, type TalkMotion } from '@obolo/shared';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Figure, TALK_CSS, type FigureState } from './Figure';
@@ -117,6 +119,10 @@ export type TalkItem = {
   mark?: { kind: MarkedKind; id: string };
   /** a named pose of the speaker's look for this line (TalkLook.named: a story character's painted gesture) */
   pose?: string;
+  /** client 2026-12-08: the ダチ talk's text effect by mood (lib/talk/chatFx.ts), played once when it is the newest */
+  fx?: ChatTextFx;
+  /** client 2026-12-08: the viewer's ギャグ — a manga symbol (and its word) by the newest bubble */
+  gag?: GagFx;
 };
 
 
@@ -774,6 +780,15 @@ export function TalkScene({
   // M-R242 the camera: while a line plays it moves in toward the one speaking (the stage to 1.1 from their side, 3% their
   // way, 0.9 s; the place 1.5% and 1.07, 1.2 s — parallax) and eases back 0.7 s after the line; none in the past
   const [cam, setCam] = useState<string | null>(null);
+  const belowRef = useRef<HTMLDivElement>(null);
+  const [belowH, setBelowH] = useState(0);
+  useEffect(() => {
+    const el = belowRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setBelowH(Math.round(el.getBoundingClientRect().height)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [!!bar?.below]);
   useEffect(() => {
     if (reduced || past) return setCam(null);
     if (talkingId) return setCam(talkingId);
@@ -783,7 +798,9 @@ export function TalkScene({
 
   // the layout (phone portrait first; the client's prototype, design/talk/proto.html)
   const { w, h } = size;
-  const barH = bar ? (bar.below ? 62 + BELOW_H : 62) : 0;
+  // Moon UI round 1: the row under the bar is measured (the Moon's planets + tabs are taller than BELOW_H) — the log
+  // never scrolls under it
+  const barH = bar ? (bar.below ? 62 + Math.max(BELOW_H, belowH - 4) : 62) : 0;
   // subtitles: a band of their own under the row (the words never sit over the people)
   const subBand = lines === 'subtitles' ? 96 : 0;
   const dockH = (dock ?? (keyboard ? 64 : 110)) + subBand;
@@ -1233,7 +1250,7 @@ export function TalkScene({
           {bar.right}
           {!noMute && muteButton}
         </header>
-        {bar.below && <div className="-mt-1 flex justify-center px-3.5">{bar.below}</div>}
+        {bar.below && <div ref={belowRef} className="-mt-1 flex justify-center px-3.5">{bar.below}</div>}
         </div>
       ) : (
         !noMute && (
@@ -1528,7 +1545,7 @@ export function TalkScene({
           いまに戻る
         </button>
       ) : (
-        cursor != null && hint && <p className="pointer-events-none absolute inset-x-0 z-[19] text-center text-[11px] text-[#b9bde6] [text-shadow:0_1px_4px_#000]" style={{ bottom: dockH - 10 }}>押すと次へ・下へなぞると過去へ</p>
+        cursor != null && hint && <p className="pointer-events-none absolute inset-x-0 z-[19] text-center text-[11px] text-[#b9bde6] [text-shadow:0_1px_4px_#000]" style={{ bottom: dockH + 14 }}>押すと次へ・下へなぞると過去へ</p>
       )}
 
       {composer && <div className="absolute inset-x-0 bottom-0 z-[20]">{composer}</div>}
@@ -1799,7 +1816,7 @@ function Bubble({
         </p>
       )}
       {/* R10 (client): no ☆ on chat bubbles — starring is Bluena's (its works) only; stored marks stay untouched */}
-      <div key={entry ? `in${beat?.key}` : 'still'} className={`relative min-h-0 ${grow ? 'flex flex-col' : ''}`} style={{ animation: entryAnim, rotate: mine ? '.4deg' : '-.5deg', filter: shape === 'burst' ? `drop-shadow(1.5px 0 0 ${line}) drop-shadow(-1.5px 0 0 ${line}) drop-shadow(0 1.5px 0 ${line}) drop-shadow(0 -1.5px 0 ${line}) drop-shadow(0 8px 14px rgba(4,8,30,.3))` : undefined }}>
+      <div key={entry ? `in${beat?.key}` : 'still'} data-bfx className={`relative min-h-0 ${grow ? 'flex flex-col' : ''}`} style={{ animation: entryAnim ?? (item.fx && newest && !past ? BUBBLE_FX_ANIM[item.fx] : undefined), rotate: mine ? '.4deg' : '-.5deg', filter: shape === 'burst' ? `drop-shadow(1.5px 0 0 ${line}) drop-shadow(-1.5px 0 0 ${line}) drop-shadow(0 1.5px 0 ${line}) drop-shadow(0 -1.5px 0 ${line}) drop-shadow(0 8px 14px rgba(4,8,30,.3))` : undefined }}>
       <div
 
         className={`relative min-h-0 ${grow ? 'flex flex-col' : ''}`}
@@ -1832,6 +1849,7 @@ function Bubble({
           )}
           {item.extra && !clamp && <div className="mt-1.5 space-y-1.5 text-[#f4f1ff]">{item.extra}</div>}
         </div>
+        {(item.fx || item.gag) && newest && !past && <BubbleFx key={item.id} fx={item.fx} gag={item.gag} mine={mine} />}
         {/* the choices stay in view under a long one (〔星へ飛ばす〕 on a card …) */}
         {item.chips && item.chips.length > 0 && !clamp && (
           <div className="flex flex-wrap gap-1.5 px-4 pb-3 -mt-1">

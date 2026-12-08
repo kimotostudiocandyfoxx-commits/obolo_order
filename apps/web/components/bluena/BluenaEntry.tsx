@@ -31,7 +31,7 @@ export function BluenaEntry() {
       </Link>
       <Link href="/bluena" aria-label={lit ? 'ブルーナ（新しいやり取りがある）' : 'ブルーナ'} className="relative block h-9 w-9 overflow-hidden rounded-full border border-sky-200/40 bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ui/bluena-icon.webp" alt="" className="h-full w-full scale-125 object-cover" />
+        <img src="/ui/bluena/orb-closed.webp" alt="" className="h-full w-full object-contain drop-shadow-[0_0_6px_rgba(180,200,255,.55)]" />
         {lit && <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-sky-300 shadow-[0_0_8px_rgba(140,220,255,1)]" />}
       </Link>
     </div>

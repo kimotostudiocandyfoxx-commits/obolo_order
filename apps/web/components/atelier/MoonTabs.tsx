@@ -29,6 +29,10 @@ import { openKinds } from '@/lib/atelier/unlock';
 import { useAtelierCtx } from './ctx';
 import type { RenderThread, ThreadInfo } from './threads';
 import { ownBack } from '@/lib/talk/ownBack';
+import { MoonLetter } from '@/components/dachi/MoonLetter';
+import { getApi } from '@/lib/api';
+import type { DachiHistoryRow } from '@obolo/shared';
+import { whenShort } from './DachiHistory';
 
 /** the Moon chat's three tabs (client 2026-11-24), kept in the URL as ?tab= (none = {bati}) */
 export type MoonTab = 'bati' | 'dachi' | 'bluena';
@@ -45,17 +49,17 @@ export function MoonTabs({ tab, bati, unread, onTab }: { tab: MoonTab; bati: str
     ['bati', bati || 'バティ'],
   ];
   return (
-    <div role="tablist" aria-label="月の会話" className="flex h-[28px] items-stretch rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(10,14,44,.55)] p-[2px] backdrop-blur-[10px]" data-testid="moon-tabs">
+    <div role="tablist" aria-label="月の会話" className="flex h-[44px] items-stretch rounded-full border border-[rgba(240,215,150,.35)] bg-[rgba(10,14,44,.6)] p-[3px] shadow-[0_0_18px_rgba(160,180,255,.18)] backdrop-blur-[10px]" data-testid="moon-tabs">
       {tabs.map(([id, label]) => (
         <button
           key={id}
           role="tab"
           aria-selected={tab === id}
           onClick={() => tab !== id && onTab(id)}
-          className={`relative min-w-[64px] max-w-[120px] truncate rounded-full px-3 text-[12px] font-bold tracking-[0.06em] transition-colors ${tab === id ? 'bg-[rgba(223,230,255,.92)] text-[#070b24]' : 'text-[#dfe4ff]/80'}`}
+          className={`relative min-w-[84px] max-w-[140px] truncate rounded-full px-4 text-[14px] font-bold tracking-[0.06em] transition-colors ${tab === id ? 'bg-[linear-gradient(180deg,#fff6dc,#e9d7a6)] text-[#1a1430] shadow-[0_0_12px_rgba(255,220,150,.35)]' : 'text-[#dfe4ff]/85'}`}
         >
           {label}
-          {id === 'dachi' && unread && tab !== 'dachi' && <span className="absolute right-1.5 top-1 h-1.5 w-1.5 rounded-full bg-sky-300" />}
+          {id === 'dachi' && unread && tab !== 'dachi' && <span className="absolute right-2 top-1.5 h-2.5 w-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_rgba(255,210,120,.9)]" aria-label="まだ読んでいない" />}
         </button>
       ))}
     </div>
@@ -112,13 +116,41 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
     ro.observe(el);
     return () => ro.disconnect();
   }, [open]);
+  // client 2026-12-08: the quick look (a long press on a ダチ) — their last message from the talks' list
+  const [peek, setPeek] = useState<string | null>(null);
+  const [rows, setRows] = useState<Record<string, DachiHistoryRow>>({});
+  useEffect(() => {
+    if (open) return;
+    let live = true;
+    void getApi()
+      .dachiHistory(null)
+      .then((p) => live && setRows(Object.fromEntries(p.items.map((r) => [r.id, r]))))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [open, threads.map((t) => `${t.id}:${t.unread ? 1 : 0}:${t.lastAt ?? ''}`).join('|')]);
+  // who walked into the plaza since the last time it was drawn (not on the first draw)
+  const seen = useRef<Set<string> | null>(null);
+  const [arrived, setArrived] = useState<Set<string>>(new Set());
+  const hallKey = frontLetters(dachiZones(threads).hall, dachiZones(threads).outside).hall.map((t) => t.id).join('|');
+  useEffect(() => {
+    const now = new Set(hallKey ? hallKey.split('|') : []);
+    if (seen.current) {
+      const fresh = [...now].filter((id) => !seen.current!.has(id));
+      if (fresh.length) setArrived(new Set(fresh));
+    }
+    seen.current = now;
+  }, [hallKey]);
   if (open && renderThread)
     return (
       <div className="relative flex min-h-0 flex-1 flex-col">
         {renderThread(open, { openList: () => onOpen(null), back: () => onOpen(null), banner, openDevice: onDevice })}
       </div>
     );
-  const { hall, outside } = dachiZones(threads);
+  const zones = dachiZones(threads);
+  // client 2026-12-08: a ダチ with a letter not heard yet comes in from outside to the plaza and to the front of it
+  const { hall, outside } = frontLetters(zones.hall, zones.outside);
   const lonely = !threads.some((t) => t.id !== 'kimorin' && t.id !== 'mikie') && (me?.journeyDay ?? 0) >= 3;
   // the back stands as in the talk, only on a short screen a little lower, its head no higher than 72% down (so the
   // hall's middle row stays clear of it; the front row keeps out of its way, Strollers' `back`)
@@ -140,7 +172,7 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
           <img src={MOON_ZONES.hall} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: 'center 30%' }} />
           <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.55) 0%,rgba(7,11,36,0) 22%,rgba(7,11,36,0) 62%,rgba(7,11,36,.7) 100%)' }} />
           {hall.length ? (
-            <Strollers threads={hall} onOpen={onOpen} rowsAt={[0.11, 0.29, 0.355]} eye={MOON_ZONES_EYE.hall} back={back} />
+            <Strollers threads={hall} onOpen={onOpen} onPeek={setPeek} arrived={arrived} rowsAt={[0.11, 0.29, 0.355]} eye={MOON_ZONES_EYE.hall} back={back} />
           ) : (
             <div className="absolute inset-x-0 bottom-[14%] z-[5] flex flex-col items-center gap-4 px-8 text-center">
               {/* PLACEHOLDER (P-MOON-TABS-1): the words when there is no ダチ yet */}
@@ -170,7 +202,7 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
             <img src={MOON_ZONES.outside} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: 'center 60%' }} />
             <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.45) 0%,rgba(7,11,36,0) 25%,rgba(7,11,36,0) 70%,rgba(7,11,36,.5) 100%)' }} />
             <p className="absolute inset-x-0 top-[13.5%] z-[12] text-center text-[12px] font-bold tracking-[0.3em] text-[#f4f1ff]/80 [text-shadow:0_1px_6px_#000]">みんな</p>
-            <Strollers threads={outside} onOpen={onOpen} far ground={0.1} backRow={0.28} eye={MOON_ZONES_EYE.outside} back={back} />
+            <Strollers threads={outside} onOpen={onOpen} onPeek={setPeek} far ground={0.1} backRow={0.28} eye={MOON_ZONES_EYE.outside} back={back} />
           </section>
         )}
       </div>
@@ -180,6 +212,42 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
       {onDevice && <DeviceButton onClick={onDevice} floating />}
       {/* R10: ≡ every ダチ talk, newest first (like a chat app's list) */}
       {history && <DachiHistory onClose={() => setHistory(false)} onOpen={(id) => (setHistory(false), onOpen(id))} />}
+      {peek && (() => {
+        const t = threads.find((x) => x.id === peek);
+        if (!t) return null;
+        const p = rows[peek]?.preview;
+        const line = !p ? 'まだ、話していない' : p.kind === 'voice' ? `🎤 ${p.text}` : p.kind === 'work' ? `✦ ${p.text}` : p.text;
+        return (
+          <div className="absolute inset-0 z-[42] flex items-end justify-center bg-[rgba(5,7,24,.45)] p-3 pb-[calc(16px+env(safe-area-inset-bottom))]" onClick={() => setPeek(null)} data-testid="dachi-peek">
+            <div onClick={(e) => e.stopPropagation()} className="relative w-full max-w-sm overflow-hidden rounded-[26px] border border-[rgba(240,215,150,.35)] bg-[linear-gradient(180deg,rgba(28,34,82,.94),rgba(12,15,44,.96))] p-4 shadow-[0_0_40px_rgba(160,180,255,.25)] backdrop-blur-xl" style={{ animation: 'bluena-in .25s ease-out both' }}>
+              <style>{'@keyframes bluena-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}'}</style>
+              <div className="flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={standOf(t)} alt="" className="h-20 w-16 shrink-0 object-contain object-bottom drop-shadow-[0_6px_10px_rgba(0,0,0,.5)]" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <b className="min-w-0 flex-1 truncate text-[17px] text-[#f4f1ff]">{t.name}</b>
+                    {!!t.unread && <MoonLetter size={22} label="新しい便り" />}
+                  </div>
+                  <p className="mt-0.5 text-[11.5px] text-amber-100/70">{whenShort(rows[peek]?.lastAt ?? t.lastAt ?? null)}</p>
+                  <p className={`mt-1.5 line-clamp-3 text-[15px] leading-snug ${t.unread ? 'font-bold text-[#f4f1ff]' : 'text-[#dfe4ff]/80'}`}>
+                    {p?.fromMe ? 'あなた：' : ''}
+                    {line}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3.5 flex gap-2">
+                <button onClick={() => setPeek(null)} className="h-11 flex-1 rounded-full border border-white/20 text-[14px] font-bold text-[#dfe4ff]">
+                  とじる
+                </button>
+                <button onClick={() => (setPeek(null), onOpen(t.id))} className="h-11 flex-[2] rounded-full bg-[linear-gradient(180deg,#fff6dc,#e9d7a6)] text-[15px] font-black text-[#1a1430] shadow-[0_0_16px_rgba(255,220,150,.35)]">
+                  {t.unread ? '便りをひらく' : '話す'}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
       {invite && (
         <div className="absolute inset-0 z-[40] flex items-end justify-center bg-black/55 p-3" onClick={() => setInvite(false)}>
           <div className="max-h-[80%] w-full max-w-md overflow-y-auto rounded-3xl bg-[#121a3a] p-4" onClick={(e) => e.stopPropagation()}>
@@ -254,7 +322,7 @@ export function BluenaDevice({ onClose, onSend, sendTo, onView }: { onClose: () 
         <header className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5">
           <span className="block h-[42px] w-[42px] overflow-hidden rounded-full border border-sky-200/40">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/ui/bluena-icon.webp" alt="" className="h-full w-full scale-[1.3] object-cover" />
+            <img src="/ui/bluena/orb-closed.webp" alt="" className="h-full w-full object-contain drop-shadow-[0_0_6px_rgba(180,200,255,.55)]" />
           </span>
           <b className="min-w-0 flex-1 truncate text-center text-[15px] font-black tracking-[0.04em] [text-shadow:0_1px_8px_rgba(0,0,0,.5)]">ブルーナ</b>
           <button onClick={onClose} aria-label="とじる" className={GLASS}>
@@ -354,6 +422,24 @@ export function BluenaDevice({ onClose, onSend, sendTo, onView }: { onClose: () 
 export { madeWhen };
 
 
+/** the plaza holds at most this many (the rest stroll outside; phones stay smooth) */
+export const HALL_MAX = 8;
+
+/**
+ * client 2026-12-08: the ダチ with a letter not heard yet walk into the plaza (from outside, taking the place of the
+ * plaza's quietest one) and stand at its front; otherwise the order is the server's (most talked with first).
+ */
+export function frontLetters(hall: ThreadInfo[], outside: ThreadInfo[]): { hall: ThreadInfo[]; outside: ThreadInfo[] } {
+  const comers = outside.filter((t) => !!t.unread);
+  if (!comers.length && !hall.some((t) => t.unread)) return { hall, outside };
+  const all = [...hall, ...comers];
+  const lettered = all.filter((t) => !!t.unread);
+  const quiet = all.filter((t) => !t.unread);
+  const inside = [...lettered, ...quiet].slice(0, Math.max(HALL_MAX, Math.min(lettered.length, HALL_MAX)));
+  const ids = new Set(inside.map((t) => t.id));
+  return { hall: inside, outside: [...all.filter((t) => !ids.has(t.id)), ...outside.filter((t) => !t.unread)] };
+}
+
 /** a ダチ's full figure (their look's standing picture; KIMORIN⭐︎'s sprite; else the talk cast's friend) */
 const standOf = (t: ThreadInfo) => t.stand || (t.id === 'kimorin' ? characterLook('kimorin')?.stand : t.id === 'mikie' ? characterLook('mikie')?.stand : undefined) || castLook('friend').stand;
 
@@ -444,9 +530,13 @@ function pictureIn(W: number, H: number, hd: Head | undefined) {
   return { dw, dh, dot };
 }
 
-function Strollers({ threads, onOpen, far = false, ground = 0.1, backRow = 0.28, eye, rowsAt, back }: {
+function Strollers({ threads, onOpen, onPeek, arrived, far = false, ground = 0.1, backRow = 0.28, eye, rowsAt, back }: {
   threads: ThreadInfo[];
   onOpen: (id: string) => void;
+  /** client 2026-12-08: a long press — the quick look (their last message, 〔話す〕) without opening the talk */
+  onPeek?: (id: string) => void;
+  /** the ones who just walked in (a little arrival: they come down the stairs in a glow) */
+  arrived?: Set<string>;
   far?: boolean;
   /** where the front row's feet are, the farthest row's, and the plate's horizon (eye level): fractions of the zone's height from its bottom */
   ground?: number;
@@ -458,6 +548,8 @@ function Strollers({ threads, onOpen, far = false, ground = 0.1, backRow = 0.28,
   back?: { rects: Rect[]; host: React.RefObject<HTMLDivElement | null> };
 }) {
   const box = useRef<HTMLDivElement>(null);
+  const press = useRef<number | undefined>(undefined);
+  const held = useRef<string | null>(null);
   const els = useRef<(HTMLButtonElement | null)[]>([]);
   const figs = useRef<(HTMLImageElement | null)[]>([]);
   const labs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -625,7 +717,7 @@ function Strollers({ threads, onOpen, far = false, ground = 0.1, backRow = 0.28,
   }, [key, size.w, size.h, H0, reduced, rowWKey, back?.rects.map((q) => q.y.toFixed(0)).join(',')]);
   return (
     <div ref={box} className="absolute inset-x-0 bottom-0" style={{ top: `${(1 - BOX) * 100}%` }} data-testid={far ? 'dachi-outside' : 'dachi-strollers'}>
-      <style>{'@keyframes dachi-idle{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}'}</style>
+      <style>{'@keyframes dachi-idle{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}@keyframes dachi-arrive{0%{opacity:0;transform:translateY(-38%) scale(.55);filter:brightness(2.2) blur(2px)}55%{opacity:1;filter:brightness(1.5)}100%{opacity:1;transform:none;filter:none}}'}</style>
       {threads.map((t, i) => {
         const r = rowOf(i);
         const H = Math.round(H0 * scaleOf(r));
@@ -636,15 +728,36 @@ function Strollers({ threads, onOpen, far = false, ground = 0.1, backRow = 0.28,
           <button
             key={t.id}
             ref={(el) => void (els.current[i] = el)}
-            onClick={() => onOpen(t.id)}
+            onClick={() => {
+              // a long press opened the quick look: this tap is not a second open
+              if (held.current === t.id) return void (held.current = null);
+              onOpen(t.id);
+            }}
+            onPointerDown={() => {
+              if (!onPeek) return;
+              clearTimeout(press.current);
+              press.current = window.setTimeout(() => {
+                held.current = t.id;
+                onPeek(t.id);
+              }, 480);
+            }}
+            onPointerUp={() => clearTimeout(press.current)}
+            onPointerLeave={() => clearTimeout(press.current)}
+            onPointerCancel={() => clearTimeout(press.current)}
+            onContextMenu={(e) => onPeek && e.preventDefault()}
             aria-label={`${t.name}と話す`}
             className="absolute left-0 flex flex-col items-center will-change-transform"
             style={{ bottom: feetOf(r), width: W, zIndex: 10 - r, filter: r ? `brightness(${1 - r * 0.1})` : undefined, transform: `translate3d(${((rowW[r] ?? size.w) / Math.max(1, perRow(r))) * ((slots[i]?.k ?? 0) + 0.5) - W / 2}px,0,0)` }}
           >
-            <span className="relative block" style={{ width: W, height: H, animation: reduced ? 'dachi-idle 4.5s ease-in-out infinite' : undefined, transformOrigin: '50% 100%' }}>
+            <span className="relative block" style={{ width: W, height: H, animation: arrived?.has(t.id) && !reduced ? 'dachi-arrive 1.1s cubic-bezier(.2,.8,.3,1) both' : reduced ? 'dachi-idle 4.5s ease-in-out infinite' : undefined, transformOrigin: '50% 100%' }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img ref={(el) => void (figs.current[i] = el)} src={standOf(t)} alt="" draggable={false} className="h-full w-full select-none object-contain object-bottom drop-shadow-[0_8px_10px_rgba(0,0,0,.35)]" />
-              {!!t.unread && <span className="absolute h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-[#0b1027] bg-sky-300" style={{ top: Math.max(0, dot.top - 4), left: dot.left }} aria-label="まだ聞いていない" />}
+              {/* client 2026-12-08: a ダチ who sent something not heard yet holds up a sealed moon-letter, glowing over their head */}
+              {!!t.unread && (
+                <span className="absolute -translate-x-1/2" style={{ top: Math.max(0, dot.top - 16), left: dot.left - 4 }}>
+                  <MoonLetter size={r ? 20 : 26} bob={!reduced} label="新しい便り" />
+                </span>
+              )}
             </span>
             {/* the shadow on the ground (the name is in the layer above) */}
             <span className="-mt-2 block h-2 rounded-[50%] bg-black/35 blur-[2px]" style={{ width: W * 0.55 }} aria-hidden />

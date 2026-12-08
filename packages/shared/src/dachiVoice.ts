@@ -255,6 +255,11 @@ export function keptSendable(o: { saved: boolean; senderSees: boolean; recipient
 
 export interface DachiMessageView {
   id: string;
+  /**
+   * client 2026-12-08 「見せ場」: the sender asked for this line to be shown big ('gag' / 'drama') — it only raises the
+   * effects up to the VIEWER's own ギャグ / 演出 setting (their ceiling); never above it (apps/web lib/talk/chatFx.ts)
+   */
+  stage?: DachiStage | null;
   fromMe: boolean;
   /** a character spoke it (MIKIE⭐︎DRILL's welcome in {inviter}'s thread, KIMORIN⭐︎'s lines) */
   character: DachiCharacter | null;
@@ -291,6 +296,11 @@ export interface DachiMessageView {
 
 /** M-R234: the sender's expression with the message */
 const SendFace = z.enum(TALK_FACES).optional();
+/** client 2026-12-08 「見せ場」: the sender's wish for one line (a few a day, free) — the viewer's setting stays the ceiling */
+export const DACHI_STAGES = ['gag', 'drama'] as const;
+export type DachiStage = (typeof DACHI_STAGES)[number];
+export const DACHI_STAGES_PER_DAY = 3;
+const SendStage = z.enum(DACHI_STAGES).optional();
 export const SendDachiMessageBody = z.union([
   z.object({
     mediaId: z.string().uuid(),
@@ -301,6 +311,7 @@ export const SendDachiMessageBody = z.union([
     caption: z.string().trim().max(DACHI_TEXT_MAX).optional(),
     sound: z.enum(VOICE_SOUNDS).optional(),
     soft: z.boolean().optional(),
+    stage: SendStage,
   }),
   z.object({ work: DachiWorkCard, face: SendFace }),
   // client 2026-11-24: words typed in the ダチ talk (the small keyboard beside the mic)
@@ -316,6 +327,7 @@ export const SendDachiMessageBody = z.union([
     sound: z.enum(VOICE_SOUNDS).optional(),
     soft: z.boolean().optional(),
     drop: z.string().uuid().optional(),
+    stage: SendStage,
   }),
   // M-R360 〔Bluenaから送る〕: someone else's work kept in Bluena (the server builds its card and checks who may see it)
   z.object({ kept: KeptWorkRef, face: SendFace }),

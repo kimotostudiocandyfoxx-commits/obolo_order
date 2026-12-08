@@ -6,6 +6,7 @@ import { getApi } from '@/lib/api';
 import { usePartner } from '@/lib/partner';
 import { CLIP_ACCEPT, extOf, keptWhen, lengthWord, progressOf, readyFiles, rowProgress, rowsOf, rowSub, sheetWords, sizeWord, type ClipMode, type ClipRow } from '@/lib/clip/rows';
 import { ZoomImage } from './BluenaView';
+import { MOON_PHONE } from '@/lib/bluena/orb';
 import { clipsChanged, clipUrl, sendClips, uploadClip, useClips, useClipUrl } from '@/lib/clip/useClip';
 
 /**
@@ -155,9 +156,22 @@ function KeptThumb({ f, round }: { f: ClipFile; round?: boolean }) {
  * The paperclip and its sheet. `mode`: where the files go (MoonTabs' BluenaDevice decides: a ダチ talk, {bati}, or
  * Bluena only); `onSent`: after 〔送る〕 / 〔わたす〕 (the device closes, as for a work).
  */
-export function BluenaClip({ mode, onSent, onLine }: { mode: ClipMode; onSent?: () => void; onLine?: (s: string) => void }) {
+export function BluenaClip({
+  mode,
+  onSent,
+  onLine,
+  phone,
+}: {
+  mode: ClipMode;
+  onSent?: () => void;
+  onLine?: (s: string) => void;
+  /** client 2026-12-08: the talk's 〔月のスマホ〕 — the composer's own button (no list tile); a small menu: the library, the camera, files */
+  phone?: boolean;
+}) {
   const partner = usePartner();
   const input = useRef<HTMLInputElement>(null);
+  const cam = useRef<HTMLInputElement>(null);
+  const [menu, setMenu] = useState(false);
   const files = useRef(new Map<string, File>());
   const [rows, setRows] = useState<ClipRow[] | null>(null);
   const rowsRef = useRef<ClipRow[] | null>(null);
@@ -175,6 +189,7 @@ export function BluenaClip({ mode, onSent, onLine }: { mode: ClipMode; onSent?: 
     add.forEach((r, k) => files.current.set(r.key, list[k]));
     setRows((was) => [...(was ?? []), ...add]);
     if (input.current) input.current.value = '';
+    if (cam.current) cam.current.value = '';
   };
   const patch = (key: string, p: Partial<ClipRow>) => setRows((rs) => rs?.map((r) => (r.key === key ? { ...r, ...p } : r)) ?? rs);
 
@@ -244,24 +259,10 @@ export function BluenaClip({ mode, onSent, onLine }: { mode: ClipMode; onSent?: 
   const all = progressOf(rows ?? []);
   const hasVideo = rows?.some((r) => r.kind === 'video' && r.state !== 'bad');
 
-  return (
+  const sheet = (
     <>
-      {/* the first tile of Bluena's list: a dashed ring with the paperclip */}
-      <li className="flex items-center gap-2">
-        <button onClick={pick} aria-label="この端末から、写真や動画をとりこむ" className="flex min-w-0 flex-1 items-center gap-3 text-left" data-testid="bluena-clip">
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-dashed border-sky-200/70 bg-[rgba(16,22,64,.55)] text-sky-100 shadow-[0_6px_16px_rgba(0,0,0,.35)] backdrop-blur-sm">
-            <ClipMark className="h-6 w-6" />
-          </span>
-          <span className="min-w-0 flex-1 rounded-2xl border border-dashed border-sky-200/30 bg-[rgba(10,14,44,.45)] px-3 py-1.5 backdrop-blur-sm">
-            <span className="block truncate text-[13.5px] font-bold text-[#f4f1ff]">とりこむ</span>
-            <span className="block truncate text-[11px] text-[#c9cff5]/80">写真・動画・音・ファイルを、この端末から</span>
-          </span>
-        </button>
-      </li>
-      <li className="contents">
-        <input ref={input} type="file" multiple accept={CLIP_ACCEPT} className="hidden" onChange={(e) => picked(e.target.files)} data-testid="bluena-clip-input" />
         {rows && (
-          <div className="pointer-events-auto absolute inset-0 z-[40] flex flex-col justify-end" data-testid="bluena-clip-sheet">
+          <div className={`pointer-events-auto ${phone ? 'fixed z-[80]' : 'absolute z-[40]'} inset-0 flex flex-col justify-end`} data-testid="bluena-clip-sheet">
             <button aria-label="やめる" onClick={cancel} className="absolute inset-0 cursor-default bg-[rgba(4,6,24,.45)]" />
             <div
               className="pb-safe relative mx-auto w-full max-w-xl rounded-t-[26px] border-t border-sky-200/25 bg-[rgba(12,17,52,.94)] px-4 pt-3 shadow-[0_-12px_40px_rgba(0,0,0,.45)] backdrop-blur-xl"
@@ -314,6 +315,69 @@ export function BluenaClip({ mode, onSent, onLine }: { mode: ClipMode; onSent?: 
             </div>
           </div>
         )}
+    </>
+  );
+  if (phone)
+    return (
+      <span className="relative inline-flex">
+        <button
+          onClick={() => setMenu((m) => !m)}
+          aria-label="この端末から、写真・動画・音を送る"
+          aria-expanded={menu}
+          className="grid h-11 w-11 place-items-center rounded-full border border-[rgba(240,215,150,.35)] bg-[rgba(16,22,64,.46)] backdrop-blur-[10px] active:scale-95"
+          data-testid="moon-phone"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={MOON_PHONE} alt="" className="h-9 w-9 object-contain drop-shadow-[0_0_6px_rgba(180,200,255,.55)]" />
+        </button>
+        {menu && (
+          <>
+            <button aria-label="とじる" onClick={() => setMenu(false)} className="fixed inset-0 z-[70] cursor-default" />
+            <span className="absolute bottom-[52px] left-0 z-[71] flex w-[208px] flex-col gap-1 rounded-2xl border border-[rgba(240,215,150,.3)] bg-[rgba(12,17,52,.95)] p-1.5 shadow-[0_10px_30px_rgba(0,0,0,.5)] backdrop-blur-xl" data-testid="moon-phone-menu">
+              {[
+                { k: 'lib', label: '写真・動画をえらぶ', mark: 'photo' as const, go: () => input.current?.click() },
+                { k: 'cam', label: 'カメラでとる', mark: 'video' as const, go: () => cam.current?.click() },
+                { k: 'file', label: '音・ファイル', mark: 'audio' as const, go: () => input.current?.click() },
+              ].map((o) => (
+                <button
+                  key={o.k}
+                  onClick={() => {
+                    setMenu(false);
+                    o.go();
+                  }}
+                  className="flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 text-left text-[14.5px] font-bold text-[#f4f1ff] active:bg-white/10"
+                  data-testid={`moon-phone-${o.k}`}
+                >
+                  <ClipKindMark kind={o.mark} className="h-5 w-5 text-amber-100" />
+                  {o.label}
+                </button>
+              ))}
+            </span>
+          </>
+        )}
+        <input ref={input} type="file" multiple accept={CLIP_ACCEPT} className="hidden" onChange={(e) => picked(e.target.files)} data-testid="bluena-clip-input" />
+        <input ref={cam} type="file" accept="image/*,video/*" capture="environment" className="hidden" onChange={(e) => picked(e.target.files)} data-testid="moon-phone-camera" />
+        {sheet}
+      </span>
+    );
+
+  return (
+    <>
+      {/* the first tile of Bluena's list: a dashed ring with the paperclip */}
+      <li className="flex items-center gap-2">
+        <button onClick={pick} aria-label="この端末から、写真や動画をとりこむ" className="flex min-w-0 flex-1 items-center gap-3 text-left" data-testid="bluena-clip">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-dashed border-sky-200/70 bg-[rgba(16,22,64,.55)] text-sky-100 shadow-[0_6px_16px_rgba(0,0,0,.35)] backdrop-blur-sm">
+            <ClipMark className="h-6 w-6" />
+          </span>
+          <span className="min-w-0 flex-1 rounded-2xl border border-dashed border-sky-200/30 bg-[rgba(10,14,44,.45)] px-3 py-1.5 backdrop-blur-sm">
+            <span className="block truncate text-[13.5px] font-bold text-[#f4f1ff]">とりこむ</span>
+            <span className="block truncate text-[11px] text-[#c9cff5]/80">写真・動画・音・ファイルを、この端末から</span>
+          </span>
+        </button>
+      </li>
+      <li className="contents">
+        <input ref={input} type="file" multiple accept={CLIP_ACCEPT} className="hidden" onChange={(e) => picked(e.target.files)} data-testid="bluena-clip-input" />
+        {sheet}
       </li>
     </>
   );

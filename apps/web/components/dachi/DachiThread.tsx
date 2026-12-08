@@ -23,6 +23,13 @@ import { groupRelics, itemIndexOf } from '@/lib/relic/layout';
 import { clipsChanged, useClipSend } from '@/lib/clip/useClip';
 import type { Work } from '@/components/atelier/work';
 import { TalkComposer } from '@/components/talk/TalkComposer';
+import { HandOverReceive, HandOverSend } from './HandOver';
+import { BLUENA_ORB } from '@/lib/bluena/orb';
+import { BluenaClip } from '@/components/atelier/BluenaClip';
+import { ChatFxLayer, FxDial, useChatFx } from './ChatFx';
+import { stagesLeft, useStage, type ChatTextFx, type FxMessage, type GagFx } from '@/lib/talk/chatFx';
+import { viewsOf } from '@/lib/story/views';
+import { markOf, setMark } from '@/lib/finds/marks';
 import { TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/TalkScene';
 import { useMarkRing } from '@/components/finds/MarkRing';
 import { talkDayOf } from '@/lib/finds/talks';
@@ -75,10 +82,18 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const { me } = useAuth();
   const [thread, setThread] = useState<DachiThreadView | undefined>(given);
   const [msgs, setMsgs] = useState<DachiMessageView[] | null>(null);
+  // client 2026-12-08: the viewer's ギャグ / 演出 for this talk (components/dachi/ChatFx.tsx) — for each NEW line only
+  const chatFx = useChatFx(day ? null : id);
+  const fxSeen = useRef<Set<string> | null>(null);
+  const [fxOf, setFxOf] = useState<Record<string, { fx?: ChatTextFx; gag?: GagFx; badge?: boolean }>>({});
   const [err, setErr] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const [works, setWorks] = useState<BluenaWork[] | null>(null);
   const [kept, setKept] = useState<KeptRow[] | null>(null);
+  /** client 2026-12-08: the hand-over moment — the title of the work just sent (it flies to them), the letter received */
+  const [handSend, setHandSend] = useState<string | null>(null);
+  const [handRecv, setHandRecv] = useState<DachiMessageView | null>(null);
+  const opened = useRef(new Set<string>());
   /** client 2026-11-24: the text field is open (the keyboard beside the mic) */
   const [typing, setTyping] = useState(false);
   // client 2026-11-27 (shared/cuteVoice.ts): a member who is not recorded — their words are read by the default cute
@@ -146,6 +161,14 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         const fresh = list.filter((m) => !m.fromMe && m.read === false && m.audioUrl).slice(-3);
         if (fresh.length) await Promise.all(fresh.map((m) => readyClip(m.audioUrl)));
       }
+      // client 2026-12-08 (月の便り): a work from them not opened yet waits sealed — opened over the talk on the Moon
+      if (!day && place === 'moon') {
+        const letter = list.find((m) => !m.fromMe && m.read === false && m.kind === 'work' && m.work && !opened.current.has(m.id));
+        if (letter) {
+          opened.current.add(letter.id);
+          setHandRecv(letter);
+        }
+      }
       // the older pages already loaded stay above the newest one
       setMsgs((prev) => (day || !prev?.length || !list.length ? list : [...prev.filter((m) => m.createdAt < list[0].createdAt), ...list]));
       setErr(null);
@@ -159,7 +182,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       setErr(e instanceof ApiError && e.code === 'NOT_DACHI' ? 'この会話は、もう開けません' : 'うまく読み込めませんでした');
       setMsgs((m) => m ?? []);
     }
-  }, [id, day]);
+  }, [id, day, place]);
 
   /** R10: scrolled to the top of the talk — the page before the oldest one here (no end, until there is no more) */
   const older = useRef<boolean | null>(null);
@@ -190,6 +213,16 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     };
     window.addEventListener('obolo:dachi-send', got);
     return () => window.removeEventListener('obolo:dachi-send', got);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  // client 2026-12-08: Bluena's 〔惑星でキープした作品〕 (the works ★-kept on the planets) — picked here, sent into this talk
+  useEffect(() => {
+    const got = (e: Event) => {
+      if ((e as CustomEvent<{ to: string }>).detail?.to === id) void openKept();
+    };
+    window.addEventListener('obolo:dachi-kept', got);
+    return () => window.removeEventListener('obolo:dachi-kept', got);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -243,14 +276,14 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   };
 
   /** client 2026-11-24: words typed in the talk (the small keyboard beside the mic) */
-  const sendText = async (text: string) => {
+  const sendText = async (text: string, stage?: 'gag' | 'drama') => {
     setErr(null);
     setNote(null);
     if (id === 'kimorin') setWaiting(true);
     try {
       // client 2026-11-27: a member who is not recorded — the words are read by the default cute voice (the switch on);
       // with no mana, or when it cannot be made, they go as words and one calm line says so (never an error)
-      const { cute: c, ...m } = await getApi().sendDachiMessage(id, { text, ...(cuteOn ? { spoken: true } : {}) });
+      const { cute: c, ...m } = await getApi().sendDachiMessage(id, { text, ...(cuteOn ? { spoken: true } : {}), ...(stage ? { stage } : {}) });
       if (c && 'miss' in c) setNote(cuteVoiceMissWords(c.miss));
       sent(m);
     } catch (e) {
@@ -261,7 +294,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
 
   const sendWork = async (card: DachiWorkCard) => {
     setWorks(null);
-    await sendBody({ work: card });
+    if (await sendBody({ work: card })) setHandSend(card.title || WORK_WORD[card.kind]);
   };
   /** a work card or a 📎 file (KIMORIN⭐︎ answers these too) */
   const sendBody = async (body: { work: DachiWorkCard } | { fileId: string }) => {
@@ -269,9 +302,11 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     if (id === 'kimorin') setWaiting(true);
     try {
       sent(await getApi().sendDachiMessage(id, body));
+      return true;
     } catch (e) {
       setWaiting(false);
       setErr(e instanceof ApiError ? (e.code === 'FILE_NOT_FOUND' ? 'そのファイルは、もうないみたい' : e.message) : String(e));
+      return false;
     }
   };
 
@@ -287,6 +322,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     setErr(null);
     try {
       sent(await getApi().sendDachiMessage(id, r.from === 'member' ? { kept: { kind: r.row.kind, id: r.row.id } } : { work: r.card }));
+      setHandSend(r.from === 'member' ? ((r.row as { title?: string | null }).title || '作品') : r.card.title || WORK_WORD[r.card.kind]);
     } catch (e) {
       setErr(e instanceof ApiError && e.code === 'NOT_FOUND' ? BLUENA_SEND_WORDS.hidden : e instanceof ApiError ? e.message : String(e));
     }
@@ -315,6 +351,50 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   ];
   // R12: what was sent floats as relics — a 📎 file, a work, the portal of each URL in the words (the words stay in the
   // bubble); relics sent together by the same one float as one cluster (one item: the unread line counts in items)
+  const fxMsgOf = (m: DachiMessageView): FxMessage => ({
+    text: m.text ?? '',
+    kind: m.kind === 'work' ? 'work' : m.kind === 'file' ? 'file' : m.kind === 'voice' ? 'voice' : 'text',
+    seconds: m.seconds ?? null,
+    fromMe: m.fromMe,
+    stage: m.stage ?? null,
+  });
+  const fxWho = (m: DachiMessageView) => {
+    const themP = people[0];
+    const meP = people[people.length - 1];
+    const sp = m.fromMe ? meP : themP;
+    return {
+      who: { name: sp.name, face: (m.fromMe ? me?.lookIcon : pic) ?? null, stand: sp.look?.stand ?? null },
+      listener: m.fromMe ? { back: null, stand: themP.look?.stand ?? null, me: false } : { back: me?.lookBack ?? viewsOf('talk-user')?.back ?? null, stand: null, me: true },
+    };
+  };
+  const replayStage = (m: DachiMessageView) => {
+    const { who, listener } = fxWho(m);
+    const plan = chatFx.replay(fxMsgOf(m), who, listener);
+    setFxOf((o) => ({ ...o, [m.id]: { ...(plan.textFx ? { fx: plan.textFx } : {}), ...(plan.gag ? { gag: plan.gag } : {}) } }));
+  };
+  // a new line (sent or received, never the history): what the viewer's dials allow plays once
+  useEffect(() => {
+    if (!msgs || day) return;
+    if (!fxSeen.current) {
+      fxSeen.current = new Set(msgs.map((m) => m.id));
+      return;
+    }
+    const fresh = msgs.filter((m) => !fxSeen.current!.has(m.id) && !m.id.startsWith('tmp'));
+    if (!fresh.length) return;
+    const add: Record<string, { fx?: ChatTextFx; gag?: GagFx; badge?: boolean }> = {};
+    for (const m of fresh) {
+      fxSeen.current.add(m.id);
+      const { who, listener } = fxWho(m);
+      const plan = chatFx.play(fxMsgOf(m), who, listener);
+      if (plan.textFx || plan.gag || plan.badge) add[m.id] = { ...(plan.textFx ? { fx: plan.textFx } : {}), ...(plan.gag ? { gag: plan.gag } : {}), ...(plan.badge ? { badge: true } : {}) };
+    }
+    if (Object.keys(add).length) setFxOf((o) => ({ ...o, ...add }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [msgs]);
+  useEffect(() => {
+    fxSeen.current = null;
+    setFxOf({});
+  }, [id]);
   const list = msgs ?? [];
   const parts = list.map((m) => {
     const who = m.fromMe ? 'me' : m.character && m.character !== kind ? m.character : 'them';
@@ -347,6 +427,18 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       // a voice bubble plays for both sides, the sender too (lib/dachi/voiceSend.ts)
       ...voicePartOf(m),
       mark: { kind: 'dachi_message' as const, id: m.id },
+      ...(fxOf[m.id]?.fx ? { fx: fxOf[m.id].fx } : {}),
+      ...(fxOf[m.id]?.gag ? { gag: fxOf[m.id].gag } : {}),
+      // 「見せ場」 above this viewer's setting: a small ✨ to watch it whole (their choice)
+      ...(fxOf[m.id]?.badge
+        ? {
+            extra: (
+              <button onClick={() => replayStage(m)} className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-amber-200/40 bg-amber-100/10 px-2.5 text-[12px] font-bold text-amber-100" data-testid="stage-badge">
+                ✨ 演出つき・タップで再生
+              </button>
+            ),
+          }
+        : {}),
       ...(relics.length ? { relics, relicLabel: g.length > 1 ? `${label}ほか${g.length - 1}つ` : label, relicFan: g.every((i) => parts[i].m.file?.kind === 'photo') } : {}),
     };
   });
@@ -369,9 +461,14 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
           onBack,
           below: banner,
           right: person ? (
+            <span className="flex items-center gap-1.5">
+            {!day && <FxDial chat={id} settings={chatFx.settings} />}
             <button onClick={() => setMenu(true)} aria-label="メニュー" className="grid h-[42px] w-[42px] flex-none place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] text-lg text-[#f4f1ff] backdrop-blur-[10px]">
               ⋯
             </button>
+            </span>
+          ) : !day ? (
+            <FxDial chat={id} settings={chatFx.settings} />
           ) : undefined,
         }}
         keyboard={typing && keyboard}
@@ -389,41 +486,35 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
               </p>
             )}
             {msgs === null && <p className="mb-1 text-center text-xs text-white/40">…</p>}
-            {/* M-R360 〔Bluenaから送る〕: a work kept in Bluena from a planet, sent as a card (a person's thread only) */}
-            {person && !typing && (
-              <div className="mb-1.5 flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => void openKept()}
-                  data-testid="bluena-send"
-                  className="rounded-full border border-[rgba(210,220,255,.3)] bg-[rgba(16,22,64,.46)] px-3.5 py-1 text-[12px] font-bold text-[#dfe6ff] backdrop-blur-[10px] active:scale-95"
-                >
-                  {BLUENA_SEND_WORDS.button}
-                </button>
-              </div>
-            )}
-            {typing ? (
-              <TalkComposer key={bar} micPath="dachi" startTyping placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} onVoice={() => setTyping(false)} onState={(st) => setKeyboard(st.keyboard)} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />
-            ) : (
-            // client 2026-11-27: a tap starts the recording, a tap ends it; the take is made ready on the server (the
-            // trial). A member whose voice may not be recorded (under 13 …): the mic hears words only — nothing is kept
-            (() => {
+            {/* M-R360 〔Bluenaから送る〕: client 2026-12-08 — no separate pill any more; the works kept from the planets are
+                inside Bluena (its 〔惑星でキープした作品〕 asks this talk for them, the 'obolo:dachi-kept' event) */}
+            {(() => {
+              // client 2026-12-08: two clear buttons at the composer's left, ≥ 44 px — Bluena (your works + the planets'
+              // ★: pick one to hand over) and the 月のスマホ (photos / films / sounds / the camera, Bluena's 📎 sheet)
               const left = (
-                onDevice ? (
-                  <DeviceButton onClick={onDevice} />
-                ) : (
-                  <button onClick={() => void openWorks()} aria-label="作品を送る" className="grid h-[42px] w-[42px] place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] text-[15px] text-[#f4f1ff] backdrop-blur-[10px]">
-                    ✦
-                  </button>
-                )
+                <span className="flex items-center gap-1.5" data-testid="composer-pair">
+                  {onDevice ? (
+                    <span className="[&>button]:h-11 [&>button]:w-11 [&>button]:border-[rgba(240,215,150,.35)]">
+                      <DeviceButton onClick={onDevice} />
+                    </span>
+                  ) : (
+                    <button onClick={() => void openWorks()} aria-label="ブルーナから作品を送る" className="grid h-11 w-11 place-items-center rounded-full border border-[rgba(240,215,150,.35)] bg-[rgba(16,22,64,.46)] backdrop-blur-[10px]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={BLUENA_ORB.closed} alt="" className="h-9 w-9 object-contain" />
+                    </button>
+                  )}
+                  <BluenaClip mode="dachi" phone />
+                </span>
               );
+              if (typing)
+                return <TalkComposer key={bar} micPath="dachi" startTyping lead={left} stages={{ left: stagesLeft(), onSend: (t, st) => { useStage(); void sendText(t, st); setBar((n) => n + 1); } }} placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} onVoice={() => setTyping(false)} onState={(st) => setKeyboard(st.keyboard)} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />;
               return me?.mediaOk && !wordsOnly ? (
                 <TapVoice
                   onSend={sendVoice}
                   disabled={!!err && msgs?.length === 0}
                   left={left}
                   right={
-                    <button onClick={() => setTyping(true)} aria-label="文字で送る" className="grid h-[42px] w-[42px] place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] text-[15px] text-[#f4f1ff] backdrop-blur-[10px]">
+                    <button onClick={() => setTyping(true)} aria-label="文字で送る" className="grid h-11 w-11 place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] text-[15px] text-[#f4f1ff] backdrop-blur-[10px]">
                       ⌨
                     </button>
                   }
@@ -448,13 +539,25 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
                   <TalkComposer key={`w${bar}`} micPath="dachi" placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} side={left} cost={cuteOn ? cuteCost : undefined} onState={(st) => setKeyboard(st.keyboard)} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />
                 </>
               );
-            })()
-            )}
+            })()}
           </div>
         }
       />
 
       {ring.node}
+      <ChatFxLayer shot={chatFx.shot} onDone={chatFx.clear} />
+      {handSend && <HandOverSend title={handSend} onDone={() => setHandSend(null)} />}
+      {handRecv?.work && (
+        <HandOverReceive
+          from={name}
+          title={handRecv.work.title || WORK_WORD[handRecv.work.kind]}
+          onClose={() => setHandRecv(null)}
+          // Bluena keeps your works and your ★: putting it away stars it
+          onKeep={() => void setMark('dachi_message', handRecv.id, { stars: Math.max(1, markOf('dachi_message', handRecv.id).stars) })}
+        >
+          <WorkCardView card={handRecv.work} big />
+        </HandOverReceive>
+      )}
       {works && <WorkPicker works={works} onPick={(c) => void sendWork(c)} onClose={() => setWorks(null)} />}
       {kept && <KeptPicker rows={kept} onPick={(r) => void sendKept(r)} onClose={() => setKept(null)} />}
       {menu && thread && (

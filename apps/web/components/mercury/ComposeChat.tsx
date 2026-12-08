@@ -378,7 +378,7 @@ function SavedInBluena({ onOpen, onPublish }: { onOpen: () => void; onPublish?: 
     <div className="mt-3 flex gap-2">
       <button onClick={onOpen} className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-sky-200/40 bg-sky-300/10 py-2 text-xs">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ui/bluena-icon.webp" alt="" className="h-5 w-5 scale-125 rounded-full object-cover" />
+        <img src="/ui/bluena/orb-closed.webp" alt="" className="h-5 w-5 rounded-full object-contain drop-shadow-[0_0_6px_rgba(180,200,255,.55)]" />
         ブルーナを見る
       </button>
       {onPublish &&

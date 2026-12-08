@@ -155,7 +155,7 @@ export function BluenaView() {
         </Link>
         <span className="h-8 w-8 overflow-hidden rounded-full border border-sky-200/40">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ui/bluena-icon.webp" alt="" className="h-full w-full scale-125 object-cover" />
+          <img src="/ui/bluena/orb-closed.webp" alt="" className="h-full w-full object-contain drop-shadow-[0_0_6px_rgba(180,200,255,.55)]" />
         </span>
         <h1 className="flex-1 text-base font-black tracking-wide">Bluena</h1>
         <div className="flex rounded-full border border-white/10 bg-white/5 p-1" role="tablist">

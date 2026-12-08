@@ -45,6 +45,8 @@ export function TalkComposer({
   hint,
   micPath = 'bati',
   cost,
+  lead,
+  stages,
 }: {
   onSend: (text: string) => void | Promise<void>;
   placeholder: string;
@@ -67,11 +69,24 @@ export function TalkComposer({
    * — the ダチ talk of a member whose words are read by the default cute voice, shared/cuteVoice.ts)
    */
   cost?: (text: string) => { text: string; label: string } | null;
+  /**
+   * client 2026-12-08 (Moon UI): the talk's own buttons (Bluena, the 月のスマホ) — at the left of the field while typing; the
+   * mic then sits inside the field's right end, and 〔送る〕 stays visible with its word
+   */
+  lead?: ReactNode;
+  /**
+   * client 2026-12-08 「見せ場」: a long press on 〔送る〕 offers 〔ギャグで〕〔ドラマチックに〕 (a few a day, free) — the line is
+   * shown big up to each viewer's own setting. `left`: how many are left today
+   */
+  stages?: { left: number; onSend: (text: string, stage: 'gag' | 'drama') => void | Promise<void> };
 }) {
   const [text, setText] = useState(initial);
   const [typing, setTyping] = useState(startTyping);
   const [focus, setFocus] = useState(false);
   const field = useRef<HTMLInputElement>(null);
+  const [stageMenu, setStageMenu] = useState(false);
+  const press = useRef<number | null>(null);
+  const held = useRef(false);
   // client 2026-11-27: the heard words are fixed in place — a tap puts a caret, 〔けす〕 takes a character, the mic puts
   // the new words at the caret (components/mic/VoiceText.tsx). Not while typing: the field has its own cursor.
   const edit = useVoiceEdit(text, setText);
@@ -120,28 +135,93 @@ export function TalkComposer({
         }}
         className="pb-safe flex items-center gap-2 px-3 pb-2.5 pt-2"
       >
-        <button type="button" onClick={() => (onVoice ? onVoice() : setTyping(false))} aria-label="声で話す" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] backdrop-blur-[10px] text-[#f4f1ff]">
-          <MicGlyph />
-        </button>
-        <input
-          ref={field}
-          autoFocus
-          value={text}
-          maxLength={maxLength}
-          onChange={(e) => {
-            // R14: starting to type takes the turn (a voice still speaking stops)
-            if (!text && e.target.value) bargeIn();
-            setText(e.target.value);
-          }}
-          onFocus={() => setFocus(true)}
-          onBlur={() => setFocus(false)}
-          placeholder={placeholder}
-          className="h-11 min-w-0 flex-1 rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] backdrop-blur-[10px] px-4 text-[16px] font-bold text-[#f4f1ff] outline-none placeholder:text-[#b9bde6]/60"
-        />
+        {lead}
+        {!lead && (
+          <button type="button" onClick={() => (onVoice ? onVoice() : setTyping(false))} aria-label="声で話す" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] backdrop-blur-[10px] text-[#f4f1ff]">
+            <MicGlyph />
+          </button>
+        )}
+        <span className="relative flex h-11 min-w-0 flex-1">
+          <input
+            ref={field}
+            autoFocus
+            value={text}
+            maxLength={maxLength}
+            enterKeyHint="send"
+            onChange={(e) => {
+              // R14: starting to type takes the turn (a voice still speaking stops)
+              if (!text && e.target.value) bargeIn();
+              setText(e.target.value);
+            }}
+            onFocus={() => setFocus(true)}
+            onBlur={() => setFocus(false)}
+            placeholder={placeholder}
+            className={`h-11 min-w-0 flex-1 rounded-full border border-[rgba(240,215,150,.28)] bg-[rgba(16,22,64,.5)] backdrop-blur-[10px] pl-4 ${lead ? 'pr-11' : 'pr-4'} text-[16px] font-bold text-[#f4f1ff] outline-none placeholder:text-[#b9bde6]/60 focus:border-[rgba(240,215,150,.55)]`}
+          />
+          {lead && (
+            <button type="button" onClick={() => (onVoice ? onVoice() : setTyping(false))} aria-label="声で話す" className="absolute right-0 top-0 grid h-11 w-11 place-items-center rounded-full text-[#dfe6ff]" data-testid="composer-voice">
+              <MicGlyph />
+            </button>
+          )}
+        </span>
         {priceTag}
-        <button disabled={!text.trim() || disabled} aria-label="送る" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#070b24] disabled:opacity-35" style={{ background: 'radial-gradient(circle at 35% 30%,#ffffff,#cdd8ff 55%,#9fb2ff)' }}>
+        {/* Moon UI: 〔送る〕 always there with its word (Enter sends too: this is a form); a long press: 「見せ場」 */}
+        <span className="relative flex shrink-0">
+        {stageMenu && stages && (
+          <>
+            <span role="presentation" onClick={() => setStageMenu(false)} className="fixed inset-0 z-[70]" />
+            <span className="absolute bottom-[52px] right-0 z-[71] flex w-[200px] flex-col gap-1 rounded-2xl border border-[rgba(240,215,150,.3)] bg-[rgba(12,17,52,.96)] p-1.5 shadow-[0_10px_30px_rgba(0,0,0,.5)] backdrop-blur-xl" data-testid="stage-menu">
+              <span className="px-2 pb-0.5 pt-1 text-[11.5px] text-amber-100/80">見せ場にする（きょう あと{stages.left}回）</span>
+              {(
+                [
+                  ['gag', 'ギャグで'],
+                  ['drama', 'ドラマチックに'],
+                ] as const
+              ).map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  disabled={stages.left <= 0 || !text.trim()}
+                  onClick={() => {
+                    const t = text.trim();
+                    setStageMenu(false);
+                    if (!t) return;
+                    setText('');
+                    void stages.onSend(t, k);
+                  }}
+                  className="min-h-[44px] rounded-xl px-3 text-left text-[14.5px] font-bold text-[#f4f1ff] active:bg-white/10 disabled:opacity-40"
+                  data-testid={`stage-${k}`}
+                >
+                  {k === 'gag' ? '💥 ' : '🎬 '}
+                  {label}
+                </button>
+              ))}
+            </span>
+          </>
+        )}
+        <button
+          onPointerDown={() => {
+            held.current = false;
+            if (!stages || !text.trim()) return;
+            press.current = window.setTimeout(() => {
+              held.current = true;
+              setStageMenu(true);
+            }, 480);
+          }}
+          onPointerUp={() => press.current && window.clearTimeout(press.current)}
+          onPointerLeave={() => press.current && window.clearTimeout(press.current)}
+          onClick={(e) => {
+            if (held.current) {
+              e.preventDefault();
+              held.current = false;
+            }
+          }}
+          onContextMenu={(e) => stages && e.preventDefault()}
+          disabled={!text.trim() || disabled} aria-label="送る" data-testid="composer-send" className="flex h-11 shrink-0 items-center justify-center gap-1 rounded-full px-3.5 text-[14px] font-bold text-[#070b24] disabled:opacity-40" style={{ background: 'radial-gradient(circle at 35% 30%,#fffaf0,#f1dfae 55%,#d9b86a)' }}>
           <SendGlyph />
+          送る
         </button>
+        </span>
       </form>
     );
 
@@ -202,7 +282,7 @@ export function TalkComposer({
           <MicAura level={loud} active={mic.listening && mic.phase !== 'thinking'} testId="mic-ring" />
           <MicGlyph className="relative h-[30px] w-[30px]" />
         </button>
-        <button onClick={() => (bargeIn(), setTyping(true))} aria-label="文字で答える" className="absolute right-0 top-1/2 grid h-[42px] w-[42px] -translate-y-1/2 place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] backdrop-blur-[10px] text-[15px] text-[#f4f1ff]">
+        <button onClick={() => (bargeIn(), setTyping(true))} aria-label="文字で答える" className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] backdrop-blur-[10px] text-[15px] text-[#f4f1ff]">
           ⌨
         </button>
       </div>

@@ -16,7 +16,7 @@ export function DeviceButton({ onClick, floating = false }: { onClick: () => voi
       data-testid="bluena-device-button"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/ui/bluena-icon.webp" alt="" className="h-full w-full scale-[1.3] rounded-full object-cover" />
+      <img src="/ui/bluena/orb-closed.webp" alt="" className="h-full w-full rounded-full object-contain drop-shadow-[0_0_6px_rgba(180,200,255,.55)]" />
     </button>
   );
   // (floating: in a wrapper of its own — GLASS is `relative`, which would win over an `absolute` on the button itself)

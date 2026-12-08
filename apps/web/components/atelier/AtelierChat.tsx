@@ -1,5 +1,6 @@
 'use client';
 
+import { fxApplyEverywhere, fxChangedLine, fxVoiceIntent, readFxSettings } from '@/lib/talk/chatFx';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { TalkComposer } from '@/components/talk/TalkComposer';
 import { GLASS, talkMuted, TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/TalkScene';
@@ -1809,6 +1810,13 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
 
   const send = (text: string) => {
     setMsgs((m) => [...m, { id: uid(), who: 'me', text }]);
+    // client 2026-12-08: 「もっとふざけて」「しっとりにして」 — the ダチ talks' ギャグ / 演出 dials, changed by {bati}
+    const fx = story ? null : fxVoiceIntent(text, readFxSettings(null));
+    if (fx) {
+      fxApplyEverywhere(fx);
+      sayT(fxChangedLine(fx));
+      return;
+    }
     const p = pending;
     setPending(null);
     // R17: a member's words go by the server first (only it knows the secret spell's passphrase); anyone else, or any

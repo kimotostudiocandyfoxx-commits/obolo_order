@@ -35,6 +35,8 @@ import {
   readNamesAloud,
   type BluenaSendable,
   type DachiWorkCardView,
+  DACHI_STAGES,
+  type DachiStage,
 } from '@obolo/shared';
 import { and, desc, eq, inArray, isNotNull, isNull, lt, or, sql, type SQL } from 'drizzle-orm';
 import { apiError } from '../common/errors';
@@ -51,6 +53,10 @@ import { PlanetWorksService } from '../planets/planet-works.service';
 
 type Row = typeof dachiMessages.$inferSelect;
 /** M-R234: the sender's expression kept beside the card (or alone, for a voice) */
+const stageOf = (j: unknown): DachiStage | null => {
+  const v = j && typeof j === 'object' ? (j as { stage?: unknown }).stage : null;
+  return typeof v === 'string' && (DACHI_STAGES as readonly string[]).includes(v) ? (v as DachiStage) : null;
+};
 const faceOf = (j: unknown) => (j && typeof j === 'object' && isTalkFace((j as { face?: unknown }).face) ? (j as { face: TalkFace }).face : null);
 const cardOf = (j: unknown): DachiWorkCardView | null => {
   if (!j || typeof j !== 'object') return null;
@@ -382,7 +388,7 @@ export class DachiVoiceService {
       // client 2026-11-24: words typed in the ダチ talk — checked like Saturn's words (refused, never sent, when flagged);
       // kept in work_json { text, face } (the kind column is free text: no migration)
       if ((await moderateText(body.text, this.llm)).flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'CONTENT_FLAGGED', 'This cannot be sent');
-      row = { ...base, kind: 'text', workJson: { text: body.text, ...(body.face ? { face: body.face } : {}) } };
+      row = { ...base, kind: 'text', workJson: { text: body.text, ...(body.face ? { face: body.face } : {}), ...(body.stage ? { stage: body.stage } : {}) } };
       // client 2026-11-27 (shared/cuteVoice.ts, voiceVersion.ts): a voice was asked for — the checked words are read
       // (mana) and sent as a voice message with the words as its caption: by the default cute voice for a member who
       // is not recorded ('cute'), in their own voice model (else the cute voice) for a recorded member's 「きれい」
@@ -394,7 +400,7 @@ export class DachiVoiceService {
         else if (v) {
           cute = { mana: v.mana };
           const sound = v.mixed ? { sound: { mood: v.mixed.mood, ...(v.mixed.soft ? { soft: true } : {}), plainUrl: v.voice.url, plainMediaId: v.voice.id } } : {};
-          row = { ...base, kind: 'voice', audioUrl: v.mixed?.url ?? v.voice.url, audioMediaId: v.mixed?.id ?? v.voice.id, seconds: Math.round(v.seconds * 10) / 10, workJson: { text: body.text, tts: v.tts, ...(body.face ? { face: body.face } : {}), ...sound } };
+          row = { ...base, kind: 'voice', audioUrl: v.mixed?.url ?? v.voice.url, audioMediaId: v.mixed?.id ?? v.voice.id, seconds: Math.round(v.seconds * 10) / 10, workJson: { text: body.text, tts: v.tts, ...(body.face ? { face: body.face } : {}), ...(body.stage ? { stage: body.stage } : {}), ...sound } };
         }
       }
       // the 「そのまま」 draft made from the same take before 「きれい」 was chosen: the recording is not kept beside it
@@ -511,6 +517,8 @@ export class DachiVoiceService {
       ...(r.kind === 'file' ? { file: fileOf(r.workJson) } : {}),
       ...(r.kind === 'voice' && soundOf(r.workJson) ? { sound: soundOf(r.workJson) } : {}),
       face: faceOf(r.workJson),
+      // client 2026-12-08 「見せ場」: the sender's wish, kept in work_json (no migration)
+      ...(stageOf(r.workJson) ? { stage: stageOf(r.workJson) } : {}),
       // M-R238: a line with words gets its sentences' faces by the rules (no call: the characters' lines are fixed)
       ...(line?.text ? { faces: ruleBeats(line.text) } : textOf(r.workJson) ? { faces: ruleBeats(textOf(r.workJson)!) } : {}),
       read: r.recipientId !== userId || !!r.readAt,
