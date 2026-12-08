@@ -1,0 +1,301 @@
+{
+  "note": "依頼主 2026-12-08（チャットの演出：ギャグの腕・顔のパーツ・強い瞬間の背景）。18枚。腕と顔パーツは切り抜き。",
+  "dir": "../../../design/cast/chatfx",
+  "png": false,
+  "always": "",
+  "quality": "high",
+  "redo": [],
+  "ledger": "design/cast/chatfx/costs.md",
+  "maxYen": 220,
+  "expectYen": 12,
+  "items": [
+    {
+      "id": "arm-muscle-flex",
+      "ja": "ムキムキ腕：ダブルバイセップス",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A PAIR of comically huge, super-muscular human arms doing a proud double-biceps flex (both upper arms raised to the sides, forearms up, fists clenched), heroic sparkle on the biceps, viewed from the front as if attached to an invisible torso between them; left arm on the left, right arm on the right, a gap in the middle where the body would be. Skin: a light warm neutral tone, evenly lit from the front-left, so it can be re-tinted. At the top of each arm (the shoulder end) a short plain WHITE fabric sleeve cuff, so it can be tinted to any outfit. The arms are cut cleanly at the shoulder, ends level and facing up. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "arm-muscle-thumbs",
+      "ja": "ムキムキ腕：サムズアップ",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. ONE comically huge, super-muscular human arm, bent at the elbow, giving a big confident thumbs-up near shoulder height, viewed from the front, the shoulder end at the lower left. Skin: a light warm neutral tone, evenly lit from the front-left, so it can be re-tinted. At the top of each arm (the shoulder end) a short plain WHITE fabric sleeve cuff, so it can be tinted to any outfit. The arms are cut cleanly at the shoulder, ends level and facing up. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "arm-muscle-ok",
+      "ja": "ムキムキ腕：OKサイン",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. ONE comically huge, super-muscular human arm, bent at the elbow, making a crisp OK sign with the hand near face height, viewed from the front, the shoulder end at the lower left. Skin: a light warm neutral tone, evenly lit from the front-left, so it can be re-tinted. At the top of each arm (the shoulder end) a short plain WHITE fabric sleeve cuff, so it can be tinted to any outfit. The arms are cut cleanly at the shoulder, ends level and facing up. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "arm-muscle-peace",
+      "ja": "ムキムキ腕：ピース",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. ONE comically huge, super-muscular human arm, bent at the elbow, making a cheerful peace sign near face height, viewed from the front, the shoulder end at the lower left. Skin: a light warm neutral tone, evenly lit from the front-left, so it can be re-tinted. At the top of each arm (the shoulder end) a short plain WHITE fabric sleeve cuff, so it can be tinted to any outfit. The arms are cut cleanly at the shoulder, ends level and facing up. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "arm-muscle-fist",
+      "ja": "ムキムキ腕：ガッツポーズ",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. ONE comically huge, super-muscular human arm doing an energetic fist pump, fist raised high and clenched, veins and determination, viewed from the front, the shoulder end at the lower left. Skin: a light warm neutral tone, evenly lit from the front-left, so it can be re-tinted. At the top of each arm (the shoulder end) a short plain WHITE fabric sleeve cuff, so it can be tinted to any outfit. The arms are cut cleanly at the shoulder, ends level and facing up. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "arm-muscle-crossed",
+      "ja": "ムキムキ腕：腕組み",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A PAIR of comically huge, super-muscular human arms crossed proudly over an invisible chest (forearms overlapping horizontally in the middle), viewed from the front; the two shoulder ends at the upper left and upper right. Skin: a light warm neutral tone, evenly lit from the front-left, so it can be re-tinted. At the top of each arm (the shoulder end) a short plain WHITE fabric sleeve cuff, so it can be tinted to any outfit. The arms are cut cleanly at the shoulder, ends level and facing up. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "arm-demon",
+      "ja": "のろいの腕",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A PAIR of cursed demon arms: dark charcoal-violet skin with faintly glowing magenta-violet veins, long elegant black claws, wisps of dark smoke, raised menacingly to the sides like a theatrical curse, viewed from the front, a gap in the middle where the body would be. Spooky-cute, theatrical, not gory. The shoulder ends have a torn dark sleeve cuff instead of white. Skin: a light warm neutral tone, evenly lit from the front-left, so it can be re-tinted. At the top of each arm (the shoulder end) a short plain WHITE fabric sleeve cuff, so it can be tinted to any outfit. The arms are cut cleanly at the shoulder, ends level and facing up. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "arm-robot",
+      "ja": "ロボの腕",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A PAIR of sleek robot arms: polished chrome and pearl-white panels, small glowing cyan LED rings at the elbow and wrist joints, one hand giving a precise salute and the other a pointing finger, viewed from the front, a gap in the middle where the body would be. Clean premium mecha design. The shoulder ends are chrome rings instead of a fabric cuff. Skin: a light warm neutral tone, evenly lit from the front-left, so it can be re-tinted. At the top of each arm (the shoulder end) a short plain WHITE fabric sleeve cuff, so it can be tinted to any outfit. The arms are cut cleanly at the shoulder, ends level and facing up. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "arm-rune",
+      "ja": "ルーンの腕",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A PAIR of magical arms of pale moonlit skin covered in softly glowing silver-cyan rune tattoos, hands open upward casting, small motes of starlight and a faint rune circle between the palms, viewed from the front, a gap in the middle where the body would be. Skin: a light warm neutral tone, evenly lit from the front-left, so it can be re-tinted. At the top of each arm (the shoulder end) a short plain WHITE fabric sleeve cuff, so it can be tinted to any outfit. The arms are cut cleanly at the shoulder, ends level and facing up. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "fx-tears",
+      "ja": "ギャグ：滝の涙（左右）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A PAIR of comedic anime 'waterfall tears' streams: two thick glossy streams of clear blue-white tears gushing downward from two eye positions (the eyes themselves NOT drawn), splashing at the bottom, left stream and right stream side by side about one face-width apart, sparkling highlights. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "fx-heroic-eyes",
+      "ja": "ギャグ：キラキラ英雄の目",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A PAIR of super-heroic shining anime eyes for a comedy moment: large intense eyes with huge star-shaped glints, determined thick eyebrows above, eyes only (no nose, no face, no skin), side by side as on a face, golden starlight sparkles around them. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "fx-gag-face",
+      "ja": "ギャグ：点目と大口",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A comedic anime gag-face parts set drawn on nothing: two tiny black dot eyes side by side at the top, and below them a HUGE wide open laughing mouth (dark inside with a pink tongue and a white upper tooth row), arranged as on a face, nothing else (no face outline, no skin). The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "bg-celebrate",
+      "ja": "背景：祝福（雲と光）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        720,
+        1080
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": false,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A portrait-format backdrop for a chat stage on the Moon (characters will stand in the lower half; keep the lower 40% calmer and darker, the interest in the upper half). Heavenly celebration: luminous golden-pink clouds parting, god-rays pouring down from above, small golden bells and rose-gold petals drifting, a radiant warm glow. Palette consistent with a moonlit temple: midnight blue, pearl, soft gold. No people, no characters, no animals, no text, no letters, no logos, no watermark, no UI, no frame."
+    },
+    {
+      "id": "bg-storm",
+      "ja": "背景：かなしい（雷雨）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        720,
+        1080
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": false,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A portrait-format backdrop for a chat stage on the Moon (characters will stand in the lower half; keep the lower 40% calmer and darker, the interest in the upper half). A gentle melancholic thunderstorm: deep indigo storm clouds, soft silver rain streaks, one distant branching lightning bolt lighting the clouds from inside; moody but gentle, not scary. Palette consistent with a moonlit temple: midnight blue, pearl, soft gold. No people, no characters, no animals, no text, no letters, no logos, no watermark, no UI, no frame."
+    },
+    {
+      "id": "bg-love",
+      "ja": "背景：ありがとう・すき（ピンクの光）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        720,
+        1080
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": false,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A portrait-format backdrop for a chat stage on the Moon (characters will stand in the lower half; keep the lower 40% calmer and darker, the interest in the upper half). A soft warm pink and peach glow, floating paper lanterns and faint glowing heart-shaped light motes rising slowly, dreamy bokeh, tender and calm. Palette consistent with a moonlit temple: midnight blue, pearl, soft gold. No people, no characters, no animals, no text, no letters, no logos, no watermark, no UI, no frame."
+    },
+    {
+      "id": "bg-surprise",
+      "ja": "背景：おどろき（集中線）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        720,
+        1080
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": false,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A portrait-format backdrop for a chat stage on the Moon (characters will stand in the lower half; keep the lower 40% calmer and darker, the interest in the upper half). A stark manga-style impact backdrop: dramatic radial speed lines converging on the upper centre, a white flash core, deep midnight-blue edges with pearl and cyan highlights, painterly not flat. Palette consistent with a moonlit temple: midnight blue, pearl, soft gold. No people, no characters, no animals, no text, no letters, no logos, no watermark, no UI, no frame."
+    },
+    {
+      "id": "bg-magic",
+      "ja": "背景：まほう（ルーンの空）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        720,
+        1080
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": false,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A portrait-format backdrop for a chat stage on the Moon (characters will stand in the lower half; keep the lower 40% calmer and darker, the interest in the upper half). A night sky with a vast glowing silver-cyan rune circle hovering in the upper half, concentric rings of fine runes, stars and a soft nebula, mystical moon-temple magic. Palette consistent with a moonlit temple: midnight blue, pearl, soft gold. No people, no characters, no animals, no text, no letters, no logos, no watermark, no UI, no frame."
+    },
+    {
+      "id": "bg-laugh",
+      "ja": "背景：わらい（ポップな紙吹雪）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        720,
+        1080
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": false,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A portrait-format backdrop for a chat stage on the Moon (characters will stand in the lower half; keep the lower 40% calmer and darker, the interest in the upper half). A bright joyful pop sky: soft sunny lavender-to-peach gradient, lots of crisp confetti and streamers in gold, pink, mint and sky blue tumbling, playful but tasteful. Palette consistent with a moonlit temple: midnight blue, pearl, soft gold. No people, no characters, no animals, no text, no letters, no logos, no watermark, no UI, no frame."
+    }
+  ]
+}
