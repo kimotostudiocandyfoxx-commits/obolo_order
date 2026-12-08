@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { GACHA_PALETTE, GACHA_PLANETS } from './lookGachaData';
 import { GACHA_V2_PLANETS, LOOK_LEANS } from './lookGachaV2';
+import { GACHA_V3_PLANETS, LOOK_ANIMAL_IDS, LOOK_BODIES } from './lookGachaV3';
 
 /**
  * Client 2026-11-30 / 12-01 (prototype design/look-lab/, sheets design/refs/2026-11-30-look-gacha/ and
@@ -75,8 +76,8 @@ export const OMAKASE = 'omakase';
 export const gachaPlanet = (id: string): GachaPlanet | undefined => GACHA_PLANETS.find((p) => p.id === id);
 export const gachaColour = (id: string): GachaColour | undefined => GACHA_PALETTE.find((c) => c.id === id);
 export function gachaArchetype(id: string): (GachaArchetype & { planet: string }) | undefined {
-  // client 2026-12-08: the v2 archetypes (lookGachaV2.ts) are found the same way
-  for (const p of [...GACHA_PLANETS, ...GACHA_V2_PLANETS]) {
+  // client 2026-12-08: the v2 and v3 archetypes (lookGachaV2.ts, lookGachaV3.ts) are found the same way
+  for (const p of [...GACHA_PLANETS, ...GACHA_V2_PLANETS, ...GACHA_V3_PLANETS]) {
     const a = p.archetypes.find((x) => x.id === id);
     if (a) return { ...a, planet: p.id };
   }
@@ -123,8 +124,15 @@ export const LookGachaBody = z.object({
   planet: z.enum(GACHA_PLANET_IDS),
   /** client 2026-12-08 (v2): the member's own lean after a pull (〔かっこいい寄り〕〔かわいい寄り〕〔ミックス〕); missing: guessed privately */
   lean: z.enum(LOOK_LEANS as unknown as [string, ...string[]]).optional(),
+  /** client 2026-12-08 (v3): the member's animal (LOOK_ANIMALS, or おまかせ); v1/v2 leave it unused */
+  animal: z.enum(LOOK_ANIMAL_IDS).optional(),
+  /** v3 (the head-ratio comparison): the figure's proportion; missing: LOOK_V3_BODY_DEFAULT (4.5 heads) */
+  body: z.enum(LOOK_BODIES as unknown as [string, ...string[]]).optional(),
 });
 export type LookGachaBody = z.infer<typeof LookGachaBody>;
+
+/** the own-look gacha's generation (the API's LOOK_GEN): v3 asks for the animal before the planet */
+export type LookGen = 'v1' | 'v2' | 'v3';
 
 export interface LookGachaCandidate {
   /** the stored cut-out (POST /me/look/steps/base takes it) */
@@ -138,8 +146,8 @@ export interface LookGachaResult {
   candidates: LookGachaCandidate[];
   /** the pulls so far, this one included */
   pulls: number;
-  /** client 2026-12-08: which generation painted it ('v2': the screen may offer the lean chips) */
-  gen?: 'v1' | 'v2';
+  /** client 2026-12-08: which generation painted it ('v2'/'v3': the screen may offer the lean chips and the tweaks) */
+  gen?: LookGen;
 }
 
 /** the pulls counted on the account (onboardingJson[LOOK_GACHA_KEY]) */

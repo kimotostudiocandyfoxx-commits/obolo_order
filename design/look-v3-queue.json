@@ -1,0 +1,984 @@
+{
+  "note": "依頼主 2026-12-08：自分の姿のガチャ v3（動物・見た目だけ・手に何も持たない・くっきりした色・4.5頭身）。架空の人物（合成）だけ。v3 = 4.5頭身、v3t = 6〜7頭身の比較、an = ほかの動物、sh = GPT の8体1枚（試し）。",
+  "dir": "../../../design/cast/look-v3",
+  "png": false,
+  "always": "",
+  "redo": [],
+  "ledger": "design/cast/look-v3/costs.md",
+  "budgetYen": 250,
+  "expectYen": 0,
+  "items": [
+    {
+      "always": false,
+      "size": [
+        2880,
+        1920
+      ],
+      "id": "sh-b-blue-neptune-cat",
+      "ja": "16歳・男の子 blue/neptune cat 8体を1枚 (GPT)",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "w": 2880,
+      "h": 1920,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "A character sheet: the SAME person drawn 8 times in a 4×2 grid of eight equal invisible cells (each 720×960), 8 different outfits, each FULL BODY head to shoes, centred in its own cell. MARGIN RULE: every figure stays fully inside its cell with at least 60 px of empty background on every side; no figure, hair, ear, tail or cape touches or crosses into a neighbouring cell or the picture edge; feet never cut off. Flat solid pure magenta background edge to edge, no floor, shadows or dividing lines; nothing on the characters that colour. No text or logos; modest; original designs. EMPTY HANDS: nothing held, no hats or helmets. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator so friends say \"that's them\": hairstyle, hair colour, glasses, skin tone (never lightened), face shape, eyes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. The 8 looks, each with pointed triangular cat ears and a long slender cat tail as marked, clearly a cat: 1) an oversized zip hoodie with the hood UP, a cropped puffer vest over it [ears on the hood]; 2) a long layered coat with a high collar and a short shoulder cape, silver crescent clasps [real ears + tail]; 3) a sleek dark technical shell jacket with thin glowing WHITE crescent-shaped light lines, cross-body harness straps [ear headband + tail]; 4) a glossy cropped jacket with big round buttons and rounded space-age shoulders, a striped top [real ears + BIG tail]; 5) a soft layered outfit with a sheer star-dotted overlay, puffy translucent sleeves [real ears + tail]; 6) a sharply tailored long double-breasted coat worn open like a cape over the shoulders, a waistcoat with a gold all-seeing-eye emblem [real ears + tail]; 7) a cropped stage jacket with sparkling star studs and shoulder fringes, a layered stage top [ear headband + tail]; 8) a sculptural oversized cocoon jacket with a big rounded collar that becomes a structured hood with ears, asymmetric layers and hems [ears on the hood]. Cool cut: sharp, trousers, boots. Subtle planet flavour: matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the main piece of each look, about a third of the outfit and nowhere else; warm sand base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Crisp Japanese anime cel shading, clean confident lineart, saturated rich colours, hard-edged shadows one step deeper, bright rim light; relaxed confident poses."
+    },
+    {
+      "always": false,
+      "size": [
+        2880,
+        1920
+      ],
+      "id": "sh-c-white-earth-rabbit",
+      "ja": "18歳・女の子 white/earth rabbit 8体を1枚 (GPT)",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "medium",
+      "w": 2880,
+      "h": 1920,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "A character sheet: the SAME person drawn 8 times in a 4×2 grid of eight equal invisible cells (each 720×960), 8 different outfits, each FULL BODY head to shoes, centred in its own cell. MARGIN RULE: every figure stays fully inside its cell with at least 60 px of empty background on every side; no figure, hair, ear, tail or cape touches or crosses into a neighbouring cell or the picture edge; feet never cut off. Flat solid pure magenta background edge to edge, no floor, shadows or dividing lines; nothing on the characters that colour. No text or logos; modest; original designs. EMPTY HANDS: nothing held, no hats or helmets. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator so friends say \"that's them\": hairstyle, hair colour, glasses, skin tone (never lightened), face shape, eyes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. The 8 looks, each with long upright rabbit ears (one may flop softly) and a round fluffy pom-pom bunny tail as marked, clearly a rabbit: 1) an oversized zip hoodie with the hood UP, a cropped puffer vest over it [ears on the hood]; 2) a long layered coat with a high collar and a short shoulder cape, silver crescent clasps [real ears + tail]; 3) a sleek dark technical shell jacket with thin glowing WHITE crescent-shaped light lines, cross-body harness straps [ear headband + tail]; 4) a glossy cropped jacket with big round buttons and rounded space-age shoulders, a striped top [real ears + BIG tail]; 5) a soft layered outfit with a sheer star-dotted overlay, puffy translucent sleeves [real ears + tail]; 6) a sharply tailored long double-breasted coat worn open like a cape over the shoulders, a waistcoat with a gold all-seeing-eye emblem [real ears + tail]; 7) a cropped stage jacket with sparkling star studs and shoulder fringes, a layered stage top [ear headband + tail]; 8) a sculptural oversized cocoon jacket with a big rounded collar that becomes a structured hood with ears, asymmetric layers and hems [ears on the hood]. Cute cut: skirts or short dresses, frills, bows (two of the eight unisex). Subtle planet flavour: heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the main piece of each look, about a third of the outfit and nowhere else; warm cream base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Crisp Japanese anime cel shading, clean confident lineart, saturated rich colours, hard-edged shadows one step deeper, bright rim light; relaxed confident poses."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-b-blue-neptune-cat-01",
+      "ja": "16歳・男の子 blue/neptune cat street sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: cosmic streetwear: an oversized zip hoodie with the hood UP, a cropped puffer vest over it, a graphic of planets and orbit lines (no letters), wide cargo pants with many straps, chunky high-top sneakers, a chain belt. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: big pointed triangular cat ears on the hood; little cat-face and paw-print motifs on a detail or two. Must read: the hood up with the ears, the chunky sneakers, the orbit-line graphic. Pose: hands in the hoodie pocket, weight on one leg, a cool little smile. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the puffer vest, about a third of the outfit and nowhere else; warm sand base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-b-blue-neptune-cat-02",
+      "ja": "16歳・男の子 blue/neptune cat gothic sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: gothic mystic fashion: a long layered coat with a high collar and a short shoulder cape, silver crescent clasps, a lace-trimmed shirt with a ribbon tie, a corset belt, buckled platform boots. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: real pointed triangular cat ears on the head in the hair colour, and a long slender cat tail; little cat-face and paw-print motifs on a detail or two. Must read: the high collar and the short cape. Pose: one hand lightly at the collar, the other relaxed at the side, a calm mysterious look. Cool cut: sharp straight lines, trousers, boots or chunky sneakers. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the cape and the coat lining, about a third of the outfit and nowhere else; cream base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-b-blue-neptune-cat-03",
+      "ja": "16歳・男の子 blue/neptune cat techwear sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: moonlit techwear: a sleek dark technical shell jacket with thin glowing WHITE crescent-shaped light lines, cross-body harness straps, a high neck, tapered utility pants with buckles, sock-sneakers. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: an ear headband with pointed triangular cat ears, and a long slender cat tail; little cat-face and paw-print motifs on a detail or two. Must read: the ear headband with white-glowing edges, the white crescent light lines. Pose: hands relaxed at the sides, chin slightly up, confident. Cool cut: sharp straight lines, trousers, boots or chunky sneakers. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the harness straps and the jacket's side panels, about a third of the outfit and nowhere else; camel base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-b-blue-neptune-cat-04",
+      "ja": "16歳・男の子 blue/neptune cat retropop sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: retro-future pop fashion: a glossy cropped jacket with big round buttons and rounded space-age shoulders, a striped top, high-waist bottoms with a wide belt and a round buckle, star-shaped earrings, glossy boots with round toes. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: real pointed triangular cat ears on the head and a long slender cat tail, BIG, swishing out to the side; little cat-face and paw-print motifs on a detail or two. Must read: the BIG tail, the rounded space-age shoulders, the round buttons. Pose: a playful pose: one hand on the hip, the other giving a small wave, a bright grin. Cool cut: sharp straight lines, trousers, boots or chunky sneakers. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the cropped jacket, about a third of the outfit and nowhere else; oatmeal base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-b-blue-neptune-cat-05",
+      "ja": "16歳・男の子 blue/neptune cat pastel sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: dreamy pastel fantasy fashion: a soft layered outfit with a sheer star-dotted overlay, puffy translucent sleeves, ribbons that float a little, small pearl and star hair clips, soft knit leg warmers, ballet-style shoes. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: real pointed triangular cat ears on the head in the hair colour, and a long slender cat tail; little cat-face and paw-print motifs on a detail or two. Must read: a ribbon on one ear, the floating ribbons, the sheer star overlay. Pose: hands loosely together in front, a gentle head tilt, a soft smile. Cool cut: sharp straight lines, trousers, boots or chunky sneakers. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the main layer of the outfit, about a third of the outfit and nowhere else; warm sand base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-b-blue-neptune-cat-06",
+      "ja": "16歳・男の子 blue/neptune cat society sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: secret-society chic: a sharply tailored long double-breasted coat worn open like a cape over the shoulders, a waistcoat with a gold all-seeing-eye emblem, a crisp shirt and a narrow tie, slim trousers, polished boots, a gold chain from the lapel. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: real pointed triangular cat ears on the head in the hair colour, and a long slender cat tail; little cat-face and paw-print motifs on a detail or two. Must read: the coat worn like a cape, the big gold eye emblem. Pose: hands relaxed in the trouser pockets, a knowing half-smile. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the waistcoat and the tie, about a third of the outfit and nowhere else; cream base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-b-blue-neptune-cat-07",
+      "ja": "16歳・男の子 blue/neptune cat stage sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: idol stagewear: a cropped stage jacket with sparkling star studs and shoulder fringes, a layered stage top, a short structured cape at the back, star-shaped earrings, stage boots with star buckles, natural sparkle make-up. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: an ear headband with pointed triangular cat ears, and a long slender cat tail; little cat-face and paw-print motifs on a detail or two. Must read: a big bow and stars on the ear headband, the shoulder fringes, the short cape. Pose: a stage pose: one hand making a small peace sign by the cheek, the other relaxed, a big smile, a wink. Cool cut: sharp straight lines, trousers, boots or chunky sneakers. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the stage jacket, about a third of the outfit and nowhere else; camel base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-b-blue-neptune-cat-08",
+      "ja": "16歳・男の子 blue/neptune cat avant sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: soft avant-garde fashion: a sculptural oversized cocoon jacket with a big rounded collar that becomes a structured hood with ears, asymmetric layers and hems, wide pleated trousers or a long pleated skirt over trousers, soft square-toe boots. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: big pointed triangular cat ears on the hood; little cat-face and paw-print motifs on a detail or two. Must read: the sculptural eared hood resting back on the shoulders (head and hair visible), the asymmetric layers. Pose: arms relaxed, hands half hidden in the long sleeves, a calm cool look. Cool cut: sharp straight lines, trousers, boots or chunky sneakers. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the cocoon jacket, about a third of the outfit and nowhere else; oatmeal base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-blue-neptune-fox-01",
+      "ja": "18歳・女の子 blue/neptune fox street sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: cosmic streetwear: an oversized zip hoodie with the hood UP, a cropped puffer vest over it, a graphic of planets and orbit lines (no letters), wide cargo pants with many straps, chunky high-top sneakers, a chain belt. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: big big pointed fox ears with fluffy white inner fur on the hood; little fox-face motifs on a detail or two. Must read: the hood up with the ears, the chunky sneakers, the orbit-line graphic. Pose: hands in the hoodie pocket, weight on one leg, a cool little smile. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the puffer vest, about a third of the outfit and nowhere else; warm sand base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-blue-neptune-fox-02",
+      "ja": "18歳・女の子 blue/neptune fox gothic sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: gothic mystic fashion: a long layered coat with a high collar and a short shoulder cape, silver crescent clasps, a lace-trimmed shirt with a ribbon tie, a corset belt, buckled platform boots. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: real big pointed fox ears with fluffy white inner fur on the head in the hair colour, and a big bushy fox tail with a white tip; little fox-face motifs on a detail or two. Must read: the high collar and the short cape. Pose: one hand lightly at the collar, the other relaxed at the side, a calm mysterious look. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the cape and the coat lining, about a third of the outfit and nowhere else; cream base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-blue-neptune-fox-03",
+      "ja": "18歳・女の子 blue/neptune fox techwear sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: moonlit techwear: a sleek dark technical shell jacket with thin glowing WHITE crescent-shaped light lines, cross-body harness straps, a high neck, tapered utility pants with buckles, sock-sneakers. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: an ear headband with big pointed fox ears with fluffy white inner fur, and a big bushy fox tail with a white tip; little fox-face motifs on a detail or two. Must read: the ear headband with white-glowing edges, the white crescent light lines. Pose: hands relaxed at the sides, chin slightly up, confident. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the harness straps and the jacket's side panels, about a third of the outfit and nowhere else; camel base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-blue-neptune-fox-04",
+      "ja": "18歳・女の子 blue/neptune fox retropop sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: retro-future pop fashion: a glossy cropped jacket with big round buttons and rounded space-age shoulders, a striped top, high-waist bottoms with a wide belt and a round buckle, star-shaped earrings, glossy boots with round toes. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: real big pointed fox ears with fluffy white inner fur on the head and a big bushy fox tail with a white tip, BIG, swishing out to the side; little fox-face motifs on a detail or two. Must read: the BIG tail, the rounded space-age shoulders, the round buttons. Pose: a playful pose: one hand on the hip, the other giving a small wave, a bright grin. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the cropped jacket, about a third of the outfit and nowhere else; oatmeal base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-blue-neptune-fox-05",
+      "ja": "18歳・女の子 blue/neptune fox pastel sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: dreamy pastel fantasy fashion: a soft layered outfit with a sheer star-dotted overlay, puffy translucent sleeves, ribbons that float a little, small pearl and star hair clips, soft knit leg warmers, ballet-style shoes. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: real big pointed fox ears with fluffy white inner fur on the head in the hair colour, and a big bushy fox tail with a white tip; little fox-face motifs on a detail or two. Must read: a ribbon on one ear, the floating ribbons, the sheer star overlay. Pose: hands loosely together in front, a gentle head tilt, a soft smile. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the main layer of the outfit, about a third of the outfit and nowhere else; warm sand base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-blue-neptune-fox-06",
+      "ja": "18歳・女の子 blue/neptune fox society sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: secret-society chic: a sharply tailored long double-breasted coat worn open like a cape over the shoulders, a waistcoat with a gold all-seeing-eye emblem, a crisp shirt and a narrow tie, slim trousers, polished boots, a gold chain from the lapel. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: real big pointed fox ears with fluffy white inner fur on the head in the hair colour, and a big bushy fox tail with a white tip; little fox-face motifs on a detail or two. Must read: the coat worn like a cape, the big gold eye emblem. Pose: hands relaxed in the trouser pockets, a knowing half-smile. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the waistcoat and the tie, about a third of the outfit and nowhere else; cream base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-blue-neptune-fox-07",
+      "ja": "18歳・女の子 blue/neptune fox stage sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: idol stagewear: a cropped stage jacket with sparkling star studs and shoulder fringes, a layered stage top, a short structured cape at the back, star-shaped earrings, stage boots with star buckles, natural sparkle make-up. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: an ear headband with big pointed fox ears with fluffy white inner fur, and a big bushy fox tail with a white tip; little fox-face motifs on a detail or two. Must read: a big bow and stars on the ear headband, the shoulder fringes, the short cape. Pose: a stage pose: one hand making a small peace sign by the cheek, the other relaxed, a big smile, a wink. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the stage jacket, about a third of the outfit and nowhere else; camel base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-blue-neptune-fox-08",
+      "ja": "18歳・女の子 blue/neptune fox avant sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: soft avant-garde fashion: a sculptural oversized cocoon jacket with a big rounded collar that becomes a structured hood with ears, asymmetric layers and hems, wide pleated trousers or a long pleated skirt over trousers, soft square-toe boots. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: big big pointed fox ears with fluffy white inner fur on the hood; little fox-face motifs on a detail or two. Must read: the sculptural eared hood resting back on the shoulders (head and hair visible), the asymmetric layers. Pose: arms relaxed, hands half hidden in the long sleeves, a calm cool look. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the cocoon jacket, about a third of the outfit and nowhere else; oatmeal base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-white-earth-rabbit-01",
+      "ja": "18歳・女の子 white/earth rabbit street sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: cosmic streetwear: an oversized zip hoodie with the hood UP, a cropped puffer vest over it, a graphic of planets and orbit lines (no letters), wide cargo pants with many straps, chunky high-top sneakers, a chain belt. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: big long upright rabbit ears (one may flop softly) on the hood; little bunny-face motifs on a detail or two. Must read: the hood up with the ears, the chunky sneakers, the orbit-line graphic. Pose: hands in the hoodie pocket, weight on one leg, a cool little smile. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the puffer vest, about a third of the outfit and nowhere else; warm cream base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-white-earth-rabbit-02",
+      "ja": "18歳・女の子 white/earth rabbit gothic sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: gothic mystic fashion: a long layered coat with a high collar and a short shoulder cape, silver crescent clasps, a lace-trimmed shirt with a ribbon tie, a corset belt, buckled platform boots. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: real long upright rabbit ears (one may flop softly) on the head in the hair colour, and a round fluffy pom-pom bunny tail; little bunny-face motifs on a detail or two. Must read: the high collar and the short cape. Pose: one hand lightly at the collar, the other relaxed at the side, a calm mysterious look. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the cape and the coat lining, about a third of the outfit and nowhere else; camel base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-white-earth-rabbit-03",
+      "ja": "18歳・女の子 white/earth rabbit techwear sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: moonlit techwear: a sleek dark technical shell jacket with thin glowing WHITE crescent-shaped light lines, cross-body harness straps, a high neck, tapered utility pants with buckles, sock-sneakers. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: an ear headband with long upright rabbit ears (one may flop softly), and a round fluffy pom-pom bunny tail; little bunny-face motifs on a detail or two. Must read: the ear headband with white-glowing edges, the white crescent light lines. Pose: hands relaxed at the sides, chin slightly up, confident. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the harness straps and the jacket's side panels, about a third of the outfit and nowhere else; espresso brown base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-white-earth-rabbit-04",
+      "ja": "18歳・女の子 white/earth rabbit retropop sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: retro-future pop fashion: a glossy cropped jacket with big round buttons and rounded space-age shoulders, a striped top, high-waist bottoms with a wide belt and a round buckle, star-shaped earrings, glossy boots with round toes. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: real long upright rabbit ears (one may flop softly) on the head and a round fluffy pom-pom bunny tail, BIG, swishing out to the side; little bunny-face motifs on a detail or two. Must read: the BIG tail, the rounded space-age shoulders, the round buttons. Pose: a playful pose: one hand on the hip, the other giving a small wave, a bright grin. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the cropped jacket, about a third of the outfit and nowhere else; oatmeal base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-white-earth-rabbit-05",
+      "ja": "18歳・女の子 white/earth rabbit pastel sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: dreamy pastel fantasy fashion: a soft layered outfit with a sheer star-dotted overlay, puffy translucent sleeves, ribbons that float a little, small pearl and star hair clips, soft knit leg warmers, ballet-style shoes. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: real long upright rabbit ears (one may flop softly) on the head in the hair colour, and a round fluffy pom-pom bunny tail; little bunny-face motifs on a detail or two. Must read: a ribbon on one ear, the floating ribbons, the sheer star overlay. Pose: hands loosely together in front, a gentle head tilt, a soft smile. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the main layer of the outfit, about a third of the outfit and nowhere else; warm cream base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-white-earth-rabbit-06",
+      "ja": "18歳・女の子 white/earth rabbit society sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: secret-society chic: a sharply tailored long double-breasted coat worn open like a cape over the shoulders, a waistcoat with a gold all-seeing-eye emblem, a crisp shirt and a narrow tie, slim trousers, polished boots, a gold chain from the lapel. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: real long upright rabbit ears (one may flop softly) on the head in the hair colour, and a round fluffy pom-pom bunny tail; little bunny-face motifs on a detail or two. Must read: the coat worn like a cape, the big gold eye emblem. Pose: hands relaxed in the trouser pockets, a knowing half-smile. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the waistcoat and the tie, about a third of the outfit and nowhere else; camel base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-white-earth-rabbit-07",
+      "ja": "18歳・女の子 white/earth rabbit stage sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: idol stagewear: a cropped stage jacket with sparkling star studs and shoulder fringes, a layered stage top, a short structured cape at the back, star-shaped earrings, stage boots with star buckles, natural sparkle make-up. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: an ear headband with long upright rabbit ears (one may flop softly), and a round fluffy pom-pom bunny tail; little bunny-face motifs on a detail or two. Must read: a big bow and stars on the ear headband, the shoulder fringes, the short cape. Pose: a stage pose: one hand making a small peace sign by the cheek, the other relaxed, a big smile, a wink. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the stage jacket, about a third of the outfit and nowhere else; espresso brown base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-c-white-earth-rabbit-08",
+      "ja": "18歳・女の子 white/earth rabbit avant sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: soft avant-garde fashion: a sculptural oversized cocoon jacket with a big rounded collar that becomes a structured hood with ears, asymmetric layers and hems, wide pleated trousers or a long pleated skirt over trousers, soft square-toe boots. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: big long upright rabbit ears (one may flop softly) on the hood; little bunny-face motifs on a detail or two. Must read: the sculptural eared hood resting back on the shoulders (head and hair visible), the asymmetric layers. Pose: arms relaxed, hands half hidden in the long sleeves, a calm cool look. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the cocoon jacket, about a third of the outfit and nowhere else; oatmeal base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-e-white-earth-bear-01",
+      "ja": "20歳・中性的 white/earth bear street sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: cosmic streetwear: an oversized zip hoodie with the hood UP, a cropped puffer vest over it, a graphic of planets and orbit lines (no letters), wide cargo pants with many straps, chunky high-top sneakers, a chain belt. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: big small round bear ears on the hood; little bear-face motifs on a detail or two. Must read: the hood up with the ears, the chunky sneakers, the orbit-line graphic. Pose: hands in the hoodie pocket, weight on one leg, a cool little smile. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the puffer vest, about a third of the outfit and nowhere else; warm cream base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-e-white-earth-bear-02",
+      "ja": "20歳・中性的 white/earth bear gothic sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: gothic mystic fashion: a long layered coat with a high collar and a short shoulder cape, silver crescent clasps, a lace-trimmed shirt with a ribbon tie, a corset belt, buckled platform boots. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: real small round bear ears on the head in the hair colour, and a tiny round bear tail; little bear-face motifs on a detail or two. Must read: the high collar and the short cape. Pose: one hand lightly at the collar, the other relaxed at the side, a calm mysterious look. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the cape and the coat lining, about a third of the outfit and nowhere else; camel base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-e-white-earth-bear-03",
+      "ja": "20歳・中性的 white/earth bear techwear sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: moonlit techwear: a sleek dark technical shell jacket with thin glowing WHITE crescent-shaped light lines, cross-body harness straps, a high neck, tapered utility pants with buckles, sock-sneakers. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: an ear headband with small round bear ears, and a tiny round bear tail; little bear-face motifs on a detail or two. Must read: the ear headband with white-glowing edges, the white crescent light lines. Pose: hands relaxed at the sides, chin slightly up, confident. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the harness straps and the jacket's side panels, about a third of the outfit and nowhere else; espresso brown base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-e-white-earth-bear-04",
+      "ja": "20歳・中性的 white/earth bear retropop sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: retro-future pop fashion: a glossy cropped jacket with big round buttons and rounded space-age shoulders, a striped top, high-waist bottoms with a wide belt and a round buckle, star-shaped earrings, glossy boots with round toes. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: real small round bear ears on the head and a tiny round bear tail, BIG, swishing out to the side; little bear-face motifs on a detail or two. Must read: the BIG tail, the rounded space-age shoulders, the round buttons. Pose: a playful pose: one hand on the hip, the other giving a small wave, a bright grin. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the cropped jacket, about a third of the outfit and nowhere else; oatmeal base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-e-white-earth-bear-05",
+      "ja": "20歳・中性的 white/earth bear pastel sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: dreamy pastel fantasy fashion: a soft layered outfit with a sheer star-dotted overlay, puffy translucent sleeves, ribbons that float a little, small pearl and star hair clips, soft knit leg warmers, ballet-style shoes. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: real small round bear ears on the head in the hair colour, and a tiny round bear tail; little bear-face motifs on a detail or two. Must read: a ribbon on one ear, the floating ribbons, the sheer star overlay. Pose: hands loosely together in front, a gentle head tilt, a soft smile. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the main layer of the outfit, about a third of the outfit and nowhere else; warm cream base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-e-white-earth-bear-06",
+      "ja": "20歳・中性的 white/earth bear society sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: secret-society chic: a sharply tailored long double-breasted coat worn open like a cape over the shoulders, a waistcoat with a gold all-seeing-eye emblem, a crisp shirt and a narrow tie, slim trousers, polished boots, a gold chain from the lapel. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: real small round bear ears on the head in the hair colour, and a tiny round bear tail; little bear-face motifs on a detail or two. Must read: the coat worn like a cape, the big gold eye emblem. Pose: hands relaxed in the trouser pockets, a knowing half-smile. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the waistcoat and the tie, about a third of the outfit and nowhere else; camel base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-e-white-earth-bear-07",
+      "ja": "20歳・中性的 white/earth bear stage sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: idol stagewear: a cropped stage jacket with sparkling star studs and shoulder fringes, a layered stage top, a short structured cape at the back, star-shaped earrings, stage boots with star buckles, natural sparkle make-up. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: an ear headband with small round bear ears, and a tiny round bear tail; little bear-face motifs on a detail or two. Must read: a big bow and stars on the ear headband, the shoulder fringes, the short cape. Pose: a stage pose: one hand making a small peace sign by the cheek, the other relaxed, a big smile, a wink. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the stage jacket, about a third of the outfit and nowhere else; espresso brown base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3-e-white-earth-bear-08",
+      "ja": "20歳・中性的 white/earth bear avant sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: soft avant-garde fashion: a sculptural oversized cocoon jacket with a big rounded collar that becomes a structured hood with ears, asymmetric layers and hems, wide pleated trousers or a long pleated skirt over trousers, soft square-toe boots. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: big small round bear ears on the hood; little bear-face motifs on a detail or two. Must read: the sculptural eared hood resting back on the shoulders (head and hair visible), the asymmetric layers. Pose: arms relaxed, hands half hidden in the long sleeves, a calm cool look. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the cocoon jacket, about a third of the outfit and nowhere else; oatmeal base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-b-blue-neptune-cat-01",
+      "ja": "16歳・男の子 blue/neptune cat street tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: cosmic streetwear: an oversized zip hoodie with the hood UP, a cropped puffer vest over it, a graphic of planets and orbit lines (no letters), wide cargo pants with many straps, chunky high-top sneakers, a chain belt. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: big pointed triangular cat ears on the hood; little cat-face and paw-print motifs on a detail or two. Must read: the hood up with the ears, the chunky sneakers, the orbit-line graphic. Pose: hands in the hoodie pocket, weight on one leg, a cool little smile. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the puffer vest, about a third of the outfit and nowhere else; warm sand base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-b-blue-neptune-cat-02",
+      "ja": "16歳・男の子 blue/neptune cat gothic tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: gothic mystic fashion: a long layered coat with a high collar and a short shoulder cape, silver crescent clasps, a lace-trimmed shirt with a ribbon tie, a corset belt, buckled platform boots. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: real pointed triangular cat ears on the head in the hair colour, and a long slender cat tail; little cat-face and paw-print motifs on a detail or two. Must read: the high collar and the short cape. Pose: one hand lightly at the collar, the other relaxed at the side, a calm mysterious look. Cool cut: sharp straight lines, trousers, boots or chunky sneakers. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the cape and the coat lining, about a third of the outfit and nowhere else; cream base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-b-blue-neptune-cat-03",
+      "ja": "16歳・男の子 blue/neptune cat techwear tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: moonlit techwear: a sleek dark technical shell jacket with thin glowing WHITE crescent-shaped light lines, cross-body harness straps, a high neck, tapered utility pants with buckles, sock-sneakers. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: an ear headband with pointed triangular cat ears, and a long slender cat tail; little cat-face and paw-print motifs on a detail or two. Must read: the ear headband with white-glowing edges, the white crescent light lines. Pose: hands relaxed at the sides, chin slightly up, confident. Cool cut: sharp straight lines, trousers, boots or chunky sneakers. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the harness straps and the jacket's side panels, about a third of the outfit and nowhere else; camel base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-b-blue-neptune-cat-04",
+      "ja": "16歳・男の子 blue/neptune cat retropop tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: retro-future pop fashion: a glossy cropped jacket with big round buttons and rounded space-age shoulders, a striped top, high-waist bottoms with a wide belt and a round buckle, star-shaped earrings, glossy boots with round toes. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: real pointed triangular cat ears on the head and a long slender cat tail, BIG, swishing out to the side; little cat-face and paw-print motifs on a detail or two. Must read: the BIG tail, the rounded space-age shoulders, the round buttons. Pose: a playful pose: one hand on the hip, the other giving a small wave, a bright grin. Cool cut: sharp straight lines, trousers, boots or chunky sneakers. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the cropped jacket, about a third of the outfit and nowhere else; oatmeal base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-b-blue-neptune-cat-05",
+      "ja": "16歳・男の子 blue/neptune cat pastel tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: dreamy pastel fantasy fashion: a soft layered outfit with a sheer star-dotted overlay, puffy translucent sleeves, ribbons that float a little, small pearl and star hair clips, soft knit leg warmers, ballet-style shoes. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: real pointed triangular cat ears on the head in the hair colour, and a long slender cat tail; little cat-face and paw-print motifs on a detail or two. Must read: a ribbon on one ear, the floating ribbons, the sheer star overlay. Pose: hands loosely together in front, a gentle head tilt, a soft smile. Cool cut: sharp straight lines, trousers, boots or chunky sneakers. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the main layer of the outfit, about a third of the outfit and nowhere else; warm sand base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-b-blue-neptune-cat-06",
+      "ja": "16歳・男の子 blue/neptune cat society tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: secret-society chic: a sharply tailored long double-breasted coat worn open like a cape over the shoulders, a waistcoat with a gold all-seeing-eye emblem, a crisp shirt and a narrow tie, slim trousers, polished boots, a gold chain from the lapel. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: real pointed triangular cat ears on the head in the hair colour, and a long slender cat tail; little cat-face and paw-print motifs on a detail or two. Must read: the coat worn like a cape, the big gold eye emblem. Pose: hands relaxed in the trouser pockets, a knowing half-smile. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the waistcoat and the tie, about a third of the outfit and nowhere else; cream base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-b-blue-neptune-cat-07",
+      "ja": "16歳・男の子 blue/neptune cat stage tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: idol stagewear: a cropped stage jacket with sparkling star studs and shoulder fringes, a layered stage top, a short structured cape at the back, star-shaped earrings, stage boots with star buckles, natural sparkle make-up. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: an ear headband with pointed triangular cat ears, and a long slender cat tail; little cat-face and paw-print motifs on a detail or two. Must read: a big bow and stars on the ear headband, the shoulder fringes, the short cape. Pose: a stage pose: one hand making a small peace sign by the cheek, the other relaxed, a big smile, a wink. Cool cut: sharp straight lines, trousers, boots or chunky sneakers. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the stage jacket, about a third of the outfit and nowhere else; camel base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-b-blue-neptune-cat-08",
+      "ja": "16歳・男の子 blue/neptune cat avant tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: soft avant-garde fashion: a sculptural oversized cocoon jacket with a big rounded collar that becomes a structured hood with ears, asymmetric layers and hems, wide pleated trousers or a long pleated skirt over trousers, soft square-toe boots. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: big pointed triangular cat ears on the hood; little cat-face and paw-print motifs on a detail or two. Must read: the sculptural eared hood resting back on the shoulders (head and hair visible), the asymmetric layers. Pose: arms relaxed, hands half hidden in the long sleeves, a calm cool look. Cool cut: sharp straight lines, trousers, boots or chunky sneakers. Subtle planet flavour (a magical deep sea (not scary)): matte technical nylon, frosted acrylic beads, soft knit, brushed silver. Colour: KEY deep royal blue (#2F5BD3) on the cocoon jacket, about a third of the outfit and nowhere else; oatmeal base; a pale butter yellow as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-c-white-earth-rabbit-01",
+      "ja": "18歳・女の子 white/earth rabbit street tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: cosmic streetwear: an oversized zip hoodie with the hood UP, a cropped puffer vest over it, a graphic of planets and orbit lines (no letters), wide cargo pants with many straps, chunky high-top sneakers, a chain belt. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: big long upright rabbit ears (one may flop softly) on the hood; little bunny-face motifs on a detail or two. Must read: the hood up with the ears, the chunky sneakers, the orbit-line graphic. Pose: hands in the hoodie pocket, weight on one leg, a cool little smile. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the puffer vest, about a third of the outfit and nowhere else; warm cream base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-c-white-earth-rabbit-02",
+      "ja": "18歳・女の子 white/earth rabbit gothic tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: gothic mystic fashion: a long layered coat with a high collar and a short shoulder cape, silver crescent clasps, a lace-trimmed shirt with a ribbon tie, a corset belt, buckled platform boots. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: real long upright rabbit ears (one may flop softly) on the head in the hair colour, and a round fluffy pom-pom bunny tail; little bunny-face motifs on a detail or two. Must read: the high collar and the short cape. Pose: one hand lightly at the collar, the other relaxed at the side, a calm mysterious look. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the cape and the coat lining, about a third of the outfit and nowhere else; camel base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-c-white-earth-rabbit-03",
+      "ja": "18歳・女の子 white/earth rabbit techwear tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: moonlit techwear: a sleek dark technical shell jacket with thin glowing WHITE crescent-shaped light lines, cross-body harness straps, a high neck, tapered utility pants with buckles, sock-sneakers. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: an ear headband with long upright rabbit ears (one may flop softly), and a round fluffy pom-pom bunny tail; little bunny-face motifs on a detail or two. Must read: the ear headband with white-glowing edges, the white crescent light lines. Pose: hands relaxed at the sides, chin slightly up, confident. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the harness straps and the jacket's side panels, about a third of the outfit and nowhere else; espresso brown base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-c-white-earth-rabbit-04",
+      "ja": "18歳・女の子 white/earth rabbit retropop tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: retro-future pop fashion: a glossy cropped jacket with big round buttons and rounded space-age shoulders, a striped top, high-waist bottoms with a wide belt and a round buckle, star-shaped earrings, glossy boots with round toes. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: real long upright rabbit ears (one may flop softly) on the head and a round fluffy pom-pom bunny tail, BIG, swishing out to the side; little bunny-face motifs on a detail or two. Must read: the BIG tail, the rounded space-age shoulders, the round buttons. Pose: a playful pose: one hand on the hip, the other giving a small wave, a bright grin. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the cropped jacket, about a third of the outfit and nowhere else; oatmeal base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-c-white-earth-rabbit-05",
+      "ja": "18歳・女の子 white/earth rabbit pastel tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: dreamy pastel fantasy fashion: a soft layered outfit with a sheer star-dotted overlay, puffy translucent sleeves, ribbons that float a little, small pearl and star hair clips, soft knit leg warmers, ballet-style shoes. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: real long upright rabbit ears (one may flop softly) on the head in the hair colour, and a round fluffy pom-pom bunny tail; little bunny-face motifs on a detail or two. Must read: a ribbon on one ear, the floating ribbons, the sheer star overlay. Pose: hands loosely together in front, a gentle head tilt, a soft smile. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the main layer of the outfit, about a third of the outfit and nowhere else; warm cream base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-c-white-earth-rabbit-06",
+      "ja": "18歳・女の子 white/earth rabbit society tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: secret-society chic: a sharply tailored long double-breasted coat worn open like a cape over the shoulders, a waistcoat with a gold all-seeing-eye emblem, a crisp shirt and a narrow tie, slim trousers, polished boots, a gold chain from the lapel. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: real long upright rabbit ears (one may flop softly) on the head in the hair colour, and a round fluffy pom-pom bunny tail; little bunny-face motifs on a detail or two. Must read: the coat worn like a cape, the big gold eye emblem. Pose: hands relaxed in the trouser pockets, a knowing half-smile. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the waistcoat and the tie, about a third of the outfit and nowhere else; camel base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-c-white-earth-rabbit-07",
+      "ja": "18歳・女の子 white/earth rabbit stage tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: idol stagewear: a cropped stage jacket with sparkling star studs and shoulder fringes, a layered stage top, a short structured cape at the back, star-shaped earrings, stage boots with star buckles, natural sparkle make-up. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: an ear headband with long upright rabbit ears (one may flop softly), and a round fluffy pom-pom bunny tail; little bunny-face motifs on a detail or two. Must read: a big bow and stars on the ear headband, the shoulder fringes, the short cape. Pose: a stage pose: one hand making a small peace sign by the cheek, the other relaxed, a big smile, a wink. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the stage jacket, about a third of the outfit and nowhere else; espresso brown base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "v3t-c-white-earth-rabbit-08",
+      "ja": "18歳・女の子 white/earth rabbit avant tall",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions. Look, unique yet attractive for a 15–20-year-old, bold at phone size: soft avant-garde fashion: a sculptural oversized cocoon jacket with a big rounded collar that becomes a structured hood with ears, asymmetric layers and hems, wide pleated trousers or a long pleated skirt over trousers, soft square-toe boots. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: big long upright rabbit ears (one may flop softly) on the hood; little bunny-face motifs on a detail or two. Must read: the sculptural eared hood resting back on the shoulders (head and hair visible), the asymmetric layers. Pose: arms relaxed, hands half hidden in the long sleeves, a calm cool look. Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows. Subtle planet flavour (the secret society temple): heavy wool, velvet, brushed gold. Colour: KEY pure snowy white (#F5F2EA) on the cocoon jacket, about a third of the outfit and nowhere else; oatmeal base; a deep teal as a small second colour; gold trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "an-e-green-pluto-dog-02",
+      "ja": "20歳・中性的 green/pluto dog gothic sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: gothic mystic fashion: a long layered coat with a high collar and a short shoulder cape, silver crescent clasps, a lace-trimmed shirt with a ribbon tie, a corset belt, buckled platform boots. ANIMAL, obvious even as a tiny thumbnail and clearly a dog: real soft floppy puppy ears hanging down beside the face on the head in the hair colour, and a short curly puppy tail; little paw-print motifs on a detail or two. Must read: the high collar and the short cape. Pose: one hand lightly at the collar, the other relaxed at the side, a calm mysterious look. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (a snowy night library worn, not shown): chunky knit, tweed, leather. Colour: KEY fresh leaf green (#3FA65B) on the cape and the coat lining, about a third of the outfit and nowhere else; charcoal grey base; a warm terracotta as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "an-e-green-pluto-dog-07",
+      "ja": "20歳・中性的 green/pluto dog stage sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: idol stagewear: a cropped stage jacket with sparkling star studs and shoulder fringes, a layered stage top, a short structured cape at the back, star-shaped earrings, stage boots with star buckles, natural sparkle make-up. ANIMAL, obvious even as a tiny thumbnail and clearly a dog: an ear headband with soft floppy puppy ears hanging down beside the face, and a short curly puppy tail; little paw-print motifs on a detail or two. Must read: a big bow and stars on the ear headband, the shoulder fringes, the short cape. Pose: a stage pose: one hand making a small peace sign by the cheek, the other relaxed, a big smile, a wink. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (a snowy night library worn, not shown): chunky knit, tweed, leather. Colour: KEY fresh leaf green (#3FA65B) on the stage jacket, about a third of the outfit and nowhere else; deep navy base; a warm terracotta as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "an-e-green-pluto-wolf-02",
+      "ja": "20歳・中性的 green/pluto wolf gothic sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: gothic mystic fashion: a long layered coat with a high collar and a short shoulder cape, silver crescent clasps, a lace-trimmed shirt with a ribbon tie, a corset belt, buckled platform boots. ANIMAL, obvious even as a tiny thumbnail and clearly a wolf: real tall sharp wolf ears on the head in the hair colour, and a long thick shaggy wolf tail; little crescent-and-wolf motifs on a detail or two. Must read: the high collar and the short cape. Pose: one hand lightly at the collar, the other relaxed at the side, a calm mysterious look. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (a snowy night library worn, not shown): chunky knit, tweed, leather. Colour: KEY fresh leaf green (#3FA65B) on the cape and the coat lining, about a third of the outfit and nowhere else; charcoal grey base; a warm terracotta as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "an-e-green-pluto-wolf-07",
+      "ja": "20歳・中性的 green/pluto wolf stage sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: idol stagewear: a cropped stage jacket with sparkling star studs and shoulder fringes, a layered stage top, a short structured cape at the back, star-shaped earrings, stage boots with star buckles, natural sparkle make-up. ANIMAL, obvious even as a tiny thumbnail and clearly a wolf: an ear headband with tall sharp wolf ears, and a long thick shaggy wolf tail; little crescent-and-wolf motifs on a detail or two. Must read: a big bow and stars on the ear headband, the shoulder fringes, the short cape. Pose: a stage pose: one hand making a small peace sign by the cheek, the other relaxed, a big smile, a wink. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (a snowy night library worn, not shown): chunky knit, tweed, leather. Colour: KEY fresh leaf green (#3FA65B) on the stage jacket, about a third of the outfit and nowhere else; deep navy base; a warm terracotta as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "an-e-green-pluto-panda-02",
+      "ja": "20歳・中性的 green/pluto panda gothic sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: gothic mystic fashion: a long layered coat with a high collar and a short shoulder cape, silver crescent clasps, a lace-trimmed shirt with a ribbon tie, a corset belt, buckled platform boots. ANIMAL, obvious even as a tiny thumbnail and clearly a panda: real small round black panda ears on the head in the hair colour, and a tiny round white panda tail; little panda-face motifs on a detail or two. Must read: the high collar and the short cape. Pose: one hand lightly at the collar, the other relaxed at the side, a calm mysterious look. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (a snowy night library worn, not shown): chunky knit, tweed, leather. Colour: KEY fresh leaf green (#3FA65B) on the cape and the coat lining, about a third of the outfit and nowhere else; charcoal grey base; a warm terracotta as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "an-e-green-pluto-panda-07",
+      "ja": "20歳・中性的 green/pluto panda stage sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: idol stagewear: a cropped stage jacket with sparkling star studs and shoulder fringes, a layered stage top, a short structured cape at the back, star-shaped earrings, stage boots with star buckles, natural sparkle make-up. ANIMAL, obvious even as a tiny thumbnail and clearly a panda: an ear headband with small round black panda ears, and a tiny round white panda tail; little panda-face motifs on a detail or two. Must read: a big bow and stars on the ear headband, the shoulder fringes, the short cape. Pose: a stage pose: one hand making a small peace sign by the cheek, the other relaxed, a big smile, a wink. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (a snowy night library worn, not shown): chunky knit, tweed, leather. Colour: KEY fresh leaf green (#3FA65B) on the stage jacket, about a third of the outfit and nowhere else; deep navy base; a warm terracotta as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "an-e-green-pluto-squirrel-02",
+      "ja": "20歳・中性的 green/pluto squirrel gothic sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: gothic mystic fashion: a long layered coat with a high collar and a short shoulder cape, silver crescent clasps, a lace-trimmed shirt with a ribbon tie, a corset belt, buckled platform boots. ANIMAL, obvious even as a tiny thumbnail and clearly a squirrel: real small rounded squirrel ears with tufted tips on the head in the hair colour, and a huge fluffy squirrel tail curling up behind the back; little acorn motifs on a detail or two. Must read: the high collar and the short cape. Pose: one hand lightly at the collar, the other relaxed at the side, a calm mysterious look. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (a snowy night library worn, not shown): chunky knit, tweed, leather. Colour: KEY fresh leaf green (#3FA65B) on the cape and the coat lining, about a third of the outfit and nowhere else; charcoal grey base; a warm terracotta as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "an-e-green-pluto-squirrel-07",
+      "ja": "20歳・中性的 green/pluto squirrel stage sd45",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, unique yet attractive for a 15–20-year-old, bold at phone size: idol stagewear: a cropped stage jacket with sparkling star studs and shoulder fringes, a layered stage top, a short structured cape at the back, star-shaped earrings, stage boots with star buckles, natural sparkle make-up. ANIMAL, obvious even as a tiny thumbnail and clearly a squirrel: an ear headband with small rounded squirrel ears with tufted tips, and a huge fluffy squirrel tail curling up behind the back; little acorn motifs on a detail or two. Must read: a big bow and stars on the ear headband, the shoulder fringes, the short cape. Pose: a stage pose: one hand making a small peace sign by the cheek, the other relaxed, a big smile, a wink. Unisex cut: relaxed, layered, gender-neutral. Subtle planet flavour (a snowy night library worn, not shown): chunky knit, tweed, leather. Colour: KEY fresh leaf green (#3FA65B) on the stage jacket, about a third of the outfit and nowhere else; deep navy base; a warm terracotta as a small second colour; silver trims; never head-to-toe one colour. Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour."
+    }
+  ]
+}
