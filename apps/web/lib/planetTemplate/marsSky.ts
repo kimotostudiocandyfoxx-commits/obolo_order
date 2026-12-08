@@ -1,5 +1,6 @@
 import { HOME_MAX, clamp, type AllowedArea } from './layout';
 import { harbourScale } from './mercury';
+import { setsOn } from './setMode';
 import { liftForBati, TOP_BAR_PX, uiScale } from './viewport';
 import { makeBody, type FigureMotion } from './motion';
 
@@ -26,6 +27,24 @@ export const MARS_SPOTS: readonly MarsSpot[] = [
   [0.83, 0.447, 1.06, 1],
   [0.62, 0.757, 1.45, 2],
 ];
+/** client 2026-12-08 (ホームの設計): the repainted stage set — the UFO's pad top left, the ticket booth top right, the theatre
+ * seat low on the left: the riders keep to the middle and the right (the same six places) */
+export const MARS_SPOTS_SET: readonly MarsSpot[] = [
+  [0.4, 0.215, 0.74, 0],
+  [0.6, 0.215, 0.74, 0],
+  [0.5, 0.52, 0.95, 1],
+  [0.83, 0.68, 0.95, 1],
+  [0.3, 0.55, 0.8, 1],
+  [0.74, 0.93, 1.25, 2],
+];
+export const MARS_SPOTS_LAND_SET: readonly MarsSpot[] = [
+  [0.49, 0.33, 0.7, 0],
+  [0.6, 0.31, 0.7, 0],
+  [0.62, 0.62, 0.9, 1],
+  [0.86, 0.8, 0.9, 1],
+  [0.47, 0.8, 1.25, 2],
+  [0.7, 0.86, 1.25, 2],
+];
 /** a rider's width at size 1 (px on a 390×844 phone); its picture is 2:3 */
 export const MARS_RIDER_PX = 120;
 export const MARS_RIDER_ASPECT = 1.5;
@@ -48,7 +67,7 @@ export const MARS_SPOTS_LAND: readonly MarsSpot[] = [
 export const riderScale = (W: number, H: number): number => (W > H ? clamp(Math.min(H / 480, W / 1000), 0.6, 1.9) : harbourScale(W, H));
 
 const spot = (slot: number, W = 390, H = 844): MarsSpot => {
-  const all = W > H ? MARS_SPOTS_LAND : MARS_SPOTS;
+  const all = setsOn() ? (W > H ? MARS_SPOTS_LAND_SET : MARS_SPOTS_SET) : W > H ? MARS_SPOTS_LAND : MARS_SPOTS;
   const s = all[((slot % all.length) + all.length) % all.length];
   const { lift, near, nearSize, squeeze } = marsFit(all, W, H);
   const up = lift + (s[3] === 2 ? near : 0);
@@ -65,7 +84,7 @@ const squeezeX = (x: number, q: number) => (x <= SQUEEZE_FROM ? x : SQUEEZE_FROM
 type MarsFit = { lift: number; near: number; nearSize: number; squeeze: number };
 const fitCache = new Map<string, MarsFit>();
 function marsFit(all: readonly MarsSpot[], W: number, H: number): MarsFit {
-  const key = `${W}x${H}`;
+  const key = `${W}x${H}${setsOn() ? 's' : ''}`;
   const hit = fitCache.get(key);
   if (hit) return hit;
   const boxOf = ([x0, y, size, row]: MarsSpot, lift: number, q: number, near = 0, nearSize = 1) => {

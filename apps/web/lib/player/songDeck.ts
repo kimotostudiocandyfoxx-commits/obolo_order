@@ -9,7 +9,8 @@
  * (no CORS) fails to load that way: that lane falls back to a plain element (volume steps; a cut on iPhone). The
  * elements are made once and unlocked in the tap that starts the show (`prime`), so later songs may start by themselves.
  */
-import { masterBus, unlockAudio } from '@/lib/onboarding/audio';
+import { unlockAudio } from '@/lib/onboarding/audio';
+import { showBus } from '@/lib/player/showBus';
 import { silentSrc } from './mediaPool';
 
 interface Lane {
@@ -91,7 +92,7 @@ export class SongDeck {
         hp.type = 'highpass';
         hp.frequency.value = 10;
         hp.Q.value = 0.7;
-        c.createMediaElementSource(el).connect(hp).connect(gain).connect(masterBus(c));
+        c.createMediaElementSource(el).connect(hp).connect(gain).connect(showBus(c));
         if (this.an) gain.connect(this.an);
       } catch {
         gain = null;

@@ -1,4 +1,5 @@
 import { clamp, HOME_MAX, lerpPts, swayAt, type AllowedArea } from './layout';
+import { setsOn } from './setMode';
 import { BOTTOM_SAFE_PX, liftForBati, TOP_BAR_PX, uiScale } from './viewport';
 
 /**
@@ -22,18 +23,42 @@ export const ROW_SPOTS: readonly RowSpot[] = [
   [0.15, 0.68, 1.04, 1],
   [0.5, 0.67, 1.04, 1],
   [0.85, 0.68, 1.04, 1],
-  [0.5, 0.9, 1.38, 2],
+  [0.62, 0.9, 1.38, 2],
 ];
 /** sideways: three far ones, two middle ones out to the sides, two near ones between them — all in the middle (the things
  * stand in the strips down the sides) */
 export const ROW_SPOTS_LAND: readonly RowSpot[] = [
-  [0.29, 0.47, 0.8, 0],
-  [0.5, 0.45, 0.8, 0],
-  [0.71, 0.47, 0.8, 0],
-  [0.245, 0.8, 1.0, 1],
-  [0.755, 0.8, 1.0, 1],
-  [0.41, 0.85, 1.22, 2],
-  [0.59, 0.85, 1.22, 2],
+  [0.36, 0.47, 0.72, 0],
+  [0.5, 0.45, 0.72, 0],
+  [0.64, 0.47, 0.72, 0],
+  [0.275, 0.765, 0.9, 1],
+  [0.725, 0.765, 0.9, 1],
+  [0.414, 0.85, 1.1, 2],
+  [0.586, 0.85, 1.1, 2],
+];
+
+/**
+ * client 2026-12-08 (ホームの設計, the homes repainted as stage sets — homeSet.ts): the painted seat takes the bottom left
+ * and the vehicle and your place the two back corners, so the seven keep to the open middle and the right — the far row
+ * between the two back things, the middle row and the near ones right of the seat (the same seven places as above)
+ */
+export const ROW_SPOTS_SET: readonly RowSpot[] = [
+  [0.37, 0.505, 0.7, 0],
+  [0.57, 0.49, 0.7, 0],
+  [0.79, 0.52, 0.7, 0],
+  [0.6, 0.69, 0.95, 1],
+  [0.85, 0.715, 0.95, 1],
+  [0.69, 0.925, 1.25, 2],
+  [0.42, 0.985, 1.05, 2],
+];
+export const ROW_SPOTS_LAND_SET: readonly RowSpot[] = [
+  [0.44, 0.46, 0.7, 0],
+  [0.58, 0.44, 0.7, 0],
+  [0.72, 0.47, 0.7, 0],
+  [0.52, 0.72, 0.88, 1],
+  [0.8, 0.76, 0.88, 1],
+  [0.43, 0.9, 1.05, 2],
+  [0.66, 0.9, 1.05, 2],
 ];
 
 /** the figure's box (px at size 1; PlanetTemplate .fig): 104 wide, the picture its top 104, scaled about (x, y + 8) */
@@ -43,7 +68,7 @@ export const figScale = (W: number, H: number): number =>
   // a computer screen may go a little bigger (2.6), so a 1080p / 1440p home is not an empty one
   W > H ? clamp(H / 430, 0.62, H >= 700 ? 2.6 : 2) : clamp(Math.min(W / 390, H / 800), 0.8, 1.75);
 
-export const spotsFor = (W: number, H: number) => (W > H ? ROW_SPOTS_LAND : ROW_SPOTS);
+export const spotsFor = (W: number, H: number) => (setsOn() ? (W > H ? ROW_SPOTS_LAND_SET : ROW_SPOTS_SET) : W > H ? ROW_SPOTS_LAND : ROW_SPOTS);
 /** how far a figure drifts sideways on its spot (px; motion.ts ROW_DRIFT_PX) */
 const DRIFT_X = 6;
 /**
@@ -72,7 +97,7 @@ const SQUEEZE_FROM = 0.4;
 const squeezeX = (x: number, q: number) => (x <= SQUEEZE_FROM ? x : SQUEEZE_FROM + (x - SQUEEZE_FROM) * q);
 const fitCache = new Map<string, { lift: number; squeeze: number }>();
 function layoutFit(all: readonly RowSpot[], W: number, H: number): { lift: number; squeeze: number } {
-  const key = `${W}x${H}`;
+  const key = `${W}x${H}${setsOn() ? 's' : ''}`;
   const hit = fitCache.get(key);
   if (hit) return hit;
   const boxOf = ([x0, feet, size, r]: RowSpot, lift: number, squeeze: number) => {

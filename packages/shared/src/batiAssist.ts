@@ -87,6 +87,100 @@ const PLANET_WHAT: Record<HomePlanet, string> = {
   uranus: 'グッズ',
 };
 
+// --- inside a show (client 2026-12-08: バティはショーや旅の最中も右下に) ----------------------------------------------
+
+/**
+ * What Bati can do inside a show, a ride or the sky view: the mood (the beat and the look), the time of day (the look),
+ * the next / previous work, open the one on screen, more from its maker, the show's sound, and — in the sky — find
+ * places. A show says which of these it has (`here.show.can`); anything else is a kind "can't".
+ */
+export const SHOW_DOS = ['mood', 'time', 'next', 'prev', 'open', 'maker', 'volume', 'find'] as const;
+export type ShowDo = (typeof SHOW_DOS)[number];
+export const SHOW_MOODS = ['up', 'chill'] as const;
+export type ShowMood = (typeof SHOW_MOODS)[number];
+export const TIMES_OF_DAY = ['morning', 'day', 'evening', 'night'] as const;
+export type TimeOfDay = (typeof TIMES_OF_DAY)[number];
+export const SHOW_VOLUMES = ['small', 'mid', 'off'] as const;
+export type ShowVolume = (typeof SHOW_VOLUMES)[number];
+
+export type ShowCmd =
+  | { do: 'mood'; mood: ShowMood }
+  | { do: 'time'; time: TimeOfDay }
+  | { do: 'next' }
+  | { do: 'prev' }
+  | { do: 'open' }
+  | { do: 'maker' }
+  | { do: 'volume'; level: ShowVolume }
+  | { do: 'find'; query: string };
+
+export const AssistShowIn = z.object({
+  kind: z.enum(['watch', 'play', 'sky']),
+  /** the mode's name as the member sees it (「ダイヤルを回す」) */
+  label: z.string().max(40).default(''),
+  can: z.array(z.enum(SHOW_DOS)).max(SHOW_DOS.length).default([]),
+  /** the sky's place word (図書館 / シアター街 / 大陸 …) */
+  place: z.string().max(20).optional(),
+});
+export type AssistShowIn = z.infer<typeof AssistShowIn>;
+
+const SHOW_RULES: ReadonlyArray<[RegExp, (m: RegExpExecArray) => ShowCmd]> = [
+  // the sound first (「音あげて」 is the sound, not the mood)
+  [/(音|おと|音量|ボリューム).*(消して|けして|オフ|なし|止めて|とめて)|ミュート|消音/u, () => ({ do: 'volume', level: 'off' })],
+  [/(音|おと|音量|ボリューム).*(小さく|ちいさく|下げ|さげ|しずか|静か|控えめ)|うるさい/u, () => ({ do: 'volume', level: 'small' })],
+  [/(音|おと|音量|ボリューム).*(大きく|おおきく|上げ|あげ|戻して|もどして|ふつう|普通)/u, () => ({ do: 'volume', level: 'mid' })],
+  [/(夜|よる|ナイト)(に|っぽく|がいい|モード|にして|に変え|にかえ)|夜景/u, () => ({ do: 'time', time: 'night' })],
+  [/(夕方|ゆうがた|夕焼け|ゆうやけ|夕暮れ)/u, () => ({ do: 'time', time: 'evening' })],
+  [/(朝|あさ)(に|っぽく|がいい|にして|に変え)|朝日|あさひ/u, () => ({ do: 'time', time: 'morning' })],
+  [/(昼|ひる|お昼|おひる)(に|っぽく|がいい|にして|に変え)|明るく|あかるく/u, () => ({ do: 'time', time: 'day' })],
+  [/(チル|ちる|落ち着|おちつ|ゆったり|まったり|しっとり|リラックス|癒|いやし|のんびり)/u, () => ({ do: 'mood', mood: 'chill' })],
+  [/(アゲ|あげて|上げて|盛り上|もりあ|テンション|ノリノリ|のりのり|はげしく|激しく|アップテンポ|元気な|にぎやか)/u, () => ({ do: 'mood', mood: 'up' })],
+  [/(この人|このひと|作った人|つくったひと|作者).*(ほか|他|別|もっと|ぜんぶ|全部)/u, () => ({ do: 'maker' })],
+  [/(前の人|まえのひと|前の作品|ひとつ前|一つ前|まえにもどして|前に戻して)/u, () => ({ do: 'prev' })],
+  [/^(次|つぎ|スキップ|すきっぷ|飛ばして|とばして|ネクスト)(へ|に)?(いこう|行こう|いって|行って|お願い|おねがい|して|で)?$|次の(人|ひと|作品|曲|本|ゲーム|番組|グッズ)|つぎのひと/u, () => ({ do: 'next' })],
+  [/(この作品|これ|今の|いまの).*(もっと|ぜんぶ|全部|じっくり|最後まで|ちゃんと|見たい|みたい|聴きたい|ききたい|読みたい|よみたい|遊びたい|あそびたい|開いて|ひらいて)|^(開いて|ひらいて|見る|みる|読む|よむ|遊ぶ|あそぶ|聴く|きく)$/u, () => ({ do: 'open' })],
+];
+
+/** a plain request inside a show that our own rules can answer (no model call): only what the show has */
+export function showRuleAct(text: string, show: Pick<AssistShowIn, 'can'> | null | undefined): BatiAct | null {
+  if (!show) return null;
+  const t = text.normalize('NFKC').trim().replace(/[\s、。！!？?]/g, '');
+  for (const [re, cmd] of SHOW_RULES) {
+    const m = re.exec(t);
+    if (!m) continue;
+    const c = cmd(m);
+    return show.can.includes(c.do) ? { kind: 'show', cmd: c } : null;
+  }
+  return null;
+}
+
+/** the verb for 「じっくり〇〇しよう」 by planet */
+const OPEN_VERB: Record<HomePlanet, string> = { saturn: '聴こう', jupiter: '見よう', mercury: '聴こう', mars: '観よう', venus: '聴こう', pluto: '読もう', neptune: '遊ぼう', uranus: '見よう' };
+
+export function showLine(cmd: ShowCmd, o: { here?: AssistPlanet | null; nowPlaying?: { title: string; maker: string } | null; place?: string | null } = {}): string {
+  switch (cmd.do) {
+    case 'mood':
+      return cmd.mood === 'up' ? 'アゲていくよ！' : 'チルな感じにするね。';
+    case 'time':
+      return { morning: '朝の光にしたよ。', day: '明るいお昼にしたよ。', evening: '夕焼けにしたよ。', night: '夜にしたよ。きれいだね。' }[cmd.time];
+    case 'next':
+      return '次にいこう！';
+    case 'prev':
+      return 'ひとつ前に戻るね。';
+    case 'open': {
+      const v = o.here && o.here !== 'moon' ? OPEN_VERB[o.here] : '見よう';
+      return o.nowPlaying?.title ? `「${o.nowPlaying.title}」をじっくり${v}！` : `じっくり${v}！`;
+    }
+    case 'maker': {
+      const pl = o.here && o.here !== 'moon' ? PLACE_OF[o.here].theirs : '部屋';
+      return o.nowPlaying?.maker ? `${o.nowPlaying.maker}の${pl}に行こう！` : `作った人の${pl}に行こう！`;
+    }
+    case 'volume':
+      return { small: '音を小さくしたよ。', mid: '音をふつうに戻したよ。', off: '音を消したよ。' }[cmd.level];
+    case 'find':
+      return `「${cmd.query}」の${o.place ?? '場所'}をさがすね！`;
+  }
+}
+
 // --- the request ------------------------------------------------------------------------------------------------
 
 /** someone the member's screen knows about (the homes' people, ダチ, 推し, the cast, the one just seen) */
@@ -108,8 +202,10 @@ export const BatiAssistBody = z.object({
       /** whose page / place is open (the one 「この人」 means) */
       viewing: z.string().max(80).nullable().default(null),
       nowPlaying: z.object({ title: z.string().max(120), maker: z.string().max(60) }).nullable().default(null),
+      /** a show / ride / the sky is open: what Bati can do there (client 2026-12-08) */
+      show: AssistShowIn.nullable().default(null),
     })
-    .default({ planet: null, viewing: null, nowPlaying: null }),
+    .default({ planet: null, viewing: null, nowPlaying: null, show: null }),
   /** the person seen last (「さっきの人」) */
   recent: z.string().max(80).nullable().default(null),
   people: z.array(AssistPersonIn).max(400).default([]),
@@ -128,13 +224,15 @@ export type BatiAct =
   | { kind: 'profile'; person: AssistPerson }
   | { kind: 'help'; topic: HelpTopic }
   | { kind: 'ask'; choices: BatiChoice[]; retype?: boolean; /** no choices: what to say instead (who = name them, unclear = say more) */ topic?: 'who' | 'unclear' }
-  | { kind: 'cannot'; later?: boolean };
+  | { kind: 'cannot'; later?: boolean }
+  /** inside a show / ride / the sky (client 2026-12-08) */
+  | { kind: 'show'; cmd: ShowCmd };
 
 /** a button under Bati's question: tapping it does `act`, or sends `text` as if said */
 export type BatiChoice = { label: string; act?: BatiAct; text?: string };
 
 /** the short recorded line that plays at once (the reply voice follows it — apps/web/lib/bati/quickVoice) */
-export const QUICK_INTENTS = ['go', 'back', 'travel', 'profile', 'help', 'ask', 'again', 'cannot', 'later', 'tired'] as const;
+export const QUICK_INTENTS = ['go', 'back', 'travel', 'profile', 'help', 'ask', 'again', 'cannot', 'later', 'tired', 'show'] as const;
 export type QuickIntent = (typeof QUICK_INTENTS)[number];
 
 export interface BatiAssistResponse {
@@ -361,11 +459,39 @@ export const AssistCall = z.discriminatedUnion('name', [
     }),
   }),
   z.object({ name: z.literal('cannot'), input: z.object({ why: z.enum(['not_allowed', 'not_yet', 'not_found', 'outside']).default('not_allowed') }) }),
+  // client 2026-12-08: inside a show / ride / the sky only (checked against what the show has)
+  z.object({
+    name: z.literal('show'),
+    input: z.object({
+      do: z.enum(SHOW_DOS),
+      mood: z.enum(SHOW_MOODS).optional(),
+      time: z.enum(TIMES_OF_DAY).optional(),
+      level: z.enum(SHOW_VOLUMES).optional(),
+      query: z.string().trim().max(40).optional(),
+    }),
+  }),
 ]);
+
+/** the model's show pick → a command, or null when it is incomplete (a mood without which mood…) */
+function showCmdOf(i: { do: ShowDo; mood?: ShowMood; time?: TimeOfDay; level?: ShowVolume; query?: string }): ShowCmd | null {
+  switch (i.do) {
+    case 'mood':
+      return i.mood ? { do: 'mood', mood: i.mood } : null;
+    case 'time':
+      return i.time ? { do: 'time', time: i.time } : null;
+    case 'volume':
+      return i.level ? { do: 'volume', level: i.level } : null;
+    case 'find':
+      return i.query ? { do: 'find', query: i.query.slice(0, 40) } : null;
+    default:
+      return { do: i.do };
+  }
+}
 export type AssistCall = z.infer<typeof AssistCall>;
 
 export interface AssistCtx {
-  here: BatiAssistBody['here'];
+  /** where the member is (the show they are in is optional: callers from before shows had Bati leave it out) */
+  here: Omit<BatiAssistBody['here'], 'show'> & { show?: AssistShowIn | null };
   recent: string | null;
   people: readonly AssistPersonIn[];
   me: AssistPerson;
@@ -409,6 +535,13 @@ export function resolveCall(raw: unknown, ctx: AssistCtx): BatiAct {
       return { kind: 'help', topic: c.input.topic };
     case 'cannot':
       return { kind: 'cannot', ...(c.input.why === 'not_yet' ? { later: true } : {}) };
+    case 'show': {
+      // only inside a show, and only what that show has: never trusted as the model gave it
+      const can = ctx.here.show?.can ?? [];
+      const cmd = showCmdOf(c.input);
+      if (!cmd || !can.includes(cmd.do)) return { kind: 'cannot' };
+      return { kind: 'show', cmd };
+    }
     case 'open_profile': {
       const m = personOf(c.input.person, ctx);
       return actForMatch(m, (p) => ({ kind: 'profile', person: person(p) }));
@@ -468,8 +601,10 @@ function choiceOf(label: string, ctx: AssistCtx): BatiChoice {
 }
 
 /** Bati's line for an act (our own words) and the recorded voice that plays first */
-export function lineOf(act: BatiAct, o: { here?: AssistPlanet | null; nowPlaying?: { title: string; maker: string } | null } = {}): { say: string; quick: QuickIntent } {
+export function lineOf(act: BatiAct, o: { here?: AssistPlanet | null; nowPlaying?: { title: string; maker: string } | null; place?: string | null } = {}): { say: string; quick: QuickIntent } {
   switch (act.kind) {
+    case 'show':
+      return { say: showLine(act.cmd, o), quick: 'show' };
     case 'go': {
       const pj = PLANET_JA[act.planet];
       if (act.place === 'person' && act.person && act.planet !== 'moon') return { say: `${act.person.name}の${PLACE_OF[act.planet].theirs}に行くね！`, quick: 'go' };

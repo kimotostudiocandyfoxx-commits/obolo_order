@@ -4,6 +4,7 @@ import type { ShowAuto } from '@/lib/player/showStart';
 import type { HomeWork } from '@obolo/shared';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useShowBati } from '@/lib/bati/showBati';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { audioCtx, unlockAudio } from '@/lib/onboarding/audio';
 import { buzz } from '@/lib/player/haptics';
@@ -806,6 +807,20 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, beatId]);
 
+  // client 2026-12-08: Bati over the show (the look, the sound; this show keeps its own beat)
+  useShowBati(
+    mounted
+      ? {
+          group: 'jupiter-show',
+          planet: 'jupiter',
+          mode: phase === 'party' ? 'party' : phase === 'pick' ? 'pick' : 'journey',
+          label: phase === 'party' ? 'パーティー' : phase === 'pick' ? 'ショー' : '森の旅',
+          kind: phase === 'party' || phase === 'pick' ? 'watch' : 'play',
+          close: leave,
+          batiLift: 120,
+        }
+      : null,
+  );
   // client 2026-12-08 (ホームの設計): from the throne / the plane the chosen one starts at once, before the first paint
   const autoRan = useRef(false);
   useLayoutEffect(() => {

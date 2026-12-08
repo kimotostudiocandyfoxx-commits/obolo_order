@@ -393,6 +393,15 @@
   }
 }
 
+/* client 2026-12-08: inside a show / ride / the sky — the smaller face, on its own layer above the show */
+.inShow .bati {
+  width: 60px;
+  height: 64px;
+}
+.inShow .face {
+  inset: 4px 2px 2px;
+}
+
 /* the panel's × (client 2026-12-08): top right, outside the content; 44 px to tap */
 .closable {
   position: relative;

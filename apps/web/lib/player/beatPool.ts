@@ -90,3 +90,28 @@ export const URANUS_GACHA_BEATS: readonly CypherBeat[] = [...JUPITER_FLY_BEATS, 
 
 /** 天王星のショー（風船さんぽ）: the bright Jupiter flight and party tracks (a happy stroll down the fashion street), until its own beats come */
 export const URANUS_WALK_BEATS: readonly CypherBeat[] = [...JUPITER_FLY_BEATS, ...JUPITER_PARTY_BEATS];
+
+/** each track's mood (tracks.json "mood"): バティの「アゲて」「チルにして」 picks by it (lib/player/beatMood.ts) */
+export const BEAT_MOOD: Readonly<Record<string, 'up' | 'chill'>> = {
+  '/planets/beats/ace/ageage-1.mp3': 'up',
+  '/planets/beats/ace/ageage-2.mp3': 'up',
+  '/planets/beats/ace/ageage-3.mp3': 'up',
+  '/planets/beats/ace/hiphop-1.mp3': 'up',
+  '/planets/beats/ace/hiphop-2.mp3': 'up',
+  '/planets/beats/ace/hiphop-3.mp3': 'up',
+  '/planets/beats/ace/emo-1.mp3': 'chill',
+  '/planets/beats/ace/emo-2.mp3': 'chill',
+  '/planets/beats/ace/emo-3.mp3': 'chill',
+  '/planets/beats/ace/chill-1.mp3': 'chill',
+  '/planets/beats/ace/chill-2.mp3': 'chill',
+  '/planets/beats/ace/chill-3.mp3': 'chill',
+  '/planets/beats/ace/race-1.mp3': 'up',
+  '/planets/beats/ace/race-2.mp3': 'up',
+  '/planets/beats/ace/race-3.mp3': 'up',
+  '/planets/beats/ace/jfly-1.mp3': 'up',
+  '/planets/beats/ace/jfly-2.mp3': 'up',
+  '/planets/beats/ace/jfly-3.mp3': 'up',
+  '/planets/beats/ace/jparty-1.mp3': 'up',
+  '/planets/beats/ace/jparty-2.mp3': 'up',
+  '/planets/beats/ace/jparty-3.mp3': 'up',
+};

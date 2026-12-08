@@ -10,6 +10,9 @@ import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { getApi } from '@/lib/api';
 import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
 import { MARS_BEATS } from '@/lib/player/beatPool';
+import { pickBeat, type BeatMood } from '@/lib/player/beatMood';
+import { showBus } from '@/lib/player/showBus';
+import { showLook, useShowBati, useShowHeld } from '@/lib/bati/showBati';
 import type { CypherBeat } from '@/lib/player/cypher/modes';
 import { buzz } from '@/lib/player/haptics';
 import { DIGEST_S, digestOf, fallbackDigest, knownDigest } from '@/lib/player/marsDigest';
@@ -263,11 +266,23 @@ class DigestScreen {
 class MarsBeat {
   private src: AudioBufferSourceNode | null = null;
   private out: GainNode | null = null;
-  readonly beat: CypherBeat;
+  beat: CypherBeat;
   t0 = 0;
   level = 0.8;
+  private on = false;
   constructor() {
-    this.beat = MARS_BEATS[Math.floor(Math.random() * MARS_BEATS.length)];
+    // client 2026-12-08: the mood Bati was asked for (アゲ / チル) picks the track
+    this.beat = pickBeat(MARS_BEATS, showLook().mood);
+  }
+  /** バティに「アゲて」「チルにして」: the beat fades over to a track of that mood (the turns follow its bars) */
+  async swap(mood: BeatMood) {
+    const next = pickBeat(MARS_BEATS, mood, this.beat.src ?? null);
+    if (!next || next.src === this.beat.src) return;
+    const was = this.on;
+    this.to(0, 0.12);
+    await new Promise((r) => setTimeout(r, 380));
+    this.beat = next;
+    if (was) await this.start();
   }
   async start(): Promise<boolean> {
     const c = unlockAudio();
@@ -281,7 +296,7 @@ class MarsBeat {
       this.level = Math.pow(10, this.beat.gainDb / 20) * 0.75;
       out.gain.value = 0;
       out.gain.setTargetAtTime(this.level, c.currentTime, 0.2);
-      out.connect(masterBus(c));
+      out.connect(showBus(c));
       const s = c.createBufferSource();
       s.buffer = buf;
       s.loop = true;
@@ -295,6 +310,7 @@ class MarsBeat {
       this.src = s;
       this.out = out;
       this.t0 = at + (this.beat.downbeat ?? 0);
+      this.on = true;
       return true;
     } catch {
       return false;
@@ -434,6 +450,10 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
     return () => window.removeEventListener('keydown', k);
   }, [phase, theater, leave]);
 
+  // client 2026-12-08: Bati over the show — what it can do here; the show waits while the member talks to him
+  const held = useShowHeld();
+  const label = phase === 'pick' ? 'ショー' : phase === 'drive' ? '空のドライブインシアター' : 'UFOチェイス';
+  useShowBati(mounted && !theater ? { group: 'mars-show', planet: 'mars', mode: phase, label, kind: phase === 'chase' ? 'play' : 'watch', close: leave, beat: (m) => void beat.current?.swap(m), batiLift: phase === 'drive' ? '46vh' : 96 } : null);
   // client 2026-12-08 (ホームの設計): from the seat / the vehicle the chosen mode starts at once (the tap that started it
   // already unlocked the media: armShowStart); before the first paint, so the picker never shows
   const autoRan = useRef(false);
@@ -456,10 +476,10 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
           data-phase={phase}
         >
           {phase === 'chase' && screen.current && beat.current && (
-            <UfoChase films={films} screen={screen.current} gen={gen} paused={paused} beat={beat.current} disc={ownDisc} colour={ownColour} ov={ov} tilt={tilt} onTheater={openTheater} />
+            <UfoChase films={films} screen={screen.current} gen={gen} paused={paused || held} beat={beat.current} disc={ownDisc} colour={ownColour} ov={ov} tilt={tilt} onTheater={openTheater} />
           )}
           {phase === 'drive' && screen.current && beat.current && (
-            <DriveIn films={films} people={people} ownId={own?.id ?? null} ownRider={ownRider} screen={screen.current} gen={gen} paused={paused} beat={beat.current} ov={ov} onTheater={openTheater} onLeave={leave} />
+            <DriveIn films={films} people={people} ownId={own?.id ?? null} ownRider={ownRider} screen={screen.current} gen={gen} paused={paused || held} beat={beat.current} ov={ov} onTheater={openTheater} onLeave={leave} />
           )}
 
           {/* top bar */}
@@ -1363,6 +1383,16 @@ function UfoChase({
   };
 
   const bf = burst ? films[burst.film] : null;
+  // Bati: the film flown through (its digest playing) can be opened in the theater from him too
+  useShowBati({
+    group: 'mars-show',
+    planet: 'mars',
+    mode: 'chase',
+    label: 'UFOチェイス',
+    kind: 'play',
+    now: bf && !burst?.out ? { title: (bf.work.title || '').split('\n')[0], maker: bf.person.name, makerId: bf.person.id } : null,
+    open: bf && !burst?.out ? () => onTheater(bf) : undefined,
+  });
   const bColour = bf ? colourOf(bf.person.id, bf.work) : colour;
   const wideScreen = typeof window !== 'undefined' && window.innerWidth > window.innerHeight;
   const pipW = wideScreen ? PIP_W_WIDE : PIP_W;
@@ -1647,6 +1677,24 @@ function DriveIn({
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [skip, onLeave, onTheater, films, paused]);
+  // Bati: the film on the screen, ← → and the theater (the show's group)
+  useShowBati({
+    group: 'mars-show',
+    planet: 'mars',
+    mode: 'drive',
+    label: '空のドライブインシアター',
+    kind: 'watch',
+    get now() {
+      const f = films[st.current.cur];
+      return f ? { title: (f.work.title || '').split('\n')[0], maker: f.person.name, makerId: f.person.id } : null;
+    },
+    next: () => skip(1),
+    prev: () => skip(-1),
+    open: () => {
+      const f = films[st.current.cur];
+      if (f) onTheater(f);
+    },
+  });
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const onDown = (e: RPointerEvent) => (swipe.current = { x: e.clientX, y: e.clientY });
   const onUp = (e: RPointerEvent) => {

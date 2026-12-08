@@ -7,6 +7,7 @@ import { crowdBob, flashAt, kicksOf, shotFor, type Shot } from '@/lib/player/cyp
 import { marsColourOfWork } from '@/lib/player/marsRoom';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useShowBati } from '@/lib/bati/showBati';
 import { CypherEngine, type CypherState } from '@/lib/player/cypher/engine';
 import { CYPHER_MODES, withBeat, type CypherMode } from '@/lib/player/cypher/modes';
 import { PRESET_LABEL } from '@/lib/player/cypher/dsp';
@@ -352,8 +353,30 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
     {},
   );
 
+  // client 2026-12-08: Bati over the cypher — the look, the sound, the mic passed on (← →)
+  useShowBati(
+    mounted && !race
+      ? {
+          group: 'saturn-show',
+          planet: 'saturn',
+          mode: phase === 'pick' ? 'pick' : 'cypher',
+          label: phase === 'pick' ? 'ショー' : 'サイファー',
+          kind: 'watch',
+          get now() {
+            const s = engine.current?.state();
+            const p = s && s.active >= 0 ? singers[s.active] : null;
+            return p ? { title: 'コロリン', maker: p.name, makerId: p.id } : null;
+          },
+          next: phase === 'play' ? () => pass(1) : undefined,
+          prev: phase === 'play' ? () => pass(-1) : undefined,
+          close: leave,
+          batiLift: 120,
+        }
+      : null,
+  );
+
   if (!mounted) return null;
-  if (race) return <RaceView people={singers} mode={race} onClose={() => (auto ? leave() : setRace(null))} />;
+  if (race) return <RaceView people={singers} mode={race} autoGo={auto === 'play'} onClose={() => (auto ? leave() : setRace(null))} />;
   const ring = singers.length;
   const active = st?.active ?? -1;
   const next = st?.next ?? -1;

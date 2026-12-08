@@ -8,6 +8,7 @@ import { clamp, isDrag } from '@/lib/planetTemplate/layout';
 import type { Body } from '@/lib/planetTemplate/motion';
 import { PinchTracker, WheelPinch, type Pinch } from '@/lib/planetTemplate/pinch';
 import { soundScope, type SoundScope } from '@/lib/planetTemplate/sfx';
+import { useShowBati } from '@/lib/bati/showBati';
 import { countLine, SKY_ART_ONLY, SKY_PLACE, skySearchLabel, skySearchPlaceholder, SKY_ME, SKY_SLOTS, TRIP_SLOTS, type LandWork, type SkySource } from '@/lib/planetTemplate/sky';
 import { hitSlot, LAND_MAX, landMotionOf, landNameSize, SKY_PLANETS, type ShorePoint } from '@/lib/planetTemplate/skyPlanets';
 import type { SkyKit } from './skyKits';
@@ -63,6 +64,8 @@ export function SkyExplore({ planet, source, kit, me, onClose, toast, onLand }: 
   const [favs, setFavs] = useState<FavouriteSlots>([null, null, null, null, null]);
   const [swap, setSwap] = useState<ContinentView | null>(null);
   const [search, setSearch] = useState(false);
+  /** client 2026-12-08: what Bati was asked to find (「ホラーの図書館に行きたい」): the sheet opens on it */
+  const [seek, setSeek] = useState<{ q: string; tag: string; k: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [dive, setDive] = useState<{ x: number; y: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -152,6 +155,30 @@ export function SkyExplore({ planet, source, kit, me, onClose, toast, onLand }: 
     else toast(`☆ ${c.name} をじぶんの空に追加`);
   };
   const [popped, setPopped] = useState<number | null>(null);
+
+  // client 2026-12-08: Bati in the sky — he asks where else the member would like to go; the answer opens the search on
+  // it (a genre of the places here is picked as that genre), おまかせ is the 〔旅〕
+  const genres = useMemo(() => [...new Set(continents.flatMap((c) => c.tags))].slice(0, 12), [continents]);
+  useShowBati(
+    artOnly
+      ? null
+      : {
+          planet,
+          mode: 'sky',
+          label: '空から見る',
+          kind: 'sky',
+          place: SKY_PLACE[planet],
+          suggest: genres.slice(0, 3),
+          find: (q) => {
+            const g = genres.find((t) => t === q || q.includes(t));
+            setSwap(null);
+            setSeek({ q: g ? '' : q, tag: g ?? '', k: Date.now() });
+            setSearch(true);
+          },
+          travel: () => void travel(),
+          batiLift: 14,
+        },
+  );
 
   // --- the pinch: in on a continent → back up to the sky; out on the sky → home (ctrl + wheel on a computer) ------
   const pinch = useRef(new PinchTracker());
@@ -257,12 +284,12 @@ export function SkyExplore({ planet, source, kit, me, onClose, toast, onLand }: 
         </button>
         {!artOnly && scene.kind !== 'land' && (
           <>
-            <button type="button" className={x.esearch} onClick={() => setSearch(true)} data-testid="sky-search">
+            <button type="button" className={x.esearch} onClick={() => setSearch(true)} aria-label={skySearchLabel(planet)} title={skySearchLabel(planet)} style={{ flex: 'none', width: 44, padding: 0, justifyContent: 'center', marginRight: 'auto' }} data-testid="sky-search">
               <svg viewBox="0 0 24 24" aria-hidden>
                 <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.6" />
                 <path d="M15.5 15.5l5 5" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
               </svg>
-              <span>{skySearchLabel(planet)}</span>
+              <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{skySearchLabel(planet)}</span>
             </button>
             <button type="button" className={x.trip} onClick={travel} aria-label="旅に出る" data-testid="sky-travel">
               <svg viewBox="0 0 24 24" aria-hidden>
@@ -330,7 +357,7 @@ export function SkyExplore({ planet, source, kit, me, onClose, toast, onLand }: 
         </div>
       )}
       {swap && drag && <img className={x.swapDrag} src={swap.pictures.sky ?? cfg.sky?.me ?? ''} alt="" draggable={false} style={{ left: drag.x, top: drag.y, width: drag.w }} data-testid="swap-drag" />}
-      {search && <SearchSheet planet={planet} source={source} favs={favs} onClose={() => setSearch(false)} onLand={(c) => land(c, 'map', { x: 0.5, y: 0.45 })} onFavourite={favourite} />}
+      {search && <SearchSheet key={seek?.k ?? 0} initialQ={seek?.q} initialTag={seek?.tag} planet={planet} source={source} favs={favs} onClose={() => (setSearch(false), setSeek(null))} onLand={(c) => land(c, 'map', { x: 0.5, y: 0.45 })} onFavourite={favourite} />}
     </div>
   );
 }
@@ -343,7 +370,11 @@ function SearchSheet({
   onClose,
   onLand,
   onFavourite,
+  initialQ,
+  initialTag,
 }: {
+  initialQ?: string;
+  initialTag?: string;
   planet: HomePlanet;
   source: SkySource;
   favs: FavouriteSlots;
@@ -351,8 +382,8 @@ function SearchSheet({
   onLand: (c: ContinentView) => void;
   onFavourite: (c: ContinentView, on: boolean) => void;
 }) {
-  const [q, setQ] = useState('');
-  const [tag, setTag] = useState('');
+  const [q, setQ] = useState(initialQ ?? '');
+  const [tag, setTag] = useState(initialTag ?? '');
   const [all, setAll] = useState<ContinentView[]>([]);
   const [rows, setRows] = useState<ContinentView[] | null>(null);
   useEffect(() => {

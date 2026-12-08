@@ -61,5 +61,16 @@ for name, (why, keys) in BORROWED.items():
     out.append(f'/** {why}, until its own beats come */')
     out.append(f'export const {name}_BEATS: readonly CypherBeat[] = [{", ".join("..." + NAMES[k] + "_BEATS" for k in keys)}];')
     out.append('')
+# client 2026-12-08 (バティに「アゲて」「チルにして」): each track's mood, from tracks.json's "mood" ('up' | 'chill'); a
+# production beat dropped in later carries its own mood the same way (lib/player/beatMood.ts picks by it)
+out.append("/** each track's mood (tracks.json \"mood\"): バティの「アゲて」「チルにして」 picks by it (lib/player/beatMood.ts) */")
+out.append("export const BEAT_MOOD: Readonly<Record<string, 'up' | 'chill'>> = {")
+for key, ts in tracks.items():
+    for t in ts:
+        mood = t.get('mood')
+        if mood in ('up', 'chill'):
+            out.append(f"  '/planets/beats/ace/{t['file']}': '{mood}',")
+out.append('};')
+out.append('')
 open('apps/web/lib/player/beatPool.ts', 'w').write('\n'.join(out))
 print('ok', sum(len(v) for v in tracks.values()), 'beats')

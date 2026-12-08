@@ -62,7 +62,8 @@ describe('client 2026-12-08 (ホームの設計): the seat, the vehicle and your
         if (p !== 'saturn') expect(people.length, p).toBeGreaterThanOrEqual(6);
         for (const { k, b } of boxes) {
           const at = `${p}-${k}`;
-          expect(b.l, `${at} left`).toBeGreaterThanOrEqual(0);
+          // the seat may bleed off the left edge like a set piece, but at most an eighth of it
+          expect(b.l, `${at} left`).toBeGreaterThanOrEqual(k === 'seat' ? -b.w * 0.125 : 0);
           expect(b.r, `${at} right`).toBeLessThanOrEqual(W);
           expect(b.t, `${at} under the top bar`).toBeGreaterThanOrEqual(top);
           expect(b.b, `${at} on the screen`).toBeLessThanOrEqual(H);

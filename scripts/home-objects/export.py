@@ -5,7 +5,7 @@ design/home-objects-art-queue.json) to apps/web/public/planets/home-objects/<pla
   - trimmed to what is drawn (a faint fringe under 10 % alpha dropped), so the bottom of the picture is where it stands
   - the edge's grey fringe from the flat background pulled in (the colour of a half-see-through edge pixel is taken from
     its solid neighbours, so no light-grey halo shows on a dark home)
-  - at most 640 px tall (an iPad's seat is ~250 css px, ×2), WebP with alpha
+  - at most 860 px tall (client 2026-12-08 polish: the things are drawn up to ~400 css px on an iPad sideways), WebP with alpha
   - boxes.json: each one's width and height (lib/planetTemplate/homeObjects.ts reads the aspect)
 
   python3 scripts/home-objects/export.py
@@ -18,7 +18,7 @@ from PIL import Image, ImageFilter
 
 SRC = 'design/cast/home-objects'
 OUT = 'apps/web/public/planets/home-objects'
-MAX_H = 640
+MAX_H = 860
 os.makedirs(OUT, exist_ok=True)
 
 

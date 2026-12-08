@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { PLANET_JA, type AssistPlanet } from '@obolo/shared';
+import { PLANET_JA, type AssistPlanet, type AssistShowIn } from '@obolo/shared';
 import { CLAUDE_BUDDY_MODEL } from './claude';
 import { meterClaude } from './meter';
 import type { LlmProvider } from './types';
@@ -18,8 +18,17 @@ export interface AssistPick {
   ms: number;
 }
 
+/** what the brain hears: the words, where the member is, and — inside a show (client 2026-12-08) — what it has */
+export interface AssistAsk {
+  text: string;
+  here: AssistPlanet | null;
+  viewing: boolean;
+  playing: boolean;
+  show?: AssistShowIn | null;
+}
+
 export interface AssistBrain {
-  pick(o: { text: string; here: AssistPlanet | null; viewing: boolean; playing: boolean }): Promise<AssistPick>;
+  pick(o: AssistAsk): Promise<AssistPick>;
 }
 
 const PLANETS = ['saturn', 'jupiter', 'mercury', 'mars', 'venus', 'pluto', 'neptune', 'uranus', 'moon'];
@@ -79,6 +88,23 @@ export const ASSIST_TOOLS: Anthropic.Tool[] = [
     },
   },
   {
+    name: 'show',
+    description:
+      'ショー・旅・空の中でだけ使う（「いまショーの中」と書いてあるとき）。できることのリストにあるものだけ。mood=曲と雰囲気（up=アゲる / chill=チル） / time=時間帯の見た目（morning/day/evening/night） / next=次の作品 / prev=前の作品 / open=今の作品をじっくり開く / maker=作った人の部屋へ / volume=ショーの音（small/mid/off） / find=空で場所をさがす（query に探す言葉）',
+    input_schema: {
+      type: 'object',
+      properties: {
+        do: { type: 'string', enum: ['mood', 'time', 'next', 'prev', 'open', 'maker', 'volume', 'find'] },
+        mood: { type: 'string', enum: ['up', 'chill'] },
+        time: { type: 'string', enum: ['morning', 'day', 'evening', 'night'] },
+        level: { type: 'string', enum: ['small', 'mid', 'off'] },
+        query: { type: 'string', description: 'find のときの探す言葉（短く。例：ホラー、恋、夏）' },
+      },
+      required: ['do'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'cannot',
     description: 'できないこと。not_allowed=決まりでできない（お金・買う・消す・個人情報・ランキングや人数・ブロックした人や非公開・悪口） / outside=アプリの外（YouTube など） / not_yet=作品を探す・流す・作る・応援・推す・設定・マナを見る・おしゃべり（まだできない） / not_found=当てはまる人がいない',
     input_schema: { type: 'object', properties: { why: { type: 'string', enum: ['not_allowed', 'not_yet', 'not_found', 'outside'] } }, required: ['why'], additionalProperties: false },
@@ -114,11 +140,18 @@ export const ASSIST_SYSTEM = `あなたは、アプリ「OBOLO ORDER」の相棒
 
 # 決まり
 - お金を使う、買う、作品を消す、個人情報、人数・再生回数・ランキング、ブロックした人や非公開のもの、悪口、アプリの外のサイト → cannot（not_allowed / outside）。ただし「マナ増やしたい」「グッズ買いたい」「通報したい」「ブロックしたい」は使い方なので help。
-- 今のバティは「移動」だけできます。作品を気分やジャンルで探す（アゲアゲな曲、泣ける映画、夏っぽい絵…）、流す・止める・次へ、作る、応援、推しにする、設定、マナを見る、おしゃべり → cannot（not_yet）。
+- ショーの外では、バティは「移動」だけできます（ショーの中でできることは下の「ショー・旅・空の中」）。作品を気分やジャンルで探す（アゲアゲな曲、泣ける映画、夏っぽい絵…）、流す・止める・次へ、作る、応援、推しにする、設定、マナを見る、おしゃべり → cannot（not_yet）。
 - どのホームか分からない「ホーム」だけ → ask_back（choices: 今の星のホーム, 月）。
 - 「ひまー」のように何をしたいか分からない → ask_back（unclear, choices: おまかせで旅する）。
 - 途中で終わった、意味がはっきりしない → ask_back（unclear）。無音・聞こえない → ask_back（nothing_heard）。文字化け → ask_back（noisy）。
 - 指さし（真ん中の人、あの人）は分からないので ask_back（person）。
+
+# ショー・旅・空の中（「いまショーの中」と書いてあるときだけ）
+- 曲や雰囲気を変えたい（アゲたい、盛り上げて、チルにして、落ち着いた感じ）→ show {do: mood}
+- 見た目の時間帯（夜にして、夕焼けがいい）→ show {do: time}
+- 次・前・この作品をじっくり・作った人のほかの作品・音の大きさ → show（next / prev / open / maker / volume）
+- 空で「〇〇っぽい場所」「ホラーの図書館に行きたい」→ show {do: find, query: 短い言葉}
+- 「できること」に無いものは cannot（not_yet）。ショーの外の移動（ほかの星へ、自分の部屋）は今までどおり go。
 
 # 例
 - 「水星行きたい」→ go {planet: mercury}
@@ -140,14 +173,15 @@ export const ASSIST_SYSTEM = `あなたは、アプリ「OBOLO ORDER」の相棒
 - 「自分のラジオ局」→ go {planet: venus, place: my}`;
 
 /** the per-request words: where the member is and what they said */
-export function assistUserText(o: { text: string; here: AssistPlanet | null; viewing: boolean; playing: boolean }): string {
+export function assistUserText(o: AssistAsk): string {
   const where = o.here ? `${PLANET_JA[o.here]}${o.here === 'moon' ? '' : 'にいる'}` : 'どこか';
   const extra = [o.viewing ? 'だれかの作品か部屋を見ている' : '', o.playing ? '作品が流れている' : ''].filter(Boolean).join('、');
-  return `いまいる場所：${where}${extra ? `（${extra}）` : ''}\n言ったこと：「${o.text}」`;
+  const show = o.show ? `\nいまショーの中：${o.show.kind === 'sky' ? '空から見ている' : o.show.kind === 'play' ? '旅（動かして遊ぶ）' : '見て楽しむ'}${o.show.label ? `「${o.show.label}」` : ''}。できること：${o.show.can.join(', ') || 'なし'}${o.show.place ? `（空の場所の呼び方：${o.show.place}）` : ''}` : '';
+  return `いまいる場所：${where}${extra ? `（${extra}）` : ''}${show}\n言ったこと：「${o.text}」`;
 }
 
 /** the request body (exported so the eval and the tests see exactly what goes out) */
-export function assistParams(model: string, o: { text: string; here: AssistPlanet | null; viewing: boolean; playing: boolean }, forced = true): Anthropic.MessageCreateParamsNonStreaming {
+export function assistParams(model: string, o: AssistAsk, forced = true): Anthropic.MessageCreateParamsNonStreaming {
   const tools = ASSIST_TOOLS.map((t, i) => (i === ASSIST_TOOLS.length - 1 ? { ...t, cache_control: { type: 'ephemeral' as const } } : t));
   return {
     model,
@@ -173,7 +207,7 @@ export class ClaudeAssistBrain implements AssistBrain {
     this.client = client ?? new Anthropic({ apiKey, maxRetries: 1, timeout: 8_000 });
   }
 
-  async pick(o: { text: string; here: AssistPlanet | null; viewing: boolean; playing: boolean }): Promise<AssistPick> {
+  async pick(o: AssistAsk): Promise<AssistPick> {
     const t0 = Date.now();
     let res: Anthropic.Message;
     try {
@@ -217,7 +251,7 @@ export function callOfJson(text: string): { name: string; input: unknown } | nul
  */
 export class LlmAssistBrain implements AssistBrain {
   constructor(private readonly llm: LlmProvider) {}
-  async pick(o: { text: string; here: AssistPlanet | null; viewing: boolean; playing: boolean }): Promise<AssistPick> {
+  async pick(o: AssistAsk): Promise<AssistPick> {
     const t0 = Date.now();
     const text = await this.llm.chat({ system: ASSIST_SYSTEM_JSON, history: [{ role: 'user', text: assistUserText(o) }], json: true, temperature: 0, maxOutputTokens: 200 });
     return { call: callOfJson(text), ms: Date.now() - t0 };

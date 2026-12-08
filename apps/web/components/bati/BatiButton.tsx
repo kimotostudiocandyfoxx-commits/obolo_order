@@ -1,9 +1,9 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { lineOf, PLANET_JA, type AssistPlanet, type BatiAct, type BatiAssistResponse, type BatiChoice, type HomePlanet } from '@obolo/shared';
+import { lineOf, PLANET_JA, type AssistPlanet, type BatiAct, type BatiAssistResponse, type BatiChoice, type HomePlanet, type ShowCmd } from '@obolo/shared';
 import { getApi } from '@/lib/api';
 import { hear, type Hearing } from '@/lib/mic/hear';
 import { micAdvice, nextMisses, offerTyping, type MicFault } from '@/lib/mic/core';
@@ -15,6 +15,8 @@ import { STAGE } from '@/lib/player/stage';
 import { Warp, warpFromEl, type WarpFrom } from '@/components/player/stage';
 import { assistScreen, cmdOfGo, popBack, pushBack, sendNav, useAnyFullscreen, type NavCmd } from '@/lib/bati/assistNav';
 import { AUTO_SEND_MS, dragOf, firstTime, levelTip, MIC_TIPS, nameHints, placeholderOf, quickIntentOf, recentAsks, rememberAsk, screenChips, withName, type MicTip } from '@/lib/bati/assistUi';
+import { currentShow, holdShow, runShowCmd, showChips, showIn, useShowLook, useShowOpen, type ShowChip, type ShowReg } from '@/lib/bati/showBati';
+import { ShowLookLayer } from './ShowLookLayer';
 import s from './BatiButton.module.css';
 
 /**
@@ -41,15 +43,21 @@ export const BatiAssistContext = createContext<BatiAssistSetup | null>(null);
 
 type Mode = 'idle' | 'listening' | 'thinking' | 'answer' | 'typing';
 const BARS = 9;
+/** the sky's question is said aloud once a visit (shown each time) */
+let skySpoken = false;
 
 /**
  * `planet`: where the button is (a planet's home, or the Moon — client 2026-12-07); `fixed` + `lift`: on a screen with
  * its own bottom bar (the Moon's chat composer) the button sits fixed to the screen, `lift` px higher
  */
-export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: AssistPlanet; fixed?: boolean; lift?: number }) {
+export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { planet: AssistPlanet; fixed?: boolean; lift?: number }) {
   const setup = useContext(BatiAssistContext);
   const router = useRouter();
   const fullscreen = useAnyFullscreen();
+  // client 2026-12-08: inside a show / ride / the sky, Bati stands over it (its own layer) and speaks for it
+  const show = useShowOpen();
+  const tint = useShowLook();
+  const planet: AssistPlanet = show?.planet ?? homePlanet;
   const [peek, setPeek] = useState(false);
   const [mode, setMode] = useState<Mode>('idle');
   const [finals, setFinals] = useState('');
@@ -111,10 +119,21 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
 
   // Bati's answer steps away by itself (not while choices wait for a tap)
   useEffect(() => {
-    if (mode !== 'answer' || !answer || answer.act.kind === 'ask' || setup?.preview) return;
-    const id = setTimeout(() => setMode('idle'), 6500);
+    // Bati's own question (the sky's 「ほかに行ってみたい…ある？」, nothing said yet) steps away too, a little later
+    if (mode !== 'answer' || !answer || (answer.act.kind === 'ask' && answer.heard) || setup?.preview) return;
+    const id = setTimeout(() => setMode('idle'), answer.heard ? 6500 : 10000);
     return () => clearTimeout(id);
   }, [mode, answer]);
+
+  /** a show command: the look / sound / next … on the open show; 「この人のほかの作品」 leaves it for the maker's place */
+  const runShow = useCallback((cmd: ShowCmd, r: ShowReg | null) => {
+    if (cmd.do !== 'maker') return void runShowCmd(cmd);
+    const who = r?.now?.makerId ? { id: r.now.makerId, name: r.now.maker } : null;
+    if (!r || !who || r.kind === 'sky') return;
+    r.close?.();
+    pushBack({ planet: r.planet, cmd: { kind: 'home' } });
+    setTimeout(() => sendNav(r.planet, { kind: 'place', personId: who.id, name: who.name }), 120);
+  }, []);
 
   const run = useCallback(
     (act: BatiAct) => {
@@ -132,15 +151,27 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
           setTimeout(() => setWarp(null), 400);
         }, 650);
       };
+      // client 2026-12-08: going somewhere from inside a show — the show closes first, so the move is seen
+      const open = currentShow();
+      const leaveShow = () => {
+        if (open && open.kind !== 'sky') open.close?.();
+      };
       switch (act.kind) {
+        case 'show':
+          return void runShow(act.cmd, open);
         case 'go':
+          leaveShow();
           pushBack(here);
           return go(act.planet, cmdOfGo(act));
         case 'travel':
+          // in the sky: its own 〔旅〕 (おまかせ)
+          if (open?.kind === 'sky' && open.travel && (!act.planet || act.planet === open.planet)) return void open.travel();
+          leaveShow();
           pushBack(here);
           // from the Moon: the first planet of the trip
           return go(act.planet ?? (planet === 'moon' ? 'saturn' : planet), { kind: 'sky' });
         case 'profile':
+          leaveShow();
           pushBack(here);
           return void sendNav(planet, { kind: 'profile', personId: act.person.id, name: act.person.name });
         case 'back': {
@@ -151,7 +182,7 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
           return;
       }
     },
-    [planet, router, setup],
+    [planet, router, setup, runShow],
   );
 
   const ask = useCallback(
@@ -165,7 +196,14 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
       const scr = assistScreen();
       let res: BatiAssistResponse;
       try {
-        res = await getApi().batiAssist({ text: t, via, here: { planet: scr.planet ?? planet, viewing: scr.viewing, nowPlaying: scr.nowPlaying }, recent: scr.recent, people: scr.people });
+        const open = currentShow();
+        res = await getApi().batiAssist({
+          text: t,
+          via,
+          here: { planet: open?.planet ?? scr.planet ?? planet, viewing: scr.viewing, nowPlaying: open?.now ? { title: open.now.title.slice(0, 120), maker: open.now.maker.slice(0, 60) } : scr.nowPlaying, show: showIn(open) },
+          recent: scr.recent,
+          people: scr.people,
+        });
       } catch {
         res = { act: { kind: 'ask', choices: [] }, say: 'ごめん、うまく届かなかった。もう一回言ってみて！', quick: 'again', heard: t, by: 'rest' };
       }
@@ -181,7 +219,7 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
         parts: voiceParts(res.say).map((w) => batiVoiceUrl(w)),
         alive: () => my === talk.current,
       });
-      setTimeout(() => run(res.act), res.act.kind === 'go' || res.act.kind === 'travel' ? 450 : 0);
+      setTimeout(() => run(res.act), res.act.kind === 'go' || res.act.kind === 'travel' || (res.act.kind === 'show' && res.act.cmd.do === 'maker') ? 450 : 0);
     },
     [planet, run, setup?.bati.egg],
   );
@@ -351,6 +389,53 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
     finish(true);
   };
 
+  // --- inside a show (client 2026-12-08) -----------------------------------------------------------------------
+  // the show waits while the member talks to Bati (listening, thinking, typing, a question of theirs open); a show act
+  // answered lets it go on at once, so the change is seen
+  const holding = !!show && (mode === 'listening' || mode === 'thinking' || mode === 'typing' || (mode === 'answer' && answer?.act.kind === 'ask' && !!answer.heard));
+  useEffect(() => {
+    holdShow(holding);
+  }, [holding]);
+  useEffect(() => () => holdShow(false), []);
+
+  /** a chip / choice inside a show: run here at once (no request), with Bati's line and voice */
+  const runLocal = useCallback(
+    (label: string, act: BatiAct) => {
+      if (hearing.current) finish(false);
+      const r = currentShow();
+      const my = ++talk.current;
+      const line = lineOf(act, { here: planet, nowPlaying: r?.now ? { title: r.now.title, maker: r.now.maker } : null, place: r?.place ?? null });
+      setAnswer({ act, ...line, heard: label, by: 'rule' });
+      setMode('answer');
+      void speakChain({ egg: setup?.bati.egg, intent: quickIntentOf(line.quick), reply: line.say, said: label, parts: voiceParts(line.say).map((w) => batiVoiceUrl(w)), alive: () => my === talk.current });
+      setTimeout(() => run(act), act.kind === 'show' && act.cmd.do === 'maker' ? 450 : 0);
+    },
+    [finish, planet, run, setup?.bati.egg],
+  );
+  const runChip = useCallback((c: ShowChip) => runLocal(c.label, 'travel' in c ? { kind: 'travel', ...(planet !== 'moon' ? { planet } : {}) } : { kind: 'show', cmd: c.cmd }), [runLocal, planet]);
+
+  // the sky: Bati asks where else the member would like to go (each time the sky opens; the voice once a visit)
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+  const skyKey = show?.kind === 'sky' ? show.planet : null;
+  useEffect(() => {
+    if (!skyKey || setup?.preview) return;
+    const id = setTimeout(() => {
+      const r = currentShow();
+      if (!r || r.kind !== 'sky' || modeRef.current !== 'idle') return;
+      const choices: BatiChoice[] = showChips(r).map((c) => ({ label: c.label, act: 'travel' in c ? ({ kind: 'travel', planet: r.planet } as BatiAct) : ({ kind: 'show', cmd: c.cmd } as BatiAct) }));
+      const say = `ほかに行ってみたい${r.place ?? '場所'}ある？`;
+      setAnswer({ act: { kind: 'ask', choices }, say, quick: 'ask', heard: '', by: 'rule' });
+      setMode('answer');
+      if (!skySpoken) {
+        skySpoken = true;
+        const my = ++talk.current;
+        void speakChain({ egg: setup?.bati.egg, intent: 'ask', reply: say, said: '', parts: voiceParts(say).map((w) => batiVoiceUrl(w)), alive: () => my === talk.current });
+      }
+    }, 2600);
+    return () => clearTimeout(id);
+  }, [skyKey, setup?.preview, setup?.bati.egg]);
+
   if (!setup) return null;
   const hidden = fullscreen && !peek && mode === 'idle';
   if (hidden) return null;
@@ -373,6 +458,8 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
       setMode('answer');
       const my = ++talk.current;
       void speakChain({ egg: setup?.bati.egg, intent: quickIntentOf(line.quick), reply: line.say, said: c.label, parts: voiceParts(line.say).map((w) => batiVoiceUrl(w)), alive: () => my === talk.current });
+    } else if (c.act && (c.act.kind === 'show' || (c.act.kind === 'travel' && show?.kind === 'sky'))) {
+      runLocal(c.label, c.act);
     } else if (c.act) {
       const res = { act: c.act, say: '', quick: 'go' as const, heard: c.label, by: 'rule' as const };
       setAnswer(res);
@@ -380,8 +467,24 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
     } else if (c.text) void ask(c.text, 'text');
   };
 
-  return (
-    <div ref={rootEl} className={s.root} style={fixed ? { ...vars, position: 'fixed', bottom: `calc(${14 + lift}px + env(safe-area-inset-bottom))` } : vars} data-testid="bati-assist">
+  // inside a show: the chips that fit it, and the button on its own layer above the show (clear of its controls)
+  const chips = show ? showChips(show, tint) : [];
+  // in a show or a ride: the smaller face, no keyboard beside it (its chips and 〔文字で打つ〕 are in the panel)
+  const small = !!show && show.kind !== 'sky';
+  const chipRow = show ? (
+    <div className={s.chips} data-testid="bati-show-chips">
+      {chips.map((c) => (
+        <button key={c.label} type="button" className={s.chip} onClick={() => runChip(c)} data-testid="bati-show-chip">
+          {c.label}
+        </button>
+      ))}
+    </div>
+  ) : null;
+  const liftOf = show?.batiLift ?? SHOW_BATI_LIFT;
+  const inShowStyle: CSSProperties | null = show ? { ...vars, bottom: `calc(${typeof liftOf === 'number' ? `${liftOf}px` : liftOf} + env(safe-area-inset-bottom))` } : null;
+
+  const tree = (
+    <div ref={rootEl} className={`${s.root} ${small ? s.inShow : ''}`} style={inShowStyle ?? (fixed ? { ...vars, position: 'fixed', bottom: `calc(${14 + lift}px + env(safe-area-inset-bottom))` } : vars)} data-testid="bati-assist" data-in-show={show ? show.kind : undefined}>
       {warp &&
         typeof document !== 'undefined' &&
         createPortal(<Warp dir="in" ms={650} from={warp.from} picture={setup.bati.image} glow={colour} shape={warp.shape} anchor={0.95} testId="bati-warp" />, document.body)}
@@ -427,6 +530,14 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
             )}
           </div>
           {tip && <div className={s.tip}>{tip}</div>}
+          {chipRow}
+          {show && (
+            <div className={s.chips}>
+              <button type="button" className={`${s.chip} ${s.chipQuiet}`} onClick={() => (finish(false), setTyped(''), setMode('typing'))} data-testid="bati-show-type">
+                文字で打つ
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -440,7 +551,7 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
       {mode === 'answer' && (answer || tip) && (
         <div className={`${s.panel} ${s.closable}`} data-testid="bati-answer">
           <CloseX onClose={close} />
-          {answer && (
+          {answer?.heard && (
             <div className={s.heard}>
               <button type="button" onClick={() => (setTyped(answer.heard), setMode('typing'))} aria-label="言ったことを直す">
                 「{answer.heard}」
@@ -464,6 +575,8 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
                 ))}
             </div>
           ) : null}
+          {/* inside a show: its chips stay under every answer (the mic failing still leaves them; one more after another) */}
+          {show && !(answer?.act.kind === 'ask' && answer.act.choices.length > 0) && chipRow}
           {answer?.act.kind === 'ask' && answer.act.retype && (
             <div className={s.chips}>
               <button type="button" className={`${s.chip} ${s.chipQuiet}`} onClick={() => setMode('typing')}>
@@ -484,11 +597,12 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
           }}
           onMic={() => setMode('idle')}
           onClose={close}
+          showChips={chipRow}
         />
       )}
 
       <div className={s.row}>
-        {mode !== 'typing' && (
+        {mode !== 'typing' && !small && (
           <button type="button" className={s.keys} aria-label="文字で打つ" onClick={() => (setTyped(''), setMode('typing'))} data-testid="bati-keys">
             <KeysIcon />
           </button>
@@ -504,9 +618,9 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
           onPointerCancel={onUp}
           onContextMenu={(e) => e.preventDefault()}
           data-testid="bati-button"
-          data-look={look}
+          data-look={small ? 'face' : look}
         >
-          {look === 'face' ? (
+          {look === 'face' || small ? (
             <span className={s.face}>{setup.bati.image && <img src={setup.bati.image} alt="" draggable={false} />}</span>
           ) : (
             <>
@@ -523,7 +637,21 @@ export function BatiButton({ planet, fixed = false, lift = 0 }: { planet: Assist
       </div>
     </div>
   );
+  if (!show || typeof document === 'undefined') return tree;
+  // over a show: in the page itself (above the show's own layer), with the look the member asked for
+  return createPortal(
+    <>
+      <ShowLookLayer planet={show.planet} mood={tint.mood} time={tint.time} />
+      <div data-show-over="" style={{ position: 'fixed', inset: 0, zIndex: 1010, pointerEvents: 'none' }}>
+        {tree}
+      </div>
+    </>,
+    document.body,
+  );
 }
+
+/** how high Bati stands over a show's bottom controls (a show can say its own: ShowReg.batiLift) */
+export const SHOW_BATI_LIFT = 96;
 
 type Spot = { planet: AssistPlanet; cmd: NavCmd };
 
@@ -538,7 +666,7 @@ function CloseX({ onClose }: { onClose: () => void }) {
   );
 }
 
-function TypingBar({ planet, initial, onSend, onMic, onClose }: { planet: AssistPlanet; initial: string; onSend: (t: string) => void; onMic: () => void; onClose: () => void }) {
+function TypingBar({ planet, initial, onSend, onMic, onClose, showChips }: { planet: AssistPlanet; initial: string; onSend: (t: string) => void; onMic: () => void; onClose: () => void; /** inside a show: its chips instead of the planet's */ showChips?: ReactNode }) {
   const [v, setV] = useState(initial);
   const ref = useRef<HTMLInputElement | null>(null);
   useEffect(() => ref.current?.focus(), []);
@@ -563,13 +691,15 @@ function TypingBar({ planet, initial, onSend, onMic, onClose }: { planet: Assist
           <MicIcon />
         </button>
       </form>
-      <div className={s.chips}>
-        {chips.map((c) => (
-          <button key={c} type="button" className={s.chip} onClick={() => onSend(c)}>
-            {c}
-          </button>
-        ))}
-      </div>
+      {showChips ?? (
+        <div className={s.chips}>
+          {chips.map((c) => (
+            <button key={c} type="button" className={s.chip} onClick={() => onSend(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
       {recent.length > 0 && (
         <>
           <div className={s.label}>さっき頼んだこと</div>

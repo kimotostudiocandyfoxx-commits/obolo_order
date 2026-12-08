@@ -4,6 +4,7 @@ import { takeArmedDeck, type ShowAuto } from '@/lib/player/showStart';
 import type { HomeWork, PlanetSongView } from '@obolo/shared';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useShowBati } from '@/lib/bati/showBati';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { audioCtx } from '@/lib/onboarding/audio';
 import { buzz } from '@/lib/player/haptics';
@@ -184,6 +185,8 @@ export function MercuryShow({
     return () => window.removeEventListener('keydown', k);
   }, [phase, leave]);
 
+  // client 2026-12-08: Bati over the show (the songs are the members' own: the mood changes the look, not the song)
+  useShowBati(mounted && !warp ? { group: 'mercury-show', planet: 'mercury', mode: phase, label: phase === 'pick' ? 'ショー' : (MERCURY_SHOW_MODES.find((m) => m.id === phase)?.label ?? ''), kind: phase === 'hop' ? 'play' : 'watch', close: leave, batiLift: phase === 'parade' ? 110 : 120 } : null);
   // client 2026-12-08 (ホームの設計): from the seat / the vehicle the chosen mode starts at once (the tap that started it
   // already unlocked the media: armShowStart); before the first paint, so the picker never shows
   const autoRan = useRef(false);
@@ -501,6 +504,25 @@ function ParadeView({
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [skip, onLeave]);
+
+  // Bati: the boat sailing now (its song playing), ← → and its island (the show's group)
+  useShowBati({
+    group: 'mercury-show',
+    planet: 'mercury',
+    mode: 'parade',
+    label: '船のパレード',
+    kind: 'watch',
+    get now() {
+      const x = songs[st.current.cur];
+      return x ? { title: (x.work.title || '').split('\n')[0], maker: x.person.name, makerId: x.person.id } : null;
+    },
+    next: () => skip(1),
+    prev: () => skip(-1),
+    open: () => {
+      const x = songs[st.current.cur];
+      if (x) onOpen(x.person.id, null, looks[st.current.cur] ?? null);
+    },
+  });
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const onDown = (e: RPointerEvent) => (swipe.current = { x: e.clientX, y: e.clientY });
   const onUp = (e: RPointerEvent) => {
@@ -725,6 +747,16 @@ function IslandHop({
   const radius = useMemo(() => seaRadius(isles), [isles]);
   const [ready, setReady] = useState(false);
   const [near, setNear] = useState<{ isle: ShowIsle; title: string } | null>(null);
+  // Bati: the island the boat is near can be visited from him too
+  useShowBati({
+    group: 'mercury-show',
+    planet: 'mercury',
+    mode: 'hop',
+    label: '島めぐり',
+    kind: 'play',
+    now: near ? { title: near.title, maker: near.isle.name, makerId: near.isle.id } : null,
+    open: near ? () => onOpen(near.isle.id, null, null) : undefined,
+  });
   const [later, setLater] = useState<string[]>([]);
   const [hint, setHint] = useState(true);
   const dockRef = useRef<HTMLDivElement | null>(null);

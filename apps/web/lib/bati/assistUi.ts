@@ -99,6 +99,7 @@ export function quickIntentOf(q: AssistQuick): QuickIntent {
     case 'profile':
       return 'go';
     case 'back':
+    case 'show':
       return 'ack';
     case 'help':
       return 'answer';
