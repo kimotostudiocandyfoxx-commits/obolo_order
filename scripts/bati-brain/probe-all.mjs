@@ -25,7 +25,8 @@ async function chat(body) {
   const j = await res.json().catch(() => null);
   if (!res.ok) throw new Error(`HTTP ${res.status}: ${short(j?.error?.message ?? JSON.stringify(j))}`);
   const m = j?.choices?.[0]?.message;
-  return { model: body.model, said: short(m?.content), in: j?.usage?.prompt_tokens, out: j?.usage?.completion_tokens, sources: (m?.annotations ?? []).length || undefined };
+  const all = (j?.choices ?? []).map((c) => (typeof c.message?.content === 'string' ? c.message.content : JSON.stringify(c.message?.content ?? ''))).join('');
+  return { model: body.model, said: short(m?.content), len: String(m?.content ?? '').length, tail: String(m?.content ?? '').slice(-25), choices: j?.choices?.length, finish: j?.choices?.[0]?.finish_reason, allLen: all.length, keys: Object.keys(m ?? {}).join(','), in: j?.usage?.prompt_tokens, out: j?.usage?.completion_tokens, reasoning: j?.usage?.completion_tokens_details?.reasoning_tokens, sources: (m?.annotations ?? []).length || undefined };
 }
 async function task(t) {
   const res = await fetch('https://api.runware.ai/v1', { method: 'POST', headers: H, body: JSON.stringify([t]) });
@@ -93,6 +94,7 @@ await timed('youtube in 3.8-flash reasoning none', () =>
 );
 await timed('search 3.8-flash', () => chat({ model: 'google:gemini@3.8-flash', messages: [{ role: 'user', content: '今日の東京の天気は？一文で' }], web_search_options: {}, max_tokens: 200 }));
 
+if (process.env.PROBE_TASKS === '1') {
 const base = { taskType: 'imageInference', positivePrompt: 'cute anime mascot redrawn as a watercolor illustration, square, no text', width: 1024, height: 1024, numberResults: 1, outputType: 'URL', outputFormat: 'JPG', includeCost: true };
 await timed('nano banana, refs in inputs', () => task({ ...base, taskUUID: crypto.randomUUID(), model: 'google:nano-banana@2-lite', inputs: { referenceImages: [`data:image/png;base64,${pic}`] } }));
 await timed('nano banana, refs top-level', () => task({ ...base, taskUUID: crypto.randomUUID(), model: 'google:nano-banana@2-lite', referenceImages: [`data:image/png;base64,${pic}`] }));
@@ -105,3 +107,4 @@ for (const model of ['google:gemini@3.8-flash-tts', 'google:gemini@3.1-flash-tts
 await timed('tts 3.8 with settings.style', () =>
   task({ taskType: 'audioInference', taskUUID: crypto.randomUUID(), model: 'google:gemini@3.8-flash-tts', speech: { text: 'こんにちは、バティだよ！', voice: 'Puck' }, settings: { style: 'cheerful, quick' }, outputType: 'URL', outputFormat: 'MP3', includeCost: true }),
 );
+}
