@@ -96,7 +96,7 @@ function sheet(person: P, colour: string, planet: string, animal: string) {
 }
 
 const mode = process.argv[2];
-if (mode !== 'iterate') {
+{
   // the pilot first (cheap, and paint.mjs works in order)
   sheet('b', 'blue', 'neptune', 'cat');
   sheet('c', 'white', 'earth', 'rabbit');
@@ -104,12 +104,13 @@ if (mode !== 'iterate') {
   set('v3t', 'b', 'blue', 'neptune', 'cat', 'tall');
   set('v3t', 'c', 'white', 'earth', 'rabbit', 'tall');
   for (const an of ['dog', 'wolf', 'panda', 'squirrel']) set('an', 'e', 'green', 'pluto', an, 'sd45', ['gothic', 'stage']);
-} else {
-  // keep what was painted (painted ids are skipped), add the iteration on the weakest set
-  items.push(...old.items.filter((x) => !String(x.id).startsWith('v3b-')));
+}
+if (mode === 'iterate') {
+  // the same list (painted ids are skipped, the rest take the current prompts) + the iteration on the weakest set
   const [p, c, pl, an] = (process.argv[3] ?? 'e-white-earth-bear').split('-') as [P, string, string, string];
   set('v3b', p, c, pl, an, 'sd45');
 }
+void old;
 
 writeFileSync(
   Q,

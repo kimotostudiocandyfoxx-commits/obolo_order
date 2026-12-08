@@ -37,13 +37,13 @@ export function lookV3BodyLine(body: LookBody, withRef: boolean): string {
     return 'Body: a slim stylish anime figure about 6.5 heads tall (head 1/6.5 of the height), long legs, fashion-illustration proportions.';
   return (
     'Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; ' +
-    'not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions.' +
+    'not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats.' +
     (withRef ? ' The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else.' : '')
   );
 }
 
 const FORM: Record<AnimalForm, (a: LookAnimal) => string> = {
-  ears: (a) => `real ${a.ears} on the head in the hair colour, and ${a.tail}`,
+  ears: (a) => `real ${a.ears} on the head, lighter than the hair, and ${a.tail}`,
   hood: (a) => `big ${a.ears} on the hood`,
   headband: (a) => `an ear headband with ${a.ears}, and ${a.tail}`,
   tail: (a) => `real ${a.ears} on the head and ${a.tail}, BIG, swishing out to the side`,
@@ -54,7 +54,7 @@ export function lookV3AnimalLine(a: LookAnimal, form: AnimalForm): string {
 }
 
 const ART =
-  'Art: crisp Japanese anime cel shading (TV-anime key visual, rhythm-game card): clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; ' +
+  'Art: crisp TV-anime key-visual cel shading: clean confident lineart; SATURATED rich colours, never pale, watercolour or coloured-pencil; ' +
   'hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D.';
 
 const AVOID = 'Avoid: props in hand, hats, a one-colour outfit, a costume look, clutter, pale colour.';
