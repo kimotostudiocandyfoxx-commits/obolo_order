@@ -148,8 +148,8 @@ console.log('models:', modelIds.join(', '));
 const V4 = modelIds.find((m) => /v4/.test(m) && !/turbo|flash|sts|ttv|music/.test(m));
 
 // voices
-const SAMPLE_KORORIN = 'やっほー！ぼくはコロリン、うちゅうの ほしを ころころ ころがって たびしてるんだ。きょうは どの ほしに いこうかな？いっしょに うたって、おどって、たのしい きょくを たくさん きこうね！';
-const SAMPLE_BATI = 'おかえり！きょうも いっしょに うちゅうを たびしよう。きいてみたい きょくや、いってみたい ほしが あったら、なんでも ぼくに はなしてね。ぼくが まほうで つれていくよ！';
+const SAMPLE_KORORIN = 'やっほー！ぼくはコロリン、うちゅうの ほしを ころころ ころがって たびしてるんだ。きょうは どの ほしに いこうかな？いっしょに うたって、おどって、たのしい きょくを たくさん きこうね！ほしの ひかりも、うみの おとも、ぜんぶ ぼくたちの ステージだよ。さあ、しゅっぱつしよう！';
+const SAMPLE_BATI = 'おかえり！きょうも いっしょに うちゅうを たびしよう。きいてみたい きょくや、いってみたい ほしが あったら、なんでも ぼくに はなしてね。ぼくが まほうで つれていくよ！つかれたら ゆっくり チルな きょくを ながそうね。きょうは どんな きぶんかな？たのしみだね！';
 const kA = await take('0-design-kororinA.json', 'Voice Design: kororin A', async () => ({ meta: { voice: await designVoice('kororinA', 'A very cute, bubbly, high-pitched anime mascot voice for a small round fluffy creature character. Playful, sweet and energetic, speaks Japanese with a cheerful sing-song lilt, like a Japanese anime mascot. Clear studio quality.', SAMPLE_KORORIN) } }));
 const kB = await take('0-design-kororinB.json', 'Voice Design: kororin B', async () => ({ meta: { voice: await designVoice('kororinB', 'An energetic, slightly mischievous, boyish anime sidekick voice for a cute small creature. Bright, punchy and expressive, fast Japanese delivery with lots of excitement, like a lively Japanese anime comic-relief mascot. Clear studio quality.', SAMPLE_KORORIN) } }));
 const bt = await take('0-design-bati.json', 'Voice Design: Bati', async () => ({ meta: { voice: await designVoice('bati', 'A warm, friendly and playful fairy companion voice, youthful and gender-neutral, gentle but lively, speaks Japanese clearly with a kind smile in the voice, like a helpful magical partner in a Japanese anime. Clear studio quality.', SAMPLE_BATI) } }));
