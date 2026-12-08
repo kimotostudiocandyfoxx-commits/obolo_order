@@ -1,19 +1,23 @@
 'use client';
 
 import { talkRuns, talkSentences, type TalkBeat } from '@obolo/shared';
-import { useMemo, type CSSProperties } from 'react';
-import { MAGIC_ROUND, tint } from '@/components/player/controls';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { tint } from '@/components/player/controls';
 import { lyricTokens } from '@/lib/player/cypher/stage';
-import { lyricWaysCss, pickLyricWay } from '@/lib/talk/lyricWays';
+import { activeQualities } from '@/lib/player/adaptiveQuality';
+import { forcedLyricWay, hashOf, lineStyleFor, lyricSkinOf, lyricWayOf, lyricWaysCss, pickLineStyle, seeded, type LineStyle, type LyricOrnament } from '@/lib/talk/lyricWays';
 
 /**
- * 演出つよめ in an ordinary talk (client 2026-12-09): no bubble — the words land like the Saturn cypher's lyrics
- * (components/player/LyricBurst.tsx): word by word as they are said (in time with the mini voice's blips — `shown`
- * is the characters out now). How each word comes in is picked from the registry in lib/talk/lyricWays.ts (its
- * sentence's face / entrance / shape and its marks: a shout slams in big, a whisper flows in small, a shaky one wobbles,
- * the rest pops — more ways are added there, not here). A group's line sits near its speaker with their colour on its
- * edge and their small name. Long words come in the phrase chunks the bubbles use (one chunk a call). The log
- * (星の帳 / the history) keeps plain readable words; prefers-reduced-motion never gets here (the calm bubble instead).
+ * 演出つよめ in an ordinary talk (client 2026-12-09): no bubble — the words land like the Saturn cypher's lyrics,
+ * word by word as they are said (in time with the mini voice's blips — `shown` is the characters out now).
+ *
+ * Each line gets a look from lib/talk/lyricWays.ts (its family from its mood, faces and marks → a skin — gold leaf,
+ * chrome, neon, ice, fire, candy, ink, rune, hanko, marker, handwriting — an entrance for its plain words and a
+ * stronger one for its hit words, ornaments around it, an SFX word at ギャグつよめ, and what the line does when a hit
+ * lands: a shake, a flash, a glow pulse). A group's line sits near its speaker with their colour on its edge and their
+ * small name. The log keeps plain readable words; prefers-reduced-motion never gets here (the calm bubble instead); a
+ * phone that can't keep up (or a heavy show already thinning) gets the light version: no per-character entrances,
+ * no lasting motions or glints, no ornaments beyond one.
  */
 export interface ChatLyricToken {
   text: string;
@@ -25,12 +29,14 @@ export interface ChatLyricToken {
   size: number;
   /** marked loud (shout / big / bold): in the speaker's colour */
   loud: boolean;
+  /** a hit word: the line's strong entrance, the line reacts when it lands */
+  hit: boolean;
   /** a small tilt (deg) */
   rot: number;
 }
 
 /** pure: a marked line → its words, how each comes in (tests: ChatLyric.test.ts) */
-export function chatLyricTokens(marked: string, beats: readonly TalkBeat[] = []): ChatLyricToken[] {
+export function chatLyricTokens(marked: string, beats: readonly TalkBeat[] = [], style?: LineStyle): ChatLyricToken[] {
   const runs = talkRuns(marked);
   const plain = runs.map((r) => r.t).join('');
   const chars = [...plain];
@@ -43,6 +49,7 @@ export function chatLyricTokens(marked: string, beats: readonly TalkBeat[] = [])
     if (r.c === 'shout') for (let i = 0; i < n; i++) shoutAt.add(off + i);
     off += n;
   }
+  const st = style ?? pickLineStyle({ text: plain, beats, shout: shoutAt.size > 0, rand: seeded(hashOf(plain)) });
   // each character's sentence
   const sentOf: number[] = new Array(chars.length).fill(0);
   let from = 0;
@@ -55,9 +62,11 @@ export function chatLyricTokens(marked: string, beats: readonly TalkBeat[] = [])
   });
   for (let j = 1; j < chars.length; j++) sentOf[j] = Math.max(sentOf[j], sentOf[j - 1]);
   const toks = lyricTokens(plain);
+  const marked1 = loudAt.size > 0;
   let cur = 0;
+  let hits = 0;
+  const maxHits = Math.max(1, Math.ceil(toks.length / 3));
   return toks.map((t, k) => {
-    // where this word sits in the plain words (the tokens are trimmed pieces, in order)
     const first = [...t.text][0] ?? '';
     let at = cur;
     while (at < chars.length && chars[at] !== first) at++;
@@ -68,19 +77,90 @@ export function chatLyricTokens(marked: string, beats: readonly TalkBeat[] = [])
     let loud = false;
     let shout = false;
     for (let j = at; j < at + len; j++) (loud ||= loudAt.has(j)), (shout ||= shoutAt.has(j));
-    const way = pickLyricWay({ beat, loud, shout, big: t.big, index: k, count: toks.length, text: t.text });
-    const size = way.size * (loud && way.size <= 1 ? 1.18 : 1) * (t.big && way.id === 'pop' ? 1.08 : 1);
-    return { text: t.text, at, way: way.id, size, loud: loud || shout, rot: way.level ? 0 : ((k * 37) % 9) - 4 };
+    const ctx = { beat, loud, shout, big: t.big, index: k, count: toks.length, text: t.text };
+    // the line's own sentence may be calmer than the line (a sad second sentence): it whispers
+    const sentBlue = beat?.face === 'sad' || beat?.shape === 'whisper' || beat?.in === 'slow';
+    // a hit: a marked word (or, with no marks, a big one), at most one in three
+    const wantsHit = marked1 ? loud || shout : t.big && !sentBlue;
+    const hit = wantsHit && (shout || hits < maxHits);
+    if (hit) hits++;
+    const forced = forcedLyricWay(ctx);
+    const way = forced?.id ?? (sentBlue && st.family !== 'blue' ? 'flow' : hit ? st.hit : k > 3 && k % 3 === 2 ? st.base[1] : st.base[0]);
+    const w = lyricWayOf(way) ?? lyricWayOf('pop')!;
+    const base = st.family === 'blue' || sentBlue ? Math.min(w.size, 0.82) : hit ? w.size : (st.size === 1 ? 1 : st.size) * (w.size > 1.12 ? 1.06 : w.size);
+    const size = base * (loud && base <= 1.05 ? 1.18 : 1) * (t.big && way === 'pop' ? 1.08 : 1);
+    return { text: t.text, at, way, size: Math.round(size * 100) / 100, loud: loud || shout, hit, rot: w.level || st.level ? 0 : ((k * 37) % 9) - 4 };
   });
 }
 
 /** a long line steps down in size so it keeps to about three lines */
-const fitOf = (n: number) => (n <= 12 ? 1 : n <= 22 ? 0.84 : n <= 36 ? 0.7 : 0.6);
+const fitOf = (n: number) => (n <= 6 ? 1.45 : n <= 9 ? 1.25 : n <= 13 ? 1.08 : n <= 22 ? 0.9 : n <= 36 ? 0.74 : 0.62);
 
-export function ChatLyric({ text, beats, shown, colour, name, align = 'center', faded = false, testId = 'chat-lyric' }: { text: string; beats: readonly TalkBeat[]; /** characters out now (undefined: all) */ shown?: number; colour: string; /** a group's line: the speaker's small name */ name?: string; align?: 'left' | 'right' | 'center'; /** an older line, quieter */ faded?: boolean; testId?: string }) {
-  const toks = useMemo(() => chatLyricTokens(text, beats), [text, beats]);
+/** the light version: a phone that can't keep up, or a heavy show already thinning its effects (measured once) */
+let liteKnown: boolean | null = null;
+function useLite(): boolean {
+  const [lite, setLite] = useState(liteKnown ?? false);
+  useEffect(() => {
+    if (liteKnown != null) return setLite(liteKnown);
+    if (activeQualities().some((q) => q.tier >= 3)) return setLite((liteKnown = true));
+    let n = 0;
+    let t0 = 0;
+    let raf = 0;
+    const tick = (t: number) => {
+      if (!t0) t0 = t;
+      n++;
+      if (t - t0 > 900) return setLite((liteKnown = (t - t0) / n > 24));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return lite;
+}
+
+export function ChatLyric({
+  text,
+  beats,
+  shown,
+  colour,
+  name,
+  align = 'center',
+  faded = false,
+  speaker,
+  lineKey,
+  gag = true,
+  testId = 'chat-lyric',
+}: {
+  text: string;
+  beats: readonly TalkBeat[];
+  /** characters out now (undefined: all) */ shown?: number;
+  colour: string;
+  /** a group's line: the speaker's small name */ name?: string;
+  align?: 'left' | 'right' | 'center';
+  /** an older line, quieter */ faded?: boolean;
+  /** who says it (their flavour of skins) */ speaker?: string;
+  /** the line's id (its look is kept; the next lines avoid repeating it) */ lineKey?: string;
+  /** ギャグ at つよめ: the SFX word and the comic ornaments */ gag?: boolean;
+  testId?: string;
+}) {
   const plain = useMemo(() => talkRuns(text).map((r) => r.t).join(''), [text]);
+  const shoutLine = useMemo(() => talkRuns(text).some((r) => r.c === 'shout'), [text]);
+  const style = useMemo(() => (lineKey ? lineStyleFor(lineKey, { text: plain, beats, shout: shoutLine, speaker, gag }) : pickLineStyle({ text: plain, beats, shout: shoutLine, speaker, gag, rand: seeded(hashOf(plain + (speaker ?? ''))) })), [lineKey, plain, beats, shoutLine, speaker, gag]);
+  const toks = useMemo(() => chatLyricTokens(text, beats, style), [text, beats, style]);
+  const lite = useLite();
   if (!toks.length) return null;
+  const skin = lyricSkinOf(style.skin);
+  const C = tint(colour, 1);
+  const paint = (v: string | undefined, fallback: string) => (v == null ? fallback : v.replace(/\bC\b/g, tint(colour, 0.85)));
+  const strokeC = skin.stroke === 'C' ? tint(colour, 0.95) : (skin.stroke ?? 'rgba(10,4,20,.82)');
+  const glow = paint(skin.glow, `0 0 16px ${tint(colour, 0.7)}, 0 3px 0 rgba(10,4,20,.55)`);
+  const inkOf = (loud: boolean) => (skin.ink === 'C' ? C : skin.overlay ? skin.ink! : loud && (style.skin === 'plain' || style.skin === 'hand' || style.skin === 'ink') ? C : (skin.ink ?? '#ffffff'));
+  const out = (t: ChatLyricToken) => shown == null || t.at < shown;
+  const visibleHits = toks.filter((t) => t.hit && out(t)).length;
+  const done = shown == null || toks.every(out);
+  const live = !faded && shown != null && !done;
+  const fx = !faded && visibleHits > 0 && style.hitFx !== 'none' && !lite ? `clFx-${style.hitFx}${visibleHits % 2 ? 'A' : 'B'}` : '';
+  const orn = !faded && (visibleHits > 0 || done) && style.ornament && (gag || !GAG_ORNAMENTS.has(style.ornament)) ? style.ornament : null;
   const edge = align === 'left' ? { borderLeft: `3px solid ${tint(colour, 0.85)}`, paddingLeft: 10 } : align === 'right' ? { borderRight: `3px solid ${tint(colour, 0.85)}`, paddingRight: 10 } : {};
   return (
     <>
@@ -88,38 +168,167 @@ export function ChatLyric({ text, beats, shown, colour, name, align = 'center', 
         {CHAT_LYRIC_CSS + lyricWaysCss()}
       </style>
       <div
-        className={`clBox ${faded ? 'clFaded' : ''}`}
-        style={{ fontFamily: MAGIC_ROUND, ['--fit' as string]: String(fitOf([...plain].length)), textAlign: align, justifyContent: align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center', ...(name ? edge : {}) } as CSSProperties}
+        className={`clBox clAlign-${align} cs-${style.skin} clFam-${style.family} ${faded ? 'clFaded' : ''} ${lite ? 'clLite' : ''} ${fx}`}
+        style={{ fontFamily: skin.font, ['--fit' as string]: String(fitOf([...plain].length)), ['--mood' as string]: tint(colour, 0.9), textAlign: align, justifyContent: align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center', ...(name ? edge : {}) } as CSSProperties}
         data-testid={testId}
         data-pieces={toks.length}
+        data-skin={style.skin}
+        data-family={style.family}
+        data-live={live ? '1' : undefined}
         aria-label={plain}
       >
         {name && (
-          <span className="clName" style={{ color: tint(colour, 1), width: '100%', textAlign: align === 'center' ? 'center' : align }}>
+          <span className="clName" style={{ color: C, width: '100%', textAlign: align === 'center' ? 'center' : align }}>
             {name}
           </span>
         )}
-        {toks.map((t, i) => (
-          <span
-            key={i}
-            aria-hidden
-            data-way={t.way}
-            className={`clTok ${shown == null || t.at < shown ? `cl-${t.way}` : 'clWait'}`}
-            style={{ fontSize: `${t.size}em`, ['--r' as string]: `${t.rot}deg`, color: t.loud ? tint(colour, 1) : '#ffffff', textShadow: `0 0 16px ${tint(colour, 0.7)}, 0 3px 0 rgba(10,4,20,.55)` } as CSSProperties}
-          >
-            {t.text}
+        {orn && <Ornament kind={orn} lite={lite} align={align} />}
+        {style.sfx && gag && !faded && (visibleHits > 0 || done) && (
+          <span className={`clSfx clSfx-${align}`} aria-hidden style={{ color: SFX_COLOUR[style.family] ?? C, WebkitTextStroke: '.1em rgba(10,4,20,.9)' } as CSSProperties} data-testid="chat-lyric-sfx">
+            {style.sfx}
           </span>
-        ))}
+        )}
+        {toks.map((t, i) => {
+          const w = lyricWayOf(t.way);
+          const chars = [...t.text];
+          const perChar = !!w?.perChar && !lite && chars.length <= 6;
+          const cls = !out(t) ? 'clWait' : w?.perChar && !perChar ? 'cl-pop' : `cl-${t.way}`;
+          const hold = t.hit && style.hold && !faded && !lite ? `clHold-${style.hold}` : '';
+          return (
+            <span
+              key={i}
+              aria-hidden
+              data-way={t.way}
+              className={`clTok ${cls} ${t.hit ? 'clHit' : ''} ${hold}`}
+              style={{ fontSize: `${t.size}em`, ['--r' as string]: `${t.rot}deg`, color: inkOf(t.loud), WebkitTextStrokeColor: strokeC, textShadow: glow } as CSSProperties}
+            >
+              <span className="clW">
+                {perChar
+                  ? chars.map((ch, ci) => (
+                      <span key={ci} className="clG clC" data-t={ch} style={{ ['--ci' as string]: String(ci) } as CSSProperties}>
+                        {ch}
+                      </span>
+                    ))
+                  : <span className="clG" data-t={t.text}>{t.text}</span>}
+              </span>
+            </span>
+          );
+        })}
       </div>
     </>
   );
 }
 
+/** the SFX word's colour by the line's family (bright, on the dark outline) */
+const SFX_COLOUR: Record<string, string> = { bright: '#ffd36b', electric: '#8ff0ff', comic: '#ff9cc0', punch: '#ff7a3d', angry: '#ff5466', mystic: '#d6e0ff', blue: '#a9bcff', tender: '#ffc6dc', chill: '#ffffff' };
+
+/** the ornaments that are gags (shown only at ギャグ つよめ / ふつう) */
+const GAG_ORNAMENTS = new Set<LyricOrnament>(['sweat', 'vein', 'gloom', 'notes']);
+
+const star4 = 'M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z';
+const heart = 'M12 21 C5 15 1 11 1 7 C1 3.5 4 1 7 1 C9.2 1 11 2.3 12 4 C13 2.3 14.8 1 17 1 C20 1 23 3.5 23 7 C23 11 19 15 12 21Z';
+const drop = 'M12 1 C15 7 19 11 19 15.5 C19 19.6 15.9 23 12 23 C8.1 23 5 19.6 5 15.5 C5 11 9 7 12 1Z';
+const vein = 'M9 2 L11 9 L4 8 L4 11 L11 12 L9 20 L12 20 L13 13 L20 14 L20 11 L13 10 L15 2Z';
+const note = 'M9 18 A3.2 3.2 0 1 1 9 17.9 L9 4 L19 2 L19 15 A3.2 3.2 0 1 1 19 14.9 L19 6 L11 7.6 L11 18Z';
+
+/** the decorations around a line (SVG / CSS only; absolutely placed, never clipping the words) */
+function Ornament({ kind, lite, align }: { kind: LyricOrnament; lite: boolean; align: 'left' | 'right' | 'center' }): ReactNode {
+  const side = align === 'right' ? { left: '-.2em' } : { right: '-.2em' };
+  const svg = (d: string, s: CSSProperties, cls: string, fill = 'var(--mood)') => (
+    <svg viewBox="0 0 24 24" className={`clOrn ${cls}`} style={s} aria-hidden>
+      <path d={d} fill={fill} stroke="rgba(10,4,20,.75)" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
+  );
+  switch (kind) {
+    case 'speed':
+      return <span className="clSpeed" aria-hidden data-orn="speed" />;
+    case 'burst':
+      return <span className="clBurst" aria-hidden data-orn="burst" />;
+    case 'impact':
+      return (
+        <span aria-hidden data-orn="impact">
+          {svg('M2 12 L9 10 L7 3 L12 9 L17 2 L15 10 L22 11 L15 14 L18 21 L12 15 L6 22 L8 14Z', { top: '-.35em', ...side, width: '1.35em', height: '1.35em' }, 'clOrnPop', '#fff3c4')}
+        </span>
+      );
+    case 'sparkle':
+      return (
+        <span aria-hidden data-orn="sparkle">
+          {svg(star4, { top: '-.3em', left: '6%', width: '0.83em', height: '0.83em' }, 'clTwinkle', '#fff6d6')}
+          {!lite && svg(star4, { bottom: '-.1em', right: '4%', width: '0.63em', height: '0.63em', animationDelay: '.35s' }, 'clTwinkle', '#fff6d6')}
+          {!lite && svg(star4, { top: '10%', right: '-.25em', width: '0.45em', height: '0.45em', animationDelay: '.7s' }, 'clTwinkle', '#fff6d6')}
+        </span>
+      );
+    case 'stars':
+      return (
+        <span aria-hidden data-orn="stars">
+          {svg(star4, { top: '-.45em', right: '18%', width: '0.57em', height: '0.57em' }, 'clFall', '#e8eeff')}
+          {!lite && svg(star4, { top: '-.6em', left: '22%', width: '0.42em', height: '0.42em', animationDelay: '.5s' }, 'clFall', '#e8eeff')}
+        </span>
+      );
+    case 'hearts':
+      return (
+        <span aria-hidden data-orn="hearts">
+          {svg(heart, { bottom: '.1em', ...side, width: '0.75em', height: '0.75em' }, 'clRiseUp', 'var(--mood)')}
+          {!lite && svg(heart, { bottom: '.3em', left: '8%', width: '0.51em', height: '0.51em', animationDelay: '.6s' }, 'clRiseUp', '#ffd0e2')}
+        </span>
+      );
+    case 'sweat':
+      return <span aria-hidden data-orn="sweat">{svg(drop, { top: '-.25em', ...side, width: '0.75em', height: '0.75em' }, 'clSweat', '#bfe8ff')}</span>;
+    case 'vein':
+      return <span aria-hidden data-orn="vein">{svg(vein, { top: '-.3em', ...side, width: '0.93em', height: '0.93em' }, 'clVein', '#ff4a5a')}</span>;
+    case 'notes':
+      return (
+        <span aria-hidden data-orn="notes">
+          {svg(note, { top: '-.4em', ...side, width: '0.72em', height: '0.72em' }, 'clBob', 'var(--mood)')}
+          {!lite && svg(note, { top: '-.2em', left: '4%', width: '0.54em', height: '0.54em', animationDelay: '.4s' }, 'clBob', '#fff')}
+        </span>
+      );
+    case 'gloom':
+      return <span className="clGloom" aria-hidden data-orn="gloom" />;
+  }
+}
+
 const CHAT_LYRIC_CSS = `
-.clBox { display: flex; flex-wrap: wrap; align-items: baseline; line-height: 1.15; font-weight: 900; font-size: calc(clamp(26px, 7.4vw, 46px) * var(--fit, 1)); letter-spacing: .02em; max-width: 86vw; pointer-events: auto; }
+.clBox { position: relative; isolation: isolate; width: fit-content; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: baseline; line-height: 1.15; font-weight: 900; font-size: calc(clamp(26px, 7.4vw, 46px) * var(--fit, 1)); letter-spacing: .02em; font-feature-settings: "palt" 1; max-width: 86vw; pointer-events: auto; }
 .clFaded { opacity: .5; font-size: calc(clamp(15px, 4vw, 24px) * var(--fit, 1)); transition: opacity .4s, font-size .4s; }
-.clName { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; margin-bottom: 2px; -webkit-text-stroke: 0; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
-.clTok { display: inline-block; margin: -.3em -.06em; padding: .3em .16em; white-space: nowrap; -webkit-text-stroke: .09em rgba(10,4,20,.82); paint-order: stroke fill; transform: rotate(var(--r, 0deg)); }
+.clName { display: block; font-family: 'M PLUS Rounded 1c', sans-serif; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; margin-bottom: 2px; -webkit-text-stroke: 0; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.clTok { position: relative; display: inline-block; margin: -.3em -.06em; padding: .3em .16em; white-space: nowrap; -webkit-text-stroke-width: .09em; paint-order: stroke fill; transform: rotate(var(--r, 0deg)); }
+.clW { display: inline-block; }
+.clG { position: relative; display: inline-block; }
 .clWait { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .clTok { animation: none !important; transform: none; } }
+.clFx-shakeA { animation: clBoxShakeA .34s linear both; } .clFx-shakeB { animation: clBoxShakeB .34s linear both; }
+@keyframes clBoxShakeA { 0%, 100% { transform: none; } 15% { transform: translate(-6px, 3px); } 30% { transform: translate(5px, -4px); } 45% { transform: translate(-4px, -2px); } 60% { transform: translate(3px, 3px); } 80% { transform: translate(-1px, 1px); } }
+@keyframes clBoxShakeB { 0%, 100% { transform: none; } 15% { transform: translate(6px, -3px); } 30% { transform: translate(-5px, 4px); } 45% { transform: translate(4px, 2px); } 60% { transform: translate(-3px, -3px); } 80% { transform: translate(1px, -1px); } }
+.clFx-flashA { animation: clBoxFlashA .3s ease-out both; } .clFx-flashB { animation: clBoxFlashB .3s ease-out both; }
+@keyframes clBoxFlashA { 0% { filter: brightness(2.4); } 100% { filter: none; } } @keyframes clBoxFlashB { 0% { filter: brightness(2.4); } 100% { filter: none; } }
+.clFx-pulseA { animation: clBoxPulseA .5s ease-out both; } .clFx-pulseB { animation: clBoxPulseB .5s ease-out both; }
+@keyframes clBoxPulseA { 0%, 100% { transform: none; } 40% { transform: scale(1.035); } } @keyframes clBoxPulseB { 0%, 100% { transform: none; } 40% { transform: scale(1.035); } }
+.clSfx { position: absolute; top: -1.05em; z-index: 2; font-family: 'Dela Gothic One', sans-serif; font-size: .64em; font-weight: 400; letter-spacing: .04em; paint-order: stroke fill; text-shadow: 0 2px 0 rgba(10,4,20,.6), 0 0 12px var(--mood); white-space: nowrap; pointer-events: none; animation: clSfxIn .36s cubic-bezier(.2,1.6,.4,1) both; }
+.clSfx-center, .clSfx-left { right: -.4em; transform: rotate(-9deg); } .clSfx-right { left: -.4em; transform: rotate(8deg); }
+.clAlign-left { margin: 0 auto 0 0; } .clAlign-right { margin: 0 0 0 auto; }
+@keyframes clSfxIn { from { opacity: 0; scale: 2.2; } 60% { opacity: 1; scale: .9; } to { opacity: 1; scale: 1; } }
+.clOrn { position: absolute; z-index: 2; overflow: visible; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+.clLite .clOrn { filter: none; }
+.clOrnPop { animation: clOrnPop .32s cubic-bezier(.2,1.8,.4,1) both; }
+@keyframes clOrnPop { from { opacity: 0; transform: scale(.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
+.clTwinkle { animation: clTwinkle 1.4s ease-in-out both 2; }
+@keyframes clTwinkle { 0% { opacity: 0; transform: scale(.2) rotate(0); } 30% { opacity: 1; transform: scale(1.1) rotate(45deg); } 60% { transform: scale(.85) rotate(70deg); } 100% { opacity: .9; transform: scale(1) rotate(90deg); } }
+.clFall { animation: clFall 1.6s ease-in both 2; }
+@keyframes clFall { 0% { opacity: 0; transform: translate(.6em, -.8em) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-.6em, .9em) scale(1); } }
+.clRiseUp { animation: clRiseUp 1.8s ease-out both 2; }
+@keyframes clRiseUp { 0% { opacity: 0; transform: translateY(.3em) scale(.5); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-1.3em) scale(.9) rotate(12deg); } }
+.clSweat { animation: clSweat 1.2s ease-in both 2; }
+@keyframes clSweat { 0% { opacity: 0; transform: translateY(-.2em) scale(.6); } 25% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(.5em); } }
+.clVein { animation: clOrnPop .3s cubic-bezier(.2,1.8,.4,1) both, clVein .5s .3s ease-in-out 4; }
+@keyframes clVein { 0%, 100% { transform: none; } 50% { transform: scale(1.22); } }
+.clBob { animation: clOrnPop .3s ease-out both, clBob 1s .3s ease-in-out 3; }
+@keyframes clBob { 0%, 100% { transform: none; } 50% { transform: translateY(-.18em) rotate(-10deg); } }
+.clSpeed { position: absolute; inset: -55% -28%; z-index: -1; pointer-events: none; background: repeating-conic-gradient(from 3deg at 50% 50%, transparent 0 6deg, rgba(255,255,255,.28) 6deg 7deg, transparent 7deg 13deg); -webkit-mask-image: radial-gradient(ellipse at 50% 50%, transparent 30%, #000 52%, transparent 74%); mask-image: radial-gradient(ellipse at 50% 50%, transparent 30%, #000 52%, transparent 74%); animation: clSpeed .9s ease-out both; }
+@keyframes clSpeed { 0% { opacity: 0; transform: scale(1.5) rotate(-6deg); } 25% { opacity: 1; } 100% { opacity: .0; transform: scale(1) rotate(0); } }
+.clBurst { position: absolute; inset: -30% -10%; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--mood) 55%, transparent) 0 30%, transparent 62%), repeating-conic-gradient(from 0deg at 50% 50%, color-mix(in srgb, var(--mood) 40%, transparent) 0 9deg, transparent 9deg 22deg); -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 35%, transparent 70%); mask-image: radial-gradient(ellipse at 50% 50%, #000 35%, transparent 70%); animation: clBurst .55s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes clBurst { from { opacity: 0; transform: scale(.3) rotate(-20deg); } 60% { opacity: .9; } to { opacity: .55; transform: none; } }
+.clGloom { position: absolute; left: 14%; right: 14%; top: -.7em; height: .8em; z-index: -1; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(150,170,255,0) 0 .55em, rgba(150,170,255,.22) .55em .59em); -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent); animation: clGloom 1.2s ease-out both; }
+@keyframes clGloom { from { opacity: 0; transform: translateY(-.4em); } to { opacity: 1; transform: none; } }
+.clLite .clTok { -webkit-text-stroke-width: .08em; }
+@media (prefers-reduced-motion: reduce) { .clTok, .clTok *, .clBox, .clOrn, .clSfx { animation: none !important; transform: none; } }
 `;

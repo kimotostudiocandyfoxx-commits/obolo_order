@@ -113,6 +113,8 @@ export type TalkItem = {
   mini?: { spec: MiniVoiceSpec; dial: MiniDial };
   /** client 2026-12-09: 演出つよめ in an ordinary talk — no bubble, the words land like lyrics (ChatLyric); the log stays plain */
   lyric?: boolean;
+  /** the lyric line's gags (the SFX word, sweat / vein / gloom): off when ギャグ is ひかえめ */
+  lyricGag?: boolean;
   chips?: { label: string; onPick: () => void; disabled?: boolean }[];
   /** under the words: the pages looked up, a map, a note */
   extra?: ReactNode;
@@ -1548,7 +1550,7 @@ export function TalkScene({
             const x = spots.get(it.who)?.x ?? 0.5;
             return (
               <div key={u.key} className="pointer-events-auto w-full" onClick={() => (speech?.id === it.id && it.mini ? finish() : say(it))}>
-                <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : 'center'} faded={!newest} />
+                <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : 'center'} faded={!newest} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} />
               </div>
             );
           }

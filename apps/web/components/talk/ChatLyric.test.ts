@@ -8,12 +8,13 @@ describe('演出つよめ: the words as lyrics', () => {
     expect(t.map((x) => x.text).join('')).toBe('なるほどね、じゃあ明日いこう！');
     for (let i = 1; i < t.length; i++) expect(t[i].at).toBeGreaterThan(t[i - 1].at);
   });
-  it('a shout slams in big in the speaker’s colour; a whisper flows small', () => {
+  it('a shout is a hit: a strong entrance, big, in the speaker’s colour; a whisper flows small', () => {
     const shout = chatLyricTokens('やばい!!最高!!');
     const loud = shout.find((x) => x.text.includes('最高'))!;
-    expect(loud.way).toBe('slam');
+    expect(['slam', 'zoom', 'stamp']).toContain(loud.way);
+    expect(loud.hit).toBe(true);
     expect(loud.loud).toBe(true);
-    expect(loud.size).toBeGreaterThan(1.2);
+    expect(loud.size).toBeGreaterThanOrEqual(1.15);
     const quiet = chatLyricTokens('ねむい', [{ face: 'normal', shape: 'whisper' }]);
     expect(quiet.every((x) => x.way === 'flow' && x.size < 1)).toBe(true);
   });
@@ -26,7 +27,12 @@ describe('演出つよめ: the words as lyrics', () => {
   });
   it('each sentence takes its own face (the second sentence sad flows)', () => {
     const t = chatLyricTokens('やった！でも、つかれた。', [{ face: 'smile', in: 'pop' }, { face: 'sad' }]);
-    expect(t[0].way).toBe('pop');
+    expect(t[0].way).not.toBe('flow');
     expect(t[t.length - 1].way).toBe('flow');
+    expect(t[t.length - 1].hit).toBe(false);
+  });
+  it('at most one word in three is a hit when nothing is marked', () => {
+    const t = chatLyricTokens('明日の夜ひま？土星のライブ見に行こうよ。チケットはわたしが取っておくから');
+    expect(t.filter((x) => x.hit).length).toBeLessThanOrEqual(Math.ceil(t.length / 3));
   });
 });

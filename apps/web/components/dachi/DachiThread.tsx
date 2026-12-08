@@ -507,7 +507,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       ...(m.mini ? { mini: { spec: m.mini, dial: chatFx.settings.show } } : {}),
       // client 2026-12-09: 演出つよめ — words only (no voice file, no relic): no bubble, they land like lyrics; reduced
       // motion keeps the bubble
-      ...(!day && chatFx.settings.show === 'strong' && !reduced && words && m.kind !== 'voice' && !relics.length ? { lyric: true } : {}),
+      ...(!day && chatFx.settings.show === 'strong' && !reduced && words && m.kind !== 'voice' && !relics.length ? { lyric: true, lyricGag: chatFx.settings.gag !== 'calm' } : {}),
       mark: { kind: 'dachi_message' as const, id: m.id },
       ...(directions.get(m.id) ? { direction: directions.get(m.id) } : {}),
       // client 2026-12-08: 演出 typography and the mood's bubble shape (つよめ manga, ふつう milder, ひかえめ none)

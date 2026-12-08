@@ -1,0 +1,112 @@
+'use client';
+
+import type { TalkBeat } from '@obolo/shared';
+import { useEffect, useMemo, useState } from 'react';
+import { ChatLyric } from '@/components/talk/ChatLyric';
+
+/**
+ * /lab/chat-fx — operator page to look at the 演出つよめ lyric words without a real chat (not linked from the app):
+ * a 1:1 talk and a group of three play sample lines that cover every family (joy, a shout, surprise, thanks, tired,
+ * laughter, anger, magic, an ordinary line), word by word at the mini voice's pace. `?s=group` the group, `?i=3` start
+ * at a line, `?t=900` freeze each line that many ms in (for screenshots), `?gag=0` the gags off.
+ */
+type Line = { who: string; text: string; beats?: TalkBeat[] };
+const PEOPLE: Record<string, { name: string; color: string; x: number }> = {
+  me: { name: 'ユキ', color: '#9fb2ff', x: 0.5 },
+  a: { name: 'ハル', color: '#f2b85a', x: 0.18 },
+  b: { name: 'ミナ', color: '#f59ab8', x: 0.82 },
+  c: { name: 'ソラ', color: '#7fe0a8', x: 0.5 },
+};
+const ONE: Line[] = [
+  { who: 'a', text: 'やった！！合格したよ！！', beats: [{ face: 'smile', in: 'slam', shape: 'burst' }, { face: 'smile' }] },
+  { who: 'me', text: 'え、まじで！？すごすぎ！', beats: [{ face: 'surprised', in: 'slam' }, { face: 'smile' }] },
+  { who: 'a', text: 'ありがとう。ほんとうにうれしい', beats: [{ face: 'shy' }, { face: 'smile' }] },
+  { who: 'me', text: 'なるほどね、じゃあ明日いこう！', beats: [{ face: 'normal' }, { face: 'smile', in: 'pop' }] },
+  { who: 'a', text: 'それはずこーってなるｗｗ', beats: [{ face: 'smile', in: 'shake' }] },
+  { who: 'me', text: 'ムカつく！もう知らない！', beats: [{ face: 'normal', in: 'slam' }, { face: 'normal' }] },
+  { who: 'a', text: '月の魔法で、流れ星を見に行こう', beats: [{ face: 'smile' }, { face: 'smile' }] },
+  { who: 'me', text: '今日はちょっとつかれた…おやすみ', beats: [{ face: 'sad', in: 'slow' }, { face: 'sad', shape: 'whisper' }] },
+  { who: 'a', text: '!!最高!!のライブだったね', beats: [{ face: 'smile', in: 'slam' }] },
+  { who: 'me', text: '明日の夜ひま？土星のライブ見に行こうよ。チケットはわたしが取っておくから、駅で待ち合わせしよう', beats: [{ face: 'thinking' }, { face: 'normal' }, { face: 'smile' }] },
+];
+const GROUP: Line[] = [
+  { who: 'a', text: 'みんな！新曲できた！！', beats: [{ face: 'smile', in: 'slam' }, { face: 'smile' }] },
+  { who: 'b', text: 'えっ、はやくない！？', beats: [{ face: 'surprised', in: 'slam' }] },
+  { who: 'c', text: 'ききたいききたい！', beats: [{ face: 'smile', in: 'shake' }] },
+  { who: 'a', text: 'タイトルは「月のうら」だよ', beats: [{ face: 'smile' }] },
+  { who: 'b', text: '天才すぎて草ｗｗ', beats: [{ face: 'smile', in: 'shake' }] },
+  { who: 'c', text: 'ありがとう、なんか泣けた', beats: [{ face: 'shy', in: 'slow' }] },
+  { who: 'a', text: 'ガーン、保存してなかった…', beats: [{ face: 'sad' }, { face: 'sad', in: 'slow' }] },
+  { who: 'b', text: 'ずこーーー！！', beats: [{ face: 'surprised', in: 'slam', shape: 'burst' }] },
+];
+const CPS = 11;
+
+export default function ChatFxLab() {
+  const [q, setQ] = useState<URLSearchParams | null>(null);
+  useEffect(() => setQ(new URLSearchParams(window.location.search)), []);
+  return q ? <Lab q={q} /> : <main className="min-h-svh bg-[#070a22]" />;
+}
+
+function Lab({ q }: { q: URLSearchParams }) {
+  const group = q.get('s') === 'group';
+  const lines = group ? GROUP : ONE;
+  const freeze = q.get('t') != null ? Number(q.get('t')) : null;
+  const gag = q.get('gag') !== '0';
+  const [i, setI] = useState(() => Math.min(lines.length - 1, Number(q.get('i') ?? 0) || 0));
+  const [ms, setMs] = useState(freeze ?? 0);
+  const line = lines[i];
+  const len = [...line.text.replace(/!!|\*\*|\^\^/g, '')].length;
+  useEffect(() => {
+    if (freeze != null) return setMs(freeze);
+    setMs(0);
+    const t0 = performance.now();
+    let raf = 0;
+    const step = (t: number) => {
+      const d = t - t0;
+      setMs(d);
+      if (d < (len / CPS) * 1000 + 1600) raf = requestAnimationFrame(step);
+      else if (q.get('auto') !== '0') setI((k) => (k + 1) % lines.length);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [i, freeze, len, lines.length, q]);
+  const shown = Math.floor((ms / 1000) * CPS);
+  const prev = i > 0 ? lines[i - 1] : null;
+  const alignOf = (who: string) => (!group ? 'center' : PEOPLE[who].x < 0.4 ? 'left' : PEOPLE[who].x > 0.6 ? 'right' : 'center');
+  const beatsOf = useMemo(() => (l: Line) => l.beats ?? [{ face: 'normal' as const }], []);
+  return (
+    <main className="relative mx-auto flex min-h-svh max-w-[820px] flex-col overflow-hidden bg-[#070a22] text-white" data-testid="chat-fx-lab">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/talk/bg-moon.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#070a22] to-transparent" />
+      <div className="relative z-10 flex items-center justify-between px-4 pt-4 text-[11px] text-white/60">
+        <span>
+          {group ? 'グループ' : '1:1'} · {i + 1}/{lines.length}
+        </span>
+        <span className="flex gap-2">
+          <button type="button" className="rounded-full border border-white/30 px-2 py-0.5" onClick={() => setI((k) => (k + lines.length - 1) % lines.length)}>
+            ←
+          </button>
+          <button type="button" className="rounded-full border border-white/30 px-2 py-0.5" onClick={() => setI((k) => (k + 1) % lines.length)}>
+            →
+          </button>
+        </span>
+      </div>
+      {/* the stage: figures stand in as coloured silhouettes so the words have something to sit by */}
+      <div className="relative z-10 mt-auto">
+        <div className="pointer-events-none flex flex-col items-center justify-end gap-3 px-[22px] pb-[34svh]">
+          {prev && <ChatLyric key={`p${i}`} text={prev.text} beats={beatsOf(prev)} colour={PEOPLE[prev.who].color} name={group ? PEOPLE[prev.who].name : undefined} align={alignOf(prev.who)} faded speaker={prev.who} lineKey={`lab-${group ? 'g' : 'o'}-${i - 1}`} gag={gag} />}
+          <ChatLyric key={`l${i}`} text={line.text} beats={beatsOf(line)} shown={shown >= len ? undefined : shown} colour={PEOPLE[line.who].color} name={group ? PEOPLE[line.who].name : undefined} align={alignOf(line.who)} speaker={line.who} lineKey={`lab-${group ? 'g' : 'o'}-${i}`} gag={gag} />
+        </div>
+        <div className="absolute inset-x-0 bottom-0 flex h-[30svh] items-end justify-around px-6 pb-6">
+          {(group ? ['a', 'c', 'b'] : ['me', 'a']).map((w) => (
+            <div key={w} className="flex flex-col items-center gap-1" style={{ opacity: line.who === w ? 1 : 0.55, transform: line.who === w ? 'translateY(-6px) scale(1.04)' : 'none', transition: 'all .25s' }}>
+              <div className="h-[16svh] w-[22vw] max-w-[120px] rounded-t-full" style={{ background: `linear-gradient(180deg, ${PEOPLE[w].color}, rgba(10,12,40,.9))`, boxShadow: line.who === w ? `0 0 28px ${PEOPLE[w].color}` : 'none' }} />
+              <span className="text-[11px] text-white/70">{PEOPLE[w].name}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </main>
+  );
+}
