@@ -48,6 +48,7 @@ import { isSilhouette, ownBack } from '@/lib/talk/ownBack';
 import { holdMusic, playSample } from '@/lib/planetTemplate/sfx';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { loadDecoded } from './RaceView';
+import { Motes, beatPulse } from './stage/Motes';
 import { AnimeCutIn, useStageScale } from './stage';
 import { TheaterRoom } from './TheaterRoom';
 
@@ -1464,6 +1465,24 @@ function DriveIn({
   const st = useRef({ cur: 0, next: 0, turn: DIGEST_S, start: 0, saidAt: 0, beatOn: false, fading: false, ducked: null as boolean | null, last: 0 });
   const lot = useMemo(() => parkLot([...new Set(people.map((p) => p.id))], ownId), [people, ownId]);
   const byId = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
+  // client 2026-12-08 (雰囲気を上げる): dust in the projector's light, the beams and the deck light on the beat, sparks
+  // from the rider whose film is on (stage/Motes; driven by this view's one loop)
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const motesCv = useRef<HTMLCanvasElement | null>(null);
+  const motes = useRef<Motes | null>(null);
+  const beamsRef = useRef<HTMLImageElement | null>(null);
+  const deckRef = useRef<HTMLDivElement | null>(null);
+  const coneRef = useRef<HTMLDivElement | null>(null);
+  const fx = useRef({ bar: -1, colour: '' });
+  useEffect(() => {
+    const cv = motesCv.current;
+    if (!cv) return;
+    motes.current = new Motes(cv, { count: 40, colours: ['#ffd9a8', '#ff9fd0', '#b9a8ff'], area: [0.05, 0.08, 0.95, 0.9], rise: 7, size: [1, 2.6] });
+    const on = () => motes.current?.resize(window.innerWidth, window.innerHeight);
+    on();
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
 
   useEffect(() => {
     const on = () => setWide(window.innerWidth > window.innerHeight * 1.05);
@@ -1552,9 +1571,39 @@ function DriveIn({
       if (pausedRef.current) return;
       const s = st.current;
       const pn = performance.now() / 1000;
-      screen.tick(Math.min(0.05, pn - (s.last || pn)));
+      const dtF = Math.min(0.05, pn - (s.last || pn));
+      screen.tick(dtF);
       s.last = pn;
       const now = clock();
+      // the atmosphere: the beat's pulse (its clock when it plays, a calm 90 bpm otherwise)
+      {
+        const c = audioCtx();
+        const pulse = s.beatOn && c ? beatPulse(c.currentTime, beat.t0, beat.beat.bpm) : beatPulse(pn, 0, 90, 4) * 0.5;
+        const flick = 0.85 + Math.sin(pn * 23) * 0.06 + Math.sin(pn * 7.3) * 0.09;
+        if (beamsRef.current) beamsRef.current.style.opacity = (0.42 + pulse * 0.33).toFixed(3);
+        if (deckRef.current) deckRef.current.style.opacity = (0.7 + pulse * 0.3).toFixed(3);
+        if (coneRef.current) coneRef.current.style.opacity = ((0.55 + pulse * 0.25) * flick).toFixed(3);
+        if (rootRef.current) rootRef.current.style.setProperty('--mp', pulse.toFixed(3));
+        const m = motes.current;
+        if (m) {
+          const f = films[s.cur];
+          const hex = f ? colourOf(f.person.id, f.work) : '';
+          if (hex && hex !== fx.current.colour) {
+            fx.current.colour = hex;
+            m.setColours(['#ffd9a8', hex, '#b9a8ff']);
+          }
+          // sparks from the rider whose film is on, on each bar's first beat
+          if (s.beatOn && c) {
+            const bar = Math.floor((c.currentTime - beat.t0) / beat.bar);
+            if (bar !== fx.current.bar) {
+              fx.current.bar = bar;
+              const p = f ? lot.find((q) => q.id === f.person.id) : null;
+              if (p) m.burst(p.x * window.innerWidth, (0.47 + 0.41 * p.y) * window.innerHeight - 20, 7, pn, 50);
+            }
+          }
+          m.frame(pn, dtF || 0.016, pulse);
+        }
+      }
       // the digest fades out just before its turn ends (the beat swells into the change), the next one fades in
       if (n > 1 && s.next > 0 && !s.fading && now >= s.next - 0.32) {
         s.fading = true;
@@ -1576,7 +1625,7 @@ function DriveIn({
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [n, show, screen]);
+  }, [n, show, screen, lot]);
 
   useEffect(() => {
     if (!card || card.out) return;
@@ -1618,11 +1667,23 @@ function DriveIn({
   const screenTop = wide ? '8vh' : '13vh';
   const pic = theaterOf(f.work, f.person.name).pic ?? f.work.thumbUrl ?? null;
   return (
-    <div className="absolute inset-0" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => (swipe.current = null)} data-testid="show-drive" data-now={f.work.id}>
+    <div ref={rootRef} className="absolute inset-0" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => (swipe.current = null)} data-testid="show-drive" data-now={f.work.id}>
       <img src={wide ? MARS_SHOW_PIC.driveWide : MARS_SHOW_PIC.drive} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 70%' }} />
-      <img src={MARS_SHOW_PIC.beams} alt="" aria-hidden draggable={false} className="mdBeams pointer-events-none absolute inset-x-0 bottom-0 h-[85%] w-full object-cover" />
+      <img ref={beamsRef} src={MARS_SHOW_PIC.beams} alt="" aria-hidden draggable={false} className="mdBeams pointer-events-none absolute inset-x-0 bottom-0 h-[85%] w-full object-cover" />
       {/* the screen's light on the deck, in the maker's colour */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 transition-[background] duration-1000" style={{ height: '55%', background: `radial-gradient(ellipse 60% 55% at 50% 15%, ${tint(fc, 0.3)} 0%, transparent 70%)` }} aria-hidden />
+      <div ref={deckRef} className="pointer-events-none absolute inset-x-0 bottom-0 transition-[background] duration-1000" style={{ height: '55%', background: `radial-gradient(ellipse 60% 55% at 50% 15%, ${tint(fc, 0.3)} 0%, transparent 70%)` }} aria-hidden />
+      {/* the projector's light: a cone from the deck up to the floating screen, flickering like film */}
+      <div
+        ref={coneRef}
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: `linear-gradient(to top, ${tint(fc, 0.28)} 0%, rgba(255,240,220,.12) 45%, rgba(255,240,220,.05) 80%, transparent 100%)`,
+          clipPath: wide ? 'polygon(48% 96%, 52% 96%, 80% 30%, 20% 30%)' : 'polygon(47% 96%, 53% 96%, 96% 36%, 4% 36%)',
+          opacity: 0.6,
+        }}
+        aria-hidden
+      />
+      <canvas ref={motesCv} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden data-testid="drive-motes" />
 
       {/* the floating screen */}
       <div className="mdFloat absolute left-1/2" style={{ top: screenTop, width: frameW, transform: 'translateX(-50%)', zIndex: 4 }}>
@@ -1679,8 +1740,8 @@ function DriveIn({
               data-testid="drive-disc"
               data-mine={p.mine ? '1' : undefined}
             >
-              <i className="absolute inset-x-[12%] bottom-[2%] block h-[10%] rounded-[50%]" style={{ background: `radial-gradient(closest-side, ${tint(hex, playing ? 0.95 : 0.5)}, transparent)` }} />
-              <img src={lightPicture(src, !p.mine)} alt="" draggable={false} className="relative block h-full w-full object-contain" style={{ opacity: playing || p.mine ? 1 : 0.88 }} />
+              <i className="absolute inset-x-[12%] bottom-[2%] block h-[10%] rounded-[50%]" style={{ background: `radial-gradient(closest-side, ${tint(hex, playing ? 0.95 : 0.5)}, transparent)`, transform: playing ? 'scale(calc(1 + var(--mp, 0) * 0.35))' : undefined }} />
+              <img src={lightPicture(src, !p.mine)} alt="" draggable={false} className="relative block h-full w-full object-contain" style={{ opacity: playing || p.mine ? 1 : 0.88, transform: playing ? 'translateY(calc(var(--mp, 0) * -7px)) scale(calc(1 + var(--mp, 0) * 0.03))' : undefined, transformOrigin: '50% 90%' }} />
             </button>
           );
         })}

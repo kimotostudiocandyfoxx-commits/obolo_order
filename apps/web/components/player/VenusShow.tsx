@@ -55,6 +55,7 @@ import { isSilhouette, ownBack } from '@/lib/talk/ownBack';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { Place } from './Place';
 import { loadDecoded } from './RaceView';
+import { Motes, beatPulse } from './stage/Motes';
 import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
 
@@ -799,6 +800,21 @@ function DialRadio({
   const st = useRef({ freq: FM_LO + 0.6, phase: 'sweep' as 'sweep' | 'tuned' | 'drag', from: FM_LO + 0.6, to: freqs[0] ?? 88, t0: 0, cur: 0, span: (DIAL.sweep * 1.8) as number, grab: 0, grabFreq: 0, ducked: null as boolean | null, saidAt: 0, last: -1 });
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
+  // client 2026-12-08 (雰囲気を上げる): sparkles drifting over the clouds, notes floating up from the radio on the beat
+  // while a station plays, the radio's glow breathing with it (stage/Motes; driven by the dial's one loop)
+  const motesCv = useRef<HTMLCanvasElement | null>(null);
+  const motes = useRef<Motes | null>(null);
+  const halo = useRef<HTMLDivElement | null>(null);
+  const geo = useRef({ x: 0, y: 0, w: 0, beat: -1, colour: '' });
+  useEffect(() => {
+    const cv = motesCv.current;
+    if (!cv) return;
+    motes.current = new Motes(cv, { count: 30, colours: ['#fff6e2', '#ffd27a', '#ffe9b0'], area: [0, 0.05, 1, 0.95], rise: 5, size: [1.2, 2.8], emit: 'notes', blend: 'source-over' });
+    const on = () => motes.current?.resize(window.innerWidth, window.innerHeight);
+    on();
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
 
   // the pictures, decoded before the first frame (Safari draws an undecoded picture as nothing); the radio's measured box
   useEffect(() => {
@@ -860,6 +876,9 @@ function DialRadio({
   useEffect(() => {
     if (face.current) drawDialFace(face.current, dR * 2 * Math.min(2, window.devicePixelRatio || 1), stations);
   }, [dR, stations, ready]);
+  geo.current.x = rx + rw / 2;
+  geo.current.y = ry + rh * 0.55;
+  geo.current.w = rw;
 
   // the dial's loop: the needle, the readout, the static and the signal (no React per frame)
   useEffect(() => {
@@ -927,6 +946,31 @@ function DialRadio({
       if (needle.current) needle.current.style.transform = `translate(-50%, -100%) rotate(${angleOf(s.freq)}rad)`;
       if (readout.current && frame % 3 === 0) readout.current.textContent = fm(s.freq);
       if (glow.current) glow.current.style.opacity = String(0.25 + sig * 0.75);
+      {
+        const c = audioCtx();
+        const pulse = c && beat.t0 > 0 ? beatPulse(c.currentTime, beat.t0, beat.beat.bpm, 4) : beatPulse(now, 0, 84, 4) * 0.5;
+        if (halo.current) halo.current.style.opacity = ((0.35 + sig * 0.4) * (0.75 + pulse * 0.35)).toFixed(3);
+        const m = motes.current;
+        if (m) {
+          const st0 = stations[tunedNow >= 0 ? tunedNow : s.cur];
+          const hex = st0 ? colourOf(st0.work) : '';
+          if (hex && hex !== geo.current.colour) {
+            geo.current.colour = hex;
+            m.setColours(['#fff1d6', hex, '#ffe39a']);
+          }
+          // a note or two from the radio's speaker on every other beat while a station is clear
+          if (tunedNow >= 0) {
+            const bt = c && beat.t0 > 0 ? Math.floor(((c.currentTime - beat.t0) * beat.beat.bpm) / 60) : Math.floor((now * 84) / 60);
+            if (bt !== geo.current.beat) {
+              geo.current.beat = bt;
+              // from the speaker's sides, drifting out (the space above the radio is the cut-in's)
+              const side = bt % 4 === 0 ? -1 : 1;
+              if (bt % 2 === 0) m.burst(geo.current.x + side * geo.current.w * 0.36, geo.current.y, 1 + (bt % 8 === 0 ? 1 : 0), now, 20, side * 55);
+            }
+          }
+          m.frame(now, dt, pulse * (0.4 + sig * 0.6));
+        }
+      }
       // the screen's snow: as strong as the static, a fresh grain every other frame
       if (fz && fx && img) {
         const a = 1 - sig;
@@ -1020,6 +1064,9 @@ function DialRadio({
       <style>{SHOW_CSS}</style>
       <img src={sky} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" draggable={false} />
       <CloudStrip src={VENUS_SHOW_PIC.cloudMid} aspect={CLOUD_MID_ASPECT} h={H * (wide ? 0.24 : 0.16)} w={W} style={{ bottom: wide ? '22%' : '26%', opacity: 0.95 }} seconds={140} />
+      {/* the radio's warm glow on the clouds, breathing with the beat while a station plays */}
+      {ready && <div ref={halo} aria-hidden className="pointer-events-none absolute" style={{ left: rx - rw * 0.35, top: ry - rh * 0.1, width: rw * 1.7, height: rh * 1.25, background: `radial-gradient(closest-side, ${tint(col, 0.55)}, ${tint(col, 0.18)} 55%, transparent)`, opacity: 0.35, zIndex: 1 }} />}
+      <canvas ref={motesCv} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" style={{ zIndex: 3 }} data-testid="dial-motes" />
       {!ready && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
           <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(VENUS, 0.25), borderTopColor: VENUS }} />
