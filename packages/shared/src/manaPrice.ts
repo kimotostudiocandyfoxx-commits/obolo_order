@@ -316,6 +316,15 @@ export function textUsd(model: string, tokens: { in: number; out: number }): num
 export function fishCostUsd(text: string): number {
   return (new TextEncoder().encode(text).length * FISH_USD_PER_MBYTE) / 1e6;
 }
+/**
+ * Client 2026-12-08: kororins speak on ElevenLabs Flash (eleven_flash_v2_5). List price $0.04 per 1,000 characters
+ * (a character is a character, not a byte — a Japanese line costs about the same as on Fish).
+ */
+export const ELEVEN_FLASH_USD_PER_KCHAR = 0.04;
+/** what one ElevenLabs Flash reading cost in USD (characters of the text) */
+export function elevenFlashCostUsd(text: string): number {
+  return ([...text].length * ELEVEN_FLASH_USD_PER_KCHAR) / 1000;
+}
 /** the song title read in the maker's voice (p90: TITLE_VOICE_CHARS Japanese characters on Fish) */
 export const titleVoiceUsd = () => fishCostUsd('あ'.repeat(TITLE_VOICE_CHARS));
 

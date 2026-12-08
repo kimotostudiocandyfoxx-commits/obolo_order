@@ -31,3 +31,4 @@ export * from './prompts/lookGacha';
 export * from './prompts/batiForms';
 export * from './batiAssist';
 export * from './runwareGemini';
+export * from './elevenlabs';

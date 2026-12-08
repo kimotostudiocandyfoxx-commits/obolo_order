@@ -1,5 +1,6 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import { type LlmProvider, moderateText } from '@obolo/ai';
+import { elevenTts, type LlmProvider, moderateText, pickKororinVoice } from '@obolo/ai';
+import { createHash } from 'node:crypto';
 import { LLM } from '../infra/tokens';
 import { batiSpeakSpeed, batiVoiceSilent, cleanHeard, VOICE_MAX_BYTES, VOICE_MIME_TYPES, VOICE_SCRIPTS, VOICE_STYLES, type Me, type RegisterVoiceBody, type SpeakBody, type VoiceSlot } from '@obolo/shared';
 import { eq } from 'drizzle-orm';
@@ -170,7 +171,8 @@ export class VoiceService {
   }
 
   async speak(userId: string, body: SpeakBody, origin: string): Promise<{ url: string; mediaId: string }> {
-    const key = this.key();
+    // a kororin may speak on ElevenLabs alone (client 2026-12-08); everything else needs Fish
+    const key = body.slot === 'kororin' && this.cfg.ELEVENLABS_API_KEY ? undefined : this.key();
     if ((await moderateText(body.text)).flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'CONTENT_FLAGGED', 'This cannot be read aloud');
     if (body.slot === 'bati') {
       // M-R342: {bati}'s fixed voice, under the same rule as a post read by {bati} (after the first journey, no voice
@@ -186,8 +188,52 @@ export class VoiceService {
    * Read an already-moderated text in a registered voice, in one of the Saturn reading styles
    * (元気に → [excited], ささやき風 → [whispering] … plus the style's speed). Stored on Bunny.
    */
-  async readAloud(userId: string, body: SpeakBody, origin: string, key = this.key()): Promise<{ url: string; mediaId: string }> {
-    return this.readWith(await this.voiceId(userId, body.slot), userId, body, origin, key);
+  async readAloud(userId: string, body: SpeakBody, origin: string, key?: string): Promise<{ url: string; mediaId: string }> {
+    // client 2026-12-08: a kororin speaks on ElevenLabs Flash (the "special" voice); null → the old Fish path
+    if (body.slot === 'kororin') {
+      const v = await this.readKororinEleven(userId, body, origin);
+      if (v) return v;
+    }
+    return this.readWith(await this.voiceId(userId, body.slot), userId, body, origin, key ?? this.key());
+  }
+
+  /** recent kororin readings (voice + style + words → the stored file): the same line is not paid for twice */
+  private readonly elevenCache = new Map<string, { url: string; mediaId: string }>();
+
+  /**
+   * A kororin line on ElevenLabs Flash: null when it does not apply (no key, KORORIN_VOICE=fish, the member keeps their
+   * own registered funny voice) or when ElevenLabs fails — the caller then reads it the old way (Fish, then {bati}).
+   */
+  async readKororinEleven(userId: string, body: SpeakBody, origin: string): Promise<{ url: string; mediaId: string } | null> {
+    const key = this.cfg.ELEVENLABS_API_KEY;
+    if (!key || this.cfg.KORORIN_VOICE !== 'elevenlabs') return null;
+    if (this.cfg.KORORIN_ELEVEN_OVER_CLONE !== 'on') {
+      const [u] = await this.db.write.select().from(users).where(eq(users.id, userId));
+      if (u?.voiceKororinId) return null;
+    }
+    const list = (this.cfg.KORORIN_ELEVEN_VOICES ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+    const voiceId = pickKororinVoice(userId, list.length ? list : undefined);
+    const style = VOICE_STYLES.find((s) => s.id === body.style);
+    const hit = createHash('sha1').update(`${voiceId}|${this.cfg.KORORIN_ELEVEN_MODEL}|${style?.id ?? ''}|${body.text}`).digest('hex');
+    const kept = this.elevenCache.get(hit);
+    if (kept) return kept;
+    try {
+      const mp3 = await elevenTts(key, {
+        text: body.text,
+        voiceId,
+        model: this.cfg.KORORIN_ELEVEN_MODEL,
+        languageCode: /[぀-ヿ一-鿿]/.test(body.text) ? 'ja' : undefined,
+        tag: style?.fish.tag,
+      });
+      const m = await this.media.storeAudio(userId, 'audio/mpeg', mp3, origin);
+      const v = { url: m.url, mediaId: m.id };
+      this.elevenCache.set(hit, v);
+      if (this.elevenCache.size > 500) this.elevenCache.delete(this.elevenCache.keys().next().value!);
+      return v;
+    } catch (e) {
+      this.log.warn(`kororin on ElevenLabs failed, the old voice reads it: ${String(e).slice(0, 160)}`);
+      return null;
+    }
   }
 
   /**

@@ -1,4 +1,4 @@
-import { claudeCostUsd, fishCostUsd, geminiCostUsd, RUNWARE_PRICES, type ClaudeUsage, type GeminiUsage } from '@obolo/shared';
+import { claudeCostUsd, elevenFlashCostUsd, fishCostUsd, geminiCostUsd, RUNWARE_PRICES, type ClaudeUsage, type GeminiUsage } from '@obolo/shared';
 
 /**
  * Client 2026-11-25 (docs/マナの値段.md): every provider call reports what it cost, here. The API installs the sink
@@ -7,7 +7,7 @@ import { claudeCostUsd, fishCostUsd, geminiCostUsd, RUNWARE_PRICES, type ClaudeU
  * member's small costs. Without a sink (tests, scripts) a report does nothing.
  */
 export interface CostEvent {
-  provider: 'gemini' | 'claude' | 'runware' | 'fish' | 'novita' | 'openai' | 'gpu' | 'cpu';
+  provider: 'gemini' | 'claude' | 'runware' | 'fish' | 'elevenlabs' | 'novita' | 'openai' | 'gpu' | 'cpu';
   model: string;
   /** provider money in USD */
   usd?: number;
@@ -90,6 +90,11 @@ export function meterRunware(model: string, results: readonly ({ cost?: number |
 /** a Fish TTS reading (UTF-8 bytes × FISH_USD_PER_MBYTE) */
 export function meterFish(model: string, text: string): void {
   reportCost({ provider: 'fish', model, usd: fishCostUsd(text), units: { bytes: new TextEncoder().encode(text).length }, exact: true });
+}
+
+/** one ElevenLabs reading (client 2026-12-08: kororins on Flash), priced by characters */
+export function meterEleven(model: string, text: string): void {
+  reportCost({ provider: 'elevenlabs', model, usd: elevenFlashCostUsd(text), units: { chars: [...text].length }, exact: true });
 }
 
 /** our own GPU / CPU time on a piece of work (seconds of wall time) */

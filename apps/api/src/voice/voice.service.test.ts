@@ -85,6 +85,38 @@ describe('M-R342 (client 2026-11-27): the bati slot is the fixed voice of the {b
   });
 });
 
+describe('client 2026-12-08: kororins speak on ElevenLabs Flash', () => {
+  const urls = () => (vi.mocked(fetch).mock.calls as unknown as [string][]).map((c) => c[0]);
+
+  it('with the key: an unrecorded member’s kororin reads on ElevenLabs (Flash, ja), the same line only once', async () => {
+    const w = world({ cfg: { ELEVENLABS_API_KEY: 'sk_x', KORORIN_VOICE: 'elevenlabs', KORORIN_ELEVEN_MODEL: 'eleven_flash_v2_5', KORORIN_ELEVEN_OVER_CLONE: 'off' } });
+    expect(await w.s.readAloud(U, { slot: 'kororin', text: 'やっほー' }, 'http://api')).toEqual({ url: 'https://cdn/m1.mp3', mediaId: 'm1' });
+    await w.s.readAloud(U, { slot: 'kororin', text: 'やっほー' }, 'http://api');
+    expect(urls().filter((u) => u.startsWith('https://api.elevenlabs.io/v1/text-to-speech/'))).toHaveLength(1);
+    expect(w.sent[0]).toMatchObject({ text: 'やっほー', model_id: 'eleven_flash_v2_5', language_code: 'ja' });
+  });
+
+  it('without the key, or KORORIN_VOICE=fish: the old path (not registered → the caller falls back)', async () => {
+    for (const cfg of [{}, { ELEVENLABS_API_KEY: 'sk_x', KORORIN_VOICE: 'fish' }]) {
+      const w = world({ cfg });
+      expect(code(await w.s.readAloud(U, { slot: 'kororin', text: 'やっほー' }, 'http://api').catch((e: unknown) => e))).toBe('VOICE_NOT_REGISTERED');
+    }
+  });
+
+  it('a member with their own registered funny voice keeps it; ElevenLabs failing falls back to it too', async () => {
+    const w = world({ cfg: { ELEVENLABS_API_KEY: 'sk_x', KORORIN_VOICE: 'elevenlabs', KORORIN_ELEVEN_OVER_CLONE: 'off' } });
+    (w.user as { voiceKororinId: string | null }).voiceKororinId = 'funny-model';
+    await w.s.readAloud(U, { slot: 'kororin', text: 'こんにちは' }, 'http://api');
+    expect(w.sent[0]).toMatchObject({ reference_id: 'funny-model' });
+    expect(urls().some((u) => u.includes('elevenlabs'))).toBe(false);
+  });
+
+  it('a speak() of a kororin needs no Fish key when ElevenLabs is there', async () => {
+    const w = world({ cfg: { FISH_API_KEY: undefined, ELEVENLABS_API_KEY: 'sk_x', KORORIN_VOICE: 'elevenlabs', KORORIN_ELEVEN_OVER_CLONE: 'off' } });
+    expect(await w.s.readKororinEleven(U, { slot: 'kororin', text: 'ねえねえ' }, 'http://api')).toEqual({ url: 'https://cdn/m1.mp3', mediaId: 'm1' });
+  });
+});
+
 describe('M-R342: {bati}’s voice at 0 mana — one rule for everyone', () => {
   it('during the first journey everyone hears {bati}, at 0 mana too (recorded or not)', async () => {
     for (const recorded of [true, false]) {

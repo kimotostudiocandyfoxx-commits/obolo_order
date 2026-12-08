@@ -271,6 +271,22 @@ const Env = z.object({
   /** PLACEHOLDER (P-VOICE-1): Fish Audio model name (client: s2.1-pro). */
   FISH_MODEL: z.string().default('s2.1-pro'),
   /**
+   * Client 2026-12-08: kororins speak on ElevenLabs Flash. Unset = the old Fish path (nothing breaks before the key is
+   * in Secret Manager — deploy-api.yml "ElevenLabs key").
+   */
+  ELEVENLABS_API_KEY: secret(),
+  /** 'elevenlabs' (default): kororin lines on ElevenLabs when the key is set; 'fish': the old path only */
+  KORORIN_VOICE: z.enum(['elevenlabs', 'fish']).default('elevenlabs'),
+  /** the ElevenLabs model for kororins */
+  KORORIN_ELEVEN_MODEL: z.string().default('eleven_flash_v2_5'),
+  /** comma list of ElevenLabs voice ids kororins may speak in (empty = the ready-made list in @obolo/ai) */
+  KORORIN_ELEVEN_VOICES: z.string().optional(),
+  /**
+   * a member whose own funny kororin voice is registered (a Fish clone of their recording) keeps it unless this is
+   * 'on' — that clone is theirs; ElevenLabs can't clone on the free plan
+   */
+  KORORIN_ELEVEN_OVER_CLONE: z.enum(['on', 'off']).default('off'),
+  /**
    * PLACEHOLDER (P-VOICE-5): also send the design's melody (a plain tone) to Fish as an audio prompt
    * when singing. Off until tried by ear: Fish documents reference audio as a voice sample, so it may
    * change the timbre instead of guiding the melody.
