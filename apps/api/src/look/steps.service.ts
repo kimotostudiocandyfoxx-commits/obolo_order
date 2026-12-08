@@ -1,12 +1,12 @@
 import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { LOOK_CAPTION_PROMPT, lookGachaPromptV2, lookGachaPromptV3, parseLookCaption, lookEditOf, lookGachaPrompt, lookStepPrompt, moderateLookWish, moderateOwnLookWish, type GeneratedImage, type ImageProvider, type LlmProvider } from '@obolo/ai';
+import { LOOK_CAPTION_PROMPT, lookGachaPromptV2, lookGachaPromptV3, lookGachaPromptV1plus, parseLookCaption, lookEditOf, lookGachaPrompt, lookStepPrompt, moderateLookWish, moderateOwnLookWish, type GeneratedImage, type ImageProvider, type LlmProvider } from '@obolo/ai';
 import {
   afterLookStep,
   backLookStep,
   canLookStep,
   canLookStepBack,
   EMPTY_LOOK_STEPS,
-  gachaArchetype, gachaArchetypesOf, gachaV2ArchetypesOf, gachaV3ArchetypesOf, leanOf, type LookLean, LOOK_ANIMAL_KEY, LOOK_V3_PROPORTION_REF, LOOK_V3_BODY_DEFAULT, type LookBody, type LookGen,
+  gachaArchetype, gachaArchetypesOf, gachaV2ArchetypesOf, gachaV3ArchetypesOf, gachaV1plusArchetypesOf, isV1plusArchetype, leanOf, type LookLean, LOOK_ANIMAL_KEY, LOOK_V3_PROPORTION_REF, LOOK_V3_BODY_DEFAULT, type LookBody, type LookGen,
   gachaPullsOf,
   LOOK_GACHA_KEY,
   BATI_TOUCH_COLOUR_KEY,
@@ -277,7 +277,9 @@ export class LookStepsService {
     // style guess (only picks the lean; never shown, never stored) and the member's own lean when they chose one
     // client 2026-12-08 (LOOK_GEN=v3): the same, with the member's animal, looks only, and the 4.5-head silhouette given
     // to the painter as a proportion-only reference (the last reference picture)
-    const gen: LookGen = this.cfg?.LOOK_GEN === 'v3' ? 'v3' : this.cfg?.LOOK_GEN === 'v2' ? 'v2' : 'v1';
+    // client 2026-12-09 (LOOK_GEN=v1plus): the v1 line made great — curated designs per planet and lean (shared
+    // lookGachaV1plus.ts), the colour as an accent only; a planet not curated yet keeps its v1 archetypes
+    const gen: LookGen = this.cfg?.LOOK_GEN === 'v3' ? 'v3' : this.cfg?.LOOK_GEN === 'v2' ? 'v2' : this.cfg?.LOOK_GEN === 'v1plus' ? 'v1plus' : 'v1';
     const v2 = gen !== 'v1';
     const body3 = (body.body as LookBody | undefined) ?? LOOK_V3_BODY_DEFAULT;
     const shape = gen === 'v3' && body3 === 'sd45' ? await proportionRef().catch(() => null) : null;
@@ -293,7 +295,7 @@ export class LookStepsService {
       }
     }
     const lean = leanOf(body.lean as LookLean | undefined, guess);
-    const all = gen === 'v3' ? gachaV3ArchetypesOf(body.planet) : v2 ? gachaV2ArchetypesOf(body.planet) : gachaArchetypesOf(body.planet);
+    const all = gen === 'v3' ? gachaV3ArchetypesOf(body.planet) : gen === 'v1plus' ? gachaV1plusArchetypesOf(body.planet, lean) : v2 ? gachaV2ArchetypesOf(body.planet) : gachaArchetypesOf(body.planet);
     const pool = new AdaptivePool();
     const t0 = Date.now();
     const sec = (t: number) => ((t - t0) / 1000).toFixed(1);
@@ -301,9 +303,13 @@ export class LookStepsService {
       const { prompt, key } =
         gen === 'v3'
           ? lookGachaPromptV3({ archetype, colour: body.colour, animal: body.animal, photo: refs.length > 0, wish, lean, caption, variant: i, body: body3, proportionRef: !!shape })
-          : v2
-            ? lookGachaPromptV2({ archetype, colour: body.colour, photo: refs.length > 0, wish, lean, caption, variant: i })
-            : lookGachaPrompt({ archetype, colour: body.colour, photo: refs.length > 0, wish });
+          : gen === 'v1plus'
+            ? isV1plusArchetype(archetype)
+              ? lookGachaPromptV1plus({ archetype, colour: body.colour, photo: refs.length > 0, wish, caption })
+              : lookGachaPrompt({ archetype, colour: body.colour, photo: refs.length > 0, wish })
+            : v2
+              ? lookGachaPromptV2({ archetype, colour: body.colour, photo: refs.length > 0, wish, lean, caption, variant: i })
+              : lookGachaPrompt({ archetype, colour: body.colour, photo: refs.length > 0, wish });
       const painted0 = await pool.run(() => painter.generate(prompt, i + attempt * 10, shape ? [...refs, shape] : refs));
       // client 2026-12-02: a background that is not the flat key (a glow, a gradient) is painted flat before the cut
       const img = await this.look.flatKey(painted0, key as KeyName, `look gacha ${archetype} of ${userId}`);
@@ -319,7 +325,7 @@ export class LookStepsService {
         this.log.log(`look gacha ${archetype}: skin filter ${f.face ? `${(f.skin * 100).toFixed(1)} %` : 'no face'} in ${f.ms} ms`);
       }
       const m = await this.media.storeImage(userId, 'avatar', 'image/png', png, origin);
-      return { id: m.id, url: m.url, archetype };
+      return { id: m.id, url: m.url, archetype, place: i };
     };
     const run = () =>
       eachOnceMore(

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { GACHA_PALETTE, GACHA_PLANETS } from './lookGachaData';
 import { GACHA_V2_PLANETS, LOOK_LEANS } from './lookGachaV2';
 import { GACHA_V3_PLANETS, LOOK_ANIMAL_IDS, LOOK_BODIES } from './lookGachaV3';
+import { GACHA_V1PLUS_PLANETS, gachaV1plusArchetypesOf } from './lookGachaV1plus';
 
 /**
  * Client 2026-11-30 / 12-01 (prototype design/look-lab/, sheets design/refs/2026-11-30-look-gacha/ and
@@ -77,7 +78,7 @@ export const gachaPlanet = (id: string): GachaPlanet | undefined => GACHA_PLANET
 export const gachaColour = (id: string): GachaColour | undefined => GACHA_PALETTE.find((c) => c.id === id);
 export function gachaArchetype(id: string): (GachaArchetype & { planet: string }) | undefined {
   // client 2026-12-08: the v2 and v3 archetypes (lookGachaV2.ts, lookGachaV3.ts) are found the same way
-  for (const p of [...GACHA_PLANETS, ...GACHA_V2_PLANETS, ...GACHA_V3_PLANETS]) {
+  for (const p of [...GACHA_PLANETS, ...GACHA_V2_PLANETS, ...GACHA_V3_PLANETS, ...GACHA_V1PLUS_PLANETS]) {
     const a = p.archetypes.find((x) => x.id === id);
     if (a) return { ...a, planet: p.id };
   }
@@ -89,6 +90,26 @@ export function gachaArchetypesOf(planet: string): GachaArchetype[] {
   const p = gachaPlanet(planet);
   if (!p) throw new Error(`unknown planet ${planet}`);
   return [...p.archetypes];
+}
+
+/**
+ * a look's place in its pull (0–7: its orb and its spot on the water), for every generation. v2 / v3 ids are found in
+ * their own planet list (their place there); a v1plus id by its place in the pull of its lean (`lean`, else either).
+ * Before 2026-12-09 the screen looked only in the v1 lists, so every v2 / v3 look took place 0.
+ */
+export function gachaPlaceOf(archetype: string, lean?: 'cool' | 'cute' | 'mix'): number {
+  for (const p of [...GACHA_PLANETS, ...GACHA_V2_PLANETS, ...GACHA_V3_PLANETS]) {
+    const i = p.archetypes.findIndex((x) => x.id === archetype);
+    if (i >= 0) return i % LOOK_GACHA_PULL;
+  }
+  for (const p of GACHA_V1PLUS_PLANETS) {
+    if (!p.archetypes.some((x) => x.id === archetype)) continue;
+    for (const l of lean ? [lean] : (['mix', 'cool', 'cute'] as const)) {
+      const i = gachaV1plusArchetypesOf(p.id, l).findIndex((x) => x.id === archetype);
+      if (i >= 0) return i;
+    }
+  }
+  return 0;
 }
 
 /** the screen may choose: every look there, or the wait is over with enough of them ready */
@@ -132,7 +153,7 @@ export const LookGachaBody = z.object({
 export type LookGachaBody = z.infer<typeof LookGachaBody>;
 
 /** the own-look gacha's generation (the API's LOOK_GEN): v3 asks for the animal before the planet */
-export type LookGen = 'v1' | 'v2' | 'v3';
+export type LookGen = 'v1' | 'v2' | 'v3' | 'v1plus';
 
 export interface LookGachaCandidate {
   /** the stored cut-out (POST /me/look/steps/base takes it) */
@@ -140,6 +161,8 @@ export interface LookGachaCandidate {
   url: string;
   /** which archetype it is (gachaArchetype) */
   archetype: string;
+  /** client 2026-12-09: its place in this pull (0–7), sent by the server (a v1plus planet's 8 depend on the lean) */
+  place?: number;
 }
 export interface LookGachaResult {
   /** the looks that came, in the planet's order (a look that failed twice is left out) */

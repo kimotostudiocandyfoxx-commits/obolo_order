@@ -1,4 +1,4 @@
-import { gachaArchetypesOf, gachaV3ArchetypesOf, LOOK_ANIMAL_KEY, LOOK_STEP_MAX, MAKE_COST, MEDIA_CONSENT_VERSION } from '@obolo/shared';
+import { gachaArchetypesOf, gachaV3ArchetypesOf, gachaV1plusArchetypesOf, LOOK_ANIMAL_KEY, LOOK_STEP_MAX, MAKE_COST, MEDIA_CONSENT_VERSION } from '@obolo/shared';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { LookStepsService, stepsOf } from './steps.service';
@@ -10,7 +10,7 @@ async function pic(fill = '#e05050') {
   return sharp(dot).png().toBuffer();
 }
 
-function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail?: boolean; confirmed?: boolean; /** the cut-out fails every retry */ badCut?: boolean; /** pictures may be used (the agreement, an adult) */ media?: boolean; /** under 13 with the agreement */ child?: boolean; /** the painter gives back the picture it was given: always, or only the first time */ same?: 'always' | 'once'; /** these calls (1-based) throw */ failCalls?: number[]; /** the planet's first look fails every time (its seed is 0, and 10 when painted again) */ failFirst?: boolean; /** more than this many at once: Runware's concurrentRequestLimitExceeded */ refuseAbove?: number; /** the gacha's generation (LOOK_GEN) */ gen?: 'v1' | 'v2' | 'v3' } = {}) {
+function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail?: boolean; confirmed?: boolean; /** the cut-out fails every retry */ badCut?: boolean; /** pictures may be used (the agreement, an adult) */ media?: boolean; /** under 13 with the agreement */ child?: boolean; /** the painter gives back the picture it was given: always, or only the first time */ same?: 'always' | 'once'; /** these calls (1-based) throw */ failCalls?: number[]; /** the planet's first look fails every time (its seed is 0, and 10 when painted again) */ failFirst?: boolean; /** more than this many at once: Runware's concurrentRequestLimitExceeded */ refuseAbove?: number; /** the gacha's generation (LOOK_GEN) */ gen?: 'v1' | 'v2' | 'v3' | 'v1plus' } = {}) {
   const user: Record<string, unknown> = {
     id: 'u',
     email: 'u@example.com',
@@ -369,6 +369,27 @@ describe('{name} の姿 — the planet gacha (D03-S004, client 2026-12-01)', () 
     expect(r2.gen).toBe('v2');
     expect(r2.candidates.every((c) => c.archetype.includes('-v2-'))).toBe(true);
     expect((v2.user.onboardingJson as Record<string, string>)[LOOK_ANIMAL_KEY]).toBeUndefined();
+  });
+
+  it('client 2026-12-09 (LOOK_GEN=v1plus): the curated designs of the lean, the colour as an accent only, places 0–7; a planet not curated yet keeps v1', async () => {
+    const t = make({ gen: 'v1plus' });
+    expect(t.s.gachaGen()).toBe('v1plus');
+    const r = await t.s.gacha('u', { wish: '黒髪の高校生', planet: 'saturn', colour: 'red', lean: 'cool' }, 'https://x');
+    expect(r.gen).toBe('v1plus');
+    expect(r.candidates.map((c) => c.archetype)).toEqual(gachaV1plusArchetypesOf('saturn', 'cool').map((a) => a.id));
+    expect(r.candidates.every((c) => c.archetype.startsWith('saturn-p-m-'))).toBe(true);
+    expect(r.candidates.map((c) => c.place).sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(t.prompts).toHaveLength(8);
+    expect(t.prompts.every((p) => p.prompt.includes('ONLY an accent') && p.prompt.includes('6.5 heads') && p.prompt.includes('ONE SOLID SILHOUETTE'))).toBe(true);
+    // mix: four of each lean
+    const m = make({ gen: 'v1plus' });
+    const rm = await m.s.gacha('u', { wish: '旅人', planet: 'earth', colour: 'white', lean: 'mix' }, 'https://x');
+    expect(rm.candidates.filter((c) => c.archetype.startsWith('earth-p-m-'))).toHaveLength(4);
+    expect(rm.candidates.filter((c) => c.archetype.startsWith('earth-p-f-'))).toHaveLength(4);
+    // a planet with no curated designs yet: its v1 archetypes and the v1 prompt
+    const v = make({ gen: 'v1plus' });
+    const rv = await v.s.gacha('u', { wish: '旅人', planet: 'mars', colour: 'red' }, 'https://x');
+    expect(rv.candidates.map((c) => c.archetype)).toEqual(gachaArchetypesOf('mars').map((a) => a.id));
   });
 
   it('a photo is the reference of all 8; refused for an account whose photo may not be used (the words instead)', async () => {

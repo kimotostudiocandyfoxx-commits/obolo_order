@@ -1,6 +1,6 @@
 'use client';
 
-import { GACHA_PALETTE, GACHA_PLANETS, gachaArchetype, gachaCanChoose, LOOK_ANIMAL_OMAKASE, LOOK_ANIMALS, LOOK_GACHA_PULL, LOOK_GACHA_WAIT_MS, type GachaColour, type LookGachaBody, type LookGachaCandidate, type LookGen, type LookLean } from '@obolo/shared';
+import { GACHA_PALETTE, GACHA_PLANETS, gachaArchetype, gachaCanChoose, gachaPlaceOf, LOOK_ANIMAL_OMAKASE, LOOK_ANIMALS, LOOK_GACHA_PULL, LOOK_GACHA_WAIT_MS, type GachaColour, type LookGachaBody, type LookGachaCandidate, type LookGen, type LookLean } from '@obolo/shared';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { NeoChooser } from '@/components/onboarding/NeoChooser';
 import { SwipeCarousel } from '@/components/SwipeCarousel';
@@ -85,12 +85,8 @@ const errLine = (e: unknown, fallback: string): string => {
   if (x?.code === 'PHOTO_NOT_ALLOWED') return 'ここでは、写真は使えません';
   return fallback;
 };
-/** an archetype's place on its planet (0–7): its orb's and its look's place */
-const placeOf = (archetype: string): number => {
-  const a = gachaArchetype(archetype);
-  const p = a && GACHA_PLANETS.find((x) => x.id === a.planet);
-  return Math.max(0, p?.archetypes.findIndex((x) => x.id === archetype) ?? 0);
-};
+/** a look's place in its pull (0–7): its orb's and its look's place (the server's, else found in the menus) */
+const placeOf = (c: Pick<LookGachaCandidate, 'archetype' | 'place'>): number => c.place ?? gachaPlaceOf(c.archetype);
 
 export function LookGacha({
   lines,
@@ -266,7 +262,7 @@ export function LookGacha({
     try {
       await fixing.current;
       setPhase('reveal');
-      setTimeout(() => finish(c?.url ?? null, { card: c ? placeOf(c.archetype) + 1 : undefined }), 2800);
+      setTimeout(() => finish(c?.url ?? null, { card: c ? placeOf(c) + 1 : undefined }), 2800);
     } catch (e) {
       setErr(errLine(e, 'うまく決められなかった……もういちど'));
       setPicked(null);
@@ -936,14 +932,14 @@ function Ritual({
   const can = gachaCanChoose(shown, over, waited);
   // client 2026-12-02 (「8体を一気に出すと全部ちっちゃくて見えない」): one look at a time, big, standing on the water of the bowl;
   // a sideways swipe (the shared SwipeCarousel) goes to the next — in the planet's order of places
-  const onWater = cands.slice(0, cracked).sort((a, b) => placeOf(a.archetype) - placeOf(b.archetype));
+  const onWater = cands.slice(0, cracked).sort((a, b) => placeOf(a) - placeOf(b));
   const outIds = new Set(cands.slice(0, shown).map((c) => c.id));
   const at = Math.max(0, onWater.findIndex((c) => c.id === atId));
   const look = onWater[at] ?? null;
   const lookOut = !!look && outIds.has(look.id);
   const a = look ? gachaArchetype(look.archetype) : undefined;
   const line = err ? { name: 'OBOLON', text: err } : can ? pick : spell;
-  const bySlot = new Map(cands.map((c, k) => [placeOf(c.archetype), { c, k }]));
+  const bySlot = new Map(cands.map((c, k) => [placeOf(c), { c, k }]));
   const standing = cracked > 0;
   // the figure stands on the water line and reaches up to under the bubble
   const water = bowl.y - bowl.w * 0.01;

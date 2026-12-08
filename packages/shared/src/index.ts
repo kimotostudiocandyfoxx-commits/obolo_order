@@ -76,6 +76,7 @@ export * from './lookSteps';
 export * from './lookGacha';
 export * from './lookGachaV2';
 export * from './lookGachaV3';
+export * from './lookGachaV1plus';
 export * from './recordColour';
 export * from './lookWish';
 export * from './storyFirst';
