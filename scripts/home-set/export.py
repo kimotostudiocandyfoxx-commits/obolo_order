@@ -104,7 +104,7 @@ def export() -> None:
         else:
             print('no clean plate yet:', key)
             clean = paint.copy()
-        Image.fromarray(clean.clip(0, 255).astype(np.uint8)).save(os.path.join(PUB, f'{key}.webp'), quality=86, method=6)
+        Image.fromarray(clean.clip(0, 255).astype(np.uint8)).save(os.path.join(PUB, f'{key}.webp'), quality=86, method=4)
         obj = {}
         for k, (l, t, r, b) in boxes_px(pk, w, h, 0.012).items():
             cut_src = os.path.join(CAST, f'{key}-{k}-cut.png')
@@ -119,11 +119,27 @@ def export() -> None:
             dark = np.clip((lum(C) - lum(P) - 6) / 40, 0, 1)
             near = np.asarray(Image.fromarray((a_rb * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(max(3, int(min(r - l, b - t) * 0.06) | 1)))).astype(np.float32) / 255
             near = np.asarray(Image.fromarray((near * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))).astype(np.float32) / 255
-            alpha = np.maximum(a_rb, dark * near * 0.9)
+            # the removal sometimes keeps a block of the scene round a thing (a tree trunk, the street behind the balloons):
+            # keep only what the clean plate does not have — where the painting differs clearly from it (blurred, so
+            # texture alone does not count), closed so the thing has no holes — and fade the crop's edges so nothing ends
+            # in a hard line
+            import cv2
+            d = cv2.GaussianBlur(np.abs(P - C).sum(axis=2), (0, 0), 3)
+            diff = np.clip((d - 40) / 50, 0, 1)
+            ks = max(3, int(min(r - l, b - t) * 0.04) | 1)
+            diff = cv2.morphologyEx(diff, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (ks, ks)))
+            diff = cv2.GaussianBlur(diff, (0, 0), 1.5)
+            hh, ww = a_rb.shape
+            e = max(2, int(min(hh, ww) * 0.035))
+            yy = np.minimum(np.arange(hh), np.arange(hh)[::-1])[:, None]
+            xx = np.minimum(np.arange(ww), np.arange(ww)[::-1])[None, :]
+            edge = np.clip(np.minimum(yy, xx) / e, 0, 1)
+            obj_a = a_rb * diff if k in pk.get('diff', []) else a_rb  # picks.json "diff": the cut-outs that kept scenery
+            alpha = np.maximum(obj_a, dark * near * 0.9) * edge
             rgba = np.dstack([P, alpha * 255]).clip(0, 255).astype(np.uint8)
             ys, xs = np.where(alpha > 0.02)
             y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-            Image.fromarray(rgba[y0:y1, x0:x1], 'RGBA').save(os.path.join(PUB, f'{key}-{k}.webp'), quality=90, method=6)
+            Image.fromarray(rgba[y0:y1, x0:x1], 'RGBA').save(os.path.join(PUB, f'{key}-{k}.webp'), quality=90, method=4)
             obj[k] = [round((l + x0) / w, 4), round((t + y0) / h, 4), round((l + x1) / w, 4), round((t + y1) / h, 4)]
         if len(obj) == 3:
             sets.setdefault(planet, {})[lay] = dict(aw=9 if lay == 'p' else 16, ah=16 if lay == 'p' else 9, obj=obj, **({'sc': pk['sc']} if pk.get('sc') else {}))
