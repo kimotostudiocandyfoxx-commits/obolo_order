@@ -47,3 +47,5 @@
 | 2026-12-08T05:16 | tod/uranus-p-night | 約6.6円 |
 | 2026-12-08T05:17 | tod/uranus-w-morning | 約6.5円 |
 | 2026-12-08T05:17 | tod/uranus-w-night | 約6.6円 |
+| 2026-12-08T05:26 | tod/mars-p-day | 約6.6円 |
+| 2026-12-08T05:26 | tod/mars-w-day | 約6.6円 |

@@ -4,10 +4,7 @@
   "png": false,
   "always": "",
   "quality": "high",
-  "redo": [
-    "tod/mars-p-day",
-    "tod/mars-w-day"
-  ],
+  "redo": [],
   "ledger": "design/cast/home-set/tod/costs.md",
   "maxYen": 700,
   "budgetYen": 700,

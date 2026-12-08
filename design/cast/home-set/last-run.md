@@ -1,42 +1,6 @@
-# UI art — 2026-12-08T05:17:09.875Z
+# UI art — 2026-12-08T05:26:34.651Z
 
-openai:gpt-image@2.5-sunburst / 38枚 / 約249円
+openai:gpt-image@2.5-sunburst / 2枚 / 約13円
 
-- ✅ tod/jupiter-p-evening
-- ✅ tod/jupiter-p-morning
-- ✅ tod/jupiter-w-evening
-- ✅ tod/jupiter-w-morning
-- ✅ tod/jupiter-w-night
 - ✅ tod/mars-p-day
-- ✅ tod/mars-p-evening
-- ✅ tod/mars-p-morning
 - ✅ tod/mars-w-day
-- ✅ tod/mars-w-evening
-- ✅ tod/mars-w-morning
-- ✅ tod/mercury-p-evening
-- ✅ tod/mercury-p-morning
-- ✅ tod/mercury-w-day
-- ✅ tod/mercury-w-evening
-- ✅ tod/mercury-w-morning
-- ✅ tod/neptune-p-evening
-- ✅ tod/neptune-p-morning
-- ✅ tod/neptune-w-evening
-- ✅ tod/neptune-w-morning
-- ✅ tod/neptune-w-night
-- ✅ tod/pluto-p-day
-- ✅ tod/pluto-p-evening
-- ✅ tod/pluto-p-morning
-- ✅ tod/pluto-w-day
-- ✅ tod/pluto-w-evening
-- ✅ tod/pluto-w-morning
-- ✅ tod/uranus-p-evening
-- ✅ tod/uranus-p-morning
-- ✅ tod/uranus-p-night
-- ✅ tod/uranus-w-morning
-- ✅ tod/uranus-w-night
-- ✅ tod/venus-p-day
-- ✅ tod/venus-p-morning
-- ✅ tod/venus-p-night
-- ✅ tod/venus-w-day
-- ✅ tod/venus-w-morning
-- ✅ tod/venus-w-night
