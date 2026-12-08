@@ -41,3 +41,13 @@
 | 2026-12-08T13:01 | v1-melonpan-owl | 約3.0円 |
 | 2026-12-08T13:01 | v1-melonpan-rabbit | 約3.0円 |
 | 2026-12-08T13:02 | v1-melonpan-dragon | 約3.0円 |
+| 2026-12-08T13:13 | sheet-v2-melonpan-a-kawaii-surprise | 約3.0円 |
+| 2026-12-08T13:13 | sheet-v2-melonpan-a-kawaii-sparkle | 約3.0円 |
+| 2026-12-08T13:13 | sheet-v2-melonpan-a-kawaii-smile | 約3.0円 |
+| 2026-12-08T13:13 | sheet-v2-melonpan-a-kawaii-think | 約3.0円 |
+| 2026-12-08T13:14 | sheet-v2-melonpan-a-kawaii-talk | 約3.0円 |
+| 2026-12-08T13:14 | sheet-v2-daifuku-a-kakkoii-smile | 約3.0円 |
+| 2026-12-08T13:14 | sheet-v2-daifuku-a-kakkoii-sparkle | 約3.0円 |
+| 2026-12-08T13:14 | sheet-v2-daifuku-a-kakkoii-surprise | 約3.0円 |
+| 2026-12-08T13:14 | sheet-v2-daifuku-a-kakkoii-shy | 約3.0円 |
+| 2026-12-08T13:14 | sheet-v2-daifuku-a-kakkoii-talk | 約3.0円 |
