@@ -110,6 +110,7 @@ export function HomeObjects({
           type="button"
           className={s.obj}
           data-kind={kind}
+          data-planet={planet}
           data-scene={scene === kind ? '1' : scene ? 'other' : undefined}
           data-tour={tourKind === kind ? '1' : undefined}
           style={{ left: b.l, top: b.t, width: b.w, height: b.h, '--i': i } as CSSProperties}
@@ -139,6 +140,8 @@ export function HomeObjects({
           {b.pad ? <i className={s.pad} aria-hidden /> : <i className={s.shadow} aria-hidden />}
           <i className={s.glow} aria-hidden />
           <span className={s.bob}>
+            {/* its own little life (the UFO's beam under it) */}
+            {kind === 'ride' && planet === 'mars' && <i className={s.beam} aria-hidden />}
             <img
               className={s.pic}
               src={objectArt(planet, kind)}
@@ -150,6 +153,7 @@ export function HomeObjects({
             />
             {/* you, on the seat / in the vehicle, for the moment before it starts */}
             {scene === kind && kind !== 'mine' && me && <img className={s.me} data-kind={kind} src={me} alt="" draggable={false} />}
+            <Life planet={planet} kind={kind} flip={b.flip} />
           </span>
           <i className={s.glint} aria-hidden />
           {named === kind && (
@@ -199,4 +203,32 @@ export function HomeObjects({
       )}
     </>
   );
+}
+
+/**
+ * each thing's small life on top of its breath (cheap: a few transformed dots, no canvas) — the submarine's bubbles, the
+ * sled's runners catching the light, the plane's wind, the boat's ripples, the lamp of your place
+ */
+function Life({ planet, kind, flip }: { planet: HomePlanet; kind: HomeObjectKind; flip: boolean }) {
+  if (kind === 'mine') return <i className={s.lamp} aria-hidden />;
+  if (kind !== 'ride') return <i className={s.warm} aria-hidden />;
+  if (planet === 'neptune')
+    return (
+      <>
+        {[0, 1, 2, 3].map((n) => (
+          <i key={n} className={s.bubble} style={{ '--n': n } as CSSProperties} aria-hidden />
+        ))}
+      </>
+    );
+  if (planet === 'pluto') return <i className={s.runner} aria-hidden />;
+  if (planet === 'jupiter')
+    return (
+      <>
+        {[0, 1, 2].map((n) => (
+          <i key={n} className={s.wind} data-flip={flip ? '1' : undefined} style={{ '--n': n } as CSSProperties} aria-hidden />
+        ))}
+      </>
+    );
+  if (planet === 'mercury') return <i className={s.ripple} aria-hidden />;
+  return null;
 }

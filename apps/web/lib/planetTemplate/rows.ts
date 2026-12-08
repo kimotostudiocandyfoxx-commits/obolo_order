@@ -22,18 +22,18 @@ export const ROW_SPOTS: readonly RowSpot[] = [
   [0.15, 0.68, 1.04, 1],
   [0.5, 0.67, 1.04, 1],
   [0.85, 0.68, 1.04, 1],
-  [0.5, 0.9, 1.38, 2],
+  [0.62, 0.9, 1.38, 2],
 ];
 /** sideways: three far ones, two middle ones out to the sides, two near ones between them — all in the middle (the things
  * stand in the strips down the sides) */
 export const ROW_SPOTS_LAND: readonly RowSpot[] = [
-  [0.29, 0.47, 0.8, 0],
-  [0.5, 0.45, 0.8, 0],
-  [0.71, 0.47, 0.8, 0],
-  [0.245, 0.8, 1.0, 1],
-  [0.755, 0.8, 1.0, 1],
-  [0.41, 0.85, 1.22, 2],
-  [0.59, 0.85, 1.22, 2],
+  [0.36, 0.47, 0.72, 0],
+  [0.5, 0.45, 0.72, 0],
+  [0.64, 0.47, 0.72, 0],
+  [0.275, 0.765, 0.9, 1],
+  [0.725, 0.765, 0.9, 1],
+  [0.414, 0.85, 1.1, 2],
+  [0.586, 0.85, 1.1, 2],
 ];
 
 /** the figure's box (px at size 1; PlanetTemplate .fig): 104 wide, the picture its top 104, scaled about (x, y + 8) */

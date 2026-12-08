@@ -362,13 +362,255 @@
   }
 }
 
+
+/* ── each vehicle's own idle life (client 2026-12-08 polish): it looks ready to go ── */
+/* Saturn kart: the engine idling — a quick small shiver, now and then a rev */
+.obj[data-planet='saturn'][data-kind='ride'] .bob {
+  animation: kartIdle 2.6s linear infinite;
+}
+/* Jupiter plane: hanging in the air on its engine, nose a little up and down */
+.obj[data-planet='jupiter'][data-kind='ride'] .bob {
+  animation: planeHover 3.2s ease-in-out infinite;
+}
+/* Mercury boat and Venus board: riding the swell */
+.obj[data-planet='mercury'][data-kind='ride'] .bob {
+  animation: boatBob 3.6s ease-in-out infinite;
+}
+.obj[data-planet='venus'][data-kind='ride'] .bob {
+  animation: boardBob 3s ease-in-out infinite;
+}
+/* Mars UFO: hovering high over its pad */
+.obj[data-planet='mars'][data-kind='ride'] .bob {
+  animation: ufoHover 2.8s ease-in-out infinite;
+}
+/* Neptune submarine: slow buoyant drift */
+.obj[data-planet='neptune'][data-kind='ride'] .bob {
+  animation: subDrift 4.6s ease-in-out infinite;
+}
+/* Pluto sled: still on the snow (its runners glint instead) */
+.obj[data-planet='pluto'][data-kind='ride'] .bob {
+  animation: sledRock 5.2s ease-in-out infinite;
+}
+/* Uranus balloons: swaying on their strings from the bottom */
+.obj[data-planet='uranus'][data-kind='ride'] .bob {
+  animation: balloonSway 3.8s ease-in-out infinite;
+}
+/* the seats: a warm lamp-light pooled on them */
+.obj[data-kind='seat'] .glow {
+  background: radial-gradient(closest-side, rgba(255, 214, 150, 0.85), rgba(255, 170, 90, 0.25) 55%, transparent 74%);
+}
+.warm {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 18%;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 228, 170, 0.5), transparent);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: warmGlow 3.8s ease-in-out infinite;
+}
+/* your place: its lamp / sign light flickers softly on */
+.lamp {
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  top: 6%;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 245, 210, 0.8), transparent);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: lampFlicker 6.4s steps(1, end) infinite;
+}
+/* the UFO's beam: a soft shimmering cone down to its pad */
+.beam {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 46%;
+  bottom: -6%;
+  background: linear-gradient(to bottom, rgba(170, 255, 250, 0.55), rgba(170, 255, 250, 0.05));
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: beamShimmer 1.6s ease-in-out infinite;
+}
+/* the submarine's bubbles */
+.bubble {
+  position: absolute;
+  left: calc(20% + var(--n, 0) * 7%);
+  top: 30%;
+  width: 7%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid rgba(220, 250, 255, 0.85);
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.7), rgba(180, 240, 255, 0.08) 60%);
+  opacity: 0;
+  pointer-events: none;
+  animation: bubbleUp 3.2s ease-in infinite;
+  animation-delay: calc(var(--n, 0) * 0.8s);
+}
+/* the sled's runners catching the light */
+.runner {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 4%;
+  height: 12%;
+  background: linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, 0.9) 50%, transparent 60%);
+  background-size: 300% 100%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: runnerGlint 4.4s ease-in-out infinite;
+}
+/* the plane's wind streaks streaming back */
+.wind {
+  position: absolute;
+  right: 92%;
+  top: calc(34% + var(--n, 0) * 13%);
+  width: 34%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to left, rgba(255, 255, 255, 0.85), transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: windStream 1.9s linear infinite;
+  animation-delay: calc(var(--n, 0) * 0.55s);
+}
+.wind[data-flip='1'] {
+  right: auto;
+  left: 92%;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.85), transparent);
+  animation-name: windStreamR;
+}
+/* the boat's ripples on the water */
+.ripple {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -4%;
+  height: 12%;
+  border-radius: 50%;
+  border: 2px solid rgba(200, 240, 255, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  animation: rippleOut 3.6s ease-out infinite;
+}
+/* (after the idles: a press and the departure still win over them) */
+.obj[data-planet][data-kind]:active .bob {
+  animation: none;
+  transform: scale(0.94);
+}
+.obj[data-planet][data-scene='1'][data-kind='ride'] .bob {
+  animation: rideGo 0.9s cubic-bezier(0.5, 0, 0.75, 0) 0.36s both;
+}
+.obj[data-planet][data-scene='1'][data-kind='mine'] .bob {
+  animation: minePop 0.2s ease-out both;
+}
+@keyframes kartIdle {
+  0%, 38%, 100% { transform: translate(0, 0) rotate(0deg); }
+  4% { transform: translate(0.4%, -0.6%) rotate(0.5deg); }
+  8% { transform: translate(-0.4%, 0) rotate(-0.5deg); }
+  12% { transform: translate(0.3%, -0.5%) rotate(0.4deg); }
+  16% { transform: translate(0, 0) rotate(0deg); }
+  22% { transform: translate(-1.2%, -1.6%) rotate(-1.4deg); }
+  30% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes planeHover {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-5%) rotate(1.5deg); }
+}
+@keyframes boatBob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-2.5%) rotate(2deg); }
+}
+@keyframes boardBob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-4%) rotate(2.5deg); }
+}
+@keyframes ufoHover {
+  0%, 100% { transform: translateY(-2%) rotate(-1.5deg); }
+  50% { transform: translateY(-9%) rotate(1.5deg); }
+}
+@keyframes subDrift {
+  0%, 100% { transform: translate(0, 0) rotate(-1.5deg); }
+  50% { transform: translate(1.5%, -4%) rotate(1.5deg); }
+}
+@keyframes sledRock {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-0.8deg); }
+}
+@keyframes balloonSway {
+  0%, 100% { transform: rotate(-3.5deg) translateY(0); }
+  50% { transform: rotate(3.5deg) translateY(-2.5%); }
+}
+@keyframes warmGlow {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.8; }
+}
+@keyframes lampFlicker {
+  0% { opacity: 0.55; }
+  40% { opacity: 0.85; }
+  42% { opacity: 0.35; }
+  44% { opacity: 0.9; }
+  70% { opacity: 0.6; }
+  72% { opacity: 0.4; }
+  74% { opacity: 0.8; }
+}
+@keyframes beamShimmer {
+  0%, 100% { opacity: 0.45; transform: scaleX(0.94); }
+  50% { opacity: 0.9; transform: scaleX(1.04); }
+}
+@keyframes bubbleUp {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  15% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-20%, -420%) scale(1.15); }
+}
+@keyframes runnerGlint {
+  0%, 55% { background-position: 100% 0; opacity: 0; }
+  60% { opacity: 1; }
+  85% { background-position: 0 0; opacity: 1; }
+  100% { background-position: 0 0; opacity: 0; }
+}
+@keyframes windStream {
+  0% { opacity: 0; transform: translateX(30%) scaleX(0.4); }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateX(-60%) scaleX(1); }
+}
+@keyframes windStreamR {
+  0% { opacity: 0; transform: translateX(-30%) scaleX(0.4); }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateX(60%) scaleX(1); }
+}
+@keyframes rippleOut {
+  0% { opacity: 0.7; transform: scale(0.7); }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .bob,
-  .glow,
-  .glint {
+  .obj[data-planet][data-kind] .bob,
+  .bob {
     animation: none;
   }
-  .obj[data-scene='1'][data-kind='ride'] .bob {
+  .glow,
+  .glint,
+  .warm,
+  .lamp,
+  .beam,
+  .bubble,
+  .runner,
+  .wind,
+  .ripple {
+    animation: none !important;
+  }
+  .bubble,
+  .wind,
+  .ripple {
+    display: none;
+  }
+  .obj[data-planet][data-scene='1'][data-kind='ride'] .bob {
     animation: nameIn 0.3s reverse both;
   }
 }

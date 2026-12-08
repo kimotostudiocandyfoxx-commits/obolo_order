@@ -38,26 +38,26 @@ type Places = Record<HomeObjectKind, ObjectPlace>;
 
 /** upright: the seat low on the left, the two far things high on the sides, between the top bar and the far row */
 const PORTRAIT: Places = {
-  seat: { x: 0.2, feet: 0.975, size: 1.35 },
-  ride: { x: 0.2, feet: 0.33, size: 1.05 },
-  mine: { x: 0.8, feet: 0.33, size: 1.05, flip: true },
+  seat: { x: 0.24, feet: 0.985, size: 2.0 },
+  ride: { x: 0.22, feet: 0.355, size: 1.55 },
+  mine: { x: 0.79, feet: 0.355, size: 1.5, flip: true },
 };
 /** sideways: a strip down each side (the residents keep to the middle 60 %) — the far things high, the seat at the bottom */
 const LANDSCAPE: Places = {
-  seat: { x: 0.1, feet: 0.975, size: 1.3 },
-  ride: { x: 0.095, feet: 0.55, size: 1.05 },
-  mine: { x: 0.905, feet: 0.55, size: 1.05, flip: true },
+  seat: { x: 0.12, feet: 0.985, size: 1.9 },
+  ride: { x: 0.125, feet: 0.56, size: 1.6 },
+  mine: { x: 0.875, feet: 0.56, size: 1.6, flip: true },
 };
 
 /** each planet's own touches over the shared places (by eye on each home: where its ground is, what its picture holds) */
 type Touch = Partial<Record<HomeObjectKind, Partial<ObjectPlace>>>;
 const OWN: Partial<Record<HomePlanet, { portrait?: Touch; landscape?: Touch }>> = {
   // the throne is tall and narrow: a little bigger so it reads as the front thing
-  jupiter: { portrait: { seat: { size: 1.6 } }, landscape: { seat: { size: 1.45 } } },
+  jupiter: { portrait: { seat: { size: 2.3 } }, landscape: { seat: { size: 1.45 } } },
   // the boat and the island float on the sea just under the far shore (not in the sky over the castles)
-  mercury: { portrait: { ride: { feet: 0.47, size: 0.9 }, mine: { feet: 0.47, size: 0.95 } } },
+  mercury: { portrait: { ride: { feet: 0.47, size: 1.3 }, mine: { feet: 0.47, size: 1.4 } } },
   // the UFO and the booth hover on glowing pads like the riders, in the two top corners (the far riders between them)
-  mars: { portrait: { ride: { x: 0.15, feet: 0.27, size: 0.75, pad: true }, mine: { x: 0.86, feet: 0.27, size: 0.85, pad: true } }, landscape: { ride: { pad: true }, mine: { pad: true } } },
+  mars: { portrait: { ride: { x: 0.17, feet: 0.27, size: 1.05, pad: true }, mine: { x: 0.85, feet: 0.27, size: 1.2, pad: true } }, landscape: { ride: { x: 0.105, feet: 0.5, pad: true }, mine: { x: 0.9, pad: true } } },
   // the radio station a little higher, clear of the painted glass dome
   venus: { portrait: { mine: { feet: 0.29 } } },
   // the library door off the dark tower (dark wood on dark stone vanished), at the right edge
@@ -121,7 +121,7 @@ export function objectBox(planet: HomePlanet, kind: HomeObjectKind, W: number, H
   const pad = 4;
   // never wider than its side allows: sideways the things keep to the strips down the sides; upright the seat may take
   // the left half of the bottom, the far things a little less
-  const maxW = W > H ? 2 * Math.min(p.x, 1 - p.x) * W - 2 * pad : (kind === 'seat' ? 0.5 : 0.42) * W;
+  const maxW = W > H ? 2 * Math.min(p.x, 1 - p.x) * W - 2 * pad + (kind === 'seat' ? 0.06 * W : 0) : (kind === 'seat' ? 0.52 : 0.46) * W;
   const h0 = Math.max(44, Math.min(p.size * 104 * k, feet - top0, maxW / aspect));
   const others: Box[] = [
     ...residentBoxes(planet, W, H),
@@ -131,7 +131,9 @@ export function objectBox(planet: HomePlanet, kind: HomeObjectKind, W: number, H
   ];
   const at = (h: number, f = feet): ObjectBoxOut => {
     const w = h * aspect;
-    const cx = clamp(p.x * W, w / 2 + pad, W - w / 2 - pad);
+    // the seat may bleed a little off the left edge (it is the nearest thing, cut by the frame like a set piece)
+    const bleed = kind === 'seat' ? w * 0.12 : 0;
+    const cx = clamp(p.x * W, w / 2 + pad - bleed, W - w / 2 - pad);
     return { l: cx - w / 2, r: cx + w / 2, t: f - h, b: f, w, h, cx, feet: f, flip: !!p.flip, pad: !!p.pad };
   };
   const clear = (b: Box) => !others.some((o) => boxesMeet(b, o, GAP));

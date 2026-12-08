@@ -157,7 +157,7 @@ interface Preview {
 const isDeviceOrientation = () => typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
 const hoverMouse = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
-export function RaceView({ people, mode: picked, onClose }: { people: CypherPerson[]; mode: CypherMode; onClose: () => void }) {
+export function RaceView({ people, mode: picked, onClose, autoGo }: { people: CypherPerson[]; mode: CypherMode; onClose: () => void; /** client 2026-12-08 (home polish): got into the record kart on the home — no start screen, a 3・2・1 and off */ autoGo?: boolean }) {
   // client 2026-12-07: the race has its own driving beats (psytrance), a different one each run; the picked mode keeps
   // its voices and speed
   const [mode, setMode] = useState<CypherMode>(() => withBeat(picked, 'race', RACE_BEATS));
@@ -362,6 +362,17 @@ export function RaceView({ people, mode: picked, onClose }: { people: CypherPers
     startHum();
     buzz('tap');
   };
+  // from the kart on the home: count down on the ready screen's place, then go by itself
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!autoGo || phase !== 'ready') return;
+    setCount(3);
+    const t1 = setTimeout(() => setCount(2), 700);
+    const t2 = setTimeout(() => setCount(1), 1400);
+    const t3 = setTimeout(() => (setCount(0), go()), 2100);
+    return () => (clearTimeout(t1), clearTimeout(t2), clearTimeout(t3));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoGo, phase]);
 
   // tilt steering (asked once; iOS needs the motion permission from a tap)
   const askTilt = async () => {
@@ -1121,7 +1132,15 @@ export function RaceView({ people, mode: picked, onClose }: { people: CypherPers
           <div className="text-sm text-white/80">コースを準備中…</div>
         </div>
       )}
-      {phase === 'ready' && (
+      {phase === 'ready' && autoGo && (
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-center" style={{ zIndex: 6, zoom: ov }} data-testid="race-count">
+          <div key={count} className="font-black" style={{ fontFamily: MAGIC_SERIF, fontSize: 'clamp(64px,18vw,140px)', color: '#fff', textShadow: `0 0 26px ${mode.colour}, 0 3px 0 rgba(0,0,0,.45)`, animation: 'raceCallout .7s ease-out both' }}>
+            {count || ''}
+          </div>
+          <div className="rounded-full bg-black/45 px-4 py-2 text-sm font-bold text-white/90">左右にスワイプ（← →）でハンドル</div>
+        </div>
+      )}
+      {phase === 'ready' && !autoGo && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/45 px-6 text-center" style={{ zIndex: 6, zoom: ov }}>
           <div className="text-[clamp(22px,6vw,40px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: mode.colour }}>
             RECORD RACE

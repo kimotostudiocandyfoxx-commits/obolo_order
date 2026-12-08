@@ -353,7 +353,7 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
   );
 
   if (!mounted) return null;
-  if (race) return <RaceView people={singers} mode={race} onClose={() => (auto ? leave() : setRace(null))} />;
+  if (race) return <RaceView people={singers} mode={race} autoGo={auto === 'play'} onClose={() => (auto ? leave() : setRace(null))} />;
   const ring = singers.length;
   const active = st?.active ?? -1;
   const next = st?.next ?? -1;
