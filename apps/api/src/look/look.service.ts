@@ -8,7 +8,7 @@ import type { BackgroundRemover } from '@obolo/ai';
 import { cutByModel, cutLadder, cutPicture, ladderRecord, llmCutJudge, type LadderResult } from '../media/cutting';
 import { KORORIN_BASE, keyForWords, keysClearOf } from '../media/matte';
 import { chooseKey, cutoutKey, FLAT_MIN, KEY_WORDS, keyFlatness, onKey, rankKeys, rekeyPrompt, type KeyName } from '../media/keying';
-import { ageBand, BATI_BIRTH_FORMS, type BatiFormView, BATI_SEED_QUESTION, BATI_WISH_REFUSE, batiEggState, BATI_RESTYLE_TOUCHES, LOOK_HISTORY_MAX, BATI_MAX, BATI_SCRIPT_LINES, batiSeedKind, type BatiEggKind, type BatiNewHatchBody, type BatiSpeechBody, BATI_FACES, BATI_FACES_V2, BATI_MAGIC_PER_DAY, BATI_RESTYLE_PER_DAY, type BatiRestyleResult, type BatiFace, JOURNEY_DONE, type MakeKind, type MakeConfirm, type SpellTag, spellKey, spellPrompt, type StickerArtBody, type BatiEggBody, type Me, type NeoLookBody, type NeoLookResult, type PuniPicBody, type PuniPicResult, type RefineLookBody, SELF_TALK_FACES, TALK_FACES, type TalkExpression, type TalkFace, type TalkLook } from '@obolo/shared';
+import { ageBand, batiTouchOf, BATI_BIRTH_FORMS, type BatiFormView, BATI_SEED_QUESTION, BATI_WISH_REFUSE, batiEggState, BATI_RESTYLE_TOUCHES, LOOK_HISTORY_MAX, BATI_MAX, BATI_SCRIPT_LINES, batiSeedKind, type BatiEggKind, type BatiNewHatchBody, type BatiSpeechBody, BATI_FACES, BATI_FACES_V2, BATI_MAGIC_PER_DAY, BATI_RESTYLE_PER_DAY, type BatiRestyleResult, type BatiFace, JOURNEY_DONE, type MakeKind, type MakeConfirm, type SpellTag, spellKey, spellPrompt, type StickerArtBody, type BatiEggBody, type Me, type NeoLookBody, type NeoLookResult, type PuniPicBody, type PuniPicResult, type RefineLookBody, SELF_TALK_FACES, TALK_FACES, type TalkExpression, type TalkFace, type TalkLook } from '@obolo/shared';
 import { eq } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
@@ -1160,8 +1160,10 @@ export class LookService {
     const t0 = Date.now();
     // client 2026-12-08 (BATI_GEN=v2): the same food-born forms, each with its vibe and the moon familiar's marks
     const v2 = this.cfg?.BATI_GEN === 'v2';
-    const { forms: plans, by }: { forms: (BatiFormPlan | BatiFormPlanV2)[]; by: string } = v2 ? await decideBatiFormsV2(this.llm, seed, kind) : await decideBatiForms(this.llm, seed, kind);
-    const promptOf = (p: BatiFormPlan | BatiFormPlanV2) => ('vibe' in p ? batiFormPromptV2(seed, p, KEY_WORDS[p.key], kind) : batiFormPrompt(seed, p, KEY_WORDS[p.key], kind));
+    // round 2: the egg's familiar marks (moon / sun), the member's look colour and planet, accessories drawn per member
+    const { forms: plans, by }: { forms: (BatiFormPlan | BatiFormPlanV2)[]; by: string } = v2 ? await decideBatiFormsV2(this.llm, seed, kind, userId) : await decideBatiForms(this.llm, seed, kind);
+    const touch = { ...batiTouchOf(u.onboardingJson as Record<string, unknown> | null), egg: activeBati(u)?.egg === 'sun' ? ('sun' as const) : ('moon' as const) };
+    const promptOf = (p: BatiFormPlan | BatiFormPlanV2) => ('vibe' in p ? batiFormPromptV2(seed, p, KEY_WORDS[p.key], kind, touch) : batiFormPrompt(seed, p, KEY_WORDS[p.key], kind));
     const made = await Promise.all(
       plans.map(async (p, i): Promise<BatiFormView | null> => {
         for (let k = 0; k < 2; k++) {

@@ -10,6 +10,8 @@ import {
   BATI_FORM_KEYS,
   BATI_SHAPES,
   assignBatiVibes,
+  batiAccessoriesOf,
+  BATI_FAMILIARS,
   batiPatternName,
   batiVibe,
   batiPresetOf,
@@ -17,6 +19,7 @@ import {
   batiShapesByHash,
   cleanBatiFormLine,
   cleanBatiFormName,
+  type BatiFamiliar,
   type BatiFormKey,
   type BatiVibe,
 } from '@obolo/shared';
@@ -60,59 +63,89 @@ export function batiFormPrompt(seed: string, plan: Pick<BatiFormPlan, 'en'>, key
   return RULES(key) + is + plan.en.trim().replace(/[.\s]+$/, '') + '. ' + KAMI;
 }
 
-/** a v2 form: a v1 plan (shape, name, body words, key) with the vibe it carries */
+/** a v2 form: a v1 plan (shape, name, body words, key) with the vibe it carries and its signature accessory */
 export interface BatiFormPlanV2 extends BatiFormPlan {
   vibe: BatiVibe;
+  /** round 2 (2026-12-08): the accessory drawn for this form from its vibe's pool (batiAccessoriesOf) */
+  accessory?: string;
 }
-/** the optional personal touch of v2: the member's look colour as a small accent, their home planet as a tiny motif */
+/** v2's personal touch: the egg's familiar marks, the member's look colour as the accent, their home planet as a charm */
 export interface BatiV2Touch {
-  /** an English colour word (e.g. "coral pink"); used only on the accessory, never the whole body */
+  /** an English colour word (e.g. "coral pink"): the accessory and the crest's trim, clearly visible — never the body */
   accent?: string;
-  /** a planet's name (Saturn …): a tiny motif on the accessory */
+  /** a planet's name (Saturn …): a small charm on the accessory */
   planet?: string;
+  /** the egg chosen on day 2: a moon familiar or a sun familiar (default moon) */
+  egg?: BatiFamiliar;
 }
 /** v2's rules: the same safety rules as v1, the 2-head mini tier of docs/art/style-bible.md, no gender */
-const RULES_V2 = (key: string) =>
-  'Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on ' +
+const RULES_V2 = (key: string, egg: BatiFamiliar) =>
+  `Rules: ONE single cute original mascot creature, a little ${egg} familiar, full body head to toe, facing the viewer, centred with space around it, on ` +
   keyedBackground(key) +
   '. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. ' +
   'No gender cues: neither boyish nor girlish, no makeup, no beard. ' +
   'Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. ' +
   'NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. ' +
   'No frame, no white outline or sticker border. ';
-/** the moon familiar's shared marks (every v2 form): what makes a {bati} of THIS world, whatever the food */
-const FAMILIAR =
-  'Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, ' +
-  'a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. ';
-/** v2's touch: the kami anime film look, clean mini-tier lines, a soft moonlit rim light */
-const KAMI_V2 =
+/** round 2: the food must stay the star (round 1's knight was mostly armour) */
+const FOOD_FIRST =
+  "The food must be instantly recognisable: most of the body (at least two thirds) shows the food's own colours, shapes and texture; " +
+  'the accessory is small and never covers the body (no full armour, no full costume). ';
+/** the familiar's marks: what makes a {bati} of THIS world, whatever the food — readable at phone size */
+const familiarOf = (egg: BatiFamiliar) => {
+  const f = BATI_FAMILIARS[egg];
+  return `${egg === 'sun' ? 'Sun' : 'Moon'} familiar marks (clear and readable even when small): ${f.glow}, ${f.crest}, and its signature accessory with ${f.trim}. `;
+};
+/** v2's touch: the kami anime film look, clean mini-tier lines, the egg's rim light */
+const kamiV2 = (egg: BatiFamiliar) =>
   'Style: a Japanese 2D anime feature film with "kami-sakuga" quality — clean confident line art, lush soft painterly colour, ' +
-  'luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon.';
+  `luminous highlights, ${BATI_FAMILIARS[egg].light}. NOT 3D, NOT a toy or clay figure, NOT a western cartoon.`;
 
 /**
- * v2's painting of one form (BATI_GEN=v2): the rules, the creature (the seed IS its body), its vibe and accessory, the
- * moon familiar's marks, the optional colour accent / planet motif, then the touch.
+ * v2's painting of one form (BATI_GEN=v2): the rules, the creature (the seed IS its body), the food-first rule, its vibe
+ * and signature accessory, the egg's familiar marks, the member's colour accent and planet charm, then the touch.
  */
-export function batiFormPromptV2(seed: string, plan: Pick<BatiFormPlanV2, 'en' | 'vibe'>, key: string, kind: BatiFormSeedKind = 'food', touch: BatiV2Touch = {}): string {
+export function batiFormPromptV2(
+  seed: string,
+  plan: Pick<BatiFormPlanV2, 'en' | 'vibe' | 'accessory'>,
+  key: string,
+  kind: BatiFormSeedKind = 'food',
+  touch: BatiV2Touch = {},
+): string {
   const s = seed.trim().slice(0, 40);
+  const egg: BatiFamiliar = touch.egg === 'sun' ? 'sun' : 'moon';
   const is =
     kind === 'food'
       ? `The creature is the food "${s}" itself turned into a living partner character (the food's own shapes, colours and texture are its body): `
       : `The creature is ${kind === 'sound' ? 'the sound' : 'the word'} "${s}" itself turned into a living partner character (its feeling, colours and shapes are its body): `;
   const vibe = batiVibe(plan.vibe)?.en ?? '';
-  const accent = touch.accent && /^[a-z -]{3,30}$/i.test(touch.accent) ? `The accessory carries a small ${touch.accent} accent. ` : '';
-  const planet = touch.planet && /^[a-z]{3,10}$/i.test(touch.planet) ? `A tiny ${touch.planet}-planet motif on the accessory. ` : '';
-  return RULES_V2(key) + is + plan.en.trim().replace(/[.\s]+$/, '') + '; ' + vibe + '. ' + FAMILIAR + accent + planet + KAMI_V2;
+  const acc = plan.accessory && /^[a-z0-9 ,'-]{3,80}$/i.test(plan.accessory) ? plan.accessory : 'a small charm';
+  const accessory = `Its signature accessory: ${acc}. `;
+  const accent =
+    touch.accent && /^[a-z -]{3,30}$/i.test(touch.accent)
+      ? `The accessory and the crest's rim are clearly ${touch.accent} — an easy-to-see ${touch.accent} accent (the body keeps the food's colours). `
+      : '';
+  const planet = touch.planet && /^[a-z]{3,10}$/i.test(touch.planet) ? `A small charm of the planet ${touch.planet} hangs from the accessory. ` : '';
+  return (
+    RULES_V2(key, egg) + is + plan.en.trim().replace(/[.\s]+$/, '') + '; ' + vibe + '. ' + FOOD_FIRST + accessory + familiarOf(egg) + accent + planet + kamiV2(egg)
+  );
 }
 
 /**
  * v2's four forms: the same food-born shapes and names as v1 (preset / model / hash), each given its own vibe so the
- * four read かわいい / かっこいい / ふしぎ / いたずら.
+ * four read かわいい / かっこいい / ふしぎ / いたずら, and its own accessory drawn from the vibe's pool by `who` (the
+ * member), so births don't all wear the same.
  */
-export async function decideBatiFormsV2(llm: LlmProvider | undefined, seed: string, kind: BatiFormSeedKind = 'food'): Promise<{ forms: BatiFormPlanV2[]; by: 'preset' | 'model' | 'hash' }> {
+export async function decideBatiFormsV2(
+  llm: LlmProvider | undefined,
+  seed: string,
+  kind: BatiFormSeedKind = 'food',
+  who = '',
+): Promise<{ forms: BatiFormPlanV2[]; by: 'preset' | 'model' | 'hash' }> {
   const { forms, by } = await decideBatiForms(llm, seed, kind);
   const vibes = assignBatiVibes(forms.map((f) => f.shape));
-  return { forms: forms.map((f, i) => ({ ...f, vibe: vibes[i] })), by };
+  const accessories = batiAccessoriesOf(vibes, `${who}|${seed}`);
+  return { forms: forms.map((f, i) => ({ ...f, vibe: vibes[i], accessory: accessories[i] })), by };
 }
 
 /** the shape's words with the model's short detail (when it passed the check) */
