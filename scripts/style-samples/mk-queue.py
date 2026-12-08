@@ -8,6 +8,10 @@ four cast members as show figures. The cast keep their designs (they are in the 
 rendering change. GPT-2.5 Sunburst; samples only, nothing in the app uses them.
 
   python3 scripts/style-samples/mk-queue.py
+
+The art workflow commits only design/cast, so the queue paints into design/cast/style-samples (its ledger stays there);
+the finished samples were then moved to design/style-samples/ (cut-outs as -cut.webp). The queue is not on the
+workflow's push trigger, so moving them does not repaint anything.
 """
 import json
 
