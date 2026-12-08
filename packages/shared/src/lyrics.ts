@@ -367,6 +367,40 @@ export function withEnds(l: SongLyrics): SongLyrics {
   return { ...l, blocks };
 }
 
+/**
+ * Client 2026-12-08 (R59): a song made without timed lines (the engine sang the sheet; no phrases were kept) still shows
+ * its words while it plays — the sung lines spread over the song by their length, after a short intro, an instrumental
+ * block taking a pause of its own. `seconds` unknown → 60. Nothing sung → [].
+ */
+export function estimatedLyricTimes(
+  l: Pick<SongLyrics, 'blocks'> | null | undefined,
+  seconds: number | null | undefined,
+): { t: number; end: number; text: string; chorus?: boolean }[] {
+  const blocks = Array.isArray(l?.blocks) ? l!.blocks : [];
+  const units: ({ text: string; chorus: boolean } | null)[] = [];
+  for (const b of blocks) {
+    const lines = Array.isArray(b?.lines) ? b.lines : [];
+    if (!lines.length) units.push(null);
+    for (const x of lines) if (typeof x === 'string' && x.trim()) units.push({ text: x.trim(), chorus: b.section === 'chorus' });
+  }
+  if (!units.some(Boolean)) return [];
+  const total = Math.max(20, Number(seconds) || 60);
+  const intro = Math.min(8, total * 0.08);
+  const outro = Math.min(6, total * 0.06);
+  const span = Math.max(10, total - intro - outro);
+  // a line weighs its length (at least 6 characters' worth); a pause (an instrumental block) 10
+  const w = units.map((u) => (u ? Math.max(6, [...u.text].length) : 10));
+  const sum = w.reduce((a, b) => a + b, 0);
+  const out: { t: number; end: number; text: string; chorus?: boolean }[] = [];
+  let at = intro;
+  units.forEach((u, i) => {
+    const d = (w[i] / sum) * span;
+    if (u) out.push({ t: Math.round(at * 100) / 100, end: Math.round((at + d - 0.05) * 100) / 100, text: u.text, ...(u.chorus ? { chorus: true } : {}) });
+    at += d;
+  });
+  return out;
+}
+
 // --- changing the lyrics by words: what can be done by rule ---------------------------------------------------------
 
 const REMOVE = /外して|はずして|消して|けして|なくして|抜いて|ぬいて|取って|とって|いらない|やめて|なしで|なしに|なし$|取り消して/;
