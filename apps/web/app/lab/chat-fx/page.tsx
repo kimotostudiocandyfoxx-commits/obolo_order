@@ -3,6 +3,8 @@
 import type { TalkBeat } from '@obolo/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { ChatLyric } from '@/components/talk/ChatLyric';
+import { ChatFxLayer } from '@/components/dachi/ChatFx';
+import { COMIC_CUTS, type ComicCutKind } from '@/lib/talk/comicCut';
 
 /**
  * /lab/chat-fx — operator page to look at the 演出つよめ lyric words without a real chat (not linked from the app):
@@ -74,6 +76,15 @@ function Lab({ q }: { q: URLSearchParams }) {
   const prev = i > 0 ? lines[i - 1] : null;
   const alignOf = (who: string) => (!group ? 'center' : PEOPLE[who].x < 0.4 ? 'left' : PEOPLE[who].x > 0.6 ? 'right' : 'center');
   const beatsOf = useMemo(() => (l: Line) => l.beats ?? [{ face: 'normal' as const }], []);
+  const cut = q.get('cut') as ComicCutKind | null;
+  if (cut && (COMIC_CUTS as readonly string[]).includes(cut))
+    return (
+      <main className="relative mx-auto min-h-svh max-w-[820px] overflow-hidden bg-[#070a22]" data-testid="chat-fx-lab">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/talk/bg-moon.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+        <ChatFxLayer shot={{ kind: 'cut', style: 'comic', comic: cut, key: cut, who: { name: 'ハル', face: null, stand: q.get('face') ?? '/talk/friend/surprised-pose.webp' }, words: q.get('w') ?? 'ずこーーー！', colour: q.get('c') ?? '#ffb547' }} onDone={() => undefined} />
+      </main>
+    );
   return (
     <main className="relative mx-auto flex min-h-svh max-w-[820px] flex-col overflow-hidden bg-[#070a22] text-white" data-testid="chat-fx-lab">
       {/* eslint-disable-next-line @next/next/no-img-element */}

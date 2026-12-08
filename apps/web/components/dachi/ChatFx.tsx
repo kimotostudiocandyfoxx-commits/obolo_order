@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimeCutIn, type CutBand } from '@/components/player/stage/AnimeCutIn';
 import { pickVariant, type Variant } from '@/lib/talk/variety';
+import { comicCutOf, type ComicCutKind } from '@/lib/talk/comicCut';
 import type { ChatMood } from '@/lib/talk/chatFx';
 import { sfxGain } from '@/lib/sfxVolume';
 import { usePartner } from '@/lib/partner';
@@ -20,7 +21,7 @@ import { FX_CHANGED, FX_LEVEL_LABEL, FX_LEVELS, MOOD_COLOUR, MOOD_SHOUT, fullPla
 
 export type FxSpeaker = { name: string; face: string | null; stand: string | null };
 export type FxShot =
-  | { kind: 'cut'; style: 'anime' | 'comic'; key: string; who: FxSpeaker; words: string; colour: string; /** the mood's band (a variant picked with no recent repeat) */ band?: CutBand }
+  | { kind: 'cut'; style: 'anime' | 'comic'; key: string; who: FxSpeaker; words: string; colour: string; /** the mood's band (a variant picked with no recent repeat) */ band?: CutBand; /** the comic cut's device (round 3) */ comic?: ComicCutKind }
   | { kind: 'drama'; key: string; who: FxSpeaker; listener: { back: string | null; stand: string | null; me: boolean }; ms: number; /** a slow phone: no blur (filters are the costly part) */ lite?: boolean };
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -68,7 +69,7 @@ export function useChatFx(chat: string | null, opts: { group?: boolean } = {}) {
       if (plan.cutIn) {
         last.current.cut = now;
         const words = m.text.trim() ? [...m.text.trim()].slice(0, 18).join('') : MOOD_SHOUT[plan.mood] || '…';
-        setShot({ kind: 'cut', style: plan.cutStyle, key: `c${now}`, who, words, colour: MOOD_COLOUR[plan.mood], band: cutBandOf(plan.mood) });
+        setShot({ kind: 'cut', style: plan.cutStyle, key: `c${now}`, who, words, colour: MOOD_COLOUR[plan.mood], band: cutBandOf(plan.mood), ...(plan.cutStyle === 'comic' ? { comic: comicCutOf(plan.mood) } : {}) });
       } else if (plan.drama) {
         last.current.drama = now;
         setShot({ kind: 'drama', key: `d${now}`, who, listener, ms: 2600, lite: slow.current });
@@ -82,7 +83,7 @@ export function useChatFx(chat: string | null, opts: { group?: boolean } = {}) {
   const replay = useCallback((m: FxMessage, who: FxSpeaker, listener: { back: string | null; stand: string | null; me: boolean }): FxPlan => {
     const plan = fullPlan(m);
     const now = Date.now();
-    if (plan.cutIn) setShot({ kind: 'cut', style: plan.cutStyle, key: `c${now}`, who, words: m.text.trim() ? [...m.text.trim()].slice(0, 18).join('') : MOOD_SHOUT[plan.mood] || '…', colour: MOOD_COLOUR[plan.mood], band: cutBandOf(plan.mood) });
+    if (plan.cutIn) setShot({ kind: 'cut', style: plan.cutStyle, key: `c${now}`, who, words: m.text.trim() ? [...m.text.trim()].slice(0, 18).join('') : MOOD_SHOUT[plan.mood] || '…', colour: MOOD_COLOUR[plan.mood], band: cutBandOf(plan.mood), ...(plan.cutStyle === 'comic' ? { comic: comicCutOf(plan.mood) } : {}) });
     else if (plan.drama) setShot({ kind: 'drama', key: `d${now}`, who, listener, ms: 2600 });
     if (plan.sfx) playSfx(plan.sfx);
     return plan;
@@ -226,20 +227,82 @@ export function ChatFxLayer({ shot, onDone }: { shot: FxShot | null; onDone: () 
   );
 }
 
-/** the comic cut-in (ギャグ): a tilted manga panel with speed lines, the face popping, the word stamped big */
+/**
+ * The comic cut-in (ギャグ): one of six manga devices (lib/talk/comicCut.ts) — the tilted panel with colour rays, 集中線
+ * focus lines, ガーン gloom stripes, a pastel halftone burst, a diagonal split, a hard zoom into the eyes' strip. The face
+ * comes in its own way per device, the word lands with a stamp. Only transforms / opacity animate (the panels are static
+ * gradients).
+ */
+const COMIC_FONT = "'Dela Gothic One','Zen Maru Gothic',sans-serif";
 function ComicCut({ shot, out }: { shot: Extract<FxShot, { kind: 'cut' }>; out: boolean }) {
+  const kind: ComicCutKind = shot.comic ?? 'panel';
+  const face = shot.who.face ?? shot.who.stand;
+  const c = shot.colour;
+  const word = (st: React.CSSProperties, cls = 'cfx-stamp2') => (
+    <span className="absolute text-[38px] leading-[1.02]" style={{ fontFamily: COMIC_FONT, color: '#fff', WebkitTextStroke: '2px #1a2350', paintOrder: 'stroke fill', animation: `${cls} .45s .18s cubic-bezier(.2,1.8,.4,1) both`, ...st }} data-testid="chat-cutin-word">
+      {shot.words}
+    </span>
+  );
+  // a standing figure (no face picture): cropped to the bust — the figure blown up and hung from its head
+  const bust = !shot.who.face && !!shot.who.stand;
+  const img = (st: React.CSSProperties, anim: string) =>
+    face ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={face} alt="" className="absolute w-auto max-w-none object-contain" style={{ animation: anim, ...st, ...(bust ? { height: '240%', top: '-8%', bottom: 'auto' } : {}) }} />
+    ) : null;
+  const frame = 'absolute inset-0 overflow-hidden rounded-[6px] border-[3px] border-[#1a2350]';
   return (
-    <div className="absolute inset-x-3 top-[20%] h-[170px]" style={{ animation: out ? 'cfx-out .35s ease-in both' : 'cfx-in .32s cubic-bezier(.2,1.6,.4,1) both' }} data-testid="chat-cutin-comic">
-      <div className="absolute inset-0 overflow-hidden rounded-[6px] border-[3px] border-[#1a2350]" style={{ rotate: '-3deg', background: `repeating-conic-gradient(from 0deg at 30% 50%, ${shot.colour} 0deg 6deg, #fff8e6 6deg 12deg)`, boxShadow: '6px 6px 0 #1a2350' }}>
-        {shot.who.face || shot.who.stand ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={(shot.who.face ?? shot.who.stand)!} alt="" className="absolute bottom-0 left-[6%] h-[118%] w-auto object-contain" style={{ animation: 'cfx-boing .6s .1s cubic-bezier(.2,1.8,.4,1) both' }} />
-        ) : null}
-        <span className="absolute right-[6%] top-1/2 max-w-[58%] -translate-y-1/2 text-right text-[30px] leading-[1.05]" style={{ fontFamily: "'Dela Gothic One','Zen Maru Gothic',sans-serif", color: '#fff', WebkitTextStroke: '2px #1a2350', paintOrder: 'stroke fill', rotate: '-4deg', animation: 'cfx-stamp .45s .18s cubic-bezier(.2,1.8,.4,1) both' }}>
-          {shot.words}
-        </span>
-        <span className="absolute left-2 top-1.5 text-[12px] font-bold text-[#1a2350]">{shot.who.name}</span>
-      </div>
+    <div className="absolute inset-x-3 top-[20%] h-[170px]" style={{ animation: out ? 'cfx-out .35s ease-in both' : 'cfx-in .32s cubic-bezier(.2,1.6,.4,1) both' }} data-testid="chat-cutin-comic" data-comic={kind}>
+      {kind === 'panel' && (
+        <div className={frame} style={{ rotate: '-3deg', background: `repeating-conic-gradient(from 0deg at 30% 50%, ${c} 0deg 6deg, #fff8e6 6deg 12deg)`, boxShadow: '6px 6px 0 #1a2350' }}>
+          {img({ bottom: 0, left: '6%', height: '118%' }, 'cfx-boing .6s .1s cubic-bezier(.2,1.8,.4,1) both')}
+          {word({ right: '6%', top: '50%', maxWidth: '58%', textAlign: 'right', rotate: '-4deg', transform: 'translateY(-50%)' })}
+        </div>
+      )}
+      {kind === 'focus' && (
+        <div className={frame} style={{ rotate: '2deg', background: '#fffdf6', boxShadow: '6px 6px 0 #1a2350' }}>
+          <span className="absolute inset-[-40%]" style={{ background: 'repeating-conic-gradient(from 0deg at 50% 45%, #1a2350 0deg .7deg, transparent .7deg 4.2deg, #1a2350 4.2deg 4.6deg, transparent 4.6deg 9deg)', WebkitMaskImage: 'radial-gradient(ellipse 34% 38% at 50% 45%, transparent 60%, #000 100%)', maskImage: 'radial-gradient(ellipse 34% 38% at 50% 45%, transparent 60%, #000 100%)', animation: 'cfx-focus .5s ease-out both' }} />
+          {img({ bottom: '-6%', left: '50%', height: '112%', translate: '-50% 0' }, 'cfx-zoom .5s .05s cubic-bezier(.2,1.5,.4,1) both')}
+          {word({ left: '50%', bottom: '6%', translate: '-50% 0', whiteSpace: 'nowrap', fontSize: 40, color: c })}
+        </div>
+      )}
+      {kind === 'gaan' && (
+        <div className={frame} style={{ rotate: '-1.5deg', background: 'linear-gradient(180deg, #0b1236, #1c2a66 70%, #2b3a80)', boxShadow: '6px 6px 0 #070a22' }}>
+          <span className="absolute inset-0" style={{ background: 'repeating-linear-gradient(90deg, rgba(150,170,255,0) 0 14px, rgba(150,170,255,.35) 14px 16px)', WebkitMaskImage: 'linear-gradient(180deg, #000 0%, transparent 85%)', maskImage: 'linear-gradient(180deg, #000 0%, transparent 85%)', animation: 'cfx-drip .8s ease-out both' }} />
+          {img({ bottom: '-14%', left: '8%', height: '112%', filter: 'saturate(.55) brightness(.85)' }, 'cfx-sink .9s .05s cubic-bezier(.3,.6,.4,1) both')}
+          {word({ right: '7%', top: '12%', writingMode: 'vertical-rl', fontSize: 36, color: '#cfd8ff', WebkitTextStroke: '2px #070a22', maxHeight: '86%' }, 'cfx-dripword')}
+        </div>
+      )}
+      {kind === 'pop' && (
+        <div className={frame} style={{ rotate: '3deg', background: `radial-gradient(circle at 70% 50%, #fff 0 18%, transparent 19%), radial-gradient(${c} 22%, transparent 24%) 0 0 / 12px 12px, #fff4fa`, boxShadow: '6px 6px 0 #1a2350' }}>
+          <svg viewBox="0 0 100 100" className="absolute right-[2%] top-1/2 h-[150%] -translate-y-1/2" style={{ animation: 'cfx-burst .5s .1s cubic-bezier(.2,1.6,.4,1) both' }} aria-hidden>
+            <polygon points="50,2 58,30 86,14 70,40 98,50 70,60 86,86 58,70 50,98 42,70 14,86 30,60 2,50 30,40 14,14 42,30" fill="#fff36b" stroke="#1a2350" strokeWidth="2.5" strokeLinejoin="round" />
+          </svg>
+          {img({ bottom: 0, left: '4%', height: '116%' }, 'cfx-bounce .8s .1s cubic-bezier(.2,1.8,.4,1) both')}
+          {word({ right: '6%', top: '50%', textAlign: 'center', whiteSpace: 'nowrap', fontSize: 34, rotate: '-6deg', transform: 'translateY(-50%)', color: '#ff5d9e' })}
+        </div>
+      )}
+      {kind === 'split' && (
+        <div className={frame} style={{ rotate: '-2deg', background: `linear-gradient(115deg, ${c} 0 46%, #1a2350 46% 47.5%, #fff8e6 47.5%)`, boxShadow: '6px 6px 0 #1a2350' }}>
+          {img({ bottom: '-4%', left: '-6%', height: '120%' }, 'cfx-peek .55s .08s cubic-bezier(.2,1.5,.4,1) both')}
+          {word({ right: '5%', top: '50%', maxWidth: '54%', textAlign: 'right', rotate: '-8deg', transform: 'translateY(-50%) skewX(-8deg)' })}
+        </div>
+      )}
+      {kind === 'zoomin' && (
+        <div className={frame} style={{ background: '#05060f', boxShadow: '6px 6px 0 #1a2350' }}>
+          {face && (
+            // the eyes' strip: the face blown up so only the eyes' band shows, a slow push in
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={face} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: bust ? '50% 23.5%' : '50% 40%', scale: bust ? '1.7' : '1.9', transformOrigin: bust ? '50% 50%' : '50% 40%', animation: 'cfx-stare 1.4s ease-out both' }} />
+          )}
+          <span className="absolute inset-x-0 top-0 h-[22%] bg-black" />
+          <span className="absolute inset-x-0 bottom-0 h-[28%] bg-black" />
+          {word({ left: '50%', bottom: '4%', translate: '-50% 0', whiteSpace: 'nowrap', fontSize: 20, WebkitTextStroke: '1px #000', letterSpacing: '.2em' }, 'cfx-fade')}
+        </div>
+      )}
+      <span className="absolute left-2 top-1.5 z-[2] text-[12px] font-bold text-[#1a2350]" style={{ color: kind === 'gaan' || kind === 'zoomin' ? '#dfe6ff' : '#1a2350' }}>
+        {shot.who.name}
+      </span>
     </div>
   );
 }
@@ -280,6 +343,17 @@ const FX_CSS = `
 @keyframes cfx-out{to{opacity:0;transform:translateX(30%) rotate(6deg)}}
 @keyframes cfx-boing{0%{transform:translateY(40%) scale(.8)}60%{transform:translateY(-6%) scale(1.06)}100%{transform:none}}
 @keyframes cfx-stamp{0%{opacity:0;transform:translateY(-50%) scale(2.4)}100%{opacity:1;transform:translateY(-50%) scale(1)}}
+@keyframes cfx-stamp2{0%{opacity:0;scale:2.4}100%{opacity:1;scale:1}}
+@keyframes cfx-focus{0%{opacity:0;transform:scale(1.4)}100%{opacity:1;transform:scale(1)}}
+@keyframes cfx-zoom{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:none}}
+@keyframes cfx-drip{0%{transform:translateY(-30%);opacity:0}100%{transform:none;opacity:1}}
+@keyframes cfx-sink{0%{transform:translateY(-10%)}100%{transform:translateY(8%)}}
+@keyframes cfx-dripword{0%{opacity:0;transform:translateY(-40%)}100%{opacity:1;transform:none}}
+@keyframes cfx-burst{0%{opacity:0;transform:translateY(-50%) scale(.2) rotate(-40deg)}100%{opacity:1;transform:translateY(-50%) scale(1) rotate(0)}}
+@keyframes cfx-bounce{0%{transform:translateY(60%)}40%{transform:translateY(-10%)}60%{transform:translateY(4%)}80%{transform:translateY(-3%)}100%{transform:none}}
+@keyframes cfx-peek{0%{transform:translateX(-70%) rotate(-12deg)}100%{transform:none}}
+@keyframes cfx-stare{0%{transform:scale(1)}100%{transform:scale(1.12)}}
+@keyframes cfx-fade{0%{opacity:0}100%{opacity:1}}
 @keyframes dfx-in{from{opacity:0}to{opacity:1}}
 @keyframes dfx-out{to{opacity:0}}
 @keyframes dfx-bar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
