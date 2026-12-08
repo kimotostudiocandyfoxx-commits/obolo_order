@@ -1,5 +1,44 @@
-# UI art — 2026-12-07T13:01:13.268Z
+# UI art — 2026-12-08T01:09:07.471Z
 
-openai:gpt-image@2.5-sunburst / 1枚 / 約13円
+openai:gpt-image@2.5-sunburst, bytedance:seedream@5.0-flash / 40枚 / 約167円
 
-- ✅ mikiemv/hx/p1-05-r09-point-b-r6b
+- ✅ mikiemv/hx/c6-r02-two-window-r7a
+- ✅ mikiemv/hx/c6-r02-two-window-r7b
+- ✅ mikiemv/hx/c6-r08-mikie-backcu-r7a
+- ✅ mikiemv/hx/c6-r08-mikie-backcu-r7b
+- ✅ mikiemv/hx/op-op6-g05-sit-r7a
+- ✅ mikiemv/hx/op-op6-g05-sit-r7b
+- ✅ mikiemv/hx/op-op6-g11-necklace-crop-r7a
+- ✅ mikiemv/hx/op-op6-g11-necklace-crop-r7b
+- ✅ mikiemv/hx/op-op7-f1-face-crop-r7a
+- ✅ mikiemv/hx/op-op7-f1-face-crop-r7b
+- ✅ mikiemv/hx/op-op7-f2-face-crop-r7a
+- ✅ mikiemv/hx/op-op7-f2-face-crop-r7b
+- ✅ mikiemv/hx/op-op7-f3-face-crop-r7a
+- ✅ mikiemv/hx/op-op7-f3-face-crop-r7b
+- ✅ mikiemv/hx/op-op9-g01-car-aerial-r7a
+- ✅ mikiemv/hx/op-op9-g01-car-aerial-r7b
+- ✅ mikiemv/hx/op-op9-g01-car-r7a
+- ✅ mikiemv/hx/op-op9-g01-car-r7b
+- ✅ mikiemv/hx/op-op9-g07-bust-qa-r7a
+- ✅ mikiemv/hx/op-op9-g07-bust-qa-r7b
+- ✅ mikiemv/hx/op-op9-g07-face-qb-r7a
+- ✅ mikiemv/hx/op-op9-g07-face-qb-r7b
+- ✅ mikiemv/hx/op-op9-g09-gateout-r7a
+- ✅ mikiemv/hx/op-op9-g09-gateout-r7b
+- ✅ mikiemv/hx/p1-05-01b-listen-r7a
+- ✅ mikiemv/hx/p1-05-01b-listen-r7b
+- ✅ mikiemv/hx/p1-05-07-souta-dream-r7a
+- ✅ mikiemv/hx/p1-05-07-souta-dream-r7b
+- ✅ mikiemv/hx/p1-05-r02-ecu-r7a
+- ✅ mikiemv/hx/p1-05-r02-ecu-r7b
+- ✅ mikiemv/hx/p2-11-05-door-r7a
+- ✅ mikiemv/hx/p2-11-05-door-r7b
+- ✅ mikiemv/hx/p2-13-08a-judgea-v3-r7a
+- ✅ mikiemv/hx/p2-13-08a-judgea-v3-r7b
+- ✅ mikiemv/hx/p2-18-01-exit-r7a
+- ✅ mikiemv/hx/p2-18-01-exit-r7b
+- ✅ mikiemv/hx/p2-18-04s-rina-r7a
+- ✅ mikiemv/hx/p2-18-04s-rina-r7b
+- ✅ mikiemv/hx/p2-19-02-yui-tvoff-r7a
+- ✅ mikiemv/hx/p2-19-02-yui-tvoff-r7b
