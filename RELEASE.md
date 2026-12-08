@@ -59,3 +59,4 @@
 - R55 2026-12-07T08:02Z 97352170 — Jupiter ショータイム (fly / climb the great tree, makers' butterflies, art reveal with anime cut-in), race anime cut-in and smoother iPad drawing, tilt steering rebuilt, cypher words without the glow seam, UI audit fixes, even sound levels
 - R56 2026-12-07T10:10Z 60f149e6 — Jupiter 森の旅 (one journey through sky, forest, floor and tree) and パーティー (makers flip their art for you on the beat), voices on catch, clean cut-out cut-in, race scenery that changes every two picks, rotating placeholder beats per mode
 - R57 2026-12-07T12:20Z abdd5756 — Mercury show (船のパレード, 島めぐり) and Jupiter butterflies that flap only their wings like the home
+- R58 2026-12-08T01:13Z d0f1592a — 火星・金星・海王星・冥王星・天王星のショー（見て楽しむ／動かして遊ぶ）、全惑星チェック2回分の直し
