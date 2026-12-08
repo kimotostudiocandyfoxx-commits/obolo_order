@@ -1,0 +1,556 @@
+{
+  "note": "依頼主 2026-12-09：自分の姿のガチャ v3 の作り直し（フード＋サングラス、落ち着いた色に1色だけ差し色、4.5頭身）。架空の人物（合成）だけ。hs = 8つの見た目、hsb = いちばん弱い組の改善1回。",
+  "dir": "../../../design/cast/look-v4",
+  "png": false,
+  "always": "",
+  "redo": [],
+  "ledger": "design/cast/look-v4/costs.md",
+  "budgetYen": 200,
+  "expectYen": 0,
+  "items": [
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-b-blue-neptune-cat-01",
+      "ja": "16歳・男の子 blue/neptune cat hoodie",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): an OVERSIZED plain pullover hoodie with the hood UP, a big kangaroo pocket and long sleeves, relaxed straight trousers, simple chunky sneakers; face and fringe visible under the hood. SUNGLASSES always on: small round sunglasses with thin metal frames and black lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: big pointed triangular cat ears sewn on the hood; little cat-face and paw-print motifs on a detail or two. Must read: the hood up with the ears, the small round black sunglasses, the oversized silhouette. Pose: hands in the hoodie pocket, weight on one leg, a relaxed cool look. Unisex cut: relaxed, gender-neutral. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm black outfit; the ONE accent is deep royal blue (#2F5BD3) on the hoodie drawstrings and a thin cuff stripe only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-b-blue-neptune-cat-02",
+      "ja": "16歳・男の子 blue/neptune cat layered",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a zip hoodie with the hood UP worn under an open short coach jacket, a plain tee, tapered trousers, clean low sneakers; face and fringe visible under the hood. SUNGLASSES always on: thin rectangular sunglasses with smoke-grey lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: big pointed triangular cat ears sewn on the hood; little cat-face and paw-print motifs on a detail or two. Must read: the hood up under the open jacket, the slim rectangular smoke sunglasses. Pose: one hand in a jacket pocket, the other relaxed, chin slightly up. Cool cut: straight clean lines, trousers, boots or simple chunky sneakers. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm charcoal grey outfit; the ONE accent is deep royal blue (#2F5BD3) on the zip hoodie only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-b-blue-neptune-cat-03",
+      "ja": "16歳・男の子 blue/neptune cat shell",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a matte technical shell anorak with the hood UP and a high zipped collar, a small chest pocket, slim utility trousers, sock-sneakers; face and fringe visible under the hood. SUNGLASSES always on: sleek wraparound shield sunglasses, one mirrored lens, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: big pointed triangular cat ears sewn on the hood; little cat-face and paw-print motifs on a detail or two. Must read: the high-collared hood with the ears, the sleek shield sunglasses. Pose: hands relaxed at the sides, a calm confident look. Cool cut: straight clean lines, trousers, boots or simple chunky sneakers. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm deep navy outfit; the ONE accent is deep royal blue (#2F5BD3) on the zip pulls and a thin trim line on the anorak only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-b-blue-neptune-cat-04",
+      "ja": "16歳・男の子 blue/neptune cat robe",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a long plain matte hooded robe with the hood UP, open over a simple dark top and trousers, a cord belt, simple boots; quiet and mystical; face and fringe visible under the hood. SUNGLASSES always on: oval thin-gold-frame sunglasses, lenses tinted in the key colour, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: big pointed triangular cat ears sewn on the hood, and a long slender cat tail; little cat-face and paw-print motifs on a detail or two. Must read: the deep hood with the ears, the tinted oval sunglasses, the long plain robe. Pose: hands loosely together in front, a calm mysterious look. Unisex cut: relaxed, gender-neutral. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm off-white outfit; the ONE accent is deep royal blue (#2F5BD3) on the robe lining and the lens tint only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-b-blue-neptune-cat-05",
+      "ja": "16歳・男の子 blue/neptune cat cape",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a short waist-length hooded cape with the hood UP over a plain knit sweater, straight trousers, simple boots; face and fringe visible under the hood. SUNGLASSES always on: soft cat-eye sunglasses with dark lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: big pointed triangular cat ears sewn on the hood, and a long slender cat tail; little cat-face and paw-print motifs on a detail or two. Must read: the short hooded cape with the ears, the soft cat-eye sunglasses. Pose: one hand at the cape edge by the chest, a small smile. Cool cut: straight clean lines, trousers, boots or simple chunky sneakers. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm olive outfit; the ONE accent is deep royal blue (#2F5BD3) on the cape only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-b-blue-neptune-cat-06",
+      "ja": "16歳・男の子 blue/neptune cat coat",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a clean knee-length hooded coat with the hood UP, plain trousers, simple boots; short legs even under the coat; face and fringe visible under the hood. SUNGLASSES always on: aviator sunglasses with thin dark frames and gradient lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: big pointed triangular cat ears sewn on the hood; little cat-face and paw-print motifs on a detail or two. Must read: the hooded coat with the ears, the aviator sunglasses. Pose: hands in the coat pockets, a knowing half-smile. Cool cut: straight clean lines, trousers, boots or simple chunky sneakers. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm heather grey outfit; the ONE accent is deep royal blue (#2F5BD3) on a thin piping on the coat and the coat lining only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-b-blue-neptune-cat-07",
+      "ja": "16歳・男の子 blue/neptune cat knit",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a chunky knit snood hood pulled up over the head, a cosy oversized knit cardigan over a plain top, relaxed trousers or a simple skirt over leggings, soft boots; face and fringe visible under the hood. SUNGLASSES always on: half-rim sunglasses with lightly tinted lenses showing the eyes, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: big pointed triangular cat ears sewn on the hood; little cat-face and paw-print motifs on a detail or two. Must read: the chunky knit hood with the ears, the half-rim tinted sunglasses. Pose: hands half hidden in the long sleeves, a soft smile. Cool cut: straight clean lines, trousers, boots or simple chunky sneakers. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm black and charcoal outfit; the ONE accent is deep royal blue (#2F5BD3) on the knit hood only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-b-blue-neptune-cat-08",
+      "ja": "16歳・男の子 blue/neptune cat poncho",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-b.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: short dark brown messy hair, black rectangular glasses, a slim face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a plain hooded poncho with the hood UP falling to the hips, a simple long-sleeve top under it, slim trousers, simple sneakers; face and fringe visible under the hood. SUNGLASSES always on: flat-top square sunglasses with black lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a cat: big pointed triangular cat ears sewn on the hood, and a long slender cat tail; little cat-face and paw-print motifs on a detail or two. Must read: the hooded poncho with the ears, the flat-top black sunglasses. Pose: arms relaxed under the poncho, a cool little smile. Cool cut: straight clean lines, trousers, boots or simple chunky sneakers. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm navy and off-white outfit; the ONE accent is deep royal blue (#2F5BD3) on the poncho hem band only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-blue-neptune-fox-01",
+      "ja": "18歳・女の子 blue/neptune fox hoodie",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): an OVERSIZED plain pullover hoodie with the hood UP, a big kangaroo pocket and long sleeves, relaxed straight trousers, simple chunky sneakers; face and fringe visible under the hood. SUNGLASSES always on: small round sunglasses with thin metal frames and black lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: big big pointed fox ears with fluffy white inner fur sewn on the hood; little fox-face motifs on a detail or two. Must read: the hood up with the ears, the small round black sunglasses, the oversized silhouette. Pose: hands in the hoodie pocket, weight on one leg, a relaxed cool look. Unisex cut: relaxed, gender-neutral. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm black outfit; the ONE accent is deep royal blue (#2F5BD3) on the hoodie drawstrings and a thin cuff stripe only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-blue-neptune-fox-02",
+      "ja": "18歳・女の子 blue/neptune fox layered",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a zip hoodie with the hood UP worn under an open short coach jacket, a plain tee, tapered trousers, clean low sneakers; face and fringe visible under the hood. SUNGLASSES always on: thin rectangular sunglasses with smoke-grey lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: big big pointed fox ears with fluffy white inner fur sewn on the hood; little fox-face motifs on a detail or two. Must read: the hood up under the open jacket, the slim rectangular smoke sunglasses. Pose: one hand in a jacket pocket, the other relaxed, chin slightly up. Soft cute cut: rounder shapes, a short skirt or shorts over leggings, simple shoes; no frills or bows. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm charcoal grey outfit; the ONE accent is deep royal blue (#2F5BD3) on the zip hoodie only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-blue-neptune-fox-03",
+      "ja": "18歳・女の子 blue/neptune fox shell",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a matte technical shell anorak with the hood UP and a high zipped collar, a small chest pocket, slim utility trousers, sock-sneakers; face and fringe visible under the hood. SUNGLASSES always on: sleek wraparound shield sunglasses, one mirrored lens, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: big big pointed fox ears with fluffy white inner fur sewn on the hood; little fox-face motifs on a detail or two. Must read: the high-collared hood with the ears, the sleek shield sunglasses. Pose: hands relaxed at the sides, a calm confident look. Soft cute cut: rounder shapes, a short skirt or shorts over leggings, simple shoes; no frills or bows. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm deep navy outfit; the ONE accent is deep royal blue (#2F5BD3) on the zip pulls and a thin trim line on the anorak only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-blue-neptune-fox-04",
+      "ja": "18歳・女の子 blue/neptune fox robe",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a long plain matte hooded robe with the hood UP, open over a simple dark top and trousers, a cord belt, simple boots; quiet and mystical; face and fringe visible under the hood. SUNGLASSES always on: oval thin-gold-frame sunglasses, lenses tinted in the key colour, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: big big pointed fox ears with fluffy white inner fur sewn on the hood, and a big bushy fox tail with a white tip; little fox-face motifs on a detail or two. Must read: the deep hood with the ears, the tinted oval sunglasses, the long plain robe. Pose: hands loosely together in front, a calm mysterious look. Unisex cut: relaxed, gender-neutral. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm off-white outfit; the ONE accent is deep royal blue (#2F5BD3) on the robe lining and the lens tint only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-blue-neptune-fox-05",
+      "ja": "18歳・女の子 blue/neptune fox cape",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a short waist-length hooded cape with the hood UP over a plain knit sweater, straight trousers, simple boots; face and fringe visible under the hood. SUNGLASSES always on: soft cat-eye sunglasses with dark lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: big big pointed fox ears with fluffy white inner fur sewn on the hood, and a big bushy fox tail with a white tip; little fox-face motifs on a detail or two. Must read: the short hooded cape with the ears, the soft cat-eye sunglasses. Pose: one hand at the cape edge by the chest, a small smile. Soft cute cut: rounder shapes, a short skirt or shorts over leggings, simple shoes; no frills or bows. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm olive outfit; the ONE accent is deep royal blue (#2F5BD3) on the cape only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-blue-neptune-fox-06",
+      "ja": "18歳・女の子 blue/neptune fox coat",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a clean knee-length hooded coat with the hood UP, plain trousers, simple boots; short legs even under the coat; face and fringe visible under the hood. SUNGLASSES always on: aviator sunglasses with thin dark frames and gradient lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: big big pointed fox ears with fluffy white inner fur sewn on the hood; little fox-face motifs on a detail or two. Must read: the hooded coat with the ears, the aviator sunglasses. Pose: hands in the coat pockets, a knowing half-smile. Soft cute cut: rounder shapes, a short skirt or shorts over leggings, simple shoes; no frills or bows. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm heather grey outfit; the ONE accent is deep royal blue (#2F5BD3) on a thin piping on the coat and the coat lining only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-blue-neptune-fox-07",
+      "ja": "18歳・女の子 blue/neptune fox knit",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a chunky knit snood hood pulled up over the head, a cosy oversized knit cardigan over a plain top, relaxed trousers or a simple skirt over leggings, soft boots; face and fringe visible under the hood. SUNGLASSES always on: half-rim sunglasses with lightly tinted lenses showing the eyes, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: big big pointed fox ears with fluffy white inner fur sewn on the hood; little fox-face motifs on a detail or two. Must read: the chunky knit hood with the ears, the half-rim tinted sunglasses. Pose: hands half hidden in the long sleeves, a soft smile. Soft cute cut: rounder shapes, a short skirt or shorts over leggings, simple shoes; no frills or bows. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm black and charcoal outfit; the ONE accent is deep royal blue (#2F5BD3) on the knit hood only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-blue-neptune-fox-08",
+      "ja": "18歳・女の子 blue/neptune fox poncho",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a plain hooded poncho with the hood UP falling to the hips, a simple long-sleeve top under it, slim trousers, simple sneakers; face and fringe visible under the hood. SUNGLASSES always on: flat-top square sunglasses with black lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a fox: big big pointed fox ears with fluffy white inner fur sewn on the hood, and a big bushy fox tail with a white tip; little fox-face motifs on a detail or two. Must read: the hooded poncho with the ears, the flat-top black sunglasses. Pose: arms relaxed under the poncho, a cool little smile. Soft cute cut: rounder shapes, a short skirt or shorts over leggings, simple shoes; no frills or bows. At most one tiny planet detail (a magical deep sea (not scary)). Colour: calm navy and off-white outfit; the ONE accent is deep royal blue (#2F5BD3) on the poncho hem band only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-white-earth-rabbit-01",
+      "ja": "18歳・女の子 white/earth rabbit hoodie",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): an OVERSIZED plain pullover hoodie with the hood UP, a big kangaroo pocket and long sleeves, relaxed straight trousers, simple chunky sneakers; face and fringe visible under the hood. SUNGLASSES always on: small round sunglasses with thin metal frames and black lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: big long upright rabbit ears (one may flop softly) sewn on the hood; little bunny-face motifs on a detail or two. Must read: the hood up with the ears, the small round black sunglasses, the oversized silhouette. Pose: hands in the hoodie pocket, weight on one leg, a relaxed cool look. Unisex cut: relaxed, gender-neutral. At most one tiny planet detail (the secret society temple). Colour: calm black outfit; the ONE accent is pure snowy white (#F5F2EA) on the hoodie drawstrings and a thin cuff stripe only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-white-earth-rabbit-02",
+      "ja": "18歳・女の子 white/earth rabbit layered",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a zip hoodie with the hood UP worn under an open short coach jacket, a plain tee, tapered trousers, clean low sneakers; face and fringe visible under the hood. SUNGLASSES always on: thin rectangular sunglasses with smoke-grey lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: big long upright rabbit ears (one may flop softly) sewn on the hood; little bunny-face motifs on a detail or two. Must read: the hood up under the open jacket, the slim rectangular smoke sunglasses. Pose: one hand in a jacket pocket, the other relaxed, chin slightly up. Soft cute cut: rounder shapes, a short skirt or shorts over leggings, simple shoes; no frills or bows. At most one tiny planet detail (the secret society temple). Colour: calm charcoal grey outfit; the ONE accent is pure snowy white (#F5F2EA) on the zip hoodie only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-white-earth-rabbit-03",
+      "ja": "18歳・女の子 white/earth rabbit shell",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a matte technical shell anorak with the hood UP and a high zipped collar, a small chest pocket, slim utility trousers, sock-sneakers; face and fringe visible under the hood. SUNGLASSES always on: sleek wraparound shield sunglasses, one mirrored lens, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: big long upright rabbit ears (one may flop softly) sewn on the hood; little bunny-face motifs on a detail or two. Must read: the high-collared hood with the ears, the sleek shield sunglasses. Pose: hands relaxed at the sides, a calm confident look. Soft cute cut: rounder shapes, a short skirt or shorts over leggings, simple shoes; no frills or bows. At most one tiny planet detail (the secret society temple). Colour: calm deep navy outfit; the ONE accent is pure snowy white (#F5F2EA) on the zip pulls and a thin trim line on the anorak only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-white-earth-rabbit-04",
+      "ja": "18歳・女の子 white/earth rabbit robe",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a long plain matte hooded robe with the hood UP, open over a simple dark top and trousers, a cord belt, simple boots; quiet and mystical; face and fringe visible under the hood. SUNGLASSES always on: oval thin-gold-frame sunglasses, lenses tinted in the key colour, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: big long upright rabbit ears (one may flop softly) sewn on the hood, and a round fluffy pom-pom bunny tail; little bunny-face motifs on a detail or two. Must read: the deep hood with the ears, the tinted oval sunglasses, the long plain robe. Pose: hands loosely together in front, a calm mysterious look. Unisex cut: relaxed, gender-neutral. At most one tiny planet detail (the secret society temple). Colour: calm off-white outfit; the ONE accent is pure snowy white (#F5F2EA) on the robe lining and the lens tint only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-white-earth-rabbit-05",
+      "ja": "18歳・女の子 white/earth rabbit cape",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a short waist-length hooded cape with the hood UP over a plain knit sweater, straight trousers, simple boots; face and fringe visible under the hood. SUNGLASSES always on: soft cat-eye sunglasses with dark lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: big long upright rabbit ears (one may flop softly) sewn on the hood, and a round fluffy pom-pom bunny tail; little bunny-face motifs on a detail or two. Must read: the short hooded cape with the ears, the soft cat-eye sunglasses. Pose: one hand at the cape edge by the chest, a small smile. Soft cute cut: rounder shapes, a short skirt or shorts over leggings, simple shoes; no frills or bows. At most one tiny planet detail (the secret society temple). Colour: calm olive outfit; the ONE accent is pure snowy white (#F5F2EA) on the cape only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-white-earth-rabbit-06",
+      "ja": "18歳・女の子 white/earth rabbit coat",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a clean knee-length hooded coat with the hood UP, plain trousers, simple boots; short legs even under the coat; face and fringe visible under the hood. SUNGLASSES always on: aviator sunglasses with thin dark frames and gradient lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: big long upright rabbit ears (one may flop softly) sewn on the hood; little bunny-face motifs on a detail or two. Must read: the hooded coat with the ears, the aviator sunglasses. Pose: hands in the coat pockets, a knowing half-smile. Soft cute cut: rounder shapes, a short skirt or shorts over leggings, simple shoes; no frills or bows. At most one tiny planet detail (the secret society temple). Colour: calm heather grey outfit; the ONE accent is pure snowy white (#F5F2EA) on a thin piping on the coat and the coat lining only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-white-earth-rabbit-07",
+      "ja": "18歳・女の子 white/earth rabbit knit",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a chunky knit snood hood pulled up over the head, a cosy oversized knit cardigan over a plain top, relaxed trousers or a simple skirt over leggings, soft boots; face and fringe visible under the hood. SUNGLASSES always on: half-rim sunglasses with lightly tinted lenses showing the eyes, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: big long upright rabbit ears (one may flop softly) sewn on the hood; little bunny-face motifs on a detail or two. Must read: the chunky knit hood with the ears, the half-rim tinted sunglasses. Pose: hands half hidden in the long sleeves, a soft smile. Soft cute cut: rounder shapes, a short skirt or shorts over leggings, simple shoes; no frills or bows. At most one tiny planet detail (the secret society temple). Colour: calm black and charcoal outfit; the ONE accent is pure snowy white (#F5F2EA) on the knit hood only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-c-white-earth-rabbit-08",
+      "ja": "18歳・女の子 white/earth rabbit poncho",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-c.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a plain hooded poncho with the hood UP falling to the hips, a simple long-sleeve top under it, slim trousers, simple sneakers; face and fringe visible under the hood. SUNGLASSES always on: flat-top square sunglasses with black lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a rabbit: big long upright rabbit ears (one may flop softly) sewn on the hood, and a round fluffy pom-pom bunny tail; little bunny-face motifs on a detail or two. Must read: the hooded poncho with the ears, the flat-top black sunglasses. Pose: arms relaxed under the poncho, a cool little smile. Soft cute cut: rounder shapes, a short skirt or shorts over leggings, simple shoes; no frills or bows. At most one tiny planet detail (the secret society temple). Colour: calm navy and off-white outfit; the ONE accent is pure snowy white (#F5F2EA) on the poncho hem band only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-e-white-earth-bear-01",
+      "ja": "20歳・中性的 white/earth bear hoodie",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): an OVERSIZED plain pullover hoodie with the hood UP, a big kangaroo pocket and long sleeves, relaxed straight trousers, simple chunky sneakers; face and fringe visible under the hood. SUNGLASSES always on: small round sunglasses with thin metal frames and black lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: big BIG round fluffy bear ears clear above the hair sewn on the hood; little bear-face motifs on a detail or two. Must read: the hood up with the ears, the small round black sunglasses, the oversized silhouette. Pose: hands in the hoodie pocket, weight on one leg, a relaxed cool look. Unisex cut: relaxed, gender-neutral. At most one tiny planet detail (the secret society temple). Colour: calm black outfit; the ONE accent is pure snowy white (#F5F2EA) on the hoodie drawstrings and a thin cuff stripe only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-e-white-earth-bear-02",
+      "ja": "20歳・中性的 white/earth bear layered",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a zip hoodie with the hood UP worn under an open short coach jacket, a plain tee, tapered trousers, clean low sneakers; face and fringe visible under the hood. SUNGLASSES always on: thin rectangular sunglasses with smoke-grey lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: big BIG round fluffy bear ears clear above the hair sewn on the hood; little bear-face motifs on a detail or two. Must read: the hood up under the open jacket, the slim rectangular smoke sunglasses. Pose: one hand in a jacket pocket, the other relaxed, chin slightly up. Unisex cut: relaxed, gender-neutral. At most one tiny planet detail (the secret society temple). Colour: calm charcoal grey outfit; the ONE accent is pure snowy white (#F5F2EA) on the zip hoodie only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-e-white-earth-bear-03",
+      "ja": "20歳・中性的 white/earth bear shell",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a matte technical shell anorak with the hood UP and a high zipped collar, a small chest pocket, slim utility trousers, sock-sneakers; face and fringe visible under the hood. SUNGLASSES always on: sleek wraparound shield sunglasses, one mirrored lens, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: big BIG round fluffy bear ears clear above the hair sewn on the hood; little bear-face motifs on a detail or two. Must read: the high-collared hood with the ears, the sleek shield sunglasses. Pose: hands relaxed at the sides, a calm confident look. Unisex cut: relaxed, gender-neutral. At most one tiny planet detail (the secret society temple). Colour: calm deep navy outfit; the ONE accent is pure snowy white (#F5F2EA) on the zip pulls and a thin trim line on the anorak only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-e-white-earth-bear-04",
+      "ja": "20歳・中性的 white/earth bear robe",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a long plain matte hooded robe with the hood UP, open over a simple dark top and trousers, a cord belt, simple boots; quiet and mystical; face and fringe visible under the hood. SUNGLASSES always on: oval thin-gold-frame sunglasses, lenses tinted in the key colour, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: big BIG round fluffy bear ears clear above the hair sewn on the hood, and a round fluffy bear tail; little bear-face motifs on a detail or two. Must read: the deep hood with the ears, the tinted oval sunglasses, the long plain robe. Pose: hands loosely together in front, a calm mysterious look. Unisex cut: relaxed, gender-neutral. At most one tiny planet detail (the secret society temple). Colour: calm off-white outfit; the ONE accent is pure snowy white (#F5F2EA) on the robe lining and the lens tint only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-e-white-earth-bear-05",
+      "ja": "20歳・中性的 white/earth bear cape",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a short waist-length hooded cape with the hood UP over a plain knit sweater, straight trousers, simple boots; face and fringe visible under the hood. SUNGLASSES always on: soft cat-eye sunglasses with dark lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: big BIG round fluffy bear ears clear above the hair sewn on the hood, and a round fluffy bear tail; little bear-face motifs on a detail or two. Must read: the short hooded cape with the ears, the soft cat-eye sunglasses. Pose: one hand at the cape edge by the chest, a small smile. Unisex cut: relaxed, gender-neutral. At most one tiny planet detail (the secret society temple). Colour: calm olive outfit; the ONE accent is pure snowy white (#F5F2EA) on the cape only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-e-white-earth-bear-06",
+      "ja": "20歳・中性的 white/earth bear coat",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a clean knee-length hooded coat with the hood UP, plain trousers, simple boots; short legs even under the coat; face and fringe visible under the hood. SUNGLASSES always on: aviator sunglasses with thin dark frames and gradient lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: big BIG round fluffy bear ears clear above the hair sewn on the hood; little bear-face motifs on a detail or two. Must read: the hooded coat with the ears, the aviator sunglasses. Pose: hands in the coat pockets, a knowing half-smile. Unisex cut: relaxed, gender-neutral. At most one tiny planet detail (the secret society temple). Colour: calm heather grey outfit; the ONE accent is pure snowy white (#F5F2EA) on a thin piping on the coat and the coat lining only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-e-white-earth-bear-07",
+      "ja": "20歳・中性的 white/earth bear knit",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a chunky knit snood hood pulled up over the head, a cosy oversized knit cardigan over a plain top, relaxed trousers or a simple skirt over leggings, soft boots; face and fringe visible under the hood. SUNGLASSES always on: half-rim sunglasses with lightly tinted lenses showing the eyes, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: big BIG round fluffy bear ears clear above the hair sewn on the hood; little bear-face motifs on a detail or two. Must read: the chunky knit hood with the ears, the half-rim tinted sunglasses. Pose: hands half hidden in the long sleeves, a soft smile. Unisex cut: relaxed, gender-neutral. At most one tiny planet detail (the secret society temple). Colour: calm black and charcoal outfit; the ONE accent is pure snowy white (#F5F2EA) on the knit hood only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    },
+    {
+      "always": false,
+      "size": [
+        1248,
+        1664
+      ],
+      "id": "hs-e-white-earth-bear-08",
+      "ja": "20歳・中性的 white/earth bear poncho",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "refs": [
+        "design/style-samples/human/ref-e.jpg",
+        "design/look-v3/proportion-45.png"
+      ],
+      "prompt": "Rules: modest; no text or logos; an original design copying no character or brand. ONE character, FULL BODY head to shoes, space above and below, centred, front three-quarter view. EMPTY HANDS, nothing held (no wand, weapon, book, lantern, mic, phone, card, balloon); no hat, helmet or goggles. Background: flat solid pure magenta (#FF00FF) edge to edge, no gradient, floor or shadow; nothing on the character in that colour. Draw (never photograph) the person in the FIRST reference picture like a skilled caricature illustrator, so friends say \"that's them\" at a glance: hairstyle, fringe and HAIR COLOUR; glasses and accessories; skin tone (faithful, never lightened); face, eyebrow and eye shape. Never change ethnicity or age; not their clothes. This person: a sleek jaw-length black-and-teal two-tone wolf cut, one small black ear cuff, a narrow face. Body: a stylish SD figure EXACTLY 4.5 heads tall (head, crown to chin, = 1/4.5 of the height): large head, compact torso, SHORT legs (about 2 heads), small hands and feet; not a baby chibi, and NOT tall: no long legs, no fashion-model or realistic 6–8-head proportions; short legs even under long coats. The LAST reference picture (a grey silhouette) is ONLY a proportion guide: copy its head-to-body ratio, nothing else. Look, simple and cool on an ordinary person (no costume): a plain hooded poncho with the hood UP falling to the hips, a simple long-sleeve top under it, slim trousers, simple sneakers; face and fringe visible under the hood. SUNGLASSES always on: flat-top square sunglasses with black lenses, never comic; if the person wears glasses, these sunglasses replace them; the eyes faintly show through the lenses. ANIMAL, obvious even as a tiny thumbnail and clearly a bear: big BIG round fluffy bear ears clear above the hair sewn on the hood, and a round fluffy bear tail; little bear-face motifs on a detail or two. Must read: the hooded poncho with the ears, the flat-top black sunglasses. Pose: arms relaxed under the poncho, a cool little smile. Unisex cut: relaxed, gender-neutral. At most one tiny planet detail (the secret society temple). Colour: calm navy and off-white outfit; the ONE accent is pure snowy white (#F5F2EA) on the poncho hem band only, small and clean; never loud or many colours. Art: crisp TV-anime key-visual cel shading: clean confident lineart; rich deep colours (calm tones rendered rich, never pale, watercolour or coloured-pencil); hard-edged shadows one step deeper, bright rim light, glossy eyes; never realistic or 3D. Avoid: props in hand, hats, a costume look, frills, loud patterns, many colours, novelty or comic glasses, clutter, pale colour."
+    }
+  ]
+}

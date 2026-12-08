@@ -68,10 +68,10 @@ function sheet(person: P, colour: string, planet: string, animal: string) {
   const p = PEOPLE[person];
   const lean = leanOf(undefined, p.guess);
   const f = PLANET_FLAVOURS[planet];
-  const { key } = lookGachaPromptV3({ archetype: `${planet}-v3-street`, colour, animal, photo: true, lean, caption: p.caption });
+  const { key } = lookGachaPromptV3({ archetype: `${planet}-v3-${LOOKS_V3[0].id}`, colour, animal, photo: true, lean, caption: p.caption });
   const a = lookAnimal(animal)!;
   // the painter keeps 3,000 characters: each look in short, its animal form in a few words
-  const form = { ears: 'real ears + tail', hood: 'ears on the hood', headband: 'ear headband + tail', tail: 'real ears + BIG tail' } as const;
+  const form = { ears: "real ears + tail", hood: "ears on the hood", hoodtail: "ears on the hood + tail", headband: "ear headband + tail", tail: "real ears + BIG tail" } as const;
   const looks = LOOKS_V3.map((t, i) => `${i + 1}) ${t.design.split(':')[1]?.split(',').slice(0, 2).join(',').trim()} [${form[t.animal]}]`).join('; ');
   void lookV3AnimalLine;
   const cut = lean === 'cute' ? 'Cute cut: skirts or short dresses, frills, bows (two of the eight unisex).' : lean === 'cool' ? 'Cool cut: sharp, trousers, boots.' : 'Unisex cut.';

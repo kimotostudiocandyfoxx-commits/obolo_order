@@ -10,6 +10,7 @@ import { PLANET_FLAVOURS, type LookLean } from './lookGachaV2';
  *     (real ears, ears on a hood, an ear headband, a tail…), always clearly readable at phone size;
  *  2. LOOKS ONLY: no roles or jobs (no knight, pilot, scholar…) and no role names anywhere — eight attractive looks for
  *     15–20-year-olds in eight different vibes (the vibe names below are internal only, never shown);
+ *  (2026-12-09) HOOD + SUNGLASSES: the eight became eight hoods x eight sunglasses in calm colours (LOOKS_V3 below);
  *  3. NOTHING IN THE HANDS: no wands, swords, books, lanterns, mics, helmets or hats; hands relaxed in simple poses;
  *  4. RICHER COLOUR: crisp anime cel shading, confident lineart, saturated colours, one-step-deeper shadows, rim light;
  *  5. (coordinator, from the client's look at the v2 samples, measured at 5.7–6.8 heads) a real 4.5-head figure: the
@@ -73,8 +74,12 @@ export const LOOK_V3_PROPORTION_REF = 'look-proportion-45.png';
 
 // --- the eight looks ------------------------------------------------------------------------------------------------
 
-/** how the animal shows in one look (the 8 vary it) */
-export type AnimalForm = 'ears' | 'hood' | 'headband' | 'tail';
+/**
+ * how the animal shows in one look. Client 2026-12-09 (hood + sunglasses): the ears go ON THE HOOD — `hood` the ears
+ * only, `hoodtail` the hood's ears and a tail; `ears` / `headband` / `tail` stay for a hood worn down (not used by the
+ * eight now).
+ */
+export type AnimalForm = 'ears' | 'hood' | 'hoodtail' | 'headband' | 'tail';
 
 export interface LookV3 {
   id: string;
@@ -85,112 +90,133 @@ export interface LookV3 {
   unisex?: boolean;
   /** the outfit, worn only: nothing held, no hats or helmets */
   design: string;
-  /** where the key colour goes */
+  /** the look's sunglasses (client 2026-12-09: every look wears them, never novelty glasses) */
+  shades: string;
+  /** where the key colour goes: ONE accent only */
   keyOn: string;
   /** the bold elements that must read as a small phone thumbnail */
   signature: string;
-  /** how the animal shows (the 8 vary it) */
+  /** how the animal shows (on the hood) */
   animal: AnimalForm;
   /** the relaxed, empty-handed pose */
   pose: string;
   cut: Record<LookLean, string>;
 }
 
-const CUT_COOL = 'Cool cut: sharp straight lines, trousers, boots or chunky sneakers.';
-const CUT_CUTE = 'Clearly CUTE cut: a skirt or short dress with a layered hem, frills or puff sleeves, knee socks, platform shoes, bows.';
-const CUT_MIX = 'Unisex cut: relaxed, layered, gender-neutral.';
+/**
+ * The cuts (client 2026-12-09: plain-looking members look out of place in loud costumes) — the lean changes the line,
+ * never adds frills or a costume.
+ */
+const CUT_COOL = 'Cool cut: straight clean lines, trousers, boots or simple chunky sneakers.';
+const CUT_CUTE = 'Soft cute cut: rounder shapes, a short skirt or shorts over leggings, simple shoes; no frills or bows.';
+const CUT_MIX = 'Unisex cut: relaxed, gender-neutral.';
 const CUTS: Record<LookLean, string> = { cool: CUT_COOL, cute: CUT_CUTE, mix: CUT_MIX };
 const UNISEX: Record<LookLean, string> = { cool: CUT_MIX, cute: CUT_MIX, mix: CUT_MIX };
 
+/**
+ * Client 2026-12-09: most v3 outfits looked ダサい — loud, costume-like looks only suit very good-looking people, and
+ * most members are ordinary-looking, often with plain black hair. The safe formula that is always cool: a HOOD and
+ * SUNGLASSES. So the eight are eight different hoods × eight different sunglasses, in calm colours (black, charcoal,
+ * navy, off-white, olive, grey) with the chosen colour as ONE accent; clean streetwear / quiet mystic silhouettes, few
+ * details, no costume.
+ */
 export const LOOKS_V3: readonly LookV3[] = [
   {
-    id: 'street',
-    vibe: 'cosmic street',
+    id: 'hoodie',
+    vibe: 'oversized pullover hoodie',
     tone: 'mix',
     unisex: true,
-    design: 'cosmic streetwear: an oversized zip hoodie with the hood UP, a cropped puffer vest over it, a graphic of planets and orbit lines (no letters), wide strappy cargo pants, chunky high-tops, a chain belt',
-    keyOn: 'the puffer vest',
-    signature: 'the hood up with the ears, the chunky sneakers, the orbit-line graphic',
+    design: 'an OVERSIZED plain pullover hoodie with the hood UP, a big kangaroo pocket and long sleeves, relaxed straight trousers, simple chunky sneakers',
+    shades: 'small round sunglasses with thin metal frames and black lenses',
+    keyOn: 'the hoodie drawstrings and a thin cuff stripe',
+    signature: 'the hood up with the ears, the small round black sunglasses, the oversized silhouette',
     animal: 'hood',
-    pose: 'hands in the hoodie pocket, weight on one leg, a cool little smile',
+    pose: 'hands in the hoodie pocket, weight on one leg, a relaxed cool look',
     cut: UNISEX,
   },
   {
-    id: 'gothic',
-    vibe: 'gothic mystic',
+    id: 'layered',
+    vibe: 'zip hoodie under a jacket',
     tone: 'cool',
-    design: 'gothic mystic fashion: a long layered coat with a high collar and a short shoulder cape, silver crescent clasps, a lace-trimmed shirt with a ribbon tie, a corset belt, buckled platform boots',
-    keyOn: 'the cape and the coat lining',
-    signature: 'the high collar and the short cape',
-    animal: 'ears',
-    pose: 'one hand lightly at the collar, the other relaxed at the side, a calm mysterious look',
+    design: 'a zip hoodie with the hood UP worn under an open short coach jacket, a plain tee, tapered trousers, clean low sneakers',
+    shades: 'thin rectangular sunglasses with smoke-grey lenses',
+    keyOn: 'the zip hoodie',
+    signature: 'the hood up under the open jacket, the slim rectangular smoke sunglasses',
+    animal: 'hood',
+    pose: 'one hand in a jacket pocket, the other relaxed, chin slightly up',
     cut: CUTS,
   },
   {
-    id: 'techwear',
-    vibe: 'moonlit techwear',
+    id: 'shell',
+    vibe: 'technical shell anorak',
     tone: 'cool',
-    design: 'moonlit techwear: a sleek dark technical shell jacket with thin glowing WHITE crescent-shaped light lines, cross-body harness straps, a high neck, tapered utility pants with buckles, sock-sneakers',
-    keyOn: "the harness straps and the jacket's side panels",
-    signature: 'the ear headband with white-glowing edges, the white crescent light lines',
-    animal: 'headband',
-    pose: 'hands relaxed at the sides, chin slightly up, confident',
+    design: 'a matte technical shell anorak with the hood UP and a high zipped collar, a small chest pocket, slim utility trousers, sock-sneakers',
+    shades: 'sleek wraparound shield sunglasses, one mirrored lens',
+    keyOn: 'the zip pulls and a thin trim line on the anorak',
+    signature: 'the high-collared hood with the ears, the sleek shield sunglasses',
+    animal: 'hood',
+    pose: 'hands relaxed at the sides, a calm confident look',
     cut: CUTS,
   },
   {
-    id: 'retropop',
-    vibe: 'retro-future pop',
+    id: 'robe',
+    vibe: 'quiet mystic robe',
     tone: 'mix',
-    design: 'retro-future pop fashion: a glossy cropped jacket with big round buttons and rounded space-age shoulders, a striped top, high-waist bottoms with a wide belt, glossy round-toe boots',
-    keyOn: 'the cropped jacket',
-    signature: 'the BIG tail, the rounded space-age shoulders, the round buttons',
-    animal: 'tail',
-    pose: 'a playful pose: one hand on the hip, the other giving a small wave, a bright grin',
-    cut: CUTS,
-  },
-  {
-    id: 'pastel',
-    vibe: 'dreamy pastel fantasy',
-    tone: 'cute',
-    design: 'dreamy pastel fantasy fashion: a soft layered outfit with a sheer star-dotted overlay, puffy sheer sleeves, floating ribbons, star hair clips, soft knit leg warmers, ballet-style shoes',
-    keyOn: 'the main layer of the outfit',
-    signature: 'a ribbon on one ear, the floating ribbons, the sheer star overlay',
-    animal: 'ears',
-    pose: 'hands loosely together in front, a gentle head tilt, a soft smile',
-    cut: CUTS,
-  },
-  {
-    id: 'society',
-    vibe: 'secret-society chic',
-    tone: 'cool',
     unisex: true,
-    design: 'secret-society chic: a sharply tailored long double-breasted coat worn open like a cape over the shoulders, a waistcoat with a gold all-seeing-eye emblem, a crisp shirt and a narrow tie, slim trousers, polished boots, a gold chain from the lapel',
-    keyOn: 'the waistcoat and the tie',
-    signature: 'the coat worn like a cape, the big gold eye emblem',
-    animal: 'ears',
-    pose: 'hands relaxed in the trouser pockets, a knowing half-smile',
+    design: 'a long plain matte hooded robe with the hood UP, open over a simple dark top and trousers, a cord belt, simple boots; quiet and mystical',
+    shades: 'oval thin-gold-frame sunglasses, lenses tinted in the key colour',
+    keyOn: 'the robe lining and the lens tint',
+    signature: 'the deep hood with the ears, the tinted oval sunglasses, the long plain robe',
+    animal: 'hoodtail',
+    pose: 'hands loosely together in front, a calm mysterious look',
     cut: UNISEX,
   },
   {
-    id: 'stage',
-    vibe: 'idol stagewear',
-    tone: 'cute',
-    design: 'idol stagewear: a cropped stage jacket with sparkling star studs and shoulder fringes, a layered stage top, a short structured cape at the back, star-shaped earrings, stage boots with star buckles, natural sparkle make-up',
-    keyOn: 'the stage jacket',
-    signature: 'a big bow and stars on the ear headband, the shoulder fringes, the short cape',
-    animal: 'headband',
-    pose: 'a stage pose: one hand making a small peace sign by the cheek, the other relaxed, a big smile, a wink',
+    id: 'cape',
+    vibe: 'hooded cape',
+    tone: 'mix',
+    design: 'a short waist-length hooded cape with the hood UP over a plain knit sweater, straight trousers, simple boots',
+    shades: 'soft cat-eye sunglasses with dark lenses',
+    keyOn: 'the cape',
+    signature: 'the short hooded cape with the ears, the soft cat-eye sunglasses',
+    animal: 'hoodtail',
+    pose: 'one hand at the cape edge by the chest, a small smile',
     cut: CUTS,
   },
   {
-    id: 'avant',
-    vibe: 'soft avant-garde',
-    tone: 'mix',
-    design: 'soft avant-garde fashion: a sculptural oversized cocoon jacket with a big rounded collar that becomes a structured hood with ears, asymmetric layers and hems, wide pleated trousers or a long pleated skirt over trousers, soft square-toe boots',
-    keyOn: 'the cocoon jacket',
-    signature: 'the sculptural eared hood resting back on the shoulders (head and hair visible), the asymmetric layers',
+    id: 'coat',
+    vibe: 'hooded coat',
+    tone: 'cool',
+    design: 'a clean knee-length hooded coat with the hood UP, plain trousers, simple boots; short legs even under the coat',
+    shades: 'aviator sunglasses with thin dark frames and gradient lenses',
+    keyOn: 'a thin piping on the coat and the coat lining',
+    signature: 'the hooded coat with the ears, the aviator sunglasses',
     animal: 'hood',
-    pose: 'arms relaxed, hands half hidden in the long sleeves, a calm cool look',
+    pose: 'hands in the coat pockets, a knowing half-smile',
+    cut: CUTS,
+  },
+  {
+    id: 'knit',
+    vibe: 'knit hood',
+    tone: 'cute',
+    design: 'a chunky knit snood hood pulled up over the head, a cosy oversized knit cardigan over a plain top, relaxed trousers or a simple skirt over leggings, soft boots',
+    shades: 'half-rim sunglasses with lightly tinted lenses showing the eyes',
+    keyOn: 'the knit hood',
+    signature: 'the chunky knit hood with the ears, the half-rim tinted sunglasses',
+    animal: 'hood',
+    pose: 'hands half hidden in the long sleeves, a soft smile',
+    cut: CUTS,
+  },
+  {
+    id: 'poncho',
+    vibe: 'hooded poncho',
+    tone: 'mix',
+    design: 'a plain hooded poncho with the hood UP falling to the hips, a simple long-sleeve top under it, slim trousers, simple sneakers',
+    shades: 'flat-top square sunglasses with black lenses',
+    keyOn: 'the poncho hem band',
+    signature: 'the hooded poncho with the ears, the flat-top black sunglasses',
+    animal: 'hoodtail',
+    pose: 'arms relaxed under the poncho, a cool little smile',
     cut: CUTS,
   },
 ];
