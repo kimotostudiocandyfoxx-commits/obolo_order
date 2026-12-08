@@ -1,0 +1,136 @@
+{
+  "note": "依頼主 2026-12-08（天王星は歩いて回る星：風船さんぽ＝風船を持って天王星のファッション通りを歩くと、通りのブースにみんなのグッズ）。みんなで使い回す絵だけ（メンバーごとの絵は描かない・風船はコードで描く）。天王星の絵は上限約200円（質優先：通り2枚は high）。",
+  "dir": "../../../design/cast/uranus-walk",
+  "png": false,
+  "always": "",
+  "quality": "medium",
+  "redo": [],
+  "ledger": "design/cast/uranus-walk/costs.md",
+  "maxYen": 120,
+  "expectYen": 9,
+  "items": [
+    {
+      "id": "street",
+      "ja": "風船さんぽ：天王星のファッション通り（縦・一点透視・道のまんなかは空き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-uranus.webp"
+      ],
+      "prompt": "A lively pastel candy FASHION SHOPPING STREET on Uranus at a sweet pink-and-lavender dusk, seen from a pedestrian's eye height standing in the middle of the street, in strict one-point perspective: a wide glossy pastel tiled promenade (pearly cream and soft pink tiles with a pale baby-blue stripe pattern) runs from the very bottom edge of the picture straight away from the viewer to a vanishing point near the middle of the picture. Both sides are lined with cute boutique facades receding into the distance (rounded pastel shop fronts, striped awnings, glowing shop windows, little balconies with flowers), strings of tiny fairy lights and heart bunting crossing over the street, a few pastel balloons drifting high in the sky, a big soft Uranus ring arc and stars in the lavender sky above the far end. The middle of the street is clean and EMPTY all the way (nothing standing on it), wide and open. Vertical 9:16; the vanishing point at about 46% of the height, the street filling the lower half. STYLE: match the attached reference picture's art style exactly - a dreamy pastel candy anime world of Uranus: cotton-candy pinks, baby blues, lavender and butter yellow, glossy toy-like shapes, little stars, hearts and soap bubbles, soft glow, high-end anime film key-art quality, soft painterly lighting, rich detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "street-wide",
+      "ja": "風船さんぽ：天王星のファッション通り（横・一点透視・道のまんなかは空き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-uranus.webp"
+      ],
+      "prompt": "A lively pastel candy FASHION SHOPPING STREET on Uranus at a sweet pink-and-lavender dusk, seen from a pedestrian's eye height standing in the middle of the street, in strict one-point perspective: a wide glossy pastel tiled promenade (pearly cream and soft pink tiles with a pale baby-blue stripe pattern) runs from the very bottom edge of the picture straight away from the viewer to a vanishing point near the middle of the picture. Both sides are lined with cute boutique facades receding into the distance (rounded pastel shop fronts, striped awnings, glowing shop windows, little balconies with flowers), strings of tiny fairy lights and heart bunting crossing over the street, a few pastel balloons drifting high in the sky, a big soft Uranus ring arc and stars in the lavender sky above the far end. The middle of the street is clean and EMPTY all the way (nothing standing on it), wide and open. Horizontal 16:9; the vanishing point at about 48% of the height in the middle, the street filling the lower half, shops on both sides. STYLE: match the attached reference picture's art style exactly - a dreamy pastel candy anime world of Uranus: cotton-candy pinks, baby blues, lavender and butter yellow, glossy toy-like shapes, little stars, hearts and soap bubbles, soft glow, high-end anime film key-art quality, soft painterly lighting, rich detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "booth-a",
+      "ja": "風船さんぽ：グッズを飾る小さなブース A（正面・切り抜き・窓はマゼンタ）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-uranus.webp"
+      ],
+      "prompt": "ONE single cute free-standing pastel DISPLAY BOOTH (a tiny boutique kiosk for showing off one item) seen exactly from the FRONT, standing upright, symmetric: a cotton-candy pink and white striped scalloped awning on top with a little heart sign shape (blank, no text), little round light bulbs along its edges, a glossy pastel body with gold trim. In the middle of its front, ONE big square DISPLAY WINDOW: the window's whole glass area is one perfectly flat solid pure magenta (#FF00FF) square with nothing on it. Under the window a small round pedestal step and two tiny flower pots at its feet. The whole booth in frame, centred, empty margin. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. STYLE: match the attached reference picture's art style exactly - a dreamy pastel candy anime world of Uranus: cotton-candy pinks, baby blues, lavender and butter yellow, glossy toy-like shapes, little stars, hearts and soap bubbles, soft glow, high-end anime film key-art quality, soft painterly lighting, rich detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "booth-b",
+      "ja": "風船さんぽ：グッズを飾る小さなブース B（正面・切り抜き・窓はマゼンタ）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-uranus.webp"
+      ],
+      "prompt": "ONE single cute free-standing pastel DISPLAY BOOTH (a tiny boutique kiosk for showing off one item) seen exactly from the FRONT, standing upright, symmetric: a mint green and baby-blue striped scalloped awning on top with a little heart sign shape (blank, no text), little round light bulbs along its edges, a glossy pastel body with gold trim. In the middle of its front, ONE big square DISPLAY WINDOW: the window's whole glass area is one perfectly flat solid pure magenta (#FF00FF) square with nothing on it. Under the window a small round pedestal step and two tiny flower pots at its feet. The whole booth in frame, centred, empty margin. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. STYLE: match the attached reference picture's art style exactly - a dreamy pastel candy anime world of Uranus: cotton-candy pinks, baby blues, lavender and butter yellow, glossy toy-like shapes, little stars, hearts and soap bubbles, soft glow, high-end anime film key-art quality, soft painterly lighting, rich detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "lamp",
+      "ja": "風船さんぽ：ハートの街灯（正面・切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-uranus.webp"
+      ],
+      "prompt": "ONE single cute pastel STREET LAMP seen from the front: a slim curly lavender and gold lamp post with ONE glowing heart-shaped lantern on top, a tiny ribbon bow and a little hanging flower basket on its arm. Tall and slim, the whole lamp in frame, centred, empty margin. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. STYLE: match the attached reference picture's art style exactly - a dreamy pastel candy anime world of Uranus: cotton-candy pinks, baby blues, lavender and butter yellow, glossy toy-like shapes, little stars, hearts and soap bubbles, soft glow, high-end anime film key-art quality, soft painterly lighting, rich detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "tree",
+      "ja": "風船さんぽ：わたあめの木のプランター（正面・切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-uranus.webp"
+      ],
+      "prompt": "ONE single cute round pastel PLANTER with a fluffy cotton-candy TREE in it (a puffy pink and lavender round crown with tiny star lights), the planter a glossy cream pot with a gold band. Seen from the front, the whole thing in frame, centred, empty margin. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. STYLE: match the attached reference picture's art style exactly - a dreamy pastel candy anime world of Uranus: cotton-candy pinks, baby blues, lavender and butter yellow, glossy toy-like shapes, little stars, hearts and soap bubbles, soft glow, high-end anime film key-art quality, soft painterly lighting, rich detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters. No text, no letters, no numbers, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "card-walk",
+      "ja": "ショー選択カード：風船さんぽ（横長キーアート）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-uranus.webp"
+      ],
+      "prompt": "A happy sweet key-art: a pastel candy fashion shopping street on Uranus at dusk, a big bunch of colourful shiny balloons (pink, mint, lavender, yellow, sky blue) floating up in the foreground on curly strings, confetti and little stars in the air, shop windows glowing along the street, fairy lights overhead. No people. Horizontal 16:9. STYLE: match the attached reference picture's art style exactly - a dreamy pastel candy anime world of Uranus: cotton-candy pinks, baby blues, lavender and butter yellow, glossy toy-like shapes, little stars, hearts and soap bubbles, soft glow, high-end anime film key-art quality, soft painterly lighting, rich detail, crisp clean edges. NOT photoreal, NOT a 3D render. No people, no characters. No text, no letters, no numbers, no logos, no watermark, no UI."
+    }
+  ]
+}
