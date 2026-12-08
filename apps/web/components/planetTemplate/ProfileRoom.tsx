@@ -8,6 +8,8 @@ import { CoverCard } from '@/components/player/NeptuneArcade';
 import { coverOf, coverTemplate } from '@/lib/player/neptuneArcade';
 import { emptyOf } from '@/lib/player/emptyState';
 import { PLUTO_PAGES, URANUS_STANDS, rectOnScreen, roomType } from '@/lib/player/roomDisplays';
+import { GoodsMock } from './five/GoodsMock';
+import { goodsKindOfWork } from '@/lib/planetTemplate/five';
 
 /** a work's picture for the room's display (a jacket, a cover, an artwork, the goods' art) */
 const picOfWork = (w: HomeWork | null | undefined) => (w ? w.thumbUrl || (w.kind === 'jupiter_post' ? w.url : null) : null);
@@ -72,7 +74,7 @@ export function ProfileRoom({ planet, room, size, work, onOpen, mine = false }: 
 
   let display: ReactNode = null;
   if (a && planet === 'pluto') display = <PlutoBook pages={(PLUTO_PAGES[type] ?? null)?.map((r) => rectOnScreen(r, box)) ?? null} area={a} pic={pic} title={work?.title ?? ''} mine={mine} empty={!work} noun={noun} />;
-  else if (a && planet === 'uranus') display = <UranusStand stand={URANUS_STANDS[type] ? rectOnScreen(URANUS_STANDS[type], box) : null} area={a} pic={pic} glow={glow} mine={mine} empty={!work} noun={noun} />;
+  else if (a && planet === 'uranus') display = <UranusStand stand={URANUS_STANDS[type] ? rectOnScreen(URANUS_STANDS[type], box) : null} area={a} work={work} pic={pic} glow={glow} mine={mine} empty={!work} noun={noun} />;
   else if (a && planet === 'jupiter') display = <FramedArt area={a} pic={pic} glow={glow} mine={mine} empty={!work} noun={noun} />;
   else if (a) display = <GlassScreen planet={planet} area={a} work={work} pic={pic} glow={glow} mine={mine} noun={noun} />;
 
@@ -158,7 +160,7 @@ function PlutoBook({ pages, area, pic, title, mine, empty, noun }: { pages: Px[]
 }
 
 /** Uranus: the goods standing on the stage / in the case — a contact shadow, a faint reflection, the case's light and glass */
-function UranusStand({ stand, area, pic, glow, mine, empty, noun }: { stand: Px | null; area: Px; pic: string | null; glow: string; mine: boolean; empty: boolean; noun: string }) {
+function UranusStand({ stand, area, work, pic, glow, mine, empty, noun }: { stand: Px | null; area: Px; work: HomeWork | null; pic: string | null; glow: string; mine: boolean; empty: boolean; noun: string }) {
   const r = stand ?? area;
   const lit = !stand; // a painted dark window: lit from inside, so the goods are not on a black rectangle
   return (
@@ -168,15 +170,17 @@ function UranusStand({ stand, area, pic, glow, mine, empty, noun }: { stand: Px 
       )}
       {/* the spotlight from above */}
       <i className="pointer-events-none absolute block" style={{ left: r.left + r.width * 0.12, top: r.top - r.height * 0.1, width: r.width * 0.76, height: r.height * 1.05, background: 'linear-gradient(rgba(255,250,235,.55), rgba(255,250,235,0) 85%)', clipPath: 'polygon(38% 0, 62% 0, 100% 100%, 0 100%)', mixBlendMode: 'screen', ...feather(55) }} />
-      {pic ? (
+      {work ? (
         <div className="pointer-events-none absolute" style={at(r)} data-testid="profile-room-goods">
-          {/* the reflection on the floor / glass */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pic} alt="" draggable={false} className="absolute inset-x-[10%] h-[40%] w-[80%] object-contain object-top" style={{ top: '96%', transform: 'scaleY(-1)', opacity: 0.22, WebkitMaskImage: 'linear-gradient(to top, #000, transparent 70%)', maskImage: 'linear-gradient(to top, #000, transparent 70%)' }} />
           {/* the contact shadow */}
-          <i className="absolute block rounded-[50%]" style={{ left: '22%', right: '22%', bottom: '-2%', height: '10%', background: 'radial-gradient(ellipse, rgba(40,20,60,.45), transparent 70%)' }} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pic} alt="" draggable={false} className="absolute inset-x-[8%] bottom-[2%] h-[88%] w-[84%] object-contain object-bottom" style={{ filter: `drop-shadow(0 4px 6px rgba(40,20,60,.35)) drop-shadow(0 0 10px ${glow}55)` }} />
+          <i className="absolute block rounded-[50%]" style={{ left: '20%', right: '20%', bottom: '-1%', height: '9%', background: 'radial-gradient(ellipse, rgba(40,20,60,.5), transparent 70%)' }} />
+          {/* the goods themselves (their kind's mock-up with the art on it), standing; a faint reflection under them */}
+          <div className="absolute inset-x-0 bottom-[2%] flex justify-center" style={{ filter: `drop-shadow(0 3px 5px rgba(40,20,60,.35)) drop-shadow(0 0 10px ${glow}55)` }}>
+            <GoodsMock kind={goodsKindOfWork(work)} art={pic} width={Math.round(Math.min(r.width * 0.72, r.height * 0.8))} />
+          </div>
+          <div className="absolute inset-x-0 flex justify-center" style={{ top: '98%', transform: 'scaleY(-1)', opacity: 0.18, WebkitMaskImage: 'linear-gradient(to top, #000, transparent 55%)', maskImage: 'linear-gradient(to top, #000, transparent 55%)' }} aria-hidden>
+            <GoodsMock kind={goodsKindOfWork(work)} art={pic} width={Math.round(Math.min(r.width * 0.72, r.height * 0.8))} />
+          </div>
         </div>
       ) : empty ? (
         <div className="pointer-events-none absolute flex flex-col items-center justify-end pb-[6%]" style={at(r)}>
