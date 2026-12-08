@@ -48,6 +48,7 @@ import { holdMusic, playSample, playSfx } from '@/lib/planetTemplate/sfx';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { loadDecoded } from './RaceView';
 import { AnimeCutIn, Warp, useStageScale, warpFromEl, type WarpFrom } from './stage';
+import { ParadeFx, type BoatNow } from './mercuryParadeFx';
 
 /**
  * Mercury's ショー (client 2026-12-07) — opened from 〔ショー〕 next to ▶ on the Mercury home and on your own island:
@@ -312,9 +313,44 @@ function ParadeView({
   const wordsRef = useRef<HTMLDivElement | null>(null);
   const barRef = useRef<HTMLDivElement | null>(null);
   const st = useRef({ boats: [] as Sailing[], cur: 0, crossing: false, token: 0, titleAt: 0, view: null as PlanetSongView | null, lyric: -1 });
+  // client 2026-12-08 (幻想的に): the night sea's light and life around the boats (mercuryParadeFx), one camera
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const glowCv = useRef<HTMLCanvasElement | null>(null);
+  const backCv = useRef<HTMLCanvasElement | null>(null);
+  const frontCv = useRef<HTMLCanvasElement | null>(null);
+  const waitA = useRef<HTMLImageElement | null>(null);
+  const waitB = useRef<HTMLImageElement | null>(null);
+  const fxRef = useRef<ParadeFx | null>(null);
+  const boatH = useRef(new Map<number, number>());
+  const lastX = useRef(new Map<number, number>());
+  const pics = useRef(new Map<number, Promise<HTMLImageElement | null>>());
+  const picOf = useCallback(
+    (i: number) => {
+      let p = pics.current.get(i);
+      if (!p) {
+        p = loadDecoded(looks[i].src);
+        pics.current.set(i, p);
+      }
+      return p;
+    },
+    [looks],
+  );
 
   useEffect(() => {
-    const on = () => setWide(window.innerWidth > window.innerHeight * 1.05);
+    const on = () => {
+      const w = window.innerWidth > window.innerHeight * 1.05;
+      setWide(w);
+      const g = glowCv.current;
+      const b = backCv.current;
+      const f = frontCv.current;
+      if (!g || !b || !f) return;
+      const calm = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (!fxRef.current) {
+        fxRef.current = new ParadeFx(g, b, f, calm);
+        fxRef.current.setWaitingEls([waitA.current, waitB.current].filter((e): e is HTMLImageElement => !!e));
+      }
+      fxRef.current.resize(b, f, window.innerWidth, window.innerHeight, w);
+    };
     on();
     window.addEventListener('resize', on);
     return () => window.removeEventListener('resize', on);
@@ -336,6 +372,11 @@ function ParadeView({
       setBoats(s.boats);
       setCur(idx);
       setLyric('');
+      fxRef.current?.arrive(now, looks[idx].colour);
+      // the next two boats wait far out on the horizon
+      void Promise.all([1, 2].filter((d) => d < n).map((d) => picOf(paradeStep(idx, d, n)).then((img) => ({ img, colour: looks[paradeStep(idx, d, n)].colour })))).then(
+        (w) => my === s.token && fxRef.current?.setWaiting(w),
+      );
       setCard((c) => (c ? { ...c, out: true } : c));
       playSample(cross ? 'riser' : 'warp', 0.5);
       // the next song is cued while this one plays, so its sound is ready when the boat comes
@@ -357,7 +398,7 @@ function ParadeView({
         setTimeout(() => my === s.token && setCard((c) => (c && c.k === my ? { ...c, out: true } : c)), TITLE_S * 1000);
       }, wait * 1000);
     },
-    [deck, looks, n, songOf, songs],
+    [deck, looks, n, songOf, songs, picOf],
   );
 
   const skip = useCallback(
@@ -384,22 +425,52 @@ function ParadeView({
   // the frame loop: boats sail (transforms), the title's words pop in, the cross starts near a song's end
   useEffect(() => {
     let raf = 0;
-    const W = () => window.innerWidth;
+    let lastT = performance.now() / 1000;
+    const calm = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const s = st.current;
       const now = performance.now() / 1000;
+      const dt = Math.min(0.05, Math.max(0.001, now - lastT));
+      lastT = now;
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const fx = fxRef.current;
+      const pulse = fx?.beat.pulse ?? 0;
+      let boatNow: BoatNow | null = null;
       for (const b of s.boats) {
         const el = boatEls.current.get(b.at);
         if (!el) continue;
         const p = paradeBoatAt(now - b.at, b.out == null ? null : now - b.out);
         // in from the right (the boats' bows point left), out to the left
-        const x = (1 - p) * W() * 0.78;
-        const bob = Math.sin(now * 1.6 + b.idx) * 6;
-        const roll = Math.sin(now * 1.1 + b.idx * 2) * 1.6;
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${bob.toFixed(1)}px, 0) rotate(${roll.toFixed(2)}deg)`;
+        const x = (1 - p) * W * 0.78;
+        // the swell: two waves under the hull, a dip on the beat, a lean forward while it sails
+        const sail = Math.min(1, Math.abs(x - (lastX.current.get(b.at) ?? x)) / (dt * 220));
+        lastX.current.set(b.at, x);
+        const bob = calm ? 0 : Math.sin(now * 1.6 + b.idx) * 5 + Math.sin(now * 0.9 + b.idx * 3) * 4 + pulse * 3;
+        const roll = calm ? 0 : Math.sin(now * 1.1 + b.idx * 2) * 2.1 + Math.sin(now * 0.47 + b.idx) * 1.2 - sail * 2.4;
+        const sc = 1 + pulse * 0.012;
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${bob.toFixed(1)}px, 0) rotate(${roll.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
         el.style.opacity = p > 1.75 ? String(Math.max(0, (2 - p) * 4)) : '1';
+        if (b.out == null) {
+          let h = boatH.current.get(b.at);
+          if (!h) {
+            h = el.offsetHeight;
+            if (h) boatH.current.set(b.at, h);
+          }
+          const w = el.offsetWidth || W * 0.5;
+          const bottom = H * (W > H * 1.05 ? 0.06 : 0.13);
+          boatNow = { x: W / 2 + x, y: H - bottom - (h ?? w) * 0.1 + bob, w, vx: -sail * 220 };
+        }
       }
+      // the camera: a slow drift and breath, leaning a little towards the boat
+      if (stageRef.current && !calm) {
+        const cx = -(boatNow ? boatNow.x - W / 2 : 0) * 0.05 + Math.sin(now * 0.07) * W * 0.008;
+        const cy = Math.sin(now * 0.05 + 1) * H * 0.006;
+        const k = 1.045 + Math.sin(now * 0.11) * 0.008 + pulse * 0.004;
+        stageRef.current.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) scale(${k.toFixed(4)})`;
+      }
+      fx?.frame(now, dt, deck.energy(), boatNow);
       if (wordsRef.current) wordsRef.current.style.setProperty('--said', String(Math.min(1, (now - s.titleAt) / 1.8)));
       const d = deck.duration;
       const t = deck.time;
@@ -469,11 +540,17 @@ function ParadeView({
   const boatW = wide ? 'min(40vw, 58vh)' : 'min(74vw, 44vh)';
   return (
     <div className="absolute inset-0" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => (swipe.current = null)} data-testid="show-parade" data-now={now.person.id}>
+      <div ref={stageRef} className="pointer-events-none absolute inset-0 will-change-transform" style={{ transformOrigin: '50% 60%' }}>
       <img src={wide ? SHOW_PIC.harbourWide : SHOW_PIC.harbour} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 70%' }} />
       {/* the moving light on the water: two soft glints that drift (transform-only, pre-made CSS) */}
       <div className="msGlint pointer-events-none absolute inset-x-0" style={{ top: wide ? '52%' : '44%', height: '30%' }} aria-hidden />
-      {/* the member's colour, a soft light on the harbour water under their boat */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 transition-[background] duration-1000" style={{ height: '55%', background: `radial-gradient(ellipse 55% 45% at 50% 70%, ${tint(look.colour, 0.38)} 0%, transparent 70%)` }} aria-hidden />
+
+      <canvas ref={glowCv} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden />
+      <canvas ref={backCv} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden data-testid="parade-fx" />
+      {/* the next two boats, waiting far out (placed by the frame loop) */}
+      {[waitA, waitB].map((r, i) => (
+        <img key={i} ref={r} alt="" aria-hidden draggable={false} className="pointer-events-none absolute left-0 top-0 will-change-transform" style={{ opacity: 0, transformOrigin: '50% 80%', filter: 'brightness(.72) saturate(.85)' }} data-testid="parade-waiting" />
+      ))}
 
       {/* the boats */}
       <div className="pointer-events-none absolute inset-x-0" style={{ bottom: wide ? '6%' : '13%' }}>
@@ -503,6 +580,8 @@ function ParadeView({
             </button>
           </div>
         ))}
+      </div>
+      <canvas ref={frontCv} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden />
       </div>
 
       {/* the words being sung */}
@@ -555,12 +634,13 @@ function ParadeView({
 }
 
 const PARADE_CSS = `
-.msReflect{transform:scaleY(-1);transform-origin:50% 0;opacity:.28;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 45%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 45%)}
+.msReflect{transform:scaleY(-1);transform-origin:50% 0;opacity:.3;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 45%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 45%);animation:msRipple 2.6s ease-in-out infinite alternate}
+@keyframes msRipple{0%{transform:scaleY(-1) skewX(0deg) scaleX(1)}50%{transform:scaleY(-1.04) skewX(2.2deg) scaleX(1.02)}100%{transform:scaleY(-.97) skewX(-1.8deg) scaleX(.99)}}
 .msGlint{background:radial-gradient(ellipse 18% 10% at 30% 50%,rgba(190,255,250,.16),transparent 70%),radial-gradient(ellipse 14% 8% at 70% 30%,rgba(210,190,255,.14),transparent 70%);animation:msGlint 9s ease-in-out infinite alternate}
 @keyframes msGlint{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
 .msLyric{animation:msLy .35s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes msLy{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion: reduce){.msGlint,.msLyric{animation:none}}
+@media (prefers-reduced-motion: reduce){.msGlint,.msLyric,.msReflect{animation:none}}
 `;
 
 // ═══ 島めぐり ═══════════════════════════════════════════════════════════════════════════════════════════════════

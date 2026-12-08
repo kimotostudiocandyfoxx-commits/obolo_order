@@ -91,3 +91,4 @@
 | 2026-12-08T03:56 | jupiter-w-mine-cut | 約0.1円 |
 | 2026-12-08T03:56 | saturn-p-clean | 約6.5円 |
 | 2026-12-08T03:56 | jupiter-w-clean | 約6.5円 |
+| 2026-12-08T04:04 | pluto-p-mine-cut | 約0.1円 |

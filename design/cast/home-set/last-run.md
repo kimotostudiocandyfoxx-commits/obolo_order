@@ -1,17 +1,5 @@
-# UI art — 2026-12-08T03:56:40.733Z
+# UI art — 2026-12-08T04:04:26.072Z
 
-openai:gpt-image@2.5-sunburst, runware:109@1 (cut only) / 13枚 / 約40円
+runware:109@1 (cut only) / 1枚 / 約0円
 
-- ✅ jupiter-w-clean
-- ✅ jupiter-w-mine-cut
-- ✅ jupiter-w-ride-cut
-- ✅ jupiter-w-seat-cut
-- ✅ mars-p-clean
-- ✅ mercury-p-clean
-- ✅ mercury-w-clean
-- ✅ saturn-p-clean
-- ✅ saturn-p-mine-cut
-- ✅ saturn-p-ride-cut
-- ✅ saturn-p-seat-cut
-- ✅ venus-p-mine-cut
-- ✅ venus-w-clean
+- ✅ pluto-p-mine-cut

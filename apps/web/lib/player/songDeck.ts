@@ -43,9 +43,40 @@ export class SongDeck {
   /** the sounding song ended (not called for a song crossed away from) */
   onEnd: (() => void) | null = null;
 
+  /** listens to both lanes after their faders (the parade's lights follow the music: `energy`) */
+  private an: AnalyserNode | null = null;
+  private bins: Uint8Array<ArrayBuffer> | null = null;
+
   constructor() {
     this.ctx = typeof window === 'undefined' ? null : unlockAudio();
+    const c = this.ctx;
+    if (c) {
+      try {
+        this.an = c.createAnalyser();
+        this.an.fftSize = 256;
+        this.an.smoothingTimeConstant = 0.55;
+        this.bins = new Uint8Array(this.an.frequencyBinCount);
+        // a silent pull to the destination, so every browser keeps the analyser running
+        const mute = c.createGain();
+        mute.gain.value = 0;
+        this.an.connect(mute).connect(c.destination);
+      } catch {
+        this.an = null;
+      }
+    }
     for (let i = 0; i < 2; i++) this.lanes.push(this.lane());
+  }
+
+  /**
+   * how hard the music is hitting now, 0…1 (the low end: kick and bass). 0 when nothing can be heard by the graph
+   * (a song without CORS plays on a plain element) — the caller keeps its own steady pulse then.
+   */
+  energy(): number {
+    if (!this.an || !this.bins || this.dead) return 0;
+    this.an.getByteFrequencyData(this.bins);
+    let s = 0;
+    for (let i = 1; i <= 6; i++) s += this.bins[i];
+    return s / (6 * 255);
   }
 
   private lane(): Lane {
@@ -62,6 +93,7 @@ export class SongDeck {
         hp.frequency.value = 10;
         hp.Q.value = 0.7;
         c.createMediaElementSource(el).connect(hp).connect(gain).connect(showBus(c));
+        if (this.an) gain.connect(this.an);
       } catch {
         gain = null;
         hp = null;
