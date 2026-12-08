@@ -3,16 +3,7 @@
   "dir": "../../../design/cast/bati-v2",
   "png": false,
   "always": "",
-  "redo": [
-    "v2-takoyaki-a-fushigi",
-    "v2-takoyaki-b-fushigi",
-    "v2-melonpan-a-fushigi",
-    "v2-melonpan-b-fushigi",
-    "v2-daifuku-a-fushigi",
-    "v2-daifuku-b-fushigi",
-    "v2-ramen-a-fushigi",
-    "v2-ramen-b-fushigi"
-  ],
+  "redo": [],
   "ledger": "design/cast/bati-v2/costs.md",
   "budgetYen": 300,
   "maxYen": 60,
