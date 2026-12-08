@@ -1,0 +1,59 @@
+name: ElevenLabs listening test
+
+# Client 2026-12-08: should voices / the 上級 song / effects move from Fish Audio + MiniMax to ElevenLabs?
+# scripts/elevenlabs-test/run.mjs makes the same lines, songs and effects on ElevenLabs and on what the app uses now
+# (Fish Audio, Gemini TTS and MiniMax Music 2.6 on Runware) and uploads them as one artifact to listen to side by side.
+# Prints only status, model, seconds and credits — never a key. A few hundred yen at most. Runs on push of its own
+# files (a new workflow can not be dispatched off the default branch) or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/elevenlabs-test.yml', 'scripts/elevenlabs-test/run.mjs']
+
+concurrency:
+  group: elevenlabs-test-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/elevenlabs-test
+            design/story-voices.json
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Make the takes
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          FISH_API_KEY="$(gcloud secrets versions access latest --secret=obolo-fish-api-key)"
+          echo "::add-mask::$RUNWARE_API_KEY"
+          echo "::add-mask::$FISH_API_KEY"
+          export RUNWARE_API_KEY FISH_API_KEY
+          node scripts/elevenlabs-test/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elevenlabs-test
+          path: out/
+          retention-days: 14
