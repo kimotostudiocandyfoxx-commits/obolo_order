@@ -1,10 +1,11 @@
 'use client';
 
+import type { ShowAuto } from '@/lib/player/showStart';
 import { gachaColour, type HomeWork } from '@obolo/shared';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { crowdBob, flashAt, kicksOf, shotFor, type Shot } from '@/lib/player/cypher/stage';
 import { marsColourOfWork } from '@/lib/player/marsRoom';
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { CypherEngine, type CypherState } from '@/lib/player/cypher/engine';
 import { CYPHER_MODES, withBeat, type CypherMode } from '@/lib/player/cypher/modes';
@@ -54,13 +55,13 @@ interface Confetto {
 const voiceOfPerson = (p: CypherPerson) => p.works.find((w) => w.url && !w.url.startsWith('tts:')) ?? null;
 const wordsOf = (w: HomeWork | null) => (w?.text || w?.title || '').trim();
 
-export function CypherView({ people, onClose, picture }: { people: CypherPerson[]; onClose: () => void; /** the room / record picture behind */ picture?: string | null }) {
+export function CypherView({ people, onClose, picture, auto }: { people: CypherPerson[]; onClose: () => void; /** the room / record picture behind */ picture?: string | null; /** client 2026-12-08: from the DJ sofa (watch: the cypher) or the record kart (play: the race) — no picker; back is home */ auto?: ShowAuto }) {
   const singers = useMemo(() => people.filter((p) => voiceOfPerson(p)).slice(0, 12), [people]);
   const [phase, setPhase] = useState<Phase>('pick');
   const [mode, setMode] = useState<CypherMode>(CYPHER_MODES[0]);
   const [st, setSt] = useState<CypherState | null>(null);
   // client 2026-12-07: 「レース」 next to the ring — the record race (RaceView) with the same beats and voices
-  const [kind, setKind] = useState<Kind>('ring');
+  const [kind, setKind] = useState<Kind>(auto === 'play' ? 'race' : 'ring');
   const [race, setRace] = useState<CypherMode | null>(null);
   const engine = useRef<CypherEngine | null>(null);
   // cheers this round, per singer (the next round goes most-cheered first)
@@ -333,9 +334,16 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
     e.jumpTo((cur + d + singers.length) % singers.length);
     buzz('tap');
   };
+  const autoRan = useRef(false);
+  useLayoutEffect(() => {
+    if (!auto || !mounted || autoRan.current) return;
+    autoRan.current = true;
+    begin(mode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, mounted]);
   const g = useGestures(
     {
-      onClose: () => (phase === 'pick' ? leave() : phase === 'play' || phase === 'end' ? (recRun.current?.stop(), engine.current?.stop(), setPhase('pick')) : undefined),
+      onClose: () => (phase === 'pick' || auto ? (recRun.current?.stop(), engine.current?.stop(), leave()) : phase === 'play' || phase === 'end' ? (recRun.current?.stop(), engine.current?.stop(), setPhase('pick')) : undefined),
       onNext: () => pass(1),
       onPrev: () => pass(-1),
       // a cheer: the air horn and the crowd, piling up on a streak (client: もっとエンタメ)
@@ -345,7 +353,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
   );
 
   if (!mounted) return null;
-  if (race) return <RaceView people={singers} mode={race} onClose={() => setRace(null)} />;
+  if (race) return <RaceView people={singers} mode={race} onClose={() => (auto ? leave() : setRace(null))} />;
   const ring = singers.length;
   const active = st?.active ?? -1;
   const next = st?.next ?? -1;
@@ -407,7 +415,7 @@ export function CypherView({ people, onClose, picture }: { people: CypherPerson[
 
       {/* top bar */}
       <div className="absolute left-0 right-0 flex items-center justify-between px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 5 }}>
-        <button type="button" onClick={phase === 'pick' ? leave : () => (engine.current?.stop(), setPhase('pick'))} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/40 px-4 text-sm font-bold backdrop-blur" data-testid="cypher-back">
+        <button type="button" onClick={phase === 'pick' || auto ? () => (engine.current?.stop(), leave()) : () => (engine.current?.stop(), setPhase('pick'))} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/40 px-4 text-sm font-bold backdrop-blur" data-testid="cypher-back">
           ←
         </button>
         <div className="rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(mode.colour, 0.7), background: tint(mode.colour, 0.18), fontFamily: MAGIC_SERIF }}>

@@ -13,6 +13,8 @@ import { BOTTOM_SAFE_PX, liftForBati, TOP_BAR_PX, uiScale } from './viewport';
  */
 export type RowSpot = readonly [x: number, feet: number, size: number, row: 0 | 1 | 2];
 
+// client 2026-12-08 (ホームの設計): the seat stands low on the left and the vehicle and your place high on the sides — the
+// near row keeps one big figure (right of the seat), the far row stays under the two far things (homeObjects.ts)
 export const ROW_SPOTS: readonly RowSpot[] = [
   [0.18, 0.5, 0.8, 0],
   [0.5, 0.49, 0.8, 0],
@@ -20,19 +22,18 @@ export const ROW_SPOTS: readonly RowSpot[] = [
   [0.15, 0.68, 1.04, 1],
   [0.5, 0.67, 1.04, 1],
   [0.85, 0.68, 1.04, 1],
-  [0.28, 0.9, 1.38, 2],
-  [0.72, 0.9, 1.38, 2],
+  [0.5, 0.9, 1.38, 2],
 ];
-/** sideways: three columns of a far one over a middle one, the two near ones between them (as Mars) */
+/** sideways: three far ones, two middle ones out to the sides, two near ones between them — all in the middle (the things
+ * stand in the strips down the sides) */
 export const ROW_SPOTS_LAND: readonly RowSpot[] = [
-  [0.15, 0.47, 0.8, 0],
+  [0.29, 0.47, 0.8, 0],
   [0.5, 0.45, 0.8, 0],
-  [0.85, 0.47, 0.8, 0],
-  [0.15, 0.82, 1.0, 1],
-  [0.5, 0.8, 1.0, 1],
-  [0.85, 0.82, 1.0, 1],
-  [0.325, 0.84, 1.22, 2],
-  [0.675, 0.84, 1.22, 2],
+  [0.71, 0.47, 0.8, 0],
+  [0.245, 0.8, 1.0, 1],
+  [0.755, 0.8, 1.0, 1],
+  [0.41, 0.85, 1.22, 2],
+  [0.59, 0.85, 1.22, 2],
 ];
 
 /** the figure's box (px at size 1; PlanetTemplate .fig): 104 wide, the picture its top 104, scaled about (x, y + 8) */

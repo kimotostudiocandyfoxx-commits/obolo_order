@@ -1,7 +1,8 @@
 'use client';
 
+import type { ShowAuto } from '@/lib/player/showStart';
 import type { HomeWork } from '@obolo/shared';
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { audioCtx, unlockAudio } from '@/lib/onboarding/audio';
@@ -122,10 +123,10 @@ interface Spark {
   hue: string;
 }
 
-export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClose }: { arts: ShowArt[]; /** your chibi (seen from the side; on the throne) */ pilot: string | null; /** your back view (climbing: seen from behind) */ back: string | null; onClose: () => void }) {
+export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClose, auto }: { arts: ShowArt[]; /** your chibi (seen from the side; on the throne) */ pilot: string | null; /** your back view (climbing: seen from behind) */ back: string | null; onClose: () => void; /** client 2026-12-08: from the party throne (watch) or the propeller plane (play: 森の旅) — no picker */ auto?: ShowAuto }) {
   const arts = useMemo(() => allArts.filter((a) => galleryPic('jupiter', a.work)).slice(0, previewCount() ?? MAX_ARTS), [allArts]);
   const [phase, setPhase] = useState<Phase>('pick');
-  const [play, setPlay] = useState<ShowPlay>('party');
+  const [play, setPlay] = useState<ShowPlay>(auto === 'play' ? 'journey' : 'party');
   const [beatId, setBeatId] = useState<JupiterBeat['id']>('sunny');
   const baseBeat = JUPITER_BEATS.find((b) => b.id === beatId) ?? JUPITER_BEATS[0];
   // client 2026-12-07: each run takes one track of the beat's pool (picked in start(), kept for the whole run)
@@ -804,6 +805,15 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, beatId]);
+
+  // client 2026-12-08 (ホームの設計): from the throne / the plane the chosen one starts at once, before the first paint
+  const autoRan = useRef(false);
+  useLayoutEffect(() => {
+    if (!auto || !mounted || autoRan.current) return;
+    autoRan.current = true;
+    void start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, mounted]);
 
   if (!mounted) return null;
   const ov = Math.min(1.6, stageK);

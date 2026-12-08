@@ -1,7 +1,8 @@
 'use client';
 
+import { takeArmedDeck, type ShowAuto } from '@/lib/player/showStart';
 import type { HomeWork, PlanetSongView } from '@obolo/shared';
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { audioCtx } from '@/lib/onboarding/audio';
@@ -96,6 +97,7 @@ export function MercuryShow({
   load,
   onOpenPerson,
   onClose,
+  auto,
 }: {
   people: HomePerson[];
   own: MercuryShowOwn | null;
@@ -103,10 +105,12 @@ export function MercuryShow({
   /** open a member's island (the show has closed itself first) */
   onOpenPerson: (id: string) => void;
   onClose: () => void;
+  /** client 2026-12-08: started from the beach chair (watch) or the boat (play) — no picker */
+  auto?: ShowAuto;
 }) {
   const [mounted, setMounted] = useState(false);
   const [phase, setPhase] = useState<Phase>('pick');
-  const [mode, setMode] = useState<MercuryShowMode>('parade');
+  const [mode, setMode] = useState<MercuryShowMode>(auto === 'play' ? 'hop' : 'parade');
   const [tilt, setTilt] = useState(false);
   const [warp, setWarp] = useState<{ from: WarpFrom | null; picture: string; colour: string } | null>(null);
   const deck = useRef<SongDeck | null>(null);
@@ -162,7 +166,7 @@ export function MercuryShow({
 
   const start = () => {
     // inside the tap: both song lanes are unlocked here, so later songs may start by themselves (iPhone)
-    deck.current ??= new SongDeck();
+    deck.current ??= takeArmedDeck() ?? new SongDeck();
     deck.current.prime();
     playSample('confirm');
     setPhase(mode);
@@ -178,6 +182,16 @@ export function MercuryShow({
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [phase, leave]);
+
+  // client 2026-12-08 (ホームの設計): from the seat / the vehicle the chosen mode starts at once (the tap that started it
+  // already unlocked the media: armShowStart); before the first paint, so the picker never shows
+  const autoRan = useRef(false);
+  useLayoutEffect(() => {
+    if (!auto || !mounted || autoRan.current) return;
+    autoRan.current = true;
+    start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, mounted]);
 
   if (!mounted) return null;
   return createPortal(

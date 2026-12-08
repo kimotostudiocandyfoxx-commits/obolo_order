@@ -132,7 +132,7 @@ export function mercuryHooks(o: { load: (w: HomeWork) => Promise<PlanetSongView 
       </>
     ),
     // client 2026-12-07 (水星のショー): 船のパレード / 島めぐり — everyone's songs on the night sea
-    show: ({ people, own, onOpenPerson, onClose }) => <MercuryShow people={people} own={own} load={o.load} onOpenPerson={onOpenPerson} onClose={onClose} />,
+    show: ({ people, own, onOpenPerson, onClose, auto }) => <MercuryShow people={people} own={own} load={o.load} onOpenPerson={onOpenPerson} onClose={onClose} auto={auto} />,
     personFigure: mercuryShip,
     useLeavers: usePlayedLeave,
   };

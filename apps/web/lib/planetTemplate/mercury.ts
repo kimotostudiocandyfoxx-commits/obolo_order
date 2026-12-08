@@ -120,15 +120,15 @@ export function sailMotion(sea: Sea = HOME_SEA, startX: (slot: number) => number
  * A spot: x (fraction of the width), the boat's bottom (fraction of the height), its size (× the figure slot).
  */
 export type HarbourSpot = readonly [x: number, bottom: number, size: number, row: 0 | 1 | 2];
+// client 2026-12-08 (ホームの設計): the beach chair's little pier low on the left, your lantern boat and your island far out
+// on the sea at the sides — six boats, the near one right of the pier
 export const HARBOUR_SPOTS: readonly HarbourSpot[] = [
   [0.5, 0.72, 0.85, 1],
-  [0.25, 0.905, 1.25, 2],
-  [0.75, 0.905, 1.25, 2],
-  [0.39, 0.6, 0.6, 0],
-  [0.66, 0.6, 0.6, 0],
+  [0.66, 0.905, 1.25, 2],
+  [0.4, 0.6, 0.6, 0],
+  [0.64, 0.6, 0.6, 0],
   [0.18, 0.72, 0.85, 1],
   [0.82, 0.72, 0.85, 1],
-  [0.12, 0.6, 0.6, 0],
 ];
 export const HARBOUR_MAX = HARBOUR_SPOTS.length;
 /**
@@ -143,8 +143,6 @@ export const HARBOUR_SPOTS_WIDE: readonly HarbourSpot[] = [
   [0.7, 0.9, 1.25, 2],
   [0.3, 0.42, 0.6, 0],
   [0.5, 0.42, 0.6, 0],
-  [0.1, 0.72, 0.85, 1],
-  [0.9, 0.72, 0.85, 1],
   [0.7, 0.42, 0.6, 0],
 ];
 const wide = (W: number, H: number) => W / H > 1.2;

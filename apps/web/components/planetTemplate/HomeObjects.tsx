@@ -1,0 +1,202 @@
+'use client';
+
+import type { HomePlanet } from '@obolo/shared';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  DEPART_MS,
+  HOME_OBJECT_KINDS,
+  introLine,
+  introSeen,
+  LONG_PRESS_MS,
+  markIntroSeen,
+  OBJECT_NAME,
+  OBJECT_WHAT,
+  objectArt,
+  objectBox,
+  SIT_MS,
+  type HomeObjectKind,
+} from '@/lib/planetTemplate/homeObjects';
+import { playSample } from '@/lib/planetTemplate/sfx';
+import { armShowStart } from '@/lib/player/showStart';
+import s from './HomeObjects.module.css';
+
+/**
+ * Client 2026-12-08 (ホームの設計): the seat (front left → 見て楽しむ), the vehicle (back left → 動かして遊ぶ) and your
+ * own place (back right → マイ〇〇) on every planet home. No words on the screen: they breathe and glint so they read as
+ * something to touch; a long press shows the name; the first visit walks through the three once (and 〔？〕 again).
+ * A tap plays its little scene — you pop onto the seat / you hop in and it leaves — then `onAct` opens the mode.
+ */
+export function HomeObjects({
+  planet,
+  W,
+  H,
+  me,
+  hidden,
+  onAct,
+}: {
+  planet: HomePlanet;
+  W: number;
+  H: number;
+  /** your picture on this planet (sits on the seat, gets in the vehicle) */
+  me: string | null;
+  /** something is over the home (a show, a work, the profile): the things step away */
+  hidden: boolean;
+  /** after the scene: open what it starts (the seat / the vehicle: the show in that mode; mine: your place) */
+  onAct: (kind: HomeObjectKind) => void;
+}) {
+  const [scene, setScene] = useState<HomeObjectKind | null>(null);
+  const [named, setNamed] = useState<HomeObjectKind | null>(null);
+  const [tour, setTour] = useState<number | null>(null);
+  const press = useRef<{ kind: HomeObjectKind; timer: ReturnType<typeof setTimeout>; long: boolean } | null>(null);
+  const sceneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // the first visit: the three, one after another (once on this device)
+  useEffect(() => {
+    if (hidden || introSeen()) return;
+    const id = setTimeout(() => setTour(0), 900);
+    return () => clearTimeout(id);
+  }, [hidden]);
+  useEffect(() => () => {
+    if (sceneTimer.current) clearTimeout(sceneTimer.current);
+    if (press.current) clearTimeout(press.current.timer);
+  }, []);
+  // back from a show: the scene is over
+  useEffect(() => {
+    if (!hidden) setScene(null);
+  }, [hidden]);
+  useEffect(() => {
+    if (!named) return;
+    const id = setTimeout(() => setNamed(null), 1800);
+    return () => clearTimeout(id);
+  }, [named]);
+
+  const act = (kind: HomeObjectKind) => {
+    if (scene || tour !== null) return;
+    setNamed(null);
+    if (kind === 'mine') {
+      playSample('tap', 0.7);
+      setScene('mine');
+      sceneTimer.current = setTimeout(() => onAct('mine'), 200);
+      return;
+    }
+    // inside the tap: the media and the audio clock are unlocked now, so the show may sound when it starts after the scene
+    armShowStart(planet);
+    playSample(kind === 'seat' ? 'pop' : 'warp', kind === 'seat' ? 0.8 : 0.55);
+    setScene(kind);
+    sceneTimer.current = setTimeout(() => onAct(kind), kind === 'seat' ? SIT_MS : DEPART_MS);
+  };
+
+  const endTour = () => {
+    markIntroSeen();
+    setTour(null);
+  };
+  const nextTour = () => {
+    playSample('tap', 0.5);
+    if (tour === null) return;
+    if (tour >= HOME_OBJECT_KINDS.length - 1) endTour();
+    else setTour(tour + 1);
+  };
+
+  if (hidden && !scene) return null;
+  const boxes = HOME_OBJECT_KINDS.map((k) => ({ kind: k, b: objectBox(planet, k, W, H) }));
+  const tourKind = tour === null ? null : HOME_OBJECT_KINDS[tour];
+  const tourBox = tourKind ? boxes.find((x) => x.kind === tourKind)!.b : null;
+
+  return (
+    <>
+      {boxes.map(({ kind, b }, i) => (
+        <button
+          key={kind}
+          type="button"
+          className={s.obj}
+          data-kind={kind}
+          data-scene={scene === kind ? '1' : scene ? 'other' : undefined}
+          data-tour={tourKind === kind ? '1' : undefined}
+          style={{ left: b.l, top: b.t, width: b.w, height: b.h, '--i': i } as CSSProperties}
+          aria-label={kind === 'mine' ? OBJECT_NAME[planet].mine : `${OBJECT_NAME[planet][kind]}（${OBJECT_WHAT[planet][kind]}）`}
+          data-testid={`home-object-${kind}`}
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            if (press.current) clearTimeout(press.current.timer);
+            const p = { kind, long: false, timer: setTimeout(() => {
+              p.long = true;
+              setNamed(kind);
+            }, LONG_PRESS_MS) };
+            press.current = p;
+          }}
+          onPointerUp={() => press.current && clearTimeout(press.current.timer)}
+          onPointerCancel={() => press.current && clearTimeout(press.current.timer)}
+          onPointerLeave={() => press.current && clearTimeout(press.current.timer)}
+          onContextMenu={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.stopPropagation();
+            const p = press.current;
+            press.current = null;
+            if (p?.long && p.kind === kind) return;
+            act(kind);
+          }}
+        >
+          {b.pad ? <i className={s.pad} aria-hidden /> : <i className={s.shadow} aria-hidden />}
+          <i className={s.glow} aria-hidden />
+          <span className={s.bob}>
+            <img
+              className={s.pic}
+              src={objectArt(planet, kind)}
+              alt=""
+              draggable={false}
+              decoding="async"
+              style={b.flip ? { transform: 'scaleX(-1)' } : undefined}
+              onError={(e) => ((e.currentTarget.style.visibility = 'hidden'))}
+            />
+            {/* you, on the seat / in the vehicle, for the moment before it starts */}
+            {scene === kind && kind !== 'mine' && me && <img className={s.me} data-kind={kind} src={me} alt="" draggable={false} />}
+          </span>
+          <i className={s.glint} aria-hidden />
+          {named === kind && (
+            <span className={s.name} data-side={b.cx > W / 2 ? 'r' : 'l'}>
+              <b>{OBJECT_NAME[planet][kind]}</b>
+              {kind !== 'mine' && <small>{OBJECT_WHAT[planet][kind]}</small>}
+            </span>
+          )}
+        </button>
+      ))}
+      {!hidden && !scene && tour === null && (
+        <button type="button" className={s.help} onClick={() => (playSample('tap', 0.5), setTour(0))} aria-label="つかいかた" data-testid="home-objects-help">
+          ?
+        </button>
+      )}
+      {tourBox && tourKind && (
+        <div className={s.tour} onClick={nextTour} role="dialog" aria-label="つかいかた" data-testid="home-objects-tour">
+          <i
+            className={s.spot}
+            style={{ left: tourBox.cx - Math.max(tourBox.w, tourBox.h) * 0.62, top: tourBox.t + tourBox.h / 2 - Math.max(tourBox.w, tourBox.h) * 0.62, width: Math.max(tourBox.w, tourBox.h) * 1.24, height: Math.max(tourBox.w, tourBox.h) * 1.24 }}
+          />
+          <p
+            className={s.say}
+            data-at={tourBox.t + tourBox.h / 2 > H * 0.55 ? 'above' : 'below'}
+            style={{
+              left: W < 340 ? W / 2 : Math.min(Math.max(tourBox.cx, 160), W - 160),
+              top: tourBox.t + tourBox.h / 2 > H * 0.55 ? tourBox.t - 14 : tourBox.b + 14,
+            }}
+          >
+            {introLine(planet, tourKind)}
+            <span className={s.step}>
+              {(tour ?? 0) + 1} / 3 ・ タップでつぎへ
+            </span>
+          </p>
+          <button
+            type="button"
+            className={s.skip}
+            onClick={(e) => {
+              e.stopPropagation();
+              endTour();
+            }}
+            data-testid="home-objects-tour-skip"
+          >
+            とじる
+          </button>
+        </div>
+      )}
+    </>
+  );
+}

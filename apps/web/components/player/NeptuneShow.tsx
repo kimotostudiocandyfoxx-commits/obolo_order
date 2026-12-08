@@ -1,8 +1,9 @@
 'use client';
 
+import type { ShowAuto } from '@/lib/player/showStart';
 import type { GameView, HomeWork } from '@obolo/shared';
 import { marsColourHex } from '@obolo/shared';
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { ProfilePerson } from '@/components/planetTemplate/Profile';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
@@ -326,10 +327,10 @@ function blub(level = 1) {
 
 // ═══ the show ══════════════════════════════════════════════════════════════════════════════════════════════════════
 
-export function NeptuneShow({ people, own, onClose }: { people: HomePerson[]; own: ProfilePerson | null; onOpenPerson?: (id: string) => void; onClose: () => void }) {
+export function NeptuneShow({ people, own, onClose, auto }: { people: HomePerson[]; own: ProfilePerson | null; onOpenPerson?: (id: string) => void; onClose: () => void; /** client 2026-12-08: started from a thing on the home — watch (the seat) or play (the vehicle); no picker */ auto?: ShowAuto }) {
   const [mounted, setMounted] = useState(false);
   const [phase, setPhase] = useState<Phase>('pick');
-  const [mode, setMode] = useState<NeptuneShowMode>('aquarium');
+  const [mode, setMode] = useState<NeptuneShowMode>(auto === 'play' ? 'dive' : 'aquarium');
   const [tilt, setTilt] = useState(false);
   const [playing, setPlaying] = useState<Cabinet | null>(null);
   const [gen, setGen] = useState(0);
@@ -408,6 +409,16 @@ export function NeptuneShow({ people, own, onClose }: { people: HomePerson[]; ow
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [playing, leave]);
+
+  // client 2026-12-08 (ホームの設計): from the seat / the vehicle the chosen mode starts at once (the tap that started it
+  // already unlocked the media: armShowStart); before the first paint, so the picker never shows
+  const autoRan = useRef(false);
+  useLayoutEffect(() => {
+    if (!auto || !mounted || autoRan.current) return;
+    autoRan.current = true;
+    start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, mounted]);
 
   if (!mounted) return null;
   const paused = !!playing;

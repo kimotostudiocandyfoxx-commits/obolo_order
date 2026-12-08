@@ -2,7 +2,7 @@ import { MARS_COLOURS, MARS_ROOM_DESIGNS, type HomeWork } from '@obolo/shared';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { MARS_SPOTS, marsSky, marsSkyMotion, marsSpotBox } from '../planetTemplate/marsSky';
+import { MARS_SPOTS, MARS_SPOTS_LAND, marsSky, marsSkyMotion, marsSpotBox } from '../planetTemplate/marsSky';
 import { MARS_CAST_RIDERS, MARS_ROOM_NAMES, MARS_ROOM_SCREENS, marsColourOfWork, marsRiderPicture, marsRoomLayoutOf, riderBoxOf, firstPoster, otherWork, posterAfterDrag, posterAt, roomBox, roomOf, roomPicture, screenZoom } from './marsRoom';
 import { MISAKO_WORK_ID } from './theater';
 
@@ -35,11 +35,13 @@ describe('client 2026-12-06: the Mars home — eight riders in the open sky', ()
   const W = 390;
   const H = 844;
   it('eight spots, big (client 2026-12-06): a nearer rider never covers a farther face or name; far ones smaller and higher', () => {
-    expect(MARS_SPOTS).toHaveLength(8);
-    expect(marsSkyMotion().max).toBe(8);
+    // client 2026-12-08 (ホームの設計): six — the UFO, your ticket booth and the theater seats take the other places
+    expect(MARS_SPOTS).toHaveLength(6);
+    expect(MARS_SPOTS_LAND).toHaveLength(6);
+    expect(marsSkyMotion().max).toBe(6);
     const area = (a: { l: number; r: number; t: number; b: number }, b: { l: number; r: number; t: number; b: number }) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
     for (const [w, h] of [[390, 844], [360, 740], [430, 932], [844, 390], [932, 430], [1280, 720]]) {
-      const boxes = Array.from({ length: 8 }, (_, i) => marsSpotBox(i, w, h));
+      const boxes = Array.from({ length: 6 }, (_, i) => marsSpotBox(i, w, h));
       for (let i = 0; i < boxes.length; i++) {
         const a = boxes[i];
         expect(a.l, `${w}x${h} ${i}`).toBeGreaterThan(0);
@@ -59,7 +61,7 @@ describe('client 2026-12-06: the Mars home — eight riders in the open sky', ()
     }
     for (const [, y, size, row] of MARS_SPOTS) for (const [, y2, size2, row2] of MARS_SPOTS) if (row < row2) (expect(y).toBeLessThan(y2), expect(size).toBeLessThan(size2));
     // big: the near ones about half the phone's width (they were 114 px), the far ones still clearly smaller
-    const near = marsSpotBox(6, 390, 844);
+    const near = marsSpotBox(5, 390, 844);
     const far = marsSpotBox(0, 390, 844);
     // (client 2026-12-07: on a phone the near pair gives a little room to the {bati} button's corner — still big)
     expect((near.r - near.l) * 390).toBeGreaterThan(125);
@@ -71,13 +73,13 @@ describe('client 2026-12-06: the Mars home — eight riders in the open sky', ()
   });
   it('they hover: a little bob and drift around their spot, flying in from the nearer side', () => {
     const m = marsSkyMotion();
-    const b = m.spawn(2, 0, W, H);
+    const b = m.spawn(4, 0, W, H);
     expect(b.x).toBeGreaterThan(W);
     for (let k = 0; k < 400; k++) m.step(b, 1 / 30, W, H);
     // its spot on this screen (client 2026-12-07: the layout may be moved up clear of the {bati} button)
     expect(Math.abs(b.x - b.cx * W)).toBeLessThan(14);
     expect(Math.abs(b.y - b.cy * H)).toBeLessThan(12);
-    expect(Math.abs(b.cx - MARS_SPOTS[2][0])).toBeLessThan(0.08);
+    expect(Math.abs(b.cx - MARS_SPOTS[4][0])).toBeLessThan(0.08);
   });
 });
 

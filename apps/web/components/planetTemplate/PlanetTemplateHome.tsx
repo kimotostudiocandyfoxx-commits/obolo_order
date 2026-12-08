@@ -67,7 +67,6 @@ import { TopBar } from "./TopBar";
 import { CypherView } from "@/components/player/CypherView";
 import { JupiterShow } from "@/components/player/JupiterShow";
 import { showArtsOf, type ShowArtIn } from "@/lib/player/jupiter/showArts";
-import { PillGlyph } from "@/components/player/controls/GlowPill";
 import { defaultOpener, type FigureSlot, type WorkOpener } from "./WorkView";
 import s from "./PlanetTemplate.module.css";
 import { BatiButton } from "@/components/bati/BatiButton";
@@ -76,6 +75,9 @@ import { marsColourHex, type AssistPersonIn } from "@obolo/shared";
 import { getApi } from "@/lib/api";
 import { isPlacePlanet } from "@/lib/player/places";
 import { registerShowOpener } from "@/lib/player/showOpener";
+import { HomeObjects } from "./HomeObjects";
+import type { HomeObjectKind } from "@/lib/planetTemplate/homeObjects";
+import type { ShowAuto } from "@/lib/player/showStart";
 import { memberColourOfWork } from "@/lib/player/marsRoom";
 import { Place } from "@/components/player/Place";
 
@@ -147,7 +149,7 @@ export interface TemplateHooks {
    * client 2026-12-07 (水星のショー): the planet's show, opened from 〔ショー〕 next to ▶ (and from your own page): the
    * people of the home, you, how to open a person's page, and how to close it
    */
-  show?: (o: { people: HomePerson[]; own: ProfilePerson; onOpenPerson: (id: string) => void; onClose: () => void }) => ReactNode;
+  show?: (o: { people: HomePerson[]; own: ProfilePerson; onOpenPerson: (id: string) => void; onClose: () => void; /** client 2026-12-08: started from the seat (watch) or the vehicle (play) — the picker is skipped */ auto?: ShowAuto }) => ReactNode;
   /** a person's own drawing on the home in place of their figure picture (Mercury: their ship with their DJ, client 2026-12-04); null: the usual figure */
   /** `far`: the figure is in the back row (small on the screen — a lighter picture will do, audit M8) */
   personFigure?: (p: HomePerson, i: number, far?: boolean) => ReactNode | null;
@@ -344,47 +346,8 @@ export function PlanetTemplateHome({
   // client 2026-12-07: Jupiter's ショータイム (fly and catch the butterflies carrying the art)
   const [showtime, setShowtime] = useState<ShowArtIn[] | null>(null);
   const [planetShow, setPlanetShow] = useState<HomePerson[] | null>(null);
-  /**
-   * client 2026-12-07 (ショー audit): on a planet with no ▶, 〔ショー〕 is measured into place — just left of your own
-   * place's pill, whatever its label's width (マイゲームセンター is long) — and, where that would touch the planet's
-   * name (a narrow phone), it drops to a second row under your own pill. Never over the name, never over a button.
-   */
-  const showPillRef = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => {
-    const el = showPillRef.current;
-    if (!el || hasPlayShow(planet)) return;
-    const root = el.closest<HTMLElement>('[data-testid="planet-template"]');
-    if (!root) return;
-    const place = () => {
-      const mine = root.querySelector<HTMLElement>(`.${s.placeCorner}`);
-      const title = root.querySelector<HTMLElement>(`.${s.top}`);
-      el.style.removeProperty("right");
-      el.style.removeProperty("top");
-      if (!mine) return;
-      const rr = root.getBoundingClientRect();
-      const mr = mine.getBoundingClientRect();
-      const pr = el.getBoundingClientRect();
-      const gap = 8;
-      const right = rr.right - mr.left + gap;
-      const left = rr.right - right - pr.width;
-      const tr = title?.getBoundingClientRect();
-      if (tr && left < tr.right + 6) {
-        el.style.right = `${rr.right - mr.right}px`;
-        el.style.top = `${mr.bottom - rr.top + gap}px`;
-      } else {
-        el.style.right = `${right}px`;
-        el.style.top = `${mr.top - rr.top + (mr.height - pr.height) / 2}px`;
-      }
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    ro.observe(root);
-    const mine = root.querySelector<HTMLElement>(`.${s.placeCorner}`);
-    if (mine) ro.observe(mine);
-    // the fonts arriving change the pills' widths
-    void document.fonts?.ready.then(place);
-    return () => ro.disconnect();
-  }, [planet, firstVisit, story?.playOnly, playing]);
+  // client 2026-12-08 (ホームの設計): the mode a thing on the home asked for (null: the show's own picker)
+  const [showAuto, setShowAuto] = useState<ShowAuto | null>(null);
   const [profile, setProfile] = useState<string | null>(null);
   const [sky, setSky] = useState(false);
   // client 2026-12-07 (the {bati} button, fix): 「自分のラジオ局」「〇〇の図書館」 open that person's place (Place), and
@@ -955,6 +918,17 @@ export function PlanetTemplateHome({
       nowPlaying: opened ? { title: opened.work.title ?? "", maker: opened.person.name } : null,
     });
   });
+  // client 2026-12-08 (ホームの設計): what each thing opens — the seat the 見て楽しむ, the vehicle the 動かして遊ぶ (each
+  // planet's show skips its picker), your place your profile (マイ〇〇)
+  const actObject = (kind: HomeObjectKind) => {
+    if (kind === "mine") return openProfile(own.id);
+    const auto: ShowAuto = kind === "seat" ? "watch" : "play";
+    setShowAuto(auto);
+    if (planet === "saturn") setCypher(playOrder());
+    else if (planet === "jupiter") setShowtime(showArtsOf(playOrder()));
+    else if (hooks.show) setPlanetShow(playOrder());
+    else setShowAuto(null);
+  };
   const playOrder = () =>
     [...crowd.seats.map((x) => x.person), ...crowd.queue].filter(
       (p) => p.rel !== "own",
@@ -1030,7 +1004,7 @@ export function PlanetTemplateHome({
       data-playing={playing ? "1" : undefined}
     >
       {/* client 2026-12-06 (Mars): your place as a glowing pill in the top right corner, clear of the riders */}
-      {!firstVisit && cfg.placeMark?.corner && !(playing && hooks.playStageFullscreen) && (
+      {!firstVisit && !!story && cfg.placeMark?.corner && !(playing && hooks.playStageFullscreen) && (
         <button
           type="button"
           className={`${s.placeCorner}${hasPlayShow(planet) ? ` ${s.placeUnderPlay}` : ""}`}
@@ -1086,6 +1060,17 @@ export function PlanetTemplateHome({
         )}
       </div>
 
+      {/* client 2026-12-08 (ホームの設計): the seat, the vehicle and your place — the same three on every planet */}
+      {!firstVisit && !story && measured && (
+        <HomeObjects
+          planet={planet}
+          W={stage?.W ?? size.W}
+          H={size.H}
+          me={me.chibi ?? me.dance ?? me.figure ?? null}
+          hidden={!!(opened || playing || profile || sky || cypher || planetShow || showtime || batiPlace)}
+          onAct={actObject}
+        />
+      )}
       {/* the figures in one layer (Saturn's depth stacking stays under the play view and the profile) */}
       <div className={s.crowd} data-motion={motion.kind}>
         {/* Saturn: each kororin's shadow on the floor (under every kororin) */}
@@ -1285,7 +1270,8 @@ export function PlanetTemplateHome({
       {/* M-R395: only ▶ can be pressed (a clear sheet over the rest; ▶ above it glows) */}
       {story?.playOnly && !playing && <div className={s.storyBlock} data-testid="story-block" onPointerDown={(e) => e.stopPropagation()} />}
       {/* client 2026-12-04 (M-R412): ▶ only on Saturn, Jupiter and Uranus (lib/planetTemplate/playShow.ts) */}
-      {hasPlayShow(planet) && !(playing && hooks.playStageFullscreen) && (
+      {/* client 2026-12-08: ▶ stays for the story's steps (and to stop a play already going); the seat replaces it */}
+      {hasPlayShow(planet) && (!!story || !!playing) && !(playing && hooks.playStageFullscreen) && (
       <button
         type="button"
         className={`${s.play} ${playing ? s.on : ""} ${story?.playOnly && !playing ? s.beckon : ""}`}
@@ -1303,27 +1289,10 @@ export function PlanetTemplateHome({
       </button>
       )}
 
-      {planet === "saturn" && !firstVisit && !story?.playOnly && !playing && (
-        <button type="button" className={s.cypher} onClick={() => setCypher(playOrder())} aria-label="サイファー／レース" data-testid="cypher-open">
-          <PillGlyph kind="record" size={20} />
-          <span>サイファー／レース</span>
-        </button>
-      )}
-      {cypher && <CypherView people={cypher} onClose={() => setCypher(null)} />}
-      {planet === "jupiter" && !firstVisit && !story?.playOnly && !playing && (
-        <button type="button" className={s.cypher} onClick={() => setShowtime(showArtsOf(playOrder()))} aria-label="ショータイム" data-testid="showtime-open">
-          <PillGlyph kind="art" size={20} />
-          <span>ショータイム</span>
-        </button>
-      )}
-      {hooks.show && !firstVisit && !story?.playOnly && !playing && (
-        <button ref={showPillRef} type="button" className={hasPlayShow(planet) ? s.cypher : `${s.cypher} ${s.showCorner}`} onClick={() => setPlanetShow(playOrder())} aria-label="ショー" data-testid="planet-show-open">
-          <PillGlyph kind="record" size={20} />
-          <span>ショー</span>
-        </button>
-      )}
-      {planetShow && hooks.show?.({ people: planetShow, own, onOpenPerson: openProfile, onClose: () => setPlanetShow(null) })}
-      {showtime && <JupiterShow arts={showtime} pilot={me.chibi ?? me.dance ?? null} back={me.back ?? null} onClose={() => setShowtime(null)} />}
+      {/* client 2026-12-08 (ホームの設計): the pills are gone — the seat, the vehicle and your place are on the home itself */}
+      {cypher && <CypherView people={cypher} auto={showAuto ?? undefined} onClose={() => (setCypher(null), setShowAuto(null))} />}
+      {planetShow && hooks.show?.({ people: planetShow, own, onOpenPerson: openProfile, onClose: () => (setPlanetShow(null), setShowAuto(null)), auto: showAuto ?? undefined })}
+      {showtime && <JupiterShow arts={showtime} pilot={me.chibi ?? me.dance ?? null} back={me.back ?? null} auto={showAuto ?? undefined} onClose={() => (setShowtime(null), setShowAuto(null))} />}
       {/* client 2026-12-04 (M-R412): Uranus's ▶ is a goods show — one item at a time from the shelf; a tap opens it */}
       {playing && planet === "uranus" && (
         <GoodsShow

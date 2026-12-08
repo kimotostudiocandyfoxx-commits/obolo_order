@@ -509,13 +509,13 @@ export function fiveHooks(planet: FivePlanet, deps: FiveDeps = {}): TemplateHook
     return {
       ...base,
       // client 2026-12-07 (金星のショー): ダイヤルを回す / 雲のサーフィン, from 〔ショー〕 on the home and in マイラジオ局
-      ...(planet === 'venus' ? { show: ({ people, own, onOpenPerson, onClose }: Parameters<NonNullable<TemplateHooks['show']>>[0]) => <VenusShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} /> } : {}),
+      ...(planet === 'venus' ? { show: ({ people, own, onOpenPerson, onClose, auto }: Parameters<NonNullable<TemplateHooks['show']>>[0]) => <VenusShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} auto={auto} /> } : {}),
       // client 2026-12-07 (海王星のショー): 深海の水族館 / 潜水艦ダイブ, from 〔ショー〕 on the home and in マイゲームセンター
-      ...(planet === 'neptune' ? { show: ({ people, own, onOpenPerson, onClose }: Parameters<NonNullable<TemplateHooks['show']>>[0]) => <NeptuneShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} /> } : {}),
+      ...(planet === 'neptune' ? { show: ({ people, own, onOpenPerson, onClose, auto }: Parameters<NonNullable<TemplateHooks['show']>>[0]) => <NeptuneShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} auto={auto} /> } : {}),
       // client 2026-12-07 (冥王星のショー): 本の流れ星 / 雪原のそり, from 〔ショー〕 on the home and in マイ図書館
-      ...(planet === 'pluto' ? { show: ({ people, own, onOpenPerson, onClose }: Parameters<NonNullable<TemplateHooks['show']>>[0]) => <PlutoShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} /> } : {}),
+      ...(planet === 'pluto' ? { show: ({ people, own, onOpenPerson, onClose, auto }: Parameters<NonNullable<TemplateHooks['show']>>[0]) => <PlutoShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} auto={auto} /> } : {}),
       // client 2026-12-07 (天王星のショー): ランウェイ / ガチャ, from 〔ショー〕 on the home and in マイショップ
-      ...(planet === 'uranus' ? { show: ({ people, own, onOpenPerson, onClose }: Parameters<NonNullable<TemplateHooks['show']>>[0]) => <UranusShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} /> } : {}),
+      ...(planet === 'uranus' ? { show: ({ people, own, onOpenPerson, onClose, auto }: Parameters<NonNullable<TemplateHooks['show']>>[0]) => <UranusShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} start={auto} /> } : {}),
       nameColour: (p) => {
         const c = memberColourOfWork(p.works[0] ?? null);
         return c ? marsColourHex(c) : null;
@@ -542,7 +542,7 @@ export function fiveHooks(planet: FivePlanet, deps: FiveDeps = {}): TemplateHook
       />
     ),
     // client 2026-12-07 (火星のショー): UFOチェイス / 空のドライブインシアター, from 〔ショー〕 by マイシアター and in your theater
-    show: ({ people, own, onOpenPerson, onClose }) => <MarsShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} />,
+    show: ({ people, own, onOpenPerson, onClose, auto }) => <MarsShow people={people} own={own} onOpenPerson={onOpenPerson} onClose={onClose} auto={auto} />,
     personFigure: marsRider,
     nameColour: (p) => marsColourHex(marsColourOfWork(p.id, p.works[0] ?? null)),
     useLeavers: useMarsLeave,

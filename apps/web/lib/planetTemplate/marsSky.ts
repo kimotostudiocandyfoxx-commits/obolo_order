@@ -16,15 +16,15 @@ import { makeBody, type FigureMotion } from './motion';
  * [x, y, size, row]: the rider's centre (fractions of the screen), its size (× MARS_RIDER_PX), its row (depth)
  */
 export type MarsSpot = readonly [x: number, y: number, size: number, row: 0 | 1 | 2];
+// client 2026-12-08 (ホームの設計): the UFO and your ticket booth stand in the two top corners and the theater seats low on
+// the left — two far riders between the corners, the middle three, one near rider right of the seats
 export const MARS_SPOTS: readonly MarsSpot[] = [
-  [0.18, 0.22, 0.78, 0],
-  [0.5, 0.205, 0.78, 0],
-  [0.82, 0.22, 0.78, 0],
+  [0.4, 0.215, 0.78, 0],
+  [0.6, 0.215, 0.78, 0],
   [0.17, 0.447, 1.06, 1],
   [0.5, 0.44, 1.06, 1],
   [0.83, 0.447, 1.06, 1],
-  [0.27, 0.757, 1.45, 2],
-  [0.73, 0.757, 1.45, 2],
+  [0.62, 0.757, 1.45, 2],
 ];
 /** a rider's width at size 1 (px on a 390×844 phone); its picture is 2:3 */
 export const MARS_RIDER_PX = 120;
@@ -37,14 +37,12 @@ export const MARS_DRIFT_PX = 8;
 // client 2026-12-06 (every phone shape): the far row a little lower and smaller, its faces clear of the 火星 logo and the
 // マイシアター pill (both grow with the screen now), the middle row a little lower so it still never covers their names
 export const MARS_SPOTS_LAND: readonly MarsSpot[] = [
-  [0.15, 0.335, 0.72, 0],
+  [0.26, 0.335, 0.72, 0],
   [0.5, 0.315, 0.72, 0],
-  [0.85, 0.335, 0.72, 0],
-  [0.15, 0.735, 1.1, 1],
-  [0.5, 0.72, 1.1, 1],
-  [0.85, 0.735, 1.1, 1],
-  [0.31, 0.69, 1.5, 2],
-  [0.69, 0.69, 1.5, 2],
+  [0.74, 0.335, 0.72, 0],
+  [0.255, 0.735, 1.1, 1],
+  [0.38, 0.69, 1.5, 2],
+  [0.62, 0.69, 1.5, 2],
 ];
 /** a rider's scale on this screen: a phone's (harbourScale) in portrait; in landscape by the height (a phone turned: ≈ 0.8) */
 export const riderScale = (W: number, H: number): number => (W > H ? clamp(Math.min(H / 480, W / 1000), 0.6, 1.9) : harbourScale(W, H));
