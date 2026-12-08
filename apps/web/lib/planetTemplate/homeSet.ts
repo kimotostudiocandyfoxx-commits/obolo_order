@@ -26,7 +26,7 @@ interface SetArt {
    * two about their feet — the clean plate has the ground under them, so it still stands on its spot) */
   sc?: Partial<Record<SetKind, number>>;
 }
-const ALL = SETS as Partial<Record<HomePlanet, Partial<Record<SetLayout, SetArt>>>>;
+const ALL = SETS as unknown as Partial<Record<HomePlanet, Partial<Record<SetLayout, SetArt>>>>;
 
 /** which picture a W×H screen shows (null: this planet keeps its old home picture) */
 export function setLayout(planet: HomePlanet, W: number, H: number): SetLayout | null {

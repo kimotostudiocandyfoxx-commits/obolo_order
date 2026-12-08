@@ -34,7 +34,7 @@ export const MARS_SPOTS_SET: readonly MarsSpot[] = [
   [0.6, 0.215, 0.74, 0],
   [0.5, 0.52, 0.95, 1],
   [0.83, 0.68, 0.95, 1],
-  [0.3, 0.55, 0.8, 1],
+  [0.47, 0.75, 0.9, 1],
   [0.74, 0.93, 1.25, 2],
 ];
 export const MARS_SPOTS_LAND_SET: readonly MarsSpot[] = [
