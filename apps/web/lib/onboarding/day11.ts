@@ -15,7 +15,7 @@ import { M_END } from './outer';
  * (「ここから先は、自由に」: the letter from the HQ, read by KIMORIN — the end of the day for everyone who took the Eclipse).
  * People who already became Obolo Order (f_join_early = 'true', M-R199/M-R202/M-R204): {bati} is bright in the
  * morning, a short おかえり, no decision and no payment screen, straight to the rocket of D08-S006.
- * People who heard the explanation at the HQ before but did not join (f_ej_heard = 'true'): a short おかえり → D08-S003.
+ * M-R416 (2026-12-08): everyone who has not joined hears the same short explanation (MONBAN's two lines, OBOLON's one).
  * No riddle book, no records I〜III, no FilmReel recap in the simple version (M-R198).
  */
 export const DAY11: Step[] = [
@@ -83,54 +83,28 @@ export const DAY11: Step[] = [
   { t: 'say', who: 'KIMORIN', text: '……この前は、天王星に、いらっしゃいましたよね。' },
   { t: 'sprite', image: null },
   { t: 'say', who: 'MONBAN', text: '……どっちも…俺の受け持ちだ…。' },
-  { t: 'branch', key: 'f_join_early', cases: { true: 'home-member', early: 'home-member' }, otherwise: 'home-heard?' },
-  { t: 'label', id: 'home-heard?' },
-  { t: 'branch', key: 'f_ej_heard', cases: { true: 'home-heard' }, otherwise: 'home-first' },
-  // 先に結社で説明を聞いた人（f_ej_heard）：Obolo Orderになった人
+  // M-R416 (story 2026-12-08): the explanation is MONBAN's two lines and OBOLON's one — the long questions, the ads, the
+  // fountain picture and the three explanation screens are gone. Whoever heard it at the HQ before (f_ej_heard) hears the
+  // same short version (it no longer repeats anything long)
+  { t: 'branch', key: 'f_join_early', cases: { true: 'home-member', early: 'home-member' }, otherwise: 'home-first' },
+  // Obolo Orderになった人（f_join_early＝early）
   { t: 'label', id: 'home-member' },
-  { t: 'say', who: 'MONBAN', text: '……{name}。お前は…もう…Obolo Orderだったな…。' },
+  { t: 'say', who: 'MONBAN', text: '……{name}。お前は…もう…Obolo Orderだったな…。あとは…儀式だけだ…。' },
   { t: 'sprite', image: ['', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: '……私は、もう一度、母と話してきます。' },
   { t: 'sprite', image: null }, // KIMORINが、門の外へ出ていく。扇の尾が、ぴん、と立っている
-  { t: 'say', who: 'MONBAN', text: '……あとは…儀式だけだ…。' },
   { t: 'goto', id: 'rocket-early' }, // → D08-S006 の「……それでは…エクリプス用の…ロケットに…案内する…。」から（支払いの画面は出さない）
-  // 先に結社で説明を聞いた人（f_ej_heard）：ならなかった人
-  { t: 'label', id: 'home-heard' },
-  { t: 'say', who: 'MONBAN', text: '……マナジェムの光が…弱いな…。話は…OBOLONから…聞いたな…。' },
-  { t: 'sprite', image: ['', 'kimorin-sun'] },
-  { t: 'say', who: 'KIMORIN', text: '……私は、もう一度、母と話してきます。' },
-  { t: 'sprite', image: null }, // KIMORINが、門の外へ出ていく。扇の尾が、ぴん、と立っている
-  { t: 'goto', id: 'decide' },
-  // 初めて説明を聞く人（金色の目が、{bati}のうすい光を見る）
+  // それ以外の人（金色の目が、{bati}のうすい光を見る）
   { t: 'label', id: 'home-first' },
   { t: 'say', who: 'MONBAN', text: '……マナジェムの光が…弱いな…。' },
-  { t: 'say', who: 'MONBAN', text: '……お前は…もう…この宇宙の住人だ…。いつでも…帰ってきていい…。' },
-  { t: 'say', who: 'MONBAN', text: '……太陽の神殿で…『エクリプス』を…受けることもできる…。太陽と…お前の魂を…つなぐ儀式だ…。\n成功すれば…お前は…Obolo Orderになる…。' },
-  { t: 'say', who: 'MONBAN', text: '……エクリプスを受ければ…お前の体から…マナが湧く…。{bati}も…また…魔法が唱えられる…。' }, // {name}の胸のあたりに、小さな泉の絵。数字は出ない
-  { t: 'say', who: 'MONBAN', text: '……星には…これからも…ずっと…通える…。' },
-  { t: 'say', who: 'MONBAN', text: '……ここには…勝手に流れてくる広告も…『おすすめ』もない…。' },
-  { t: 'say', who: 'MONBAN', text: '……灯りは…みんなの88円で…ともしている…。' },
+  { t: 'say', who: 'MONBAN', text: '……太陽の神殿で…『エクリプス』を受ければ…お前の体から…毎月…マナが湧く…。Obolo Orderだ…。' },
   { t: 'sprite', image: ['', 'kimorin-sun'] },
-  // M-R403: the price was first heard on Mars' day (D07-S007) in the great hall — KIMORIN looks back on it
-  { t: 'say', who: 'KIMORIN', text: '……88円の話ですね。火星から戻った日に、聞きました。安すぎて、逆に怪しい話です。' },
-  { t: 'say', who: 'OBOLON', text: '、、、88円だ。' },
-  { t: 'say', who: 'OBOLON', text: '、、、毎月、湧くマナの、代金が、、、月に、88円だ。' },
-  { t: 'say', who: 'OBOLON', text: '、、、マナが湧けば、、、{bati}と、また、作れる。' },
-  { t: 'say', who: 'KIMORIN', text: '月に88円、と言って、あとから、値上がりしていくのでしょう？' },
-  { t: 'say', who: 'OBOLON', text: '、、、値上げは、しない。' },
-  { t: 'say', who: 'KIMORIN', text: 'やめたくなったら？　どうせ、やめさせてくれない仕組みでしょう？' },
-  { t: 'say', who: 'OBOLON', text: '、、、いつでも、やめられる。やめ方は、支払いの画面に、書いてある。' },
-  { t: 'say', who: 'KIMORIN', text: '……Obolo Orderにならなかったら？　{bati}も、ピンポンくんも、消えるのでしょう？' },
-  { t: 'say', who: 'OBOLON', text: '、、、消えない。{name}たちは、もう、住人だ。作ったものも、届けたものも、そのままだ。' },
-  { t: 'say', who: 'うんちピンポンくん', text: '……ピンポン♪' },
-  { t: 'say', who: 'KIMORIN', text: '…………。' },
-  { t: 'say', who: 'KIMORIN', text: 'バカバカしい。私は、帰ります。' },
-  { t: 'say', who: 'KIMORIN', text: 'そして、母に、言ってやります。' },
-  { t: 'say', who: 'KIMORIN', text: 'さようなら。' },
-  { t: 'sprite', image: null }, // ローブの裾をひるがえして、門の外へ。扇の尾が、ぴん、と立っている
-  { t: 'notice', text: '月額88円（毎月のマナの代金）。値上げはしません。いつでもやめられます。やめ方は、支払いの画面に書いてあります' },
-  { t: 'notice', text: 'Obolo Orderになると｜毎月湧くマナで、{bati}と作り続けられます。いつでもやめられて、やめても作ったものは残ります' },
-  { t: 'notice', text: 'エクリプスを受けなくても、住人のまま、星に戻って、作ったものを見て、届けて、回せます。マナジェムのマナを使い切ったあと、マナを使う魔法（ムービー・お話・ゲームなど）で作る時は、エクリプスが必要です' },
+  // M-R420: the price was first heard on Mars' day (D07-S007) in the great hall — KIMORIN looks back on it
+  { t: 'say', who: 'KIMORIN', text: '火星の日の、超高額入会費の話ですね。' },
+  { t: 'say', who: 'OBOLON', text: '、、、そうだ。いつでも、やめられる。やめても、作ったものは、残る。' },
+  { t: 'say', who: 'KIMORIN', text: '……私は、一応、母に、確認してきます。' },
+  { t: 'sprite', image: null }, // KIMORINが、門の外へ出ていく。扇の尾が、ぴん、と立っている
+  { t: 'notice', text: 'Obolo Order｜月額88円・いつでもやめられます' },
 
   // D08-S003 エクリプスを受けるか（地球の神殿）
   { t: 'scene', id: 'D08-S003' },
@@ -156,8 +130,8 @@ export const DAY11: Step[] = [
   { t: 'say', who: 'うんちピンポンくん', text: 'ピンポン♪' },
   { t: 'sprite', image: null },
   { t: 'bgm', track: 'farewell' },
-  { t: 'notice', text: '住人のまま、いつでも星に戻れます。作ったもの・届けたもの・マイ〇〇（星ごとの{name}の場所）・金星の番組・声のコロリンは、ずっとそのままです' },
-  { t: 'notice', text: 'Obolo Order（会員）には、いつでもなれます。〔設定〕→〔毎月のマナ〕から、または、マナを使う魔法で作ろうとした時に、地球の神殿のMONBANのところへ行けて、エクリプスを受けられます。なると、体からマナが湧き、{bati}とまた作れて、本物のグッズの注文などもできるようになります' },
+  // M-R416: one line
+  { t: 'notice', text: '作ったものは、ずっとそのまま。Obolo Orderには、〔設定〕→〔毎月のマナ〕から、いつでもなれます' },
   // 〔テロップ：最初の旅、おわり〕 once (f_first_trip_end_seen; M-END-S001 shows it only to those without it)
   { t: 'caption', text: '最初の旅、おわり' },
   { t: 'set', key: 'f_first_trip_end_seen', value: 'true' },
@@ -299,6 +273,31 @@ export const DAY11: Step[] = [
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'wait', s: 0.8 },
   { t: 'set', key: 'f_mikie_reveal', value: 'true' },
+  // M-R417 (story 2026-12-08): in her place, MISAKO⭐︎ (KIMORIN's grandmother) floats out of the golden ring and becomes a
+  // ダチ — the same for those who joined early. Wine-red long coat, high black bun, gold-rimmed cat-eye sunglasses
+  { t: 'se', sound: 'glint' },
+  { t: 'sprite', image: ['misako', 'kimorin-sun'] },
+  { t: 'say', who: 'MISAKO⭐︎', text: 'あら。間に合ったわね。' },
+  { t: 'say', who: 'KIMORIN', text: 'おばあさま！？　なぜ、太陽に、、、' },
+  { t: 'say', who: 'MISAKO⭐︎', text: '祖母じゃない。ミサコ・ハードトランスよ。' },
+  { t: 'say', who: 'MISAKO⭐︎', text: '{name}。Obolo Order、おめでとう。' },
+  { t: 'branch', key: 'f_d07_mv', cases: { made: 'misako-mv' }, otherwise: 'misako-saw' },
+  { t: 'label', id: 'misako-mv' },
+  { t: 'say', who: 'MISAKO⭐︎', text: '火星のムービー、観たわよ。悪くないノリだった。' },
+  { t: 'goto', id: 'misako-dachi' },
+  { t: 'label', id: 'misako-saw' },
+  { t: 'say', who: 'MISAKO⭐︎', text: '火星で、あんたのこと、見てたわよ。' },
+  { t: 'label', id: 'misako-dachi' },
+  { t: 'say', who: 'MISAKO⭐︎', text: '作る人は、みんな、私のダチ。今日から、あんたもね。' },
+  { t: 'se', sound: 'chime' },
+  { t: 'caption', text: 'MISAKO⭐︎と、ダチになった', bond: true },
+  { t: 'set', key: 'f_misako_dachi', value: 'true' },
+  { t: 'say', who: 'KIMORIN', text: '……おばあさまと、ダチ。……どういう仕組みで、、、' },
+  { t: 'say', who: 'MISAKO⭐︎', text: '仕組みなんて、どうでもいいの。大事なのは、ノリよ。' },
+  { t: 'say', who: 'MISAKO⭐︎', text: '続きは、oboloで。' },
+  // MISAKO⭐︎が、サングラスを指で上げてウインクし、光の中へ、ふっと消える
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'wait', s: 0.8 },
   { t: 'sprite', image: null },
   { t: 'bgm', track: null, fade: 4 }, // 音楽が、ゆっくり消えていく。白い光の中に、金色の輪だけが残る
   // M-END-S001 どこへでも — （11日目、エクリプスのあと）: every planet is open, in any order (〔最初の旅、おわり〕 there, once)

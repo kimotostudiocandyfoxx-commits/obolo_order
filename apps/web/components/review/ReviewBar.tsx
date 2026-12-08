@@ -30,9 +30,7 @@ export const REVIEW_DAYS: { label: string; href: string }[] = [
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((d) => ({ label: `${d}日目`, href: `/kakunin-5798f28713/play?day=${d}&thru=11` })),
   // the days after joining of the eight-day journey of before (天王星・冥王星・海王星 + the end), kept for its accounts
   ...[1, 2, 3].map((d) => ({ label: `前の旅の会員${d}日目`, href: `/kakunin-5798f28713/play?day=m${d}` })),
-  // M-R231: the eggs' mornings (SYS-S003): the 2nd {bati} the morning after the journey (app day 12), the 3rd (ねがいの子) a week later (19)
-  { label: '旅のあとの朝（たまご）', href: '/kakunin-5798f28713/play?day=9egg' },
-  { label: 'その1週間後の朝（ねがいの子）', href: '/kakunin-5798f28713/play?day=16egg' },
+  // M-R415 (story 2026-12-08): SYS-S003 (the 2nd / 3rd eggs) is gone from the script — no egg mornings to review
 ];
 
 export function exportNotes(notes: Notes) {

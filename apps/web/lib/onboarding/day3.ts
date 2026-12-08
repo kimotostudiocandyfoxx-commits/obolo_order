@@ -34,9 +34,6 @@ import { projection, screenGone, sendSteps, TOLD, toWorkshop, unlessMine } from 
 export const D3_SEND_NOTE =
   '飛ばし先は3つ｜〔土星に飛ばす〕みんなが見られます（88時間、土星の巨大なDJレコードの上で、みんなのコロリンとサイファーし、土星のホームにも並びます。知らない人に推されることもあります。{neo}が土星にいない間も続きます）｜〔ダチに飛ばす〕ダチだけが見られます｜〔マイレコードに飛ばす〕{neo}だけが見られます｜どれを選んでも、土星の{neo}のマイレコードに並びます（Bluenaの中のコロリンと同じ物です）。{neo}は全部、ダチは〔土星〕と〔ダチ〕のもの、ダチでない人は〔土星〕のものだけが見られます｜見られる範囲は、あとからプロフィールで変えられます｜飛ばすのに、マナは使いません';
 
-/** D04-S003's 〔画面〕 on first landing on Saturn (M-R360: the 88 minutes are told here, counted from the landing, M-R359) */
-export const D3_88_NOTE =
-  '星にいられるのは、一日88分。ロケットが星に着いた時から数えます（月の工房にいる間は止まります）。過ぎると、その日の星は終わり、次の日に、その続きから。月の工房とBluenaは、いつでも使えます。ただし、その日の新しい作品は、また明日';
 /** D04-S002b's 〔画面〕 on Bluena (M-R360: moved here from the morning) */
 export const D3_BLUENA_NOTE =
   'チャットの画面の右に、Bluenaのバナーができました。開くと、最初の棚（顔の記号）に、きのう作った{neo}の姿が、もう入っています（土星で〔Bluenaにしまう〕を押した人は、その誰かのコロリンも）｜Bluenaにしまった作品は、自分の作品も、誰かの作品も、いつでも見たり聴いたりできます。ダチとのチャットで、ダチに送ることもできます';
@@ -145,8 +142,7 @@ const DAY3_OLD: Step[] = [
   { t: 'bgm', track: 'saturn' },
   // 到着カット（止め絵＋ゆっくりしたカメラ）：空いっぱいの輪。夕焼けの大地に、巨大なレコードが何枚も地面に埋まるように並ぶ
   { t: 'arrive', image: 's/saturn-records', caption: '土星に着いた' },
-  // M-R360: the first time on a planet — the 88 minutes, briefly (MONBAN's projection of before is gone)
-  { t: 'notice', text: D3_88_NOTE },
+  // M-R419 (2026-12-08): no daily 88 minutes on the planets any more — nothing to tell on landing
   { t: 'cam', move: 'in' },
   // いちばん手前に、金ぴかのふちに赤い提灯、たこ焼きの形のマイクの針の派手なレコード
   { t: 'sprite', image: 'kimorin-sun' },
@@ -461,7 +457,7 @@ export const DAY3_LIGHT: Step[] = [
   // D04-S003 土星へようこそ／推しあい（M-R395：依頼主の台本に差しかえた）
   { t: 'scene', id: 'D04-S003' },
   // 豪華映像がブラックアウト → フェードインすると、土星のホーム。見わたすかぎりの巨大なレコードの上。コロリンは、まだ1個も
-  // いない。ここから、その日の88分の計測が裏で始まる（画面には出さない）
+  // いない
   { t: 'clock', on: true },
   { t: 'bgm', track: 'saturn' },
   { t: 'still', image: 's/saturn-records' }, // the land of records, under the home while its picture comes
@@ -544,7 +540,7 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'say', who: 'KIMORIN', text: '月に、戻らないといけないのですか？' },
   { t: 'say', who: 'たこ焼きシスター', text: 'そうよ。月で作って、土星に飛ばすのよ。' },
   { t: 'say', who: 'KIMORIN', text: 'そうですか、わかりました。では、{name}さん、月に戻りましょう。' },
-  // ブラックフェードアウト（月へ戻る間は、88分に数えない）
+  // ブラックフェードアウト
   { t: 'clock', on: false },
   { t: 'sprite', image: null },
   { t: 'bgm', track: null, fade: 1 },
@@ -568,7 +564,7 @@ export const DAY3_LIGHT: Step[] = [
     // 依頼主 2026-12-03：はじめてのコロリンは、飛ばし先を選ばない（土星へ、ひとりでに飛ぶ）。選べるのは2回目から
     autoFirst: true,
     retry: { t: 'say', who: 'バティ', text: 'うまく聞こえなかった！　もう一回、話してみて！' },
-    sing: { t: 'say', who: 'コロリン', text: '♪〈{name}が吹き込んだ言葉、そのまま〉♪' },
+    sing: { t: 'say', who: 'コロリン', text: '〈{name}が吹き込んだ言葉、そのまま〉' },
     made: { t: 'say', who: 'バティ', text: 'できた！　土星に、飛ばすよ！' },
     flown: {
       planet: { t: 'say', who: 'OBOLON', text: '、、、無事に、土星へ、飛んだな。' },

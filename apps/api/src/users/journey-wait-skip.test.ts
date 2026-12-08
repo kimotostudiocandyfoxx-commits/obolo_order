@@ -48,15 +48,15 @@ function service(u: ReturnType<typeof row>) {
 const notYet = { response: { error: { code: 'NOT_YET' } } };
 
 describe('skipping the wait between days (client 2026-11-28)', () => {
-  it('M-R403: a skip right after the day opens the next one, for every day but 3, 6 and 7', async () => {
-    expect(NO_SKIP_INTO_DAYS).toEqual([4, 7, 8]);
-    for (const day of [1, 2, 4, 5, 8, 9, 10]) expect((await service(row(day, 0.1)).advanceJourney('u1', true)).journeyDay).toBe(day + 1);
+  it('M-R415 / M-R418: a skip right after the day opens the next one, for every day but 3 and 6', async () => {
+    expect(NO_SKIP_INTO_DAYS).toEqual([4, 7]);
+    for (const day of [1, 2, 4, 5, 7, 8, 9, 10]) expect((await service(row(day, 0.1)).advanceJourney('u1', true)).journeyDay).toBe(day + 1);
     // after the Sun day too (the journey is then done)
     expect((await service(row(JOURNEY_PAYMENT, 0.1)).advanceJourney('u1', true)).journeyDay).toBe(JOURNEY_DONE);
   });
 
-  it('into days 4, 7 and 8 the 24 hours are waited out, skip or not', async () => {
-    for (const day of [3, 6, 7]) {
+  it('into days 4 and 7 the 24 hours are waited out, skip or not', async () => {
+    for (const day of [3, 6]) {
       await expect(service(row(day, 0.1)).advanceJourney('u1', true)).rejects.toMatchObject(notYet);
       await expect(service(row(day, 23.5)).advanceJourney('u1', true)).rejects.toMatchObject(notYet);
       await expect(service(row(day, 23.5)).advanceJourney('u1', false)).rejects.toMatchObject(notYet);

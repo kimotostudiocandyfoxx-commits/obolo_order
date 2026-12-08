@@ -121,7 +121,7 @@ export const DAY7_LIGHT: Step[] = [
   say('KIMORIN', '……暗い星。……懐中電灯を、持っていきます。'),
   // {bati}の光の体が、きのうより、また少し透けている（f_join_early=early の人には出さない）
   set('f_d07v_done'),
-  ...countdown, // 〔待ちきれない〕は出さない（7日目→8日目、M-R348）
+  ...countdown, // M-R418 (2026-12-08): 〔待ちきれない〕で飛ばせる（飛ばせないのは3日目と6日目の終わりだけ）
 ];
 
 /** the making screens of the days after joining, used for the first book / game / goods in {bati}'s chat (M-R403) */

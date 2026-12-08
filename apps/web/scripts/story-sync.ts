@@ -4,7 +4,7 @@
  * the app does not play and the app lines the script does not have.
  *   npx --yes tsx@4.19.2 apps/web/scripts/story-sync.ts   → docs/story-import/sync.md
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { walk, type Scene } from '../lib/story/parse';
 // story 2026-11-27 (M-R330): the script is written for the new planet homes — the days checked are the ones played with the
@@ -12,7 +12,6 @@ import { walk, type Scene } from '../lib/story/parse';
 import { STORIES_NEW_HOMES as STORIES } from '../lib/onboarding/stories';
 import { SCENE_DAY } from '../lib/onboarding/sceneDays';
 import { SYS002_ALONE } from '../lib/onboarding/sys002';
-import { SYS003 } from '../lib/onboarding/sys003';
 import { SYS004 } from '../lib/onboarding/sys004';
 import { MVS } from '../lib/onboarding/mv';
 
@@ -79,6 +78,29 @@ function sayLines(steps: unknown): L[] {
   return app;
 }
 
+/**
+ * 2026-12-09: the script writes a line's variants in one line, 「、、、無事に、（木星／ダチのもと／マイアトリエ）へ、飛んだな。」 —
+ * each variant is the script's line (every bracket with a ／ in it)
+ */
+export function variants(text: string): string[] {
+  // (the import turns a ／ into a line break: either one)
+  const m = /（([^（）]*[／\n][^（）]*)）/.exec(text);
+  if (!m) return [text];
+  const head = text.slice(0, m.index);
+  const tail = text.slice(m.index + m[0].length);
+  return m[1].split(/[／\n]/).flatMap((v) => variants(head + v.trim() + tail));
+}
+
+/**
+ * The lines the app plays ahead of the script: the client's own changes made in the app (playtests) that the story chat has not
+ * written into the script yet. Listed on their own (not counted); the story chat is told to copy them.
+ * docs/story-import/app-ahead.json: [{ who, text, why, cut?: true }] — `cut`: a script line the client cut in the app.
+ */
+type Ahead = { who: string; text: string; why: string; cut?: boolean };
+const AHEAD_FILE = join(ROOT, 'docs/story-import/app-ahead.json');
+const AHEAD: Ahead[] = existsSync(AHEAD_FILE) ? (JSON.parse(readFileSync(AHEAD_FILE, 'utf8')) as Ahead[]) : [];
+const aheadUsed = new Set<Ahead>();
+
 /** one section: the script's lines of the scenes `inSection` picks against the app's lines */
 function section(title: string, inSection: (id: string) => boolean, app: L[]) {
   const script: L[] = [];
@@ -86,17 +108,35 @@ function section(title: string, inSection: (id: string) => boolean, app: L[]) {
     if (!inSection(s.id)) continue;
     walk(s.lines, (l) => {
       // M-R352/M-R353: the script names {neo}'s Bati {bati} as a speaker too (the app's 'バティ'); 住人の「今、月から飛ばした〜」
-      // is a note on which resident lines a 'mine' send leaves out, not a line of its own
-      if (l.k === 'say' && l.who !== '住人の') script.push({ who: l.who === '{bati}' ? 'バティ' : l.who, text: l.text, scene: s.id });
+      // is a note on which resident lines a 'mine' send leaves out, not a line of its own. 「KIMORIN⭐︎」 (the script's
+      // label from day 6, M-R351) is the app's 'KIMORIN' — the star is shown by lib/story/kimorinStar.ts from the caption on
+      if (l.k === 'say' && l.who !== '住人の') script.push({ who: l.who === '{bati}' ? 'バティ' : l.who === 'KIMORIN⭐︎' ? 'KIMORIN' : l.who, text: l.text, scene: s.id });
     });
   }
   const key = (l: L) => `${l.who}|${norm(l.text)}`;
+  const keysOf = (l: L) => variants(l.text).map((t) => `${l.who}|${norm(t)}`);
   const appKeys = new Map<string, number>();
   for (const l of app) appKeys.set(key(l), (appKeys.get(key(l)) ?? 0) + 1);
-  const scriptKeys = new Map<string, number>();
-  for (const l of script) scriptKeys.set(key(l), (scriptKeys.get(key(l)) ?? 0) + 1);
-  const missing = script.filter((l) => !appKeys.has(key(l)) && !ANY_DAY.has(key(l)));
-  const extra = app.filter((l) => !scriptKeys.has(key(l)) && !ANY_DAY.has(key(l)));
+  const scriptKeys = new Set<string>();
+  for (const l of script) for (const k of keysOf(l)) scriptKeys.add(k);
+  // the scenes' notes (stage directions, screens, the routing): a line the script writes inside a note (a failure line, a
+  // line for one case) is the script's too — with its variants
+  let notes = '';
+  for (const s of scenes) {
+    if (!inSection(s.id)) continue;
+    notes += '|' + norm(variants(s.routing ?? '').join('|'));
+    walk(s.lines, (l) => {
+      if (l.k !== 'say' && 'text' in l && typeof l.text === 'string') notes += '|' + norm(variants(l.text).join('|'));
+    });
+  }
+  const inNotes = (l: L) => norm(l.text).length >= 6 && notes.includes(norm(l.text));
+  const ahead = (l: L, cut: boolean) => {
+    const a = AHEAD.find((x) => !!x.cut === cut && x.who === l.who && norm(x.text) === norm(l.text));
+    if (a) aheadUsed.add(a);
+    return !!a;
+  };
+  const missing = script.filter((l) => !keysOf(l).some((k) => appKeys.has(k)) && !ANY_DAY.has(key(l)) && !ahead(l, true));
+  const extra = app.filter((l) => !scriptKeys.has(key(l)) && !ANY_DAY.has(key(l)) && !inNotes(l) && !ahead(l, false));
   total += missing.length + extra.length;
   out.push(`## ${title}：台本 ${script.length}行／画面 ${app.length}行 — 画面にない ${missing.length}・台本にない ${extra.length}`, '');
   if (missing.length) out.push('台本にあって画面にない：', ...missing.map((l) => `- ${l.scene} ${l.who}「${l.text.replace(/\n/g, '／')}」`), '');
@@ -111,9 +151,20 @@ for (let day = 1; day <= 11; day++) {
 }
 // SYS-S002 (joining early) plays only from the settings, days 4 (after Jupiter) to 7 (M-R274) — lib/onboarding/sys002.ts
 section('先にObolo Order（SYS-S002・設定から）', (id) => id === 'SYS-S002', sayLines(SYS002_ALONE));
-// SYS-S003 (the grown egg, 88 days on) plays from the Moon whenever the egg is ready — lib/onboarding/sys003.ts
-section('たまごが、育った（SYS-S003）', (id) => id === 'SYS-S003', sayLines(SYS003));
+// (SYS-S003, the grown eggs, is gone: M-R415)
 // SYS-S004 (an invitation is a gift, M-R355) plays once, the first time the invitation screen is opened — lib/onboarding/sys004.ts
 section('招待状を、贈る（SYS-S004）', (id) => id === 'SYS-S004', sayLines(SYS004));
+if (aheadUsed.size)
+  out.push(
+    '## 画面が先（依頼主がアプリで直した台詞・台本にまだ入っていない。数えない）',
+    '',
+    ...[...aheadUsed].map((a) => `- ${a.cut ? '台本から切った' : '画面だけ'}：${a.who}「${a.text.replace(/\n/g, '／')}」— ${a.why}`),
+    '',
+  );
+const stale = AHEAD.filter((a) => !aheadUsed.has(a));
+if (stale.length) {
+  total += stale.length;
+  out.push('## app-ahead.json の、もう要らない行（台本が追いついた・画面から消えた）', '', ...stale.map((a) => `- ${a.who}「${a.text}」`), '');
+}
 writeFileSync(join(ROOT, 'docs/story-import/sync.md'), out.join('\n') + '\n');
 console.log(`sync: ${total} differences → docs/story-import/sync.md`);

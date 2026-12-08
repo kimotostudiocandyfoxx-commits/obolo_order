@@ -436,7 +436,8 @@ export const M_END: Step[] = [
   { t: 'motes', count: 60 },
   { t: 'caption', text: 'ここから先は、自由に' },
   { t: 'motes', count: 0 },
-  { t: 'notice', text: 'どの星へも、好きな順で行けます（星への門は1日88分。月の工房・Bluena・ダチとの通信は、いつでも）' },
+  // M-R419 (2026-12-08): no daily 88 minutes (and no Moon workshop) any more
+  { t: 'notice', text: 'どの星へも、好きな順で行けます。Bluenaとダチとの通信は、いつでも' },
   { t: 'set', key: 'f_m_end_seen', value: 'true' },
   { t: 'end' },
 ];

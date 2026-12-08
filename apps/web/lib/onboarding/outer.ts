@@ -630,6 +630,7 @@ export const M_END: Step[] = [
   { t: 'set', key: 'f_first_trip_end_seen', value: 'true' },
   { t: 'label', id: 'mend-free' },
   { t: 'motes', count: 0 },
-  { t: 'notice', text: 'ここから先は、自由に。どの星でも、{bati}と、また何度でも作れます（星にいられるのは1日88分。月の神殿・{bati}とのチャット・Bluena・ダチとの通信は、いつでも）' },
+  // M-R419 (2026-12-08): the 「1日88分」 is gone with the limit itself
+  { t: 'notice', text: 'ここから先は、自由に。どの星でも、{bati}と、また何度でも作れます' },
   { t: 'set', key: 'f_m_end_seen', value: 'true' },
 ];

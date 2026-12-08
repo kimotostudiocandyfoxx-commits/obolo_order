@@ -20,14 +20,12 @@ import { SYS002_ALONE } from '@/lib/onboarding/sys002';
 import { joinFlags } from '@/lib/onboarding/joinFlags';
 import { kimorinStarOf } from '@/lib/story/kimorinStar';
 import { AFTER_DAYS } from '@/lib/onboarding/after';
-import { SYS003 } from '@/lib/onboarding/sys003';
 
 /**
- * /kakunin-5798f28713/play?day=N[&at=<step type>][&timeup=1][&gate=1: the seal E-0 every time] — plays one day's story from the start (or from its first
+ * /kakunin-5798f28713/play?day=N[&at=<step type>][&gate=1: the seal E-0 every time] — plays one day's story from the start (or from its first
  * step of that type, e.g. at=jupiter) with a test name. Logged in, it runs as the members get it (the look, Bati and
  * the talk with Bati for real, saved to that account); otherwise with the browser's stand-ins.
  * look=1: a stand-in look already made (a sample cut-out), e.g. day=2&at=egg&look=1 answers on the Moon with it.
- * timeup=1: the 88 minutes of space time run out 20 seconds in (SYS-S001).
  * thru=N: each day ends on the members' own 「また明日」 screen (the 24-hour countdown, 〔明日まで待てない〕 and the clock that
  * skips it), which opens the next day, up to day N (e.g. day=1&thru=3: from the start to Saturn).
  * day=m1 | m2 | m3: the days after joining (天王星・冥王星・海王星 + the end; lib/onboarding/after.ts), each ending on a
@@ -48,13 +46,10 @@ function PreviewPlay() {
   const sys = q.get('day') === 'sys002';
   // day=m1|m2|m3: the days after joining of the eight-day journey of before (played with the Sun day's names, Bati and works)
   const afterN = Number(/^m([1-3])$/.exec(q.get('day') ?? '')?.[1] ?? 0);
-  // day=9egg | 16egg (M-R231): the morning of the app's day 9 / 16 — SYS-S003, the 2nd / the 3rd {bati} (played with the Sun day's names)
-  const eggN = q.get('day') === '9egg' ? 2 : q.get('day') === '16egg' ? 3 : 0;
-  const day = sys ? 4 : afterN || eggN ? JOURNEY_PAYMENT : Number(q.get('day'));
+  const day = sys ? 4 : afterN ? JOURNEY_PAYMENT : Number(q.get('day'));
   const at = q.get('at');
   const [ended, setEnded] = useState(false);
   const [neo, setNeo] = useState<string | undefined>(undefined);
-  const [timeUp, setTimeUp] = useState(false);
   const [scene, setScene] = useState<string | null>(null);
   const [reviewStory, setReviewStory] = useState<Record<string, string>>({});
   useEffect(() => {
@@ -91,11 +86,6 @@ function PreviewPlay() {
   const live = getApi().mode === 'live' && !!me && q.get('real') === '1';
   const name = (live && me ? me.displayName : typed) || 'あなた';
   const guest = getApi().mode === 'live' && status === 'guest' && q.get('real') === '1';
-  useEffect(() => {
-    if (q.get('timeup') !== '1') return;
-    const t = setTimeout(() => setTimeUp(true), 20_000);
-    return () => clearTimeout(t);
-  }, [q]);
 
   if (q.get('world') === 'venus') {
     return (
@@ -138,7 +128,7 @@ function PreviewPlay() {
     );
   }
 
-  const story = sys ? { steps: SYS002_ALONE, skipLabel: DEFAULT_SKIP_LABEL } : eggN ? { steps: SYS003, skipLabel: DEFAULT_SKIP_LABEL } : afterN ? { steps: AFTER_DAYS[afterN - 1], skipLabel: DEFAULT_SKIP_LABEL } : (STORIES[day] ?? PREVIEW_ONLY[day]);
+  const story = sys ? { steps: SYS002_ALONE, skipLabel: DEFAULT_SKIP_LABEL } : afterN ? { steps: AFTER_DAYS[afterN - 1], skipLabel: DEFAULT_SKIP_LABEL } : (STORIES[day] ?? PREVIEW_ONLY[day]);
   if (!story) return <Ended text="その日のストーリーはまだありません" />;
   // thru=N: played straight through, each day handing over to the next up to day N (the client's check from the start to Saturn)
   const thru = Number(q.get('thru') ?? 0);
@@ -170,7 +160,6 @@ function PreviewPlay() {
         next={afterN < 3 ? { href: `/kakunin-5798f28713/play?day=m${afterN + 1}`, label: `会員${afterN + 1}日目へ（24時間を飛ばす）` } : undefined}
       />
     );
-  if (ended && eggN) return <Ended text={`${eggN === 2 ? 9 : 16}日目の朝 おわり`} again={`/kakunin-5798f28713/play?day=${q.get('day')}`} />;
   if (ended) return <Ended text={`${day}日目 おわり`} again={`/kakunin-5798f28713/play?day=${day}${at ? `&at=${at}` : ''}${thru ? `&thru=${thru}` : ''}${q.get('gate') === '1' ? '&gate=1' : ''}`} />;
 
   // at=<step type> (its first step) or i=<step index>
@@ -191,8 +180,6 @@ function PreviewPlay() {
         start={start}
         live={live}
         showGate={q.get('gate') === '1'}
-        timeUp={timeUp}
-        onTimeUp={() => setEnded(true)}
         onNeoForm={(id) => setNeo(id)}
         onName={(n) => void onName(n)}
         onEnd={(a) => {
@@ -222,7 +209,7 @@ function PreviewPlay() {
           kimorinRobe: day >= 3,
           made: previewMade(day),
           story: (() => {
-            const st = { 'd1.choice1': '行きたい', 'd1.f_d01_talk': '話を聞いてみる', ...reviewStory, ...(eggN ? { 'sys3.nth': String(eggN) } : {}) };
+            const st = { 'd1.choice1': '行きたい', 'd1.f_d01_talk': '話を聞いてみる', ...reviewStory };
             return { ...st, ...joinFlags(st) };
           })(),
         }}

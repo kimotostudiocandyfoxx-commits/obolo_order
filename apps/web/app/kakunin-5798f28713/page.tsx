@@ -22,7 +22,6 @@ export default function PreviewIndex() {
     { href: '/kakunin-5798f28713/play?day=1&at=pause', label: '1日目：「やめておく」（その日を終える）' },
     { href: '/kakunin-5798f28713/play?day=2&at=riddles', label: '2日目：8つの謎の札から' },
     { href: '/kakunin-5798f28713/play?day=3&at=screen', label: '3日目：Bluenaの投影から' },
-    { href: '/kakunin-5798f28713/play?day=3&at=screen&timeup=1', label: '3日目：88分を過ぎたとき（20秒後に割りこみ）' },
     { href: '/kakunin-5798f28713/play?day=3&at=seal', label: '3日目：謎2が解けるところから' },
     { href: '/kakunin-5798f28713/play?day=3&at=saturn', label: '3日目：コロリン（本物のころりんぱで、つぶやいて自分の部屋へ）から' },
     { href: '/kakunin-5798f28713/play?day=4&at=jupiter', label: '4日目：木星（コロリン2つからシール→シール帳→シール蝶）から' },

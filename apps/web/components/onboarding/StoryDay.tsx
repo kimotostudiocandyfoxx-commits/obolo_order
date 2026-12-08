@@ -12,22 +12,16 @@ import { realLessonApi } from '@/lib/onboarding/lessonApi';
 import { joinFlags } from '@/lib/onboarding/joinFlags';
 import { madeFrom } from '@/lib/onboarding/made';
 import { clearDay, loadDay, resumePlace, saveDay, withPlace } from '@/lib/onboarding/progress';
-import { useSpaceClock } from '@/lib/onboarding/spaceClock';
 import type { DayStory } from '@/lib/onboarding/stories';
 import { clearLookDraft } from './LookMaker';
-import { knownSealsOn, solvedSealsOn, stampsOn, TimeUpWords } from './StoryExtras';
+import { knownSealsOn, solvedSealsOn, stampsOn } from './StoryExtras';
 
-const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
-
-// the day's space time (SYS-S001 / M-R353): lib/onboarding/spaceClock.ts — the planets' home screens run the same clock
+// M-R419 (story 2026-12-08): the day's 88 minutes in space (SYS-S001) are gone — nothing counts the time on a planet
 
 /** A scripted journey day (2+): story → (HomeGate shows the "また明日" countdown). */
 export function StoryDay({ day, story }: { day: number; story: DayStory }) {
   const { me, setMe } = useAuth();
   const [saved, setSaved] = useState<StoryProgress | null | undefined>(undefined);
-  // the clock runs only between 'clock' steps (from the first rocket of the day; not in the temples)
-  const [clockOn, setClockOn] = useState(false);
-  const space = useSpaceClock(me?.id, day >= 3, clockOn);
   // M-R352 (D04-S007): the inviter walks across the Moon plaza in their own space look
   const [inviterLook, setInviterLook] = useState<string | undefined>(undefined);
   // M-R398: the inviter's own pose cut-outs, drawn in the Saturn MV of day 3
@@ -131,7 +125,6 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
   );
 
   if (!me || saved === undefined) return <div className="fixed inset-0 bg-black" />;
-  if (space.over) return <SpaceOver />;
   return (
     <StoryPlayer
       steps={story.steps}
@@ -180,10 +173,6 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
       // the riddle book: 1・7・8 from day 1; 2 (「DJ」) solved on day 3, Saturn
       seals={{ known: knownSealsOn(day), solved: solvedSealsOn(day, !!me?.orderedAt) }}
       stamps={stampsOn(day)}
-      onClock={setClockOn}
-      // SYS-S001 ②⑤: never in the temples or the Moon workshop (the clock is off there) — at the next calm moment once out
-      timeUp={space.timeUp && clockOn}
-      onTimeUp={space.finish}
       initial={saved}
       onProgress={onProgress}
       onName={async (n, reading) => {
@@ -289,15 +278,5 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
       }}
       onEnd={onEnd}
     />
-  );
-}
-
-/** SYS-S001 afterwards: today's space time is over; tomorrow the story continues from the same scene. */
-function SpaceOver() {
-  return (
-    <main className="pt-safe pb-safe flex min-h-svh flex-col items-center justify-center gap-3 bg-black px-8 text-center" style={{ fontFamily: SERIF }}>
-      <span className="mb-4 h-3 w-3 rounded-full bg-sky-100 shadow-[0_0_40px_12px_rgba(140,200,255,0.45)]" />
-      <TimeUpWords />
-    </main>
   );
 }

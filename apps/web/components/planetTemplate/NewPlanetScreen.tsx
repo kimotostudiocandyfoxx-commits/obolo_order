@@ -7,7 +7,6 @@ import { PlanetGate } from '@/components/PlanetLock';
 import { PlanetShell } from '@/components/PlanetShell';
 import { RequireAuth } from '@/components/RequireAuth';
 import { LivePlanetHome } from './LivePlanetHome';
-import { PlanetSpaceGate } from './PlanetSpaceGate';
 
 /**
  * M-R326: a live planet route showing the new common home in place of the planet's screen of before (only when
@@ -16,12 +15,8 @@ import { PlanetSpaceGate } from './PlanetSpaceGate';
  * in, and when, does not change with the screen. Pluto has no header of its own yet (it is not in the planet list).
  */
 export function NewPlanetScreen({ planet, auth = false, gate }: { planet: HomePlanet; auth?: boolean; gate?: string }) {
-  // M-R353: the planet's time counts toward the day's 88 minutes (PlanetSpaceGate)
-  const home = (
-    <PlanetSpaceGate>
-      <LivePlanetHome planet={planet} emptyAsSample={false} hrefOf={(p) => `/${p}`} className="relative h-full w-full overflow-hidden bg-[#04050d]" />
-    </PlanetSpaceGate>
-  );
+  // M-R419 (story 2026-12-08): no daily 88 minutes any more — a planet is open as long as the member likes
+  const home = <LivePlanetHome planet={planet} emptyAsSample={false} hrefOf={(p) => `/${p}`} className="relative h-full w-full overflow-hidden bg-[#04050d]" />;
   const wall = (x: ReactNode) => (auth ? <RequireAuth>{x}</RequireAuth> : x);
   const lock = (x: ReactNode) =>
     gate ? (

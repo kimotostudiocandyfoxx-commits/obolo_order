@@ -146,7 +146,7 @@ export const D3_SATURN_MV_PLACEHOLDER: Step[] = [
 export const D3_SUSHIMON_OSHI = `${oshiNote('スシモンの7体')}｜推しは、プロフィールの〔推し〕で外せます`;
 export const D3_SUSHIMON: Step[] = [
   ...D3_SATURN_MV_PLACEHOLDER,
-  // ロケットが、土星の大地に降りる。Bluenaの上の青い光の球が、ふっと明るくなる（星への門が開いた。ここから、その日の88分）
+  // ロケットが、土星の大地に降りる。Bluenaの上の青い光の球が、ふっと明るくなる（星への門が開いた）
   { t: 'se', sound: 'arrive' },
   { t: 'clock', on: true },
   { t: 'se', sound: 'sparkle' },

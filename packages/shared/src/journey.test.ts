@@ -32,13 +32,13 @@ describe('journey (eleven days, story M-R341)', () => {
 });
 
 describe('the wait between days (client 2026-11-28)', () => {
-  it('M-R403: cannot be skipped only at the end of days 3, 6 and 7', () => {
-    expect(NO_SKIP_INTO_DAYS).toEqual([4, 7, 8]);
+  it('M-R415 / M-R418: cannot be skipped only at the end of days 3 and 6 (Venus, day 7, is skippable again)', () => {
+    expect(NO_SKIP_INTO_DAYS).toEqual([4, 7]);
     const skippable = Array.from({ length: JOURNEY_PAYMENT }, (_, i) => i + 1).filter(journeyWaitSkippable);
-    expect(skippable).toEqual([1, 2, 4, 5, 8, 9, 10, 11]);
+    expect(skippable).toEqual([1, 2, 4, 5, 7, 8, 9, 10, 11]);
     expect(journeyWaitSkippable(3)).toBe(false);
     expect(journeyWaitSkippable(6)).toBe(false);
-    expect(journeyWaitSkippable(7)).toBe(false);
+    expect(journeyWaitSkippable(7)).toBe(true);
     expect(journeyWaitSkippable(JOURNEY_DONE)).toBe(false);
     expect(journeyWaitSkippable(0)).toBe(false);
   });

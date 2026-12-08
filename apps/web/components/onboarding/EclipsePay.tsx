@@ -212,42 +212,21 @@ export function EclipsePay({
         ) : (
         <div className="relative mt-5 overflow-hidden rounded-2xl border border-amber-200/45 bg-gradient-to-b from-[#2a1d0b]/90 to-black/90 px-6 py-5 shadow-[0_0_50px_rgba(255,200,120,0.18)]">
           <span className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-amber-100/80 to-transparent" />
-          <p className="text-center text-white/80">
+          <p className="text-center text-[12px] tracking-[0.3em] text-amber-200/90">Obolo Order</p>
+          <p className="mt-1 text-center text-white/80">
             <span className="text-sm tracking-[0.2em]">月額</span>
             <span className="mx-1.5 text-[40px] leading-none tracking-wide text-amber-50 drop-shadow-[0_0_12px_rgba(255,214,140,0.55)]">{ORDER_PRICE_JPY}</span>
             <span className="text-sm">円</span>
           </p>
-          <p className="mt-1 text-center text-[12px] text-white/60">税込・毎月のマナの代金。初回は今日</p>
-          <dl className="mt-4 divide-y divide-amber-200/15 text-left text-[13px] leading-relaxed text-white/85">
-            <div className="py-2.5">
-              <dt className="text-[11px] tracking-[0.2em] text-amber-200/80">毎月の更新日</dt>
-              <dd>
-                毎月{renewDay}日。次の更新日は{nextRenew}
-              </dd>
-            </div>
-            <div className="py-2.5">
-              <dt className="text-[11px] tracking-[0.2em] text-amber-200/80">自動で続きます</dt>
-              <dd>やめるまで、毎月の更新日に、月額{ORDER_PRICE_JPY}円のお支払いが自動で行われます</dd>
-            </div>
-            <div className="py-2.5">
-              <dt className="text-[11px] tracking-[0.2em] text-amber-200/80">いつから</dt>
-              <dd>支払いが済んだその時から、Obolo Orderの一員です</dd>
-            </div>
-            <div className="py-2.5">
-              <dt className="text-[11px] tracking-[0.2em] text-amber-200/80">支払い方法</dt>
-              <dd>クレジットカード・デビットカードなど（この画面の下で入力します）。PayPay・コンビニ・振込・キャリア決済は〔先払い（オーダーパス）〕から</dd>
-            </div>
-            <div className="py-2.5">
-              {/* PLACEHOLDER (P-BILL-4): the refund wording is the operator's to confirm */}
-              <dt className="text-[11px] tracking-[0.2em] text-amber-200/80">返金</dt>
-              <dd>始めた月の分は、返金されません。まちがって二重に支払われた時は、お問い合わせから返金します</dd>
-            </div>
-            <div className="py-2.5">
-              <dt className="text-[11px] tracking-[0.2em] text-amber-200/80">やめ方</dt>
-              <dd>〔設定〕→〔エクリプス（月¥88）〕→〔支払い方法の変更・解約〕から、いつでも。やめると、次の更新日から支払いが止まり、その月の終わりまでは使えます。作ったものは消えません</dd>
-            </div>
-          </dl>
-          <p className="mt-2 text-left text-[11px] leading-relaxed text-white/50">入会費はありません。値上げはしません。</p>
+          {/* M-R416 (story 2026-12-08): a short card like an ordinary app's payment — only what the law needs on the final
+              screen (price, start, auto-renewal and its day, how to stop, the refund rule); the rest is on 特定商取引法に基づく表記 */}
+          <p className="mt-1 text-center text-[12px] text-white/60">税込・今日から</p>
+          <p className="mt-4 text-center text-[13px] leading-relaxed text-white/85">
+            毎月{renewDay}日に自動で更新（次は{nextRenew}）。
+            <br />
+            〔設定〕→〔毎月のマナ〕から、いつでもやめられます
+          </p>
+          <p className="mt-2 text-center text-[11px] leading-relaxed text-white/50">始めた月の分は返金されません。</p>
           <a href="/tokushoho" target="_blank" rel="noopener" className="mt-2 inline-block text-[11px] text-amber-200/80 underline underline-offset-4">
             特定商取引法に基づく表記
           </a>

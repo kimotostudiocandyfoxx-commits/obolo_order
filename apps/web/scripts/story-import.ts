@@ -28,10 +28,19 @@ for (const p of parts) {
   all.push(...scenes);
   writeFileSync(join(OUT, `${p}.json`), JSON.stringify(scenes));
 }
+// a part the app has but the source does not (2026-12-09): kept as it is, never dropped — its scenes stay after the
+// imported ones in the index (deleting a part is a separate, confirmed change)
+const kept = readdirSync(OUT)
+  .map((f) => /^(P\d+[a-z]?)\.json$/.exec(f)?.[1])
+  .filter((p): p is string => !!p && !parts.includes(p))
+  .sort();
+const keptScenes: Scene[] = kept.flatMap((p) => JSON.parse(readFileSync(join(OUT, `${p}.json`), 'utf8')) as Scene[]);
+if (kept.length) console.log(`kept as they are (not in the source): ${kept.join(', ')}`);
 // the order the scenes are written in is the story order (the player starts at the first)
+const indexed = [...all, ...keptScenes];
 writeFileSync(
   join(OUT, 'index.json'),
-  JSON.stringify({ parts, scenes: all.map((s) => ({ id: s.id, part: s.part, title: s.title, next: s.next, resume: s.resume })) }),
+  JSON.stringify({ parts: [...parts, ...kept], scenes: indexed.map((s) => ({ id: s.id, part: s.part, title: s.title, next: s.next, resume: s.resume })) }),
 );
 
 const r = check(all, STORY_SPEAKERS);

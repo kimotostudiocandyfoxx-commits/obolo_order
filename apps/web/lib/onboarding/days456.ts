@@ -483,14 +483,25 @@ export const DAY6_LIGHT: Step[] = [
   { t: 'label', id: 'd7-mana' },
   // KIMORIN⭐︎が、マナジェムを、手のひらで転がしている
   say('KIMORIN', 'OBOLONさん。マナジェムのマナを、全部使い切ったら、どうなるんですか？'),
-  say('OBOLON', '、、、ダチと話すのも、星に遊びに行くのも、、、マナは、いらない。ずっと、できる。'),
-  say('OBOLON', '、、、だが、魔法は、使えなくなる。'),
+  say('OBOLON', '、、、ダチと話すのも、星に遊びに行くのも、、、ずっと、できる。'),
+  say('OBOLON', '、、、だが、マナを使う魔法は、唱えられなくなる。'),
   say('KIMORIN', 'では、マナを増やすには？'),
   say('OBOLON', '、、、Obolo Orderになれば、、、毎月、体から、マナが湧いてくる。'),
   say('OBOLON', '、、、月に、88円だ。'),
-  say('KIMORIN', '88円。……安すぎて、逆に、怪しいですね。'),
-  say('OBOLON', '、、、全部の星を、見てから、決めればいい。'),
-  say('KIMORIN', 'そうですか。では、もう少し、調査を続けます。'),
+  // M-R420 (story 2026-12-08): KIMORIN⭐︎ calls it a fee and walks off to the gate; OBOLON's one line stops him
+  say('KIMORIN', '出ました。ついに化けの皮が剥がれましたね。'),
+  say('KIMORIN', '超高額入会費です。バカバカしい。'),
+  say('KIMORIN', '私は地球に帰らせていただきます。'),
+  // KIMORIN⭐︎が、くるりと背を向けて、大広間の門へ歩きだす。扇の尾が、ぴん、と立っている
+  { t: 'sprite', image: 'obolon' },
+  { t: 'se', sound: 'footsteps' },
+  say('OBOLON', '、、、星は、まだ、半分だ。全部、見てから、決めればいい。'),
+  // KIMORIN⭐︎の足が、門の手前で、止まる
+  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
+  say('KIMORIN', '…………。'),
+  say('KIMORIN', '……確かに、その通りですね。'),
+  say('KIMORIN', '調査の途中で帰るのは、天才のすることでは、ありません。'),
+  // こほん、と咳ばらいして、戻ってくる
   set('f_mana_talk'),
   // {bati}の光の体が、少しだけ透けている。{bati}は、気づいていない
   say('OBOLON', '、、、明日は、金星だ。'),

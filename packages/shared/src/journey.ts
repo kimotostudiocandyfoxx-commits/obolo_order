@@ -83,7 +83,9 @@ export const NO_INVITER_NAME_MR402 = 'ミサコ・ハードトランス';
 export function isRealInviterName(n: string | null | undefined): n is string {
   return !!n && n !== '…' && n !== NO_INVITER_NAME && n !== NO_INVITER_NAME_MR402;
 }
-export const NO_SKIP_INTO_DAYS: readonly number[] = [4, 7, 8];
+// M-R415 / M-R418 (story 2026-12-08): the real breaks are only two — the end of day 3 (D04-S007) and of day 6 (D07-S007);
+// the end of day 7 (Venus, D07V-S004) is skippable again
+export const NO_SKIP_INTO_DAYS: readonly number[] = [4, 7];
 
 /**
  * M-R366 (client 2026-11-30): day 3 shows its 24-hour countdown 「新しい惑星まで」 in the story itself (D04-S007, after
