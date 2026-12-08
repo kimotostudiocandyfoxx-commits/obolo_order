@@ -4,7 +4,13 @@
   "png": false,
   "always": "",
   "quality": "high",
-  "redo": [],
+  "redo": [
+    "mars-p-clean",
+    "mercury-p-clean",
+    "mercury-w-clean",
+    "venus-p-mine-cut",
+    "venus-w-clean"
+  ],
   "ledger": "design/cast/home-set/costs.md",
   "maxYen": 900,
   "budgetYen": 900,
@@ -85,7 +91,7 @@
         "design/cast/home-set/mercury-p-a.jpg"
       ],
       "mask": "design/cast/home-set/mercury-p-mask.png",
-      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask. COMPLETELY REMOVE the small wooden sailboat with its lantern and its little jetty (upper left), the tiny island with the palm tree and cottage (upper right) and the beach chair with its side table (lower left; keep the round wooden dock platform itself) - nothing of them may remain, not even a faint shape or reflection - and paint only open calm sea water with moonlight reflections (and the far shore where it shows), and the bare wooden dock floor there, continuing the scene seamlessly in the same perspective, light, colours and painterly anime style. Put NOTHING new there: no boats, no islands, no vehicles, no buildings, no furniture, no characters, no text. Everything outside the white areas stays exactly as it is."
     },
     {
       "id": "mercury-w-clean",
@@ -103,7 +109,7 @@
         "design/cast/home-set/mercury-w-a.jpg"
       ],
       "mask": "design/cast/home-set/mercury-w-mask.png",
-      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask. COMPLETELY REMOVE the small wooden sailboat with its lantern and its little jetty (upper left), the tiny island with the palm tree and cottage (right) and the beach chair with its side table (lower left; keep the round wooden dock platform itself) - nothing of them may remain, not even a faint shape or reflection - and paint only open calm sea water with moonlight reflections (and the far shore where it shows), and the bare wooden dock floor there, continuing the scene seamlessly in the same perspective, light, colours and painterly anime style. Put NOTHING new there: no boats, no islands, no vehicles, no buildings, no furniture, no characters, no text. Everything outside the white areas stays exactly as it is."
     },
     {
       "id": "mars-p-clean",
@@ -121,7 +127,7 @@
         "design/cast/home-set/mars-p-a.jpg"
       ],
       "mask": "design/cast/home-set/mars-p-mask.png",
-      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask. COMPLETELY REMOVE the flying saucer UFO together with its glowing landing pad (upper left), the drive-in ticket booth together with its floating platform (upper right) and the red velvet theatre loveseat (lower left; keep the terrace floor) - nothing of them may remain, not even a faint shape or reflection - and paint only open night sky with the far crystal-spire skyline, and the bare terrace floor below there, continuing the scene seamlessly in the same perspective, light, colours and painterly anime style. Put NOTHING new there: no boats, no islands, no vehicles, no buildings, no furniture, no characters, no text. Everything outside the white areas stays exactly as it is."
     },
     {
       "id": "mars-w-clean",
@@ -175,7 +181,7 @@
         "design/cast/home-set/venus-w-a.jpg"
       ],
       "mask": "design/cast/home-set/venus-w-mask.png",
-      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask. COMPLETELY REMOVE the rose-gold surfboard (upper left), the little round copper radio station (right) and the pink armchair with its side table and radio (lower left) - nothing of them may remain, not even a faint shape or reflection - and paint only soft open clouds there, continuing the scene seamlessly in the same perspective, light, colours and painterly anime style. Put NOTHING new there: no boats, no islands, no vehicles, no buildings, no furniture, no characters, no text. Everything outside the white areas stays exactly as it is."
     },
     {
       "id": "neptune-p-clean",
@@ -1192,6 +1198,108 @@
       "size": [
         513,
         401
+      ]
+    },
+    {
+      "id": "saturn-p-clean",
+      "ja": "saturn-p 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/saturn-p-a.jpg"
+      ],
+      "mask": "design/cast/home-set/saturn-p-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
+      "id": "saturn-p-seat-cut",
+      "ja": "saturn-p seat の切り抜き",
+      "cutFrom": "design/cast/home-set/saturn-p-seat-crop.jpg",
+      "w": 554,
+      "h": 474,
+      "size": [
+        554,
+        474
+      ]
+    },
+    {
+      "id": "saturn-p-ride-cut",
+      "ja": "saturn-p ride の切り抜き",
+      "cutFrom": "design/cast/home-set/saturn-p-ride-crop.jpg",
+      "w": 341,
+      "h": 259,
+      "size": [
+        341,
+        259
+      ]
+    },
+    {
+      "id": "saturn-p-mine-cut",
+      "ja": "saturn-p mine の切り抜き",
+      "cutFrom": "design/cast/home-set/saturn-p-mine-crop.jpg",
+      "w": 228,
+      "h": 328,
+      "size": [
+        228,
+        328
+      ]
+    },
+    {
+      "id": "jupiter-w-clean",
+      "ja": "jupiter-w 3つを抜いた背景",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "design/cast/home-set/jupiter-w-b.jpg"
+      ],
+      "mask": "design/cast/home-set/jupiter-w-mask.png",
+      "prompt": "Edit the FIRST picture ONLY inside the white areas of the mask: there, REMOVE the objects that stand there (a chair or seat, a vehicle, a little building or booth) together with their shadows, and paint what is behind them so it continues the scene seamlessly - the same ground, floor, water, clouds, snow or sky, the same perspective, light, colours and painterly anime style. Put NOTHING new there: no objects, no furniture, no vehicles, no characters, no text. Everything outside the white areas stays exactly as it is."
+    },
+    {
+      "id": "jupiter-w-seat-cut",
+      "ja": "jupiter-w seat の切り抜き",
+      "cutFrom": "design/cast/home-set/jupiter-w-seat-crop.jpg",
+      "w": 405,
+      "h": 557,
+      "size": [
+        405,
+        557
+      ]
+    },
+    {
+      "id": "jupiter-w-ride-cut",
+      "ja": "jupiter-w ride の切り抜き",
+      "cutFrom": "design/cast/home-set/jupiter-w-ride-crop.jpg",
+      "w": 336,
+      "h": 219,
+      "size": [
+        336,
+        219
+      ]
+    },
+    {
+      "id": "jupiter-w-mine-cut",
+      "ja": "jupiter-w mine の切り抜き",
+      "cutFrom": "design/cast/home-set/jupiter-w-mine-crop.jpg",
+      "w": 374,
+      "h": 323,
+      "size": [
+        374,
+        323
       ]
     }
   ]
