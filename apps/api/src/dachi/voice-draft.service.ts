@@ -15,6 +15,7 @@ import {
   voiceTuneOf,
   voiceVersionOf,
   DACHI_LIVE_PER_DAY,
+  liveWordsOf,
   type DachiLiveToken,
   type DachiVoiceDraft,
   type VoiceMood,
@@ -73,7 +74,7 @@ export class DachiVoiceDraftService {
     private readonly db: Database,
     private readonly media: MediaService,
     @Inject(KV) private readonly kv: KvStore,
-    @Inject(CONFIG) private readonly cfg: Pick<AppConfig, 'VOICE_MIX_DAILY_CAP'> & Partial<Pick<AppConfig, 'VOICE_TUNE_PYTHON' | 'VOICE_TUNE_TIMEOUT_MS' | 'ELEVENLABS_API_KEY'>>,
+    @Inject(CONFIG) private readonly cfg: Pick<AppConfig, 'VOICE_MIX_DAILY_CAP'> & Partial<Pick<AppConfig, 'VOICE_TUNE_PYTHON' | 'VOICE_TUNE_TIMEOUT_MS' | 'ELEVENLABS_API_KEY' | 'LIVE_WORDS'>>,
     @Optional() @Inject(LLM) private readonly llm?: LlmProvider,
   ) {}
 
@@ -134,7 +135,7 @@ export class DachiVoiceDraftService {
    */
   async liveToken(userId: string, now = new Date()): Promise<DachiLiveToken> {
     const key = this.cfg.ELEVENLABS_API_KEY;
-    if (!key) throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'LIVE_OFF', 'Live words are off');
+    if (!key || this.cfg.LIVE_WORDS === 'off') throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'LIVE_OFF', 'Live words are off');
     if (!(await this.mayRecord(userId))) throw apiError(HttpStatus.FORBIDDEN, 'VOICE_NOT_ALLOWED', 'The voice is not recorded for this member');
     const n = await this.kv.incr(`voice-live:${userId}:${accessDay(now)}`, 2 * 86400);
     if (n > DACHI_LIVE_PER_DAY) throw apiError(HttpStatus.TOO_MANY_REQUESTS, 'LIVE_CAP', 'Live words: the day is full');
@@ -172,7 +173,7 @@ export class DachiVoiceDraftService {
    * one. `cleanOn`: 「きれい」 can be made here (the voice service, a voice to read in) — when not, the take is made
    * 「そのまま」 whatever was remembered or asked.
    */
-  async draft(userId: string, mimeHeader: string | undefined, body: unknown, origin: string, o: { as?: VoiceVersion; cleanOn?: boolean } = {}): Promise<Omit<DachiVoiceDraft, 'clean'>> {
+  async draft(userId: string, mimeHeader: string | undefined, body: unknown, origin: string, o: { as?: VoiceVersion; cleanOn?: boolean; words?: string } = {}): Promise<Omit<DachiVoiceDraft, 'clean'>> {
     const mime = (mimeHeader ?? '').split(';')[0].trim().toLowerCase();
     if (!(VOICE_MIME_TYPES as readonly string[]).includes(mime)) throw apiError(HttpStatus.UNSUPPORTED_MEDIA_TYPE, 'UNSUPPORTED_AUDIO', `Unsupported audio type: ${mime || 'none'}`);
     if (!Buffer.isBuffer(body) || body.length === 0) throw apiError(HttpStatus.BAD_REQUEST, 'EMPTY_UPLOAD', 'No audio received');
@@ -184,6 +185,11 @@ export class DachiVoiceDraftService {
     void this.forgetTake(userId).catch((e: unknown) => this.log.warn(`last take not removed: ${String(e)}`));
     const kept = await this.kept(userId);
     const version: VoiceVersion = o.cleanOn ? (o.as ?? voiceVersionOf(kept)) : 'asis';
+    // client 2026-12-09: the words the page showed while the take was spoken (the free recogniser, or the live words
+    // on iPhone / iPad) come with it — the take is not heard a second time (no Scribe call). The member can still fix
+    // them on the card, and the message's own checks run at the send as for any words.
+    const given = liveWordsOf(o.words);
+    const heardWords = (heard: Buffer) => (given ? (this.log.log(`words: ${given.length} chars from the page (no second hearing)`), Promise.resolve(given)) : this.words(heard));
     if (version === 'clean') {
       // 「きれい」: the take is heard as words and gone — nothing of it is kept; the voice is read at the send
       let heard: Buffer;
@@ -193,7 +199,7 @@ export class DachiVoiceDraftService {
         this.log.warn(`hear failed (${mime}, ${body.length} bytes): ${String(e)}`);
         throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'BAD_AUDIO', 'Could not read this recording');
       }
-      const text = await this.words(heard);
+      const text = await heardWords(heard);
       const pick = await pickVoiceMood(this.llm, text);
       return { version, mediaId: null, seconds: 0, text, sound: pick.sound, soft: !!pick.soft };
     }
@@ -207,7 +213,7 @@ export class DachiVoiceDraftService {
       throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'BAD_AUDIO', 'Could not read this recording');
     }
     // kept, and heard as words, at the same time; a voice that cannot be heard as words is still a voice message
-    const [stored, text] = await Promise.all([this.media.storeVoice(userId, 'audio/mpeg', clean.mp3, origin), this.words(clean.heard)]);
+    const [stored, text] = await Promise.all([this.media.storeVoice(userId, 'audio/mpeg', clean.mp3, origin), heardWords(clean.heard)]);
     const pick = await pickVoiceMood(this.llm, text);
     return { version, mediaId: stored.id, seconds: clean.seconds, text, sound: pick.sound, soft: !!pick.soft };
   }

@@ -1,5 +1,5 @@
 import type { LookGachaCandidate, LookGachaResult, PlanetWorkKind, WorkScope } from '@obolo/shared';
-import { JOURNEY_ANSWER_MAX } from '@obolo/shared';
+import { JOURNEY_ANSWER_MAX, liveWordsOf } from '@obolo/shared';
 import type { BatiEggKind, InviteGiftPay, BatiRole, Me, MembersDay, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, MvProjectView, StoryResult, TimelinePlanet } from '@obolo/shared';
 import type { Api, BuddyChatOpts, Paid } from './types';
 import { ApiError } from './types';
@@ -140,8 +140,13 @@ export class HttpApi implements Api {
   buddyForget() {
     return this.req<void>('DELETE', '/buddy/memory');
   }
-  dachiVoiceDraft(blob: Blob, _seconds: number, as?: Parameters<Api['dachiVoiceDraft']>[2]) {
-    return this.req<Awaited<ReturnType<Api['dachiVoiceDraft']>>>('POST', `/dachi/voice${as ? `?as=${as}` : ''}`, undefined, blob);
+  dachiVoiceDraft(blob: Blob, _seconds: number, as?: Parameters<Api['dachiVoiceDraft']>[2], words?: string) {
+    const q = new URLSearchParams();
+    if (as) q.set('as', as);
+    const w = liveWordsOf(words);
+    if (w) q.set('words', w);
+    const qs = q.toString();
+    return this.req<Awaited<ReturnType<Api['dachiVoiceDraft']>>>('POST', `/dachi/voice${qs ? `?${qs}` : ''}`, undefined, blob);
   }
   /** an MP3 comes back (not JSON) */
   private async mp3(path: string, body?: unknown) {

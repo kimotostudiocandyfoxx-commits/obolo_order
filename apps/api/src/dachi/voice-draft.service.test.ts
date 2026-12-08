@@ -385,8 +385,8 @@ describe('sending it: the caption and the sound ride with the voice', () => {
 });
 
 describe('the live words token (client 2026-12-09: the one big mic)', () => {
-  const live = (o: { key?: string; allowed?: boolean; fails?: boolean } = {}) => {
-    const s = new DachiVoiceDraftService({} as never, {} as never, new MemoryKv(), { VOICE_MIX_DAILY_CAP: 100, ELEVENLABS_API_KEY: 'key' in o ? o.key : 'sk_test' }, undefined);
+  const live = (o: { key?: string; allowed?: boolean; fails?: boolean; off?: boolean } = {}) => {
+    const s = new DachiVoiceDraftService({} as never, {} as never, new MemoryKv(), { VOICE_MIX_DAILY_CAP: 100, ELEVENLABS_API_KEY: 'key' in o ? o.key : 'sk_test', LIVE_WORDS: o.off ? 'off' : 'ios' }, undefined);
     const x = s as unknown as Record<string, unknown>;
     const asked: string[] = [];
     x.mayRecord = async () => o.allowed ?? true;
@@ -411,10 +411,42 @@ describe('the live words token (client 2026-12-09: the one big mic)', () => {
     await expect(live({ key: undefined }).s.liveToken(U)).rejects.toSatisfy((e: unknown) => code(e)?.code === 'LIVE_OFF');
     await expect(live({ fails: true }).s.liveToken(U)).rejects.toSatisfy((e: unknown) => code(e)?.code === 'LIVE_OFF');
   });
+  it('turned off (LIVE_WORDS=off): LIVE_OFF, and nothing asked of ElevenLabs', async () => {
+    const { s, asked } = live({ off: true });
+    await expect(s.liveToken(U)).rejects.toSatisfy((e: unknown) => code(e)?.code === 'LIVE_OFF');
+    expect(asked).toEqual([]);
+  });
   it('a cap a day', async () => {
     const { s } = live();
     const day = new Date('2026-12-09T03:00:00Z');
     for (let i = 0; i < 200; i++) await s.liveToken(U, day);
     await expect(s.liveToken(U, day)).rejects.toSatisfy((e: unknown) => code(e)?.code === 'LIVE_CAP');
+  });
+});
+
+describe('the words shown while speaking come with the take (client 2026-12-09: no paid second hearing)', () => {
+  it('words from the page: the take is not heard again, they are the draft’s words', async () => {
+    const w = world({ words: 'サーバーのことば' });
+    const d = await w.s.draft(U, 'audio/mp4', audio, '', { words: '  あした\n いこう  ' });
+    expect(d.text).toBe('あした いこう');
+    expect(w.heardBy).toEqual([]);
+    expect(w.stored).toHaveLength(1);
+  });
+  it('「きれい」 too: the page’s words, no hearing', async () => {
+    const w = world({ words: 'サーバーのことば' });
+    const d = await w.s.draft(U, 'audio/webm', audio, '', { as: 'clean', cleanOn: true, words: 'やっほー' });
+    expect(d).toMatchObject({ version: 'clean', text: 'やっほー' });
+    expect(w.heardBy).toEqual([]);
+  });
+  it('no words, or only spaces: the server hears the take as before', async () => {
+    for (const words of [undefined, '', '   ']) {
+      const w = world({ words: 'サーバーのことば' });
+      expect((await w.s.draft(U, 'audio/webm', audio, '', { words })).text).toBe('サーバーのことば');
+      expect(w.heardBy).toHaveLength(1);
+    }
+  });
+  it('cut to the shared length', async () => {
+    const d = await world().s.draft(U, 'audio/webm', audio, '', { words: 'あ'.repeat(500) });
+    expect([...d.text]).toHaveLength(300);
   });
 });

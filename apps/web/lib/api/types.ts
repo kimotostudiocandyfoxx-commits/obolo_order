@@ -420,7 +420,8 @@ export interface Api {
    * voiceVersion.ts). `as`: the other version of the same take (the button on the draft card). Heard as words, a sound
    * picked from them. `seconds`: the recording's length (the demo has no server to measure it).
    */
-  dachiVoiceDraft(blob: Blob, seconds: number, as?: VoiceVersion): Promise<DachiVoiceDraft>;
+  /** `words` (client 2026-12-09): the words already shown while it was spoken — the server does not hear it again */
+  dachiVoiceDraft(blob: Blob, seconds: number, as?: VoiceVersion, words?: string): Promise<DachiVoiceDraft>;
   /** 〔▶ きいてみる〕: the 「そのまま」 draft with the chosen sound (an MP3; nothing is kept). Not for 「きれい」 (no file). */
   dachiVoicePreview(body: VoicePreviewBody): Promise<Blob>;
   /** the version button: remembered on the server for the next takes */
