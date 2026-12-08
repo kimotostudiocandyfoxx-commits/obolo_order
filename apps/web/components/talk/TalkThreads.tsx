@@ -19,7 +19,7 @@ export type TalkThread = { id: string; name: string; avatar?: string; unread?: n
 export function AppThreads({ current = 'bati', extra, onClose }: { current?: string; extra?: ReactNode; onClose: () => void }) {
   const router = useRouter();
   const partner = usePartner();
-  const go = (q: string) => router.push(`/moon/atelier${q}`);
+  const go = (q: string) => router.push(`/moon${q}`);
   return (
     <ThreadsDrawer
       bati={{ name: partner.name, face: partner.face }}

@@ -101,7 +101,7 @@ function MakeLink({ kind }: { kind: string }) {
   const m = magicOfKind(kind);
   return (
     <Link
-      href={`/moon/atelier?kind=${kind}`}
+      href={`/moon?kind=${kind}`}
       aria-label={m ? `${m.name}で作る` : '月で作る'}
       className="flex h-8 w-8 items-center justify-center rounded-full border"
       style={m ? { borderColor: `${m.color}77`, background: `${m.color}1f`, color: m.color } : undefined}
@@ -446,7 +446,7 @@ function VenusFolder({ empty }: { empty: string }) {
   if (!shows.length)
     return (
       <Empty text={empty}>
-        <Link href="/moon/atelier?kind=radio" className="mt-4 rounded-full bg-fuchsia-300/20 px-4 py-2 text-xs text-fuchsia-100">
+        <Link href="/moon?kind=radio" className="mt-4 rounded-full bg-fuchsia-300/20 px-4 py-2 text-xs text-fuchsia-100">
           月で作る
         </Link>
       </Empty>

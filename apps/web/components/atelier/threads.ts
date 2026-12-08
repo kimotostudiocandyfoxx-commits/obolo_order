@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
  * same chat screen: the shell renders `<AtelierChat/>` for 'bati' and `renderThread(id, ctx)` for the others.
  *
  * Plug-in point for the ダチ voice messages (another agent): pass `threads` and `renderThread` to
- * `<MoonAtelier threads={…} renderThread={…} />` (app/moon/atelier/page.tsx) — no change to these files needed.
+ * `<MoonAtelier threads={…} renderThread={…} />` (app/moon/page.tsx) — no change to these files needed.
  * Which threads to list (and when, e.g. only from day 3) is decided by whoever passes them.
  */
 export type ThreadInfo = {

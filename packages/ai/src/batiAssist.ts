@@ -90,15 +90,16 @@ export const ASSIST_TOOLS: Anthropic.Tool[] = [
   {
     name: 'show',
     description:
-      'ショー・旅・空の中でだけ使う（「いまショーの中」と書いてあるとき）。できることのリストにあるものだけ。mood=曲と雰囲気（up=アゲる / chill=チル） / time=時間帯の見た目（morning/day/evening/night） / next=次の作品 / prev=前の作品 / open=今の作品をじっくり開く / maker=作った人の部屋へ / volume=ショーの音（small/mid/off） / find=空で場所をさがす（query に探す言葉）',
+      'ショー・旅・空、またはダチ・グループとの会話の中でだけ使う（「いまショーの中」「いま会話の中」と書いてあるとき）。できることのリストにあるものだけ。mood=曲と雰囲気（up=アゲる / chill=チル） / time=時間帯の見た目（morning/day/evening/night） / next=次の作品 / prev=前の作品 / open=今の作品をじっくり開く / maker=作った人の部屋へ / volume=音（small/mid/off） / find=空で場所をさがす（query に探す言葉） / gag=会話のギャグの強さ（fx に strong/normal/calm） / drama=会話の演出の強さ（fx に strong/normal/calm） / profile=相手のプロフィール / bluena=ブルーナを開いて作品を送る / members=グループのメンバー / invite=グループにダチを招待',
     input_schema: {
       type: 'object',
       properties: {
-        do: { type: 'string', enum: ['mood', 'time', 'next', 'prev', 'open', 'maker', 'volume', 'find'] },
+        do: { type: 'string', enum: ['mood', 'time', 'next', 'prev', 'open', 'maker', 'volume', 'find', 'gag', 'drama', 'profile', 'bluena', 'members', 'invite'] },
         mood: { type: 'string', enum: ['up', 'chill'] },
         time: { type: 'string', enum: ['morning', 'day', 'evening', 'night'] },
         level: { type: 'string', enum: ['small', 'mid', 'off'] },
         query: { type: 'string', description: 'find のときの探す言葉（短く。例：ホラー、恋、夏）' },
+        fx: { type: 'string', enum: ['strong', 'normal', 'calm'], description: 'gag / drama のときの強さ' },
       },
       required: ['do'],
       additionalProperties: false,
@@ -153,6 +154,12 @@ export const ASSIST_SYSTEM = `あなたは、アプリ「OBOLO ORDER」の相棒
 - 空で「〇〇っぽい場所」「ホラーの図書館に行きたい」→ show {do: find, query: 短い言葉}
 - 「できること」に無いものは cannot（not_yet）。ショーの外の移動（ほかの星へ、自分の部屋）は今までどおり go。
 
+# ダチ・グループとの会話の中（「いま会話の中」と書いてあるときだけ）
+- 会話の画面にはボタンが少ない。設定や操作はバティにたのむ。
+- 「もっとふざけて」「ギャグ控えめ」→ show {do: gag, fx}。「演出つよめ」「しっとりにして」→ show {do: drama, fx}
+- 音を消す・小さく → show {do: volume}。相手のこと → show {do: profile}。作品を送りたい → show {do: bluena}
+- グループのメンバー → show {do: members}。ダチを招待 → show {do: invite}
+
 # 例
 - 「水星行きたい」→ go {planet: mercury}
 - 「みきえどりるの島に行きたい」→ go {planet: mercury, place: person, person: みきえどりる}
@@ -176,7 +183,7 @@ export const ASSIST_SYSTEM = `あなたは、アプリ「OBOLO ORDER」の相棒
 export function assistUserText(o: AssistAsk): string {
   const where = o.here ? `${PLANET_JA[o.here]}${o.here === 'moon' ? '' : 'にいる'}` : 'どこか';
   const extra = [o.viewing ? 'だれかの作品か部屋を見ている' : '', o.playing ? '作品が流れている' : ''].filter(Boolean).join('、');
-  const show = o.show ? `\nいまショーの中：${o.show.kind === 'sky' ? '空から見ている' : o.show.kind === 'play' ? '旅（動かして遊ぶ）' : '見て楽しむ'}${o.show.label ? `「${o.show.label}」` : ''}。できること：${o.show.can.join(', ') || 'なし'}${o.show.place ? `（空の場所の呼び方：${o.show.place}）` : ''}` : '';
+  const show = o.show?.kind === 'chat' ? `\nいま会話の中：${o.show.label || 'ダチとの会話'}。できること：${o.show.can.join(', ') || 'なし'}（設定や操作はぜんぶ show で。ブロック・通報は相手のプロフィールの〔…〕からと伝える）` : o.show ? `\nいまショーの中：${o.show.kind === 'sky' ? '空から見ている' : o.show.kind === 'play' ? '旅（動かして遊ぶ）' : '見て楽しむ'}${o.show.label ? `「${o.show.label}」` : ''}。できること：${o.show.can.join(', ') || 'なし'}${o.show.place ? `（空の場所の呼び方：${o.show.place}）` : ''}` : '';
   return `いまいる場所：${where}${extra ? `（${extra}）` : ''}${show}\n言ったこと：「${o.text}」`;
 }
 

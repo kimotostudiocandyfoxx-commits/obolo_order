@@ -426,7 +426,7 @@ export class DachiVoiceService {
               ? { title: `✦ ${name}から、作品`, body: cardOf(row.workJson)?.title || 'ひらいて見てみよう' }
               : { title: `🎤 ${name}から、声のメッセージ`, body: 'ひらいて聞いてみよう' };
       void this.push
-        .notify(thread, { ...n, url: `/moon/atelier?tab=dachi&dachi=${userId}`, tag: `dachi-${userId}` })
+        .notify(thread, { ...n, url: `/moon?tab=dachi&dachi=${userId}`, tag: `dachi-${userId}` })
         .catch((e: unknown) => this.log.warn(`push failed: ${String(e)}`));
     }
     const view: DachiMessageView = { ...this.toView(userId, m), ...(cute ? { cute } : {}) };

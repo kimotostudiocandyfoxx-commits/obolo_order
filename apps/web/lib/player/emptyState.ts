@@ -15,5 +15,5 @@ const E: Record<string, { kind: string; noun: string; verb: string }> = {
 
 export function emptyOf(planet: string): { src: string; noun: string; verb: string; href: string } {
   const e = E[planet] ?? { kind: '', noun: '作品', verb: '作る' };
-  return { src: `/planets/empty/empty-${planet}.webp`, noun: e.noun, verb: e.verb, href: e.kind ? `/moon/atelier?kind=${e.kind}` : '/moon/atelier' };
+  return { src: `/planets/empty/empty-${planet}.webp`, noun: e.noun, verb: e.verb, href: e.kind ? `/moon?kind=${e.kind}` : '/moon' };
 }

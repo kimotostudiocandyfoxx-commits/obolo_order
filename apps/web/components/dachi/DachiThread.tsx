@@ -26,7 +26,10 @@ import { TalkComposer } from '@/components/talk/TalkComposer';
 import { HandOverReceive, HandOverSend } from './HandOver';
 import { BLUENA_ORB } from '@/lib/bluena/orb';
 import { BluenaClip } from '@/components/atelier/BluenaClip';
-import { ChatFxLayer, FxDial, useChatFx } from './ChatFx';
+import { ChatFxLayer, useChatFx } from './ChatFx';
+import { MoonBatiButton } from '@/components/bati/MoonBatiButton';
+import { useShowBati } from '@/lib/bati/showBati';
+import { BatiHint } from './BatiHint';
 import { stagesLeft, useStage, type ChatTextFx, type FxMessage, type GagFx } from '@/lib/talk/chatFx';
 import { viewsOf } from '@/lib/story/views';
 import { markOf, setMark } from '@/lib/finds/marks';
@@ -445,6 +448,23 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     };
   });
 
+  // client 2026-12-08 (バティにたのむ): {bati} knows this talk — its chips and its words act here (lib/bati/showBati)
+  useShowBati(
+    day
+      ? null
+      : {
+          planet: 'moon',
+          mode: 'dachi',
+          label: name ? `${name}との会話` : 'ダチとの会話',
+          kind: 'chat',
+          batiLift: 96,
+          chat: {
+            profile: person && thread ? () => setMenu(true) : undefined,
+            bluena: onDevice ?? (() => void openWorks()),
+            fx: () => chatFx.settings,
+          },
+        },
+  );
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       {/* M-R232: the same side-by-side talk — you at the right, the dachi in the look they made at the left */}
@@ -463,17 +483,11 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
           onList,
           onBack,
           below: banner,
-          right: person ? (
-            <span className="flex items-center gap-1.5">
-            {!day && <FxDial chat={id} settings={chatFx.settings} />}
-            <button onClick={() => setMenu(true)} aria-label="メニュー" className="grid h-[42px] w-[42px] flex-none place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] text-lg text-[#f4f1ff] backdrop-blur-[10px]">
-              ⋯
-            </button>
-            </span>
-          ) : !day ? (
-            <FxDial chat={id} settings={chatFx.settings} />
-          ) : undefined,
+          // client 2026-12-08 (バティにたのむ): no buttons of the talk's own at the right — the dials, the sound and the
+          // rest go through {bati}; a tap on the name opens their profile (ブロック / 通報 under it)
+          onTitle: person ? () => setMenu(true) : undefined,
         }}
+        noMute
         keyboard={typing && keyboard}
         log
         onReachTop={day ? undefined : () => void loadOlder()}
@@ -548,6 +562,9 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       />
 
       {ring.node}
+      {/* client 2026-12-08: {bati} in the corner of the talk — anything you want done here, ask {bati} */}
+      {!day && <MoonBatiButton />}
+      {!day && <BatiHint />}
       <ChatFxLayer shot={chatFx.shot} onDone={chatFx.clear} />
       {handSend && <HandOverSend title={handSend} onDone={() => setHandSend(null)} />}
       {handRecv?.work && (

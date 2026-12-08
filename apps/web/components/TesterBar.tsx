@@ -110,7 +110,7 @@ export function TesterBar() {
           <button disabled={busy} onClick={() => run('全部ひらいた', () => api.testerUnlockAll(), 'stay', 'story')} className={`${btn} mt-2 w-full bg-amber-400 font-bold text-black`}>
             全部ひらく
           </button>
-          <p className="mt-1 text-[10px] leading-relaxed text-white/45">月の工房の全部・バティ・ブルーナ・ダチが使える状態にします（会員になり、今月の88マナも入ります。請求なし）</p>
+          <p className="mt-1 text-[10px] leading-relaxed text-white/45">月の全部・バティ・ブルーナ・ダチが使える状態にします（会員になり、今月の88マナも入ります。請求なし）</p>
 
           <button disabled={busy} onClick={() => run('88マナ入れた', () => api.testerMana(), 'stay', 'none')} className={`${btn} mt-2 w-full bg-white/10 font-bold`}>
             マナ +88
@@ -148,14 +148,14 @@ export function TesterBar() {
           <div className="mt-3 border-t border-white/10 pt-3">
             <p className="text-[11px] text-white/60">すぐ行く</p>
             <div className="mt-1 flex flex-wrap gap-1.5">
-              <Link href="/moon/atelier" onClick={() => setOpen(false)} className={`${btn} bg-white/10`}>
-                月の工房
+              <Link href="/moon" onClick={() => setOpen(false)} className={`${btn} bg-white/10`}>
+                月（ダチとバティ）
               </Link>
-              <Link href="/moon/atelier?thread=bati" onClick={() => setOpen(false)} className={`${btn} bg-white/10`}>
+              <Link href="/moon?thread=bati" onClick={() => setOpen(false)} className={`${btn} bg-white/10`}>
                 バティと話す
               </Link>
               {dachi.map((t) => (
-                <Link key={t.id} href={`/moon/atelier?thread=${encodeURIComponent(t.id)}`} onClick={() => setOpen(false)} className={`${btn} bg-white/10`}>
+                <Link key={t.id} href={`/moon?thread=${encodeURIComponent(t.id)}`} onClick={() => setOpen(false)} className={`${btn} bg-white/10`}>
                   ダチ：{t.name}
                 </Link>
               ))}

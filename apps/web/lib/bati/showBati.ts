@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import type { AssistShowIn, HomePlanet, ShowCmd, ShowDo, ShowMood, TimeOfDay } from '@obolo/shared';
+import type { AssistPlanet, AssistShowIn, ShowCmd, ShowDo, ShowMood, TimeOfDay } from '@obolo/shared';
+import { fxApplyEverywhere } from '@/lib/talk/chatFx';
+import { isTalkMuted, isTalkPlaying, setTalkMuted } from '@/lib/talk/talkSound';
 import { duckShow, setShowLevel } from '@/lib/player/showBus';
 import { holdMedia } from '@/lib/player/mediaPool';
 
@@ -28,7 +30,8 @@ export interface ShowReg {
    * screen, next / open …) — read together, the mode's over the show's
    */
   group?: string;
-  planet: HomePlanet;
+  /** where it is (a ダチ / group talk: 'moon') */
+  planet: AssistPlanet;
   /** the mode's id (dial / surf / race …) */
   mode: string;
   /** its name as the member sees it */
@@ -54,6 +57,21 @@ export interface ShowReg {
   close?: () => void;
   /** how high Bati stands from the bottom (px above the safe area) to stay clear of the show's controls */
   batiLift?: number | string;
+  /**
+   * a ダチ / group talk (kind 'chat', client 2026-12-08: バティにたのむ): the talk keeps no buttons of its own — its
+   * dials (ギャグ / 演出), its sound and these go through {bati}
+   */
+  chat?: {
+    group?: boolean;
+    /** the person (or the group): their profile, with ブロック / 通報 under its 〔…〕 */
+    profile?: () => void;
+    /** open Bluena to hand a work over */
+    bluena?: () => void;
+    members?: () => void;
+    invite?: () => void;
+    /** the talk's own dials now (the chips offer the other way) */
+    fx?: () => { gag: 'strong' | 'normal' | 'calm'; show: 'strong' | 'normal' | 'calm' };
+  };
 }
 
 type Sub = () => void;
@@ -90,6 +108,14 @@ export function currentShow(): ShowReg | null {
 
 /** what the open show has (the request's here.show) */
 export function canOf(r: ShowReg): ShowDo[] {
+  if (r.kind === 'chat') {
+    const can: ShowDo[] = ['volume', 'gag', 'drama'];
+    if (r.chat?.profile) can.push('profile');
+    if (r.chat?.bluena) can.push('bluena');
+    if (r.chat?.members) can.push('members');
+    if (r.chat?.invite) can.push('invite');
+    return can;
+  }
   const can: ShowDo[] = ['mood', 'time', 'volume'];
   if (r.next) can.push('next');
   if (r.prev) can.push('prev');
@@ -207,6 +233,7 @@ export function realTimeOfDay(d: Date = new Date()): TimeOfDay {
 export function runShowCmd(cmd: ShowCmd): boolean {
   const r = currentShow();
   if (!r) return false;
+  if (r.kind === 'chat') return runChatCmd(r, cmd);
   switch (cmd.do) {
     case 'mood':
       setShowMood(cmd.mood);
@@ -235,8 +262,62 @@ export function runShowCmd(cmd: ShowCmd): boolean {
       r.find(cmd.query);
       return true;
     case 'maker':
+    case 'gag':
+    case 'drama':
+    case 'profile':
+    case 'bluena':
+    case 'members':
+    case 'invite':
       return false;
   }
+}
+
+/** a ダチ / group talk's commands: the dials (everywhere, as when asked in {bati}'s chat), the talk's sound, its sheets */
+function runChatCmd(r: ShowReg, cmd: ShowCmd): boolean {
+  const c = r.chat ?? {};
+  switch (cmd.do) {
+    case 'volume':
+      setTalkMuted(cmd.level === 'off');
+      return true;
+    case 'gag':
+      fxApplyEverywhere({ gag: cmd.level });
+      return true;
+    case 'drama':
+      fxApplyEverywhere({ show: cmd.level });
+      return true;
+    case 'profile':
+      return c.profile ? (c.profile(), true) : false;
+    case 'bluena':
+      return c.bluena ? (c.bluena(), true) : false;
+    case 'members':
+      return c.members ? (c.members(), true) : false;
+    case 'invite':
+      return c.invite ? (c.invite(), true) : false;
+    default:
+      return false;
+  }
+}
+
+/**
+ * the chips under {bati} in a ダチ / group talk: guessed for the moment — the sound first while a voice is playing
+ * (or when muted, to bring it back), then the dials the other way from where they are, then the sheets
+ */
+export function chatChips(r: ShowReg): ShowChip[] {
+  const c = r.chat ?? {};
+  const out: ShowChip[] = [];
+  const muted = isTalkMuted();
+  if (muted) out.push({ label: '音を出す', cmd: { do: 'volume', level: 'mid' } });
+  else if (isTalkPlaying()) out.push({ label: '音を消す', cmd: { do: 'volume', level: 'off' } });
+  const fx = c.fx?.() ?? { gag: 'normal', show: 'normal' };
+  if (c.bluena) out.push({ label: 'ブルーナから送る', cmd: { do: 'bluena' } });
+  out.push(fx.show === 'calm' ? { label: '演出つよめ', cmd: { do: 'drama', level: 'strong' } } : { label: '演出ひかえめ', cmd: { do: 'drama', level: 'calm' } });
+  out.push(fx.gag === 'strong' ? { label: 'ギャグひかえめ', cmd: { do: 'gag', level: 'calm' } } : { label: 'ギャグつよめ', cmd: { do: 'gag', level: 'strong' } });
+  if (c.group) {
+    if (c.members) out.push({ label: 'メンバーを見る', cmd: { do: 'members' } });
+    if (c.invite) out.push({ label: '招待する', cmd: { do: 'invite' } });
+  } else if (c.profile) out.push({ label: 'この人のプロフィール', cmd: { do: 'profile' } });
+  if (!muted && !isTalkPlaying()) out.push({ label: '音を消す', cmd: { do: 'volume', level: 'off' } });
+  return out.slice(0, 7);
 }
 
 /**
@@ -246,6 +327,7 @@ export function runShowCmd(cmd: ShowCmd): boolean {
 export type ShowChip = { label: string; cmd: ShowCmd } | { label: string; travel: true };
 
 export function showChips(r: ShowReg, look = showLook()): ShowChip[] {
+  if (r.kind === 'chat') return chatChips(r);
   const can = canOf(r);
   const out: ShowChip[] = [];
   if (r.kind === 'sky') {

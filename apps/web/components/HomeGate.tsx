@@ -5,9 +5,6 @@ import Link from 'next/link';
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { MoonHome } from '@/components/atelier/MoonHome';
 import { Lap2Story } from '@/components/lap2/Lap2Story';
-import { EggMorning } from '@/components/bati/EggMorning';
-import { eggReady } from '@/components/bati/BatiSheet';
-import { useRouter } from 'next/navigation';
 import { EntryScreen } from '@/components/onboarding/EntryScreen';
 import { JourneyDayScreen } from '@/components/onboarding/JourneyDayScreen';
 import { StoryDay } from '@/components/onboarding/StoryDay';
@@ -38,8 +35,6 @@ export function HomeGate({ children }: { children: ReactNode }) {
 
   const day = me.journeyDay;
   if (day >= JOURNEY_DONE) {
-    // M-R231: a member's 3rd egg (a week after the journey) — the egg scene (SYS-S003, the 3rd) first thing that morning, then the Moon home
-    if (isActiveMember(me) && me.batiEgg?.nth === 3 && eggReady(me)) return <EggMorningGate>{children}</EggMorningGate>;
     if (isActiveMember(me) && lap2Done(me.story) < LAP2_DONE) return <Lap2Gate>{children}</Lap2Gate>;
     return <>{children}</>;
   }
@@ -146,17 +141,3 @@ function ResumeStory() {
   );
 }
 
-/** M-R231: the egg's morning for a member (day 16): the scene, then back to the Moon home (no other story that day) */
-function EggMorningGate({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  const [done, setDone] = useState(false);
-  if (done) return <>{children}</>;
-  return (
-    <EggMorning
-      onClose={() => {
-        setDone(true);
-        router.replace('/moon');
-      }}
-    />
-  );
-}
