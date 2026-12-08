@@ -206,3 +206,50 @@ export function landedPeople<P extends { id: string } = HomePerson>(planet: Home
 
 /** the words after landing */
 export const landedLine = (name: string, found: number) => (found ? `${name}に着地！` : `${name}に着地！（まだ作品は少ないみたい）`);
+
+// --- carrying on after the jump (client 2026-12-08: 着地したら旅の続き) ---------------------------------------------
+
+/**
+ * A ride that carries on (`useSkyJump({ continues: true })`) is mounted again on landing, but nothing restarts: the
+ * hook marks the hand-off in the ride's `carry` just before, so the old ride's clean-up leaves the beat playing (the new
+ * one's `beat.start()` only fades it back up), and the new ride reads what it saved there (where you were, what you had
+ * met / played / collected). The mark is honoured only for a moment, so a real close still stops the beat.
+ */
+export const HANDOFF_KEY = '__skyHandoff';
+export const HANDOFF_MS = 2500;
+
+export function markHandoff(carry: Record<string, unknown>, now = Date.now()): void {
+  carry[HANDOFF_KEY] = now;
+}
+
+/** the ride is being handed over to its next mount (the beat must keep playing) */
+export function isHandoff(carry: Record<string, unknown> | null | undefined, now = Date.now()): boolean {
+  const t = carry?.[HANDOFF_KEY];
+  return typeof t === 'number' && now - t >= 0 && now - t < HANDOFF_MS;
+}
+
+/** a ride's saved state in carry (or `fallback`); `key` names the ride, so two rides never read each other's */
+export function carried<T>(carry: Record<string, unknown> | null | undefined, key: string, fallback: T): T {
+  const v = carry?.[key];
+  return v === undefined ? fallback : (v as T);
+}
+
+/**
+ * A beat-locked ride (Jupiter's journey, Saturn's race) waited `paused` seconds under the jump while its music played on:
+ * how far to move its time anchors so it picks up where it was and still lands on the beat — the pause rounded UP to
+ * whole bars (`bar` seconds).
+ */
+export function barShift(paused: number, bar: number): number {
+  if (!(paused > 0) || !(bar > 0)) return 0;
+  return Math.ceil(paused / bar - 1e-6) * bar;
+}
+
+/** the ids a ride had marked (played, met …) kept across a landing: their indices in the new list (unknown ids dropped) */
+export function keepMarked(marked: Iterable<string>, ids: readonly string[]): number[] {
+  const s = new Set(marked);
+  const out: number[] = [];
+  ids.forEach((id, i) => {
+    if (s.has(id)) out.push(i);
+  });
+  return out;
+}

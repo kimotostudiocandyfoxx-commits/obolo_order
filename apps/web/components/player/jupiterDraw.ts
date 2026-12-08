@@ -144,9 +144,10 @@ export function blitV(g: CanvasRenderingContext2D, strip: HTMLCanvasElement, x: 
  * the cockpit's centre, the cushion line (the pilot's waist goes there) and the rim line (everything of the plane below
  * it is drawn again OVER the pilot, so they sit IN the plane — the Mercury minis' boat → character → front layer).
  */
+// client 2026-12-08: the home's own leaf biplane (design/cast/quality-a2), its open cockpit measured on the picture
 export const SEATS = {
-  side: { cx: 0.585, waistY: 0.43, cutY: 0.415, shoulder: 0.22 },
-  rear: { cx: 0.5, waistY: 0.47, cutY: 0.462, shoulder: 0.2 },
+  side: { cx: 0.5, waistY: 0.47, cutY: 0.455, shoulder: 0.2 },
+  rear: { cx: 0.5, waistY: 0.415, cutY: 0.4, shoulder: 0.19 },
 } as const;
 
 export interface PlaneSprite {
