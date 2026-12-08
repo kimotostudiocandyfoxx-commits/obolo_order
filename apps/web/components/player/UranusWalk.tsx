@@ -22,6 +22,7 @@ import {
   gustGap,
   gustLift,
   newWalker,
+  passersIn,
   propsIn,
   stepBalloons,
   stepGait,
@@ -41,7 +42,7 @@ import { GalleryItem } from './GalleryPlace';
 import { loadDecoded } from './RaceView';
 import { AnimeCutIn } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
-import { CHEER, INK, URANUS, burst, crowd, drawBits, fxK, glowSprite, isFine, noiseHit, pixelBudget, shimmer, shrink, tone, useViewport, type Bit, type Digest, type GoodsVoice, type ShowBeat } from './UranusShow';
+import { CHEER, INK, URANUS, burst, calmMotion, crowd, drawBits, fxK, glowSprite, isFine, noiseHit, pixelBudget, shimmer, shrink, tone, useViewport, type Bit, type Digest, type GoodsVoice, type ShowBeat } from './UranusShow';
 
 /**
  * 天王星の「風船さんぽ」 (client 2026-12-08, 「天王星は唯一走ったり歩いたりする感じの場所にしたいから乗り物はいらない。代わりに
@@ -70,6 +71,8 @@ export const WALK_PIC = {
   lamp: P('lamp'),
   tree: P('tree'),
   card: P('card-walk'),
+  /** pastel passers-by (client 2026-12-08: the street felt empty) — shared, no cast */
+  walkers: [P('walker-a'), P('walker-b'), P('walker-c'), P('walker-d')],
 } as const;
 
 /** a box in a picture: left, top, width, height as fractions of its width / height */
@@ -402,6 +405,8 @@ type WalkArt = {
   balloons: Map<string, HTMLCanvasElement>;
   glow: HTMLCanvasElement | null;
   star: HTMLCanvasElement | null;
+  /** the passers-by (loaded after the first frame; none until then) */
+  walkers: HTMLCanvasElement[];
 };
 
 export function UranusWalk({
@@ -445,7 +450,7 @@ export function UranusWalk({
   const [all, setAll] = useState<number | null>(null);
   const wordsRef = useRef<HTMLDivElement | null>(null);
   const boxes = useRef<WalkBoxes>(WALK_BOXES);
-  const art = useRef<WalkArt>({ street: null, streetWide: null, booths: [], figs: [], lamp: null, tree: null, me: null, balloons: new Map(), glow: null, star: null });
+  const art = useRef<WalkArt>({ street: null, streetWide: null, booths: [], figs: [], lamp: null, tree: null, me: null, balloons: new Map(), glow: null, star: null, walkers: [] });
   const input = useRef({ down: null as null | { id: number; x: number; at: number }, keys: { up: false, l: false, r: false, upAt: 0 }, tilt: 0 });
   const st = useRef({
     w: newWalker() as Walker,
@@ -530,6 +535,10 @@ export function UranusWalk({
       st.current.metIds = kept.map((k) => k.id);
       if (kept.length) setMet(kept.length);
       setReady(true);
+      // the passers-by come in a moment later (not needed for the first frame)
+      void Promise.all(WALK_PIC.walkers.map((u) => loadDecoded(u))).then((ws) => {
+        if (live) A.walkers = ws.filter((w): w is HTMLImageElement => !!w).map((w) => shrink(w, 300)).filter((c): c is HTMLCanvasElement => !!c);
+      });
     })();
     return () => {
       live = false;
@@ -863,6 +872,33 @@ export function UranusWalk({
             ctx.drawImage(img, p.sx - wd / 2, p.sy - h * 0.97, wd, h);
           },
         });
+      }
+      // the passers-by strolling on both pavements (mirrored to face the way they walk; a little step bob)
+      if (A.walkers.length) {
+        for (const w of passersIn(z0, z1, t, A.walkers.length)) {
+          const img = A.walkers[w.pic];
+          if (!img) continue;
+          const dz = w.z - camZ;
+          items.push({
+            dz,
+            draw: () => {
+              const p = walkProject(w.x, 0, dz, camX, W, H, hz);
+              if (!p) return;
+              const h = w.size * p.s;
+              const wd = h * (img.width / img.height);
+              if (h < 4 || p.sx + wd / 2 < 0 || p.sx - wd / 2 > W) return;
+              const bob = calmMotion() ? 0 : Math.abs(Math.sin(t * 5.2 + w.ph)) * h * 0.025;
+              ctx.globalAlpha = fadeOf(dz) * Math.min(1, (dz - 0.35) / 1.2) * 0.95;
+              // facing: the pictures walk left or right; towards the middle of the street reads as coming / going
+              const flip = (w.x > 0 ? 1 : -1) * w.dir < 0;
+              ctx.save();
+              ctx.translate(p.sx, p.sy - bob);
+              if (flip) ctx.scale(-1, 1);
+              ctx.drawImage(img, -wd / 2, -h * 0.98, wd, h);
+              ctx.restore();
+            },
+          });
+        }
       }
       for (const b of n ? boothsIn(z0, z1, n) : []) {
         const spr = A.booths[b.goods];
