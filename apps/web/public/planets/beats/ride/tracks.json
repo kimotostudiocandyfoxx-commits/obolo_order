@@ -1,0 +1,306 @@
+{
+ "rsaturn": [
+  {
+   "file": "rsaturn-ace.mp3",
+   "from": "rsaturn-ace",
+   "bpm": 145.7,
+   "key": "F# minor",
+   "downbeat": 1.579,
+   "loop": [
+    8.168,
+    88.882
+   ],
+   "secs": 88.95,
+   "lufs": -15.4,
+   "lra": 3.1,
+   "tp": -2.3,
+   "mood": "up",
+   "engine": "ace",
+   "bpmAsked": 148
+  },
+  {
+   "file": "rsaturn-minimax.mp3",
+   "from": "rsaturn-minimax",
+   "bpm": 124.57,
+   "key": "F# minor",
+   "downbeat": 1.917,
+   "loop": [
+    9.624,
+    92.468
+   ],
+   "secs": 92.48,
+   "lufs": -15.3,
+   "lra": 3.0,
+   "tp": -2.5,
+   "mood": "up",
+   "engine": "minimax",
+   "bpmAsked": 124.55
+  }
+ ],
+ "rjupiter": [
+  {
+   "file": "rjupiter-ace.mp3",
+   "from": "rjupiter-ace",
+   "bpm": 126.0,
+   "key": "D major",
+   "downbeat": 1.111,
+   "loop": [
+    8.73,
+    88.73
+   ],
+   "secs": 89.52,
+   "lufs": -15.3,
+   "lra": 3.4,
+   "tp": -1.4,
+   "mood": "up",
+   "engine": "ace",
+   "bpmAsked": 128
+  },
+  {
+   "file": "rjupiter-minimax.mp3",
+   "from": "rjupiter-minimax",
+   "bpm": 123.97,
+   "key": "D major",
+   "downbeat": 0.585,
+   "loop": [
+    8.329,
+    186.436
+   ],
+   "secs": 187.79,
+   "lufs": -15.3,
+   "lra": 6.0,
+   "tp": -0.1,
+   "mood": "up",
+   "engine": "minimax",
+   "bpmAsked": 123.97
+  }
+ ],
+ "rmercury": [
+  {
+   "file": "rmercury-ace.mp3",
+   "from": "rmercury-ace",
+   "bpm": 124.05,
+   "key": "A minor",
+   "downbeat": 0.101,
+   "loop": [
+    7.84,
+    87.163
+   ],
+   "secs": 89.0,
+   "lufs": -15.4,
+   "lra": 2.4,
+   "tp": -2.0,
+   "mood": "up",
+   "engine": "ace",
+   "bpmAsked": 124
+  },
+  {
+   "file": "rmercury-minimax.mp3",
+   "from": "rmercury-minimax",
+   "bpm": 122.81,
+   "key": "A minor",
+   "downbeat": 0.122,
+   "loop": [
+    7.939,
+    125.193
+   ],
+   "secs": 127.03,
+   "lufs": -15.4,
+   "lra": 3.4,
+   "tp": -0.8,
+   "mood": "up",
+   "engine": "minimax",
+   "bpmAsked": 122.8
+  }
+ ],
+ "rmars": [
+  {
+   "file": "rmars-ace.mp3",
+   "from": "rmars-ace",
+   "bpm": 150.4,
+   "key": "E minor",
+   "downbeat": 0.939,
+   "loop": [
+    7.322,
+    88.705
+   ],
+   "secs": 89.36,
+   "lufs": -15.4,
+   "lra": 3.2,
+   "tp": -2.7,
+   "mood": "up",
+   "engine": "ace",
+   "bpmAsked": 145
+  },
+  {
+   "file": "rmars-minimax.mp3",
+   "from": "rmars-minimax",
+   "bpm": 113.16,
+   "key": "E minor",
+   "downbeat": 0.265,
+   "loop": [
+    8.749,
+    99.947
+   ],
+   "secs": 101.8,
+   "lufs": -15.3,
+   "lra": 3.0,
+   "tp": -1.5,
+   "mood": "up",
+   "engine": "minimax",
+   "bpmAsked": 113.17
+  }
+ ],
+ "rvenus": [
+  {
+   "file": "rvenus-ace.mp3",
+   "from": "rvenus-ace",
+   "bpm": 128.9,
+   "key": "C# minor",
+   "downbeat": 0.815,
+   "loop": [
+    8.263,
+    88.325
+   ],
+   "secs": 89.37,
+   "lufs": -15.4,
+   "lra": 6.2,
+   "tp": -2.6,
+   "mood": "up",
+   "engine": "ace",
+   "bpmAsked": 132
+  },
+  {
+   "file": "rvenus-minimax.mp3",
+   "from": "rvenus-minimax",
+   "bpm": 125.72,
+   "key": "C# minor",
+   "downbeat": 1.71,
+   "loop": [
+    9.346,
+    228.881
+   ],
+   "secs": 229.08,
+   "lufs": -15.3,
+   "lra": 3.5,
+   "tp": -0.8,
+   "mood": "up",
+   "engine": "minimax",
+   "bpmAsked": 125.65
+  }
+ ],
+ "rneptune": [
+  {
+   "file": "rneptune-ace.mp3",
+   "from": "rneptune-ace",
+   "bpm": 124.0,
+   "key": "G minor",
+   "downbeat": 0.645,
+   "loop": [
+    8.387,
+    87.742
+   ],
+   "secs": 89.03,
+   "lufs": -15.3,
+   "lra": 3.5,
+   "tp": -1.5,
+   "mood": "up",
+   "engine": "ace",
+   "bpmAsked": 126
+  },
+  {
+   "file": "rneptune-minimax.mp3",
+   "from": "rneptune-minimax",
+   "bpm": 127.19,
+   "key": "G minor",
+   "downbeat": 1.543,
+   "loop": [
+    9.091,
+    220.428
+   ],
+   "secs": 220.77,
+   "lufs": -15.3,
+   "lra": 2.9,
+   "tp": -1.0,
+   "mood": "up",
+   "engine": "minimax",
+   "bpmAsked": 127.2
+  }
+ ],
+ "rpluto": [
+  {
+   "file": "rpluto-ace.mp3",
+   "from": "rpluto-ace",
+   "bpm": 129.8,
+   "key": "B minor",
+   "downbeat": 1.185,
+   "loop": [
+    8.581,
+    88.088
+   ],
+   "secs": 88.75,
+   "lufs": -15.4,
+   "lra": 7.1,
+   "tp": -2.0,
+   "mood": "up",
+   "engine": "ace",
+   "bpmAsked": 134
+  },
+  {
+   "file": "rpluto-minimax.mp3",
+   "from": "rpluto-minimax",
+   "bpm": 123.83,
+   "key": "B minor",
+   "downbeat": 1.908,
+   "loop": [
+    9.661,
+    158.897
+   ],
+   "secs": 158.93,
+   "lufs": -15.4,
+   "lra": 8.8,
+   "tp": -1.6,
+   "mood": "up",
+   "engine": "minimax",
+   "bpmAsked": 123.82
+  }
+ ],
+ "ruranus": [
+  {
+   "file": "ruranus-ace.mp3",
+   "from": "ruranus-ace",
+   "bpm": 124.0,
+   "key": "G major",
+   "downbeat": 1.673,
+   "loop": [
+    9.415,
+    88.77
+   ],
+   "secs": 89.03,
+   "lufs": -15.4,
+   "lra": 2.2,
+   "tp": -1.6,
+   "mood": "up",
+   "engine": "ace",
+   "bpmAsked": 125
+  },
+  {
+   "file": "ruranus-minimax.mp3",
+   "from": "ruranus-minimax",
+   "bpm": 110.35,
+   "key": "G major",
+   "downbeat": 2.13,
+   "loop": [
+    10.83,
+    147.848
+   ],
+   "secs": 147.89,
+   "lufs": -15.5,
+   "lra": 6.2,
+   "tp": 0.4,
+   "mood": "up",
+   "engine": "minimax",
+   "bpmAsked": 110.32
+  }
+ ]
+}
