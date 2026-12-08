@@ -65925,6 +65925,40 @@
         "design/mv-art/out/mikiemv/h/p2-11-01-wait.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. The FIRST reference is the exact waiting room and seating: a dark backstage room with cold blue light, a glowing blue monitor, flight cases; contestants on black folding chairs in one row with a one-chair gap between every two chairs. Order left to right: blond young man in black bomber; girl with short black bob in red track jacket; RINA (dark brown high ponytail, grey zip hoodie over white crop top, black joggers, blank white badge); an EMPTY black folding chair; girl with long wavy auburn hair in denim jacket; tall young man in white shirt; girl with twin buns in lavender sweater. Keep every face, outfit and the room exactly consistent with the FIRST reference. Use the SECOND reference for Rina's face. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). THREE-QUARTER DIAGONAL shot from the front-right of RINA at seated height: Rina in the middle ground in medium shot, angled toward camera-right; next to her in the foreground on the right the EMPTY black folding chair; on the far side behind her, the red-track-jacket girl and the blond young man seated in the row receding into the background, softly blurred, all in the same room with the blue monitor glow. Rina neutral, quietly tense. Wide 16:9 cinematic anime feature-film frame. No MISAKO, no old woman, no judges, no audience. Absolutely no letters or writing; the badge is blank. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p2-r07-judgea-slam-v2-r15a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p2-r07-judgea-slam-v2.jpg",
+        "design/mv-art/out/mikiemv/h/p2-14-10-judgea-rant-v2.jpg",
+        "design/mv-art/out/mikiemv/h/p2-12-05b-judgea-v2.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. EDIT the FIRST reference image: keep the three judges exactly (Judge B with cap and glasses at left, Judge A in the center standing and leaning on the desk shouting, Judge C with the microphone at right), their poses, expressions, the papers and the glossy judges' desk. Replace ONLY the background so it matches the SECOND reference's studio: Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). a dark audition studio with angled stage spotlights in cyan, blue and magenta beams from the ceiling rig, camera crane arms and dark empty space, a glowing low stage rim line far behind. There are NO big video screens, NO LED walls, NO panels with images behind the judges. Same cinematic rich anime feature-film rendering. No text anywhere. Exactly 3 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p2-r07-judgea-slam-v2-r15b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p2-r07-judgea-slam-v2.jpg",
+        "design/mv-art/out/mikiemv/h/p2-14-10-judgea-rant-v2.jpg",
+        "design/mv-art/out/mikiemv/h/p2-12-05b-judgea-v2.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. EDIT the FIRST reference image: keep the three judges exactly (Judge B with cap and glasses at left, Judge A in the center standing and leaning on the desk shouting, Judge C with the microphone at right), their poses, expressions, the papers and the glossy judges' desk. Replace ONLY the background so it matches the SECOND reference's studio: Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). a dark audition studio with angled stage spotlights in cyan, blue and magenta beams from the ceiling rig, camera crane arms and dark empty space, a glowing low stage rim line far behind. There are NO big video screens, NO LED walls, NO panels with images behind the judges. Same cinematic rich anime feature-film rendering. No text anywhere. Exactly 3 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
     }
   ],
   "redo": [],
