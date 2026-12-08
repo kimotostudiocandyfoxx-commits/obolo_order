@@ -4,9 +4,7 @@
   "png": false,
   "always": "",
   "quality": "high",
-  "redo": [
-    "pluto-p-mine-cut"
-  ],
+  "redo": [],
   "ledger": "design/cast/home-set/costs.md",
   "maxYen": 900,
   "budgetYen": 900,
