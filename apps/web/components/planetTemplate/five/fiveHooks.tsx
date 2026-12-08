@@ -12,7 +12,7 @@ import { PlutoShow } from '@/components/player/PlutoShow';
 import { UranusShow } from '@/components/player/UranusShow';
 import { TheaterRoom } from '@/components/player/TheaterRoom';
 import { CoverCard } from '@/components/player/NeptuneArcade';
-import { coverOf } from '@/lib/player/neptuneArcade';
+import { coverOf, coverTemplate } from '@/lib/player/neptuneArcade';
 import { lightPicture } from '@/lib/player/ship';
 import { CONTROL_KEYFRAMES } from '@/components/player/controls';
 import { GestureHint, useGestures } from '@/components/player/useGestures';
@@ -490,7 +490,7 @@ export function fiveShelf(planet: FivePlanet): ProfileMiddleSlot {
               {kind === 'goods' && <GoodsMock kind={goodsKindOfWork(w)} art={pic} width={118} />}
               {kind === 'book' && !pic && <em>{title}</em>}
               {/* audit H3: a game with no cover (or only its maker's chibi) is the arcade's drawn card, never one kana */}
-              {kind === 'game' && coverOf(w).kind === 'card' && <CoverCard id={w.id} title={title} figure={(coverOf(w) as { figure: string | null }).figure} size={120} glow={(() => { const c = memberColourOfWork(w); return c ? marsColourHex(c) : '#7fe3ff'; })()} />}
+              {kind === 'game' && coverOf(w).kind === 'card' && <CoverCard id={w.id} title={title} template={coverTemplate(w)} figure={(coverOf(w) as { figure: string | null }).figure} size={120} glow={(() => { const c = memberColourOfWork(w); return c ? marsColourHex(c) : '#7fe3ff'; })()} />}
             </button>
           );
         })}

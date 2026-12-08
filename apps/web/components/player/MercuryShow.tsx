@@ -50,6 +50,7 @@ import { useSkyJump } from './stage/SkyJump';
 import { ParadeFx, type BoatNow } from './mercuryParadeFx';
 import { SHIP_HALF, SHIP_WL, SHIP_X, SceneGL, ShipFx, probeImage, sceneBox, type Probe, type SceneBox, type Spot } from './paradeScene';
 import { VinylDisc } from './VinylDisc';
+import { EmptyState } from './stage/EmptyState';
 
 /**
  * Mercury's ショー (client 2026-12-07) — opened from 〔ショー〕 next to ▶ on the Mercury home and on your own island:
@@ -265,7 +266,7 @@ export function MercuryShow({
             <button type="button" onClick={start} disabled={!songs.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40" style={{ background: MERCURY, color: '#04223a', boxShadow: `0 0 22px ${tint(MERCURY, 0.5)}` }} data-testid="show-go">
               スタート
             </button>
-            {!songs.length && <div className="text-xs text-white/60">まだ曲がないみたい</div>}
+            {!songs.length && <EmptyState planet="mercury" compact />}
             {mode === 'hop' && isDeviceOrientation() && !hoverMouse() && (
               <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/25 px-4 text-sm font-bold text-white/85" data-testid="show-tilt-pick">
                 {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
@@ -696,6 +697,8 @@ function ParadeView({
     dims.wide && sideW > 150
       ? { left: 8 / ov, width: sideW / ov, top: (dims.H * 0.5) / ov, textAlign: 'right' }
       : { left: 0, right: 0, textAlign: 'center', top: Math.min(box.top + (SHIP_WL + 0.08) * box.height, dims.H - 175) / ov };
+  // a short wide screen (a phone turned sideways): the controls go in the right-hand side beside the ship
+  const side = dims.wide && dims.H < 560 && sideW >= 200;
   const shipTop = 0.3;
   const shipH = SHIP_WL - 0.28;
   return (
@@ -819,8 +822,14 @@ function ParadeView({
         />
       )}
 
-      {/* the controls */}
-      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 px-3" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)', zIndex: 6 }}>
+      {/* the controls — client 2026-12-08 (a phone turned sideways: they covered the lower hull): on a short wide screen they
+          sit in the free side to the right of the ship, never over it */}
+      <div
+        className={side ? 'absolute bottom-0 flex flex-col items-center gap-2' : 'absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 px-3'}
+        style={side ? { right: 8, width: Math.min(sideW, 360), paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)', zIndex: 6 } : { paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)', zIndex: 6 }}
+        data-testid="parade-controls"
+        data-side={side ? '1' : undefined}
+      >
         <div className="h-[3px] w-full max-w-[520px] overflow-hidden rounded-full bg-white/15">
           <div ref={barRef} className="h-full w-full origin-left" style={{ background: colour, transform: 'scaleX(0)' }} />
         </div>

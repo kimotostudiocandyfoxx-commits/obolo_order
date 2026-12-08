@@ -100,7 +100,7 @@ export function Profile({
   const big = size.w >= 1000 && size.h >= 700;
   return (
     <div ref={root} className={`${s.prof} ${big ? s.profBig : ''} touch-manipulation`} style={room ? undefined : { backgroundImage: `url(${cfg.art.profile})` }} {...g.bind} data-testid="profile" data-planet={planet} data-has-room={room ? '' : undefined}>
-      {room && isRoomTypePlanet(planet) && <ProfileRoom planet={planet} room={room} size={size} work={who.works[0] ?? null} onOpen={(w) => onOpen(who, w)} />}
+      {room && isRoomTypePlanet(planet) && <ProfileRoom planet={planet} room={room} size={size} work={who.works[0] ?? null} mine={!!who.mine} onOpen={(w) => onOpen(who, w)} />}
       <div className={s.profTop}>
         {/* M-R344: one press always goes back — it answers the first touch (the click after it is swallowed so it cannot
             land on the home underneath), and the button's reach is wider than its circle; the click stays for keyboards */}

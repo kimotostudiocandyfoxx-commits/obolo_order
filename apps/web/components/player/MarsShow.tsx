@@ -55,6 +55,7 @@ import { Motes, beatPulse } from './stage/Motes';
 import { useSkyJump } from './stage/SkyJump';
 import { AnimeCutIn, useStageScale } from './stage';
 import { TheaterRoom } from './TheaterRoom';
+import { EmptyState } from './stage/EmptyState';
 
 /**
  * Mars's ショー (client 2026-12-07) — opened from 〔ショー〕 by マイシアター on the Mars home and inside your own theater:
@@ -541,7 +542,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
                 <button type="button" onClick={start} disabled={!films.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40 [@media(max-height:480px)]:mt-0 [@media(max-height:480px)]:min-h-[46px]" style={{ background: ownColour, color: '#12051f', boxShadow: `0 0 22px ${tint(ownColour, 0.5)}` }} data-testid="show-go">
                   スタート
                 </button>
-                {!films.length && <div className="text-xs text-white/60">まだ映像がないみたい</div>}
+                {!films.length && <EmptyState planet="mars" compact />}
                 {mode === 'chase' && isDeviceOrientation() && !hoverMouse() && (
                   <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/25 px-4 text-sm font-bold text-white/85" data-testid="show-tilt-pick">
                     {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}

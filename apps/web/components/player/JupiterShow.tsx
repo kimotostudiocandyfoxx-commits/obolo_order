@@ -57,6 +57,7 @@ import { star } from './raceDraw';
 import { useStageScale } from './stage';
 import { ArtReveal, SHOW_ASSET as ASSET, SHOW_CSS, ShowBeat, type ShowArt } from './jupiterShared';
 import { JupiterParty } from './JupiterParty';
+import { EmptyState } from './stage/EmptyState';
 
 export type { ShowArt } from './jupiterShared';
 
@@ -960,7 +961,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
             <button type="button" onClick={() => void start()} disabled={!arts.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40" style={{ background: col, color: '#2a1a04' }} data-testid="show-go">
               スタート
             </button>
-            {!arts.length && <div className="text-xs text-white/60">まだアートがないみたい</div>}
+            {!arts.length && <EmptyState planet="jupiter" compact />}
             {play === 'journey' && isDeviceOrientation() && !hoverMouse() && (
               <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/25 px-4 text-sm font-bold text-white/85" data-testid="show-tilt">
                 {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}

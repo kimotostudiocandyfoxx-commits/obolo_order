@@ -44,6 +44,9 @@ import {
 import { hasPlayShow } from "@/lib/planetTemplate/playShow";
 import { stageSize, uiScale } from "@/lib/planetTemplate/viewport";
 import { SkyJumpProvider } from "@/components/player/stage/SkyJump";
+import { ShowPlanetProvider } from "@/components/player/stage/showPlanet";
+import { ModeTitle } from "@/components/player/stage/ModeTitle";
+import { GlassBubble } from "./GlassBubble";
 import type { SkySource } from "@/lib/planetTemplate/sky";
 import { SAMPLE_OWN_FIGURE } from "@/lib/planetTemplate/sample";
 import { nameFont, saturnHomeBox, shadesOf } from "@/lib/planetTemplate/saturn";
@@ -357,6 +360,7 @@ export function PlanetTemplateHome({
   const [planetShow, setPlanetShow] = useState<HomePerson[] | null>(null);
   // client 2026-12-08 (ホームの設計): the mode a thing on the home asked for (null: the show's own picker)
   const [showAuto, setShowAuto] = useState<ShowAuto | null>(null);
+  const [titleKey, setTitleKey] = useState(0);
   const [profile, setProfile] = useState<string | null>(null);
   const [sky, setSky] = useState(false);
   // client 2026-12-07 (the {bati} button, fix): 「自分のラジオ局」「〇〇の図書館」 open that person's place (Place), and
@@ -933,6 +937,7 @@ export function PlanetTemplateHome({
     if (kind === "mine") return openProfile(own.id);
     const auto: ShowAuto = kind === "seat" ? "watch" : "play";
     setShowAuto(auto);
+    setTitleKey((k) => k + 1);
     if (planet === "saturn") setCypher(playOrder());
     else if (planet === "jupiter") setShowtime(showArtsOf(playOrder()));
     else if (hooks.show) setPlanetShow(playOrder());
@@ -1157,6 +1162,9 @@ export function PlanetTemplateHome({
                   i: st.n,
                   wings: st.person.figure ? st.person.wings : null,
                 })
+              ) : planet === "neptune" && picOf(st.person) ? (
+                // client 2026-12-08 (クオリティの提案): Neptune's residents in see-through glass bubbles, not milky stickers
+                <GlassBubble className={s.body} src={picOf(st.person) as string} />
               ) : (
                 <img
                   className={s.body}
@@ -1322,11 +1330,15 @@ export function PlanetTemplateHome({
 
       {/* client 2026-12-08 (ホームの設計): the pills are gone — the seat, the vehicle and your place are on the home itself */}
       {/* client 2026-12-08 (上空ジャンプ): the rides jump into this planet's sky and land on one of its places */}
+      {/* client 2026-12-08 (クオリティの提案): the shows take this planet's colours (the cut-in band); the mode's title logo as it starts */}
+      <ShowPlanetProvider planet={planet}>
+      {showAuto && (cypher || planetShow || showtime) && <ModeTitle key={`${planet}-${showAuto}-${titleKey}`} planet={planet} mode={showAuto} />}
       <SkyJumpProvider planet={planet} source={hooks.skySource ?? null} me={me.figure ?? me.back ?? null}>
         {cypher && <CypherView people={cypher} auto={showAuto ?? undefined} onClose={() => (setCypher(null), setShowAuto(null))} />}
         {planetShow && hooks.show?.({ people: planetShow, own, onOpenPerson: openProfile, onClose: () => (setPlanetShow(null), setShowAuto(null)), auto: showAuto ?? undefined })}
         {showtime && <JupiterShow arts={showtime} pilot={me.chibi ?? me.dance ?? null} back={me.back ?? null} auto={showAuto ?? undefined} onClose={() => (setShowtime(null), setShowAuto(null))} />}
       </SkyJumpProvider>
+      </ShowPlanetProvider>
       {/* client 2026-12-04 (M-R412): Uranus's ▶ is a goods show — one item at a time from the shelf; a tap opens it */}
       {playing && planet === "uranus" && (
         <GoodsShow

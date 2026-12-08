@@ -560,7 +560,16 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
                       <img src={p.figure ?? p.chibi ?? ''} alt="" draggable={false} className="mx-auto w-full" />
                     )}
                   </div>
-                  {!on && <div className="mt-0.5 truncate text-center text-[clamp(11px,2.6vmin,13px)] font-bold text-white/85">{p.name}</div>}
+                  {/* client 2026-12-08 (クオリティの提案: 「いかチ…」と切れる): the name may be wider than its kororin and wrap to two lines */}
+                  {!on && (
+                    <div
+                      className="pointer-events-none absolute left-1/2 top-full mt-0.5 w-[190%] -translate-x-1/2 text-center font-bold leading-tight text-white/90"
+                      style={{ fontSize: 'clamp(10px, 2.4vmin, 13px)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', overflowWrap: 'anywhere', textShadow: '0 1px 3px rgba(0,0,0,.85)' }}
+                      data-testid={`cypher-name-${i}`}
+                    >
+                      {p.name}
+                    </div>
+                  )}
                 </button>
               );
             })}

@@ -342,7 +342,8 @@ export function PlutoLibrary({
               margin: 'auto',
               maxWidth: spreads ? Math.min(size.w - 24, (size.h - 32) * 1.6) : pageBox(size.w, size.h).w,
               maxHeight: spreads ? undefined : pageBox(size.w, size.h).h,
-              background: PAPER,
+              // client 2026-12-08 (クオリティの提案5): the painted paper (the plain cream under it until it loads)
+              background: `url(/planets/pluto-book/paper.webp) center / cover, ${PAPER}`,
               boxShadow: `0 0 0 5px #1e2a5a, 0 0 0 7px ${GOLD}, 0 0 ${Math.min(size.w, size.h) * 0.08}px ${tint(glow, 0.5)}, 0 20px 50px rgba(0,0,0,.6)`,
               animation: `${dir === 1 ? 'pageNext' : 'pagePrev'} .42s cubic-bezier(.2,.7,.2,1) both`,
             }}
