@@ -13,7 +13,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const KEY = process.env.SEEDREAM_API_KEY;
@@ -77,7 +77,8 @@ async function paint(x) {
         outputType: 'URL',
         // png: true — the picture comes as PNG and is kept as a JPEG without colour subsampling (4:4:4), so a
         // chroma-key green edge stays sharp (scripts/kimorin/build.py)
-        outputFormat: queue.png ? 'PNG' : 'JPG',
+        // background: 'transparent' (GPT-Image, the gacha bake-off 2026-12-08): PNG, kept beside the JPEG as <id>.alpha.png
+        outputFormat: queue.png || x.background === 'transparent' ? 'PNG' : 'JPG',
         includeCost: true,
         // OpenAI's GPT-Image models on Runware (client 2026-12-05 lab, design/gpt-test-art-queue.json) take their
         // pictures under `inputs` — `mask` (white = edit, the same size as the first ref) — and a quality tier
@@ -85,7 +86,7 @@ async function paint(x) {
           ? {
               // a text-only picture sends no referenceImages (an empty list is refused, 2026-12-06)
               inputs: { ...(refsOf(x).length ? { referenceImages: refsOf(x).map(dataUri) } : {}), ...(x.mask ? { maskImage: dataUri(x.mask) } : {}) },
-              settings: { quality: x.quality ?? queue.quality ?? 'medium' },
+              settings: { quality: x.quality ?? queue.quality ?? 'medium', ...(x.background ? { background: x.background } : {}) },
             }
           : refsOf(x).length
             ? { referenceImages: refsOf(x).map(dataUri) }
@@ -102,9 +103,11 @@ async function paint(x) {
   // an id may hold a folder (art/review: V01/K01-a)
   mkdirSync(dirname(join(OUT, x.id)), { recursive: true });
   const raw = join(OUT, `${x.id}.raw.jpg`);
+  const keepAlpha = x.background === 'transparent';
   writeFileSync(raw, Buffer.from(await (await fetch(d.imageURL, { signal: AbortSignal.timeout(60_000) })).arrayBuffer()));
   const [w, h] = x.size;
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-vf', `scale=${w}:${h}:flags=lanczos`, ...(queue.png ? ['-pix_fmt', 'yuvj444p'] : []), '-q:v', '2', join(OUT, `${x.id}.jpg`)]);
+  if (keepAlpha) copyFileSync(raw, join(OUT, `${x.id}.alpha.png`));
   rmSync(raw);
   // cut: true (the queue or the item) — the background removed by Runware's background-removal model (the cut-out
   // checks' runware:109@1), kept next to it as <id>.png with its alpha (client 2026-12-05, the Mercury home's mini
@@ -197,12 +200,15 @@ while (left.length) {
         }
         flying++;
         try {
+          const t0 = Date.now();
           const y = (await retry(x, 1)) * 150;
+          const secs = ((Date.now() - t0) / 1000).toFixed(1);
           yen += y;
           done++;
           if (done % PROGRESS_EVERY === 0) console.log(`… ${done}枚 / 約${Math.round(yen)}円（平均 約${avg().toFixed(1)}円）`);
           spent.push(`| ${new Date().toISOString().slice(0, 16)} | ${x.id} | 約${y.toFixed(1)}円 |`);
-          log.push(`- ✅ ${x.id}`);
+          // the seconds (paint + download + cut) and the yen per picture: the model bake-off reads latency from here
+          log.push(`- ✅ ${x.id} (${secs}s, 約${y.toFixed(1)}円)`);
         } catch (e) {
           failed.add(x.id);
           log.push(`- ❌ ${x.id}: ${String(e).slice(0, 300)}`);
