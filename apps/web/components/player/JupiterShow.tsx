@@ -1,5 +1,6 @@
 'use client';
 
+import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
 import type { HomeWork } from '@obolo/shared';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, useLayoutEffect } from 'react';
@@ -31,7 +32,6 @@ import {
   rng,
   SECTION_LABEL,
   SHOW_MODES,
-  showBudget,
   TRANS_S,
   wave,
   waveAt,
@@ -468,15 +468,15 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     const glows: HTMLCanvasElement[] = [];
     const flyerSprites = new Map<number, FlyerSprite>();
     let flyerPx = 0;
-    // a slow device (frames over ~24 ms for 1.5 s): the canvas drops to fewer pixels once (sharper is not worth stutter)
-    let lowQ = 1;
-    let slowFor = 0;
+    // the shared adaptive quality (client 2026-12-08: 「旅の重くてカタカタする部分」): canvas resolution tiers stepped by
+    // measured frame time, with hysteresis
+    const q = adaptiveQuality('jupiter-forest', { maxPx: 2.4e6, maxDpr: Math.min(window.innerWidth, window.innerHeight) > 700 ? 1.5 : 2 });
     const build = () => {
       const r = cv.getBoundingClientRect();
       W = Math.max(1, r.width);
       H = Math.max(1, r.height);
       size.current = { W, H };
-      dpr = Math.max(1, showBudget(W, H, window.devicePixelRatio || 1) * lowQ);
+      dpr = q.dpr(W, H);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       const DW = cv.width;
@@ -666,13 +666,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
       }
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
-      if (lowQ > 0.6 && !document.hidden) {
-        slowFor = dt > 0.024 ? slowFor + dt : Math.max(0, slowFor - dt * 0.5);
-        if (slowFor > 1.5 && dpr > 1) {
-          lowQ = 0.6;
-          build();
-        }
-      }
+      if (!document.hidden && q.tick(now)) build();
       buildLate();
       // the clock: smooth between the audio clock's coarse ticks, gently pulled back to it (no snapping)
       const ac = audioCtx()?.currentTime ?? g.clock + dt;
@@ -894,6 +888,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      q.dispose();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, beatId]);

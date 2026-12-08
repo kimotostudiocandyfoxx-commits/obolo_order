@@ -1,5 +1,7 @@
 'use client';
 
+import { scaled } from '@/lib/player/spriteCache';
+import { TIERS, adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import { takeArmedDeck, type ShowAuto } from '@/lib/player/showStart';
 import type { HomeWork, PlanetSongView } from '@obolo/shared';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, useLayoutEffect } from 'react';
@@ -545,7 +547,9 @@ function ParadeView({
   useEffect(() => {
     let raf = 0;
     let lastT = performance.now() / 1000;
-    let slow = 0;
+    // the shared adaptive quality (client 2026-12-08: 「旅の重くてカタカタする部分」): the scene's pixels and the ship's
+    // effects step down while frames run slow, back up once they are easy
+    const q = adaptiveQuality('mercury-parade', { maxPx: 2.0e6 });
     const calm = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const tick = () => {
       raf = requestAnimationFrame(tick);
@@ -560,14 +564,11 @@ function ParadeView({
       const beat = fx?.beat;
       const pulse = beat?.pulse ?? 0;
       const level = beat?.level ?? 0.35;
-      // a device that can't keep up paints the scene with fewer pixels (once)
       const gl = glRef.current;
-      if (gl && gl.pixelScale > 0.7) {
-        slow = dt > 0.024 ? slow + dt : Math.max(0, slow - dt * 0.5);
-        if (slow > 1.5) {
-          gl.resize(W, H, 0.66);
-          if (shipFx.current) shipFx.current.lite = true;
-        }
+      if (!document.hidden && q.tick(now * 1000) && gl) {
+        gl.resize(W, H, TIERS[q.tier]);
+        if (shipFx.current) shipFx.current.lite = q.tier >= 2;
+        fxRef.current?.setLite(q.tier >= 3);
       }
       // the swell under the ship: a long roll, a lift on the beat
       const bob = calm ? 0 : Math.sin(now * 1.25) * 0.0055 + Math.sin(now * 0.71 + 1) * 0.003 + pulse * 0.0035;
@@ -636,7 +637,10 @@ function ParadeView({
       if (n > 1 && atX != null && s.view && deck.url && t >= atX && now - s.sceneAt > 10) void bring(paradeStep(s.cur, 1, n), true);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      q.dispose();
+    };
   }, [bring, deck, n]);
 
   // ←/→ skip, Esc leaves; a sideways swipe skips too
@@ -1156,14 +1160,13 @@ function IslandHop({
     const wake: { x: number; y: number; t: number }[] = [];
     let wakeT = 0;
     const gulls: Gull[] = Array.from({ length: 6 }, (_, i) => ({ cx: LIGHTHOUSE.x + Math.cos(i * 2.1) * 500, cy: LIGHTHOUSE.y + Math.sin(i * 2.1) * 400, r: 160 + i * 40, speed: 0.25 + (i % 3) * 0.08, phase: i * 1.7 }));
-    // a slow device (frames over ~24 ms for 1.5 s): the canvas drops to fewer pixels once
-    let lowQ = 1;
-    let slowFor = 0;
+    // the shared adaptive quality (client 2026-12-08: 「旅の重くてカタカタする部分」): canvas resolution tiers stepped by
+    // measured frame time, never more than ~2.4 M pixels (an iPad Pro at full ratio would be 5.6 M)
+    const q = adaptiveQuality('mercury-hop', { maxPx: 2.4e6 });
     const fit = () => {
       const W = window.innerWidth;
       const H = window.innerHeight;
-      // the pixel budget: never more than ~2.4 M pixels a frame (an iPad Pro at full ratio would be 5.6 M)
-      const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / (W * H))) * lowQ);
+      const dpr = q.dpr(W, H);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       // an island about 46 % of the shorter side, never tiny on a big screen
@@ -1180,13 +1183,7 @@ function IslandHop({
       }
       const dt = Math.min(0.05, (nowMs - last) / 1000);
       last = nowMs;
-      if (lowQ > 0.6 && !document.hidden) {
-        slowFor = dt > 0.024 ? slowFor + dt : Math.max(0, slowFor - dt * 0.5);
-        if (slowFor > 1.5 && view.current.dpr > 1) {
-          lowQ = 0.6;
-          fit();
-        }
-      }
+      if (!document.hidden && q.tick(nowMs)) fit();
       const t = (nowMs - t0) / 1000;
       const { W, H, dpr, k } = view.current;
       const inp = input.current;
@@ -1228,11 +1225,12 @@ function IslandHop({
       const A = art.current;
       if (A.sea) {
         const tile = 900 * k;
+        const seaPx = scaled(A.sea, (tile + 1) * dpr, (tile + 1) * dpr);
         const pass = (ox: number, oy: number, alpha: number) => {
           ctx.globalAlpha = alpha;
           const x0 = ((((-camX * k + ox) % tile) + tile) % tile) - tile;
           const y0 = ((((-camY * k + oy) % tile) + tile) % tile) - tile;
-          for (let y = y0; y < H; y += tile) for (let x = x0; x < W; x += tile) ctx.drawImage(A.sea!, x, y, tile + 1, tile + 1);
+          for (let y = y0; y < H; y += tile) for (let x = x0; x < W; x += tile) ctx.drawImage(seaPx!, x, y, tile + 1, tile + 1);
         };
         pass(t * 6, t * 3, 1);
         pass(-t * 10 + 300, t * 7 + 200, 0.32);
@@ -1277,9 +1275,9 @@ function IslandHop({
             const sz = ISLE_SIZE * k;
             const g = A.glows.get(s.id);
             const pulse = 1 + Math.sin(t * 1.4 + s.x) * 0.04;
-            if (g) ctx.drawImage(g, x - sz * 0.75 * pulse, y - sz * 0.5 * pulse, sz * 1.5 * pulse, sz * 1.2 * pulse);
+            if (g) ctx.drawImage(scaled(g, sz * 1.5 * dpr, sz * 1.2 * dpr)!, x - sz * 0.75 * pulse, y - sz * 0.5 * pulse, sz * 1.5 * pulse, sz * 1.2 * pulse);
             const img = A.isle[s.base];
-            if (img) ctx.drawImage(img, x - sz / 2, y - sz / 2 + Math.sin(t * 0.8 + s.y) * 2 * k, sz, sz);
+            if (img) ctx.drawImage(scaled(img, sz * dpr, sz * dpr)!, x - sz / 2, y - sz / 2 + Math.sin(t * 0.8 + s.y) * 2 * k, sz, sz);
             const m = A.minis.get(s.id);
             if (m) {
               const [dx, dy] = toS(s.dock.x, s.dock.y);
@@ -1288,7 +1286,7 @@ function IslandHop({
               ctx.save();
               ctx.translate(dx, dy + bob);
               if (s.flip) ctx.scale(-1, 1);
-              ctx.drawImage(m, -bs / 2, -bs * 0.7, bs, bs);
+              ctx.drawImage(scaled(m, bs * dpr, bs * dpr)!, -bs / 2, -bs * 0.7, bs, bs);
               ctx.restore();
             }
             const tag = A.tags.get(s.id);
@@ -1308,7 +1306,7 @@ function IslandHop({
           items.push({
             y: LIGHTHOUSE.y,
             draw: () => {
-              if (A.lighthouse) ctx.drawImage(A.lighthouse, x - h * 0.28, y - h * 0.93, h * 0.5625, h);
+              if (A.lighthouse) ctx.drawImage(scaled(A.lighthouse, h * 0.5625 * dpr, h * dpr)!, x - h * 0.28, y - h * 0.93, h * 0.5625, h);
             },
           });
         }
@@ -1333,7 +1331,7 @@ function IslandHop({
             ctx.translate(x, y + bob);
             ctx.rotate(roll);
             if (!b.right) ctx.scale(-1, 1);
-            ctx.drawImage(A.boat.c, -bw / 2, -wl + bs * 0.06, bw, bh);
+            ctx.drawImage(scaled(A.boat.c, bw * dpr, bh * dpr)!, -bw / 2, -wl + bs * 0.06, bw, bh);
             ctx.restore();
           } else if (A.mine) {
             ctx.save();
@@ -1341,7 +1339,7 @@ function IslandHop({
             ctx.rotate(roll);
             // the minis face left: mirrored when sailing right
             if (b.right) ctx.scale(-1, 1);
-            ctx.drawImage(A.mine, -bs / 2, -bs * 0.72, bs, bs);
+            ctx.drawImage(scaled(A.mine, bs * dpr, bs * dpr)!, -bs / 2, -bs * 0.72, bs, bs);
             ctx.restore();
           }
         },
@@ -1442,6 +1440,7 @@ function IslandHop({
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', fit);
+      q.dispose();
     };
   }, [ready, isles, radius, deck, cue, looks, myLook, onOpen]);
 

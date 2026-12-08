@@ -16,6 +16,7 @@ import { InAppGuide } from '@/components/InAppGuide';
 import { OboloCardHost } from '@/components/dachi/OboloCardPanel';
 import { SessionLostHost } from '@/components/SessionLostHost';
 import { NewPlanetClock } from '@/components/onboarding/NewPlanetClock';
+import { FpsMeter } from '@/components/player/stage/FpsMeter';
 
 export const metadata: Metadata = {
   title: 'Obolo Order',
@@ -66,6 +67,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             {/* M-R366: day 3's countdown to the new planet, at the top right until day 4 opens */}
             <NewPlanetClock />
             <SessionLostHost />
+            <FpsMeter />
             <JobToasts />
             {/* iPad: the first real tap lets the voices sound */}
             <AudioUnlock />

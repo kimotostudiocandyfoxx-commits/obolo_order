@@ -1,5 +1,6 @@
 'use client';
 
+import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
 import type { HomeWork } from '@obolo/shared';
 import { marsColourHex } from '@obolo/shared';
@@ -1101,17 +1102,14 @@ function UfoChase({
     let raf = 0;
     let last = performance.now();
     const t0 = last;
-    let budget = 2.4e6;
-    let cap = 2.4e6;
-    let easy = 0;
-    let slow = 0;
-    let checkAt = t0 + 1500;
+    // the shared adaptive quality (client 2026-12-08: 「旅の重くてカタカタする部分」)
+    const q = adaptiveQuality('mars-ufo', { maxPx: 2.4e6 });
     let frames = 0;
     const traffic = trafficOf(7);
     const fit = () => {
       const W = window.innerWidth;
       const H = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget / (W * H)));
+      const dpr = q.dpr(W, H);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       Object.assign(st.current, { W, H, dpr });
@@ -1162,26 +1160,8 @@ function UfoChase({
         return;
       }
       const dt = Math.min(0.05, (nowMs - last) / 1000);
-      // the pixel budget: down by a quarter of what is drawn now when frames run slow (an older iPad, a phone in low
-      // power), never below ~0.5 M pixels; back up a step after a few easy checks, never again to where it was slow
       frames++;
-      if (dt > 0.021) slow++;
-      if (nowMs > checkAt) {
-        const px = cv.width * cv.height;
-        if (slow > frames * 0.25 && px > 0.55e6) {
-          cap = Math.min(cap, px);
-          budget = px * 0.75;
-          easy = 0;
-          fit();
-        } else if (slow < frames * 0.04 && ++easy >= 3 && px < cap * 0.8) {
-          budget = Math.min(cap * 0.85, px * 1.2);
-          easy = 0;
-          fit();
-        }
-        slow = 0;
-        frames = 0;
-        checkAt = nowMs + 1500;
-      }
+      if (!document.hidden && q.tick(nowMs)) fit();
       last = nowMs;
       const t = (nowMs - t0) / 1000;
       const s = st.current;
@@ -1492,6 +1472,7 @@ function UfoChase({
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', fit);
+      q.dispose();
     };
   }, [ready, n, films, screen, fire, endBurst, beat]);
 

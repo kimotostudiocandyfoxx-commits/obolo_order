@@ -1,5 +1,6 @@
 'use client';
 
+import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { HomeWork } from '@obolo/shared';
 import { marsColourHex } from '@obolo/shared';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
@@ -770,40 +771,9 @@ export function burst(bits: Bit[], x: number, y: number, n: number, power: numbe
   }
 }
 
-/** the frame-time watcher: drops the canvas's pixel budget when frames run slow, lets it grow back when they are easy */
-export function pixelBudget(start = 1.8e6) {
-  let budget = start;
-  let cap = start;
-  let easy = 0;
-  let slow = 0;
-  let frames = 0;
-  let checkAt = performance.now() + 1500;
-  return {
-    get budget() {
-      return budget;
-    },
-    /** count a frame; true when the canvas should be resized */
-    tick(nowMs: number, dt: number, px: number): boolean {
-      frames++;
-      if (dt > 0.021) slow++;
-      if (nowMs < checkAt) return false;
-      let refit = false;
-      if (slow > frames * 0.25 && px > 0.4e6) {
-        cap = Math.min(cap, px);
-        budget = px * 0.72;
-        easy = 0;
-        refit = true;
-      } else if (slow < frames * 0.04 && ++easy >= 3 && px < cap * 0.8) {
-        budget = Math.min(cap * 0.85, px * 1.2);
-        easy = 0;
-        refit = true;
-      }
-      slow = 0;
-      frames = 0;
-      checkAt = nowMs + 1500;
-      return refit;
-    },
-  };
+/** the frame-time watcher: now the shared adaptive quality (client 2026-12-08: 「旅の重くてカタカタする部分」) */
+export function pixelBudget(start = 1.8e6, key = 'uranus') {
+  return adaptiveQuality(key, { maxPx: start });
 }
 
 const SHOW_CSS = `
@@ -1003,14 +973,14 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
     if (!cv || !ctx) return;
     let raf = 0;
     let last = performance.now();
-    const pb = pixelBudget(1.6e6);
+    const pb = pixelBudget(1.6e6, 'uranus-runway');
     const A = art.current;
     const s = st.current;
     const view = { W: 390, H: 844, dpr: 1 };
     const fit = () => {
       const W = window.innerWidth;
       const H = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(pb.budget / (W * H)));
+      const dpr = pb.dpr(W, H);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       Object.assign(view, { W, H, dpr });
@@ -1028,7 +998,7 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
         return;
       }
       frames++;
-      if (pb.tick(nowMs, dt, cv.width * cv.height)) fit();
+      if (!document.hidden && pb.tick(nowMs)) fit();
       const now = nowMs / 1000;
       const { W, H, dpr } = view;
       const isWide = W > H * 1.05;
@@ -1168,6 +1138,7 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', fit);
+      pb.dispose();
     };
   }, [ready, n, digests, boxes, voice, beat, go, ov]);
 
@@ -1569,14 +1540,14 @@ function Gacha({ goods, digests, voice, beat, paused, ov, onOpen }: { goods: Sho
     if (!cv || !ctx) return;
     let raf = 0;
     let last = performance.now();
-    const pb = pixelBudget(1.4e6);
+    const pb = pixelBudget(1.4e6, 'uranus-gacha');
     const A = art.current;
     const s = st.current;
     const view = { W: 390, H: 844, dpr: 1 };
     const fit = () => {
       const W = window.innerWidth;
       const H = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(pb.budget / (W * H)));
+      const dpr = pb.dpr(W, H);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       Object.assign(view, { W, H, dpr });
@@ -1588,7 +1559,7 @@ function Gacha({ goods, digests, voice, beat, paused, ov, onOpen }: { goods: Sho
       const dt = Math.min(0.05, (nowMs - last) / 1000);
       last = nowMs;
       if (pausedRef.current) return;
-      if (pb.tick(nowMs, dt, cv.width * cv.height)) fit();
+      if (!document.hidden && pb.tick(nowMs)) fit();
       const now = nowMs / 1000;
       const { W, H, dpr } = view;
       const L = machineLayout(W, H, boxes.machine.aspect);
@@ -1700,6 +1671,7 @@ function Gacha({ goods, digests, voice, beat, paused, ov, onOpen }: { goods: Sho
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', fit);
+      pb.dispose();
     };
   }, [ready, n, boxes, eb, digests, voice, beat, nextPick, pop, setSt, ov]);
 

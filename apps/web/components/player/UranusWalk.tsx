@@ -1,5 +1,6 @@
 'use client';
 
+import { scaled } from '@/lib/player/spriteCache';
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { getApi } from '@/lib/api';
 import { audioCtx, masterBus } from '@/lib/onboarding/audio';
@@ -629,7 +630,7 @@ export function UranusWalk({
     let raf = 0;
     let last = performance.now();
     const t0 = last;
-    const pb = pixelBudget(2.0e6);
+    const pb = pixelBudget(2.0e6, 'uranus-walk');
     const A = art.current;
     const s = st.current;
     const pre = { bg: null as HTMLCanvasElement | null, bgW: 0, bgH: 0, hz: 0.47, hzPic: 0.47 };
@@ -656,7 +657,7 @@ export function UranusWalk({
     const fit = () => {
       const W = window.innerWidth;
       const H = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(pb.budget / (W * H)));
+      const dpr = pb.dpr(W, H);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       Object.assign(view, { W, H, dpr });
@@ -674,7 +675,7 @@ export function UranusWalk({
       const dt = Math.min(0.05, (nowMs - last) / 1000);
       last = nowMs;
       frames++;
-      if (pb.tick(nowMs, dt, cv.width * cv.height)) fit();
+      if (!document.hidden && pb.tick(nowMs)) fit();
       const now = nowMs / 1000;
       const t = (nowMs - t0) / 1000;
       const { W, H, dpr } = view;
@@ -869,7 +870,7 @@ export function UranusWalk({
               ctx.globalCompositeOperation = 'source-over';
               ctx.globalAlpha = fadeOf(dz) * Math.min(1, (dz - 0.35) / 1.2);
             }
-            ctx.drawImage(img, p.sx - wd / 2, p.sy - h * 0.97, wd, h);
+            ctx.drawImage(scaled(img, wd * dpr, h * dpr)!, p.sx - wd / 2, p.sy - h * 0.97, wd, h);
           },
         });
       }
@@ -894,7 +895,7 @@ export function UranusWalk({
               ctx.save();
               ctx.translate(p.sx, p.sy - bob);
               if (flip) ctx.scale(-1, 1);
-              ctx.drawImage(img, -wd / 2, -h * 0.98, wd, h);
+              ctx.drawImage(scaled(img, wd * dpr, h * dpr)!, -wd / 2, -h * 0.98, wd, h);
               ctx.restore();
             },
           });
@@ -923,7 +924,7 @@ export function UranusWalk({
               ctx.globalCompositeOperation = 'source-over';
             }
             ctx.globalAlpha = fade;
-            ctx.drawImage(spr, p.sx - wd / 2, p.sy - h, wd, h);
+            ctx.drawImage(scaled(spr, wd * dpr, h * dpr)!, p.sx - wd / 2, p.sy - h, wd, h);
             // its maker beside it, on the side towards the middle of the street: waving (and hopping) while it is awake
             if (fig) {
               const fh = h * 0.62;
@@ -933,7 +934,7 @@ export function UranusWalk({
               ctx.save();
               ctx.translate(p.sx + side * (wd * 0.5 + fw * 0.4), p.sy - hop);
               ctx.rotate(awake ? Math.sin(now * 8) * 0.1 : Math.sin(t * 1.6 + b.n) * 0.035);
-              ctx.drawImage(fig, -fw / 2, -fh, fw, fh);
+              ctx.drawImage(scaled(fig, fw * dpr, fh * dpr)!, -fw / 2, -fh, fw, fh);
               ctx.restore();
             }
           },
@@ -1015,7 +1016,7 @@ export function UranusWalk({
           ctx.translate(p.sx, y);
           ctx.rotate(lean);
           ctx.scale(1 + bob.squash * 0.015, 1 - bob.squash * 0.025);
-          ctx.drawImage(me, -wd / 2, -h, wd, h);
+          ctx.drawImage(scaled(me, wd * dpr, h * dpr)!, -wd / 2, -h, wd, h);
           ctx.restore();
         }
         for (const b of s.bunch) {
@@ -1028,7 +1029,7 @@ export function UranusWalk({
           ctx.save();
           ctx.translate(bx, by + br * 0.9);
           ctx.rotate(Math.atan2(b.x, -b.y) * 0.6);
-          ctx.drawImage(spr, -bw / 2, -bh, bw, bh);
+          ctx.drawImage(scaled(spr, bw * dpr, bh * dpr)!, -bw / 2, -bh, bw, bh);
           ctx.restore();
         }
       }
@@ -1039,6 +1040,7 @@ export function UranusWalk({
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', fit);
+      pb.dispose();
     };
   }, [ready, n, goods, digests, voice, beat, leaveBooth]);
 

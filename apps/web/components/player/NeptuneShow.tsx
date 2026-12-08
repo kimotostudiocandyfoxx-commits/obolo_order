@@ -1,5 +1,6 @@
 'use client';
 
+import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
 import type { GameView, HomeWork } from '@obolo/shared';
 import { marsColourHex } from '@obolo/shared';
@@ -680,28 +681,11 @@ function saySaid(el: HTMLDivElement | null, v: number) {
   el.style.setProperty('--said', String(q));
 }
 
-/** the adaptive pixel budget: fewer pixels while frames run slow, more again once they are easy */
-function useBudget() {
-  return useRef({ budget: 2.4e6, cap: 2.4e6, easy: 0, slow: 0, frames: 0, checkAt: 0 });
-}
-function budgetTick(b: ReturnType<typeof useBudget>['current'], dt: number, nowMs: number, px: number, refit: () => void) {
-  b.frames++;
-  if (dt > 0.021) b.slow++;
-  if (!b.checkAt) b.checkAt = nowMs + 1500;
-  if (nowMs < b.checkAt) return;
-  if (b.slow > b.frames * 0.25 && px > 0.5e6) {
-    b.cap = Math.min(b.cap, px);
-    b.budget = px * 0.75;
-    b.easy = 0;
-    refit();
-  } else if (b.slow < b.frames * 0.04 && ++b.easy >= 3 && px < b.cap * 0.8) {
-    b.budget = Math.min(b.cap * 0.85, px * 1.2);
-    b.easy = 0;
-    refit();
-  }
-  b.slow = 0;
-  b.frames = 0;
-  b.checkAt = nowMs + 1500;
+/** the adaptive pixel budget: now the shared adaptive quality (client 2026-12-08: 「旅の重くてカタカタする部分」) */
+function useBudget(key: string) {
+  const [q] = useState(() => adaptiveQuality(key, { maxPx: 2.4e6 }));
+  useEffect(() => () => q.dispose(), [q]);
+  return q;
 }
 
 const SHOW_CSS = `
@@ -769,7 +753,7 @@ function Aquarium({ cabinets, voice, beat, gen, paused, ov, onPlay }: { cabinets
   const st = useRef({ cur: 0, slots: [null, null] as [Slot, Slot], W: 390, H: 844, dpr: 1, settledFor: -1, saidAt: 0, ducked: null as boolean | null, cutOut: false });
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
-  const budget = useBudget();
+  const budget = useBudget('neptune-aquarium');
 
   useEffect(() => {
     void beat.start(0.85);
@@ -945,7 +929,7 @@ function Aquarium({ cabinets, voice, beat, gen, paused, ov, onPlay }: { cabinets
     const fit = () => {
       const W = window.innerWidth;
       const H = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget.current.budget / (W * H)));
+      const dpr = budget.dpr(W, H);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       Object.assign(st.current, { W, H, dpr });
@@ -962,7 +946,7 @@ function Aquarium({ cabinets, voice, beat, gen, paused, ov, onPlay }: { cabinets
       }
       const dt = Math.min(0.05, (nowMs - last) / 1000);
       last = nowMs;
-      budgetTick(budget.current, dt, nowMs, cv.width * cv.height, fit);
+      if (!document.hidden && budget.tick(nowMs)) fit();
       const t = (nowMs - t0) / 1000;
       const now = nowMs / 1000;
       const s = st.current;
@@ -1582,7 +1566,7 @@ function Dive({
   });
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
-  const budget = useBudget();
+  const budget = useBudget('neptune-dive');
 
   useEffect(() => {
     void beat.start(1);
@@ -1779,7 +1763,7 @@ function Dive({
     const fit = () => {
       const W = window.innerWidth;
       const H = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget.current.budget / (W * H)));
+      const dpr = budget.dpr(W, H);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       dark.width = Math.ceil(W / 4);
@@ -1816,7 +1800,7 @@ function Dive({
       }
       const dt = Math.min(0.05, (nowMs - last) / 1000);
       last = nowMs;
-      budgetTick(budget.current, dt, nowMs, cv.width * cv.height, fit);
+      if (!document.hidden && budget.tick(nowMs)) fit();
       const t = (nowMs - t0) / 1000;
       const s = st.current;
       const { W, H, dpr } = s;

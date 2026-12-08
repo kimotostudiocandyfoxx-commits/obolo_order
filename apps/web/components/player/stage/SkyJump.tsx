@@ -1,5 +1,6 @@
 'use client';
 
+import { activeQualities, adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { HomePlanet, HomeWork } from '@obolo/shared';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -725,15 +726,12 @@ function SkyJumpLayer({
     let last = performance.now();
     // the pixel budget: lower on a slow phone — a few-core device starts lower, and the first check comes early (the
     // lift-off is the heaviest part and only lasts 2.6 s), then every 1.2 s
-    const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
-    let budget = cores <= 4 ? 1.3e6 : 2.2e6;
-    let frames = 0;
-    let slow = 0;
-    let checkAt = last + 450;
+    // (client 2026-12-08: now the shared adaptive quality, starting at the tier the ride under it had settled on)
+    const q = adaptiveQuality('sky-jump', { maxPx: 2.2e6, startTier: Math.max(0, ...activeQualities().map((a) => a.tier)) });
     const fit = () => {
       const W = window.innerWidth;
       const H = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget / (W * H)));
+      const dpr = q.dpr(W, H);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       view.current = { W, H, dpr, U: Math.max(W, H) * 0.62 + Math.min(W, H) * 0.38 };
@@ -753,17 +751,7 @@ function SkyJumpLayer({
         s.t0 += dt * 1000;
         return;
       }
-      frames++;
-      if (dt > 0.021) slow++;
-      if (now > checkAt) {
-        if (slow > frames * 0.3 && budget > 0.6e6) {
-          budget *= 0.65;
-          fit();
-        }
-        frames = 0;
-        slow = 0;
-        checkAt = now + 1200;
-      }
+      if (q.tick(now)) fit();
       const { W, H, dpr } = view.current;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
@@ -1376,6 +1364,7 @@ function SkyJumpLayer({
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', fit);
+      q.dispose();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [calm, spec, found]);

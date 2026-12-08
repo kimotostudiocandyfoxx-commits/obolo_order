@@ -952,6 +952,16 @@ export function PlanetTemplateHome({
   const playOrderRef = useRef(playOrder);
   playOrderRef.current = playOrder;
   const hasShow = !!hooks.show;
+  // client 2026-12-08 (「旅の重くてカタカタする部分」): while a full-screen show or ride is up, the home under it (its
+  // painted stage, the drifting residents with their CSS motion, the page's twinkling starfield) is taken out of the
+  // page, so the phone composites only the show
+  const showCovering = !!(cypher || planetShow || showtime);
+  useEffect(() => {
+    const el = document.documentElement;
+    if (showCovering) el.setAttribute("data-show-open", "");
+    else el.removeAttribute("data-show-open");
+    return () => el.removeAttribute("data-show-open");
+  }, [showCovering]);
   useEffect(() => {
     if (!hasShow) return;
     return registerShowOpener(planet, () => {
@@ -1049,6 +1059,7 @@ export function PlanetTemplateHome({
       )}
       <div
         className={s.stage}
+        data-home-layer
         style={{
           width: box.w,
           height: box.h,
@@ -1108,7 +1119,7 @@ export function PlanetTemplateHome({
         />
       )}
       {/* the figures in one layer (Saturn's depth stacking stays under the play view and the profile) */}
-      <div className={s.crowd} data-motion={motion.kind}>
+      <div className={s.crowd} data-motion={motion.kind} data-home-layer>
         {/* Saturn: each kororin's shadow on the floor (under every kororin) */}
         {motion.kind === "floor" &&
           crowd.seats.map((st) => (

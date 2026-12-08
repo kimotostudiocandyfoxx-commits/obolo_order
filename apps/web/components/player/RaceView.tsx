@@ -41,6 +41,7 @@ import { captionFor } from './LyricBurst';
 import { useStageScale } from './stage';
 import { countAsked, countDone } from '@/lib/player/loadCount';
 import { carried, isHandoff, saveOnHandoff } from '@/lib/player/skyJump';
+import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { CypherPerson } from './CypherView';
 
 /**
@@ -583,13 +584,11 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
     // at its full 2× drew 5.6 million a frame in Safari's 2D canvas — so a big screen starts lower (≤ 1.5); then measured
     // both ways: a second of slow frames steps down, a few seconds of easy frames step back up (at most one change every 3 s)
     const spriteDpr = Math.min(2, window.devicePixelRatio || 1);
-    let dprMax = raceBudget(size.current.W || window.innerWidth, size.current.H || window.innerHeight);
-    let dpr = Math.floor(dprMax * 4) / 4;
-    let slow = 0;
-    let fast = 0;
-    let settled = 0;
-    let frames = 0;
-    let lastChange = 0;
+    // the shared adaptive quality (client 2026-12-08: 「旅の重くてカタカタする部分」): tiers of canvas resolution stepped by
+    // measured frame time, with hysteresis; a fast device keeps the full picture, a slow one settles where it holds ~50 fps
+    const q = adaptiveQuality('saturn-race', { maxPx: 2.4e6, maxDpr: Math.min(window.innerWidth, window.innerHeight) > 700 ? 1.5 : 2 });
+    const dprOf = (W: number, H: number) => Math.max(0.5, Math.round(q.dpr(W, H) * 8) / 8);
+    let dpr = dprOf(size.current.W || window.innerWidth, size.current.H || window.innerHeight);
     let lastPick = -1;
     const cache = cacheRef.current!;
     // the cut-in's words: which phrase is up (React only when it changes; how much is heard goes straight to a CSS var)
@@ -631,39 +630,9 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
       last = now;
       const { W, H } = size.current;
       if (W < 2 || H < 2) return;
-      // the resolution: measured over the first second, then set ONCE (each change redraws the sky at the new size —
-      // stepping up and down caused hitches of their own); a phone still slow after that steps down once more
-      if (settled < 1.2) {
-        settled += rawDt;
-        if (settled > 0.25 && rawDt < 0.25) {
-          slow += rawDt;
-          frames++;
-        }
-        if (settled >= 1.2 && frames > 0) {
-          const avg = slow / frames;
-          if (avg > 0.019) dpr = Math.max(1, Math.round(dpr * Math.sqrt(0.0167 / avg) * 4) / 4);
-          slow = 0;
-          frames = 0;
-          lastChange = now;
-        }
-      } else if (rawDt < 0.25) {
-        dprMax = raceBudget(W, H);
-        if (rawDt > 0.0205) slow += rawDt;
-        else slow = Math.max(0, slow - rawDt * 0.3);
-        if (rawDt < 0.0145) fast += rawDt;
-        else fast = 0;
-        const since = now - lastChange;
-        if (dpr > 1 && slow > 1 && since > 3000) {
-          dpr = Math.max(1, dpr - 0.25);
-          slow = 0;
-          fast = 0;
-          lastChange = now;
-        } else if (dpr < Math.floor(dprMax * 4) / 4 && fast > 4 && since > 3000) {
-          dpr = Math.min(Math.floor(dprMax * 4) / 4, dpr + 0.25);
-          fast = 0;
-          lastChange = now;
-        }
-      }
+      // the resolution: the shared adaptive quality steps the canvas's tier by measured frame time
+      if (q.tick(now) || cv.width === 0) dpr = dprOf(W, H);
+      else if (Math.round(W * dpr) !== cv.width && Math.abs(cv.width - Math.round(W * dprOf(W, H))) > 2) dpr = dprOf(W, H);
       const cw = Math.round(W * dpr);
       const ch = Math.round(H * dpr);
       if (cv.width !== cw || cv.height !== ch) {
@@ -1015,7 +984,10 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
       }
     };
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      q.dispose();
+    };
   }, [phase, course, singers, sky, kartC, riderC, mode, seed, scenes]);
 
   // keys: ← → steer, Esc leaves, Space / Enter starts

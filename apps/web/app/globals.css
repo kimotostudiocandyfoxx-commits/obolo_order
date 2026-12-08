@@ -1134,3 +1134,10 @@ body {
     background: rgba(12, 6, 24, .82); border: 1px solid rgba(255, 255, 255, .25); pointer-events: none;
   }
 }
+
+/* client 2026-12-08 (「旅の重くてカタカタする部分」): a full-screen show or ride covers the planet home — the home's layers
+   and the twinkling starfield leave the page meanwhile, so only the show is composited */
+html[data-show-open] .starfield,
+html[data-show-open] [data-home-layer] {
+  display: none !important;
+}

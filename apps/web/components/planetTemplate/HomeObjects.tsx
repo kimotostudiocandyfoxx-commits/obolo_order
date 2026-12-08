@@ -64,9 +64,15 @@ export function HomeObjects({
     if (sceneTimer.current) clearTimeout(sceneTimer.current);
     if (press.current) clearTimeout(press.current.timer);
   }, []);
-  // back from a show: the scene is over
+  // the scene is over once the show is up (client 2026-12-08, 「旅の重くてカタカタする部分」: the departed vehicle, its glows
+  // and blend layers had stayed mounted and animating under the whole ride), and on the way back
   useEffect(() => {
-    if (!hidden) setScene(null);
+    if (!hidden) {
+      setScene(null);
+      return;
+    }
+    const id = setTimeout(() => setScene(null), 700);
+    return () => clearTimeout(id);
   }, [hidden]);
   useEffect(() => {
     if (!named) return;

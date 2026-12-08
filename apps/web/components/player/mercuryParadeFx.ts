@@ -422,20 +422,24 @@ export class ParadeFx {
     c.globalAlpha = 1;
   }
 
+  /** the lighter version (fewer motes and stars, fewer pixels), also asked for by the show's adaptive quality */
+  setLite(on: boolean) {
+    if (!on || this.lite || !this.backCv || !this.frontCv) return;
+    this.lite = true;
+    this.motes.length = Math.min(this.motes.length, 14);
+    this.stars.length = Math.min(this.stars.length, 36);
+    this.glints.length = Math.min(this.glints.length, 36);
+    this.sea.length = Math.min(this.sea.length, 24);
+    this.resize(this.backCv, this.frontCv, this.W, this.H, this.W > this.H * 1.05);
+  }
+
   frame(t: number, dt: number, energy: number, boat: BoatNow | null) {
     const b = this.beat;
     b.step(energy, t, dt);
     // a phone that can't keep up (frames over ~24 ms for a while) gets the lighter version once
     if (!this.lite) {
       this.slow = dt > 0.024 ? this.slow + dt : Math.max(0, this.slow - dt * 0.5);
-      if (this.slow > 1.2 && this.backCv && this.frontCv) {
-        this.lite = true;
-        this.motes.length = Math.min(this.motes.length, 14);
-        this.stars.length = 36;
-        this.glints.length = 36;
-        this.sea.length = 24;
-        this.resize(this.backCv, this.frontCv, this.W, this.H, this.W > this.H * 1.05);
-      }
+      if (this.slow > 1.2) this.setLite(true);
     }
     const back = this.back;
     const front = this.front;
