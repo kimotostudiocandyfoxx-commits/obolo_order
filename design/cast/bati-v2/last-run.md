@@ -1,12 +1,44 @@
-# UI art — 2026-12-08T13:41:33.932Z
+# UI art — 2026-12-08T14:20:34.804Z
 
-bytedance:seedream@5.0-flash / 8枚 / 約24円
+bytedance:seedream@5.0-flash / 40枚 / 約119円
 
-- ✅ v2-daifuku-a-fushigi
-- ✅ v2-daifuku-b-fushigi
-- ✅ v2-melonpan-a-fushigi
-- ✅ v2-melonpan-b-fushigi
-- ✅ v2-ramen-a-fushigi
-- ✅ v2-ramen-b-fushigi
-- ✅ v2-takoyaki-a-fushigi
-- ✅ v2-takoyaki-b-fushigi
+- ✅ v3-daifuku-moon-a-fushigi (23.1s, 約3.0円)
+- ✅ v3-daifuku-moon-a-itazura (30.1s, 約3.0円)
+- ✅ v3-daifuku-moon-a-kakkoii (26.2s, 約3.0円)
+- ✅ v3-daifuku-moon-a-kawaii (19.3s, 約3.0円)
+- ✅ v3-daifuku-moon-b-fushigi (25.9s, 約3.0円)
+- ✅ v3-daifuku-moon-b-itazura (25.2s, 約3.0円)
+- ✅ v3-daifuku-moon-b-kakkoii (29.1s, 約3.0円)
+- ✅ v3-daifuku-moon-b-kawaii (23.1s, 約3.0円)
+- ✅ v3-melonpan-moon-a-fushigi (29.7s, 約3.0円)
+- ✅ v3-melonpan-moon-a-itazura (25.4s, 約3.0円)
+- ✅ v3-melonpan-moon-a-kakkoii (24.4s, 約3.0円)
+- ✅ v3-melonpan-moon-a-kawaii (23.1s, 約3.0円)
+- ✅ v3-melonpan-moon-b-fushigi (23.0s, 約3.0円)
+- ✅ v3-melonpan-moon-b-itazura (26.0s, 約3.0円)
+- ✅ v3-melonpan-moon-b-kakkoii (29.4s, 約3.0円)
+- ✅ v3-melonpan-moon-b-kawaii (25.6s, 約3.0円)
+- ✅ v3-melonpan-sun-a-fushigi (24.6s, 約3.0円)
+- ✅ v3-melonpan-sun-a-itazura (23.9s, 約3.0円)
+- ✅ v3-melonpan-sun-a-kakkoii (26.7s, 約3.0円)
+- ✅ v3-melonpan-sun-a-kawaii (29.4s, 約3.0円)
+- ✅ v3-melonpan-sun-b-fushigi (28.7s, 約3.0円)
+- ✅ v3-melonpan-sun-b-itazura (34.8s, 約3.0円)
+- ✅ v3-melonpan-sun-b-kakkoii (26.6s, 約3.0円)
+- ✅ v3-melonpan-sun-b-kawaii (23.8s, 約3.0円)
+- ✅ v3-takoyaki-moon-a-fushigi (22.7s, 約3.0円)
+- ✅ v3-takoyaki-moon-a-itazura (26.7s, 約3.0円)
+- ✅ v3-takoyaki-moon-a-kakkoii (23.7s, 約3.0円)
+- ✅ v3-takoyaki-moon-a-kawaii (22.1s, 約3.0円)
+- ✅ v3-takoyaki-moon-b-fushigi (31.1s, 約3.0円)
+- ✅ v3-takoyaki-moon-b-itazura (24.1s, 約3.0円)
+- ✅ v3-takoyaki-moon-b-kakkoii (20.0s, 約3.0円)
+- ✅ v3-takoyaki-moon-b-kawaii (26.2s, 約3.0円)
+- ✅ v3-takoyaki-sun-a-fushigi (26.5s, 約3.0円)
+- ✅ v3-takoyaki-sun-a-itazura (27.8s, 約3.0円)
+- ✅ v3-takoyaki-sun-a-kakkoii (23.7s, 約3.0円)
+- ✅ v3-takoyaki-sun-a-kawaii (23.7s, 約3.0円)
+- ✅ v3-takoyaki-sun-b-fushigi (26.6s, 約3.0円)
+- ✅ v3-takoyaki-sun-b-itazura (23.9s, 約3.0円)
+- ✅ v3-takoyaki-sun-b-kakkoii (26.2s, 約3.0円)
+- ✅ v3-takoyaki-sun-b-kawaii (25.2s, 約3.0円)
