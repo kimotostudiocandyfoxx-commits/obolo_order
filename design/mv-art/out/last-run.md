@@ -1,8 +1,6 @@
-# UI art — 2026-12-08T02:34:29.553Z
+# UI art — 2026-12-08T02:50:02.725Z
 
-openai:gpt-image@2.5-sunburst / 4枚 / 約23円
+openai:gpt-image@2.5-sunburst / 2枚 / 約20円
 
-- ✅ mikiemv/hx/op-op6-c4-bust-r12a
-- ✅ mikiemv/hx/op-op6-c4-bust-r12b
-- ✅ mikiemv/hx/op-op7-f3-face-crop-r12a
-- ✅ mikiemv/hx/op-op7-f3-face-crop-r12b
+- ✅ mikiemv/hx/wait-wide-r13a
+- ✅ mikiemv/hx/wait-wide-r13b
