@@ -19,7 +19,7 @@ export const TASK_MODEL_DEFAULTS = {
   /** R17: the first game's template values (a tiny JSON) */
   gameTrial: 'gemini:gemini-2.5-flash-lite?think=0,gemini:gemini-2.5-flash?think=0',
   /** R17: a member's own game and every tweak, first */
-  gameCheap: 'gemini:gemini-2.5-flash?think=4096,gemini:gemini-flash-latest?think=4096',
+  gameCheap: 'claude:claude-haiku-5-5?effort=medium,gemini:gemini-2.5-flash?think=4096,gemini:gemini-flash-latest?think=4096',
   /** R13: a song's lyrics with metatags (Japanese, short, JSON): Flash-class; Claude later by LYRICS_MODEL only */
   lyrics: 'claude:claude-haiku-5-5?effort=low,gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0',
   /** R14: every スペル is built by the model first (short JSON, must be quick): Flash-class; Claude by SPELL_MODEL */

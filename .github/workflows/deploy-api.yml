@@ -288,7 +288,7 @@ jobs:
             PAID_LOOK_CANDIDATES=${{ vars.PAID_LOOK_CANDIDATES || '2' }}
             KORORIN_CANDIDATES=${{ vars.KORORIN_CANDIDATES || '4' }}
             GAME_MODEL_TRIAL=${{ vars.GAME_MODEL_TRIAL || 'gemini:gemini-2.5-flash-lite?think=0,gemini:gemini-2.5-flash?think=0' }}
-            GAME_MODEL_CHEAP=${{ vars.GAME_MODEL_CHEAP || 'gemini:gemini-2.5-flash?think=4096,gemini:gemini-flash-latest?think=4096' }}
+            GAME_MODEL_CHEAP=${{ vars.GAME_MODEL_CHEAP || 'claude:claude-haiku-5-5?effort=medium,gemini:gemini-2.5-flash?think=4096,gemini:gemini-flash-latest?think=4096' }}
             GAME_MODEL_FULL=${{ vars.GAME_MODEL_FULL || vars.GAME_MODEL || 'gemini:gemini-2.5-pro,gemini:gemini-2.5-flash' }}
             COST_REFINE_SINCE=${{ vars.COST_REFINE_SINCE || '2026-11-25' }}
             # docs/マナの値段.md: the price rule's knobs (defaults = the client's decision 2026-11-25)

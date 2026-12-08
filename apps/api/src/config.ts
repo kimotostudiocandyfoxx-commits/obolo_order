@@ -147,7 +147,7 @@ const Env = z.object({
    * `?think=N` caps a Gemini step's thinking tokens (0 = none).
    */
   GAME_MODEL_TRIAL: z.string().default('gemini:gemini-2.5-flash-lite?think=0,gemini:gemini-2.5-flash?think=0'),
-  GAME_MODEL_CHEAP: z.string().default('gemini:gemini-2.5-flash?think=4096,gemini:gemini-flash-latest?think=4096'),
+  GAME_MODEL_CHEAP: z.string().default('claude:claude-haiku-5-5?effort=medium,gemini:gemini-2.5-flash?think=4096,gemini:gemini-flash-latest?think=4096'),
   GAME_MODEL_FULL: z.string().optional(),
   /** a step of GAME_MODEL that takes longer than this gives way to the next (ms) */
   GAME_MODEL_TIMEOUT_MS: z.coerce.number().min(10_000).max(600_000).default(150_000),

@@ -429,7 +429,7 @@ export const DEFAULT_MAKE_SETUP: MakeSetup = {
   paidLookCandidates: 2,
   kororinCandidates: 4,
   gameTrialModel: 'gemini:gemini-2.5-flash-lite',
-  gameCheapModel: 'gemini:gemini-2.5-flash',
+  gameCheapModel: 'claude:claude-haiku-5-5',
   gameFullModel: 'gemini:gemini-2.5-pro',
 };
 

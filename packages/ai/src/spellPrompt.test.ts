@@ -5,8 +5,11 @@ import { parseSpellAnswer, spellRequest, spellSystem } from './prompts/spell';
 import { parseModelSpec, TASK_MODEL_DEFAULTS } from './task';
 
 describe('R14: the spell model (SPELL_MODEL)', () => {
-  it('a Flash-class chain by default', () => {
-    expect(parseModelSpec(TASK_MODEL_DEFAULTS.spell)[0]).toEqual({ provider: 'gemini', model: 'gemini-2.5-flash', think: 0 });
+  it('Haiku first, a Flash-class chain behind it (client 2026-12-08, haiku-bakeoff)', () => {
+    expect(parseModelSpec(TASK_MODEL_DEFAULTS.spell).slice(0, 2)).toEqual([
+      { provider: 'claude', model: 'claude-haiku-5-5', effort: 'low' },
+      { provider: 'gemini', model: 'gemini-2.5-flash', think: 0 },
+    ]);
   });
   it('knows the genres, keeps defaults from contradicting them, keeps the request words out, remakes on a correction', () => {
     const s = spellSystem('song');
