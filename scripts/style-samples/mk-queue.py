@@ -111,12 +111,12 @@ add("fig-kimorin", "見本：ショー用フィギュア KIMORIN（3.5頭身）"
 q = {
     "note": "依頼主 2026-12-08（絵のタッチとデフォルメの相談）：おすすめのタッチの見本。コロリンは2頭身のまま、ショーに出るフィギュアは"
     "3.5頭身のスタイリッシュなアニメ調、世界は映画のように。公式キャラのデザインは変えない（等身と描き方だけ）。見本だけでアプリは使わない。",
-    "dir": "../../../design/style-samples",
+    "dir": "../../../design/cast/style-samples",
     "png": False,
     "always": "",
     "quality": "medium",
     "redo": [],
-    "ledger": "design/style-samples/costs.md",
+    "ledger": "design/cast/style-samples/costs.md",
     "maxYen": 150,
     "expectYen": 12,
     "items": items,
