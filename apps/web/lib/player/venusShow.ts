@@ -34,7 +34,11 @@ export const VENUS_SHOW_PIC = {
   cloudMid: P('cloud-mid'),
   surfSky: P('surf-sky'),
   surfSkyWide: P('surf-sky-wide'),
-  board: P('board'),
+  /** quality pass 2026-12-08: the home's own sunset surfboard, from behind (it was a cloud blob); the old board stays the fallback */
+  board: P('board-back'),
+  boardOld: P('board'),
+  /** things to steer toward, seen from far away: a radio tower and a balloon speaker under each station's bubble */
+  beacons: [P('beacon-a'), P('beacon-b')],
   puffs: ['a', 'b', 'c'].map((k) => P(`puff-${k}`)),
   waves: ['a', 'b'].map((k) => P(`wave-${k}`)),
   isles: [P('isle-a'), P('isle-b'), P('balloon')],
@@ -185,6 +189,8 @@ export const SURF = {
   /** a sound-wave ribbon every this much z; how near its bubble you must pass to catch it */
   ribbonGap: 30,
   catchW: 0.36,
+  /** a station's beacon (radio tower / balloon speaker) is seen this much further than `far` — something to steer toward */
+  beaconBeyond: 46,
   /** a cloud puff every this much z on each side */
   puffGap: 4.2,
 } as const;

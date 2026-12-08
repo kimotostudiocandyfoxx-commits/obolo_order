@@ -28,7 +28,7 @@ import {
   type Row,
 } from '@/lib/player/race/track';
 import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
-import { drawCodeKart, drawRecordRoad, measureBack, RaceCache, star, tintedKart, visibleRuns, type BackShape } from './raceDraw';
+import { drawCodeKart, drawRecordRoad, drawRoadside, measureBack, RaceCache, shrinkTo, star, tintedKart, visibleRuns, type BackShape } from './raceDraw';
 import { playRaceSfx, startEngineHum, type EngineHum } from '@/lib/player/race/sfx';
 import { holdMusic } from '@/lib/planetTemplate/sfx';
 import { buzz } from '@/lib/player/haptics';
@@ -55,6 +55,12 @@ import type { CypherPerson } from './CypherView';
  */
 
 const KART = '/planets/saturn/race/kart.webp';
+/** quality pass 2026-12-08: the home's own pastel record kart from behind (same design as the home's 左奥), the start gate and the roadside */
+export const KART_BACK = '/planets/saturn/race/kart-back.webp';
+export const RACE_GATE = '/planets/saturn/race/gate.webp';
+/** where the gate picture's round display sits (centre x, centre y, width — fractions of the picture), measured on the painted gate */
+const GATE_DISC = [0.5, 0.2, 0.17] as const;
+export const RACE_SIDES = ['a', 'b', 'c', 'd'].map((k) => `/planets/saturn/race/side-${k}.webp`);
 const FALLBACK_BACK = '/onboarding/mikie-back.webp';
 /** cruising speed (world units / s) */
 const SPEED = 5200;
@@ -167,7 +173,7 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
   const singers = useMemo(() => people.filter((p) => voiceOf(p)).slice(0, 12), [people]);
   const [phase, setPhase] = useState<Phase>('load');
   const [onMic, setOnMic] = useState(-1);
-  const [heard, setHeard] = useState(0);
+  const [, setHeard] = useState(0);
   const [mounted, setMounted] = useState(false);
   const [back, setBack] = useState<string | null>(null);
   const [seed, setSeed] = useState(() => (Date.now() & 0xffff) | 1);
@@ -222,6 +228,16 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
     };
   }, [scenes]);
   const kart = useImage(KART);
+  // the start gate and the roadside landmarks (quality pass 2026-12-08), drawn once at a modest size
+  const gateImg = useImage(RACE_GATE);
+  const side0 = useImage(RACE_SIDES[0]);
+  const side1 = useImage(RACE_SIDES[1]);
+  const side2 = useImage(RACE_SIDES[2]);
+  const side3 = useImage(RACE_SIDES[3]);
+  const roadArt = useRef<{ gate: HTMLCanvasElement | null; sides: (HTMLCanvasElement | null)[] }>({ gate: null, sides: [] });
+  useEffect(() => {
+    roadArt.current = { gate: shrinkTo(gateImg, 700), sides: [side0, side1, side2, side3].map((i) => shrinkTo(i, 520)).filter((c) => !!c) };
+  }, [gateImg, side0, side1, side2, side3]);
   const rider = useImage(back);
   const figures = useRef(new Map<number, HTMLImageElement>());
   const input = useRef({ drag: null as null | { x0: number; v0: number }, value: 0, keys: { l: false, r: false }, tilt: 0, idle: 0 });
@@ -654,8 +670,8 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
         const who = lane >= 0 ? row.lanes[lane] : null;
         if (who == null) {
           nextAt = barLineAfter(st, st.t + MIN_AHEAD) - ARRIVE_EARLY;
+          // quality pass 2026-12-08 (no scores): a miss is only a soft sound — no 「おしい！」
           playRaceSfx('gate');
-          setCallout({ text: 'おしい！', k: now });
           continue;
         }
         row.picked = lane;
@@ -672,7 +688,8 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
         playRaceSfx(just ? 'just' : 'pickup');
         buzz(just ? 'cheer' : 'tap');
         lastPick = now;
-        setCallout({ text: just ? 'ジャスト！' : singers[who]?.name ?? '', k: now });
+        // (no 「ジャスト！」 judgement words — the name, and a bigger burst on a dead-centre catch)
+        setCallout({ text: singers[who]?.name ?? '', k: now });
         burst(kartX, H * (wide ? 0.66 : 0.72), just ? 22 : 14, just);
       }
       if (rows.length > 4) rows = rows.filter((r) => !r.done || r.z > z - SEG_LEN * 3);
@@ -783,6 +800,7 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
       const segs = project(course, z, camS, W, H, horizon);
       const { runs, hidden } = visibleRuns(segs, H);
       if (!dbg.includes('noroad')) drawRecordRoad(g, runs, z, now, pulse, rim, gateFlash);
+      if (!dbg.includes('noside')) drawRoadside(g, runs, hidden, roadArt.current.sides, roadArt.current.gate, W, H);
 
       if (T) T.push(['koro', performance.now()]);
       // kororins in their rows (far → near), with a glowing marker far away and their names early
@@ -1028,9 +1046,6 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
           RECORD RACE ・ {mode.label}
         </div>
         <div className="flex items-center gap-2">
-          <div className="min-w-[44px] rounded-full bg-black/40 px-3 py-1 text-center text-xs font-bold" data-testid="race-count">
-            {heard}/{singers.length}
-          </div>
           <SfxVolumeButton />
         </div>
       </div>
@@ -1138,35 +1153,51 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
       <style>{`body[data-race-cover] > *:not([data-testid=race]):not([data-show-over]){visibility:hidden!important}@keyframes raceCallout{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-18px) scale(1)}}`}</style>
 
       {phase === 'load' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" data-testid="race-load">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 6 }} data-testid="race-load">
           <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(mode.colour, 0.25), borderTopColor: mode.colour }} />
-          <div className="text-sm text-white/80">コースを準備中…</div>
+          <div className="rounded-full bg-black/35 px-3 py-1 text-sm text-white/90">コースを準備中…</div>
+        </div>
+      )}
+      {/* quality pass 2026-12-08: the start is a pastel start gate under Saturn's sky (it was a black screen) — the
+          3・2・1 shows in the gate's round display; the gate itself is passed under on the road a moment later */}
+      {(phase === 'load' || phase === 'ready') && (
+        <div className="pointer-events-none absolute inset-0" style={{ zIndex: 1 }} data-testid="race-start-scene">
+          <img src={scenes[0].src} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-x-0 bottom-0 h-[46%]" style={{ background: 'linear-gradient(180deg, rgba(230,195,240,0) 0%, rgba(214,174,236,.85) 35%, #8f6cc0 100%)' }} />
+          <div className="absolute left-1/2 -translate-x-1/2" style={{ bottom: '9%', width: 'min(108vw, 92vh, 880px)' }}>
+            <img src={RACE_GATE} alt="" className="block w-full" style={{ filter: `drop-shadow(0 0 22px ${tint(mode.colour, 0.45)})` }} />
+            {phase === 'ready' && autoGo && (
+              <div key={count} className="absolute flex items-center justify-center font-black" style={{ left: `${GATE_DISC[0] * 100}%`, top: `${GATE_DISC[1] * 100}%`, width: `${GATE_DISC[2] * 100}%`, aspectRatio: '1', transform: 'translate(-50%,-50%)', fontFamily: MAGIC_SERIF, fontSize: 'min(13vw, 11vh, 96px)', color: '#5a3a8a', textShadow: `0 0 18px ${tint(mode.colour, 0.9)}, 0 2px 0 #fff`, animation: 'raceCallout .7s ease-out both' }} data-testid="race-count">
+                {count || ''}
+              </div>
+            )}
+          </div>
         </div>
       )}
       {phase === 'ready' && autoGo && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-center" style={{ zIndex: 6, zoom: ov }} data-testid="race-count">
-          <div key={count} className="font-black" style={{ fontFamily: MAGIC_SERIF, fontSize: 'clamp(64px,18vw,140px)', color: '#fff', textShadow: `0 0 26px ${mode.colour}, 0 3px 0 rgba(0,0,0,.45)`, animation: 'raceCallout .7s ease-out both' }}>
-            {count || ''}
-          </div>
+        <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 16px)', zIndex: 6, zoom: ov }}>
           <div className="rounded-full bg-black/45 px-4 py-2 text-sm font-bold text-white/90">左右にスワイプ（← →）でハンドル</div>
         </div>
       )}
       {phase === 'ready' && !autoGo && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/45 px-6 text-center" style={{ zIndex: 6, zoom: ov }}>
-          <div className="text-[clamp(22px,6vw,40px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: mode.colour }}>
+        <div className="absolute inset-x-0 flex flex-col items-center gap-3 px-6 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 70px)', zIndex: 6, zoom: ov }}>
+          <div className="text-[clamp(22px,6vw,40px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: '#fff', textShadow: `0 0 18px ${mode.colour}, 0 2px 0 rgba(60,30,90,.6)` }}>
             RECORD RACE
           </div>
-          <div className="text-sm text-white/85">
-            コロリンが3人ずつ、すきまをあけて並んでやってくるよ
+          <div className="rounded-2xl bg-black/40 px-4 py-2 text-sm text-white/95">
+            聴きたいコロリンにぶつかると、ビートにのって歌うよ
             <br />
-            聴きたいコロリンにぶつかると、ビートにのって歌うよ（すきまに入るとおしい！）
+            左右にスワイプ（パソコンは ← →）でハンドル
           </div>
-          <div className="text-xs text-white/60">左右にスワイプ（パソコンは ← →）でハンドル・ど真ん中で取ると「ジャスト」</div>
-          <button type="button" onClick={go} className="min-h-[52px] w-full max-w-[300px] rounded-full text-lg font-black" style={{ background: mode.colour, color: '#1a0c24' }} data-testid="race-go">
+        </div>
+      )}
+      {phase === 'ready' && !autoGo && (
+        <div className="absolute inset-x-0 flex flex-col items-center gap-2 px-6" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 18px)', zIndex: 6, zoom: ov }}>
+          <button type="button" onClick={go} className="min-h-[52px] w-full max-w-[300px] rounded-full text-lg font-black" style={{ background: mode.colour, color: '#1a0c24', boxShadow: `0 0 22px ${tint(mode.colour, 0.6)}` }} data-testid="race-go">
             スタート
           </button>
           {isDeviceOrientation() && !hoverMouse() && (
-            <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/25 px-4 text-sm font-bold text-white/85" data-testid="race-tilt">
+            <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full bg-black/40 px-4 text-sm font-bold text-white/90" data-testid="race-tilt">
               {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
             </button>
           )}

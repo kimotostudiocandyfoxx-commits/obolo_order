@@ -374,9 +374,11 @@ export class RaceCache {
     const key = `${Math.round(horizon)}|${H}`;
     if (this.groundG && key === this.groundKey) return this.groundG;
     const grd = g.createLinearGradient(0, horizon, 0, H);
-    grd.addColorStop(0, 'rgba(58,31,94,0)');
-    grd.addColorStop(0.12, '#2c1748');
-    grd.addColorStop(1, '#0d0617');
+    // quality pass 2026-12-08: a pastel cloud floor of Saturn's record world (it was near-black)
+    grd.addColorStop(0, 'rgba(240,200,236,0)');
+    grd.addColorStop(0.1, '#e7c2ef');
+    grd.addColorStop(0.45, '#bf96e0');
+    grd.addColorStop(1, '#7a58ad');
     this.groundG = grd;
     this.groundKey = key;
     return grd;
@@ -544,7 +546,8 @@ export function drawRecordRoad(g: CanvasRenderingContext2D, runs: Projected[][],
     strip(g, r, at(-1.09), 0.012);
     strip(g, r, at(1.09), 0.012);
   });
-  fill('#100c15', (r) => strip(g, r, at(0), 1.0));
+  // a glossy deep-lavender vinyl (it was plain black)
+  fill('#2a1d45', (r) => strip(g, r, at(0), 1.0));
   // the grooves: thin strokes, a little thicker near the camera (three depth bands), two tones
   const bands: [number, number, number][] = [
     [0, 18, 2.2],
@@ -555,12 +558,12 @@ export function drawRecordRoad(g: CanvasRenderingContext2D, runs: Projected[][],
     g.lineWidth = lw;
     g.beginPath();
     for (const run of runs) for (let i = 0; i < GROOVES.length; i += 2) groove(g, run, GROOVES[i], from, to + 1);
-    g.strokeStyle = `rgba(200,190,225,${(0.16 + pulse * 0.08).toFixed(3)})`;
+    g.strokeStyle = `rgba(226,200,255,${(0.24 + pulse * 0.1).toFixed(3)})`;
     g.stroke();
     g.lineWidth = lw * 0.7;
     g.beginPath();
     for (const run of runs) for (let i = 1; i < GROOVES.length; i += 2) groove(g, run, GROOVES[i], from, to + 1);
-    g.strokeStyle = 'rgba(160,150,190,.12)';
+    g.strokeStyle = 'rgba(190,170,235,.18)';
     g.stroke();
   }
   // the glossy sheen: a wide soft band and a narrow bright one, sliding across with the motion
@@ -656,3 +659,57 @@ export function drawCodeKart(g: CanvasRenderingContext2D, kw: number, colour: st
 
 /** prefers-reduced-motion (the hologram flickers less) */
 export const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/** a picture drawn once at most `maxH` px tall (scaling a big picture every frame is costly); null until it loads */
+export function shrinkTo(img: HTMLImageElement | null, maxH: number): HTMLCanvasElement | null {
+  if (!img || !img.naturalWidth) return null;
+  const k = Math.min(1, maxH / img.naturalHeight);
+  const c = mk(Math.max(1, Math.round(img.naturalWidth * k)), Math.max(1, Math.round(img.naturalHeight * k)));
+  c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+
+/** the start gate stands over the road this many segments from the start (passed under a moment after 3・2・1) */
+export const GATE_SEG = 7;
+/** a roadside landmark every this many segments, sides alternating */
+export const SIDE_GAP = 11;
+
+/**
+ * quality pass 2026-12-08 (the race ran on a plain dark road): Saturn's pastel landmarks along the course — a jukebox
+ * tower, a cotton-candy cloud tree, a record lighthouse, a turntable carousel — standing off the road's edges, and the
+ * start gate over the road; far → near, on the road's own projection (hidden behind a crest: not drawn).
+ */
+export function drawRoadside(g: CanvasRenderingContext2D, runs: Projected[][], hidden: Set<number>, sides: readonly (HTMLCanvasElement | null)[], gate: HTMLCanvasElement | null, W: number, H: number) {
+  const n = sides.length;
+  for (let ri = runs.length - 1; ri >= 0; ri--) {
+    const run = runs[ri];
+    for (let i = run.length - 1; i >= 0; i--) {
+      const p = run[i];
+      if (p.n < 1 || hidden.has(p.n)) continue;
+      const si = p.seg.i;
+      if (gate && si === GATE_SEG) {
+        const w = p.w * 2.75;
+        const h = (w * gate.height) / gate.width;
+        if (h < H * 2.2) {
+          g.globalAlpha = Math.min(1, p.n / 3);
+          g.drawImage(gate, p.x - w / 2, p.y - h * 0.97, w, h);
+          g.globalAlpha = 1;
+        }
+      }
+      if (!n || si % SIDE_GAP !== 4) continue;
+      const k = Math.floor(si / SIDE_GAP);
+      const img = sides[k % n];
+      if (!img) continue;
+      const side = k % 2 ? 1 : -1;
+      const h = p.w * 2.1;
+      const w = (h * img.width) / img.height;
+      if (h < 6 || h > H * 1.5) continue;
+      const cx = p.x + side * (p.w * 1.3 + w * 0.5);
+      if (cx + w / 2 < 0 || cx - w / 2 > W) continue;
+      // fade in far away
+      g.globalAlpha = Math.max(0, Math.min(1, (90 - p.n) / 20));
+      g.drawImage(img, cx - w / 2, p.y - h * 0.96, w, h);
+      g.globalAlpha = 1;
+    }
+  }
+}

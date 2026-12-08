@@ -1211,6 +1211,7 @@ interface SurfArt {
   puffs: (HTMLCanvasElement | null)[];
   waves: (HTMLCanvasElement | null)[];
   isles: (HTMLCanvasElement | null)[];
+  beacons: (HTMLCanvasElement | null)[];
   surfer: HTMLCanvasElement | null;
   bubbles: HTMLCanvasElement[];
   glow: HTMLCanvasElement | null;
@@ -1272,6 +1273,65 @@ function surferOf(board: HTMLImageElement | null, back: HTMLImageElement | null,
       x.drawImage(board, W / 2 - ((bb.l + bb.r) / 2) * k, H - bb.b * k, board.naturalWidth * k, board.naturalHeight * k);
       x.restore();
     }
+  }
+  return c;
+}
+
+/**
+ * quality pass 2026-12-08 (proposal #1: the ride's vehicle is the home's): you standing on the home's own sunset
+ * surfboard, seen from behind — the board lying flat, its nose away from us (the picture: tail at the bottom, nose at the
+ * top); your feet on its back third, the board's tail drawn again over your heels. Same 512 × 720 box as surferOf.
+ */
+function surferBack(board: HTMLImageElement, back: HTMLImageElement | null, dark: boolean): HTMLCanvasElement {
+  const W = 512;
+  const H = 720;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const x = c.getContext('2d')!;
+  const bb = alphaBox(board);
+  const k = Math.min((W * 0.62) / Math.max(1, bb.r - bb.l), (H * 0.5) / Math.max(1, bb.b - bb.t));
+  const bw = board.naturalWidth * k;
+  const bh = board.naturalHeight * k;
+  const dx = W / 2 - ((bb.l + bb.r) / 2) * k;
+  const dy = H - bb.b * k;
+  x.drawImage(board, dx, dy, bw, bh);
+  const top = dy + bb.t * k;
+  const feet = top + (bb.b - bb.t) * k * 0.66;
+  if (back && back.naturalWidth) {
+    const bx = alphaBox(back);
+    const kk = Math.min((feet * 0.92) / Math.max(1, bx.b - bx.t), (W * 0.62) / Math.max(1, bx.r - bx.l));
+    const dw = back.naturalWidth * kk;
+    const dh = back.naturalHeight * kk;
+    const ddx = W / 2 - ((bx.l + bx.r) / 2) * kk;
+    const ddy = feet - bx.b * kk;
+    // a soft contact shadow on the board
+    x.fillStyle = 'rgba(90,30,60,.28)';
+    x.beginPath();
+    x.ellipse(W / 2, feet, (bx.r - bx.l) * kk * 0.36, (bx.r - bx.l) * kk * 0.08, 0, 0, Math.PI * 2);
+    x.fill();
+    if (dark) {
+      const f = document.createElement('canvas');
+      f.width = W;
+      f.height = H;
+      const fx = f.getContext('2d')!;
+      fx.drawImage(back, ddx, ddy, dw, dh);
+      fx.globalCompositeOperation = 'source-atop';
+      const g = fx.createLinearGradient(0, ddy, 0, ddy + dh);
+      g.addColorStop(0, '#5a2a4a');
+      g.addColorStop(1, '#2a0f22');
+      fx.fillStyle = g;
+      fx.fillRect(0, 0, W, H);
+      x.drawImage(f, 0, 0);
+    } else x.drawImage(back, ddx, ddy, dw, dh);
+    // the tail of the board over the heels
+    x.save();
+    x.beginPath();
+    x.rect(0, feet + (H - feet) * 0.18, W, H);
+    x.clip();
+    x.globalAlpha = 0.9;
+    x.drawImage(board, dx, dy, bw, bh);
+    x.restore();
   }
   return c;
 }
@@ -1381,7 +1441,7 @@ function CloudSurf({
   const [burst, setBurst] = useState<{ k: number; i: number; out: boolean } | null>(null);
   const [nice, setNice] = useState<{ k: number; text: string } | null>(null);
   const [caughtN, setCaughtN] = useState(0);
-  const art = useRef<SurfArt>({ sky: null, skyWide: null, puffs: [], waves: [], isles: [], surfer: null, bubbles: [], glow: null, gold: null });
+  const art = useRef<SurfArt>({ sky: null, skyWide: null, puffs: [], waves: [], isles: [], surfer: null, bubbles: [], glow: null, gold: null, beacons: [] });
   const input = useRef({ drag: null as null | { x: number; y: number; t: number; moved: boolean }, keys: { l: false, r: false }, tilt: 0, trick: false });
   const st = useRef({ s: { x: 0, h: 0, z: 0 } as Surfer, live: -1, burstAt: -1e9, saidAt: 0, W: 390, H: 844, dpr: 1, ducked: null as boolean | null, jumpAt: -1e9, jumpNice: false, sparks: [] as Spark[] });
   const pausedRef = useRef(paused);
@@ -1409,10 +1469,13 @@ function CloudSurf({
     let live = true;
     void (async () => {
       const P = VENUS_SHOW_PIC;
-      const [sky, skyWide, board, me, ...rest] = await Promise.all([
+      const [sky, skyWide, boardNew, boardOld, beaconA, beaconB, me, ...rest] = await Promise.all([
         loadDecoded(P.surfSky),
         loadDecoded(P.surfSkyWide),
         loadDecoded(P.board),
+        loadDecoded(P.boardOld),
+        loadDecoded(P.beacons[0]),
+        loadDecoded(P.beacons[1]),
         myBack().then(async (b) => ({ b, img: b ? await loadDecoded(b) : null })),
         ...P.puffs.map((u) => loadDecoded(u)),
         ...P.waves.map((u) => loadDecoded(u)),
@@ -1433,7 +1496,8 @@ function CloudSurf({
       A.waves = rest.slice(np, np + nw).map((u) => shrink(u, 1100));
       A.isles = rest.slice(np + nw, np + nw + ni).map((u) => shrink(u, 360));
       A.bubbles = stations.map((s, i) => bubbleOf(s, rest[np + nw + ni + i] ?? null));
-      A.surfer = surferOf(board, me.img, isSilhouette(me.b));
+      A.surfer = boardNew ? surferBack(boardNew, me.img, isSilhouette(me.b)) : surferOf(boardOld, me.img, isSilhouette(me.b));
+      A.beacons = [beaconA, beaconB].map((u) => shrink(u, 560));
       A.glow = glowSprite(colour);
       A.gold = glowSprite('#ffe3a0');
       setReady(true);
@@ -1729,6 +1793,45 @@ function CloudSurf({
           },
         });
       }
+      // quality pass 2026-12-08 (proposal #9: nothing to steer toward): each station stands on a beacon — a glowing radio
+      // tower or a balloon speaker with a beam of its maker's colour up into the sky — seen from far beyond the ribbons
+      if (A.beacons.length)
+        for (const r of n ? ribbonsIn(z0, z1 + SURF.beaconBeyond, n) : []) {
+          const img = A.beacons[r.n % A.beacons.length];
+          if (!img) continue;
+          const dz = r.z - camZ;
+          const col = colourOf(stations[r.station].work);
+          items.push({
+            dz,
+            draw: () => {
+              const p = surfProject(r.x, -0.35, dz, camX, W, H);
+              if (!p) return;
+              const h = 2.15 * p.s * xk;
+              const w = h * (img.width / img.height);
+              if (p.sx + w < 0 || p.sx - w > W || h > H * 2) return;
+              const far = dz > SURF.far ? Math.max(0, 1 - (dz - SURF.far) / SURF.beaconBeyond) : 1;
+              const fade = far * (dz < 1.6 ? Math.max(0, dz / 1.6) : 1);
+              const top = p.sy - h;
+              // the beam: its maker's colour, from the beacon's top up and out of the sky
+              ctx.globalCompositeOperation = 'lighter';
+              const bw = Math.max(3, w * 0.16);
+              const g = ctx.createLinearGradient(0, top, 0, 0);
+              g.addColorStop(0, tint(col, 0.5 * fade));
+              g.addColorStop(1, tint(col, 0));
+              ctx.globalAlpha = 0.55 + Math.sin(t * 2.4 + r.n) * 0.15;
+              ctx.fillStyle = g;
+              ctx.fillRect(p.sx - bw / 2, 0, bw, Math.max(0, top + h * 0.12));
+              if (A.glow) {
+                ctx.globalAlpha = fade * (0.5 + Math.sin(t * 3 + r.n) * 0.12);
+                ctx.drawImage(A.glow, p.sx - w * 0.7, top - w * 0.45, w * 1.4, w * 1.1);
+              }
+              ctx.globalCompositeOperation = 'source-over';
+              ctx.globalAlpha = Math.max(0.35, fade);
+              ctx.drawImage(img, p.sx - w / 2, top + Math.sin(t * 1.3 + r.n) * h * 0.01, w, h);
+              ctx.globalAlpha = 1;
+            },
+          });
+        }
       for (const r of n ? ribbonsIn(z0, z1, n) : []) {
         const dz = r.z - camZ;
         const col = colourOf(stations[r.station].work);
