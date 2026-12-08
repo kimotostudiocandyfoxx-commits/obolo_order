@@ -67,6 +67,8 @@ export const SKY_JUMP_ART = {
   wing: '/planets/sky-jump/mercury-wing.webp',
   whale: '/planets/sky-jump/neptune-whale.webp',
   ramp: '/planets/sky-jump/saturn-ramp.webp',
+  skijump: '/planets/sky-jump/pluto-skijump.webp',
+  wave: '/planets/venus-show/wave-a.webp',
 } as const;
 
 // --- the sky map ------------------------------------------------------------------------------------------------
@@ -226,6 +228,32 @@ export function markHandoff(carry: Record<string, unknown>, now = Date.now()): v
 export function isHandoff(carry: Record<string, unknown> | null | undefined, now = Date.now()): boolean {
   const t = carry?.[HANDOFF_KEY];
   return typeof t === 'number' && now - t >= 0 && now - t < HANDOFF_MS;
+}
+
+/**
+ * The new mount reads its carry while it renders, which React does BEFORE the old mount's clean-up runs — so a ride
+ * must not save in its clean-up. It registers a saver instead (`saveOnHandoff`), and the landing runs every saver
+ * (`runSavers`) just before it swaps the ride.
+ */
+export const SAVERS_KEY = '__skySavers';
+
+export function saveOnHandoff(carry: Record<string, unknown> | null | undefined, name: string, save: () => void): void {
+  if (!carry) return;
+  const m = (carry[SAVERS_KEY] as Record<string, () => void> | undefined) ?? {};
+  m[name] = save;
+  carry[SAVERS_KEY] = m;
+}
+
+export function runSavers(carry: Record<string, unknown>): void {
+  const m = carry[SAVERS_KEY] as Record<string, () => void> | undefined;
+  if (!m) return;
+  for (const f of Object.values(m)) {
+    try {
+      f();
+    } catch {
+      /* a saver that fails only loses that ride's place */
+    }
+  }
 }
 
 /** a ride's saved state in carry (or `fallback`); `key` names the ride, so two rides never read each other's */

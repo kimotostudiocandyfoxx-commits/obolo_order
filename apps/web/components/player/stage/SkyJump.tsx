@@ -20,6 +20,7 @@ import {
   landedPeople,
   layoutPlaces,
   markHandoff,
+  runSavers,
   newFlight,
   phaseLength,
   placeUnder,
@@ -119,6 +120,7 @@ export function useSkyJump<P extends { id: string } = HomePerson>(o: {
       setLanded({ key: place.key, name: place.name, found: r.found });
       if (o.continues) {
         // carries on: swapped in one go under the landing — the beat keeps playing, the ride reads its carry back
+        runSavers(carry.current);
         markHandoff(carry.current);
         setPeople(r.people);
         setRideKey((k) => k + 1);
@@ -300,6 +302,8 @@ function img(src: string | null | undefined): Promise<HTMLImageElement | null> {
         dec.then(() => done(i.naturalWidth ? i : null), () => done(i.naturalWidth ? i : null));
       };
       i.onerror = () => done(null);
+      // a picture that never answers (slow network) must not hold the whole jump: drawn without it after 8 s
+      window.setTimeout(() => done(i.naturalWidth ? i : null), 8000);
       i.src = src;
     });
     imgCache.set(src, p);
@@ -390,10 +394,12 @@ export function prepareSkyJump(planet: HomePlanet, source: SkySource, me: string
   if (!p) {
     const spec = LIFT[planet];
     p = (async () => {
-      const places = await source
-        .sky()
-        .then((v) => layoutPlaces(v.continents))
-        .catch(() => [] as SkyPlace[]);
+      const places = await Promise.race([
+        source.sky().then((v) => layoutPlaces(v.continents)),
+        new Promise<SkyPlace[]>((_, no) => window.setTimeout(() => no(new Error('slow')), 10000)),
+      ]).catch(() => [] as SkyPlace[]);
+      // none found (offline, the API down): not kept, so the next jump asks again
+      if (!places.length) window.setTimeout(() => m!.delete(key), 0);
       const [ride, mePic, sea, circle, wing, whale, ramp, ...pics] = await Promise.all([
         img(spec.ride),
         img(me),
@@ -401,7 +407,8 @@ export function prepareSkyJump(planet: HomePlanet, source: SkySource, me: string
         spec.kind === 'wings' ? img(SKY_JUMP_ART.circle) : null,
         spec.kind === 'wings' ? img(SKY_JUMP_ART.wing) : null,
         spec.kind === 'spout' ? img(SKY_JUMP_ART.whale) : null,
-        spec.kind === 'ramp' ? img(SKY_JUMP_ART.ramp) : null,
+        // the painted piece the vehicle leaves from: Saturn's ramp, Pluto's ski-jump, Venus's big wave
+        spec.kind === 'ramp' ? img(SKY_JUMP_ART.ramp) : spec.kind === 'skijump' ? img(SKY_JUMP_ART.skijump) : spec.kind === 'wave' ? img(SKY_JUMP_ART.wave) : null,
         ...places.map((pl) => img(pl.picture)),
       ]);
       return { places, pics: new Map(places.map((pl, i) => [pl.key, shrunk(pics[i] ?? null, 460)])), ride, me: mePic, sea, circle, wing, whale, ramp };
@@ -482,6 +489,7 @@ function SkyJumpLayer({
   const calm = useMemo(calmQuery, []);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const [places, setPlaces] = useState<SkyPlace[]>([]);
+  const [placesIn, setPlacesIn] = useState(false);
   const [under, setUnder] = useState<SkyPlace | null>(null);
   const [hint, setHint] = useState(true);
   const [line, setLine] = useState<string | null>(spec.line);
@@ -530,6 +538,7 @@ function SkyJumpLayer({
       A.ramp = p.ramp;
       for (const [k, v] of p.pics) A.places.set(k, v);
       setPlaces(p.places);
+      setPlacesIn(true);
     });
     return () => {
       live = false;
@@ -885,7 +894,21 @@ function SkyJumpLayer({
         sc = 1 + 0.1 * Math.sin(ready * Math.PI);
       } else if (kind === 'wave') {
         const rise = easeOut(clamp(u / 0.4, 0, 1));
-        drawWaveCode(c, W, H, by + vh * 0.4 - rise * H * 0.22, t, spec.glow, 1 - clamp((u - 0.62) / 0.12, 0, 1));
+        const fade = 1 - clamp((u - 0.62) / 0.12, 0, 1);
+        if (A.ramp) {
+          // the painted cloud wave swells up under the board (its crest just behind it) and throws it skyward
+          const ww = Math.max(W * 1.25, vw * 2.6);
+          const wh = (ww * A.ramp.naturalHeight) / A.ramp.naturalWidth;
+          const top = by + vh * 0.5 - rise * wh * 0.95;
+          c.save();
+          c.globalAlpha = fade;
+          c.drawImage(A.ramp, bx - ww * 0.62, top + Math.sin(t * 2.2) * vh * 0.04, ww, wh);
+          if (top + wh < H) {
+            c.fillStyle = '#ffd9c4';
+            c.fillRect(0, top + wh - 2, W, H - top - wh + 2);
+          }
+          c.restore();
+        } else drawWaveCode(c, W, H, by + vh * 0.4 - rise * H * 0.22, t, spec.glow, fade);
         vy = by - rise * H * 0.22 - easeIn(go) * (by + vh * 1.6);
         rot = -0.18 * ready;
         sc = 1 + go * 0.2;
@@ -922,6 +945,13 @@ function SkyJumpLayer({
         c.save();
         c.globalAlpha = 1 - clamp((u - 0.6) / 0.15, 0, 1);
         aurora(c, W, H, t, rise);
+        if (A.ramp) {
+          // the painted lantern-lit ski-jump rises from below and runs away into the aurora; the sled climbs it
+          const rw = Math.max(vw * 1.9, W * 0.8);
+          const rh = (rw * A.ramp.naturalHeight) / A.ramp.naturalWidth;
+          c.drawImage(A.ramp, bx - rw / 2, H - rh * rise, rw, rh);
+          c.restore();
+        } else {
         const sg = c.createLinearGradient(bx - vw, by - vh, bx + vw * 0.6, H);
         sg.addColorStop(0, '#ffffff');
         sg.addColorStop(0.45, '#dfe6ff');
@@ -938,6 +968,7 @@ function SkyJumpLayer({
         c.closePath();
         c.fill();
         c.restore();
+        }
         vx = bx - vw * 0.3 * (1 - ready) + easeIn(go) * vw * 0.4;
         vy = by - vh * 0.5 * rise * ready - easeIn(go) * (by + vh * 1.8);
         rot = -0.3 * ready;
@@ -1415,7 +1446,7 @@ function SkyJumpLayer({
           </div>
           {places.length === 0 && (
             <div className="pointer-events-none absolute inset-x-0 text-center" style={{ top: '46%', color: '#fff', fontWeight: 800, textShadow: '0 1px 4px rgba(0,0,0,.6)' }}>
-              {noun}をさがしています…
+              {placesIn ? `${noun}が見つからなかった… 〔← もどる〕で旅にもどろう` : `${noun}をさがしています…`}
             </div>
           )}
         </>

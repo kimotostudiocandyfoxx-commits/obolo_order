@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { HomeWork } from '@obolo/shared';
 import type { HomePerson } from '@/lib/planetTemplate/people';
-import { HANDOFF_MS, LIFT, WORLD, barShift, carried, coveredAt, findPlaces, isHandoff, keepMarked, landedPeople, layoutPlaces, markHandoff, newFlight, phaseAfter, phaseLength, placeUnder, placeWords, stepFlight, SKY_JUMP } from './skyJump';
+import { HANDOFF_MS, LIFT, WORLD, barShift, carried, coveredAt, findPlaces, isHandoff, keepMarked, landedPeople, layoutPlaces, markHandoff, newFlight, phaseAfter, phaseLength, placeUnder, placeWords, runSavers, saveOnHandoff, stepFlight, SKY_JUMP } from './skyJump';
 
 describe('carrying on after a landing', () => {
   it('marks the hand-off for a moment only, so a real close still stops the beat', () => {
@@ -112,5 +112,33 @@ describe('the hand-off after landing', () => {
     const r = landedPeople('mars', [], before);
     expect(r.found).toBe(0);
     expect(r.people.map((p) => p.id)).toEqual(['x', 'y']);
+  });
+});
+
+describe('saving before the swap (the new mount reads while it renders, before the old clean-up)', () => {
+  it('runs every ride saver just before the hand-off, so the next mount reads fresh state', () => {
+    const carry: Record<string, unknown> = {};
+    let x = 1;
+    saveOnHandoff(carry, 'marsChase', () => {
+      carry.marsChase = { x };
+    });
+    x = 7;
+    expect(carry.marsChase).toBeUndefined();
+    runSavers(carry);
+    expect(carried(carry, 'marsChase', null)).toEqual({ x: 7 });
+  });
+  it('a newer saver of the same ride replaces the old one, and a failing saver does not stop the rest', () => {
+    const carry: Record<string, unknown> = {};
+    saveOnHandoff(carry, 'a', () => {
+      throw new Error('gone');
+    });
+    saveOnHandoff(carry, 'b', () => {
+      carry.b = 1;
+    });
+    saveOnHandoff(carry, 'b', () => {
+      carry.b = 2;
+    });
+    runSavers(carry);
+    expect(carry.b).toBe(2);
   });
 });

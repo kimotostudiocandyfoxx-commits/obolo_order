@@ -66,7 +66,7 @@ import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
 import { useSkyJump } from './stage/SkyJump';
 import { EmptyState } from './stage/EmptyState';
-import { carried, isHandoff } from '@/lib/player/skyJump';
+import { carried, isHandoff, saveOnHandoff } from '@/lib/player/skyJump';
 
 /**
  * Pluto's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Pluto home and in マイ図書館:
@@ -1481,6 +1481,9 @@ function SnowSled({
 
   useEffect(() => {
     void beat.start(0.9);
+    saveOnHandoff(carry?.current, 'plutoSled', () => {
+      if (carry) carry.current.plutoSled = { x: st.current.s.x, h: st.current.s.h, met: metRef.current };
+    });
     hiss.current = new SnowHiss();
     hiss.current.start();
     const id = setTimeout(() => setHint(false), 7000);
