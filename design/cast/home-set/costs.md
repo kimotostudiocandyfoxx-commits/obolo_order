@@ -78,3 +78,16 @@
 | 2026-12-08T03:51 | uranus-p-mine-cut | 約0.1円 |
 | 2026-12-08T03:51 | uranus-w-ride-cut | 約0.1円 |
 | 2026-12-08T03:51 | uranus-w-mine-cut | 約0.1円 |
+| 2026-12-08T03:56 | mercury-p-clean | 約6.5円 |
+| 2026-12-08T03:56 | venus-w-clean | 約6.5円 |
+| 2026-12-08T03:56 | mercury-w-clean | 約6.5円 |
+| 2026-12-08T03:56 | venus-p-mine-cut | 約0.1円 |
+| 2026-12-08T03:56 | saturn-p-seat-cut | 約0.1円 |
+| 2026-12-08T03:56 | saturn-p-ride-cut | 約0.1円 |
+| 2026-12-08T03:56 | saturn-p-mine-cut | 約0.1円 |
+| 2026-12-08T03:56 | mars-p-clean | 約6.5円 |
+| 2026-12-08T03:56 | jupiter-w-seat-cut | 約0.1円 |
+| 2026-12-08T03:56 | jupiter-w-ride-cut | 約0.1円 |
+| 2026-12-08T03:56 | jupiter-w-mine-cut | 約0.1円 |
+| 2026-12-08T03:56 | saturn-p-clean | 約6.5円 |
+| 2026-12-08T03:56 | jupiter-w-clean | 約6.5円 |
