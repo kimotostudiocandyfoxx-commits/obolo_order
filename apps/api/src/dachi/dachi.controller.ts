@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Header, Headers, HttpCode, HttpStatus, Inject, NotFoundException, Param, Post, Put, Query, Req, StreamableFile, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
-import { DACHI_SEND_PER_DAY, DACHI_SEND_PER_HOUR, KIMORIN_REPLIES_PER_DAY, DELIVERY_KINDS, CreateGroupBody, DeliverBody, InviteGroupBody, isCharacterThread, MuteGroupBody, UpdateGroupBody, isVoiceVersion, SendDachiMessageBody, VoicePreviewBody, VoiceTuneBody, VoiceVersionBody, type DachiVoiceDraft, type VoiceVersionView } from '@obolo/shared';
+import { DACHI_SEND_PER_DAY, DACHI_SEND_PER_HOUR, KIMORIN_REPLIES_PER_DAY, DELIVERY_KINDS, CreateGroupBody, DeliverBody, InviteGroupBody, isCharacterThread, MuteGroupBody, UpdateGroupBody, isVoiceVersion, SendDachiMessageBody, VoicePreviewBody, VoiceTuneBody, VoiceVersionBody, type DachiLiveToken, type DachiVoiceDraft, type VoiceVersionView } from '@obolo/shared';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { apiError } from '../common/errors';
 import { rateLimit } from '../common/rate-limit';
@@ -181,6 +181,14 @@ export class DachiController {
     const clean = await this.cute.cleanInfo(userId);
     const draft = await this.drafts.draft(userId, type, req.body, `${req.protocol}://${req.get('host')}`, { as: isVoiceVersion(as) ? as : undefined, cleanOn: clean.on });
     return { ...draft, clean };
+  }
+
+  /** client 2026-12-09: a single-use token for the words shown while a take is spoken (voice-draft.service liveToken) */
+  @Post('voice/live')
+  @HttpCode(200)
+  async voiceLive(@UserId() userId: string): Promise<DachiLiveToken> {
+    await rateLimit(this.kv, `dachi-voice-live:${userId}`, 60, 3600);
+    return this.drafts.liveToken(userId);
   }
 
   /** the one button on the draft card: 「そのまま」 or 「きれい」, remembered for the next takes (shared voiceVersion.ts) */

@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { pickVoiceMood, timed, type LlmProvider } from '@obolo/ai';
+import { elevenLiveToken, ELEVEN_LIVE_MODEL, ELEVEN_LIVE_WS, pickVoiceMood, timed, type LlmProvider } from '@obolo/ai';
 import {
   clampVoiceTune,
   isDefaultVoiceTune,
@@ -14,6 +14,8 @@ import {
   voiceMixCapped,
   voiceTuneOf,
   voiceVersionOf,
+  DACHI_LIVE_PER_DAY,
+  type DachiLiveToken,
   type DachiVoiceDraft,
   type VoiceMood,
   type VoicePreviewBody,
@@ -71,7 +73,7 @@ export class DachiVoiceDraftService {
     private readonly db: Database,
     private readonly media: MediaService,
     @Inject(KV) private readonly kv: KvStore,
-    @Inject(CONFIG) private readonly cfg: Pick<AppConfig, 'VOICE_MIX_DAILY_CAP'> & Partial<Pick<AppConfig, 'VOICE_TUNE_PYTHON' | 'VOICE_TUNE_TIMEOUT_MS'>>,
+    @Inject(CONFIG) private readonly cfg: Pick<AppConfig, 'VOICE_MIX_DAILY_CAP'> & Partial<Pick<AppConfig, 'VOICE_TUNE_PYTHON' | 'VOICE_TUNE_TIMEOUT_MS' | 'ELEVENLABS_API_KEY'>>,
     @Optional() @Inject(LLM) private readonly llm?: LlmProvider,
   ) {}
 
@@ -119,6 +121,32 @@ export class DachiVoiceDraftService {
     return rows.map((r) => r.id);
   }
 
+  /** the realtime token (stubbed in tests) */
+  protected liveTokenOf(key: string): Promise<string> {
+    return elevenLiveToken(key);
+  }
+
+  /**
+   * Client 2026-12-09 (the one big mic): a single-use token so the browser can show the words WHILE the member speaks
+   * (ElevenLabs Scribe v2 Realtime, opened from the page with this token — the key stays here). The same rule as the
+   * recording itself (never under 13), and a cap a day (each take asks for one). No key: 503 LIVE_OFF, the page then
+   * waits for the words of the take as before.
+   */
+  async liveToken(userId: string, now = new Date()): Promise<DachiLiveToken> {
+    const key = this.cfg.ELEVENLABS_API_KEY;
+    if (!key) throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'LIVE_OFF', 'Live words are off');
+    if (!(await this.mayRecord(userId))) throw apiError(HttpStatus.FORBIDDEN, 'VOICE_NOT_ALLOWED', 'The voice is not recorded for this member');
+    const n = await this.kv.incr(`voice-live:${userId}:${accessDay(now)}`, 2 * 86400);
+    if (n > DACHI_LIVE_PER_DAY) throw apiError(HttpStatus.TOO_MANY_REQUESTS, 'LIVE_CAP', 'Live words: the day is full');
+    try {
+      const token = await this.liveTokenOf(key);
+      return { token, url: ELEVEN_LIVE_WS, model: ELEVEN_LIVE_MODEL, language: 'ja' };
+    } catch (e) {
+      this.log.warn(`live token failed: ${String(e).slice(0, 160)}`);
+      throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'LIVE_OFF', 'Live words are off');
+    }
+  }
+
   /** counts one draft of today; past the cap a calm 429 */
   async countToday(userId: string, now = new Date()): Promise<void> {
     const n = await this.kv.incr(`voice-mix:${userId}:${accessDay(now)}`, 2 * 86400);
@@ -129,7 +157,12 @@ export class DachiVoiceDraftService {
     if (!this.llm?.transcribe) return '';
     return this.llm.transcribe(heard, 'audio/mp3').then(
       // a take with no speech comes back as 「00:00」 / 「[ノイズ]」: no caption rather than that (shared heardText)
-      (t) => cleanHeard(t).slice(0, 300),
+      (t) => {
+        const words = cleanHeard(t).slice(0, 300);
+        // client 2026-12-09: a take heard as nothing was invisible in the logs — the lengths only, never the words
+        this.log.log(`words: ${words.length} chars (raw ${(t ?? '').length}, take ${heard.length} bytes)`);
+        return words;
+      },
       (e: unknown) => (this.log.warn(`words failed: ${String(e)}`), ''),
     );
   }

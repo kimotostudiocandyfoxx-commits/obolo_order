@@ -383,3 +383,38 @@ describe('sending it: the caption and the sound ride with the voice', () => {
     expect(w.rows).toHaveLength(0);
   });
 });
+
+describe('the live words token (client 2026-12-09: the one big mic)', () => {
+  const live = (o: { key?: string; allowed?: boolean; fails?: boolean } = {}) => {
+    const s = new DachiVoiceDraftService({} as never, {} as never, new MemoryKv(), { VOICE_MIX_DAILY_CAP: 100, ELEVENLABS_API_KEY: 'key' in o ? o.key : 'sk_test' }, undefined);
+    const x = s as unknown as Record<string, unknown>;
+    const asked: string[] = [];
+    x.mayRecord = async () => o.allowed ?? true;
+    x.liveTokenOf = async (k: string) => {
+      asked.push(k);
+      if (o.fails) throw new Error('401');
+      return 'tok-1';
+    };
+    return { s, asked };
+  };
+  it('hands a single-use token, the websocket and Japanese named', async () => {
+    const { s, asked } = live();
+    await expect(s.liveToken(U)).resolves.toEqual({ token: 'tok-1', url: 'wss://api.elevenlabs.io/v1/speech-to-text/realtime', model: 'scribe_v2_realtime', language: 'ja' });
+    expect(asked).toEqual(['sk_test']);
+  });
+  it('never for a member who is not recorded (under 13), and nothing asked of ElevenLabs', async () => {
+    const { s, asked } = live({ allowed: false });
+    await expect(s.liveToken(U)).rejects.toSatisfy((e: unknown) => code(e)?.code === 'VOICE_NOT_ALLOWED');
+    expect(asked).toEqual([]);
+  });
+  it('no key, or ElevenLabs refusing: LIVE_OFF (the page waits for the words of the take)', async () => {
+    await expect(live({ key: undefined }).s.liveToken(U)).rejects.toSatisfy((e: unknown) => code(e)?.code === 'LIVE_OFF');
+    await expect(live({ fails: true }).s.liveToken(U)).rejects.toSatisfy((e: unknown) => code(e)?.code === 'LIVE_OFF');
+  });
+  it('a cap a day', async () => {
+    const { s } = live();
+    const day = new Date('2026-12-09T03:00:00Z');
+    for (let i = 0; i < 200; i++) await s.liveToken(U, day);
+    await expect(s.liveToken(U, day)).rejects.toSatisfy((e: unknown) => code(e)?.code === 'LIVE_CAP');
+  });
+});

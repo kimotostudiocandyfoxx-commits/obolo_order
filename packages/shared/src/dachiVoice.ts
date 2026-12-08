@@ -362,6 +362,20 @@ export interface DachiVoiceDraft {
   /** whether 「きれい」 can be chosen, in whose voice, and its live price (the small 「−0.3」 beside 〔送る〕) */
   clean: VoiceCleanInfo;
 }
+/**
+ * client 2026-12-09 (the one big mic): POST /dachi/voice/live → a single-use token for the words shown while the take
+ * is spoken (ElevenLabs Scribe v2 Realtime, opened by the page). One per take; never for a member who is not recorded.
+ */
+export interface DachiLiveToken {
+  token: string;
+  /** the websocket to open (wss) */
+  url: string;
+  model: string;
+  /** the language named to the recogniser */
+  language: string;
+}
+/** live-word sessions a member may open a day (each take is one; the voice messages' own cap is lower in practice) */
+export const DACHI_LIVE_PER_DAY = 200;
 /** POST /dachi/voice/preview (〔▶ きいてみる〕): the 「そのまま」 draft with the sound chosen now ('none': the voice alone) */
 export const VoicePreviewBody = z.object({ mediaId: z.string().uuid(), sound: z.enum(VOICE_SOUNDS), soft: z.boolean().optional() });
 export type VoicePreviewBody = z.infer<typeof VoicePreviewBody>;

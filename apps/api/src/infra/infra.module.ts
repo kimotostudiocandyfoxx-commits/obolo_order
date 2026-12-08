@@ -18,7 +18,8 @@ export function withScribe(llm: LlmProvider, key: string | undefined, log: Pick<
   const base = llm.transcribe?.bind(llm);
   const transcribe = async (audio: Buffer, mime: string): Promise<string> => {
     try {
-      return await elevenStt(key, { audio, mime }, f);
+      // client 2026-12-09: Japanese named, not guessed — a short take left to auto-detect came back with no words
+      return await elevenStt(key, { audio, mime, languageCode: 'ja' }, f);
     } catch (e) {
       if (!base) throw e;
       log.warn(`Scribe failed, the chain hears it: ${String(e).slice(0, 160)}`);
