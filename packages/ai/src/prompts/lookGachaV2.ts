@@ -21,7 +21,7 @@ const KEY_WORDS: Record<GachaKeyName, string> = {
   cyan: 'pure cyan (#00FFFF)',
 };
 const background = (key: GachaKeyName) =>
-  `Background: flat solid ${KEY_WORDS[key]} edge to edge; no gradient, glow, floor or shadow (magic stays inside the props); nothing on the character is that colour.`;
+  `Background: flat solid ${KEY_WORDS[key]} edge to edge; no gradient, glow, floor, scenery or shadow (magic stays inside the props); nothing on the character is that colour.`;
 
 /**
  * The likeness (client 2026-12-08): a caricaturist's likeness through signature cues, never photo-real. 似せ度 was tried at

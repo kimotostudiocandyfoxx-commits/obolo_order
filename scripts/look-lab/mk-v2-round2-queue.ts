@@ -127,6 +127,10 @@ if (process.argv[2] !== 'edits') {
   // the 8-up sheet came out strong and cheap at 1920×1280 (480×640 a look): again at 2880×1920 (720×960 a look, what the app shows)
   sheet('b', 'blue', 'neptune', 'bo-sheetxl', 2880, 1920);
   sheet('c', 'white', 'earth', 'bo-sheetxl', 2880, 1920);
+  // the one prompt iteration on the weakest set (green/Pluto: the idol came with a lantern-and-books scene around her):
+  // no scenery in the background line, Pluto's library worn as charms, not shown
+  items.splice(0, items.length, ...items.filter((x) => !String(x.id).startsWith('r2b-')));
+  set('r2b', 'e', 'green', 'pluto', { only: ['idol', 'agent', 'witch', 'knight'] });
   const swaps: [string, LookLean, P][] = [
     ['neptune-v2-agent', 'cool', 'b'],
     ['neptune-v2-beast', 'mix', 'b'],
