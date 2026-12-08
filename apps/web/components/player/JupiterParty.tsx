@@ -1,5 +1,6 @@
 'use client';
 
+import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { audioCtx } from '@/lib/onboarding/audio';
 import { galleryPic } from '@/lib/player/galleryPlace';
@@ -121,12 +122,19 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
     let W = 0;
     let H = 0;
     let dpr = 1;
+    // client 2026-12-08 (「カタカタ」): the shared adaptive quality — the confetti canvas's pixels step down, and from tier
+    // 2 the full-screen blended light beams go plain (a screen blend over the whole page was the party's biggest cost)
+    const q = adaptiveQuality('jupiter-party', { maxPx: 1.2e6, maxDpr: 1.5 });
+    const lite = () => {
+      const el = lights.current;
+      if (el) el.dataset.lite = q.tier >= 2 ? '1' : '';
+    };
     const fit = () => {
       if (!cv) return;
       const r = cv.getBoundingClientRect();
       W = Math.max(1, r.width);
       H = Math.max(1, r.height);
-      dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      dpr = q.dpr(W, H);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
     };
@@ -161,13 +169,16 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      if (!document.hidden && q.tick(now)) {
+        fit();
+        lite();
+      }
       const t = audioCtx()?.currentTime ?? 0;
       // the beat: lights pulse, a little confetti on every bar's downbeat
       const bi = Math.floor((t - t0.current) / bt);
       if (bi !== lastBeat && t >= t0.current) {
         lastBeat = bi;
         const ph = ((bi % 4) + 4) % 4;
-        lights.current?.style.setProperty('--hit', '1');
         lights.current?.setAttribute('data-b', String(ph));
         if (ph === 0 && W) {
           pop(14, W * (0.1 + rnd() * 0.15) * dpr, H * dpr, true);
@@ -175,7 +186,17 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
         }
       }
       const into = (t - t0.current) / bt - bi;
-      lights.current?.style.setProperty('--hit', Math.max(0, 1 - into * 1.6).toFixed(3));
+      // client 2026-12-08 (「カタカタ」): each beam's opacity written straight onto it (each its own compositor layer) —
+      // a custom property on the parent made the four big masked gradients repaint every frame
+      const hit = Math.max(0, 1 - into * 1.6);
+      const beams = lights.current?.children;
+      if (beams) {
+        const b = lights.current!.getAttribute('data-b');
+        for (let k = 0; k < beams.length; k++) {
+          const dim = (b === '1' && k % 2 === 0) || (b === '3' && k % 2 === 1);
+          (beams[k] as HTMLElement).style.opacity = dim ? '0.14' : (0.18 + hit * 0.5).toFixed(3);
+        }
+      }
 
       if (!done) {
         // the maker runs in (a hop on each beat), holding the face-down frame
@@ -262,6 +283,7 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', fit);
+      q.dispose();
     };
   }, [phase, arts, beat]);
 
@@ -383,13 +405,13 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
 
 const PARTY_CSS = `
 .jpLights{pointer-events:none;mix-blend-mode:screen}
-.jpLights i{position:absolute;top:-20vh;width:46vmax;height:120vh;transform-origin:50% 0;opacity:calc(.18 + var(--hit,0) * .5);
+.jpLights[data-lite="1"]{mix-blend-mode:normal;opacity:.55}
+.jpLights i{position:absolute;top:-20vh;width:46vmax;height:120vh;transform-origin:50% 0;opacity:.18;will-change:opacity;
  background:linear-gradient(to bottom,var(--c),transparent 85%);-webkit-mask:linear-gradient(to right,transparent,#000 45%,#000 55%,transparent);mask:linear-gradient(to right,transparent,#000 45%,#000 55%,transparent)}
 .jpLights i:nth-child(1){left:-12vmax;transform:rotate(-28deg);background:linear-gradient(to bottom,#ff7eb6,transparent 85%)}
 .jpLights i:nth-child(2){left:18%;transform:rotate(-10deg)}
 .jpLights i:nth-child(3){right:18%;transform:rotate(10deg);background:linear-gradient(to bottom,#7fe3ff,transparent 85%)}
 .jpLights i:nth-child(4){right:-12vmax;transform:rotate(28deg);background:linear-gradient(to bottom,#b9ff7a,transparent 85%)}
-.jpLights[data-b="1"] i:nth-child(odd),.jpLights[data-b="3"] i:nth-child(even){opacity:.14}
 .jpThrone{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16vh);width:min(74vw,42vh,440px);aspect-ratio:1;transform:translateX(-50%);z-index:2}
 .jpThrone.jpWide{left:30%;bottom:calc(env(safe-area-inset-bottom) + 2vh);width:min(40vw,62vh,520px)}
 .jpSeat{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}

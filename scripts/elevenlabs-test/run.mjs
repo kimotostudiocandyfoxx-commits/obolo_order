@@ -153,9 +153,28 @@ const SAMPLE_BATI = 'おかえり！きょうも いっしょに うちゅうを
 const kA = await take('0-design-kororinA.json', 'Voice Design: kororin A', async () => ({ meta: { voice: await designVoice('kororinA', 'A very cute, bubbly, high-pitched anime mascot voice for a small round fluffy creature character. Playful, sweet and energetic, speaks Japanese with a cheerful sing-song lilt, like a Japanese anime mascot. Clear studio quality.', SAMPLE_KORORIN) } }));
 const kB = await take('0-design-kororinB.json', 'Voice Design: kororin B', async () => ({ meta: { voice: await designVoice('kororinB', 'An energetic, slightly mischievous, boyish anime sidekick voice for a cute small creature. Bright, punchy and expressive, fast Japanese delivery with lots of excitement, like a lively Japanese anime comic-relief mascot. Clear studio quality.', SAMPLE_KORORIN) } }));
 const bt = await take('0-design-bati.json', 'Voice Design: Bati', async () => ({ meta: { voice: await designVoice('bati', 'A warm, friendly and playful fairy companion voice, youthful and gender-neutral, gentle but lively, speaks Japanese clearly with a kind smile in the voice, like a helpful magical partner in a Japanese anime. Clear studio quality.', SAMPLE_BATI) } }));
-const VA = voicesMade.kororinA?.voice_id;
-const VB = voicesMade.kororinB?.voice_id ?? VA;
-const VBATI = voicesMade.bati?.voice_id ?? VA;
+// Voice Design needs a paid plan: then fall back to ElevenLabs' ready-made voices, picked by their labels
+let premade = [];
+if (!voicesMade.kororinA || !voicesMade.bati) {
+  const all = await el('/v1/voices', { method: 'GET' }).catch(() => null);
+  premade = (all?.voices ?? []).filter((v) => v.category === 'premade' || v.category === 'default' || !v.category);
+}
+const lab = (v) => Object.values(v.labels ?? {}).join(' ').toLowerCase() + ' ' + (v.description ?? '').toLowerCase();
+const pick = (want, not = []) => {
+  const score = (v) => want.reduce((s, w) => s + (lab(v).includes(w) ? 1 : 0), 0);
+  const pool = premade.filter((v) => !not.includes(v.voice_id));
+  return pool.sort((a, b) => score(b) - score(a))[0];
+};
+const fbKororin = premade.length ? pick(['female', 'young', 'cheerful', 'playful', 'bright', 'cute', 'energetic']) : null;
+const fbBati = premade.length ? pick(['friendly', 'warm', 'young', 'gentle', 'kind', 'female'], [fbKororin?.voice_id]) : null;
+const fbHype = premade.length ? pick(['energetic', 'excited', 'young', 'upbeat', 'confident', 'male'], [fbKororin?.voice_id, fbBati?.voice_id]) : null;
+for (const [k, v] of [['kororin (ready-made)', fbKororin], ['bati (ready-made)', fbBati], ['hype (ready-made)', fbHype]]) if (v) voicesMade[k] = { voice_id: v.voice_id, name: v.name, labels: v.labels };
+const VA = voicesMade.kororinA?.voice_id ?? fbKororin?.voice_id;
+const VB = voicesMade.kororinB?.voice_id ?? fbHype?.voice_id ?? VA;
+const VBATI = voicesMade.bati?.voice_id ?? fbBati?.voice_id ?? VA;
+// on the free plan (no Voice Design) only the voices are new: the songs, MiniMax and the effects were made in run 48038084258
+const VOICES_ONLY = !voicesMade.kororinA;
+console.log(`voices: kororin ${fbKororin?.name ?? 'designed'} · bati ${fbBati?.name ?? 'designed'} · hype ${fbHype?.name ?? 'designed'}`);
 
 // 1. TTS
 for (const l of KORORIN) {
@@ -193,7 +212,7 @@ if (VA) {
   for (let i = 1; i <= 3; i++) await take(`2-acapella-a-v3-tags-take${i}.mp3`, `a cappella with v3 [sings] tags, take ${i}`, () => tts(VA, `[sings] ${sung}`, 'eleven_v3'));
   if (V4) await take(`2-acapella-b-${V4}-tags.mp3`, `a cappella with ${V4} [sings] tags`, () => tts(VA, `[sings] ${sung}`, V4));
 }
-await take('2-acapella-c-eleven-music.mp3', 'a cappella with Eleven Music (vocals only)', () =>
+if (!VOICES_ONLY) await take('2-acapella-c-eleven-music.mp3', 'a cappella with Eleven Music (vocals only)', () =>
   music({
     model_id: 'music_v1',
     composition_plan: {
@@ -205,7 +224,7 @@ await take('2-acapella-c-eleven-music.mp3', 'a cappella with Eleven Music (vocal
 );
 
 // 3. advanced song
-const elSong = await take('3-anison-a-eleven-music.mp3', 'anison ~60 s with vocals, Eleven Music', () =>
+const elSong = VOICES_ONLY ? null : await take('3-anison-a-eleven-music.mp3', 'anison ~60 s with vocals, Eleven Music', () =>
   music({
     model_id: 'music_v1',
     composition_plan: {
@@ -221,8 +240,8 @@ const elSong = await take('3-anison-a-eleven-music.mp3', 'anison ~60 s with voca
     },
   }),
 );
-await take('3-beat-a-eleven-music.mp3', 'instrumental beat ~45 s, Eleven Music', () => music({ model_id: 'music_v1', prompt: `${SONG_BRIEF_EN}. Instrumental only.`, music_length_ms: 45000, force_instrumental: true }));
-if (RW) {
+if (!VOICES_ONLY) await take('3-beat-a-eleven-music.mp3', 'instrumental beat ~45 s, Eleven Music', () => music({ model_id: 'music_v1', prompt: `${SONG_BRIEF_EN}. Instrumental only.`, music_length_ms: 45000, force_instrumental: true }));
+if (RW && !VOICES_ONLY) {
   const mm = (lyrics) => ({ taskType: 'audioInference', taskUUID: randomUUID(), model: 'minimax:music@2.6', positivePrompt: SONG_BRIEF_EN, outputFormat: 'MP3', outputType: 'URL', includeCost: true, deliveryMethod: 'async', settings: { lyrics } });
   await take('3-anison-b-minimax.mp3', 'anison with vocals, MiniMax Music 2.6 on Runware (app 上級魔法 now)', () => runwareTask(mm(`[Intro]\n[Verse]\n${LYRICS.verse.join('\n')}\n[Pre Chorus]\n${LYRICS.pre.join('\n')}\n[Chorus]\n${LYRICS.chorus.join('\n')}\n[Outro]`)));
   await take('3-beat-b-minimax.mp3', 'instrumental, MiniMax Music 2.6 on Runware', () => runwareTask({ ...mm('[Intro]\n[Inst]\n[Inst]\n[Outro]'), positivePrompt: `${SONG_BRIEF_EN}. Instrumental only, no vocals.` }));
@@ -293,7 +312,7 @@ const SFX = [
   ['5-sfx-sonar-ping.mp3', 'submarine sonar ping underwater, soft echoing tail, gentle', 2.5],
   ['5-sfx-page-turn.mp3', 'turning a single page of an old hardcover book, soft paper rustle, close', 1.2],
 ];
-for (const [file, text, sec] of SFX) await take(file, `sound effect: ${text}`, () => el('/v1/sound-generation', { json: { text, duration_seconds: sec, prompt_influence: 0.5 }, raw: true }));
+if (!VOICES_ONLY) for (const [file, text, sec] of SFX) await take(file, `sound effect: ${text}`, () => el('/v1/sound-generation', { json: { text, duration_seconds: sec, prompt_influence: 0.5 }, raw: true }));
 
 const sub1 = await el('/v1/user/subscription', { method: 'GET' }).catch((e) => ({ error: String(e) }));
 const credits = sub0?.character_count != null && sub1?.character_count != null ? sub1.character_count - sub0.character_count : null;
