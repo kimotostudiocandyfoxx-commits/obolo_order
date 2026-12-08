@@ -1,0 +1,44 @@
+# UI art — 2026-12-08T13:02:09.155Z
+
+bytedance:seedream@5.0-flash / 40枚 / 約116円
+
+- ✅ v1-melonpan-dragon
+- ✅ v1-melonpan-hedgehog
+- ✅ v1-melonpan-owl
+- ✅ v1-melonpan-rabbit
+- ✅ v1-takoyaki-hedgehog
+- ✅ v1-takoyaki-ninja
+- ✅ v1-takoyaki-octopus
+- ✅ v1-takoyaki-sparrow
+- ✅ v2-daifuku-a-fushigi
+- ✅ v2-daifuku-a-itazura
+- ✅ v2-daifuku-a-kakkoii
+- ✅ v2-daifuku-a-kawaii
+- ✅ v2-daifuku-b-fushigi
+- ✅ v2-daifuku-b-itazura
+- ✅ v2-daifuku-b-kakkoii
+- ✅ v2-daifuku-b-kawaii
+- ✅ v2-melonpan-a-fushigi
+- ✅ v2-melonpan-a-itazura
+- ✅ v2-melonpan-a-kakkoii
+- ✅ v2-melonpan-a-kawaii
+- ✅ v2-melonpan-b-fushigi
+- ✅ v2-melonpan-b-itazura
+- ✅ v2-melonpan-b-kakkoii
+- ✅ v2-melonpan-b-kawaii
+- ✅ v2-ramen-a-fushigi
+- ✅ v2-ramen-a-itazura
+- ✅ v2-ramen-a-kakkoii
+- ✅ v2-ramen-a-kawaii
+- ✅ v2-ramen-b-fushigi
+- ✅ v2-ramen-b-itazura
+- ✅ v2-ramen-b-kakkoii
+- ✅ v2-ramen-b-kawaii
+- ✅ v2-takoyaki-a-fushigi
+- ✅ v2-takoyaki-a-itazura
+- ✅ v2-takoyaki-a-kakkoii
+- ✅ v2-takoyaki-a-kawaii
+- ✅ v2-takoyaki-b-itazura
+- ✅ v2-takoyaki-b-kakkoii
+- ✅ v2-takoyaki-b-kawaii
+- ❌ v2-takoyaki-b-fushigi: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"f7a246b6-ea09-4795-b246-980bb6c3f3ae"}]
