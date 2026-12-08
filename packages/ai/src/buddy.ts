@@ -2,6 +2,7 @@ import { BATI_REPLY_LENGTH, BATI_ROLE_TALK, BUDDY_MAKE_KINDS, type BuddyMakeKind
 import { LlmRefusalError } from './claude';
 import { BATI_CHARACTER, BATI_DANGER, BATI_SEARCH, BATI_WORRY, batiOneCallRules, batiPersonaBlock, batiSort, personaToneLines, type BatiAbilities, type BatiSelfView } from './prompts/bati';
 import { MEMORY_SUMMARY_PROMPT } from './prompts/memory';
+import { YOUTUBE_LINK } from './providers';
 import type { ChatTurn, LlmProvider, WebSource } from './types';
 
 export interface BuddyContext {
@@ -23,6 +24,11 @@ export interface BuddyContext {
   remembered?: { text: string; result: 'kept' | 'refused' | 'full' | 'already' };
   /** the member's 「〇〇って呼んで」 in this message: the new 呼び方 (already saved) */
   calledAs?: string;
+  /**
+   * client 2026-12-08: a YouTube link in the member's message is watched by Gemini first (videoNoteOf); what it saw is
+   * handed to Bati's own model here, so Bati answers about the video in its own voice. `false`: the video could not be watched.
+   */
+  videoNote?: string | false;
 }
 
 /** M-R222: the memories, the reply's length (ours), the one-time imitation, never asking to remember, the role */
@@ -71,8 +77,34 @@ export function buildBuddySystemPrompt(ctx: BuddyContext): string {
         : `[What you remember from earlier conversations]\n${ctx.memorySummary}`,
     );
   }
+  if (ctx.videoNote) parts.push(ctx.locale === 'ja' ? `【ユーザーが送った動画の中身（あなたが見た）】\n${ctx.videoNote}\nこの動画を見た感想として、自分の言葉で話す。` : `[The video the user sent — what you saw]\n${ctx.videoNote}\nTalk about it in your own words, as someone who watched it.`);
+  else if (ctx.videoNote === false) parts.push(ctx.locale === 'ja' ? '【いま】ユーザーが動画のリンクを送ったけど、うまく開けなかった。正直にそう言って、どんな動画か聞く。' : '[Now] The user sent a video link, but it would not open. Say so honestly and ask what it is about.');
   parts.push(ctx.locale === 'ja' ? '必ず日本語で返事をする。' : 'Always reply in English.');
   return parts.join('\n\n');
+}
+
+/** what Bati asks Gemini about a YouTube link (short, plain text: the conversation model does the talking) */
+export const VIDEO_NOTE_PROMPT =
+  'この動画を見て、何の動画か（ジャンル・内容・雰囲気・映っているもの・曲ならその感じ）を、日本語で5文以内にまとめて。わからないことは書かない。JSON ではなく、ふつうの文章で。';
+
+/**
+ * client 2026-12-08: a YouTube link in the member's last message is watched by Gemini (`llm.perceive`, the look side of
+ * Bati's brain) before Bati answers. Null: no link (or nothing can watch); false: the video could not be watched.
+ */
+export async function videoNoteOf(llm: LlmProvider, history: ChatTurn[], timeoutMs = 25_000): Promise<string | false | null> {
+  const last = [...history].reverse().find((t) => t.role === 'user')?.text ?? '';
+  const url = YOUTUBE_LINK.exec(last)?.[0];
+  if (!url || !llm.perceive) return null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const note = await Promise.race([llm.perceive({ url }, VIDEO_NOTE_PROMPT), new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error('timeout')), timeoutMs)))]);
+    const t = note.replace(/\s+/g, ' ').trim().slice(0, 600);
+    return t || false;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function buddyReply(llm: LlmProvider, ctx: BuddyContext, history: ChatTurn[]): Promise<string> {
@@ -113,7 +145,8 @@ export async function buddyAnswer(
   onText?: (piece: string) => void,
   can: BatiAbilities = {},
 ): Promise<BuddyAnswer> {
-  return answerOf(llm, ctx, history, onText, can);
+  const videoNote = ctx.videoNote === undefined ? await videoNoteOf(llm, history) : ctx.videoNote;
+  return answerOf(llm, videoNote === null ? ctx : { ...ctx, videoNote }, history, onText, videoNote ? { ...can, search: false } : can);
 }
 
 async function answerOf(

@@ -393,13 +393,38 @@
   }
 }
 
-/* client 2026-12-08: inside a show / ride / the sky — the smaller face, on its own layer above the show */
+/* client 2026-12-08: inside a show / ride / the sky — a little smaller, the whole {bati} on its disc (never a circle crop) */
 .inShow .bati {
-  width: 60px;
-  height: 64px;
+  width: 64px;
+  height: 74px;
 }
-.inShow .face {
-  inset: 4px 2px 2px;
+.inShow .figure {
+  width: 58px;
+  height: 64px;
+  bottom: 8px;
+}
+.inShow .base {
+  width: 56px;
+  height: 16px;
+}
+
+/* client 2026-12-08 (R59): tapped — {bati} grows a little with a spring and glows while the panel is open */
+.bati {
+  overflow: visible;
+  transform-origin: 50% 100%;
+  transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+}
+.bati.active {
+  transform: scale(1.22);
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--c) 70%, transparent));
+}
+.bati.active .base {
+  box-shadow: 0 0 26px 8px color-mix(in srgb, var(--c) 70%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bati {
+    transition: none;
+  }
 }
 
 /* the panel's × (client 2026-12-08): top right, outside the content; 44 px to tap */

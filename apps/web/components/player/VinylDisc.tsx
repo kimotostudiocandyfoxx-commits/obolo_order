@@ -21,8 +21,11 @@ export function VinylDisc({
   ship = '',
   center = 'spindle',
   effects = 'themed',
+  label,
 }: {
   pic: string | null;
+  /** client 2026-12-08 (R59): no jacket yet — a printed record label instead of a blank disc (the title round the top, the maker's picture) */
+  label?: { title: string; name?: string | null; picture?: string | null };
   glow: string;
   playing: boolean;
   size: number;
@@ -117,7 +120,7 @@ export function VinylDisc({
       >
         <div className="absolute overflow-hidden rounded-full" style={{ inset: `${rim * 100}%`, boxShadow: '0 0 0 1px rgba(0,0,0,.65), 0 0 6px rgba(0,0,0,.6)' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {pic ? <img src={pic} alt="" className="h-full w-full object-cover" draggable={false} /> : <i className="block h-full w-full" style={{ background: glow }} />}
+          {pic ? <img src={pic} alt="" className="h-full w-full object-cover" draggable={false} /> : <RecordLabel glow={glow} label={label} size={size * (1 - rim * 2)} />}
         </div>
       </div>
       {/* the light: a still sheen over the grooves (it glides as the record turns under it) and a soft gloss on the label */}
@@ -165,3 +168,43 @@ export const VINYL_KEYFRAMES = `
 @keyframes vinylTwinkle { 0%,100% { opacity: 0; transform: scale(.4) rotate(0deg) } 45% { opacity: 1; transform: scale(1) rotate(25deg) } 60% { opacity: .8 } }
 @keyframes vinylDrift { 0% { opacity: 0; transform: translate(0,0) } 20% { opacity: .85 } 100% { opacity: 0; transform: translate(-30%,-180%) } }
 `;
+
+/** a record's printed label: the ship's colour in rings, the maker's picture in the middle, the title round the top */
+function RecordLabel({ glow, label, size }: { glow: string; label?: { title: string; name?: string | null; picture?: string | null }; size: number }) {
+  const id = `lbl-${Math.round(size)}-${(label?.title ?? '').length}`;
+  return (
+    <div
+      className="relative h-full w-full"
+      data-testid="vinyl-label"
+      style={{
+        background: [
+          'radial-gradient(circle, transparent 0 30%, rgba(255,255,255,.18) 30.6%, transparent 31.4%, transparent 44%, rgba(255,255,255,.12) 44.5%, transparent 45.2%)',
+          'repeating-radial-gradient(circle, rgba(255,255,255,.05) 0 1px, transparent 1px 5px)',
+          `radial-gradient(circle at 38% 30%, color-mix(in srgb, ${glow} 70%, white 30%) 0%, ${glow} 38%, color-mix(in srgb, ${glow} 45%, #120d22) 100%)`,
+        ].join(','),
+      }}
+    >
+      {label?.picture ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={label.picture} alt="" draggable={false} className="absolute object-contain" style={{ left: '22%', top: '24%', width: '56%', height: '56%', filter: 'drop-shadow(0 2px 6px rgba(0,0,0,.45))' }} />
+      ) : null}
+      {label?.title ? (
+        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" aria-hidden>
+          <defs>
+            <path id={id} d="M 50 50 m -38 0 a 38 38 0 1 1 76 0" />
+          </defs>
+          <text fill="rgba(255,255,255,.92)" fontSize="8.5" fontWeight={800} letterSpacing="1.2" style={{ fontFamily: '"Shippori Mincho","Noto Serif JP",serif', paintOrder: 'stroke', stroke: 'rgba(0,0,0,.35)', strokeWidth: 0.6 }}>
+            <textPath href={`#${id}`} startOffset="50%" textAnchor="middle">
+              {label.title.length > 16 ? `${label.title.slice(0, 15)}…` : label.title}
+            </textPath>
+          </text>
+          {label.name ? (
+            <text x="50" y="88" fill="rgba(255,255,255,.75)" fontSize="5.5" fontWeight={700} textAnchor="middle" letterSpacing="1.5">
+              {label.name}
+            </text>
+          ) : null}
+        </svg>
+      ) : null}
+    </div>
+  );
+}

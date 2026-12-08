@@ -1,6 +1,6 @@
 import { Global, Inject, Logger, Module, OnApplicationShutdown } from '@nestjs/common';
 import { createBackgroundRemover, createBuddyLlm, createPictureProvider, createLlm, createTaskLlm, LlmProvider } from '@obolo/ai';
-import { AppConfig, artModelOf, CONFIG, gameFullOf, loadConfig, makeSetupOf } from '../config';
+import { AppConfig, artModelOf, CONFIG, gameFullOf, loadConfig, makeSetupOf, runwareTextKeyOf } from '../config';
 import { Database } from '../db/db';
 import { BATI_BIRTH_MODEL, LOOK_GACHA_MODEL, LOOK_GACHA_SIZE, LOOK_STEP_MODEL, MARS_RIDER_MODEL, MARS_RIDER_SIZE, MERCURY_SHIP_MODEL, MERCURY_SHIP_SIZE, MV_POSE_MODEL, MV_POSE_SIZE } from '@obolo/shared';
 import { createEmailSender } from './email';
@@ -18,7 +18,7 @@ function picture(use: string, model: string, c: AppConfig, size: number | readon
 /** R17: one game tier's chain */
 function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
   const log = new Logger('LLM');
-  const llm = createTaskLlm(spec, { geminiApiKey: c.GEMINI_API_KEY, anthropicApiKey: c.ANTHROPIC_API_KEY, openaiApiKey: c.OPENAI_API_KEY }, { timeoutMs: c.GAME_MODEL_TIMEOUT_MS, onError: (p, e) => log.warn(`${what}: ${p} failed, next: ${String(e)}`) });
+  const llm = createTaskLlm(spec, { geminiApiKey: c.GEMINI_API_KEY, anthropicApiKey: c.ANTHROPIC_API_KEY, openaiApiKey: c.OPENAI_API_KEY, runwareApiKey: runwareTextKeyOf(c) }, { timeoutMs: c.GAME_MODEL_TIMEOUT_MS, onError: (p, e) => log.warn(`${what}: ${p} failed, next: ${String(e)}`) });
   log.log(`${what} chain: ${llm.name}`);
   return llm;
 }
@@ -85,6 +85,8 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
           geminiModel: c.GEMINI_MODEL,
           openaiApiKey: c.OPENAI_API_KEY,
           openaiModel: c.OPENAI_MODEL,
+          runwareApiKey: runwareTextKeyOf(c),
+          runwareGeminiModel: c.RUNWARE_GEMINI_MODEL,
           onError: (p, e) => log.warn(`${p} failed, falling back: ${String(e)}`),
         });
         log.log(`provider chain: ${llm.name}`);
@@ -103,6 +105,10 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
           geminiModel: c.GEMINI_MODEL,
           openaiApiKey: c.OPENAI_API_KEY,
           openaiModel: c.OPENAI_MODEL,
+          runwareApiKey: runwareTextKeyOf(c),
+          runwareGeminiModel: c.RUNWARE_GEMINI_MODEL,
+          batiBrain: c.BATI_BRAIN,
+          haikuModel: c.BATI_HAIKU_MODEL,
           onError: (p, e) => log.warn(`Bati: ${p} failed, falling back: ${String(e)}`),
         });
         log.log(`Bati chain: ${llm.name}`);
@@ -115,7 +121,7 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
       inject: [CONFIG],
       useFactory: (c: AppConfig): LlmProvider => {
         const log = new Logger('LLM');
-        const llm = createTaskLlm(c.NOVEL_MODEL, { geminiApiKey: c.GEMINI_API_KEY, anthropicApiKey: c.ANTHROPIC_API_KEY, openaiApiKey: c.OPENAI_API_KEY }, { timeoutMs: c.NOVEL_MODEL_TIMEOUT_MS, onError: (p, e) => log.warn(`novel: ${p} failed, next: ${String(e)}`) });
+        const llm = createTaskLlm(c.NOVEL_MODEL, { geminiApiKey: c.GEMINI_API_KEY, anthropicApiKey: c.ANTHROPIC_API_KEY, openaiApiKey: c.OPENAI_API_KEY, runwareApiKey: runwareTextKeyOf(c) }, { timeoutMs: c.NOVEL_MODEL_TIMEOUT_MS, onError: (p, e) => log.warn(`novel: ${p} failed, next: ${String(e)}`) });
         log.log(`novel chain: ${llm.name}`);
         return llm;
       },
@@ -126,7 +132,7 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
       inject: [CONFIG],
       useFactory: (c: AppConfig): LlmProvider => {
         const log = new Logger('LLM');
-        const llm = createTaskLlm(c.LYRICS_MODEL, { geminiApiKey: c.GEMINI_API_KEY, anthropicApiKey: c.ANTHROPIC_API_KEY, openaiApiKey: c.OPENAI_API_KEY }, { timeoutMs: c.LYRICS_MODEL_TIMEOUT_MS, onError: (p, e) => log.warn(`lyrics: ${p} failed, next: ${String(e)}`) });
+        const llm = createTaskLlm(c.LYRICS_MODEL, { geminiApiKey: c.GEMINI_API_KEY, anthropicApiKey: c.ANTHROPIC_API_KEY, openaiApiKey: c.OPENAI_API_KEY, runwareApiKey: runwareTextKeyOf(c) }, { timeoutMs: c.LYRICS_MODEL_TIMEOUT_MS, onError: (p, e) => log.warn(`lyrics: ${p} failed, next: ${String(e)}`) });
         log.log(`lyrics chain: ${llm.name}`);
         return llm;
       },
@@ -137,7 +143,7 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
       inject: [CONFIG],
       useFactory: (c: AppConfig): LlmProvider => {
         const log = new Logger('LLM');
-        const llm = createTaskLlm(c.SPELL_MODEL, { geminiApiKey: c.GEMINI_API_KEY, anthropicApiKey: c.ANTHROPIC_API_KEY, openaiApiKey: c.OPENAI_API_KEY }, { timeoutMs: c.SPELL_MODEL_TIMEOUT_MS, onError: (p, e) => log.warn(`spell: ${p} failed, next: ${String(e)}`) });
+        const llm = createTaskLlm(c.SPELL_MODEL, { geminiApiKey: c.GEMINI_API_KEY, anthropicApiKey: c.ANTHROPIC_API_KEY, openaiApiKey: c.OPENAI_API_KEY, runwareApiKey: runwareTextKeyOf(c) }, { timeoutMs: c.SPELL_MODEL_TIMEOUT_MS, onError: (p, e) => log.warn(`spell: ${p} failed, next: ${String(e)}`) });
         log.log(`spell chain: ${llm.name}`);
         return llm;
       },

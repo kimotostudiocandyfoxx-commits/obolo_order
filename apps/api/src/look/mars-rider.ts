@@ -1,4 +1,4 @@
-import { meteredGemini } from '@obolo/ai';
+import { geminiFetch, meteredGemini, runwareKeyFromEnv } from '@obolo/ai';
 import { MARS_RIDER_STORED, marsColourOfHsl } from '@obolo/shared';
 import sharp from 'sharp';
 import { SHIP_CHECK_MODEL } from './mercury-ship';
@@ -98,14 +98,14 @@ export interface RiderSeen {
 export const riderPasses = (seen: RiderSeen | null): boolean => !seen || (seen.one && seen.disc && seen.same !== false);
 
 export async function lookRider(pic: Buffer, apiKey: string | undefined, lookRef?: Buffer, model = SHIP_CHECK_MODEL): Promise<RiderSeen | null> {
-  if (!apiKey) return null;
+  if (!apiKey && !runwareKeyFromEnv()) return null;
   try {
     const bg = { r: 40, g: 18, b: 64 };
     const jpg = await sharp(pic).flatten({ background: bg }).resize(384, 384, { fit: 'inside' }).jpeg({ quality: 85 }).toBuffer();
     const ref = lookRef ? await sharp(lookRef).flatten({ background: { r: 200, g: 200, b: 200 } }).resize(256, 256, { fit: 'inside' }).jpeg({ quality: 80 }).toBuffer() : null;
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    const res = await geminiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey ?? '' },
       body: JSON.stringify({
         contents: [
           {

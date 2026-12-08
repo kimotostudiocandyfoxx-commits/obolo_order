@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { mvPosePrompt, type GeneratedImage, type ImageProvider } from '@obolo/ai';
+import { mvPosePrompt, runwareKeyFromEnv, type GeneratedImage, type ImageProvider } from '@obolo/ai';
 import { MV_HAND_POSES, MV_POSE_TRIES, MV_POSES_KEY, mvPoseRecordOf, mvPosesToMake, type MvPose, type MvPoseRecord } from '@obolo/shared';
 import { eq, sql } from 'drizzle-orm';
 import { readFile } from 'node:fs/promises';
@@ -153,12 +153,12 @@ export class MvPosesService {
   async fillHands(userId: string): Promise<number> {
     const u = await this.row(userId);
     const of = u?.avatarUrl;
-    if (!of || !this.cfg?.GEMINI_API_KEY) return 0;
+    if (!of || (!this.cfg?.GEMINI_API_KEY && !runwareKeyFromEnv())) return 0;
     const r = await this.record(userId, of);
     const todo = MV_HAND_POSES.filter((pose) => r.poses[pose] && !r.hands?.[pose]);
     for (const pose of todo) {
       const png = await this.media.bytesByUrl(userId, r.poses[pose]!).catch(() => null);
-      const hands = png ? await findHands(png, this.cfg.GEMINI_API_KEY) : {};
+      const hands = png ? await findHands(png, this.cfg?.GEMINI_API_KEY) : {};
       await this.save(userId, of, (x) => ({ ...x, hands: { ...(x.hands ?? {}), [pose]: hands } }));
     }
     return todo.length;

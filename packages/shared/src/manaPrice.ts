@@ -123,6 +123,8 @@ export const GEMINI_PRICES: Record<string, TokenPrice> = {
   'gemini-2.5-flash': { inUsd: 0.3, outUsd: 2.5 },
   'gemini-flash-latest': { inUsd: 0.3, outUsd: 2.5 },
   'gemini-2.0-flash': { inUsd: 0.1, outUsd: 0.4 },
+  // Gemini on Runware (client 2026-12-08; runware.ai/models/google-gemini-3-8-flash)
+  'google:gemini@3.8-flash': { inUsd: 0.75, outUsd: 3.75, cachedUsd: 0.075 },
 };
 const GEMINI_UNKNOWN: TokenPrice = { inUsd: 0.5, outUsd: 3 };
 /** Google Search grounding, per request that searched (after the free daily allowance — counted in full here) */

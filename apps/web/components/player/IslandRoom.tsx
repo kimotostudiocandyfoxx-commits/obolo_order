@@ -154,7 +154,9 @@ export function IslandRoom({
   const pic = q ? (r.song?.art ?? q.work.thumbUrl ?? null) : null;
   const lyrics = q ? (r.song?.lyrics ?? []) : [];
   const cur = currentLine(lyrics, r.sec);
-  const line = cur >= 0 ? lyrics[cur]?.text : "";
+  // client 2026-12-08 (R59): before the first sung line (the intro) the first line waits, dimmed — never an empty space
+  const line = cur >= 0 ? lyrics[cur]?.text : (lyrics[0]?.text ?? "");
+  const lineSoon = cur < 0 && !!lyrics[0];
   // client 2026-12-05: the song moved on to ANOTHER person's (⏭ / a song ending picks one at random) → the full ship
   // player opens with them (the island stays this person's); its ← brings the island back with the mini-bar song going on
   const wasOurs = useRef(false);
@@ -310,7 +312,7 @@ export function IslandRoom({
               data-testid="island-disc"
             >
               <div style={{ width: discD * crisp, height: discD * crisp, transform: `scale(${1 / crisp})`, transformOrigin: "0 0" }}>
-                <VinylDisc pic={pic} glow={glow} playing={r.playing} size={discD * crisp} chorus={!!lyrics[cur]?.chorus} ship={ship} center={discCenter} effects={discEffects} />
+                <VinylDisc pic={pic} glow={glow} playing={r.playing} size={discD * crisp} chorus={!!lyrics[cur]?.chorus} ship={ship} center={discCenter} effects={discEffects} label={{ title: r.song?.title || q?.work.title || songs[focus]?.title || "", name, picture: mini.src }} />
               </div>
             </div>
           )}
@@ -469,7 +471,7 @@ export function IslandRoom({
             {r.song?.title || q.work.title}
           </b>
           {line ? (
-            <span className="max-w-full truncate text-[15px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700, color: "#fff", textShadow: `0 0 12px ${glow}, 0 1px 6px #000` }} data-testid="island-line">
+            <span className="max-w-full truncate text-[15px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700, color: "#fff", opacity: lineSoon ? 0.55 : 1, transition: "opacity .4s", textShadow: `0 0 12px ${glow}, 0 1px 6px #000` }} data-testid="island-line">
               {line}
             </span>
           ) : null}
@@ -499,7 +501,7 @@ export function IslandRoom({
               <b className="truncate text-2xl" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.06em", textShadow: `0 2px 8px #000, 0 0 16px ${tint(glow, 0.6)}` }} data-testid="island-now">
                 {r.song?.title || q.work.title}
               </b>
-              <span className="min-h-[1.4em] truncate text-[15px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700, textShadow: `0 0 12px ${glow}, 0 1px 6px #000` }} data-testid="island-line">
+              <span className="min-h-[1.4em] truncate text-[15px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700, opacity: lineSoon ? 0.55 : 1, transition: "opacity .4s", textShadow: `0 0 12px ${glow}, 0 1px 6px #000` }} data-testid="island-line">
                 {line || " "}
               </span>
               <IslandControls playing={r.playing} color={glow} sec={r.sec} duration={r.duration} onPrev={() => radio.prev()} onToggle={() => radio.toggle()} onNext={() => radio.next()} onShip={() => radio.show()} />

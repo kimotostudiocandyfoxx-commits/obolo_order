@@ -5,6 +5,17 @@ import type { ChatRequest, LlmProvider, SearchAnswer, WebSource } from './types'
 /** Bati's conversation model (client decision 2026-11-21, docs/工房とブルーナ_設計.md §14) — a fixed id, never an alias. */
 export const CLAUDE_BUDDY_MODEL = 'claude-haiku-5-5';
 
+/**
+ * Runware serves Claude on an Anthropic Messages endpoint (client 2026-12-08: Bati's model through Runware, one bill;
+ * Haiku 5.5 at the official price, $0.10 / $0.50 per MTok up to 100K). The SDK keeps working unchanged: base URL
+ * https://api.runware.ai (the SDK adds /v1/messages), and the key goes as `Authorization: Bearer` (authToken), since
+ * Runware does not read `x-api-key`.
+ */
+export const RUNWARE_ANTHROPIC_BASE = 'https://api.runware.ai';
+export function runwareAnthropic(key: string, timeout = 30_000, fetchImpl?: typeof fetch): Anthropic {
+  return new Anthropic({ authToken: key, baseURL: RUNWARE_ANTHROPIC_BASE, maxRetries: 1, timeout, ...(fetchImpl ? { fetch: fetchImpl } : {}) });
+}
+
 /** Claude declined the turn (`stop_reason: "refusal"`): Haiku 5.5 has no server-side fallback, the caller answers itself. */
 export class LlmRefusalError extends Error {
   constructor(readonly category: string | null) {
@@ -33,7 +44,8 @@ export function claudeMessages(req: ChatRequest): { system: string; messages: An
  * room for the thinking: the caller's maxOutputTokens is the visible answer only.
  */
 export class ClaudeProvider implements LlmProvider {
-  readonly name = 'claude';
+  /** 'claude' (Anthropic directly) or 'claude-runware' (the same model through Runware) */
+  readonly name: string;
   /** answers sorting and replying in one call (buddyAnswer uses its one-call path) */
   readonly oneCall = true;
   private readonly client: Anthropic;
@@ -41,8 +53,15 @@ export class ClaudeProvider implements LlmProvider {
     apiKey: string,
     private readonly model: string = CLAUDE_BUDDY_MODEL,
     client?: Anthropic,
+    name = 'claude',
   ) {
     this.client = client ?? new Anthropic({ apiKey, maxRetries: 1, timeout: 30_000 });
+    this.name = name;
+  }
+
+  /** the same model through Runware (runwareAnthropic) */
+  static runware(key: string, model: string = CLAUDE_BUDDY_MODEL, client?: Anthropic): ClaudeProvider {
+    return new ClaudeProvider('', model, client ?? runwareAnthropic(key), 'claude-runware');
   }
 
   private params(req: ChatRequest): Anthropic.MessageCreateParamsNonStreaming {

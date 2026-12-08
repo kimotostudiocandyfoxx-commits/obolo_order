@@ -1,4 +1,4 @@
-import { meteredGemini } from '@obolo/ai';
+import { geminiFetch, meteredGemini, runwareKeyFromEnv } from '@obolo/ai';
 import { MERCURY_MINI_STORED, MERCURY_SHIP_STORED } from '@obolo/shared';
 import sharp from 'sharp';
 
@@ -111,12 +111,12 @@ export const SHIP_CHECK_MODEL = 'gemini-flash-lite-latest';
  * Never throws: no key or no answer → null (the pixel check alone decides).
  */
 export async function lookShip(pic: Buffer, apiKey: string | undefined, model = SHIP_CHECK_MODEL): Promise<{ dj: boolean } | null> {
-  if (!apiKey) return null;
+  if (!apiKey && !runwareKeyFromEnv()) return null;
   try {
     const jpg = await sharp(pic).resize(432, 768, { fit: 'inside' }).jpeg({ quality: 85 }).toBuffer();
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    const res = await geminiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey ?? '' },
       body: JSON.stringify({
         contents: [
           {
@@ -194,13 +194,13 @@ export interface MiniSeen {
 export const miniPasses = (seen: MiniSeen | null): boolean => !seen || (seen.dj && !seen.box && seen.boat !== false);
 
 export async function lookMini(pic: Buffer, apiKey: string | undefined, model = SHIP_CHECK_MODEL, boatRef?: Buffer): Promise<MiniSeen | null> {
-  if (!apiKey) return null;
+  if (!apiKey && !runwareKeyFromEnv()) return null;
   try {
     const jpg = await sharp(pic).flatten({ background: { r: 18, g: 32, b: 70 } }).resize(384, 384, { fit: 'inside' }).jpeg({ quality: 85 }).toBuffer();
     const ref = boatRef ? await sharp(boatRef).flatten({ background: { r: 18, g: 32, b: 70 } }).resize(256, 256, { fit: 'inside' }).jpeg({ quality: 80 }).toBuffer() : null;
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    const res = await geminiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey ?? '' },
       body: JSON.stringify({
         contents: [
           {

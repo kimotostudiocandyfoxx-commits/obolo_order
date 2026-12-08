@@ -122,7 +122,18 @@ const Env = z.object({
    * client 2026-12-07: the model behind the {bati} button's ears. `gemini` (the default) = the app's ordinary chain
    * answering as JSON — the chosen model, not a stand-in; `claude` = Claude's tool use, only with ANTHROPIC_API_KEY.
    */
-  BATI_ASSIST_MODEL: z.enum(['gemini', 'claude']).default('gemini'),
+  BATI_ASSIST_MODEL: z.enum(['gemini', 'claude']).optional(),
+  /**
+   * client 2026-12-08: Bati's model. `haiku-runware` (default) = Claude Haiku 5.5 through Runware (one bill, the official
+   * price) with RUNWARE_API_KEY or LOOK_RUNWARE_KEY; a web search and a YouTube link / picture go quietly to Gemini
+   * (Runware's first, Google's own behind it). `claude-direct` = Anthropic's own endpoint (ANTHROPIC_API_KEY); `gemini` =
+   * the ordinary chain alone. The {bati} button's ears follow it unless BATI_ASSIST_MODEL says otherwise.
+   */
+  BATI_BRAIN: z.enum(['haiku-runware', 'claude-direct', 'gemini']).default('haiku-runware'),
+  /** Bati's Claude model on Runware (Anthropic's name; default claude-haiku-5-5) */
+  BATI_HAIKU_MODEL: z.string().optional(),
+  /** Gemini on Runware: Bati's searches and videos, and the ordinary chain's stand-in (default google:gemini@3.8-flash) */
+  RUNWARE_GEMINI_MODEL: z.string().optional(),
   /**
    * client 2026-11-25: the models a book's chapters and a game's code are written with — a chain of provider:model
    * (packages/ai task.ts; gemini / claude / openai), the next tried on a timeout or quota. Claude later = change these.
@@ -398,6 +409,9 @@ export function loadConfig(): AppConfig {
 export const CONFIG = Symbol('CONFIG');
 
 /** R17: the art model (ART_MODEL; GEMINI_IMAGE_MODEL is its old name; default Gemini 2.5 Flash Image as in R16) */
+/** client 2026-12-08: the Runware key for text models (Bati's Claude, Gemini on Runware) — the API's own Runware key, else the looks' one (always set in production) */
+export const runwareTextKeyOf = (c: Pick<AppConfig, 'RUNWARE_API_KEY' | 'LOOK_RUNWARE_KEY'>) => c.RUNWARE_API_KEY || c.LOOK_RUNWARE_KEY || undefined;
+
 export const artModelOf = (c: Pick<AppConfig, 'ART_MODEL' | 'GEMINI_IMAGE_MODEL'>) => c.ART_MODEL || c.GEMINI_IMAGE_MODEL || DEFAULT_MAKE_SETUP.artModel;
 /** R17: the full game chain (GAME_MODEL_FULL; GAME_MODEL is its old name) */
 export const gameFullOf = (c: Pick<AppConfig, 'GAME_MODEL_FULL' | 'GAME_MODEL'>) => c.GAME_MODEL_FULL || c.GAME_MODEL || 'gemini:gemini-2.5-pro,gemini:gemini-2.5-flash';

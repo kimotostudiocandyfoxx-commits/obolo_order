@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import { runwareGeminiModelFor } from './runwareGemini';
 import { meterGemini, meterRunware } from './meter';
 
 /**
@@ -88,6 +89,8 @@ export function runwareImageTask(model: string, taskUUID: string, prompt: string
   const how = runwareRefMode(model);
   const sdxl = how.mode === 'ip';
   const openai = /^openai:/i.test(model);
+  /** Google's image models on Runware take their references under `inputs` too (Runware's newer schema) */
+  const google = /^google:/i.test(model);
   return {
     taskType: 'imageInference',
     taskUUID,
@@ -103,7 +106,8 @@ export function runwareImageTask(model: string, taskUUID: string, prompt: string
     // OpenAI's GPT-Image models on Runware (client 2026-12-06: Mars / Mercury on GPT-Image-2.5 Sunburst, medium) take
     // their references under `inputs` (never an empty list: refused) and a quality tier
     ...(openai ? { inputs: refs.length ? { referenceImages: refs.slice(0, how.max).map(uri) } : {}, settings: { quality: 'medium' } } : {}),
-    ...(refs.length && how.mode === 'refs' && !openai ? { referenceImages: refs.slice(0, how.max).map(uri) } : {}),
+    ...(google && refs.length ? { inputs: { referenceImages: refs.slice(0, how.max).map(uri) } } : {}),
+    ...(refs.length && how.mode === 'refs' && !openai && !google ? { referenceImages: refs.slice(0, how.max).map(uri) } : {}),
     ...(refs.length && how.mode === 'ip' ? { ipAdapters: [{ model: IP_ADAPTER, guideImage: uri(refs[0]), weight: 0.6 }] } : {}),
   };
 }
@@ -272,6 +276,9 @@ export function createLookImageProvider(cfg: { runwareKey?: string; geminiApiKey
 export function createPictureProvider(model: string, keys: { runwareKey?: string; geminiApiKey?: string }, size: PictureSize = 1024): ImageProvider {
   const m = model.trim();
   if (!/^gemini/i.test(m) && keys.runwareKey) return new RunwareImageProvider(keys.runwareKey, size, 12, 115_000, m);
+  // client 2026-12-08 (Google's prepaid credit ran out): a Gemini image model is painted by Gemini's image model on
+  // Runware (Nano Banana), Google's own only without a Runware key
+  if (keys.runwareKey) return new RunwareImageProvider(keys.runwareKey, size, 12, 115_000, runwareGeminiModelFor(m));
   return createImageProvider({ geminiApiKey: keys.geminiApiKey, imageModel: /^gemini/i.test(m) ? m : undefined });
 }
 

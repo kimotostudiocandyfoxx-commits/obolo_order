@@ -1,4 +1,4 @@
-import { meteredGemini } from '@obolo/ai';
+import { geminiFetch, meteredGemini, runwareKeyFromEnv } from '@obolo/ai';
 import { Logger } from '@nestjs/common';
 
 /**
@@ -132,7 +132,7 @@ const SCHEMA = {
 
 /** Ask Gemini (Flash-Lite) for the direction sheet; falls back to the rule sheet. */
 export async function planMv(i: PlanInput, apiKey: string | undefined, model: string): Promise<MvPlan> {
-  if (!apiKey) return rulePlan(i);
+  if (!apiKey && !runwareKeyFromEnv()) return rulePlan(i);
   const parts: Record<string, unknown>[] = [
     {
       text: [
@@ -149,9 +149,9 @@ export async function planMv(i: PlanInput, apiKey: string | undefined, model: st
   ];
   for (const m of i.materials) if (m.preview) parts.push({ inlineData: { mimeType: 'image/jpeg', data: m.preview.toString('base64') } });
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    const res = await geminiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey ?? '' },
       body: JSON.stringify({
         contents: [{ role: 'user', parts }],
         generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.4, maxOutputTokens: 4096 },

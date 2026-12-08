@@ -1,0 +1,40 @@
+{
+  "note": "依頼主 2026-12-08（R59を触って）：金星ホームのサーフボードの切り抜きがしょぼい（白っぽい板が四角い雲のかたまりに貼りついている）。雲なしの、はっきりした色のボードだけを描き直して切り抜く（上限 80 円）。",
+  "dir": "../../../design/cast/r59-fix",
+  "png": false,
+  "always": "",
+  "quality": "high",
+  "redo": [],
+  "ledger": "design/cast/r59-fix/costs.md",
+  "maxYen": 80,
+  "budgetYen": 80,
+  "expectYen": 15,
+  "items": [
+    {
+      "id": "venus-board-a",
+      "ja": "金星：サーフボード（雲なし・はっきりした色）A",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [1536, 1024],
+      "quality": "high",
+      "always": false,
+      "refs": ["design/cast/home-set/venus-p-a.jpg", "apps/web/public/planets/home-set/venus-p-seat.webp"],
+      "cut": true,
+      "prompt": "ONE big glossy SURFBOARD and nothing else, clearly the hero object, fully OPAQUE and solid (not see-through, not glassy): a long elegant board with a rich deep rose-pink body, a bold cream-white racing stripe down its middle edged with thin gold lines, polished rose-gold rails catching warm sunset light, a small gold star emblem near the nose, a crisp dark rose outline so it reads clearly against pale clouds, strong warm highlights and soft lavender shade on its underside. It floats lying almost flat, tilted toward the viewer so its whole top face shows, nose pointing to the RIGHT and slightly up, as if ready to ride the clouds; a few tiny gold sparkles near its rails. NO cloud, NO wave, NO water, NO person, nothing touching it. Seen in a gentle three-quarter view from slightly above. The whole board in frame, centred, generous empty margin around it. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no floor, no scenery, no shadow on the background. STYLE: match the attached reference pictures' art style, palette and lighting exactly - a dreamy sunset above the clouds of Venus: warm peach, rose-pink, apricot and gold light, rose-gold metal, soft lavender shadows; high-end anime film key-art quality, clean line art, soft painterly cel shading, glossy highlights, rich charming detail, crisp clean edges, so it looks painted into that very picture. NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "venus-board-b",
+      "ja": "金星：サーフボード（雲なし・はっきりした色）B",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [1536, 1024],
+      "quality": "high",
+      "always": false,
+      "refs": ["design/cast/home-set/venus-p-a.jpg", "apps/web/public/planets/home-set/venus-p-seat.webp"],
+      "cut": true,
+      "prompt": "ONE beautiful SURFBOARD and nothing else, clearly the hero object, fully OPAQUE and solid: a sleek board in sunset colours - a coral-to-rose gradient deck with a wide pearl-white centre stripe, gold pinstripes, rose-gold metal rails, a tiny gold star and a small heart near the tail, a clear darker outline so its shape reads at a glance, a bright glossy sheen along its length. Lying almost flat and angled toward the viewer so the whole deck shows, nose to the RIGHT, gently floating with a soft golden glow under it. NO cloud, NO wave, NO water, NO person. Gentle three-quarter view from slightly above. The whole board in frame, centred, generous empty margin around it. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no floor, no scenery, no shadow on the background. STYLE: match the attached reference pictures' art style, palette and lighting exactly - a dreamy sunset above the clouds of Venus: warm peach, rose-pink, apricot and gold light, rose-gold metal, soft lavender shadows; high-end anime film key-art quality, clean line art, soft painterly cel shading, glossy highlights, crisp clean edges. NOT photoreal, NOT a 3D render. No text, no letters, no numbers, no logos, no watermark, no UI."
+    }
+  ]
+}

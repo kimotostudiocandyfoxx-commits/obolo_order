@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { eq, sql } from 'drizzle-orm';
-import { ClaudeAssistBrain, CLAUDE_BUDDY_MODEL, LlmAssistBrain, type AssistBrain, type LlmProvider } from '@obolo/ai';
+import { ClaudeAssistBrain, CLAUDE_BUDDY_MODEL, LlmAssistBrain, runwareAnthropic, type AssistBrain, type LlmProvider } from '@obolo/ai';
 import { BATI_ASSIST_DAILY, callNamesPerson, lineOf, resolveCall, ruleAct, showRuleAct, type AssistPersonIn, type BatiAct, type BatiAssistBody, type BatiAssistResponse } from '@obolo/shared';
 import { KV, LLM } from '../infra/tokens';
 import { CONFIG, type AppConfig } from '../config';
@@ -19,13 +19,25 @@ export const ASSIST_BRAIN = Symbol('ASSIST_BRAIN');
 export const ASSIST_REACH_MAX = 300;
 
 /**
- * Which model picks the act (client 2026-12-07: Gemini, the app's ordinary chain, is THE model for Bati's ears — the
- * JSON answer is the main path, not a stand-in). Claude's tool use stays available, but only when asked for by name
- * (BATI_ASSIST_MODEL=claude) and the key is stored.
+ * Which model picks the act. client 2026-12-08: Bati's own model (BATI_BRAIN, default Claude Haiku 5.5 through Runware —
+ * tool use) unless BATI_ASSIST_MODEL names one: `gemini` = the ordinary chain answering as JSON (client 2026-12-07's
+ * choice, kept as a switch), `claude` = Claude's tool use on Anthropic's own endpoint. Without the key a model needs,
+ * the ordinary chain.
  */
-export function assistBrainOf(cfg: Pick<AppConfig, 'ANTHROPIC_API_KEY' | 'ANTHROPIC_MODEL'> & { BATI_ASSIST_MODEL?: 'gemini' | 'claude' }, llm?: LlmProvider): AssistBrain | null {
-  if (cfg.BATI_ASSIST_MODEL === 'claude' && cfg.ANTHROPIC_API_KEY) return new ClaudeAssistBrain(cfg.ANTHROPIC_API_KEY, cfg.ANTHROPIC_MODEL || CLAUDE_BUDDY_MODEL);
-  return llm && llm.name !== 'mock' ? new LlmAssistBrain(llm) : null;
+export function assistBrainOf(
+  cfg: Pick<AppConfig, 'ANTHROPIC_API_KEY' | 'ANTHROPIC_MODEL'> & { BATI_ASSIST_MODEL?: 'gemini' | 'claude'; BATI_BRAIN?: 'haiku-runware' | 'claude-direct' | 'gemini'; BATI_HAIKU_MODEL?: string; RUNWARE_API_KEY?: string; LOOK_RUNWARE_KEY?: string },
+  llm?: LlmProvider,
+): AssistBrain | null {
+  const chain = llm && llm.name !== 'mock' ? new LlmAssistBrain(llm) : null;
+  if (cfg.BATI_ASSIST_MODEL === 'gemini') return chain;
+  const runware = cfg.RUNWARE_API_KEY || cfg.LOOK_RUNWARE_KEY;
+  const wants = cfg.BATI_ASSIST_MODEL === 'claude' ? 'claude-direct' : (cfg.BATI_BRAIN ?? 'haiku-runware');
+  if (wants === 'haiku-runware' && runware) {
+    const model = cfg.BATI_HAIKU_MODEL || cfg.ANTHROPIC_MODEL || CLAUDE_BUDDY_MODEL;
+    return new ClaudeAssistBrain('', model, runwareAnthropic(runware, 8_000));
+  }
+  if (wants !== 'gemini' && cfg.ANTHROPIC_API_KEY) return new ClaudeAssistBrain(cfg.ANTHROPIC_API_KEY, cfg.ANTHROPIC_MODEL || CLAUDE_BUDDY_MODEL);
+  return chain;
 }
 
 /**

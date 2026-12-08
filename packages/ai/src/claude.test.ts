@@ -72,7 +72,8 @@ describe('Claude provider (Bati, Haiku 5.5)', () => {
   it('without a key Bati stays on the ordinary chain', () => {
     expect(createBuddyLlm({}).name).toBe('mock');
     expect(createBuddyLlm({ anthropicApiKey: 'k' }).name).toBe('claude');
-    expect(createBuddyLlm({ anthropicApiKey: 'k', geminiApiKey: 'g' }).name).toBe('claude>gemini');
+    // client 2026-12-08: the conversation from Claude (Gemini behind it), the looking and searching from Gemini
+    expect(createBuddyLlm({ anthropicApiKey: 'k', geminiApiKey: 'g' }).name).toBe('claude>gemini|look:gemini');
   });
 });
 
