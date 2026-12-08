@@ -1,22 +1,44 @@
-# UI art — 2026-12-08T01:38:03.291Z
+# UI art — 2026-12-08T01:45:06.531Z
 
-openai:gpt-image@2.5-sunburst / 18枚 / 約257円
+openai:gpt-image@2.5-sunburst / 40枚 / 約309円
 
-- ✅ mikiemv/hx/c6-r01-ots-yui-r8a
-- ✅ mikiemv/hx/c6-r01-ots-yui-r8b
-- ✅ mikiemv/hx/c6-r02-two-window-r8a
-- ✅ mikiemv/hx/c6-r02-two-window-r8b
-- ✅ mikiemv/hx/c6-r03-mikie-profile-r8a
-- ✅ mikiemv/hx/c6-r03-mikie-profile-r8b
-- ✅ mikiemv/hx/c6-r04-low-drink-r8a
-- ✅ mikiemv/hx/c6-r04-low-drink-r8b
-- ✅ mikiemv/hx/c6-r09-mikie-med-side-r8a
-- ✅ mikiemv/hx/c6-r09-mikie-med-side-r8b
-- ✅ mikiemv/hx/c6-sit-side-r8a
-- ✅ mikiemv/hx/c6-sit-side-r8b
-- ✅ mikiemv/hx/p1-06-friendA-laugh-r8a
-- ✅ mikiemv/hx/p1-06-friendA-laugh-r8b
-- ✅ mikiemv/hx/s7-03-friendA-b-r8a
-- ✅ mikiemv/hx/s7-03-friendA-b-r8b
-- ✅ mikiemv/hx/s7-24-mikiefront-r8a
-- ✅ mikiemv/hx/s7-24-mikiefront-r8b
+- ✅ mikiemv/hx/c6-r08-mikie-backcu-r9a
+- ✅ mikiemv/hx/c6-r08-mikie-backcu-r9b
+- ✅ mikiemv/hx/op-op6-c4-bust-r9a
+- ✅ mikiemv/hx/op-op6-g05-sit-r9a
+- ✅ mikiemv/hx/op-op6-g05-sit-r9b
+- ✅ mikiemv/hx/op-op6-g11-necklace-crop-r9a
+- ✅ mikiemv/hx/op-op6-g11-necklace-crop-r9b
+- ✅ mikiemv/hx/op-op6-k5-change-r9a
+- ✅ mikiemv/hx/op-op6-k5-change-r9b
+- ✅ mikiemv/hx/op-op7-f1-face-crop-r9a
+- ✅ mikiemv/hx/op-op7-f1-face-crop-r9b
+- ✅ mikiemv/hx/op-op7-f2-face-crop-r9a
+- ✅ mikiemv/hx/op-op7-f2-face-crop-r9b
+- ✅ mikiemv/hx/op-op7-f3-face-crop-r9a
+- ✅ mikiemv/hx/op-op7-f3-face-crop-r9b
+- ✅ mikiemv/hx/op-op7-k-car-r9a
+- ✅ mikiemv/hx/op-op7-k-car-r9b
+- ✅ mikiemv/hx/op-op8-k6-run-r9a
+- ✅ mikiemv/hx/op-op8-k6-run-r9b
+- ✅ mikiemv/hx/op-op9-g01-car-aerial-r9a
+- ✅ mikiemv/hx/op-op9-g01-car-aerial-r9b
+- ✅ mikiemv/hx/op-op9-g01-car-r9a
+- ✅ mikiemv/hx/op-op9-g07-bust-qa-r9a
+- ✅ mikiemv/hx/op-op9-g07-bust-qa-r9b
+- ✅ mikiemv/hx/op-op9-g07-face-qb-r9a
+- ✅ mikiemv/hx/op-op9-g07-face-qb-r9b
+- ✅ mikiemv/hx/op-op9-g09-gateout-r9a
+- ✅ mikiemv/hx/op-op9-g09-gateout-r9b
+- ✅ mikiemv/hx/p1-05-01b-listen-r9a
+- ✅ mikiemv/hx/p1-05-01b-listen-r9b
+- ✅ mikiemv/hx/p1-05-07-souta-dream-r9a
+- ✅ mikiemv/hx/p1-05-07-souta-dream-r9b
+- ✅ mikiemv/hx/p1-05-r02-ecu-r9a
+- ✅ mikiemv/hx/p1-05-r02-ecu-r9b
+- ✅ mikiemv/hx/p2-11-05-door-r9a
+- ✅ mikiemv/hx/p2-11-05-door-r9b
+- ✅ mikiemv/hx/p2-19-02-yui-tvoff-r9a
+- ✅ mikiemv/hx/p2-19-02-yui-tvoff-r9b
+- ❌ mikiemv/hx/op-op6-c4-bust-r9b: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_6608cc588edd4c4984d41fffc4bb7e2c. safety_violation
+- ❌ mikiemv/hx/op-op9-g01-car-r9b: Error: 400 [{"code":"providerUnknownError","message":"OpenAI returned an unknown error. Additional information: An unexpected error was returned by the provider.","responseContent":"An unexpected error was returned by the provider.","documentation":"https://runware.ai/docs/providers/introduction","t
