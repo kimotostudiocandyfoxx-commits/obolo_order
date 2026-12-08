@@ -5,8 +5,9 @@
  * validator, a compile, and a short headless run in a mock of the harness's G.
  *   run: npx tsx scripts/haiku-bakeoff/run.ts   (RUNWARE_API_KEY set; ONLY=novel,lyrics,… to pick)
  */
-import { gameSystem, gameUser, novelSystem, novelUser, validateGameCode, type SpellTag } from '@obolo/shared';
-import { lyricsRequest, lyricsSystem, spellRequest, spellSystem } from '@obolo/ai';
+// the built packages by path (the repo root has no workspace links; `pnpm build:packages` first)
+import { gameSystem, gameUser, novelSystem, novelUser, validateGameCode, type SpellTag } from '../../packages/shared/dist/index.js';
+import { lyricsRequest, lyricsSystem, spellRequest, spellSystem } from '../../packages/ai/dist/index.js';
 import { storyPrompt, STORY_SCHEMA, type StoryInput } from '../../apps/api/src/mv/storyboard';
 
 const KEY = process.env.RUNWARE_API_KEY ?? '';
