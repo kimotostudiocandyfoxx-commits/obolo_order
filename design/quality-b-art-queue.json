@@ -1,0 +1,574 @@
+{
+  "note": "依頼主 2026-12-08（クオリティが上がる部分は随時直す・キャラは描かない）。海王星の表紙6・冥王星の本2・モードのロゴ台座16・空っぽの絵8。文字はぜんぶコードで重ねる（絵には文字を入れない）。",
+  "dir": "../../../design/cast/quality-b",
+  "png": false,
+  "always": "",
+  "quality": "medium",
+  "redo": [],
+  "ledger": "design/cast/quality-b/costs.md",
+  "maxYen": 300,
+  "expectYen": 5,
+  "items": [
+    {
+      "id": "cover-action",
+      "ja": "海王星：表紙のないゲームの表紙（アクション）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-neptune.webp"
+      ],
+      "prompt": "STYLE: match the attached reference picture's art style - Neptune's magical bioluminescent deep sea, teal, cyan, deep blue and violet, glowing plankton and soft light rays, high-end anime film key-art quality, rich painterly detail, crisp edges, NOT photoreal, NOT 3D render. A vertical 3:4 retro-arcade GAME COVER ART (like the box art of an arcade game), dramatic and exciting, with a clean darker calm area across the upper third left empty for a title to be laid over it later, and a bright glowing focal scene in the lower two thirds. The scene: an underwater platform adventure: glowing coral ledges and floating stone platforms rising in steps, a treasure chest glowing at the top, sparkles, a sense of jumping and speed. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    },
+    {
+      "id": "cover-puzzle",
+      "ja": "海王星：表紙のないゲームの表紙（パズル）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-neptune.webp"
+      ],
+      "prompt": "STYLE: match the attached reference picture's art style - Neptune's magical bioluminescent deep sea, teal, cyan, deep blue and violet, glowing plankton and soft light rays, high-end anime film key-art quality, rich painterly detail, crisp edges, NOT photoreal, NOT 3D render. A vertical 3:4 retro-arcade GAME COVER ART (like the box art of an arcade game), dramatic and exciting, with a clean darker calm area across the upper third left empty for a title to be laid over it later, and a bright glowing focal scene in the lower two thirds. The scene: an underwater puzzle: glowing jewel-like blocks and shells of different colours stacked in a neat grid inside a giant clam, light lines connecting matching pieces. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    },
+    {
+      "id": "cover-race",
+      "ja": "海王星：表紙のないゲームの表紙（レース）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-neptune.webp"
+      ],
+      "prompt": "STYLE: match the attached reference picture's art style - Neptune's magical bioluminescent deep sea, teal, cyan, deep blue and violet, glowing plankton and soft light rays, high-end anime film key-art quality, rich painterly detail, crisp edges, NOT photoreal, NOT 3D render. A vertical 3:4 retro-arcade GAME COVER ART (like the box art of an arcade game), dramatic and exciting, with a clean darker calm area across the upper third left empty for a title to be laid over it later, and a bright glowing focal scene in the lower two thirds. The scene: an underwater race: a glowing neon race track winding through a kelp forest and coral arches, light speed streaks, checkered buoys, a finish arch far away. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    },
+    {
+      "id": "cover-rhythm",
+      "ja": "海王星：表紙のないゲームの表紙（リズム）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-neptune.webp"
+      ],
+      "prompt": "STYLE: match the attached reference picture's art style - Neptune's magical bioluminescent deep sea, teal, cyan, deep blue and violet, glowing plankton and soft light rays, high-end anime film key-art quality, rich painterly detail, crisp edges, NOT photoreal, NOT 3D render. A vertical 3:4 retro-arcade GAME COVER ART (like the box art of an arcade game), dramatic and exciting, with a clean darker calm area across the upper third left empty for a title to be laid over it later, and a bright glowing focal scene in the lower two thirds. The scene: an underwater rhythm game: glowing jellyfish pulsing like speakers, concentric light rings and musical-note shaped bubbles, a stage of shells with spotlights. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    },
+    {
+      "id": "cover-shooting",
+      "ja": "海王星：表紙のないゲームの表紙（シューティング）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-neptune.webp"
+      ],
+      "prompt": "STYLE: match the attached reference picture's art style - Neptune's magical bioluminescent deep sea, teal, cyan, deep blue and violet, glowing plankton and soft light rays, high-end anime film key-art quality, rich painterly detail, crisp edges, NOT photoreal, NOT 3D render. A vertical 3:4 retro-arcade GAME COVER ART (like the box art of an arcade game), dramatic and exciting, with a clean darker calm area across the upper third left empty for a title to be laid over it later, and a bright glowing focal scene in the lower two thirds. The scene: an underwater shooting game: a sleek little glowing submarine-shaped craft (no pilot visible) firing bright light beams at drifting glowing orbs, bursts of light. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    },
+    {
+      "id": "cover-quiz",
+      "ja": "海王星：表紙のないゲームの表紙（クイズ）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-neptune.webp"
+      ],
+      "prompt": "STYLE: match the attached reference picture's art style - Neptune's magical bioluminescent deep sea, teal, cyan, deep blue and violet, glowing plankton and soft light rays, high-end anime film key-art quality, rich painterly detail, crisp edges, NOT photoreal, NOT 3D render. A vertical 3:4 retro-arcade GAME COVER ART (like the box art of an arcade game), dramatic and exciting, with a clean darker calm area across the upper third left empty for a title to be laid over it later, and a bright glowing focal scene in the lower two thirds. The scene: an underwater quiz show: a glowing stage made of shells with three big round glowing buttons, a giant question-mark-shaped coral sculpture (a shape, not a letter) and spotlights. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    },
+    {
+      "id": "book-paper",
+      "ja": "冥王星：開いた本の紙（紙の質感）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-pluto.webp"
+      ],
+      "prompt": "A single sheet of beautiful old storybook PAPER seen perfectly flat and straight-on, filling the whole picture edge to edge: warm ivory cream paper with a soft fibrous texture, very faint deckle, a gentle warm vignette towards the edges, a few tiny pale gold flecks. Completely blank, evenly lit, no fold, no shadow, no objects. Soft painterly anime-film rendering. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    },
+    {
+      "id": "book-corner",
+      "ja": "冥王星：本のページの金の角飾り（切り抜き）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-pluto.webp"
+      ],
+      "prompt": "ONE ornate antique GOLD CORNER ORNAMENT for a storybook page, an L-shaped filigree flourish with tiny stars, a crescent moon and snowflake curls, shiny gold leaf with soft highlights, shaped to fit the TOP-LEFT corner of a page (the two arms run along the top edge and the left edge). Seen flat from the front, centred, empty margin. Soft painterly anime-film rendering. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-saturn-cypher",
+      "ja": "ロゴの台座：土星：サイファー",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-saturn.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by a pastel vinyl record behind it, chrome microphone and sparkles, candy pink and lavender neon. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-saturn-race",
+      "ja": "ロゴの台座：土星：レコードレース",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-saturn.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by a checkered pastel finish flag, a vinyl record wheel and speed streaks, pastel rainbow colours. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-jupiter-party",
+      "ja": "ロゴの台座：木星：パーティー",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-jupiter.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by a golden crown, confetti, fireworks and forest leaves, warm gold and emerald green. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-jupiter-trip",
+      "ja": "ロゴの台座：木星：森の旅",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-jupiter.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by butterfly wings, ferns, little glowing mushrooms and a tiny propeller plane silhouette, emerald and amber. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-mercury-parade",
+      "ja": "ロゴの台座：水星：船のパレード",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mercury.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by a ship's wheel, aurora ribbons, lanterns and ocean waves, teal, aqua and moonlight silver. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-mercury-islands",
+      "ja": "ロゴの台座：水星：島めぐり",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mercury.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by a tiny tropical island with a palm, a compass rose and waves, aqua blue and sunny gold. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-mars-drivein",
+      "ja": "ロゴの台座：火星：空のドライブインシアター",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by a retro marquee with light bulbs, film reels and a neon star, hot pink, red and purple neon. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-mars-ufo",
+      "ja": "ロゴの台座：火星：UFOチェイス",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by a glossy flying saucer, light beams and neon stars, magenta, violet and chrome. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-venus-dial",
+      "ja": "ロゴの台座：金星：ダイヤルを回す",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-venus.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by an antique rose-gold radio dial with sound waves and music notes (shapes), sunset pink and peach. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-venus-surf",
+      "ja": "ロゴの台座：金星：雲のサーフィン",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-venus.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by a pastel surfboard, fluffy clouds and a curling cloud wave, sunset peach, coral and gold. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-neptune-aquarium",
+      "ja": "ロゴの台座：海王星：深海の水族館",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-neptune.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by an aquarium arch, jellyfish, bubbles and glowing coral, teal, cyan and violet. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-neptune-dive",
+      "ja": "ロゴの台座：海王星：潜水艦ダイブ",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-neptune.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by a little yellow submarine porthole, bubbles and a sonar ring, deep blue and teal with yellow. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-pluto-meteor",
+      "ja": "ロゴの台座：冥王星：本の流れ星",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-pluto.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by an open storybook with shooting stars streaming out, snowflakes and a crescent moon, midnight blue, silver and gold. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-pluto-sled",
+      "ja": "ロゴの台座：冥王星：雪原のそり",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-pluto.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by a wooden sled, aurora ribbons, lanterns and snowflakes, icy blue, green aurora and warm lantern gold. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-uranus-runway",
+      "ja": "ロゴの台座：天王星：ランウェイ",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-uranus.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by camera flash sparkles, a runway spotlight, hearts and a pastel planet ring, cotton-candy pink, lavender and gold. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "logo-uranus-walk",
+      "ja": "ロゴの台座：天王星：風船さんぽ",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-uranus.webp"
+      ],
+      "prompt": "ONE ornate decorative TITLE PLATE / emblem for a game mode's logo, seen flat from the front, wide horizontal shape, symmetric: a big empty smooth central banner area (one calm flat colour, clearly empty, where a title will be written later) framed by a bunch of shiny colourful balloons on curly strings, hearts and little stars, pastel pink, mint and butter yellow. Glossy, jewel-like, premium anime game logo quality, crisp clean edges, soft glow. The whole plate in frame, centred, empty margin. STYLE: match the attached reference picture's colours and mood. Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals.",
+      "cut": true
+    },
+    {
+      "id": "empty-saturn",
+      "ja": "作品が0〜1個のときの絵：saturn",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-saturn.webp"
+      ],
+      "prompt": "A gentle, welcoming EMPTY DISPLAY waiting for its first artwork, in the world of pastel candy clouds and vinyl records: a pastel record-shaped display stand with a blank glowing round frame, completely EMPTY in the middle (a plain soft glowing blank area where a picture will be shown later), softly spotlit from above, a few floating sparkles, a calm and hopeful mood, the surroundings fading softly to the edges. Vertical 3:4. STYLE: match the attached reference picture's art style, high-end anime film key-art quality, rich painterly detail, NOT photoreal. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    },
+    {
+      "id": "empty-jupiter",
+      "ja": "作品が0〜1個のときの絵：jupiter",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-jupiter.webp"
+      ],
+      "prompt": "A gentle, welcoming EMPTY DISPLAY waiting for its first artwork, in the world of a sunlit magical forest: an empty golden picture frame on a mossy easel among ferns and fireflies, completely EMPTY in the middle (a plain soft glowing blank area where a picture will be shown later), softly spotlit from above, a few floating sparkles, a calm and hopeful mood, the surroundings fading softly to the edges. Vertical 3:4. STYLE: match the attached reference picture's art style, high-end anime film key-art quality, rich painterly detail, NOT photoreal. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    },
+    {
+      "id": "empty-mercury",
+      "ja": "作品が0〜1個のときの絵：mercury",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mercury.webp"
+      ],
+      "prompt": "A gentle, welcoming EMPTY DISPLAY waiting for its first artwork, in the world of an aurora sea at night: an empty frame on a little wooden pier with lanterns, the aurora reflected on the water, completely EMPTY in the middle (a plain soft glowing blank area where a picture will be shown later), softly spotlit from above, a few floating sparkles, a calm and hopeful mood, the surroundings fading softly to the edges. Vertical 3:4. STYLE: match the attached reference picture's art style, high-end anime film key-art quality, rich painterly detail, NOT photoreal. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    },
+    {
+      "id": "empty-mars",
+      "ja": "作品が0〜1個のときの絵：mars",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp"
+      ],
+      "prompt": "A gentle, welcoming EMPTY DISPLAY waiting for its first artwork, in the world of a neon drive-in city: an empty glowing cinema screen frame with marquee light bulbs on a neon stage, completely EMPTY in the middle (a plain soft glowing blank area where a picture will be shown later), softly spotlit from above, a few floating sparkles, a calm and hopeful mood, the surroundings fading softly to the edges. Vertical 3:4. STYLE: match the attached reference picture's art style, high-end anime film key-art quality, rich painterly detail, NOT photoreal. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    },
+    {
+      "id": "empty-venus",
+      "ja": "作品が0〜1個のときの絵：venus",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-venus.webp"
+      ],
+      "prompt": "A gentle, welcoming EMPTY DISPLAY waiting for its first artwork, in the world of a sunset sea of clouds: an empty rose-gold radio-shaped frame floating on soft sunset clouds, completely EMPTY in the middle (a plain soft glowing blank area where a picture will be shown later), softly spotlit from above, a few floating sparkles, a calm and hopeful mood, the surroundings fading softly to the edges. Vertical 3:4. STYLE: match the attached reference picture's art style, high-end anime film key-art quality, rich painterly detail, NOT photoreal. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    },
+    {
+      "id": "empty-neptune",
+      "ja": "作品が0〜1個のときの絵：neptune",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-neptune.webp"
+      ],
+      "prompt": "A gentle, welcoming EMPTY DISPLAY waiting for its first artwork, in the world of a bioluminescent deep sea: an empty ornate arcade cabinet screen frame among glowing coral and jellyfish, completely EMPTY in the middle (a plain soft glowing blank area where a picture will be shown later), softly spotlit from above, a few floating sparkles, a calm and hopeful mood, the surroundings fading softly to the edges. Vertical 3:4. STYLE: match the attached reference picture's art style, high-end anime film key-art quality, rich painterly detail, NOT photoreal. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    },
+    {
+      "id": "empty-pluto",
+      "ja": "作品が0〜1個のときの絵：pluto",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-pluto.webp"
+      ],
+      "prompt": "A gentle, welcoming EMPTY DISPLAY waiting for its first artwork, in the world of a snowy library night: an empty open book on a lectern with blank glowing pages, lanterns and falling snow, completely EMPTY in the middle (a plain soft glowing blank area where a picture will be shown later), softly spotlit from above, a few floating sparkles, a calm and hopeful mood, the surroundings fading softly to the edges. Vertical 3:4. STYLE: match the attached reference picture's art style, high-end anime film key-art quality, rich painterly detail, NOT photoreal. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    },
+    {
+      "id": "empty-uranus",
+      "ja": "作品が0〜1個のときの絵：uranus",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "quality": "medium",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-uranus.webp"
+      ],
+      "prompt": "A gentle, welcoming EMPTY DISPLAY waiting for its first artwork, in the world of a pastel fashion street: an empty boutique display window frame with a pastel awning, hearts and balloons, completely EMPTY in the middle (a plain soft glowing blank area where a picture will be shown later), softly spotlit from above, a few floating sparkles, a calm and hopeful mood, the surroundings fading softly to the edges. Vertical 3:4. STYLE: match the attached reference picture's art style, high-end anime film key-art quality, rich painterly detail, NOT photoreal. No text, no letters, no numbers, no logos, no watermark, no UI. No people, no characters, no animals."
+    }
+  ]
+}
