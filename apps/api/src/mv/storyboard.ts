@@ -175,7 +175,7 @@ export function normalizeStory(p: Partial<StoryPlan>, i: StoryInput): StoryPlan 
   return { note: (p.note || '').slice(0, 160) || rule.note, style, scenes, lyrics };
 }
 
-const SCHEMA = {
+export const STORY_SCHEMA = {
   type: 'OBJECT',
   properties: {
     note: { type: 'STRING', description: 'one friendly sentence in casual Japanese, like a buddy, about the story of the MV' },
@@ -203,12 +203,11 @@ const SCHEMA = {
   required: ['note', 'style', 'scenes', 'lyrics'],
 };
 
-/** Ask Gemini (Flash-Lite) for the storyboard; falls back to the rule storyboard. */
-export async function planStory(i: StoryInput, apiKey: string | undefined, model: string): Promise<StoryPlan> {
-  if (!apiKey && !runwareKeyFromEnv()) return ruleStory(i);
+/** the storyboard request (exported: the model bake-off sends exactly this) */
+export function storyPrompt(i: StoryInput): string {
   const n = sceneCount(i);
   const beat = 60 / (i.bpm || 100);
-  const prompt = [
+  return [
     'You are a brilliant anime music video director (kids-friendly app). Write the storyboard of a square anime MV; every scene becomes one anime picture.',
     `Song: "${i.title}", ${i.seconds.toFixed(1)} seconds, ${Math.round(i.bpm)} BPM (one beat = ${beat.toFixed(3)} s). Music: ${i.music || 'pop'}.`,
     i.lyrics.length ? `Lyric lines (start second [section]: text):\n${i.lyrics.map((l) => `${l.t.toFixed(1)} [${l.chorus ? 'chorus' : 'verse'}]: ${l.text}`).join('\n')}` : 'Instrumental, no lyrics.',
@@ -219,13 +218,19 @@ export async function planStory(i: StoryInput, apiKey: string | undefined, model
     'Verses calm (NONE, MINIMAL_CHILL lyrics); chorus big (close-ups, dynamic angles, low angle, SPEED_LINES, ZOOM_BURST / STROBO_FLASH lyrics; GLITCH / SHAKE_HARD only for loud rock or electronic songs). Vary shot sizes (wide, full body, upper body, close-up) and angles (from the side, from behind, from above, low angle, looking back) — never two front-facing shots in a row; vary places and light. End with a memorable closing image.',
     `Scene durations are whole beats and add up to ${i.seconds.toFixed(1)} seconds. Give exactly ${i.lyrics.length} lyric effects.`,
   ].join('\n');
+}
+
+/** Ask the model for the storyboard; falls back to the rule storyboard. */
+export async function planStory(i: StoryInput, apiKey: string | undefined, model: string): Promise<StoryPlan> {
+  if (!apiKey && !runwareKeyFromEnv()) return ruleStory(i);
+  const prompt = storyPrompt(i);
   try {
     const res = await geminiFetch(gemini(model), {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey ?? '' },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.7, maxOutputTokens: 8192 },
+        generationConfig: { responseMimeType: 'application/json', responseSchema: STORY_SCHEMA, temperature: 0.7, maxOutputTokens: 8192 },
       }),
       signal: AbortSignal.timeout(60_000),
     });
