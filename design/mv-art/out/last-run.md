@@ -1,40 +1,22 @@
-# UI art — 2026-12-08T01:30:04.943Z
+# UI art — 2026-12-08T01:38:03.291Z
 
-openai:gpt-image@2.5-sunburst, bytedance:seedream@5.0-flash / 36枚 / 約253円
+openai:gpt-image@2.5-sunburst / 18枚 / 約257円
 
-- ✅ mikiemv/hx/cafe-diag-to-aisle-r7a
-- ✅ mikiemv/hx/cafe-diag-to-aisle-r7b
-- ✅ mikiemv/hx/cafe-diag-to-yui-r7a
-- ✅ mikiemv/hx/cafe-diag-to-yui-r7b
-- ✅ mikiemv/hx/cafe-side-r7a
-- ✅ mikiemv/hx/cafe-side-r7b
-- ✅ mikiemv/hx/p1-05-15-souta-shock-r7a
-- ✅ mikiemv/hx/p1-05-15-souta-shock-r7b
-- ✅ mikiemv/hx/p1-05-18-souta-envelope-r7a
-- ✅ mikiemv/hx/p1-05-18-souta-envelope-r7b
-- ✅ mikiemv/hx/p1-06-oishii-w-r7a
-- ✅ mikiemv/hx/p1-06-oishii-w-r7b
-- ✅ mikiemv/hx/p1-06-wince-r7a
-- ✅ mikiemv/hx/p1-06-wince-r7b
-- ✅ mikiemv/hx/p1-06-yui-laugh-b-r7a
-- ✅ mikiemv/hx/p1-06-yui-laugh-b-r7b
-- ✅ mikiemv/hx/p2-12-02r-rina-r7a
-- ✅ mikiemv/hx/p2-12-02r-rina-r7b
-- ✅ mikiemv/hx/p2-14-03-rina-r7a
-- ✅ mikiemv/hx/p2-14-03-rina-r7b
-- ✅ mikiemv/hx/p2-17-01-empty-r7a
-- ✅ mikiemv/hx/p2-17-01-empty-r7b
-- ✅ mikiemv/hx/p2-17-03-shock-r7a
-- ✅ mikiemv/hx/p2-17-03-shock-r7b
-- ✅ mikiemv/hx/p2-17-06-monitor-r7a
-- ✅ mikiemv/hx/p2-17-06-monitor-r7b
-- ✅ mikiemv/hx/p2-18-07-glow-r7a
-- ✅ mikiemv/hx/p2-18-07-glow-r7b
-- ✅ mikiemv/hx/p2-19-04-souta-haze-r7a
-- ✅ mikiemv/hx/p2-19-04-souta-haze-r7b
-- ✅ mikiemv/hx/p2-r09-rina-cu-r7a
-- ✅ mikiemv/hx/p2-r09-rina-cu-r7b
-- ✅ mikiemv/hx/s7-12-drawface-r7a
-- ✅ mikiemv/hx/s7-12-drawface-r7b
-- ✅ mikiemv/hx/s7-21-bitter-r7a
-- ✅ mikiemv/hx/s7-21-bitter-r7b
+- ✅ mikiemv/hx/c6-r01-ots-yui-r8a
+- ✅ mikiemv/hx/c6-r01-ots-yui-r8b
+- ✅ mikiemv/hx/c6-r02-two-window-r8a
+- ✅ mikiemv/hx/c6-r02-two-window-r8b
+- ✅ mikiemv/hx/c6-r03-mikie-profile-r8a
+- ✅ mikiemv/hx/c6-r03-mikie-profile-r8b
+- ✅ mikiemv/hx/c6-r04-low-drink-r8a
+- ✅ mikiemv/hx/c6-r04-low-drink-r8b
+- ✅ mikiemv/hx/c6-r09-mikie-med-side-r8a
+- ✅ mikiemv/hx/c6-r09-mikie-med-side-r8b
+- ✅ mikiemv/hx/c6-sit-side-r8a
+- ✅ mikiemv/hx/c6-sit-side-r8b
+- ✅ mikiemv/hx/p1-06-friendA-laugh-r8a
+- ✅ mikiemv/hx/p1-06-friendA-laugh-r8b
+- ✅ mikiemv/hx/s7-03-friendA-b-r8a
+- ✅ mikiemv/hx/s7-03-friendA-b-r8b
+- ✅ mikiemv/hx/s7-24-mikiefront-r8a
+- ✅ mikiemv/hx/s7-24-mikiefront-r8b
