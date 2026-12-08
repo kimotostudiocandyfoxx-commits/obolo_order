@@ -61,7 +61,7 @@ function set(tag: string, person: P, colour: string, planet: string, o: { model?
 }
 
 /** the 8 designs of a pull in ONE 4×2 picture (the old sheet layout): the shared parts once, a short line per design */
-function sheet(person: P, colour: string, planet: string) {
+function sheet(person: P, colour: string, planet: string, tag = 'bo-sheet', w = 1920, h = 1280) {
   const p = PEOPLE[person];
   const lean = leanOf(undefined, p.guess);
   const f = PLANET_FLAVOURS[planet];
@@ -70,12 +70,12 @@ function sheet(person: P, colour: string, planet: string) {
   const designs = GACHA_TEMPLATES.map((t, i) => `${i + 1}) ${t.signature}`).join('; ');
   const cut = lean === 'cute' ? 'Cute cut: skirts or short dresses, frills, bows.' : lean === 'cool' ? 'Cool cut: sharp, trousers, boots.' : 'Unisex cut.';
   add({
-    id: `bo-sheet-${person}-${colour}-${planet}`,
+    id: `${tag}-${person}-${colour}-${planet}`,
     ja: `${p.ja} ${colour}/${planet} 8体を1枚`,
     model: GPT,
     quality: 'medium',
-    w: 1920,
-    h: 1280,
+    w,
+    h,
     refs: [ref(person)],
     prompt:
       `A character sheet: the SAME person drawn 8 times in a 4×2 grid, 8 different outfits, each FULL BODY head to shoes, evenly spaced, not overlapping; modest, no text, letters or logos, original designs. ` +
@@ -123,7 +123,14 @@ if (process.argv[2] !== 'edits') {
   set('r2', 'c', 'blue', 'neptune', { only: ['agent', 'witch', 'beast', 'idol'] });
 } else {
   // pass 2: keep pass 1 as it is (painted ids are skipped), add the head swaps on the masters
-  items.push(...(old.items as Record<string, unknown>[]));
+  items.push(...(old.items as Record<string, unknown>[]).filter((x) => !String(x.id).startsWith('te-') && !String(x.id).startsWith('bo-sheetxl')));
+  // the 8-up sheet came out strong and cheap at 1920×1280 (480×640 a look): again at 2880×1920 (720×960 a look, what the app shows)
+  sheet('b', 'blue', 'neptune', 'bo-sheetxl', 2880, 1920);
+  sheet('c', 'white', 'earth', 'bo-sheetxl', 2880, 1920);
+  // the one prompt iteration on the weakest set (green/Pluto: the idol came with a lantern-and-books scene around her):
+  // no scenery in the background line, Pluto's library worn as charms, not shown
+  items.splice(0, items.length, ...items.filter((x) => !String(x.id).startsWith('r2b-')));
+  set('r2b', 'e', 'green', 'pluto', { only: ['idol', 'agent', 'witch', 'knight'] });
   const swaps: [string, LookLean, P][] = [
     ['neptune-v2-agent', 'cool', 'b'],
     ['neptune-v2-beast', 'mix', 'b'],

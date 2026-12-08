@@ -34,6 +34,8 @@ import { getApi } from '@/lib/api';
 import type { DachiGroupView, DachiHistoryRow } from '@obolo/shared';
 import { CreateGroupSheet, GroupLantern, type GroupFriend } from '@/components/dachi/GroupSheets';
 import { groupThreadId } from '@/lib/dachi/groupThread';
+import { useHeads, type Head } from '@/lib/talk/figureBox';
+import { BluenaCarousel } from '@/components/bluena/BluenaCarousel';
 import { whenShort } from './DachiHistory';
 
 /** the Moon chat's three tabs (client 2026-11-24), kept in the URL as ?tab= (none = {bati}) */
@@ -349,6 +351,30 @@ export function BluenaDevice({ onClose, onSend, sendTo, onView, dachi = null }: 
         </header>
         {/* R18: the room, calm and small (a row of bags, 1袋 = 1GB; no numbers) */}
         <StorageBar className="-mt-1.5 mb-1.5 px-4" />
+        {/* client 2026-12-08: in a talk, Bluena opens as an orbit of cards (BluenaCarousel) — the planets' kept works
+            stay one tap above it; elsewhere the list as before */}
+        {send ? (
+          <>
+            {sendTo === 'dachi' && dachi && (
+              <div className="pointer-events-auto px-4 pt-1">
+                <button
+                  onClick={() => {
+                    window.dispatchEvent(new CustomEvent('obolo:dachi-kept', { detail: { to: dachi } }));
+                    onClose();
+                  }}
+                  className="flex min-h-[44px] w-full items-center gap-2.5 rounded-2xl border border-[rgba(240,215,150,.35)] bg-[linear-gradient(90deg,rgba(240,215,150,.16),rgba(16,22,64,.55))] px-3.5 text-left text-[14px] font-bold text-amber-50 backdrop-blur"
+                  data-testid="bluena-kept"
+                >
+                  <span className="text-amber-300">★</span>
+                  <span className="flex-1">惑星でキープした作品</span>
+                  <span className="text-[12px] text-amber-100/70">ひらく ›</span>
+                </button>
+              </div>
+            )}
+            <BluenaCarousel items={withStars} onSend={send} onClose={onClose} onView={(x) => onView({ key: `${x.kind}:${x.id}`, work: x.work, title: x.title || x.work.title || x.work.prompt || KIND_WORD[x.work.kind], createdAt: x.createdAt, mark: { kind: x.kind, id: x.id } })} />
+          </>
+        ) : (
+          <>
         {/* the search box, ★, 〔姿とバティ〕 */}
         <div className="pointer-events-auto flex items-center gap-1.5 px-4">
           <label className="flex h-9 min-w-0 flex-1 items-center gap-1.5 rounded-full border border-[rgba(210,220,255,.3)] bg-[rgba(16,22,64,.6)] px-3 backdrop-blur">
@@ -426,17 +452,14 @@ export function BluenaDevice({ onClose, onSend, sendTo, onView, dachi = null }: 
                   </span>
                 </button>
                 <StarButton kind={x.kind} id={x.id} onRing={(at) => ring.open(x.kind, x.id, at)} />
-                {send && (
-                  <button onClick={() => send(x.work)} className="shrink-0 rounded-full border border-[rgba(210,220,255,.35)] bg-[rgba(10,14,44,.55)] px-2.5 py-1 text-[11px] font-bold text-[#dfe4ff]/90 backdrop-blur" data-testid="bluena-send">
-                    送る
-                  </button>
-                )}
               </li>
             ))}
           </ul>
           {/* Moon UI round 3: the empty line under the 📎 tile (it read as if the tile were empty too) */}
           {found !== null && !shown.length && !(clipsShown && (clips?.length ?? 0) > 0) && <p className="py-8 text-center text-[13.5px] leading-relaxed text-white/75 [text-shadow:0_1px_4px_#000]">{q || starOnly || kind !== 'all' ? 'みつからなかった' : 'つくった作品と、惑星で★した作品が、ここにたまるよ'}</p>}
         </div>
+          </>
+        )}
       </div>
       {ring.node}
       {shelf && (
@@ -495,69 +518,6 @@ const BOX = 0.78;
  * fractions of the picture, with its natural aspect (width / height) — so the unread dot sits by the head, not in the
  * picture's empty padding. Measured once per picture on a small canvas.
  */
-type Head = { top: number; cx: number; aspect: number; /** the figure's opaque box: left, right, bottom (fractions) */ l: number; r: number; b: number };
-const HEADS = new Map<string, Head | Promise<Head | null>>();
-function headOf(src: string): Promise<Head | null> {
-  const got = HEADS.get(src);
-  if (got) return Promise.resolve(got);
-  const p = new Promise<Head | null>((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const w = 64;
-        const h = Math.max(1, Math.round((64 * img.naturalHeight) / Math.max(1, img.naturalWidth)));
-        const c = document.createElement('canvas');
-        c.width = w;
-        c.height = h;
-        const g = c.getContext('2d', { willReadFrequently: true });
-        if (!g) return resolve(null);
-        g.drawImage(img, 0, 0, w, h);
-        const d = g.getImageData(0, 0, w, h).data;
-        let top = -1;
-        let cx = 0.5;
-        let l = w;
-        let r = -1;
-        let b = -1;
-        for (let y = 0; y < h; y++) {
-          let lo = -1;
-          let hi = -1;
-          for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) (lo < 0 && (lo = x), (hi = x));
-          if (lo < 0) continue;
-          if (top < 0) (top = y), (cx = (lo + hi + 1) / 2 / w);
-          l = Math.min(l, lo);
-          r = Math.max(r, hi);
-          b = y;
-        }
-        if (top < 0) return resolve(null);
-        const head = { top: top / h, cx, aspect: img.naturalWidth / Math.max(1, img.naturalHeight), l: l / w, r: (r + 1) / w, b: (b + 1) / h };
-        HEADS.set(src, head);
-        resolve(head);
-      } catch {
-        resolve(null);
-      }
-    };
-    img.onerror = () => resolve(null);
-    img.src = src;
-  });
-  HEADS.set(src, p as Promise<Head | null>);
-  return p;
-}
-function useHeads(srcs: string[]) {
-  const [heads, setHeads] = useState<Record<string, Head>>({});
-  const key = srcs.join('|');
-  useEffect(() => {
-    let live = true;
-    for (const src of new Set(srcs))
-      void headOf(src).then((h) => {
-        if (live && h) setHeads((was) => (was[src] ? was : { ...was, [src]: h }));
-      });
-    return () => {
-      live = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return heads;
-}
 
 /** where a figure's picture lies in its W × H box (contained, at the bottom) and the unread dot by its head */
 function pictureIn(W: number, H: number, hd: Head | undefined) {

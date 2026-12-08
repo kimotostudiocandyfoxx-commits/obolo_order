@@ -223,6 +223,7 @@ import { findOrderPass, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, O
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import type { WorkScope } from '@obolo/shared';
 import type { DachiGroupView } from '@obolo/shared';
+import { ruleBluenaQuery } from '@obolo/shared';
 import { BatiAssistBody, lineOf, ruleAct, showRuleAct, type BatiAct } from '@obolo/shared';
 import { autoRecordColour, DAY2_COLOUR_KEY } from '@obolo/shared';
 import { asksForPicture } from '@obolo/shared';
@@ -2572,6 +2573,11 @@ export class DemoApi implements Api {
       admin: g.admins.includes(me),
       createdAt: g.createdAt,
     };
+  }
+  /** the demo has no model: the rules (shared/bluenaSearch.ts) */
+  async bluenaQuery(text: string) {
+    await sleep(250);
+    return { query: ruleBluenaQuery(text), by: 'rules' as const };
   }
   async dachiGroups() {
     const me = this.uid();

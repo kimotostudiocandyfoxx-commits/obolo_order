@@ -6,6 +6,7 @@ import { ruleBeats, talkChunks, talkPlain, talkRuns, talkSentences, type TalkMar
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Figure, TALK_CSS, type FigureState } from './Figure';
 import { AppThreads, HereThreads, type TalkThread } from './TalkThreads';
+import { mangaRuns, type MoodShape, type TypeLevel } from '@/lib/talk/mangaType';
 import type { SpiralRow } from '@/components/finds/SpiralList';
 import { SELF_TONES, TONES, toneOf, type TalkTone } from '@/lib/talk/looks';
 import { CAMERA, type Direction, type Move } from '@/lib/talk/direction';
@@ -122,6 +123,10 @@ export type TalkItem = {
   pose?: string;
   /** client 2026-12-08: the ダチ talk's text effect by mood (lib/talk/chatFx.ts), played once when it is the newest */
   fx?: ChatTextFx;
+  /** client 2026-12-08: the 演出 typography (つよめ manga, ふつう mild; none at ひかえめ — lib/talk/mangaType.ts) */
+  type?: TypeLevel;
+  /** client 2026-12-08: the bubble's shape by the mood when the words gave none (nervous wobbly, gentle soft…) */
+  moodShape?: MoodShape;
   /** client 2026-12-08: the viewer's ギャグ — a manga symbol (and its word) by the newest bubble */
   gag?: GagFx;
 };
@@ -247,6 +252,7 @@ export function TalkScene({
   onTap,
   voice,
   noMute = false,
+  behind,
   dock,
   transparent = false,
   stageStyle,
@@ -357,6 +363,8 @@ export function TalkScene({
   voice?: { who: string | null; level?: () => number };
   /** the page has its own mute button */
   noMute?: boolean;
+  /** client 2026-12-08: a layer over the place and under the people (a strong moment's backdrop — components/dachi/BeatLayer) */
+  behind?: ReactNode;
   /** px kept free at the bottom (the answers under the talk); default 110 (64 with the keyboard) */
   dock?: number;
   /** no background of its own: the scene behind shows through (the story's stills and motions) */
@@ -1239,6 +1247,8 @@ export function TalkScene({
         </div>
       )}
 
+      {behind && <div className="pointer-events-none absolute inset-0">{behind}</div>}
+
       {/* the top bar (small): the conversations at the left, the partner's name, the mute and Bluena at the right */}
       {bar ? (
         <div className="absolute inset-x-0 z-[20]" style={{ top }}>
@@ -1372,7 +1382,7 @@ export function TalkScene({
           const motion = { animation: g ? `talk-exit .6s ease-in forwards` : enter && !reduced ? `talk-enter .7s cubic-bezier(.2,.8,.25,1) both` : arriving && p.self ? 'talk-arrive 1.1s ease-out both' : undefined, ['--ex' as string]: `${(g ? g.side : enter) === 'l' ? -w * 0.6 : w * 0.6}px` };
           const casting = castBy === p.id && !past && !g;
           return (
-            <div key={p.id} data-casting={casting ? '1' : undefined} className={`absolute flex -translate-x-1/2 items-end justify-center transition-[bottom,left,height,filter] ${arriving || (wasFirst.current && !firstPerson) ? 'duration-[900ms] ease-out' : 'duration-300'}`} style={{ ...(ots && !p.self && !arriving ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), left: `${s.x * 100}%`, bottom: s.bottom, width: `${s.w * 100}%`, height: s.h, zIndex: speaking ? 5 : s.z, filter: [s.dim ? 'brightness(.68) saturate(.85)' : '', ag?.blur ? `blur(${ag.blur}px)` : ots && p.self ? OTS_BACK.filter : ''].join(' ').trim() || undefined, opacity: ag?.hide ? 0 : undefined, transitionDuration: angle || lastAngled.current ? (shotChanged ? '0ms' : undefined) : undefined, ...(ots && !p.self && !angle ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...motion }}>
+            <div key={p.id} data-talk-person={p.id} data-casting={casting ? '1' : undefined} className={`absolute flex -translate-x-1/2 items-end justify-center transition-[bottom,left,height,filter] ${arriving || (wasFirst.current && !firstPerson) ? 'duration-[900ms] ease-out' : 'duration-300'}`} style={{ ...(ots && !p.self && !arriving ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), left: `${s.x * 100}%`, bottom: s.bottom, width: `${s.w * 100}%`, height: s.h, zIndex: speaking ? 5 : s.z, filter: [s.dim ? 'brightness(.68) saturate(.85)' : '', ag?.blur ? `blur(${ag.blur}px)` : ots && p.self ? OTS_BACK.filter : ''].join(' ').trim() || undefined, opacity: ag?.hide ? 0 : undefined, transitionDuration: angle || lastAngled.current ? (shotChanged ? '0ms' : undefined) : undefined, ...(ots && !p.self && !angle ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...motion }}>
               {arriving && p.self && <ArrivalMotes />}
               {casting && !reduced && (
                 // the cast: light from its hands toward the middle of the place (where the bowl is)
@@ -1788,7 +1798,7 @@ function Bubble({
   const bg = glass ? GLASS_FILL : tone.b;
   const ink = tone.ink;
   const line = tone.line;
-  const shape = beat?.shape ?? 'round';
+  const shape: TalkShape | MoodShape = beat?.shape && beat.shape !== 'round' ? beat.shape : (item.moodShape ?? beat?.shape ?? 'round');
   const entry = beat && beat.key >= 0 && beat.in && beat.in !== 'pop' && !past ? beat.in : null;
   const entryAnim = entry === 'slam' ? 'talk-slam .5s cubic-bezier(.2,1.7,.4,1)' : entry === 'slow' ? 'talk-slowin .9s ease-out' : entry === 'shake' ? 'talk-shakeb .45s ease-in-out' : undefined;
   // the shapes (design/talk/proto.html): a jagged shout, a puffy musing cloud, a dotted whisper in a soft hand
@@ -1817,7 +1827,11 @@ function Bubble({
         ? { borderRadius: '46% 54% 50% 50%/62% 58% 42% 38%' }
         : shape === 'whisper'
           ? { borderStyle: 'dashed', boxShadow: '0 6px 16px rgba(4,8,30,.25)', opacity: 0.95 }
-          : {},
+          : shape === 'wobble'
+            ? { borderRadius: '30px 18px 34px 16px / 18px 32px 16px 30px', animation: 'talk-wobble 2.4s ease-in-out infinite' }
+            : shape === 'soft'
+              ? { borderRadius: 30, boxShadow: `${(box0Shadow(story, who?.self))}, 0 0 18px ${line}33` }
+              : {},
   );
   // R12: only relics (a file, a work, a lone URL): no bubble, they float on the sender's side
   const relics = item.relics?.length ? <RelicCluster mine={mine} fan={item.relicFan}>{item.relics}</RelicCluster> : null;
@@ -1863,7 +1877,7 @@ function Bubble({
           {item.voice?.plainUrl && !clamp && <SoundNote ink={ink} onChange={onReplay} />}
           {item.text && (
             <p className={`whitespace-pre-line ${clamp ? 'line-clamp-2' : ''} ${item.voice ? 'mt-1 text-[12.5px] opacity-75' : ''}`}>
-              <Marked text={item.text} upto={shown} />
+              {item.type && !clamp ? <MangaText text={item.text} level={item.type} upto={shown} /> : <Marked text={item.text} upto={shown} />}
               {shown != null && <i className="ml-0.5 inline-block h-[1em] w-[6px] rounded-[2px] align-[-2px] opacity-50" style={{ background: 'currentColor', animation: 'talk-caret .8s steps(2) infinite' }} />}
               {item.live && <i className="ml-0.5 inline-block h-[1em] w-[6px] rounded-[2px] align-[-2px] opacity-50" style={{ background: 'currentColor', animation: 'talk-caret .8s steps(2) infinite' }} />}
             </p>
@@ -2101,3 +2115,48 @@ export function TonePicker({ onPick, current, inline = false }: { onPick: (id: s
     </div>
   );
 }
+
+/** the plain bubble's shadow (the soft shape adds a glow to it) */
+function box0Shadow(story: boolean, self?: boolean) {
+  return story ? (self ? '0 6px 22px rgba(230,170,70,.35)' : '0 8px 26px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.07)') : '0 1px 0 rgba(255,255,255,.7) inset,0 8px 22px rgba(4,8,30,.32)';
+}
+
+/**
+ * client 2026-12-08 — 演出 typography (lib/talk/mangaType.ts): kanji big, hiragana small, ！？ big and tilted, a few
+ * words moved by what they mean. `upto`: the words come out (characters shown so far; the rest keeps its place).
+ */
+function MangaText({ text, level, upto }: { text: string; level: TypeLevel; upto?: number }) {
+  const runs = mangaRuns(text, level);
+  let left = upto ?? Infinity;
+  return (
+    <>
+      <style href="talk-manga" precedence="default">{MANGA_CSS}</style>
+      {runs.map((r, k) => {
+        const n = [...r.text].length;
+        const shownText = left >= n ? r.text : [...r.text].slice(0, Math.max(0, left)).join('');
+        const hidden = left >= n ? '' : [...r.text].slice(Math.max(0, left)).join('');
+        left -= n;
+        return (
+          <span key={k} className={r.fx ? `tmFx tm-${r.fx}` : undefined} style={{ fontSize: `${r.scale}em`, fontWeight: r.weight, lineHeight: 1.25, display: r.tilt || r.fx ? 'inline-block' : undefined, rotate: r.tilt ? `${r.tilt}deg` : undefined, animationDelay: `${(k % 4) * 0.12}s` }}>
+            {shownText}
+            {hidden && <span className="opacity-0">{hidden}</span>}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+const MANGA_CSS = `
+.tmFx{will-change:transform}
+.tm-shake{animation:tm-shake .5s steps(5) 2}
+@keyframes tm-shake{0%,100%{translate:0 0}25%{translate:-1.5px .5px}50%{translate:1.5px -.5px}75%{translate:-1px 0}}
+.tm-bounce{animation:tm-bounce .9s cubic-bezier(.3,1.6,.5,1) 1}
+@keyframes tm-bounce{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-.28em) scale(1.08)}70%{transform:translateY(0) scale(.98)}100%{transform:none}}
+.tm-glow{text-shadow:0 0 .4em color-mix(in srgb,currentColor 45%,#ffe6a8),0 0 .9em rgba(255,214,140,.35)}
+.tm-impact{animation:tm-impact .42s cubic-bezier(.2,1.8,.4,1) 1;letter-spacing:.02em}
+@keyframes tm-impact{0%{transform:scale(1.7);opacity:0;filter:blur(2px)}60%{transform:scale(.94);opacity:1;filter:none}100%{transform:none}}
+.tm-sparkle{background:linear-gradient(100deg,var(--talk-ink,#1a1640) 35%,#e8b54a 50%,var(--talk-ink,#1a1640) 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:tm-sheen 2.4s ease-in-out 2}
+@keyframes tm-sheen{from{background-position:100% 0}to{background-position:-50% 0}}
+@keyframes talk-wobble{0%,100%{border-radius:30px 18px 34px 16px / 18px 32px 16px 30px}50%{border-radius:18px 30px 20px 32px / 30px 18px 32px 18px}}
+@media (prefers-reduced-motion: reduce){.tmFx{animation:none!important}}
+`;
