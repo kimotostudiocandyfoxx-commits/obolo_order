@@ -78,6 +78,7 @@ function Harness() {
       <TalkScene people={people} items={items} place={PLACE_BG.moon} top={0} bar={{ title: 'ソラ' }} noMute behind={<BeatBackdrop beat={beat.now} />} />
       <BeatLayer beat={beat.now} onDone={beat.clear} />
       <ChatFxLayer shot={fx.shot} onDone={fx.clear} />
+      {bare && <button onClick={() => play(n)} className="absolute bottom-0 left-0 z-[60] h-2 w-2 opacity-0" data-testid="replay" aria-label="もう一回" />}
       {!bare && (
         <div className="absolute inset-x-0 bottom-0 z-[60] flex flex-wrap gap-1 bg-black/60 p-2 text-[11px]">
           {LINES.map(([, t], k) => (

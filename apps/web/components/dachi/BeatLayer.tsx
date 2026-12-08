@@ -140,13 +140,20 @@ export function BeatBackdrop({ beat }: { beat: Beat | null }) {
   }, [beat?.key]);
   const b = beat?.recipe.backdrop;
   if (!beat || !b) return null;
-  const art = chatfxArt(`bg-${b.kind}`, b.variant);
+  // the second look is its own painting when there is one (<id>-b), else the first one varied (VARIANT_LOOK)
+  const art = chatfxArt(`bg-${b.kind}`, variantIndex(b.kind, b.variant) === 1 ? 'b' : 'a');
   return (
     <div className="absolute inset-0" style={{ opacity: out ? 0 : 1, transition: 'opacity .6s ease', animation: 'beat-in .45s ease-out both' }} data-testid="beat-backdrop" data-backdrop={`${b.kind}:${b.variant}`}>
       <style href="beat-layer" precedence="default">{BEAT_CSS}</style>
       {art ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={art} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: 'center 30%', animation: reduced() ? undefined : 'beat-push 4s ease-out both' }} />
+        <img
+          src={art}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+          // one painting, three looks: its own, mirrored with a warmer light, framed higher and cooler
+          style={{ objectPosition: VARIANT_LOOK[variantIndex(b.kind, b.variant)].pos, transform: VARIANT_LOOK[variantIndex(b.kind, b.variant)].flip ? 'scaleX(-1)' : undefined, filter: VARIANT_LOOK[variantIndex(b.kind, b.variant)].filter, animation: reduced() ? undefined : 'beat-push 4s ease-out both' }}
+        />
       ) : (
         <div className={`absolute inset-0 bd-${b.kind} bd-${b.kind}-${b.variant}`} />
       )}
@@ -156,6 +163,14 @@ export function BeatBackdrop({ beat }: { beat: Beat | null }) {
     </div>
   );
 }
+
+const VARIANT_LOOK = [
+  { pos: 'center 30%', flip: false, filter: undefined },
+  { pos: 'center 40%', flip: true, filter: 'hue-rotate(-12deg) saturate(1.08) brightness(1.04)' },
+  { pos: 'center 18%', flip: false, filter: 'hue-rotate(14deg) saturate(.95)' },
+] as const;
+const BD_VARIANTS: Record<string, string[]> = { celebrate: ['clouds', 'fireworks', 'golden'], storm: ['thunder', 'lamp', 'sea'], love: ['lanterns', 'blossom', 'glow'], surprise: ['impact', 'lines', 'flash'], magic: ['circle', 'aurora', 'starfall'], laugh: ['pop', 'streamers', 'bubbles'] };
+const variantIndex = (kind: string, v: string) => Math.max(0, (BD_VARIANTS[kind] ?? []).indexOf(v)) % 3;
 
 // ── face overlays (vector: crisp at any size, one stroke weight, the temple palette) ──
 
@@ -170,8 +185,13 @@ function FaceOverlay({ kind, variant, pl }: { kind: string; variant: string; pl:
   const c = at(pl, cx, eyeY);
   // the gag faces are bigger than the face itself (the head "scales up", the mouth overflows): 2.2× at the face
   const big = kind === 'gagmouth' || kind === 'heroic' ? 2.2 : 1.5;
-  const box: CSSProperties = { position: 'absolute', left: c.x - (hw * big) / 2, top: c.y - hh * 0.55 * (big / 1.5), width: hw * big, height: hh * 1.6 * (big / 1.5) };
   const art = chatfxArt(kind === 'gagmouth' ? 'fx-gag-face' : kind === 'heroic' ? 'fx-heroic-eyes' : kind === 'tears' ? 'fx-tears' : '', variant);
+  // a painted part is square with its eyes in the middle (tears: at the top) — centred on the eyes; the vector ones
+  // keep their own frame (eyes a third down)
+  const side = hw * big;
+  const box: CSSProperties = art
+    ? { position: 'absolute', left: c.x - side / 2, top: kind === 'tears' ? c.y - side * 0.08 : c.y - side / 2, width: side, height: side }
+    : { position: 'absolute', left: c.x - side / 2, top: c.y - hh * 0.55 * (big / 1.5), width: side, height: hh * 1.6 * (big / 1.5) };
   return (
     <div style={box} className="beat-face" data-face={kind}>
       {art ? (
@@ -266,7 +286,8 @@ function FaceOverlay({ kind, variant, pl }: { kind: string; variant: string; pl:
 const SINGLE: ArmKind[] = ['muscle-thumbs', 'muscle-ok', 'muscle-peace', 'muscle-fist'];
 function Arms({ kind, variant, pl }: { kind: ArmKind; variant: string; pl: Place }) {
   const src = chatfxArt(`arm-${kind.replace('muscle-', 'muscle-')}`, variant);
-  const tinted = useTinted(src, pl);
+  // (the robot's chrome is never tinted; the others take the person's skin and clothes)
+  const tinted = useTinted(src, pl, kind !== 'robot');
   if (!src || !tinted) return null;
   const h = pl.head;
   const sy = h?.shoulder ?? 0.33;
@@ -287,10 +308,11 @@ function Arms({ kind, variant, pl }: { kind: ArmKind; variant: string; pl: Place
 
 /** the arm picture tinted to the person: the skin by their neck's colour, the white cuff by their clothes' (cached) */
 const TINTS = new Map<string, string>();
-function useTinted(src: string | null, pl: Place): string | null {
+function useTinted(src: string | null, pl: Place, tint = true): string | null {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     if (!src) return;
+    if (!tint) return setUrl(src);
     const skin = sampleAt(pl.img, pl.head?.headCx ?? 0.5, ((pl.head?.neck ?? 0.3) + (pl.head?.top ?? 0.05)) / 2 + 0.02);
     const cloth = sampleAt(pl.img, pl.head?.headCx ?? 0.5, (pl.head?.shoulder ?? 0.35) + 0.08);
     const key = `${src}|${skin.join(',')}|${cloth.join(',')}`;
@@ -338,7 +360,7 @@ function useTinted(src: string | null, pl: Place): string | null {
     return () => {
       live = false;
     };
-  }, [src, pl.img, pl.head]);
+  }, [src, pl.img, pl.head, tint]);
   return url;
 }
 function sampleAt(img: HTMLImageElement, fx: number, fy: number): [number, number, number] {

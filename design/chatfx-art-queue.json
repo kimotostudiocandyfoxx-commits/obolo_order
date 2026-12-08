@@ -1,12 +1,15 @@
 {
-  "note": "依頼主 2026-12-08（チャットの演出：ギャグの腕・顔のパーツ・強い瞬間の背景）。18枚。腕と顔パーツは切り抜き。",
+  "note": "依頼主 2026-12-08（チャットの演出：ギャグの腕・顔のパーツ・強い瞬間の背景）。18枚。腕と顔パーツは切り抜き。 2回目：変化のための別案10枚と、微妙だった2枚の描き直し（合計上限¥250）。",
   "dir": "../../../design/cast/chatfx",
   "png": false,
   "always": "",
   "quality": "high",
-  "redo": [],
+  "redo": [
+    "fx-gag-face",
+    "arm-muscle-ok"
+  ],
   "ledger": "design/cast/chatfx/costs.md",
-  "maxYen": 220,
+  "maxYen": 110,
   "expectYen": 12,
   "items": [
     {
@@ -199,7 +202,7 @@
       "always": false,
       "refs": [],
       "cut": true,
-      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A comedic anime gag-face parts set drawn on nothing: two tiny black dot eyes side by side at the top, and below them a HUGE wide open laughing mouth (dark inside with a pink tongue and a white upper tooth row), arranged as on a face, nothing else (no face outline, no skin). The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A comedic anime gag-face parts set drawn on nothing: exactly two tiny solid black round dot eyes side by side at the top, nothing else near them (no eyebrows, no grey shapes, no smudges), and below them a HUGE wide open laughing mouth (dark inside with a pink tongue and a white upper tooth row), arranged as on a face, nothing else (no face outline, no skin). The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
     },
     {
       "id": "bg-celebrate",
@@ -296,6 +299,166 @@
       "refs": [],
       "cut": false,
       "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. A portrait-format backdrop for a chat stage on the Moon (characters will stand in the lower half; keep the lower 40% calmer and darker, the interest in the upper half). A bright joyful pop sky: soft sunny lavender-to-peach gradient, lots of crisp confetti and streamers in gold, pink, mint and sky blue tumbling, playful but tasteful. Palette consistent with a moonlit temple: midnight blue, pearl, soft gold. No people, no characters, no animals, no text, no letters, no logos, no watermark, no UI, no frame."
+    },
+    {
+      "id": "bg-celebrate-b",
+      "ja": "背景：祝福（花火）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        720,
+        1080
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": false,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. Variant: FIREWORKS — golden and rose fireworks blooming over the moon temple roofs at night, sparks drifting down. A portrait-format backdrop for a chat stage on the Moon (characters will stand in the lower half; keep the lower 40% calmer and darker, the interest in the upper half). Heavenly celebration: luminous golden-pink clouds parting, god-rays pouring down from above, small golden bells and rose-gold petals drifting, a radiant warm glow. Palette consistent with a moonlit temple: midnight blue, pearl, soft gold. No people, no characters, no animals, no text, no letters, no logos, no watermark, no UI, no frame."
+    },
+    {
+      "id": "bg-storm-b",
+      "ja": "背景：かなしい（街灯の雨）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        720,
+        1080
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": false,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. Variant: a lonely soft rain under one warm street lamp on a moonlit temple path, puddles reflecting the lamp, quiet and wistful. A portrait-format backdrop for a chat stage on the Moon (characters will stand in the lower half; keep the lower 40% calmer and darker, the interest in the upper half). A gentle melancholic thunderstorm: deep indigo storm clouds, soft silver rain streaks, one distant branching lightning bolt lighting the clouds from inside; moody but gentle, not scary. Palette consistent with a moonlit temple: midnight blue, pearl, soft gold. No people, no characters, no animals, no text, no letters, no logos, no watermark, no UI, no frame."
+    },
+    {
+      "id": "bg-love-b",
+      "ja": "背景：ありがとう（花）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        720,
+        1080
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": false,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. Variant: moon-blossom trees in full bloom, petals drifting in warm pink light, a soft halo of glowing hearts very faint in the air. A portrait-format backdrop for a chat stage on the Moon (characters will stand in the lower half; keep the lower 40% calmer and darker, the interest in the upper half). A soft warm pink and peach glow, floating paper lanterns and faint glowing heart-shaped light motes rising slowly, dreamy bokeh, tender and calm. Palette consistent with a moonlit temple: midnight blue, pearl, soft gold. No people, no characters, no animals, no text, no letters, no logos, no watermark, no UI, no frame."
+    },
+    {
+      "id": "bg-surprise-b",
+      "ja": "背景：おどろき（閃光）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        720,
+        1080
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": false,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. Variant: a bright cyan-white impact flash bursting from the centre with sharp radial streaks and floating shards of light. A portrait-format backdrop for a chat stage on the Moon (characters will stand in the lower half; keep the lower 40% calmer and darker, the interest in the upper half). A stark manga-style impact backdrop: dramatic radial speed lines converging on the upper centre, a white flash core, deep midnight-blue edges with pearl and cyan highlights, painterly not flat. Palette consistent with a moonlit temple: midnight blue, pearl, soft gold. No people, no characters, no animals, no text, no letters, no logos, no watermark, no UI, no frame."
+    },
+    {
+      "id": "bg-magic-b",
+      "ja": "背景：まほう（オーロラ）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        720,
+        1080
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": false,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. Variant: a shimmering aurora of mint and violet ribbons across the night sky above the temple, faint rune glyphs inside the light. A portrait-format backdrop for a chat stage on the Moon (characters will stand in the lower half; keep the lower 40% calmer and darker, the interest in the upper half). A night sky with a vast glowing silver-cyan rune circle hovering in the upper half, concentric rings of fine runes, stars and a soft nebula, mystical moon-temple magic. Palette consistent with a moonlit temple: midnight blue, pearl, soft gold. No people, no characters, no animals, no text, no letters, no logos, no watermark, no UI, no frame."
+    },
+    {
+      "id": "bg-laugh-b",
+      "ja": "背景：わらい（紙テープ）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        720,
+        1080
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": false,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. Variant: playful streamers and soft balloons in pastel gold, pink and mint drifting across a bright sunset sky. A portrait-format backdrop for a chat stage on the Moon (characters will stand in the lower half; keep the lower 40% calmer and darker, the interest in the upper half). A bright joyful pop sky: soft sunny lavender-to-peach gradient, lots of crisp confetti and streamers in gold, pink, mint and sky blue tumbling, playful but tasteful. Palette consistent with a moonlit temple: midnight blue, pearl, soft gold. No people, no characters, no animals, no text, no letters, no logos, no watermark, no UI, no frame."
+    },
+    {
+      "id": "arm-muscle-thumbs-b",
+      "ja": "ムキムキ腕：細マッチョ・サムズアップ",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. Variant look: WIRY and VEINY muscles (lean, stringy, every vein and tendon showing) rather than bulky. ONE comically huge, super-muscular human arm, bent at the elbow, giving a big confident thumbs-up near shoulder height, viewed from the front, the shoulder end at the lower left. Skin: a light warm neutral tone, evenly lit from the front-left, so it can be re-tinted. At the top of each arm (the shoulder end) a short plain WHITE fabric sleeve cuff, so it can be tinted to any outfit. The arms are cut cleanly at the shoulder, ends level and facing up. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "arm-muscle-flex-b",
+      "ja": "ムキムキ腕：風船マッチョ・力こぶ",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. Variant look: cartoon BALLOON muscles — round, glossy, absurdly inflated biceps like balloons, playful. A PAIR of comically huge, super-muscular human arms doing a proud double-biceps flex (both upper arms raised to the sides, forearms up, fists clenched), heroic sparkle on the biceps, viewed from the front as if attached to an invisible torso between them; left arm on the left, right arm on the right, a gap in the middle where the body would be. Skin: a light warm neutral tone, evenly lit from the front-left, so it can be re-tinted. At the top of each arm (the shoulder end) a short plain WHITE fabric sleeve cuff, so it can be tinted to any outfit. The arms are cut cleanly at the shoulder, ends level and facing up. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "arm-demon-b",
+      "ja": "のろいの腕（氷）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. Variant: icy blue-black demon arms with frost cracks and pale cyan glowing veins, long silver claws. A PAIR of cursed demon arms: dark charcoal-violet skin with faintly glowing magenta-violet veins, long elegant black claws, wisps of dark smoke, raised menacingly to the sides like a theatrical curse, viewed from the front, a gap in the middle where the body would be. Spooky-cute, theatrical, not gory. The shoulder ends have a torn dark sleeve cuff instead of white. Skin: a light warm neutral tone, evenly lit from the front-left, so it can be re-tinted. At the top of each arm (the shoulder end) a short plain WHITE fabric sleeve cuff, so it can be tinted to any outfit. The arms are cut cleanly at the shoulder, ends level and facing up. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
+    },
+    {
+      "id": "arm-robot-b",
+      "ja": "ロボの腕（レトロ）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "prompt": "STYLE: high-end anime film key-art quality, rich painterly detail with soft classical lighting, crisp clean edges, premium and tasteful, NOT photoreal, NOT a 3D plastic toy render, NOT clip-art, NOT flat vector. Variant: retro-futuristic brass and cream robot arms with round rivets and amber lamp joints, giving a double thumbs-up. A PAIR of sleek robot arms: polished chrome and pearl-white panels, small glowing cyan LED rings at the elbow and wrist joints, one hand giving a precise salute and the other a pointing finger, viewed from the front, a gap in the middle where the body would be. Clean premium mecha design. The shoulder ends are chrome rings instead of a fabric cuff. Skin: a light warm neutral tone, evenly lit from the front-left, so it can be re-tinted. At the top of each arm (the shoulder end) a short plain WHITE fabric sleeve cuff, so it can be tinted to any outfit. The arms are cut cleanly at the shoulder, ends level and facing up. The subject alone, centred. Everything around it is plain flat light-grey (#C8C8C8), nothing else, no floor, no shadow on the background. No text, no letters, no numbers, no logos, no watermark, no UI, no face, no head, no body other than what is described."
     }
   ]
 }
