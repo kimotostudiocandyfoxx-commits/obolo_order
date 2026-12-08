@@ -1,44 +1,44 @@
-# UI art — 2026-12-08T01:45:06.531Z
+# UI art — 2026-12-08T01:55:09.183Z
 
-openai:gpt-image@2.5-sunburst / 40枚 / 約309円
+openai:gpt-image@2.5-sunburst, bytedance:seedream@5.0-flash / 40枚 / 約391円
 
-- ✅ mikiemv/hx/c6-r08-mikie-backcu-r9a
-- ✅ mikiemv/hx/c6-r08-mikie-backcu-r9b
-- ✅ mikiemv/hx/op-op6-c4-bust-r9a
-- ✅ mikiemv/hx/op-op6-g05-sit-r9a
-- ✅ mikiemv/hx/op-op6-g05-sit-r9b
-- ✅ mikiemv/hx/op-op6-g11-necklace-crop-r9a
-- ✅ mikiemv/hx/op-op6-g11-necklace-crop-r9b
-- ✅ mikiemv/hx/op-op6-k5-change-r9a
-- ✅ mikiemv/hx/op-op6-k5-change-r9b
-- ✅ mikiemv/hx/op-op7-f1-face-crop-r9a
-- ✅ mikiemv/hx/op-op7-f1-face-crop-r9b
-- ✅ mikiemv/hx/op-op7-f2-face-crop-r9a
-- ✅ mikiemv/hx/op-op7-f2-face-crop-r9b
-- ✅ mikiemv/hx/op-op7-f3-face-crop-r9a
-- ✅ mikiemv/hx/op-op7-f3-face-crop-r9b
-- ✅ mikiemv/hx/op-op7-k-car-r9a
-- ✅ mikiemv/hx/op-op7-k-car-r9b
-- ✅ mikiemv/hx/op-op8-k6-run-r9a
-- ✅ mikiemv/hx/op-op8-k6-run-r9b
-- ✅ mikiemv/hx/op-op9-g01-car-aerial-r9a
-- ✅ mikiemv/hx/op-op9-g01-car-aerial-r9b
-- ✅ mikiemv/hx/op-op9-g01-car-r9a
-- ✅ mikiemv/hx/op-op9-g07-bust-qa-r9a
-- ✅ mikiemv/hx/op-op9-g07-bust-qa-r9b
-- ✅ mikiemv/hx/op-op9-g07-face-qb-r9a
-- ✅ mikiemv/hx/op-op9-g07-face-qb-r9b
-- ✅ mikiemv/hx/op-op9-g09-gateout-r9a
-- ✅ mikiemv/hx/op-op9-g09-gateout-r9b
-- ✅ mikiemv/hx/p1-05-01b-listen-r9a
-- ✅ mikiemv/hx/p1-05-01b-listen-r9b
-- ✅ mikiemv/hx/p1-05-07-souta-dream-r9a
-- ✅ mikiemv/hx/p1-05-07-souta-dream-r9b
-- ✅ mikiemv/hx/p1-05-r02-ecu-r9a
-- ✅ mikiemv/hx/p1-05-r02-ecu-r9b
-- ✅ mikiemv/hx/p2-11-05-door-r9a
-- ✅ mikiemv/hx/p2-11-05-door-r9b
-- ✅ mikiemv/hx/p2-19-02-yui-tvoff-r9a
-- ✅ mikiemv/hx/p2-19-02-yui-tvoff-r9b
-- ❌ mikiemv/hx/op-op6-c4-bust-r9b: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_6608cc588edd4c4984d41fffc4bb7e2c. safety_violation
-- ❌ mikiemv/hx/op-op9-g01-car-r9b: Error: 400 [{"code":"providerUnknownError","message":"OpenAI returned an unknown error. Additional information: An unexpected error was returned by the provider.","responseContent":"An unexpected error was returned by the provider.","documentation":"https://runware.ai/docs/providers/introduction","t
+- ✅ mikiemv/hx/intro-a-r9a
+- ✅ mikiemv/hx/intro-a-r9b
+- ✅ mikiemv/hx/intro-b-r9a
+- ✅ mikiemv/hx/intro-b-r9b
+- ✅ mikiemv/hx/intro-c-r9a
+- ✅ mikiemv/hx/intro-c-r9b
+- ✅ mikiemv/hx/op-op3-c4b-feet-r9a
+- ✅ mikiemv/hx/op-op3-c4b-feet-r9b
+- ✅ mikiemv/hx/op-op6-c4-bust-r9b
+- ✅ mikiemv/hx/op-op6-c9-face-r9a
+- ✅ mikiemv/hx/op-op6-c9-face-r9b
+- ✅ mikiemv/hx/op-op7-c8-solo-r9a
+- ✅ mikiemv/hx/op-op7-c8-solo-r9b
+- ✅ mikiemv/hx/op-op9-c-field-r9a
+- ✅ mikiemv/hx/op-op9-c-field-r9b
+- ✅ mikiemv/hx/op-op9-c-gym-r9a
+- ✅ mikiemv/hx/op-op9-c-gym-r9b
+- ✅ mikiemv/hx/op-op9-c10-pose-b-r9a
+- ✅ mikiemv/hx/op-op9-c10-pose-b-r9b
+- ✅ mikiemv/hx/op-op9-c4-wide-r9a
+- ✅ mikiemv/hx/op-op9-c4-wide-r9b
+- ✅ mikiemv/hx/op-op9-c5-park-kids-r9a
+- ✅ mikiemv/hx/op-op9-c5-park-kids-r9b
+- ✅ mikiemv/hx/op-op9-c6-gym-wide-b-r9a
+- ✅ mikiemv/hx/op-op9-c6-gym-wide-b-r9b
+- ✅ mikiemv/hx/op-op9-g01-car-r9b
+- ✅ mikiemv/hx/p1-ph-live-r9a
+- ✅ mikiemv/hx/p1-ph-live-r9b
+- ✅ mikiemv/hx/p1-ph-notify-r9a
+- ✅ mikiemv/hx/p1-ph-notify-r9b
+- ✅ mikiemv/hx/p1-ui-msg-r9a
+- ✅ mikiemv/hx/p1-ui-msg-r9b
+- ✅ mikiemv/hx/p1-ui-taiho-r9a
+- ✅ mikiemv/hx/p1-ui-taiho-r9b
+- ✅ mikiemv/hx/p2-13-08c-papers-v2-r9a
+- ✅ mikiemv/hx/p2-13-08c-papers-v2-r9b
+- ✅ mikiemv/hx/p2-14-03b-souta-react-r9a
+- ✅ mikiemv/hx/p2-14-03b-souta-react-r9b
+- ✅ mikiemv/hx/p2-14-03c-yui-react-r9a
+- ✅ mikiemv/hx/p2-14-03c-yui-react-r9b
