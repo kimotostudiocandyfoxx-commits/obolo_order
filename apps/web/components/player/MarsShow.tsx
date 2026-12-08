@@ -738,6 +738,99 @@ function backRider(disc: HTMLImageElement | null, back: HTMLImageElement | null,
   return c;
 }
 
+/**
+ * quality pass 2026-12-08 (proposal #1: the ride's vehicle is the home's UFO, not a bare pad): you sitting IN the home's
+ * crimson UFO, seen from behind — the saucer, your back in its open cockpit (waist on the cockpit's near rim), the
+ * saucer's near rim drawn again over your hips (clipped round the cockpit's opening), and a faint glass dome over you.
+ * The picture's cockpit opening (fractions of the saucer picture): centre (0.5, 0.215), radii 0.29 × 0.18.
+ */
+const UFO_COCKPIT = { cx: 0.5, cy: 0.215, rx: 0.29, ry: 0.18, waist: 0.36, shoulder: 0.19 };
+function ufoRider(ufo: HTMLImageElement, back: HTMLImageElement | null, dark: boolean): HTMLCanvasElement {
+  const W = 900;
+  const uw = W * 0.96;
+  const uh = (uw * ufo.naturalHeight) / ufo.naturalWidth;
+  const H = Math.round(uh * 1.95);
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const x = c.getContext('2d')!;
+  const ux = (W - uw) / 2;
+  const uy = H - uh;
+  x.drawImage(ufo, ux, uy, uw, uh);
+  const ccx = ux + uw * UFO_COCKPIT.cx;
+  const ccy = uy + uh * UFO_COCKPIT.cy;
+  const rx = uw * UFO_COCKPIT.rx;
+  const ry = uh * UFO_COCKPIT.ry;
+  let headY = ccy - uh * 0.5;
+  if (back && back.naturalWidth) {
+    const bx = alphaBox(back);
+    const bw = Math.max(1, bx.r - bx.l);
+    // shoulders about the cockpit's seat; a tall look never towers out of the dome
+    let k = (uw * UFO_COCKPIT.shoulder * 1.25) / bw;
+    const waistY = uy + uh * UFO_COCKPIT.waist;
+    const fullH = (bx.b - bx.t) * k;
+    // the waist at ~55% down the figure (a back view's hips); keep head-to-waist under 0.95 of the saucer's height
+    const upper = fullH * 0.55;
+    if (upper > uh * 0.95) k *= (uh * 0.95) / upper;
+    const dw = back.naturalWidth * k;
+    const dh = back.naturalHeight * k;
+    const dx = ccx - ((bx.l + bx.r) / 2) * k;
+    const dy = waistY - (bx.t + (bx.b - bx.t) * 0.55) * k;
+    headY = dy + bx.t * k;
+    // the rider, lit by the cockpit's neon from below
+    const f = document.createElement('canvas');
+    f.width = W;
+    f.height = H;
+    const fx = f.getContext('2d')!;
+    fx.drawImage(back, dx, dy, dw, dh);
+    fx.globalCompositeOperation = 'source-atop';
+    if (dark) {
+      const g = fx.createLinearGradient(0, dy, 0, dy + dh);
+      g.addColorStop(0, '#2a1840');
+      g.addColorStop(1, '#0b0612');
+      fx.fillStyle = g;
+      fx.fillRect(0, 0, W, H);
+    }
+    const lit = fx.createLinearGradient(0, waistY - uh * 0.25, 0, waistY);
+    lit.addColorStop(0, 'rgba(255,90,200,0)');
+    lit.addColorStop(1, 'rgba(255,90,200,.28)');
+    fx.fillStyle = lit;
+    fx.fillRect(0, 0, W, H);
+    x.drawImage(f, 0, 0);
+    // the saucer's near rim over the hips: the picture again, below the cockpit's centre line and outside its opening
+    x.save();
+    x.beginPath();
+    x.rect(0, ccy, W, H - ccy);
+    x.ellipse(ccx, ccy, rx * 0.92, ry * 0.92, 0, 0, Math.PI * 2);
+    x.clip('evenodd');
+    x.drawImage(ufo, ux, uy, uw, uh);
+    x.restore();
+  }
+  // the glass dome: a faint pink-white bubble over the cockpit, a highlight on its upper left
+  const top = Math.min(headY - uh * 0.06, ccy - ry * 1.6);
+  const dry = ccy - top;
+  x.save();
+  x.beginPath();
+  x.ellipse(ccx, ccy, rx, dry, 0, Math.PI, Math.PI * 2);
+  x.closePath();
+  const gl = x.createLinearGradient(0, top, 0, ccy);
+  gl.addColorStop(0, 'rgba(255,225,250,.16)');
+  gl.addColorStop(1, 'rgba(255,140,220,.05)');
+  x.fillStyle = gl;
+  x.fill();
+  x.lineWidth = Math.max(2, uw * 0.004);
+  x.strokeStyle = 'rgba(255,150,225,.55)';
+  x.stroke();
+  x.beginPath();
+  x.ellipse(ccx, ccy, rx * 0.82, dry * 0.86, 0, Math.PI * 1.12, Math.PI * 1.42);
+  x.lineWidth = Math.max(3, uw * 0.012);
+  x.strokeStyle = 'rgba(255,255,255,.45)';
+  x.lineCap = 'round';
+  x.stroke();
+  x.restore();
+  return c;
+}
+
 /** the local preview only (no one signed in): a cast back stands in so the racer can be seen — never in production */
 const PREVIEW_BACK = process.env.NODE_ENV !== 'production' ? '/onboarding/mikie-back.webp' : null;
 
@@ -867,7 +960,7 @@ function UfoChase({
     let live = true;
     void (async () => {
       const P = MARS_SHOW_PIC;
-      const [sky, skyWide, far, mid, haze, arch, ring, bridge, me, ...rest] = await Promise.all([
+      const [sky, skyWide, far, mid, haze, arch, ring, bridge, ufo, me, ...rest] = await Promise.all([
         loadDecoded(P.sky),
         loadDecoded(P.skyWide),
         loadDecoded(P.skylineFar),
@@ -876,6 +969,7 @@ function UfoChase({
         loadDecoded(P.arch),
         loadDecoded(P.ring),
         loadDecoded(P.bridge),
+        loadDecoded(P.ufoBack),
         myBack().then(async (b) => ({ b, img: b ? await loadDecoded(b) : null, disc: await loadDecoded(disc) })),
         ...P.towers.map((t) => loadDecoded(t)),
         ...P.boards.map((t) => loadDecoded(t)),
@@ -898,7 +992,7 @@ function UfoChase({
       A.arch = shrink(arch, 1200);
       A.ring = shrink(ring, 1200);
       A.bridge = shrink(bridge, 1200);
-      A.rider = backRider(me.disc, me.img, isSilhouette(me.b));
+      A.rider = ufo ? ufoRider(ufo, me.img, isSilhouette(me.b)) : backRider(me.disc, me.img, isSilhouette(me.b));
       A.towers = rest.slice(0, nt).map((t) => fadeFoot(shrink(t, 900), 0.22));
       A.frames = rest.slice(nt, nt + nb).map((t) => shrink(t, 900));
       A.discs = rest.slice(nt + nb, nt + nb + nd).map((t) => shrink(t, 360));
@@ -1321,8 +1415,14 @@ function UfoChase({
       // its engine glow and two light trails stream back towards us
       {
         const p = project(f.x, f.y, CHASE.camBack, cam, W, H)!;
-        const h = Math.min(H * 0.32, W * 0.52);
-        const w = h * (2 / 3);
+        // the sprite's own shape (the UFO with you in it is wide; the old disc-and-rider was 2:3)
+        const asp = A.rider ? A.rider.width / A.rider.height : 2 / 3;
+        let h = Math.min(H * 0.32, W * 0.52);
+        let w = h * asp;
+        if (asp > 1) {
+          w = Math.min(W * 0.66, H * 0.5);
+          h = w / asp;
+        }
         // low on the screen (the billboards ahead stay clear), following your height a little
         const y = Math.min(H - h * 0.06, H * 0.84 + (p.sy - H * 0.5) * 0.45);
         const bank = Math.max(-0.22, Math.min(0.22, f.vx * 0.09));
@@ -1760,10 +1860,11 @@ function DriveIn({
           <span className="shrink-0 text-[10px] font-black tracking-[0.2em]" style={{ color: fc }}>
             NOW
           </span>
-          <div className="relative min-w-0 flex-1 overflow-hidden whitespace-nowrap">
-            <span key={f.work.id} className="mdMarquee inline-block text-sm font-black" style={{ textShadow: `0 0 10px ${tint(fc, 0.9)}` }}>
-              {title || '　'} ・ {f.person.name}
-            </span>
+          {/* quality pass 2026-12-08: the title stands still and whole (the scrolling ticker cut it mid-word and ran
+              empty half the time) — a long title ends in …, the maker's name always shows; a neon glow breathes on it */}
+          <div key={f.work.id} className="mdMarquee flex min-w-0 flex-1 items-baseline justify-center gap-1.5 whitespace-nowrap text-sm font-black" style={{ ['--mdg' as string]: tint(fc, 0.9) } as React.CSSProperties}>
+            <span className="min-w-0 truncate">{title || '　'}</span>
+            <span className="shrink-0 text-[0.82em] opacity-85" style={{ color: fc }}>・ {f.person.name}</span>
           </div>
         </div>
       </div>
@@ -1850,7 +1951,8 @@ const DRIVE_CSS = `
 .mdBeams{opacity:.55}
 .mdPark{animation:mdPark 5s ease-in-out infinite}
 @keyframes mdPark{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.mdMarquee{animation:mdMarquee 9s linear infinite;padding-left:100%}
-@keyframes mdMarquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
-@media (prefers-reduced-motion: reduce){.mdFloat,.mdPark,.mdMarquee{animation:none}.mdMarquee{padding-left:0}}
+.mdMarquee{animation:mdMarqueeIn .45s ease-out both,mdGlow 2.4s ease-in-out .45s infinite}
+@keyframes mdMarqueeIn{from{opacity:0;letter-spacing:.3em}to{opacity:1;letter-spacing:0}}
+@keyframes mdGlow{0%,100%{text-shadow:0 0 8px var(--mdg)}50%{text-shadow:0 0 16px var(--mdg),0 0 2px #fff}}
+@media (prefers-reduced-motion: reduce){.mdFloat,.mdPark,.mdMarquee{animation:none}}
 `;

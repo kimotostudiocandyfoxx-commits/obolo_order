@@ -28,7 +28,7 @@ import {
   type Row,
 } from '@/lib/player/race/track';
 import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
-import { drawCodeKart, drawRecordRoad, drawRoadside, measureBack, RaceCache, shrinkTo, star, tintedKart, visibleRuns, type BackShape } from './raceDraw';
+import { backKart, drawCodeKart, drawRecordRoad, drawRoadside, measureBack, RaceCache, shrinkTo, star, tintedKart, visibleRuns, type BackShape } from './raceDraw';
 import { playRaceSfx, startEngineHum, type EngineHum } from '@/lib/player/race/sfx';
 import { holdMusic } from '@/lib/planetTemplate/sfx';
 import { buzz } from '@/lib/player/haptics';
@@ -59,7 +59,7 @@ const KART = '/planets/saturn/race/kart.webp';
 export const KART_BACK = '/planets/saturn/race/kart-back.webp';
 export const RACE_GATE = '/planets/saturn/race/gate.webp';
 /** where the gate picture's round display sits (centre x, centre y, width — fractions of the picture), measured on the painted gate */
-const GATE_DISC = [0.5, 0.2, 0.17] as const;
+const GATE_DISC = [0.5, 0.18, 0.18] as const;
 export const RACE_SIDES = ['a', 'b', 'c', 'd'].map((k) => `/planets/saturn/race/side-${k}.webp`);
 const FALLBACK_BACK = '/onboarding/mikie-back.webp';
 /** cruising speed (world units / s) */
@@ -241,7 +241,9 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
   const rider = useImage(back);
   const figures = useRef(new Map<number, HTMLImageElement>());
   const input = useRef({ drag: null as null | { x0: number; v0: number }, value: 0, keys: { l: false, r: false }, tilt: 0, idle: 0 });
-  const kartC = useMemo(() => (typeof document === 'undefined' ? null : tintedKart(kart, mode.colour)), [kart, mode.colour]);
+  // the home's own kart from behind (quality pass 2026-12-08); until it loads (or if it is missing), the old tinted kart
+  const kartBack = useImage(KART_BACK);
+  const kartC = useMemo(() => (typeof document === 'undefined' ? null : (backKart(kartBack) ?? tintedKart(kart, mode.colour))), [kart, kartBack, mode.colour]);
   const hum = useRef<EngineHum | null>(null);
   // the offscreen drawings (made ahead on the start screen, so the first frames of the race never hitch)
   const cacheRef = useRef<RaceCache | null>(null);
@@ -1164,11 +1166,14 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
         <div className="pointer-events-none absolute inset-0" style={{ zIndex: 1 }} data-testid="race-start-scene">
           <img src={scenes[0].src} alt="" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-x-0 bottom-0 h-[46%]" style={{ background: 'linear-gradient(180deg, rgba(230,195,240,0) 0%, rgba(214,174,236,.85) 35%, #8f6cc0 100%)' }} />
-          <div className="absolute left-1/2 -translate-x-1/2" style={{ bottom: '9%', width: 'min(108vw, 92vh, 880px)' }}>
+          <div className="absolute left-1/2 -translate-x-1/2" style={{ bottom: '13%', width: 'min(94vw, 78vh, 820px)' }}>
             <img src={RACE_GATE} alt="" className="block w-full" style={{ filter: `drop-shadow(0 0 22px ${tint(mode.colour, 0.45)})` }} />
             {phase === 'ready' && autoGo && (
-              <div key={count} className="absolute flex items-center justify-center font-black" style={{ left: `${GATE_DISC[0] * 100}%`, top: `${GATE_DISC[1] * 100}%`, width: `${GATE_DISC[2] * 100}%`, aspectRatio: '1', transform: 'translate(-50%,-50%)', fontFamily: MAGIC_SERIF, fontSize: 'min(13vw, 11vh, 96px)', color: '#5a3a8a', textShadow: `0 0 18px ${tint(mode.colour, 0.9)}, 0 2px 0 #fff`, animation: 'raceCallout .7s ease-out both' }} data-testid="race-count">
-                {count || ''}
+              <div className="absolute flex items-center justify-center" style={{ left: `${GATE_DISC[0] * 100}%`, top: `${GATE_DISC[1] * 100}%`, width: `${GATE_DISC[2] * 100}%`, aspectRatio: '1', transform: 'translate(-50%,-50%)' }} data-testid="race-count">
+                {/* (the pop animation's own transform sits on this inner box — on the outer one it undid the centring) */}
+                <div key={count} className="font-black" style={{ fontFamily: MAGIC_SERIF, fontSize: 'min(13vw, 11vh, 96px)', lineHeight: 1, color: '#5a3a8a', textShadow: `0 0 18px ${tint(mode.colour, 0.9)}, 0 2px 0 #fff`, animation: 'raceCallout .7s ease-out both' }}>
+                  {count || ''}
+                </div>
               </div>
             )}
           </div>

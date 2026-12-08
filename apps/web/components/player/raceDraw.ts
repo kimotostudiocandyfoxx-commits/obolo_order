@@ -127,7 +127,24 @@ export function measureBack(img: CanvasImageSource & { naturalWidth?: number; na
  * line, behind the tonearm bar, is at about y 0.545; the seat is 0.21 wide; the cockpit body is drawn over everything
  * below that line (the rider's hips sink in, like the Mercury minis' boat → character → front layer).
  */
+const SEAT_OLD = { waistY: 0.57, cutY: 0.546, shoulder: 0.34, cx: 0.5 };
 export const SEAT = { waistY: 0.57, cutY: 0.546, shoulder: 0.34, cx: 0.5 };
+/**
+ * quality pass 2026-12-08 (proposal #1: the ride's vehicle is the home's): the home's own pastel record kart painted from
+ * behind (public/planets/saturn/race/kart-back.webp, a 640 square, the kart's top at 0.355): the cockpit's rim in front
+ * of the seat at y 0.662, the seat back 0.32 wide. Not tinted — its own pastel colours, like on the home.
+ */
+export const SEAT_BACK = { waistY: 0.685, cutY: 0.662, shoulder: 0.32, cx: 0.5 };
+export type KartCanvas = HTMLCanvasElement & { seat?: typeof SEAT };
+
+/** the home's kart from behind as the race's kart canvas (its own colours, its own seat) */
+export function backKart(img: HTMLImageElement | null): KartCanvas | null {
+  if (!img || !img.naturalWidth) return null;
+  const c = mk(img.naturalWidth, img.naturalHeight) as KartCanvas;
+  c.getContext('2d')!.drawImage(img, 0, 0);
+  c.seat = SEAT_BACK;
+  return c;
+}
 
 export interface Ride {
   canvas: HTMLCanvasElement;
@@ -142,7 +159,8 @@ export interface Ride {
  * rider (scaled by their shoulders, waist on the seat line, tinted with the kart's colour, shaded toward the cockpit, a
  * rim of the colour on their top edge) → the kart's front (everything below the seat line) over their hips.
  */
-export function buildRide(kart: HTMLCanvasElement, rider: { img: CanvasImageSource; shape: BackShape; filter: string } | null, kw: number, dpr: number, colour: string): Ride {
+export function buildRide(kart: KartCanvas, rider: { img: CanvasImageSource; shape: BackShape; filter: string } | null, kw: number, dpr: number, colour: string): Ride {
+  const SEAT = kart.seat ?? SEAT_OLD;
   const K = kw * dpr;
   let topCss = 0;
   let place: { x: number; y: number; w: number; h: number; sx: number; sy: number; sw: number; sh: number } | null = null;
@@ -438,7 +456,7 @@ export class RaceCache {
   }
 
   ride(kart: HTMLCanvasElement, rider: { img: CanvasImageSource; shape: BackShape; filter: string; key: string } | null, kw: number, dpr: number, colour: string): Ride {
-    const key = `${Math.round(kw)}|${dpr}|${colour}|${rider?.key ?? ''}|${kart.width}`;
+    const key = `${Math.round(kw)}|${dpr}|${colour}|${rider?.key ?? ''}|${kart.width}|${(kart as KartCanvas).seat ? 'back' : 'old'}`;
     if (this.rideV && key === this.rideKey) return this.rideV;
     this.rideV = buildRide(kart, rider, kw, dpr, colour);
     this.rideKey = key;

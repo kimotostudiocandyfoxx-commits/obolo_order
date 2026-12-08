@@ -1290,14 +1290,14 @@ function surferBack(board: HTMLImageElement, back: HTMLImageElement | null, dark
   c.height = H;
   const x = c.getContext('2d')!;
   const bb = alphaBox(board);
-  const k = Math.min((W * 0.62) / Math.max(1, bb.r - bb.l), (H * 0.5) / Math.max(1, bb.b - bb.t));
+  const k = Math.min((W * 0.96) / Math.max(1, bb.r - bb.l), (H * 0.8) / Math.max(1, bb.b - bb.t));
   const bw = board.naturalWidth * k;
   const bh = board.naturalHeight * k;
   const dx = W / 2 - ((bb.l + bb.r) / 2) * k;
   const dy = H - bb.b * k;
   x.drawImage(board, dx, dy, bw, bh);
   const top = dy + bb.t * k;
-  const feet = top + (bb.b - bb.t) * k * 0.66;
+  const feet = top + (bb.b - bb.t) * k * 0.56;
   if (back && back.naturalWidth) {
     const bx = alphaBox(back);
     const kk = Math.min((feet * 0.92) / Math.max(1, bx.b - bx.t), (W * 0.62) / Math.max(1, bx.r - bx.l));
@@ -1804,9 +1804,12 @@ function CloudSurf({
           items.push({
             dz,
             draw: () => {
-              const p = surfProject(r.x, -0.35, dz, camX, W, H);
+              // beside the station's bubble (alternating sides), a little taller than it, tied to it by a glowing line
+              const off = (r.n % 2 ? 1 : -1) * 0.78;
+              const p = surfProject(r.x + off, -0.55, dz, camX, W, H);
+              const pb = surfProject(r.x, 0.62, dz, camX, W, H);
               if (!p) return;
-              const h = 2.15 * p.s * xk;
+              const h = 3.1 * p.s * xk;
               const w = h * (img.width / img.height);
               if (p.sx + w < 0 || p.sx - w > W || h > H * 2) return;
               const far = dz > SURF.far ? Math.max(0, 1 - (dz - SURF.far) / SURF.beaconBeyond) : 1;
@@ -1824,6 +1827,16 @@ function CloudSurf({
               if (A.glow) {
                 ctx.globalAlpha = fade * (0.5 + Math.sin(t * 3 + r.n) * 0.12);
                 ctx.drawImage(A.glow, p.sx - w * 0.7, top - w * 0.45, w * 1.4, w * 1.1);
+              }
+              // the line from the beacon's top third to the bubble (the station hangs from it)
+              if (pb && dz < SURF.far) {
+                ctx.globalAlpha = 0.55 * fade;
+                ctx.strokeStyle = tint(col, 0.9);
+                ctx.lineWidth = Math.max(1, p.s * 0.025);
+                ctx.beginPath();
+                ctx.moveTo(p.sx, top + h * 0.3);
+                ctx.quadraticCurveTo((p.sx + pb.sx) / 2, (top + h * 0.3 + pb.sy) / 2 + h * 0.06, pb.sx, pb.sy);
+                ctx.stroke();
               }
               ctx.globalCompositeOperation = 'source-over';
               ctx.globalAlpha = Math.max(0.35, fade);

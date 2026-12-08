@@ -36,6 +36,8 @@ export const MARS_SHOW_PIC = {
   bridge: P('bridge'),
   boards: ['a', 'b', 'c'].map((k) => P(`board-${k}`)),
   discs: ['a', 'b', 'c', 'd'].map((k) => P(`disc-${k}`)),
+  /** quality pass 2026-12-08 (proposal #1): the home's own crimson UFO from behind, its cockpit open — you fly IN it */
+  ufoBack: P('ufo-back'),
   drive: P('drivein'),
   driveWide: P('drivein-wide'),
   /** the drive-in's floating screen: a gold retro-future marquee screen on hover pylons (its own design, not a billboard) */
