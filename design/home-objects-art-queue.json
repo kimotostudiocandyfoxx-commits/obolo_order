@@ -4,10 +4,7 @@
   "png": false,
   "always": "",
   "quality": "medium",
-  "redo": [
-    "venus-ride",
-    "mars-ride"
-  ],
+  "redo": [],
   "ledger": "design/cast/home-objects/costs.md",
   "maxYen": 600,
   "budgetYen": 600,
