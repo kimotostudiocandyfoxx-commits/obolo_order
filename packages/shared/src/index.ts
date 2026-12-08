@@ -22,6 +22,7 @@ export * from './lap2';
 export * from './radio';
 export * from './flying';
 export * from './dachiVoice';
+export * from './miniVoice';
 export * from './dachiGroup';
 export * from './bluenaSearch';
 export * from './oboloCard';

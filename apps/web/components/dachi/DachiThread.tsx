@@ -40,6 +40,8 @@ import { talkDayOf } from '@/lib/finds/talks';
 import { castLook } from '@/lib/talk/demoLooks';
 import { groupPlayOrder, type DachiGroupView } from '@obolo/shared';
 import { isGroupThread } from '@/lib/dachi/groupThread';
+import { miniSpecOf, useMiniPrefs } from '@/lib/voice/miniVoicePrefs';
+import { DACHI_VOICE_SENDS_RECORDING, LOOK_ANIMAL_KEY } from '@obolo/shared';
 import { chatDirections } from '@/lib/talk/chatCamera';
 import { moodShape } from '@/lib/talk/mangaType';
 import { moodOf, strongOf } from '@/lib/talk/chatFx';
@@ -100,6 +102,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const [msgs, setMsgs] = useState<DachiMessageView[] | null>(null);
   // client 2026-12-08: the viewer's ギャグ / 演出 for this talk (components/dachi/ChatFx.tsx) — for each NEW line only
   const chatFx = useChatFx(day ? null : id, { group: isGroupThread(id) });
+  const miniPrefs = useMiniPrefs();
   const fxSeen = useRef<Set<string> | null>(null);
   // client 2026-12-08: a strong moment on the stage (the beat recipe's layers; components/dachi/BeatLayer)
   const beat = useBeat();
@@ -313,6 +316,21 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     }
   };
 
+  /**
+   * client 2026-12-09 (the mini voice): spoken words — sent as words with your mini voice spec (no recording); every
+   * phone sounds them in your voice (shared miniVoice.ts). Errors go back to the composer (it shows them).
+   */
+  const sendSpoken = async (text: string) => {
+    setNote(null);
+    if (id === 'kimorin') setWaiting(true);
+    try {
+      sent(await getApi().sendDachiMessage(id, { text, mini: miniSpecOf(me?.id ?? '', miniPrefs, me?.story?.[LOOK_ANIMAL_KEY]) }));
+    } catch (e) {
+      setWaiting(false);
+      throw e;
+    }
+  };
+
   const sendWork = async (card: DachiWorkCard) => {
     setWorks(null);
     if (await sendBody({ work: card })) setHandSend(card.title || WORK_WORD[card.kind]);
@@ -472,6 +490,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       faces: m.faces,
       // a voice bubble plays for both sides, the sender too (lib/dachi/voiceSend.ts)
       ...voicePartOf(m),
+      // client 2026-12-09: spoken words sound in the sender's mini voice, made on this phone (this viewer's 演出)
+      ...(m.mini ? { mini: { spec: m.mini, dial: chatFx.settings.show } } : {}),
       mark: { kind: 'dachi_message' as const, id: m.id },
       ...(directions.get(m.id) ? { direction: directions.get(m.id) } : {}),
       // client 2026-12-08: 演出 typography and the mood's bubble shape (つよめ manga, ふつう milder, ひかえめ none)
@@ -573,9 +593,10 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
               );
               if (typing)
                 return <TalkComposer key={bar} micPath="dachi" startTyping lead={left} stages={{ left: stagesLeft(), onSend: (t, st) => { useStage(); void sendText(t, st); setBar((n) => n + 1); } }} placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} onVoice={() => setTyping(false)} onState={(st) => setKeyboard(st.keyboard)} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />;
-              return me?.mediaOk && !wordsOnly ? (
+              return (me?.mediaOk || !DACHI_VOICE_SENDS_RECORDING) && !wordsOnly ? (
                 <TapVoice
                   onSend={sendVoice}
+                  onSpoken={DACHI_VOICE_SENDS_RECORDING ? undefined : sendSpoken}
                   disabled={!!err && msgs?.length === 0}
                   left={left}
                   right={

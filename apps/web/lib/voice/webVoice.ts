@@ -61,6 +61,16 @@ export async function playClip(url: string, opts: { volume?: number } = {}): Pro
   if (!c) return null;
   const buf = await loadClip(url);
   if (!buf || c.state !== 'running') return null;
+  return playBuffer(buf, opts);
+}
+
+/**
+ * Plays a sound already in memory (client 2026-12-09: the mini voice, made on the phone — lib/voice/miniVoice.ts) the
+ * same way as a clip: one voice at a time, barge-in fades it, its loudness moves the speaker's mouth.
+ */
+export function playBuffer(buf: AudioBuffer, opts: { volume?: number } = {}): Clip | null {
+  const c = audioCtx();
+  if (!c || c.state !== 'running') return null;
   stopClip();
   const src = c.createBufferSource();
   src.buffer = buf;

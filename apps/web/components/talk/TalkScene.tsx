@@ -2,7 +2,7 @@
 
 import { BubbleFx, BUBBLE_FX_ANIM } from './BubbleFx';
 import type { ChatTextFx, GagFx } from '@/lib/talk/chatFx';
-import { ruleBeats, talkChunks, talkPlain, talkRuns, talkSentences, type TalkMark, type TalkIn, type TalkShape, type MarkedKind, type TalkBeat, type TalkFace, type TalkLook, type TalkMotion } from '@obolo/shared';
+import { ruleBeats, talkChunks, talkPlain, talkRuns, talkSentences, type TalkMark, type TalkIn, type TalkShape, type MarkedKind, type TalkBeat, type TalkFace, type TalkLook, type TalkMotion, type MiniDial, type MiniVoiceSpec } from '@obolo/shared';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Figure, TALK_CSS, type FigureState } from './Figure';
 import { AppThreads, HereThreads, type TalkThread } from './TalkThreads';
@@ -17,6 +17,7 @@ import type { Planet } from '@/lib/story/ambient';
 import type { HaloSpec } from '@/components/story/Halo';
 import { unlockAudio } from '@/lib/onboarding/audio';
 import { playClip, stopClip, type Clip } from '@/lib/voice/webVoice';
+import { miniVoiceOf, playMiniVoice } from '@/lib/voice/miniVoice';
 import { BARGE_FADE_MS, onBargeIn } from '@/lib/voice/barge';
 import { setSoundOff, SOUND_PREF_WORDS, useSoundOff, voiceUrlFor } from '@/lib/voice/soundPref';
 import { OTS_BACK } from './SelfBack';
@@ -103,6 +104,12 @@ export type TalkItem = {
   voiceMs?: number;
   /** a voice message: a play button in the bubble (the speaker's mouth moves while it plays) */
   voice?: { url: string | null; seconds: number | null; /** client 2026-11-27: the voice alone, when `url` has a quiet sound mixed in (〔おとをけす〕) */ plainUrl?: string | null };
+  /**
+   * client 2026-12-09: spoken words in the sender's mini voice (shared miniVoice.ts), made on this phone — the words
+   * come out with its blips and the mouth moves with it; about 3 s, then words only; a tap on the bubble stops it.
+   * `dial`: this viewer's 演出 (ひかえめ softer and shorter).
+   */
+  mini?: { spec: MiniVoiceSpec; dial: MiniDial };
   chips?: { label: string; onPick: () => void; disabled?: boolean }[];
   /** under the words: the pages looked up, a map, a note */
   extra?: ReactNode;
@@ -514,6 +521,17 @@ export function TalkScene({
           if (!clip) return;
           setSpeech((cur) => (cur?.id === it.id ? { ...cur, start: Date.now(), dur: clip.duration * 1000 + 150, level: clip.level, clip } : cur));
         })();
+      return;
+    }
+    if (it.mini && !streamed && base.len) {
+      // client 2026-12-09: the mini voice — the words come out with its blips (the plan's times), about 3 s of voice
+      // then the typed pace; muted: the same timing, silent
+      const beats = beatsOf(it);
+      const made = mutedRef.current ? { plan: miniVoiceOf(it.text, it.mini.spec, beats, it.mini.dial).plan, clip: null } : playMiniVoice(it.text, it.mini.spec, beats, it.mini.dial);
+      const times = made.plan.chars.length === base.len ? made.plan.chars : base.times;
+      const end = Math.max((times[times.length - 1] ?? 0) + 250, made.plan.dur * 1000 + 150, 900);
+      setSpeech({ ...base, start: Date.now(), times, dur: end, typed: true, mouth: true, ...(made.clip ? { level: made.clip.level, clip: made.clip } : {}) });
+      onPlayingChange?.(true);
       return;
     }
     setSpeech(base);
@@ -1502,7 +1520,7 @@ export function TalkScene({
                 playing={speech?.id === it.id && !!it.voice}
                 muted={muted}
                 onPlay={() => (speech?.id === it.id ? finish() : say(it))}
-                onReplay={() => say(it)}
+                onReplay={() => (speech?.id === it.id && it.mini ? finish() : say(it))}
                 onRing={onRing && it.mark ? (at) => onRing(it, at) : undefined}
                 shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined}
                 beat={live && beatNow && beatNow.k >= u.s0 && beatNow.k < u.s1 ? { shape: beatNow.beat?.shape, in: beatNow.beat?.in, key: beatNow.k } : { shape: u.beats[u.beats.length - 1]?.shape, key: -1 }}
@@ -1539,7 +1557,7 @@ export function TalkScene({
               playing={speech?.id === it.id && !!it.voice}
               muted={muted}
               onPlay={() => (speech?.id === it.id ? finish() : say(it))}
-              onReplay={() => !past && say(it)}
+              onReplay={() => !past && (speech?.id === it.id && it.mini ? finish() : say(it))}
               onRing={onRing && it.mark ? (at) => onRing(it, at) : undefined}
               passive={tapThrough}
               shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined}

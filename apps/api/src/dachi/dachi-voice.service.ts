@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { kimorinReply, moderateText, type ChatTurn, type LlmProvider } from '@obolo/ai';
+import { kimorinReply, moderateText, talkBeats, type ChatTurn, type LlmProvider } from '@obolo/ai';
 import { CONFIG, type AppConfig } from '../config';
 import { textToSpeech } from '../voice/fish.client';
 import { toMp3 } from '../voice/audio';
@@ -37,6 +37,10 @@ import {
   type DachiWorkCardView,
   DACHI_STAGES,
   type DachiStage,
+  isMiniVoiceSpec,
+  type MiniVoiceSpec,
+  readBeats,
+  type TalkBeat,
 } from '@obolo/shared';
 import { and, desc, eq, inArray, isNotNull, isNull, lt, or, sql, type SQL } from 'drizzle-orm';
 import { apiError } from '../common/errors';
@@ -58,6 +62,15 @@ const stageOf = (j: unknown): DachiStage | null => {
   return typeof v === 'string' && (DACHI_STAGES as readonly string[]).includes(v) ? (v as DachiStage) : null;
 };
 const faceOf = (j: unknown) => (j && typeof j === 'object' && isTalkFace((j as { face?: unknown }).face) ? (j as { face: TalkFace }).face : null);
+/** client 2026-12-09 (shared miniVoice.ts): spoken words — the sender's mini voice spec, and their faces decided at the send */
+const miniOf = (j: unknown): MiniVoiceSpec | null => {
+  const v = j && typeof j === 'object' ? (j as { mini?: unknown }).mini : null;
+  return isMiniVoiceSpec(v) ? v : null;
+};
+const keptFacesOf = (j: unknown): TalkBeat[] | null => {
+  const v = j && typeof j === 'object' ? (j as { faces?: unknown }).faces : null;
+  return Array.isArray(v) && v.length ? readBeats(v, v.length) : null;
+};
 const cardOf = (j: unknown): DachiWorkCardView | null => {
   if (!j || typeof j !== 'object') return null;
   const { face: _face, ...card } = j as DachiWorkCardView & { face?: unknown };
@@ -428,7 +441,12 @@ export class DachiVoiceService {
       // client 2026-11-24: words typed in the ダチ talk — checked like Saturn's words (refused, never sent, when flagged);
       // kept in work_json { text, face } (the kind column is free text: no migration)
       if ((await moderateText(body.text, this.llm)).flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'CONTENT_FLAGGED', 'This cannot be sent');
-      row = { ...base, kind: 'text', workJson: { text: body.text, ...(body.face ? { face: body.face } : {}), ...(body.stage ? { stage: body.stage } : {}) } };
+      // client 2026-12-09 (miniVoice.ts): spoken words go with the sender's mini voice spec — no recording; each phone
+      // sounds them. Their sentences' faces are decided once here (one small call, the rules when it is slow), so the
+      // voice's feeling is the same on every phone.
+      const mini = body.mini && !body.spoken ? body.mini : null;
+      const faces = mini ? await talkBeats(this.llm, body.text, { timeoutMs: 2500 }).catch(() => ruleBeats(body.text)) : null;
+      row = { ...base, kind: 'text', workJson: { text: body.text, ...(body.face ? { face: body.face } : {}), ...(body.stage ? { stage: body.stage } : {}), ...(mini ? { mini, faces } : {}) } };
       // client 2026-11-27 (shared/cuteVoice.ts, voiceVersion.ts): a voice was asked for — the checked words are read
       // (mana) and sent as a voice message with the words as its caption: by the default cute voice for a member who
       // is not recorded ('cute'), in their own voice model (else the cute voice) for a recorded member's 「きれい」
@@ -538,7 +556,8 @@ export class DachiVoiceService {
       // client 2026-12-08 「見せ場」: the sender's wish, kept in work_json (no migration)
       ...(stageOf(r.workJson) ? { stage: stageOf(r.workJson) } : {}),
       // M-R238: a line with words gets its sentences' faces by the rules (no call: the characters' lines are fixed)
-      ...(line?.text ? { faces: ruleBeats(line.text) } : textOf(r.workJson) ? { faces: ruleBeats(textOf(r.workJson)!) } : {}),
+      ...(line?.text ? { faces: ruleBeats(line.text) } : keptFacesOf(r.workJson) ? { faces: keptFacesOf(r.workJson)! } : textOf(r.workJson) ? { faces: ruleBeats(textOf(r.workJson)!) } : {}),
+      ...(miniOf(r.workJson) ? { mini: miniOf(r.workJson) } : {}),
       read: r.recipientId !== userId || !!r.readAt,
       createdAt: r.createdAt.toISOString(),
     };

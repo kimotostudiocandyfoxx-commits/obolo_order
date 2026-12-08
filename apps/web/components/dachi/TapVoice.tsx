@@ -16,6 +16,7 @@ import { bargeIn } from '@/lib/voice/barge';
 import { voiceToSend, type VoiceToSend } from '@/lib/dachi/voiceSend';
 import { MicGlyph, SendGlyph } from './HoldMic';
 import { MOON_MIC, MOON_SMALL, MoonMic, StopGlyph } from './MoonMic';
+import { SpokenVoice } from './SpokenVoice';
 
 /**
  * The ダチ talk's voice message — ONE big mic (client 2026-12-09: 「文字1個送るのにややこしすぎる」).
@@ -90,7 +91,15 @@ async function liveToken() {
   }
 }
 
-export function TapVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceToSend) => Promise<void>; disabled?: boolean; left?: ReactNode; right?: ReactNode }) {
+/**
+ * client 2026-12-09: with `onSpoken` (the mini voice — shared DACHI_VOICE_SENDS_RECORDING false) nothing is recorded:
+ * the words are heard by the phone's free recogniser and sent as words in your mini voice (./SpokenVoice.tsx)
+ */
+export function TapVoice(p: { onSend: (v: VoiceToSend) => Promise<void>; onSpoken?: (text: string) => Promise<void>; disabled?: boolean; left?: ReactNode; right?: ReactNode }) {
+  return p.onSpoken ? <SpokenVoice onSpoken={p.onSpoken} disabled={p.disabled} left={p.left} right={p.right} /> : <RecordedVoice {...p} />;
+}
+
+function RecordedVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceToSend) => Promise<void>; disabled?: boolean; left?: ReactNode; right?: ReactNode }) {
   const rec = useRecorder(DACHI_VOICE_MAX_SECONDS, 'dachi-voice');
   const [card, setCard] = useState<Card | null>(null);
   const [caption, setCaptionRaw] = useState('');

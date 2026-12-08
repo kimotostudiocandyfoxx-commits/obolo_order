@@ -6,6 +6,7 @@ import { pickVariant, type Variant } from '@/lib/talk/variety';
 import type { ChatMood } from '@/lib/talk/chatFx';
 import { sfxGain } from '@/lib/sfxVolume';
 import { usePartner } from '@/lib/partner';
+import { MiniVoiceSettings } from './MiniVoiceSettings';
 import { FX_CHANGED, FX_LEVEL_LABEL, FX_LEVELS, MOOD_COLOUR, MOOD_SHOUT, fullPlan, fxPlan, readFxSettings, saveFxSettings, type FxLevel, type FxMessage, type FxPlan, type FxSettings } from '@/lib/talk/chatFx';
 
 /**
@@ -320,9 +321,10 @@ export function FxDial({ chat, settings }: { chat: string; settings: FxSettings 
       {open && (
         <>
           <button aria-label="とじる" onClick={() => setOpen(false)} className="fixed inset-0 z-[60] cursor-default" />
-          <div className="absolute right-0 top-[52px] z-[61] w-[260px] rounded-2xl border border-[rgba(240,215,150,.3)] bg-[rgba(12,17,52,.96)] p-3 shadow-[0_12px_32px_rgba(0,0,0,.5)] backdrop-blur-xl" data-testid="fx-dial-panel">
+          <div className="absolute right-0 top-[52px] z-[61] max-h-[75vh] w-[290px] overflow-y-auto rounded-2xl border border-[rgba(240,215,150,.3)] bg-[rgba(12,17,52,.96)] p-3 shadow-[0_12px_32px_rgba(0,0,0,.5)] backdrop-blur-xl" data-testid="fx-dial-panel">
             {row('gag', 'ギャグ')}
             {row('show', '演出')}
+            <MiniVoiceSettings />
             <p className="px-1 text-[11.5px] leading-snug text-[#c9cff5]/75">あなたの画面だけ。{partner.name}に「もっとふざけて」「しっとりにして」でも変わるよ</p>
           </div>
         </>

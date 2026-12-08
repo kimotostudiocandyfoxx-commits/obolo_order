@@ -321,6 +321,19 @@ describe('client 2026-11-24: text messages in the ダチ talk', () => {
     expect(code(await w.s.send(A, B, { text: '死ね' }).catch((e) => e))).toBe('CONTENT_FLAGGED');
     expect(w.rows.filter((r) => r.kind === 'text')).toHaveLength(0);
   });
+  it('client 2026-12-09: spoken words go with the mini voice spec (no recording) — both sides get it with the faces', async () => {
+    const w = world();
+    w.dachi(A, B);
+    const mini = { animal: 'usagi', pitch: 'high', seed: 4242 } as const;
+    const m = await w.s.send(A, B, { text: 'え、ほんとに？すごいじゃん', mini });
+    expect(m).toMatchObject({ kind: 'text', audioUrl: null, mini });
+    expect(m.faces?.length).toBeGreaterThan(0);
+    expect((w.rows.at(-1) as { workJson: { mini: unknown; faces: unknown[] } }).workJson).toMatchObject({ mini });
+    expect(w.s.toView(B, w.rows.at(-1) as never)).toMatchObject({ fromMe: false, mini, text: 'え、ほんとに？すごいじゃん' });
+    // a typed message has none
+    expect((await w.s.send(A, B, { text: 'やあ' })).mini).toBeUndefined();
+    expect(SendBody.safeParse({ text: 'やあ', mini: { animal: 'tora', pitch: 'mid', seed: 1 } }).success).toBe(false);
+  });
   it('the body: words 1–300 characters (trimmed)', () => {
     expect(SendBody.safeParse({ text: '  ' }).success).toBe(false);
     expect(SendBody.safeParse({ text: 'x'.repeat(DACHI_TEXT_MAX + 1) }).success).toBe(false);
