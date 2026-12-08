@@ -79,3 +79,44 @@ costume — NOT a round baby chibi, NOT normal tall proportions.
 
 - medium：1枚 約3〜4円 / high：1枚 約10〜15円 / 切り抜き：1枚 約0.3円
 - 公式キャラのショー用フィギュアを全部（約20人×主な星）描き直すなら、まず1つの星の分（約20枚・約80円）から。
+
+## 7. 人間のユーザーを描くとき（2026-12-08 の見本から）
+
+見本：`design/style-samples/human/`（架空の5人・合成の人物。本物の写真は使っていない）。並べた表は `scripts/style-samples/mk-human-queue.py`。
+
+**2つの段階**
+- ミニ（2頭身）：ホーム、チャット、小さい場所。顔の半分くらいが頭。かわいいけれど、子どもっぽくしすぎない。
+- ショーのフィギュア（4.5頭身）：ショー、旅、カットイン、プロフィールの大きい絵。脚が長めで、アイドルやリズムゲームのキャラのようにカッコよく。リアルにはしない。
+- どちらも同じ描き方（アニメ映画のキャラ絵、はっきりした線、セル塗り＋やわらかいグラデーション）。
+
+**「自分だ」と思える手がかり（必ず残す）**
+- 髪型・前髪・髪の長さ・**髪の色**（いちばん大事。フードの影で消えやすい）
+- 輪郭・あご・口元、肌の色
+- 眼鏡やピアスなどの小物
+- フードの下の服（パーカー、カーディガン、ブレザーなど）。何も書かないと、全員が黒い服になってしまう
+- 秘密結社のフード付きマントの色、金のふち、動物の耳、丸い金ぶちのサングラス（今の見た目の決まりごと）
+
+**わかったこと**
+- 見た目の絵（プロフィールの見た目）だけを渡すと、フードの影で髪の色が消えたり、服が黒くそろったりする。
+  → 見た目の絵に、**短い説明文**（髪の色と形、フードの下の服、耳）を添えると直る。説明文は、見た目の絵から言語モデルに書かせればよい（写真は残さない決まりなので）。
+- 「フードを少し後ろにずらして、髪の色と前髪が見えるように」と書くと、髪が見えて本人らしくなる。
+- サングラスで目が隠れるので、顔だけで「自分だ」とわかるのは難しい。髪と服と小物で本人らしさを出す。ショーで「フードとサングラスを外した姿」を見せると、ぐっと本人らしくなる（見本 `open-a`, `open2-d`）。外すかどうかは依頼主の判断。
+- 今の作り方で、写真 → 見た目の時点で消える特徴がある（20歳の青いメッシュは見た目の時点で消えた）。見た目を作る段階の改善も必要。
+
+**ショーのフィギュアの文（コピーして使う）**
+
+```
+A full-body SHOW FIGURE of this person in stylish anime proportions about 4.5 head-heights tall (a slightly large head,
+long legs, slim fashionable body — like a modern idol / rhythm game character card, cooler and more grown-up than a
+chibi, not realistic). Standing in a confident cool pose, front three-quarter view. This person: <見た目の説明文>.
+IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline,
+nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories and the outfit under the cloak; keep
+the secret-society look exactly (the hooded cloak in the same colours with the gold edge, the animal ears through the
+hood, the round thin gold-rimmed sunglasses). Same age as the portrait — never older, never a child. The hood sits pushed
+back a little so the hairstyle, fringe and HAIR COLOUR are clearly visible. The clothes under the cloak are exactly as
+described, not plain black.
+```
+
+ミニは最初の1文を `A 2-heads-tall mini character of this person: a big head (about half the height) and a small soft body, cute but still stylish — like premium official chibi art of a popular anime.` に替える。
+
+**費用**：見本は2回で約125円（1回目 34枚 約81円、2回目 12枚 約44円）。1人分のミニ＋ショーのフィギュアは約6〜8円。
