@@ -1,5 +1,5 @@
 import type { TalkBeat } from '@obolo/shared';
-import { moodOf, type ChatMood } from './chatFx';
+import { moodOf, strongOf, type ChatMood } from './chatFx';
 
 /**
  * How the words of the 演出つよめ lyrics come in (client 2026-12-09 → "far more patterns, more luxurious, never
@@ -236,7 +236,6 @@ export const lyricSkins = (): readonly LyricSkin[] => skins;
 export const lyricSkinOf = (id: string): LyricSkin => skins.find((s) => s.id === id) ?? skins[0];
 
 const ROUND = "'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif";
-const HEAVY = "'Dela Gothic One', 'M PLUS Rounded 1c', 'Hiragino Sans', sans-serif";
 const MINCHO = "'Shippori Mincho', 'Hiragino Mincho ProN', serif";
 const HAND = "'Klee One', 'Hiragino Maru Gothic ProN', sans-serif";
 const MARKER = "'Yusei Magic', 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif";
@@ -258,12 +257,12 @@ registerLyricSkin({
 });
 registerLyricSkin({
   id: 'chrome',
-  font: HEAVY,
+  font: ROUND,
   overlay: true,
   ink: '#55607d',
   stroke: 'rgba(8,10,24,.92)',
   glow: '0 0 14px rgba(190,210,255,.5), 0 3px 0 rgba(5,6,18,.65)',
-  css: over('chrome', 'linear-gradient(180deg, #ffffff 0%, #dfe6f5 30%, #7d8aac 49%, #f4f7ff 53%, #a8b3cf 78%, #ffffff 100%)') + `\n.cs-chrome .clTok { -webkit-text-stroke-width: .065em; letter-spacing: .03em; }`,
+  css: over('chrome', 'linear-gradient(180deg, #ffffff 0%, #dfe6f5 30%, #7d8aac 49%, #f4f7ff 53%, #a8b3cf 78%, #ffffff 100%)') + `\n.cs-chrome .clTok { letter-spacing: .03em; }`,
 });
 registerLyricSkin({
   id: 'neon',
@@ -300,7 +299,7 @@ registerLyricSkin({
   ink: '#e86aa0',
   stroke: 'rgba(60,10,40,.88)',
   glow: '0 0 14px rgba(255,170,210,.6), 0 3px 0 rgba(40,6,30,.55)',
-  css: over('candy', 'repeating-linear-gradient(-45deg, #ffd1e6 0 .14em, #fff 0 .22em, #c8f5e4 0 .36em, #fff 0 .44em, #fff1b8 0 .58em, #fff 0 .66em)'),
+  css: over('candy', 'linear-gradient(180deg, #ffffff 0%, #ffe3f0 22%, #ffc2dc 46%, #fff6fb 52%, #c9f3e3 78%, #ffffff 100%)'),
 });
 registerLyricSkin({
   id: 'ink',
@@ -321,7 +320,7 @@ registerLyricSkin({
 });
 registerLyricSkin({
   id: 'stamp',
-  font: HEAVY,
+  font: ROUND,
   ink: 'C',
   stroke: 'rgba(10,4,20,.85)',
   glow: '0 3px 0 rgba(10,4,20,.55)',
@@ -451,6 +450,22 @@ export interface LineStyle {
   level: boolean;
   size: number;
   hold: LyricHold | null;
+  /** an earned peak: the line's hit reaction, its SFX word and the hits' lasting motion play only on one */
+  peak: boolean;
+}
+
+/**
+ * pure: is this line a peak? A shout, a slammed / burst sentence, a strong feeling (repeated marks, a celebration, thanks,
+ * praise — chatFx.strongOf), a comic mood (laughter, shock, a fail, awkward, anger, surprise), or !? — the ordinary
+ * lines keep their look but stay still, so the big moments feel earned.
+ */
+export function peakOf(text: string, beats: readonly TalkBeat[] = [], shout = false): boolean {
+  if (shout || beats.some((b) => b.in === 'slam' || b.shape === 'burst')) return true;
+  if (/[!！]{2,}|[?？][!！]|[!！][?？]/.test(text)) return true;
+  const mood = moodOf(text);
+  // the comic moods are the gags' own moments (ドッ, ガーン, ズコー …)
+  if (mood === 'laugh' || mood === 'shock' || mood === 'fail' || mood === 'awkward' || mood === 'angry' || mood === 'surprise') return true;
+  return strongOf(text, mood);
 }
 
 /** a small, stable hash (a speaker's flavour, a line's seed) */
@@ -507,13 +522,14 @@ export function pickLineStyle(o: { text: string; beats?: readonly TalkBeat[]; sh
   const hits = fam.hit.filter(okWay);
   const hit = pick(hits.length ? hits : ['pop'], [b0]);
   const ornament = fam.ornaments.length ? fam.ornaments[Math.floor(rand() * fam.ornaments.length)] : null;
+  const peak = peakOf(o.text, o.beats ?? [], !!o.shout);
   const words = MOOD_SFX[moodOf(o.text)] ?? fam.sfx;
-  const sfx = o.gag && words?.length ? pick(words, recent.sfx.slice(-2)) : null;
+  const sfx = o.gag && peak && words?.length ? pick(words, recent.sfx.slice(-2)) : null;
   recent.skins.push(skin);
   recent.bases.push(b0);
   if (sfx) recent.sfx.push(sfx);
   for (const k of ['skins', 'bases', 'sfx'] as const) if (recent[k].length > 6) recent[k].splice(0, recent[k].length - 6);
-  return { family: fam.id, skin, base: [b0, b1], hit, ornament, hitFx: fam.hitFx, sfx, level: !!fam.level, size: fam.size ?? 1, hold: fam.hold ?? null };
+  return { family: fam.id, skin, base: [b0, b1], hit, ornament, hitFx: peak ? fam.hitFx : 'none', sfx, level: !!fam.level, size: fam.size ?? 1, hold: peak ? (fam.hold ?? null) : null, peak };
 }
 
 /** the session's memory of the lines' looks: a line keeps its look (by key) and the next ones avoid repeats */

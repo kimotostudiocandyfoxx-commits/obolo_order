@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LYRIC_FAMILIES, familyOf, freshRecent, hashOf, lyricSkinOf, lyricSkins, lyricWayOf, lyricWays, pickLineStyle, seeded } from './lyricWays';
+import { LYRIC_FAMILIES, familyOf, freshRecent, hashOf, lyricSkinOf, lyricSkins, lyricWayOf, lyricWays, peakOf, pickLineStyle, seeded } from './lyricWays';
 
 describe('the lyric words: families, skins, entrances', () => {
   it('a line finds its family from its mood, its faces and its marks', () => {
@@ -85,5 +85,18 @@ describe('the lyric words: families, skins, entrances', () => {
     const a = count('alice');
     const b = count('bob-' + hashOf('x'));
     expect([...a.entries()].sort().join()).not.toBe([...b.entries()].sort().join());
+  });
+  it('peaks are earned: an ordinary line keeps its look but no shake, no SFX, no lasting motion', () => {
+    const calm = pickLineStyle({ text: '明日いこうか', gag: true, rand: seeded(5) });
+    expect(calm.peak).toBe(false);
+    expect(calm.hitFx).toBe('none');
+    expect(calm.sfx).toBeNull();
+    expect(calm.hold).toBeNull();
+    const big = pickLineStyle({ text: 'やった！！合格！！', gag: true, rand: seeded(5) });
+    expect(big.peak).toBe(true);
+    expect(big.sfx).toBeTruthy();
+    expect(peakOf('ありがとう、ほんとうに')).toBe(true);
+    expect(peakOf('うれしいな')).toBe(false);
+    expect(peakOf('ねえ', [{ face: 'normal', in: 'slam' }])).toBe(true);
   });
 });

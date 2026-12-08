@@ -33,6 +33,6 @@ describe('演出つよめ: the words as lyrics', () => {
   });
   it('at most one word in three is a hit when nothing is marked', () => {
     const t = chatLyricTokens('明日の夜ひま？土星のライブ見に行こうよ。チケットはわたしが取っておくから');
-    expect(t.filter((x) => x.hit).length).toBeLessThanOrEqual(Math.ceil(t.length / 3));
+    expect(t.filter((x) => x.hit).length).toBeLessThanOrEqual(Math.max(1, Math.floor(t.length / 3)));
   });
 });

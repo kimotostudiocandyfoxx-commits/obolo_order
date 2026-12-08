@@ -65,7 +65,7 @@ export function chatLyricTokens(marked: string, beats: readonly TalkBeat[] = [],
   const marked1 = loudAt.size > 0;
   let cur = 0;
   let hits = 0;
-  const maxHits = Math.max(1, Math.ceil(toks.length / 3));
+  const maxHits = Math.max(1, Math.floor(toks.length / 3));
   return toks.map((t, k) => {
     const first = [...t.text][0] ?? '';
     let at = cur;
@@ -133,6 +133,7 @@ export function ChatLyric({
   speaker,
   lineKey,
   gag = true,
+  forceStyle,
   testId = 'chat-lyric',
 }: {
   text: string;
@@ -145,11 +146,12 @@ export function ChatLyric({
   /** who says it (their flavour of skins) */ speaker?: string;
   /** the line's id (its look is kept; the next lines avoid repeating it) */ lineKey?: string;
   /** ギャグ at つよめ: the SFX word and the comic ornaments */ gag?: boolean;
+  /** a fixed look (the lab's catalogue) */ forceStyle?: LineStyle;
   testId?: string;
 }) {
   const plain = useMemo(() => talkRuns(text).map((r) => r.t).join(''), [text]);
   const shoutLine = useMemo(() => talkRuns(text).some((r) => r.c === 'shout'), [text]);
-  const style = useMemo(() => (lineKey ? lineStyleFor(lineKey, { text: plain, beats, shout: shoutLine, speaker, gag }) : pickLineStyle({ text: plain, beats, shout: shoutLine, speaker, gag, rand: seeded(hashOf(plain + (speaker ?? ''))) })), [lineKey, plain, beats, shoutLine, speaker, gag]);
+  const style = useMemo(() => forceStyle ?? (lineKey ? lineStyleFor(lineKey, { text: plain, beats, shout: shoutLine, speaker, gag }) : pickLineStyle({ text: plain, beats, shout: shoutLine, speaker, gag, rand: seeded(hashOf(plain + (speaker ?? ''))) })), [forceStyle, lineKey, plain, beats, shoutLine, speaker, gag]);
   const toks = useMemo(() => chatLyricTokens(text, beats, style), [text, beats, style]);
   const lite = useLite();
   if (!toks.length) return null;
@@ -180,7 +182,7 @@ export function ChatLyric({
       </style>
       <div
         className={`clBox clAlign-${align} cs-${style.skin} clFam-${style.family} ${faded ? 'clFaded' : ''} ${lite ? 'clLite' : ''} ${fx}`}
-        style={{ fontFamily: skin.font, ['--fit' as string]: String(fitOf([...plain].length)), ['--mood' as string]: tint(colour, 0.9), textAlign: align, justifyContent: align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center', ...(name ? edge : {}) } as CSSProperties}
+        style={{ fontFamily: skin.font, ['--fit' as string]: String(fitOf([...plain].length)), ['--mood' as string]: FAMILY_ACCENT[style.family] ?? tint(colour, 0.9), textAlign: align, justifyContent: align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center', ...(name ? edge : {}) } as CSSProperties}
         data-testid={testId}
         data-pieces={toks.length}
         data-skin={style.skin}
@@ -250,6 +252,9 @@ function Sfx({ word, colour, peak, align }: { word: string; colour: string; peak
     </span>
   );
 }
+
+/** a family that overrides the speaker's colour for its swipes / seals / ornaments (anger is red, whoever is angry) */
+const FAMILY_ACCENT: Record<string, string> = { angry: '#e0384a' };
 
 /** the SFX word's colour by the line's family (bright, on the dark outline) */
 const SFX_COLOUR: Record<string, string> = { bright: '#ffd36b', electric: '#8ff0ff', comic: '#ff9cc0', punch: '#ff7a3d', angry: '#ff5466', mystic: '#d6e0ff', blue: '#a9bcff', tender: '#ffc6dc', chill: '#ffffff' };

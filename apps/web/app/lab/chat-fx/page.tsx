@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChatLyric, setLyricLite } from '@/components/talk/ChatLyric';
 import { ChatFxLayer } from '@/components/dachi/ChatFx';
 import { COMIC_CUTS, type ComicCutKind } from '@/lib/talk/comicCut';
+import { LYRIC_FAMILIES, lyricSkins, pickLineStyle, seeded, type LineStyle } from '@/lib/talk/lyricWays';
 
 /**
  * /lab/chat-fx — operator page to look at the 演出つよめ lyric words without a real chat (not linked from the app):
@@ -83,6 +84,7 @@ function Lab({ q }: { q: URLSearchParams }) {
   const prev = i > 0 ? lines[i - 1] : null;
   const alignOf = (who: string) => (!group ? 'center' : PEOPLE[who].x < 0.4 ? 'left' : PEOPLE[who].x > 0.6 ? 'right' : 'center');
   const beatsOf = useMemo(() => (l: Line) => l.beats ?? [{ face: 'normal' as const }], []);
+  if (q.get('grid')) return <Grid what={q.get('grid')!} />;
   const cut = q.get('cut') as ComicCutKind | null;
   if (cut && (COMIC_CUTS as readonly string[]).includes(cut))
     return (
@@ -124,6 +126,44 @@ function Lab({ q }: { q: URLSearchParams }) {
             </div>
           ))}
         </div>
+      </div>
+    </main>
+  );
+}
+
+/** the catalogue: every skin on one word (`?grid=skins`), or one sample line per family (`?grid=families`) */
+const FAMILY_LINES: Record<string, string> = {
+  punch: '!!いくぞ!!今夜は最高', bright: 'やった！合格したよ！！', electric: 'え、まじで！？', tender: 'ありがとう、泣けた', blue: '今日はつかれた…', comic: 'それはずこーｗｗ', mystic: '月の魔法で流れ星', angry: 'ムカつく！もう知らない！', chill: '明日の夜、ひま？',
+};
+const FAMILY_BEATS: Record<string, TalkBeat[]> = {
+  punch: [{ face: 'smile', in: 'slam', shape: 'burst' }], bright: [{ face: 'smile', in: 'pop' }], electric: [{ face: 'surprised', in: 'slam' }], tender: [{ face: 'shy' }], blue: [{ face: 'sad', in: 'slow', shape: 'whisper' }], comic: [{ face: 'smile', in: 'shake' }], mystic: [{ face: 'smile' }], angry: [{ face: 'normal', in: 'slam' }], chill: [{ face: 'normal' }],
+};
+function Grid({ what }: { what: string }) {
+  const colours = ['#f2b85a', '#f59ab8', '#7fe0a8', '#9fb2ff', '#c9a0ff', '#46d2ff'];
+  const cells: { label: string; text: string; style: LineStyle; colour: string; beats?: TalkBeat[] }[] =
+    what === 'skins'
+      ? lyricSkins().map((sk, k) => {
+          const base = pickLineStyle({ text: '最高のライブ！！', gag: true, rand: seeded(k + 1) });
+          return { label: sk.id, text: '最高のライブ！！', colour: colours[k % colours.length], style: { ...base, skin: sk.id, ornament: null, sfx: null, hitFx: 'none' } };
+        })
+      : Object.keys(LYRIC_FAMILIES).map((f, k) => {
+          const text = FAMILY_LINES[f] ?? 'ふつうの一言';
+          const beats = FAMILY_BEATS[f] ?? [{ face: 'normal' as const }];
+          const st = pickLineStyle({ text, beats, shout: text.includes('!!'), gag: true, rand: seeded(11 + k) });
+          return { label: `${st.family} · ${st.skin}`, text, colour: colours[k % colours.length], style: st, beats };
+        });
+  return (
+    <main className="relative min-h-svh bg-[#070a22] p-3 text-white" data-testid="chat-fx-grid">
+      <style>{`[data-testid=chat-fx-grid] .clBox { font-size: 25px !important; max-width: 46vw; }`}</style>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/talk/bg-moon.webp" alt="" className="fixed inset-0 h-full w-full object-cover opacity-60" />
+      <div className="relative grid grid-cols-2 gap-x-2 gap-y-7 pt-6">
+        {cells.map((c) => (
+          <div key={c.label} className="flex min-h-[120px] flex-col items-center justify-end">
+            <ChatLyric text={c.text} beats={c.beats ?? [{ face: 'smile' }]} colour={c.colour} forceStyle={c.style} gag />
+            <span className="mt-1 text-[10px] tracking-widest text-white/60">{c.label}</span>
+          </div>
+        ))}
       </div>
     </main>
   );
