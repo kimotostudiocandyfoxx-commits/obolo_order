@@ -1,46 +1,42 @@
-# UI art — 2026-12-08T05:08:44.464Z
+# UI art — 2026-12-08T05:17:09.875Z
 
-openai:gpt-image@2.5-sunburst / 40枚 / 約46円
+openai:gpt-image@2.5-sunburst / 38枚 / 約249円
 
-**費用の上限で止めました（この回 約26円 / 上限 約44円）**
-
-- ⏹ tod/jupiter-p-evening: 止めたので次回
-- ⏹ tod/jupiter-p-morning: 止めたので次回
-- ⏹ tod/jupiter-w-evening: 止めたので次回
-- ⏹ tod/jupiter-w-morning: 止めたので次回
-- ⏹ tod/jupiter-w-night: 止めたので次回
-- ⏹ tod/mars-p-day: 止めたので次回
-- ⏹ tod/mars-p-evening: 止めたので次回
-- ⏹ tod/mars-p-morning: 止めたので次回
-- ⏹ tod/mars-w-day: 止めたので次回
-- ⏹ tod/mars-w-evening: 止めたので次回
-- ⏹ tod/mars-w-morning: 止めたので次回
-- ⏹ tod/mercury-p-evening: 止めたので次回
-- ⏹ tod/mercury-p-morning: 止めたので次回
-- ⏹ tod/mercury-w-day: 止めたので次回
-- ⏹ tod/mercury-w-evening: 止めたので次回
-- ⏹ tod/mercury-w-morning: 止めたので次回
-- ⏹ tod/neptune-p-evening: 止めたので次回
-- ⏹ tod/neptune-p-morning: 止めたので次回
-- ⏹ tod/neptune-w-evening: 止めたので次回
-- ⏹ tod/neptune-w-morning: 止めたので次回
-- ⏹ tod/neptune-w-night: 止めたので次回
-- ⏹ tod/pluto-p-day: 止めたので次回
-- ⏹ tod/pluto-p-evening: 止めたので次回
-- ⏹ tod/pluto-p-morning: 止めたので次回
-- ⏹ tod/pluto-w-day: 止めたので次回
-- ⏹ tod/pluto-w-evening: 止めたので次回
-- ⏹ tod/pluto-w-morning: 止めたので次回
-- ⏹ tod/venus-p-day: 止めたので次回
-- ⏹ tod/venus-p-morning: 止めたので次回
-- ⏹ tod/venus-p-night: 止めたので次回
-- ⏹ tod/venus-w-day: 止めたので次回
-- ⏹ tod/venus-w-morning: 止めたので次回
-- ⏹ tod/venus-w-night: 止めたので次回
-- ✅ tod/jupiter-p-night
-- ✅ tod/mercury-p-day
-- ✅ tod/neptune-p-night
-- ✅ tod/saturn-p-evening
-- ✅ tod/saturn-p-morning
-- ✅ tod/saturn-p-night
-- ✅ tod/uranus-w-evening
+- ✅ tod/jupiter-p-evening
+- ✅ tod/jupiter-p-morning
+- ✅ tod/jupiter-w-evening
+- ✅ tod/jupiter-w-morning
+- ✅ tod/jupiter-w-night
+- ✅ tod/mars-p-day
+- ✅ tod/mars-p-evening
+- ✅ tod/mars-p-morning
+- ✅ tod/mars-w-day
+- ✅ tod/mars-w-evening
+- ✅ tod/mars-w-morning
+- ✅ tod/mercury-p-evening
+- ✅ tod/mercury-p-morning
+- ✅ tod/mercury-w-day
+- ✅ tod/mercury-w-evening
+- ✅ tod/mercury-w-morning
+- ✅ tod/neptune-p-evening
+- ✅ tod/neptune-p-morning
+- ✅ tod/neptune-w-evening
+- ✅ tod/neptune-w-morning
+- ✅ tod/neptune-w-night
+- ✅ tod/pluto-p-day
+- ✅ tod/pluto-p-evening
+- ✅ tod/pluto-p-morning
+- ✅ tod/pluto-w-day
+- ✅ tod/pluto-w-evening
+- ✅ tod/pluto-w-morning
+- ✅ tod/uranus-p-evening
+- ✅ tod/uranus-p-morning
+- ✅ tod/uranus-p-night
+- ✅ tod/uranus-w-morning
+- ✅ tod/uranus-w-night
+- ✅ tod/venus-p-day
+- ✅ tod/venus-p-morning
+- ✅ tod/venus-p-night
+- ✅ tod/venus-w-day
+- ✅ tod/venus-w-morning
+- ✅ tod/venus-w-night
