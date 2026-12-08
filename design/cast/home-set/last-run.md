@@ -1,44 +1,17 @@
-# UI art — 2026-12-08T03:45:53.085Z
+# UI art — 2026-12-08T03:56:40.733Z
 
-openai:gpt-image@2.5-sunburst, runware:109@1 (cut only) / 40枚 / 約107円
+openai:gpt-image@2.5-sunburst, runware:109@1 (cut only) / 13枚 / 約40円
 
-- ✅ jupiter-p-clean
-- ✅ jupiter-p-mine-cut
-- ✅ jupiter-p-ride-cut
-- ✅ jupiter-p-seat-cut
-- ✅ jupiter-w-b
+- ✅ jupiter-w-clean
+- ✅ jupiter-w-mine-cut
+- ✅ jupiter-w-ride-cut
+- ✅ jupiter-w-seat-cut
 - ✅ mars-p-clean
-- ✅ mars-p-mine-cut
-- ✅ mars-p-ride-cut
-- ✅ mars-p-seat-cut
-- ✅ mars-w-clean
-- ✅ mars-w-mine-cut
-- ✅ mars-w-ride-cut
-- ✅ mars-w-seat-cut
 - ✅ mercury-p-clean
-- ✅ mercury-p-mine-cut
-- ✅ mercury-p-ride-cut
-- ✅ mercury-p-seat-cut
 - ✅ mercury-w-clean
-- ✅ mercury-w-mine-cut
-- ✅ mercury-w-ride-cut
-- ✅ mercury-w-seat-cut
-- ✅ neptune-p-clean
-- ✅ neptune-p-mine-cut
-- ✅ neptune-p-ride-cut
-- ✅ neptune-p-seat-cut
-- ✅ neptune-w-clean
-- ✅ neptune-w-seat-cut
-- ✅ pluto-p-clean
-- ✅ pluto-w-clean
-- ✅ saturn-p-in
-- ✅ uranus-p-clean
-- ✅ uranus-w-clean
-- ✅ venus-p-clean
-- ✅ venus-p-ride-cut
-- ✅ venus-p-seat-cut
+- ✅ saturn-p-clean
+- ✅ saturn-p-mine-cut
+- ✅ saturn-p-ride-cut
+- ✅ saturn-p-seat-cut
+- ✅ venus-p-mine-cut
 - ✅ venus-w-clean
-- ✅ venus-w-mine-cut
-- ✅ venus-w-ride-cut
-- ✅ venus-w-seat-cut
-- ❌ venus-p-mine-cut: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"413f2b6f-d05e-41ac-a8d3-06635d2db532"}]

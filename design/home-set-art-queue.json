@@ -4,13 +4,7 @@
   "png": false,
   "always": "",
   "quality": "high",
-  "redo": [
-    "mars-p-clean",
-    "mercury-p-clean",
-    "mercury-w-clean",
-    "venus-p-mine-cut",
-    "venus-w-clean"
-  ],
+  "redo": [],
   "ledger": "design/cast/home-set/costs.md",
   "maxYen": 900,
   "budgetYen": 900,
