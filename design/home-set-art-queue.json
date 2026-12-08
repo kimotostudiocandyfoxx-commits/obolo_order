@@ -1,0 +1,494 @@
+{
+  "note": "依頼主 2026-12-08（ホームの設計・背景から作り直してよい）：各惑星のホームを『手前の左＝すわる／左の奥＝乗り物／右の奥＝自分の場所』の舞台として描き直す。たて 9:16 と よこ 16:9。scripts/home-set/mk-queue.py で作る（朝・昼・夕・夜は同じ構図で光だけ変えて描き分ける）。",
+  "dir": "../../../design/cast/home-set",
+  "png": false,
+  "always": "",
+  "quality": "high",
+  "redo": [],
+  "ledger": "design/cast/home-set/costs.md",
+  "maxYen": 900,
+  "budgetYen": 900,
+  "expectYen": 8,
+  "items": [
+    {
+      "id": "saturn-p-a",
+      "ja": "saturn たて a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-saturn.webp",
+        "design/cast/home-objects/saturn-seat.jpg",
+        "design/cast/home-objects/saturn-ride.jpg",
+        "design/cast/home-objects/saturn-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a dreamy pastel candy world on Saturn: cotton-candy lavender, peach, mint and baby-pink sky with a soft rainbow arch, puffy pastel clouds and little sparkles. A GIANT glossy black vinyl record lies flat as the floor in the lower middle: its centre at 48% across and 70% down, so wide that its left and right edges run off the picture, its far edge at about 52% down and its near edge at about 89% down, a pastel iridescent label in its middle and a mint tonearm resting at its right; puffy pastel cloud banks and candy pebbles around and behind it. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the round pastel DJ-booth lounge sofa with heart cushions and a little turntable table (exactly as in the reference picture), on soft pastel cloud cushions, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the cute record kart with vinyl-record wheels (exactly as in the reference picture), parked on a raised pastel cloud terrace with a tiny candy-striped landing strip, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the pastel rainbow jukebox (exactly as in the reference picture), standing on a raised pastel cloud terrace, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "saturn-p-b",
+      "ja": "saturn たて b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-saturn.webp",
+        "design/cast/home-objects/saturn-seat.jpg",
+        "design/cast/home-objects/saturn-ride.jpg",
+        "design/cast/home-objects/saturn-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a dreamy pastel candy world on Saturn: cotton-candy lavender, peach, mint and baby-pink sky with a soft rainbow arch, puffy pastel clouds and little sparkles. A GIANT glossy black vinyl record lies flat as the floor in the lower middle: its centre at 48% across and 70% down, so wide that its left and right edges run off the picture, its far edge at about 52% down and its near edge at about 89% down, a pastel iridescent label in its middle and a mint tonearm resting at its right; puffy pastel cloud banks and candy pebbles around and behind it. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the round pastel DJ-booth lounge sofa with heart cushions and a little turntable table (exactly as in the reference picture), on soft pastel cloud cushions, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the cute record kart with vinyl-record wheels (exactly as in the reference picture), parked on a raised pastel cloud terrace with a tiny candy-striped landing strip, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the pastel rainbow jukebox (exactly as in the reference picture), standing on a raised pastel cloud terrace, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "saturn-w-a",
+      "ja": "saturn よこ a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-saturn.webp",
+        "design/cast/home-objects/saturn-seat.jpg",
+        "design/cast/home-objects/saturn-ride.jpg",
+        "design/cast/home-objects/saturn-mine.jpg"
+      ],
+      "prompt": "Wide 16:9 picture. The camera looks gently down (about 20 degrees) so the ground reads as a wide stage with clear depth: foreground, mid-ground, far background. Keep the outer 8% at the left and right edges and the top 7% free of anything important (they may be cropped). SCENE: a dreamy pastel candy world on Saturn: cotton-candy lavender, peach, mint and baby-pink sky with a soft rainbow arch, puffy pastel clouds and little sparkles. A GIANT glossy black vinyl record lies flat as the floor in the middle: its centre at 50% across and 70% down, its left edge at about 8% and right edge at about 92% across, its far edge at about 44% down and its near edge running off the bottom, a pastel iridescent label in its middle, a mint tonearm at its right; puffy pastel cloud banks and candy pebbles around it. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the round pastel DJ-booth lounge sofa with heart cushions and a little turntable table (exactly as in the reference picture), on soft pastel cloud cushions, in the bottom-left, filling from about 9% to 31% across, its top at about 58% down and its base at about 95% down, turned toward the centre. 2) BACK-LEFT in the mid-ground: the cute record kart with vinyl-record wheels (exactly as in the reference picture), parked on a raised pastel cloud terrace with a tiny candy-striped landing strip, its base at about 54% down, filling from about 11% to 29% across, about 22% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the pastel rainbow jukebox (exactly as in the reference picture), standing on a raised pastel cloud terrace, its base at about 56% down, filling from about 71% to 89% across, about 26% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 33% to 67% across and from 35% to 95% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "jupiter-p-a",
+      "ja": "jupiter たて a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-jupiter.webp",
+        "design/cast/home-objects/jupiter-seat.jpg",
+        "design/cast/home-objects/jupiter-ride.jpg",
+        "design/cast/home-objects/jupiter-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a magical sunlit forest on Jupiter: giant ancient trees with fairy lights frame the left and right edges, the swirling golden-cream Jupiter sky glows through the canopy at the top. A soft mossy meadow fills the picture from about 30% down to the bottom: an open, inviting clearing in the middle with a gently winding glowing path, ferns, tiny glowing mushrooms and fireflies at the edges. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the party throne grown from tree roots with a red velvet seat and fairy lights (exactly as in the reference picture), on the moss among ferns and glowing mushrooms, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the leaf-winged wooden propeller biplane (exactly as in the reference picture), nose pointing to the right, parked on a small grassy runway clearing, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the little vine-arch atelier with an easel and a stool (exactly as in the reference picture), at the foot of a big tree, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "jupiter-p-b",
+      "ja": "jupiter たて b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-jupiter.webp",
+        "design/cast/home-objects/jupiter-seat.jpg",
+        "design/cast/home-objects/jupiter-ride.jpg",
+        "design/cast/home-objects/jupiter-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a magical sunlit forest on Jupiter: giant ancient trees with fairy lights frame the left and right edges, the swirling golden-cream Jupiter sky glows through the canopy at the top. A soft mossy meadow fills the picture from about 30% down to the bottom: an open, inviting clearing in the middle with a gently winding glowing path, ferns, tiny glowing mushrooms and fireflies at the edges. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the party throne grown from tree roots with a red velvet seat and fairy lights (exactly as in the reference picture), on the moss among ferns and glowing mushrooms, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the leaf-winged wooden propeller biplane (exactly as in the reference picture), nose pointing to the right, parked on a small grassy runway clearing, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the little vine-arch atelier with an easel and a stool (exactly as in the reference picture), at the foot of a big tree, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "jupiter-w-a",
+      "ja": "jupiter よこ a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-jupiter.webp",
+        "design/cast/home-objects/jupiter-seat.jpg",
+        "design/cast/home-objects/jupiter-ride.jpg",
+        "design/cast/home-objects/jupiter-mine.jpg"
+      ],
+      "prompt": "Wide 16:9 picture. The camera looks gently down (about 20 degrees) so the ground reads as a wide stage with clear depth: foreground, mid-ground, far background. Keep the outer 8% at the left and right edges and the top 7% free of anything important (they may be cropped). SCENE: a magical sunlit forest on Jupiter: giant ancient trees with fairy lights frame the left and right edges, the swirling golden-cream Jupiter sky glows through the canopy at the top. A soft mossy meadow fills the picture from about 38% down to the bottom: a wide open clearing in the middle with a gently winding glowing path, ferns and tiny glowing mushrooms at the edges. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the party throne grown from tree roots with a red velvet seat and fairy lights (exactly as in the reference picture), on the moss among ferns and glowing mushrooms, in the bottom-left, filling from about 9% to 31% across, its top at about 58% down and its base at about 95% down, turned toward the centre. 2) BACK-LEFT in the mid-ground: the leaf-winged wooden propeller biplane (exactly as in the reference picture), nose pointing to the right, parked on a small grassy runway clearing, its base at about 54% down, filling from about 11% to 29% across, about 22% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the little vine-arch atelier with an easel and a stool (exactly as in the reference picture), at the foot of a big tree, its base at about 56% down, filling from about 71% to 89% across, about 26% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 33% to 67% across and from 35% to 95% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "mercury-p-a",
+      "ja": "mercury たて a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mercury.webp",
+        "design/cast/home-objects/mercury-seat.jpg",
+        "design/cast/home-objects/mercury-ride.jpg",
+        "design/cast/home-objects/mercury-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a fantasy night harbour on Mercury: a green-violet aurora and a big full moon in the starry sky, a far shore of glittering castle towns along the horizon. The far shore sits at about 24-32% down; below it the calm deep-blue sea, sparkling with moonlight and aurora reflections, fills the picture to the bottom; the middle of the sea is open and calm (little boats will sail there). Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the striped beach chair with a little side table and lantern (exactly as in the reference picture), on a round wooden dock platform with lantern posts, standing in the water, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the small wooden sailboat with a glowing lantern (exactly as in the reference picture), moored at a short wooden jetty on the water, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the tiny round island with a palm tree and a cosy cottage with a glowing window (exactly as in the reference picture), floating on the sea, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "mercury-p-b",
+      "ja": "mercury たて b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mercury.webp",
+        "design/cast/home-objects/mercury-seat.jpg",
+        "design/cast/home-objects/mercury-ride.jpg",
+        "design/cast/home-objects/mercury-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a fantasy night harbour on Mercury: a green-violet aurora and a big full moon in the starry sky, a far shore of glittering castle towns along the horizon. The far shore sits at about 24-32% down; below it the calm deep-blue sea, sparkling with moonlight and aurora reflections, fills the picture to the bottom; the middle of the sea is open and calm (little boats will sail there). Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the striped beach chair with a little side table and lantern (exactly as in the reference picture), on a round wooden dock platform with lantern posts, standing in the water, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the small wooden sailboat with a glowing lantern (exactly as in the reference picture), moored at a short wooden jetty on the water, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the tiny round island with a palm tree and a cosy cottage with a glowing window (exactly as in the reference picture), floating on the sea, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "mercury-w-a",
+      "ja": "mercury よこ a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mercury.webp",
+        "design/cast/home-objects/mercury-seat.jpg",
+        "design/cast/home-objects/mercury-ride.jpg",
+        "design/cast/home-objects/mercury-mine.jpg"
+      ],
+      "prompt": "Wide 16:9 picture. The camera looks gently down (about 20 degrees) so the ground reads as a wide stage with clear depth: foreground, mid-ground, far background. Keep the outer 8% at the left and right edges and the top 7% free of anything important (they may be cropped). SCENE: a fantasy night harbour on Mercury: a green-violet aurora and a big full moon in the starry sky, a far shore of glittering castle towns along the horizon. The far shore sits at about 28-38% down; below it the calm deep-blue sea, sparkling with moonlight and aurora reflections, fills the picture to the bottom; the middle of the sea is open and calm (little boats will sail there). Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the striped beach chair with a little side table and lantern (exactly as in the reference picture), on a round wooden dock platform with lantern posts, standing in the water, in the bottom-left, filling from about 9% to 31% across, its top at about 58% down and its base at about 95% down, turned toward the centre. 2) BACK-LEFT in the mid-ground: the small wooden sailboat with a glowing lantern (exactly as in the reference picture), moored at a short wooden jetty on the water, its base at about 54% down, filling from about 11% to 29% across, about 22% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the tiny round island with a palm tree and a cosy cottage with a glowing window (exactly as in the reference picture), floating on the sea, its base at about 56% down, filling from about 71% to 89% across, about 26% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 33% to 67% across and from 35% to 95% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "mars-p-a",
+      "ja": "mars たて a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp",
+        "design/cast/home-objects/mars-seat.jpg",
+        "design/cast/home-objects/mars-ride.jpg",
+        "design/cast/home-objects/mars-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a neon night city on Mars: a huge ringed red planet in a starry crimson-violet sky, a skyline of crystal spires glowing magenta and violet. The crystal-spire skyline runs along about 42-55% down; a glossy neon-lit deck and boulevard reflecting the lights fills the lower part; the middle of the picture is open (floating riders will hover there). Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the red velvet theatre loveseat with a popcorn holder (exactly as in the reference picture), on a raised neon-edged theatre terrace, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the glossy flying saucer UFO with a glass dome and pink neon ring (exactly as in the reference picture), resting on a floating glowing neon landing pad that hovers in the sky, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the drive-in ticket booth with marquee lights and red curtains (exactly as in the reference picture), on a floating glowing neon platform that hovers in the sky, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "mars-p-b",
+      "ja": "mars たて b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp",
+        "design/cast/home-objects/mars-seat.jpg",
+        "design/cast/home-objects/mars-ride.jpg",
+        "design/cast/home-objects/mars-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a neon night city on Mars: a huge ringed red planet in a starry crimson-violet sky, a skyline of crystal spires glowing magenta and violet. The crystal-spire skyline runs along about 42-55% down; a glossy neon-lit deck and boulevard reflecting the lights fills the lower part; the middle of the picture is open (floating riders will hover there). Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the red velvet theatre loveseat with a popcorn holder (exactly as in the reference picture), on a raised neon-edged theatre terrace, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the glossy flying saucer UFO with a glass dome and pink neon ring (exactly as in the reference picture), resting on a floating glowing neon landing pad that hovers in the sky, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the drive-in ticket booth with marquee lights and red curtains (exactly as in the reference picture), on a floating glowing neon platform that hovers in the sky, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "mars-w-a",
+      "ja": "mars よこ a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-mars.webp",
+        "design/cast/home-objects/mars-seat.jpg",
+        "design/cast/home-objects/mars-ride.jpg",
+        "design/cast/home-objects/mars-mine.jpg"
+      ],
+      "prompt": "Wide 16:9 picture. The camera looks gently down (about 20 degrees) so the ground reads as a wide stage with clear depth: foreground, mid-ground, far background. Keep the outer 8% at the left and right edges and the top 7% free of anything important (they may be cropped). SCENE: a neon night city on Mars: a huge ringed red planet in a starry crimson-violet sky, a skyline of crystal spires glowing magenta and violet. The crystal-spire skyline runs along about 45-60% down; a glossy neon-lit deck reflecting the lights fills the lower part; the middle of the picture is open (floating riders will hover there). Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the red velvet theatre loveseat with a popcorn holder (exactly as in the reference picture), on a raised neon-edged theatre terrace, in the bottom-left, filling from about 9% to 31% across, its top at about 58% down and its base at about 95% down, turned toward the centre. 2) BACK-LEFT in the mid-ground: the glossy flying saucer UFO with a glass dome and pink neon ring (exactly as in the reference picture), resting on a floating glowing neon landing pad that hovers in the sky, its base at about 54% down, filling from about 11% to 29% across, about 22% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the drive-in ticket booth with marquee lights and red curtains (exactly as in the reference picture), on a floating glowing neon platform that hovers in the sky, its base at about 56% down, filling from about 71% to 89% across, about 26% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 33% to 67% across and from 35% to 95% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "venus-p-a",
+      "ja": "venus たて a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-venus.webp",
+        "design/cast/home-objects/venus-seat.jpg",
+        "design/cast/home-objects/venus-ride.jpg",
+        "design/cast/home-objects/venus-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a sunset sea of clouds on Venus: golden-peach and rose sky with a soft sun glow, a small glass-dome observatory on a far cloud island near the horizon. A vast soft cloud floor, layered and walkable like a stage, fills the picture from about 30% down to the bottom, lit warm gold and rose; the middle is open soft cloud. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the pink velvet shell armchair with a little gold side table and vintage radio (exactly as in the reference picture), on a fluffy sunlit cloud, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the rose-gold surfboard (exactly as in the reference picture), lying on top of a curling cloud wave, clearly visible and big, resting on the crest of a curling cloud wave, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the little round copper radio station with an antenna (exactly as in the reference picture), on a round cloud mound, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "venus-p-b",
+      "ja": "venus たて b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-venus.webp",
+        "design/cast/home-objects/venus-seat.jpg",
+        "design/cast/home-objects/venus-ride.jpg",
+        "design/cast/home-objects/venus-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a sunset sea of clouds on Venus: golden-peach and rose sky with a soft sun glow, a small glass-dome observatory on a far cloud island near the horizon. A vast soft cloud floor, layered and walkable like a stage, fills the picture from about 30% down to the bottom, lit warm gold and rose; the middle is open soft cloud. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the pink velvet shell armchair with a little gold side table and vintage radio (exactly as in the reference picture), on a fluffy sunlit cloud, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the rose-gold surfboard (exactly as in the reference picture), lying on top of a curling cloud wave, clearly visible and big, resting on the crest of a curling cloud wave, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the little round copper radio station with an antenna (exactly as in the reference picture), on a round cloud mound, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "venus-w-a",
+      "ja": "venus よこ a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-venus.webp",
+        "design/cast/home-objects/venus-seat.jpg",
+        "design/cast/home-objects/venus-ride.jpg",
+        "design/cast/home-objects/venus-mine.jpg"
+      ],
+      "prompt": "Wide 16:9 picture. The camera looks gently down (about 20 degrees) so the ground reads as a wide stage with clear depth: foreground, mid-ground, far background. Keep the outer 8% at the left and right edges and the top 7% free of anything important (they may be cropped). SCENE: a sunset sea of clouds on Venus: golden-peach and rose sky with a soft sun glow, a small glass-dome observatory on a far cloud island near the horizon. A vast soft cloud floor, layered and walkable like a stage, fills the picture from about 38% down to the bottom, lit warm gold and rose; the middle is open soft cloud. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the pink velvet shell armchair with a little gold side table and vintage radio (exactly as in the reference picture), on a fluffy sunlit cloud, in the bottom-left, filling from about 9% to 31% across, its top at about 58% down and its base at about 95% down, turned toward the centre. 2) BACK-LEFT in the mid-ground: the rose-gold surfboard (exactly as in the reference picture), lying on top of a curling cloud wave, clearly visible and big, resting on the crest of a curling cloud wave, its base at about 54% down, filling from about 11% to 29% across, about 22% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the little round copper radio station with an antenna (exactly as in the reference picture), on a round cloud mound, its base at about 56% down, filling from about 71% to 89% across, about 26% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 33% to 67% across and from 35% to 95% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "neptune-p-a",
+      "ja": "neptune たて a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-neptune.webp",
+        "design/cast/home-objects/neptune-seat.jpg",
+        "design/cast/home-objects/neptune-ride.jpg",
+        "design/cast/home-objects/neptune-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a magical deep-sea world on Neptune, wondrous and friendly, NOT scary: bright bioluminescent turquoise, violet and pink glow, soft sunbeams filtering down from the surface at the top, bubbles and cute glowing jellyfish. A pale sandy seabed with glowing coral, seaweed and shells fills the picture from about 32% down to the bottom; the middle is open sand softly lit. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the iridescent giant scallop-shell chair (exactly as in the reference picture), on a bed of glowing coral, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the yellow submarine with a round window (exactly as in the reference picture), nose pointing to the right, docked on a glowing coral reef ledge, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the glowing neon arcade cabinet (exactly as in the reference picture), in a cosy nook of coral and shells, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "neptune-p-b",
+      "ja": "neptune たて b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-neptune.webp",
+        "design/cast/home-objects/neptune-seat.jpg",
+        "design/cast/home-objects/neptune-ride.jpg",
+        "design/cast/home-objects/neptune-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a magical deep-sea world on Neptune, wondrous and friendly, NOT scary: bright bioluminescent turquoise, violet and pink glow, soft sunbeams filtering down from the surface at the top, bubbles and cute glowing jellyfish. A pale sandy seabed with glowing coral, seaweed and shells fills the picture from about 32% down to the bottom; the middle is open sand softly lit. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the iridescent giant scallop-shell chair (exactly as in the reference picture), on a bed of glowing coral, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the yellow submarine with a round window (exactly as in the reference picture), nose pointing to the right, docked on a glowing coral reef ledge, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the glowing neon arcade cabinet (exactly as in the reference picture), in a cosy nook of coral and shells, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "neptune-w-a",
+      "ja": "neptune よこ a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-neptune.webp",
+        "design/cast/home-objects/neptune-seat.jpg",
+        "design/cast/home-objects/neptune-ride.jpg",
+        "design/cast/home-objects/neptune-mine.jpg"
+      ],
+      "prompt": "Wide 16:9 picture. The camera looks gently down (about 20 degrees) so the ground reads as a wide stage with clear depth: foreground, mid-ground, far background. Keep the outer 8% at the left and right edges and the top 7% free of anything important (they may be cropped). SCENE: a magical deep-sea world on Neptune, wondrous and friendly, NOT scary: bright bioluminescent turquoise, violet and pink glow, soft sunbeams filtering down from the surface at the top, bubbles and cute glowing jellyfish. A pale sandy seabed with glowing coral, seaweed and shells fills the picture from about 40% down to the bottom; the middle is open sand softly lit. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the iridescent giant scallop-shell chair (exactly as in the reference picture), on a bed of glowing coral, in the bottom-left, filling from about 9% to 31% across, its top at about 58% down and its base at about 95% down, turned toward the centre. 2) BACK-LEFT in the mid-ground: the yellow submarine with a round window (exactly as in the reference picture), nose pointing to the right, docked on a glowing coral reef ledge, its base at about 54% down, filling from about 11% to 29% across, about 22% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the glowing neon arcade cabinet (exactly as in the reference picture), in a cosy nook of coral and shells, its base at about 56% down, filling from about 71% to 89% across, about 26% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 33% to 67% across and from 35% to 95% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "pluto-p-a",
+      "ja": "pluto たて a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-pluto.webp",
+        "design/cast/home-objects/pluto-seat.jpg",
+        "design/cast/home-objects/pluto-ride.jpg",
+        "design/cast/home-objects/pluto-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a calm moonlit snowy night on Pluto: a big soft full moon, a starry indigo sky, a tall gothic library tower with warm glowing windows on a far snowy hill, floating paper lanterns. A soft snowfield with gentle drifts fills the picture from about 32% down to the bottom, dotted with warm little lanterns; the middle is open snow. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the deep-blue wingback armchair beside a small stone fireplace with a warm fire (exactly as in the reference picture), on a round rug laid on the snow, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the wooden sled with curled runners, a red blanket and a lantern (exactly as in the reference picture), pointing to the right, waiting at the top of a gentle snowy slope, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the tall gothic bookcase door glowing warm inside (exactly as in the reference picture), standing on the snow, lit by its own warm light, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "pluto-p-b",
+      "ja": "pluto たて b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-pluto.webp",
+        "design/cast/home-objects/pluto-seat.jpg",
+        "design/cast/home-objects/pluto-ride.jpg",
+        "design/cast/home-objects/pluto-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a calm moonlit snowy night on Pluto: a big soft full moon, a starry indigo sky, a tall gothic library tower with warm glowing windows on a far snowy hill, floating paper lanterns. A soft snowfield with gentle drifts fills the picture from about 32% down to the bottom, dotted with warm little lanterns; the middle is open snow. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the deep-blue wingback armchair beside a small stone fireplace with a warm fire (exactly as in the reference picture), on a round rug laid on the snow, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the wooden sled with curled runners, a red blanket and a lantern (exactly as in the reference picture), pointing to the right, waiting at the top of a gentle snowy slope, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the tall gothic bookcase door glowing warm inside (exactly as in the reference picture), standing on the snow, lit by its own warm light, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "pluto-w-a",
+      "ja": "pluto よこ a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-pluto.webp",
+        "design/cast/home-objects/pluto-seat.jpg",
+        "design/cast/home-objects/pluto-ride.jpg",
+        "design/cast/home-objects/pluto-mine.jpg"
+      ],
+      "prompt": "Wide 16:9 picture. The camera looks gently down (about 20 degrees) so the ground reads as a wide stage with clear depth: foreground, mid-ground, far background. Keep the outer 8% at the left and right edges and the top 7% free of anything important (they may be cropped). SCENE: a calm moonlit snowy night on Pluto: a big soft full moon, a starry indigo sky, a tall gothic library tower with warm glowing windows on a far snowy hill, floating paper lanterns. A soft snowfield with gentle drifts fills the picture from about 40% down to the bottom, dotted with warm little lanterns; the middle is open snow. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the deep-blue wingback armchair beside a small stone fireplace with a warm fire (exactly as in the reference picture), on a round rug laid on the snow, in the bottom-left, filling from about 9% to 31% across, its top at about 58% down and its base at about 95% down, turned toward the centre. 2) BACK-LEFT in the mid-ground: the wooden sled with curled runners, a red blanket and a lantern (exactly as in the reference picture), pointing to the right, waiting at the top of a gentle snowy slope, its base at about 54% down, filling from about 11% to 29% across, about 22% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the tall gothic bookcase door glowing warm inside (exactly as in the reference picture), standing on the snow, lit by its own warm light, its base at about 56% down, filling from about 71% to 89% across, about 26% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 33% to 67% across and from 35% to 95% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "uranus-p-a",
+      "ja": "uranus たて a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-uranus.webp",
+        "design/cast/home-objects/uranus-seat.jpg",
+        "design/cast/home-objects/uranus-ride.jpg",
+        "design/cast/home-objects/uranus-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a pastel candy fashion street on Uranus: bright sky blue with pastel rings, floating hearts and stars, a cute pastel town skyline on the horizon. A wide glossy pastel promenade with swirled pastel tiles, like a fashion boulevard, fills the picture from about 32% down to the bottom; the middle is open pavement. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the pink heart-backed velvet chair with a little camera beside it (exactly as in the reference picture), at the edge of a pastel runway, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the big bunch of pastel balloons tied to a little gift box (exactly as in the reference picture), tied at the side of the street, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the pastel shop cart with a striped awning (exactly as in the reference picture), on the pavement, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "uranus-p-b",
+      "ja": "uranus たて b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-uranus.webp",
+        "design/cast/home-objects/uranus-seat.jpg",
+        "design/cast/home-objects/uranus-ride.jpg",
+        "design/cast/home-objects/uranus-mine.jpg"
+      ],
+      "prompt": "Vertical 9:16 picture. The camera looks gently down (about 25 degrees) so the ground reads as a stage with clear depth: foreground, mid-ground, far background. Keep the outer 9% at the left and right edges and the top 8% free of anything important (they may be cropped); the top 8% simple (a menu bar goes there). SCENE: a pastel candy fashion street on Uranus: bright sky blue with pastel rings, floating hearts and stars, a cute pastel town skyline on the horizon. A wide glossy pastel promenade with swirled pastel tiles, like a fashion boulevard, fills the picture from about 32% down to the bottom; the middle is open pavement. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the pink heart-backed velvet chair with a little camera beside it (exactly as in the reference picture), at the edge of a pastel runway, in the bottom-left corner, filling from 2% to 44% across, its top at about 72% down and its base at about 95% down (it may run a little off the left edge), turned toward the centre. 2) BACK-LEFT in the mid-ground: the big bunch of pastel balloons tied to a little gift box (exactly as in the reference picture), tied at the side of the street, its base at about 38% down, filling from about 8% to 36% across, about 15% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the pastel shop cart with a striped awning (exactly as in the reference picture), on the pavement, its base at about 38% down, filling from about 64% to 92% across, about 16% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 30% to 70% across and from 40% to 92% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    },
+    {
+      "id": "uranus-w-a",
+      "ja": "uranus よこ a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/bg-uranus.webp",
+        "design/cast/home-objects/uranus-seat.jpg",
+        "design/cast/home-objects/uranus-ride.jpg",
+        "design/cast/home-objects/uranus-mine.jpg"
+      ],
+      "prompt": "Wide 16:9 picture. The camera looks gently down (about 20 degrees) so the ground reads as a wide stage with clear depth: foreground, mid-ground, far background. Keep the outer 8% at the left and right edges and the top 7% free of anything important (they may be cropped). SCENE: a pastel candy fashion street on Uranus: bright sky blue with pastel rings, floating hearts and stars, a cute pastel town skyline on the horizon. A wide glossy pastel promenade with swirled pastel tiles, like a fashion boulevard, fills the picture from about 40% down to the bottom; the middle is open pavement. Three objects stand in the scene like a stage set: 1) FRONT-LEFT, near and large: the pink heart-backed velvet chair with a little camera beside it (exactly as in the reference picture), at the edge of a pastel runway, in the bottom-left, filling from about 9% to 31% across, its top at about 58% down and its base at about 95% down, turned toward the centre. 2) BACK-LEFT in the mid-ground: the big bunch of pastel balloons tied to a little gift box (exactly as in the reference picture), tied at the side of the street, its base at about 54% down, filling from about 11% to 29% across, about 22% of the picture's height tall, turned toward the centre. 3) BACK-RIGHT in the mid-ground: the pastel shop cart with a striped awning (exactly as in the reference picture), on the pavement, its base at about 56% down, filling from about 71% to 89% across, about 26% of the picture's height tall, turned toward the centre. The MIDDLE of the picture (from about 33% to 67% across and from 35% to 95% down) is OPEN ground with nothing tall in it - an inviting stage where small characters will stand later (leave it empty). The three objects must look painted INTO this scene: the same perspective as the ground, the same light and colour, soft contact shadows, glow from nearby lights, each clearly readable and inviting to touch. The FIRST reference picture shows this planet's world, art style and palette: keep its mood, colours and landmarks but paint a new, richer, deeper composition as described. The other three reference pictures show the exact designs of the seat, the vehicle and the place: keep those designs and colours. STYLE: high-end anime film key-art background, painterly cel shading, clean line art, rich charming detail, luminous light, crisp. NOT photoreal, NOT a 3D render. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+    }
+  ]
+}
