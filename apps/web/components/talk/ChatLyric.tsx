@@ -98,6 +98,10 @@ const fitOf = (n: number) => (n <= 6 ? 1.45 : n <= 9 ? 1.25 : n <= 13 ? 1.08 : n
 
 /** the light version: a phone that can't keep up, or a heavy show already thinning its effects (measured once) */
 let liteKnown: boolean | null = null;
+/** force the light version (the lab; a future setting) */
+export function setLyricLite(v: boolean | null) {
+  liteKnown = v;
+}
 function useLite(): boolean {
   const [lite, setLite] = useState(liteKnown ?? false);
   useEffect(() => {
@@ -208,7 +212,7 @@ export function ChatLyric({
               <span className="clW">
                 {perChar
                   ? chars.map((ch, ci) => (
-                      <span key={ci} className="clG clC" data-t={ch} style={{ ['--ci' as string]: String(ci) } as CSSProperties}>
+                      <span key={ci} className="clG clC" data-t={ch} style={{ ['--ci' as string]: String(ci), ['--cstep' as string]: `${Math.min(45, Math.round(150 / Math.max(1, chars.length - 1)))}ms` } as CSSProperties}>
                         {ch}
                       </span>
                     ))
@@ -331,7 +335,7 @@ const CHAT_LYRIC_CSS = `
 @keyframes clBoxFlashA { 0% { filter: brightness(2.4); } 100% { filter: none; } } @keyframes clBoxFlashB { 0% { filter: brightness(2.4); } 100% { filter: none; } }
 .clFx-pulseA { animation: clBoxPulseA .5s ease-out both; } .clFx-pulseB { animation: clBoxPulseB .5s ease-out both; }
 @keyframes clBoxPulseA { 0%, 100% { transform: none; } 40% { transform: scale(1.035); } } @keyframes clBoxPulseB { 0%, 100% { transform: none; } 40% { transform: scale(1.035); } }
-.clSfx { position: absolute; top: -.78em; z-index: 3; font-family: 'Dela Gothic One', sans-serif; font-size: .64em; font-weight: 400; letter-spacing: .04em; paint-order: stroke fill; text-shadow: 0 2px 0 rgba(10,4,20,.6), 0 0 12px var(--mood); white-space: nowrap; pointer-events: none; animation: clSfxIn .36s cubic-bezier(.2,1.6,.4,1) both; }
+.clSfx { position: absolute; top: -1.02em; z-index: 3; font-family: 'Dela Gothic One', sans-serif; font-size: .64em; font-weight: 400; letter-spacing: .04em; paint-order: stroke fill; text-shadow: 0 2px 0 rgba(10,4,20,.6), 0 0 12px var(--mood); white-space: nowrap; pointer-events: none; animation: clSfxIn .36s cubic-bezier(.2,1.6,.4,1) both; }
 .clSfx-left { transform: translateX(-62%) rotate(-9deg); } .clSfx-right { transform: translateX(-38%) rotate(8deg); }
 .clAlign-left { margin: 0 auto 0 0; } .clAlign-right { margin: 0 0 0 auto; }
 @keyframes clSfxIn { from { opacity: 0; scale: 2.2; } 60% { opacity: 1; scale: .9; } to { opacity: 1; scale: 1; } }

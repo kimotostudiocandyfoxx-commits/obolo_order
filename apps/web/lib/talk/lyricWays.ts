@@ -139,16 +139,16 @@ registerLyricWay(
 @keyframes clRibbon { 0% { opacity: 0; transform: scaleX(0) skewX(-28deg) ${R}; } 40% { opacity: 1; } 70% { transform: scaleX(1.06) skewX(4deg) ${R}; } 100% { opacity: 1; transform: ${R}; } }`),
 );
 registerLyricWay(
-  E('wave', 1, `.cl-wave .clC { display: inline-block; animation: clWaveIn .3s calc(var(--ci, 0) * 38ms) cubic-bezier(.2,1.5,.4,1) both, clWave 1.5s calc(.4s + var(--ci, 0) * 90ms) ease-in-out 2; }
+  E('wave', 1, `.cl-wave .clC { display: inline-block; animation: clWaveIn .3s calc(var(--ci, 0) * var(--cstep, 38ms)) cubic-bezier(.2,1.5,.4,1) both, clWave 1.5s calc(.4s + var(--ci, 0) * 90ms) ease-in-out 2; }
 @keyframes clWaveIn { from { opacity: 0; transform: translateY(.55em); } 50% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes clWave { 0%, 100% { transform: none; } 50% { transform: translateY(-.12em); } }`, { perChar: true }),
 );
 registerLyricWay(
-  E('type', 1, `.cl-type .clC { display: inline-block; animation: clType .16s calc(var(--ci, 0) * 45ms) cubic-bezier(.2,1.8,.4,1) both; }
+  E('type', 1, `.cl-type .clC { display: inline-block; animation: clType .16s calc(var(--ci, 0) * var(--cstep, 45ms)) cubic-bezier(.2,1.8,.4,1) both; }
 @keyframes clType { 0% { opacity: 0; transform: scale(1.5) translateY(-.08em); } 30% { opacity: 1; } 100% { opacity: 1; transform: none; } }`, { perChar: true, level: true }),
 );
 registerLyricWay(
-  E('flap', 1, `.cl-flap { perspective: 4em; } .cl-flap .clC { display: inline-block; transform-origin: 50% 50%; backface-visibility: hidden; animation: clFlap .3s calc(var(--ci, 0) * 50ms) cubic-bezier(.3,1.4,.5,1) both; }
+  E('flap', 1, `.cl-flap { perspective: 4em; } .cl-flap .clC { display: inline-block; transform-origin: 50% 50%; backface-visibility: hidden; animation: clFlap .3s calc(var(--ci, 0) * var(--cstep, 50ms)) cubic-bezier(.3,1.4,.5,1) both; }
 @keyframes clFlap { 0% { opacity: 0; transform: rotateX(-95deg); } 40% { opacity: 1; } 70% { transform: rotateX(16deg); } 100% { opacity: 1; transform: none; } }`, { perChar: true, level: true }),
 );
 registerLyricWay(

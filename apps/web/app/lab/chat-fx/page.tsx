@@ -2,7 +2,7 @@
 
 import type { TalkBeat } from '@obolo/shared';
 import { useEffect, useMemo, useState } from 'react';
-import { ChatLyric } from '@/components/talk/ChatLyric';
+import { ChatLyric, setLyricLite } from '@/components/talk/ChatLyric';
 import { ChatFxLayer } from '@/components/dachi/ChatFx';
 import { COMIC_CUTS, type ComicCutKind } from '@/lib/talk/comicCut';
 
@@ -45,7 +45,11 @@ const CPS = 11;
 
 export default function ChatFxLab() {
   const [q, setQ] = useState<URLSearchParams | null>(null);
-  useEffect(() => setQ(new URLSearchParams(window.location.search)), []);
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('lite') != null) setLyricLite(p.get('lite') === '1');
+    setQ(p);
+  }, []);
   return q ? <Lab q={q} /> : <main className="min-h-svh bg-[#070a22]" />;
 }
 
@@ -63,9 +67,12 @@ function Lab({ q }: { q: URLSearchParams }) {
     setMs(0);
     const t0 = performance.now();
     let raf = 0;
+    let last = -1;
     const step = (t: number) => {
       const d = t - t0;
-      setMs(d);
+      // one update per character (as the mini voice's blips step), not one a frame
+      const c = Math.floor((d / 1000) * CPS);
+      if (c !== last) (last = c), setMs(d);
       if (d < (len / CPS) * 1000 + 1600) raf = requestAnimationFrame(step);
       else if (q.get('auto') !== '0') setI((k) => (k + 1) % lines.length);
     };
