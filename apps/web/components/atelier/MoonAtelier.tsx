@@ -13,7 +13,6 @@ import { useAtelierCtx } from './ctx';
 import { editWithBati, VIEW_EVENT, type ViewAsk } from '@/lib/bluena/edit';
 import { hasBluena, Shell } from './Shell';
 import { CardScanButton } from '@/components/dachi/CardScan';
-import { PlanetSelector } from './PlanetSelector';
 import { dachiLinkOf, threadsInDrawer, type RenderThread, type ThreadInfo } from './threads';
 
 /** the old atelier kinds a link may still carry (?kind=…) → what the chat asks for */
@@ -21,7 +20,7 @@ const OLD: Record<string, AtelierKind> = { voice: 'voice', art: 'art', song: 'so
 const kindOf = (k: string | null): AtelierKind | null => (k && (KINDS as string[]).includes(k) ? (k as AtelierKind) : k ? (OLD[k] ?? null) : null);
 
 /**
- * 月で作る (/moon/atelier). Since M-R210/M-R211 it is one {bati} chat with the same look for everything (AtelierChat):
+ * 月で作る (/moon). Since M-R210/M-R211 it is one {bati} chat with the same look for everything (AtelierChat):
  * Bluena's gate opens, and you ask {bati} in words. Coming with ?kind=… (a Bluena folder's 〔月で作る〕, Saturn's
  * 〔つぶやく〕) {bati} asks for that kind at once — or says on which day it opens. Other conversations (ダチ) plug in through
  * `threads` / `renderThread` (threads.ts). Making happens only here (M-R208),
@@ -33,7 +32,7 @@ const kindOf = (k: string | null): AtelierKind | null => (k && (KINDS as string[
 export function MoonAtelier({ threads, renderThread }: { threads?: ThreadInfo[]; renderThread?: RenderThread } = {}) {
   const params = useSearchParams();
   const router = useRouter();
-  const path = usePathname() ?? '/moon/atelier';
+  const path = usePathname() ?? '/moon';
   const { me } = useAuth();
   const partner = usePartner();
   const [gate, setGate] = useState(true);
@@ -103,8 +102,7 @@ export function MoonAtelier({ threads, renderThread }: { threads?: ThreadInfo[];
   // it glints on day 3, the day it is first shown
   const banner = (
     <div className="flex flex-col items-center" data-testid="moon-banner">
-      {/* 094b8a43: where to go — the Moon under the cursor, the planets visited beside it */}
-      <PlanetSelector />
+      {/* client 2026-12-08: no row of planets here any more — to go somewhere, ask {bati} (or ← back) */}
       <div className="flex items-center">
         <MoonTabs tab={tab} bati={partner.name} unread={threads?.some((t) => !!t.unread)} onTab={(t) => go(t)} />
         <CardScanButton glint={me?.journeyDay === 3} />

@@ -60,3 +60,24 @@ describe('inside a show: the model pick', () => {
     expect(() => BatiAssistBody.parse({ text: 'x', here: { show: { kind: 'watch', can: ['launch'] } } })).toThrow();
   });
 });
+
+describe('talk commands (client 2026-12-08: everything in a talk goes through Bati)', () => {
+  const CHAT: ShowDo[] = ['volume', 'gag', 'drama', 'profile', 'bluena', 'members', 'invite'];
+  const r = (t: string) => rule(t, CHAT);
+  it('gag and drama levels', () => {
+    expect(r('ギャグつよめにして')).toEqual({ kind: 'show', cmd: { do: 'gag', level: 'strong' } });
+    expect(r('演出ひかえめ')).toEqual({ kind: 'show', cmd: { do: 'drama', level: 'calm' } });
+  });
+  it('people and sending', () => {
+    expect(r('この人のプロフィール')?.kind).toBe('show');
+    expect(r('ブルーナから送る')).toEqual({ kind: 'show', cmd: { do: 'bluena' } });
+    expect(r('メンバーを見る')).toEqual({ kind: 'show', cmd: { do: 'members' } });
+    expect(r('招待する')).toEqual({ kind: 'show', cmd: { do: 'invite' } });
+  });
+  it('mute still works in a talk', () => {
+    expect(r('音を消して')).toMatchObject({ kind: 'show', cmd: { do: 'volume' } });
+  });
+  it('a talk command is not an answer where it cannot be done', () => {
+    expect(rule('招待する', ['volume'])).toBeNull();
+  });
+});

@@ -378,7 +378,7 @@ export class JobsService implements OnModuleInit {
     if (row.kind === 'song-split' || row.kind === 'song-voice' || row.kind === 'song-feat') return;
     const input = row.inputJson as { from?: string; body?: { from?: string; title?: string } };
     const atelier = input.from === 'atelier' || input.body?.from === 'atelier' || row.kind === 'demo';
-    const url = atelier ? `/moon/atelier?job=${row.id}` : row.kind === 'song' ? '/mercury' : '/mars';
+    const url = atelier ? `/moon?job=${row.id}` : row.kind === 'song' ? '/mercury' : '/mars';
     const r = (result ?? {}) as { song?: { title?: string }; mv?: { songTitle?: string }; game?: { title?: string } };
     const work = (r.song?.title || (r.mv?.songTitle ? `${r.mv.songTitle}（MV）` : '') || r.game?.title || input.body?.title || (row.kind === 'song' ? '曲' : row.kind === 'demo' ? '作品' : row.kind === 'game' ? 'ゲーム' : 'MV')).slice(0, 30);
     const bati = await this.batiOf(row.userId).catch(() => ({ name: 'バティ', speech: null }));

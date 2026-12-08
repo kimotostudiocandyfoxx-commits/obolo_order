@@ -6,18 +6,17 @@ import { getApi } from '@/lib/api';
 import { type BatiCard, type Me } from '@obolo/shared';
 import { pastLookRows, showPastLooks } from '@/lib/bati/pastLooks';
 import { BatiCardView } from './BatiCard';
-import { SmallEgg } from './SmallEgg';
 import { BatiMemories } from './BatiMemories';
 
 /**
- * Bluena's first shelf (M-R217 / M-R218): the cards of the member's {bati}, with the small egg beside them (bigger and
- * brighter as the days pass, no number). A tap opens the card (and its 〔画像にする〕). PROVISIONAL look (P-BATI-CARD).
+ * Bluena's first shelf (M-R217 / M-R218): the card of the member's {bati} (one only since client
+ * 2026-12-08). A tap opens the card (and its 〔画像にする〕). PROVISIONAL look (P-BATI-CARD).
  */
 export function BatiShelf() {
   const { me, setMe } = useAuth();
   const [open, setOpen] = useState<BatiCard | null>(null);
-  const cards = (me?.batis ?? []).map((b) => b.card).filter(Boolean);
-  if (!cards.length && me?.bati?.card) cards.push(me.bati.card);
+  // client 2026-12-08: one {bati} only (no second / third, no egg)
+  const cards = me?.bati?.card ? [me.bati.card] : [];
   if (!cards.length) return null;
   return (
     <>
@@ -43,7 +42,6 @@ export function BatiShelf() {
           <span className="w-full truncate">{c.name ?? '……'}</span>
         </button>
       ))}
-      {me?.batiEgg && <SmallEgg growth={(me.batiEgg.growth ?? 0)} size={18} className="mb-2 shrink-0" />}
       {open && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/70" onClick={() => setOpen(null)}>
           <div className="flex flex-col items-center gap-3" onClick={(e) => e.stopPropagation()}>

@@ -94,7 +94,7 @@ const PLANET_WHAT: Record<HomePlanet, string> = {
  * the next / previous work, open the one on screen, more from its maker, the show's sound, and — in the sky — find
  * places. A show says which of these it has (`here.show.can`); anything else is a kind "can't".
  */
-export const SHOW_DOS = ['mood', 'time', 'next', 'prev', 'open', 'maker', 'volume', 'find'] as const;
+export const SHOW_DOS = ['mood', 'time', 'next', 'prev', 'open', 'maker', 'volume', 'find', 'gag', 'drama', 'profile', 'bluena', 'members', 'invite'] as const;
 export type ShowDo = (typeof SHOW_DOS)[number];
 export const SHOW_MOODS = ['up', 'chill'] as const;
 export type ShowMood = (typeof SHOW_MOODS)[number];
@@ -102,6 +102,9 @@ export const TIMES_OF_DAY = ['morning', 'day', 'evening', 'night'] as const;
 export type TimeOfDay = (typeof TIMES_OF_DAY)[number];
 export const SHOW_VOLUMES = ['small', 'mid', 'off'] as const;
 export type ShowVolume = (typeof SHOW_VOLUMES)[number];
+/** a ダチ / group talk's two dials (client 2026-12-08): ギャグ and 演出 — つよめ / ふつう / ひかえめ */
+export const CHAT_FX_LEVELS = ['strong', 'normal', 'calm'] as const;
+export type ChatFxLevel = (typeof CHAT_FX_LEVELS)[number];
 
 export type ShowCmd =
   | { do: 'mood'; mood: ShowMood }
@@ -111,10 +114,17 @@ export type ShowCmd =
   | { do: 'open' }
   | { do: 'maker' }
   | { do: 'volume'; level: ShowVolume }
-  | { do: 'find'; query: string };
+  | { do: 'find'; query: string }
+  // a ダチ / group talk (client 2026-12-08: バティにたのむ — the talk keeps no buttons of its own)
+  | { do: 'gag'; level: ChatFxLevel }
+  | { do: 'drama'; level: ChatFxLevel }
+  | { do: 'profile' }
+  | { do: 'bluena' }
+  | { do: 'members' }
+  | { do: 'invite' };
 
 export const AssistShowIn = z.object({
-  kind: z.enum(['watch', 'play', 'sky']),
+  kind: z.enum(['watch', 'play', 'sky', 'chat']),
   /** the mode's name as the member sees it (「ダイヤルを回す」) */
   label: z.string().max(40).default(''),
   can: z.array(z.enum(SHOW_DOS)).max(SHOW_DOS.length).default([]),
@@ -124,6 +134,17 @@ export const AssistShowIn = z.object({
 export type AssistShowIn = z.infer<typeof AssistShowIn>;
 
 const SHOW_RULES: ReadonlyArray<[RegExp, (m: RegExpExecArray) => ShowCmd]> = [
+  // a ダチ / group talk's own (only a talk has these; a show skips them)
+  [/ふざけないで|まじめに|真面目に|ギャグ(を)?(ひかえ|控え|少な|なし|へら|減ら|おさえ|抑え)/u, () => ({ do: 'gag', level: 'calm' })],
+  [/もっとふざけ|ふざけて|おもしろく|面白く|ボケて|ギャグ(を)?(つよ|強|多|ふや|増や)/u, () => ({ do: 'gag', level: 'strong' })],
+  [/ギャグ(を)?(ふつう|普通|もとに|元に|戻)/u, () => ({ do: 'gag', level: 'normal' })],
+  [/演出(を)?(ひかえ|控え|少な|なし|へら|減ら|おさえ|抑え|おとなしく)|しっとり|落ち着いた演出|静かにして/u, () => ({ do: 'drama', level: 'calm' })],
+  [/演出(を)?(つよ|強|派手|はで|多|ふや|増や)|派手に|はでに|ドラマチック/u, () => ({ do: 'drama', level: 'strong' })],
+  [/演出(を)?(ふつう|普通|もとに|元に|戻)/u, () => ({ do: 'drama', level: 'normal' })],
+  [/プロフィール|ぷろふぃーる|(この人|このひと|相手|あいて)(の|を)?(こと|詳しく|くわしく)/u, () => ({ do: 'profile' })],
+  [/ブルーナ|ぶるーな|作品を(送|おく)|さくひんをおく/u, () => ({ do: 'bluena' })],
+  [/招待|しょうたい|(ダチ|だち|友だち|友達)を(誘|さそ|追加|ついか|入れ|いれ)/u, () => ({ do: 'invite' })],
+  [/メンバー|めんばー|(だれ|誰)が(いる|いた)/u, () => ({ do: 'members' })],
   // the sound first (「音あげて」 is the sound, not the mood)
   [/(音|おと|音量|ボリューム).*(消して|けして|オフ|なし|止めて|とめて)|ミュート|消音/u, () => ({ do: 'volume', level: 'off' })],
   [/(音|おと|音量|ボリューム).*(小さく|ちいさく|下げ|さげ|しずか|静か|控えめ)|うるさい/u, () => ({ do: 'volume', level: 'small' })],
@@ -148,7 +169,8 @@ export function showRuleAct(text: string, show: Pick<AssistShowIn, 'can'> | null
     const m = re.exec(t);
     if (!m) continue;
     const c = cmd(m);
-    return show.can.includes(c.do) ? { kind: 'show', cmd: c } : null;
+    // what this place lacks is not an answer (「しっとり」 is a talk's 演出, a show's mood): the next rule may fit
+    if (show.can.includes(c.do)) return { kind: 'show', cmd: c };
   }
   return null;
 }
@@ -178,6 +200,18 @@ export function showLine(cmd: ShowCmd, o: { here?: AssistPlanet | null; nowPlayi
       return { small: '音を小さくしたよ。', mid: '音をふつうに戻したよ。', off: '音を消したよ。' }[cmd.level];
     case 'find':
       return `「${cmd.query}」の${o.place ?? '場所'}をさがすね！`;
+    case 'gag':
+      return { strong: 'ギャグ、つよめにするね！', normal: 'ギャグはふつうに戻したよ。', calm: 'ギャグはひかえめにしておくね。' }[cmd.level];
+    case 'drama':
+      return { strong: '演出、つよめでいくよ！', normal: '演出はふつうに戻したよ。', calm: '演出はひかえめにしておくね。' }[cmd.level];
+    case 'profile':
+      return 'プロフィールを開くね。';
+    case 'bluena':
+      return 'ブルーナを開くよ。送りたい作品をえらんでね！';
+    case 'members':
+      return 'メンバーを見せるね。';
+    case 'invite':
+      return '招待するダチをえらんでね！';
   }
 }
 
@@ -468,12 +502,14 @@ export const AssistCall = z.discriminatedUnion('name', [
       time: z.enum(TIMES_OF_DAY).optional(),
       level: z.enum(SHOW_VOLUMES).optional(),
       query: z.string().trim().max(40).optional(),
+      /** gag / drama: the dial's level */
+      fx: z.enum(CHAT_FX_LEVELS).optional(),
     }),
   }),
 ]);
 
 /** the model's show pick → a command, or null when it is incomplete (a mood without which mood…) */
-function showCmdOf(i: { do: ShowDo; mood?: ShowMood; time?: TimeOfDay; level?: ShowVolume; query?: string }): ShowCmd | null {
+function showCmdOf(i: { do: ShowDo; mood?: ShowMood; time?: TimeOfDay; level?: ShowVolume; query?: string; fx?: ChatFxLevel }): ShowCmd | null {
   switch (i.do) {
     case 'mood':
       return i.mood ? { do: 'mood', mood: i.mood } : null;
@@ -483,6 +519,9 @@ function showCmdOf(i: { do: ShowDo; mood?: ShowMood; time?: TimeOfDay; level?: S
       return i.level ? { do: 'volume', level: i.level } : null;
     case 'find':
       return i.query ? { do: 'find', query: i.query.slice(0, 40) } : null;
+    case 'gag':
+    case 'drama':
+      return i.fx ? { do: i.do, level: i.fx } : null;
     default:
       return { do: i.do };
   }

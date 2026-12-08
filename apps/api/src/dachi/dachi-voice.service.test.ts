@@ -309,7 +309,7 @@ describe('client 2026-11-24: text messages in the ダチ talk', () => {
     const seen = w.s.toView(B, w.rows.at(-1) as never);
     expect(seen).toMatchObject({ fromMe: false, kind: 'text', text: 'あした、土星で会おう', read: false });
     await new Promise((r) => setTimeout(r, 0));
-    expect(w.notes).toMatchObject([{ to: B, title: '💬 ダチから、メッセージ', body: 'あした、土星で会おう', url: `/moon/atelier?tab=dachi&dachi=${A}` }]);
+    expect(w.notes).toMatchObject([{ to: B, title: '💬 ダチから、メッセージ', body: 'あした、土星で会おう', url: `/moon?tab=dachi&dachi=${A}` }]);
   });
   it('the same walls as voice: not dachi, blocked → refused; flagged words are never sent', async () => {
     const w = world();

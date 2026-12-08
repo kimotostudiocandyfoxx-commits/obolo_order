@@ -642,7 +642,7 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
   // over a show: in the page itself (above the show's own layer), with the look the member asked for
   return createPortal(
     <>
-      <ShowLookLayer planet={show.planet} mood={tint.mood} time={tint.time} nudge={tint.time ? null : realTimeOfDay()} />
+      {show.planet !== 'moon' && <ShowLookLayer planet={show.planet} mood={tint.mood} time={tint.time} nudge={tint.time ? null : realTimeOfDay()} />}
       <div data-show-over="" style={{ position: 'fixed', inset: 0, zIndex: 1010, pointerEvents: 'none' }}>
         {tree}
       </div>

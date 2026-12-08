@@ -841,7 +841,7 @@ export function MarsLesson({
           <p className="mt-2 text-center text-[11px] leading-relaxed text-slate-500">ここに飾るのは、公開した映像です。シアターに飾った映像は、ダチがシアターに来た時に見られます。Bluenaの中（裏スタジオの棚）は、{neo}だけ</p>
           <div className="mt-3 space-y-2">
             <Soft disabled onClick={() => undefined}>
-              工房で新しく作る
+              バティと新しく作る
             </Soft>
             <Big tone="rose" onClick={anext}>
               つぎへ

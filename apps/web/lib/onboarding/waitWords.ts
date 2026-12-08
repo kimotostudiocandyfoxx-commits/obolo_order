@@ -47,5 +47,5 @@ export const WAIT_SKIP_LABEL = '待ちきれない';
 export const WAIT_SKIPPED_TEXT = '24時間スキップした';
 
 /** where the no-skip wait's two buttons go: {bati}'s chat and the ダチ talks (the Moon atelier's tabs) */
-export const WAIT_BATI_HREF = '/moon/atelier';
-export const WAIT_DACHI_HREF = '/moon/atelier?tab=dachi';
+export const WAIT_BATI_HREF = '/moon';
+export const WAIT_DACHI_HREF = '/moon?tab=dachi';

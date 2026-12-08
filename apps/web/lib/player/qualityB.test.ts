@@ -29,10 +29,10 @@ describe('mode titles (client 2026-12-08: a logo per mode)', () => {
 
 describe('empty states', () => {
   it('sends each planet to the atelier for its own kind of work', () => {
-    expect(emptyOf('pluto')).toMatchObject({ noun: '本', href: '/moon/atelier?kind=novel', src: '/planets/empty/empty-pluto.webp' });
-    expect(emptyOf('neptune').href).toBe('/moon/atelier?kind=game');
-    expect(emptyOf('saturn').href).toBe('/moon/atelier?kind=voice');
-    for (const p of PLANETS) expect(emptyOf(p).href.startsWith('/moon/atelier?kind=')).toBe(true);
+    expect(emptyOf('pluto')).toMatchObject({ noun: '本', href: '/moon?kind=novel', src: '/planets/empty/empty-pluto.webp' });
+    expect(emptyOf('neptune').href).toBe('/moon?kind=game');
+    expect(emptyOf('saturn').href).toBe('/moon?kind=voice');
+    for (const p of PLANETS) expect(emptyOf(p).href.startsWith('/moon?kind=')).toBe(true);
   });
 });
 

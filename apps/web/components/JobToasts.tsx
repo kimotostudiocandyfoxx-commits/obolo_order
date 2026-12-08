@@ -50,8 +50,8 @@ export function JobToasts() {
           data-testid="job-toast"
           onClick={() => {
             setToasts((xs) => xs.filter((x) => x.id !== t.id));
-            const url = `/moon/atelier?job=${t.jobId}`;
-            if (path === '/moon/atelier') window.dispatchEvent(new CustomEvent('obolo:openjob', { detail: t.jobId }));
+            const url = `/moon?job=${t.jobId}`;
+            if (path === '/moon') window.dispatchEvent(new CustomEvent('obolo:openjob', { detail: t.jobId }));
             else router.push(url);
           }}
           className="pointer-events-auto flex w-full max-w-sm items-center gap-2.5 rounded-full border border-amber-200/40 bg-[rgba(16,22,64,.88)] py-1.5 pl-1.5 pr-4 text-left text-amber-50 shadow-[0_8px_24px_rgba(0,0,0,.45)] backdrop-blur-md"

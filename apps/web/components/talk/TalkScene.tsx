@@ -19,6 +19,7 @@ import { playClip, stopClip, type Clip } from '@/lib/voice/webVoice';
 import { BARGE_FADE_MS, onBargeIn } from '@/lib/voice/barge';
 import { setSoundOff, SOUND_PREF_WORDS, useSoundOff, voiceUrlFor } from '@/lib/voice/soundPref';
 import { OTS_BACK } from './SelfBack';
+import { setTalkPlaying, TALK_SOUND_EVENT } from '@/lib/talk/talkSound';
 import { RelicCluster, RelicHost } from '@/components/relic/Relic';
 
 const MUTE_KEY = 'obolo.talk.muted';
@@ -333,6 +334,8 @@ export function TalkScene({
   /** the top bar (glass buttons): the conversations (or 〔過去の言葉〕), the partner's name, the mute and Bluena */
   bar?: {
     title: ReactNode;
+    /** a tap on the name (a ダチ talk: their profile, with ブロック / 通報 under its 〔…〕) */
+    onTitle?: () => void;
     /** the shell's left drawer (the conversations); none = this talk's own drawer of what was said */
     onList?: () => void;
     onBack?: () => void;
@@ -458,6 +461,20 @@ export function TalkScene({
       /* no storage */
     }
   }, []);
+  // client 2026-12-08 (バティにたのむ): {bati} mutes / unmutes every talk ("音を消して", its first chip)
+  useEffect(() => {
+    const on = (e: Event) => {
+      const m = !!(e as CustomEvent<{ muted: boolean }>).detail?.muted;
+      setMuted(m);
+      if (m) stopClip();
+    };
+    window.addEventListener(TALK_SOUND_EVENT, on);
+    return () => window.removeEventListener(TALK_SOUND_EVENT, on);
+  }, []);
+  useEffect(() => {
+    setTalkPlaying(!!speech?.clip);
+    return () => setTalkPlaying(false);
+  }, [speech?.clip]);
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
   const itemsRef = useRef(items);
@@ -1244,8 +1261,17 @@ export function TalkScene({
             {bar.left}
           </span>
           <div className="flex min-w-0 flex-1 flex-col items-center">
-            <b className="truncate text-[15px] font-black tracking-[0.04em] [text-shadow:0_1px_8px_rgba(0,0,0,.5)]">{group ? group.name : bar.title}</b>
-            {group && <span className="text-[11px] font-bold text-[#b9bde6]">{group.count}人</span>}
+            {bar.onTitle ? (
+              <button onClick={bar.onTitle} className="flex min-h-[44px] min-w-0 max-w-full flex-col items-center justify-center px-2" aria-label={`${typeof bar.title === 'string' ? bar.title : group?.name ?? ''}のプロフィール`} data-testid="talk-title">
+                <b className="max-w-full truncate text-[15px] font-black tracking-[0.04em] [text-shadow:0_1px_8px_rgba(0,0,0,.5)]">{group ? group.name : bar.title}</b>
+                {group && <span className="text-[11px] font-bold text-[#b9bde6]">{group.count}人</span>}
+              </button>
+            ) : (
+              <>
+                <b className="truncate text-[15px] font-black tracking-[0.04em] [text-shadow:0_1px_8px_rgba(0,0,0,.5)]">{group ? group.name : bar.title}</b>
+                {group && <span className="text-[11px] font-bold text-[#b9bde6]">{group.count}人</span>}
+              </>
+            )}
           </div>
           {bar.right}
           {!noMute && muteButton}

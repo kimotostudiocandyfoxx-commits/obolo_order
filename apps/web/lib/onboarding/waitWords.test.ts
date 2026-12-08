@@ -16,7 +16,7 @@ describe('the wait screen between days (client 2026-11-28)', () => {
     expect(shown(4)).toEqual(['bati', 'skip']);
     // no Bati yet (day 1): the skip only
     expect(waitButtons({ canSkip: true, noSkip: false, bati: false })).toEqual(['skip']);
-    expect(WAIT_DACHI_HREF).toBe('/moon/atelier?tab=dachi');
+    expect(WAIT_DACHI_HREF).toBe('/moon?tab=dachi');
   });
 
   it('each no-skip wait has its own words, {bati} filled in, the countdown in the small line', () => {
