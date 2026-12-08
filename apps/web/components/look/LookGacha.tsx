@@ -62,7 +62,19 @@ export interface GachaFlags {
 
 /** a choice out of the planet's own 8 looks as made (presets): its id until it is stored */
 const PRESET = 'preset:';
-type Phase = 'camera' | 'words' | 'colour' | 'planet' | 'ritual' | 'failed' | 'forms' | 'film' | 'reveal';
+type Phase = 'camera' | 'words' | 'colour' | 'planet' | 'ritual' | 'failed' | 'forms' | 'tweak' | 'film' | 'reveal';
+
+/**
+ * client 2026-12-08 (v2): small fixes after picking a look, before it is decided — the existing look-edit step (one step
+ * of the round each, its usual mana); the photo is the one still in this screen, never stored
+ */
+const TWEAKS = {
+  hair: { ja: '髪をもっと似せる', wish: '髪型と髪の色を写真の本人にもっと似せて', part: 'この髪型と髪の色', photo: true },
+  glassesOn: { ja: 'メガネあり', wish: 'メガネをかけて（細いフレーム）', photo: false },
+  glassesOff: { ja: 'メガネなし', wish: 'メガネを外して', photo: false },
+  eyes: { ja: '目の感じ', wish: '目の形と目の感じを写真の本人にもっと似せて', part: 'この目の形', photo: true },
+} as const;
+type Tweak = keyof typeof TWEAKS;
 
 const errLine = (e: unknown, fallback: string): string => {
   const x = e as { code?: string; message?: string } | null;
@@ -108,6 +120,9 @@ export function LookGacha({
   const [picked, setPicked] = useState<LookGachaCandidate | null>(null);
   const [run, setRun] = useState(0);
   const [gen, setGen] = useState<'v1' | 'v2'>('v1');
+  const [tweaking, setTweaking] = useState(false);
+  const [tweaksLeft, setTweaksLeft] = useState<number | null>(null);
+  const [glasses, setGlasses] = useState(false);
   const ended = useRef(false);
   const fixing = useRef<Promise<unknown> | null>(null);
   const pullId = useRef(0);
@@ -191,14 +206,45 @@ export function LookGacha({
     pullId.current++; // the late looks of this pull are not wanted any more
     setPicked(c);
     setErr(null);
+    // v2: the picked look becomes the round's picture, then the small fixes (〔髪をもっと似せる〕〔メガネ〕〔目の感じ〕) before deciding
+    const tweakable = gen === 'v2' && !c.id.startsWith(PRESET);
     const asked = (async () => {
       const id = c.id.startsWith(PRESET) ? (await getApi().lookGachaPreset(c.archetype)).id : c.id;
-      await getApi().lookStepBase(id);
+      const base = await getApi().lookStepBase(id);
+      if (tweakable) {
+        setTweaksLeft(base.steps.left);
+        return base;
+      }
       return getApi().lookStepFix('self');
     })();
     asked.catch(() => undefined);
     fixing.current = asked;
-    setTimeout(() => setPhase('film'), 900);
+    setTimeout(() => setPhase(tweakable ? 'tweak' : 'film'), 900);
+  };
+  const tweak = async (k: Tweak) => {
+    const t = TWEAKS[k];
+    if (tweaking || !picked || (t.photo && !photo)) return;
+    setTweaking(true);
+    setErr(null);
+    try {
+      await fixing.current;
+      const r = await getApi().lookStep({ who: 'self', wish: t.wish, ...(t.photo && photo ? { image: photo, part: (t as { part: string }).part } : {}) });
+      if (r.steps.url) setPicked({ ...picked, url: r.steps.url });
+      setTweaksLeft(r.steps.left);
+      if (k === 'glassesOn') setGlasses(true);
+      if (k === 'glassesOff') setGlasses(false);
+    } catch (e) {
+      setErr(errLine(e, 'うまく直せなかった……もういちど'));
+    }
+    setTweaking(false);
+  };
+  // 〔この姿にする〕 after the fixes: decided while the film plays
+  const decide = () => {
+    if (tweaking) return;
+    const asked = getApi().lookStepFix('self');
+    asked.catch(() => undefined);
+    fixing.current = asked;
+    setPhase('film');
   };
   const settle = async () => {
     const c = picked;
@@ -222,6 +268,36 @@ export function LookGacha({
         }}
       />
     );
+  if (phase === 'tweak' && picked) {
+    const left = tweaksLeft ?? 0;
+    const chips: Tweak[] = [...(photo ? (['hair'] as const) : []), glasses ? 'glassesOff' : 'glassesOn', ...(photo ? (['eyes'] as const) : [])];
+    return (
+      <div className="absolute inset-0 z-[30] flex flex-col items-center justify-end overflow-hidden bg-black/85 pb-8" data-testid="look-gacha-tweak" style={{ fontFamily: SERIF }}>
+        <span aria-hidden className="absolute inset-0 bg-[radial-gradient(circle,rgba(255,220,140,0.28),transparent_62%)]" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={picked.url} alt="" className={`relative min-h-0 w-[86vw] max-w-md flex-1 object-contain transition-opacity ${tweaking ? 'animate-pulse opacity-60' : ''}`} />
+        {err && <p className="relative mt-2 px-6 text-center text-[13px] text-amber-100">{err}</p>}
+        <div className="relative mt-3 flex flex-wrap justify-center gap-2 px-4">
+          {chips.map((k) => (
+            <button
+              key={k}
+              type="button"
+              data-testid={`look-tweak-${k}`}
+              disabled={tweaking || left <= 0}
+              onClick={() => void tweak(k)}
+              className="min-h-[44px] rounded-full border border-amber-200/70 bg-black/55 px-3.5 text-[13px] tracking-wider text-amber-50 backdrop-blur-sm disabled:opacity-40"
+            >
+              {TWEAKS[k].ja}
+            </button>
+          ))}
+        </div>
+        {left > 0 && <p className="relative mt-1.5 text-[11px] text-amber-100/70">あと{left}回</p>}
+        <div className="relative mt-3 w-full max-w-md px-6">
+          <Gold onClick={decide}>この姿にする</Gold>
+        </div>
+      </div>
+    );
+  }
   if (phase === 'film' && picked) return <FixFilm picture={picked.url} onDone={() => void settle()} />;
   if (phase === 'reveal' && picked)
     return (
