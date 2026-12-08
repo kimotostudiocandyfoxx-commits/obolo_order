@@ -1,42 +1,30 @@
-# UI art — 2026-12-08T02:03:27.208Z
+# UI art — 2026-12-08T02:23:24.992Z
 
-openai:gpt-image@2.5-sunburst / 38枚 / 約342円
+openai:gpt-image@2.5-sunburst / 26枚 / 約271円
 
-- ✅ mikiemv/hx/p1-03-teacher-r9a
-- ✅ mikiemv/hx/p1-03-teacher-r9b
-- ✅ mikiemv/hx/p1-05-03-souta-up-r9a
-- ✅ mikiemv/hx/p1-05-03-souta-up-r9b
-- ✅ mikiemv/hx/p1-05-05-souta-talk-r9a
-- ✅ mikiemv/hx/p1-05-05-souta-talk-r9b
-- ✅ mikiemv/hx/p1-05-08-souta-down-r9a
-- ✅ mikiemv/hx/p1-05-08-souta-down-r9b
-- ✅ mikiemv/hx/p1-05-11-souta-grin-r9a
-- ✅ mikiemv/hx/p1-05-11-souta-grin-r9b
-- ✅ mikiemv/hx/p1-05-15-souta-shock-r9a
-- ✅ mikiemv/hx/p1-05-15-souta-shock-r9b
-- ✅ mikiemv/hx/p1-05-18-souta-envelope-r9a
-- ✅ mikiemv/hx/p1-05-18-souta-envelope-r9b
-- ✅ mikiemv/hx/p1-05-r03-hook-b-r9a
-- ✅ mikiemv/hx/p1-05-r03-hook-b-r9b
-- ✅ mikiemv/hx/p1-05-r07-souta-side-r9a
-- ✅ mikiemv/hx/p1-05-r07-souta-side-r9b
-- ✅ mikiemv/hx/p1-05-r08-souta-cu-r9a
-- ✅ mikiemv/hx/p1-05-r08-souta-cu-r9b
-- ✅ mikiemv/hx/p1-05-r11-souta-smile-r9a
-- ✅ mikiemv/hx/p1-05-r11-souta-smile-r9b
-- ✅ mikiemv/hx/p2-12-02r-rina-r9a
-- ✅ mikiemv/hx/p2-12-02r-rina-r9b
-- ✅ mikiemv/hx/p2-14-03-rina-r9a
-- ✅ mikiemv/hx/p2-14-03-rina-r9b
-- ✅ mikiemv/hx/p2-17-01-empty-r9a
-- ✅ mikiemv/hx/p2-17-01-empty-r9b
-- ✅ mikiemv/hx/p2-17-03-shock-r9a
-- ✅ mikiemv/hx/p2-17-03-shock-r9b
-- ✅ mikiemv/hx/p2-17-06-monitor-r9a
-- ✅ mikiemv/hx/p2-17-06-monitor-r9b
-- ✅ mikiemv/hx/p2-18-07-glow-r9a
-- ✅ mikiemv/hx/p2-18-07-glow-r9b
-- ✅ mikiemv/hx/p2-19-04-souta-haze-r9a
-- ✅ mikiemv/hx/p2-19-04-souta-haze-r9b
-- ✅ mikiemv/hx/p2-r09-rina-cu-r9a
-- ✅ mikiemv/hx/p2-r09-rina-cu-r9b
+- ✅ mikiemv/hx/c6-r08-mikie-backcu-r10a
+- ✅ mikiemv/hx/c6-r08-mikie-backcu-r10b
+- ✅ mikiemv/hx/intro-b-r10a
+- ✅ mikiemv/hx/intro-b-r10b
+- ✅ mikiemv/hx/op-op3-c4b-feet-r10a
+- ✅ mikiemv/hx/op-op3-c4b-feet-r10b
+- ✅ mikiemv/hx/op-op6-c4-bust-r10a
+- ✅ mikiemv/hx/op-op6-c4-bust-r10b
+- ✅ mikiemv/hx/op-op6-g05-sit-r10a
+- ✅ mikiemv/hx/op-op6-g05-sit-r10b
+- ✅ mikiemv/hx/op-op7-c8-solo-r10a
+- ✅ mikiemv/hx/op-op7-c8-solo-r10b
+- ✅ mikiemv/hx/op-op7-f1-face-crop-r10a
+- ✅ mikiemv/hx/op-op7-f1-face-crop-r10b
+- ✅ mikiemv/hx/op-op7-f2-face-crop-r10a
+- ✅ mikiemv/hx/op-op7-f2-face-crop-r10b
+- ✅ mikiemv/hx/op-op7-f3-face-crop-r10a
+- ✅ mikiemv/hx/op-op7-f3-face-crop-r10b
+- ✅ mikiemv/hx/op-op9-g07-bust-qa-r10a
+- ✅ mikiemv/hx/op-op9-g07-bust-qa-r10b
+- ✅ mikiemv/hx/p1-03-teacher-r10a
+- ✅ mikiemv/hx/p1-03-teacher-r10b
+- ✅ mikiemv/hx/p1-05-r07-souta-side-r10a
+- ✅ mikiemv/hx/p1-05-r07-souta-side-r10b
+- ✅ mikiemv/hx/p2-13-08c-papers-v2-r10a
+- ✅ mikiemv/hx/p2-13-08c-papers-v2-r10b
