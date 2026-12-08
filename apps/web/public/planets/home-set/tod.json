@@ -1,0 +1,93 @@
+{
+ "jupiter": {
+  "p": [
+   "evening",
+   "morning",
+   "night"
+  ],
+  "w": [
+   "evening",
+   "morning",
+   "night"
+  ]
+ },
+ "mars": {
+  "p": [
+   "day",
+   "evening",
+   "morning"
+  ],
+  "w": [
+   "day",
+   "evening",
+   "morning"
+  ]
+ },
+ "mercury": {
+  "p": [
+   "day",
+   "evening",
+   "morning"
+  ],
+  "w": [
+   "day",
+   "evening",
+   "morning"
+  ]
+ },
+ "neptune": {
+  "p": [
+   "evening",
+   "morning",
+   "night"
+  ],
+  "w": [
+   "evening",
+   "morning",
+   "night"
+  ]
+ },
+ "pluto": {
+  "p": [
+   "day",
+   "evening",
+   "morning"
+  ],
+  "w": [
+   "day",
+   "evening",
+   "morning"
+  ]
+ },
+ "saturn": {
+  "p": [
+   "evening",
+   "morning",
+   "night"
+  ]
+ },
+ "uranus": {
+  "p": [
+   "evening",
+   "morning",
+   "night"
+  ],
+  "w": [
+   "evening",
+   "morning",
+   "night"
+  ]
+ },
+ "venus": {
+  "p": [
+   "day",
+   "morning",
+   "night"
+  ],
+  "w": [
+   "day",
+   "morning",
+   "night"
+  ]
+ }
+}

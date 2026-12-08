@@ -628,3 +628,34 @@
 .obj[data-set='1'] .glow {
   inset: -6% -8% -4%;
 }
+
+/* step 4 (時間帯): the band's light on the cut-out, masked by the cut-out itself */
+.relit {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: 50% 100%;
+  mask-position: 50% 100%;
+  transition: opacity 1.2s;
+}
+.relit[data-set='1'] {
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+/* the middle of each thing, above the residents (.crowd z 6) and their name tags: its tap is always the thing's */
+.core {
+  position: absolute;
+  z-index: 7;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}

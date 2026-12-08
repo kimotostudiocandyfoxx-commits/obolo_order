@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { lineOf, PLANET_JA, type AssistPlanet, type BatiAct, type BatiAssistResponse, type BatiChoice, type HomePlanet, type ShowCmd } from '@obolo/shared';
+import { lineOf, PLANET_JA, showLine, showRuleAct, type AssistPlanet, type BatiAct, type BatiAssistResponse, type BatiChoice, type HomePlanet, type ShowCmd } from '@obolo/shared';
 import { getApi } from '@/lib/api';
 import { hear, type Hearing } from '@/lib/mic/hear';
 import { micAdvice, nextMisses, offerTyping, type MicFault } from '@/lib/mic/core';
@@ -15,7 +15,7 @@ import { STAGE } from '@/lib/player/stage';
 import { Warp, warpFromEl, type WarpFrom } from '@/components/player/stage';
 import { assistScreen, cmdOfGo, popBack, pushBack, sendNav, useAnyFullscreen, type NavCmd } from '@/lib/bati/assistNav';
 import { AUTO_SEND_MS, dragOf, firstTime, levelTip, MIC_TIPS, nameHints, placeholderOf, quickIntentOf, recentAsks, rememberAsk, screenChips, withName, type MicTip } from '@/lib/bati/assistUi';
-import { currentShow, holdShow, runShowCmd, showChips, showIn, useShowLook, useShowOpen, type ShowChip, type ShowReg } from '@/lib/bati/showBati';
+import { currentShow, holdShow, realTimeOfDay, runShowCmd, setShowTime, showChips, showIn, useShowLook, useShowOpen, type ShowChip, type ShowReg } from '@/lib/bati/showBati';
 import { ShowLookLayer } from './ShowLookLayer';
 import s from './BatiButton.module.css';
 
@@ -127,6 +127,8 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
 
   /** a show command: the look / sound / next … on the open show; 「この人のほかの作品」 leaves it for the maker's place */
   const runShow = useCallback((cmd: ShowCmd, r: ShowReg | null) => {
+    // step 4 (時間帯): on a home (no show open) 「夜にして」 turns the home's painted band for the visit
+    if (cmd.do === 'time' && !currentShow()) return void setShowTime(cmd.time);
     if (cmd.do !== 'maker') return void runShowCmd(cmd);
     const who = r?.now?.makerId ? { id: r.now.makerId, name: r.now.maker } : null;
     if (!r || !who || r.kind === 'sky') return;
@@ -195,7 +197,11 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
       setTip(null);
       const scr = assistScreen();
       let res: BatiAssistResponse;
-      try {
+      // step 4 (時間帯): on a home, 「夜にして」「朝にして」 are answered here (no request) — the home turns to that band
+      const homeTime = !currentShow() ? showRuleAct(t, { can: ['time'] }) : null;
+      if (homeTime?.kind === 'show' && homeTime.cmd.do === 'time') {
+        res = { act: homeTime, say: showLine(homeTime.cmd), quick: 'show', heard: t, by: 'rule' };
+      } else try {
         const open = currentShow();
         res = await getApi().batiAssist({
           text: t,
@@ -641,7 +647,7 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
   // over a show: in the page itself (above the show's own layer), with the look the member asked for
   return createPortal(
     <>
-      <ShowLookLayer planet={show.planet} mood={tint.mood} time={tint.time} />
+      <ShowLookLayer planet={show.planet} mood={tint.mood} time={tint.time} nudge={tint.time ? null : realTimeOfDay()} />
       <div data-show-over="" style={{ position: 'fixed', inset: 0, zIndex: 1010, pointerEvents: 'none' }}>
         {tree}
       </div>

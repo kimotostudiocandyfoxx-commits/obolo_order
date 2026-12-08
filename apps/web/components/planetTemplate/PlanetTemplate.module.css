@@ -1596,3 +1596,26 @@
   outline: 2px solid color-mix(in srgb, var(--accent, #fff) 80%, #fff);
   outline-offset: 3px;
 }
+
+/* step 4 (時間帯): the home's picture before its band turned, fading out over the new one */
+.bandFade {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  pointer-events: none;
+  animation: bandFade 1.5s ease-in-out forwards;
+}
+@keyframes bandFade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+/* Saturn sideways (its old picture): the band as a light wash */
+.bandWash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 1.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bandFade { animation-duration: 0.3s; }
+}

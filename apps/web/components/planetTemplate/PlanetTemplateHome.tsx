@@ -6,6 +6,7 @@ import {
   type HomePlanet,
   type HomeWork,
   type PlanetHomeView,
+  type TimeOfDay,
 } from "@obolo/shared";
 import {
   useCallback,
@@ -78,7 +79,9 @@ import { getApi } from "@/lib/api";
 import { isPlacePlanet } from "@/lib/player/places";
 import { registerShowOpener } from "@/lib/player/showOpener";
 import { HomeObjects } from "./HomeObjects";
-import { setBackground, setLayout, setStageBox } from "@/lib/planetTemplate/homeSet";
+import { setLayout, setStageBox } from "@/lib/planetTemplate/homeSet";
+import { homeBand, objectLight, pinnedBand, setBackgroundAt, useRealBand } from "@/lib/planetTemplate/homeTime";
+import { useShowLook } from "@/lib/bati/showBati";
 import { applySetMode } from "@/lib/planetTemplate/setMode";
 import type { HomeObjectKind } from "@/lib/planetTemplate/homeObjects";
 import type { ShowAuto } from "@/lib/player/showStart";
@@ -957,11 +960,21 @@ export function PlanetTemplateHome({
   // client 2026-12-08 (ホームの設計): outside the story, a home repainted as a stage set (homeSet.ts) shows that painting
   // (upright or wide) with its seat, vehicle and your place cut out and put back by HomeObjects; the story keeps the
   // picture it was written on
+  const [bandPin, setBandPin] = useState<TimeOfDay | null>(null);
+  useEffect(() => setBandPin(pinnedBand(window.location.search)), []);
+  const realBand = useRealBand(bandPin);
+  const lookTime = useShowLook().time;
   const setLay = !story && !firstVisit ? setLayout(planet, size.W, size.H) : null;
   // the residents keep off the painted three (rows / marsSky / mercury set tables) while the set is on screen
   applySetMode(!!setLay);
   const setBox = setLay ? setStageBox(planet, setLay, size.W, size.H) : null;
-  const homeArt = setLay ? setBackground(planet, setLay) : cfg.art.home;
+  // step 4 (時間帯): the set home in the real time's band (朝・昼・夕・夜) — or the band Bati was asked for — crossfading
+  // when it turns; the story keeps its own picture
+  const band = homeBand(realBand, lookTime);
+  const homeArt = setLay ? setBackgroundAt(planet, setLay, band) : cfg.art.home;
+  const fadeFrom = useFadeFrom(homeArt);
+  // Saturn sideways keeps its old picture: the band as a light wash over it
+  const bandWash = !story && !firstVisit && !setLay && planet === "saturn" ? objectLight(planet, band) : null;
   const sat = planet === "saturn" && !(setLay === "w") ? saturnHomeBox(size.W, size.H) : null;
   const box = sat ? { w: sat.w, h: sat.h } : setBox ? { w: setBox.w, h: setBox.h } : coverBox(size.W, size.H);
   const vars = {
@@ -1038,7 +1051,10 @@ export function PlanetTemplateHome({
           // client 2026-12-06 (H2): Saturn sideways — the record's back half under the floor, not below the screen
           ...(sat ? { top: sat.y0 + box.h / 2 } : {}),
         }}
+        data-band={setLay || bandWash ? band : undefined}
       >
+        {fadeFrom && <i key={fadeFrom} className={s.bandFade} style={{ backgroundImage: `url(${fadeFrom})` }} aria-hidden />}
+        {bandWash && <i className={s.bandWash} style={{ background: bandWash.wash, mixBlendMode: bandWash.blend, opacity: bandWash.alpha * 0.8 }} aria-hidden />}
         {!firstVisit && !cfg.placeMark?.corner && (
           <button
             type="button"
@@ -1081,6 +1097,7 @@ export function PlanetTemplateHome({
           W={stage?.W ?? size.W}
           H={size.H}
           me={me.chibi ?? me.dance ?? me.figure ?? null}
+          light={objectLight(planet, band)}
           hidden={!!(opened || playing || profile || sky || cypher || planetShow || showtime || batiPlace)}
           onAct={actObject}
         />
@@ -1455,4 +1472,21 @@ export function PlanetTemplateHome({
     </div>
     </>
   );
+}
+
+/**
+ * step 4 (時間帯): the picture the home showed before its band turned, kept for a moment so the new one fades in under it
+ * (null: nothing to fade)
+ */
+function useFadeFrom(art: string): string | null {
+  const last = useRef(art);
+  const [from, setFrom] = useState<string | null>(null);
+  useEffect(() => {
+    if (last.current === art) return;
+    setFrom(last.current);
+    last.current = art;
+    const id = setTimeout(() => setFrom(null), 1600);
+    return () => clearTimeout(id);
+  }, [art]);
+  return from;
 }

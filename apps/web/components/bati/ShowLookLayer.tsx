@@ -44,9 +44,21 @@ const dots = (c: string, n: number, seed: number) =>
     return `radial-gradient(${r}px ${r}px at ${(Math.abs(x) * 100).toFixed(1)}% ${(Math.abs(y) * 100).toFixed(1)}%, ${c}, transparent)`;
   }).join(',');
 
-export function ShowLookLayer({ planet, mood, time }: { planet: HomePlanet; mood: ShowMood | null; time: TimeOfDay | null }) {
-  if (!mood && !time) return null;
-  const tw = time ? (time === 'night' ? (NIGHT_OF[planet] ?? TIME_WASH.night) : TIME_WASH[time]) : null;
+/**
+ * step 4 (時間帯): a show keeps its planet's own best time (SHOW_TIME) — only nudged toward the real band, a quarter of the
+ * wash, when nobody asked Bati for a time
+ */
+const SHOW_TIME: Record<HomePlanet, TimeOfDay> = {
+  saturn: 'day', jupiter: 'day', mercury: 'night', mars: 'night', venus: 'evening', neptune: 'day', pluto: 'night', uranus: 'day',
+} as Record<HomePlanet, TimeOfDay>;
+export const NUDGE = 0.28;
+
+export function ShowLookLayer({ planet, mood, time, nudge = null }: { planet: HomePlanet; mood: ShowMood | null; time: TimeOfDay | null; nudge?: TimeOfDay | null }) {
+  const soft = !time && nudge && nudge !== SHOW_TIME[planet] ? nudge : null;
+  if (!mood && !time && !soft) return null;
+  const tb = time ?? soft;
+  const tw0 = tb ? (tb === 'night' ? (NIGHT_OF[planet] ?? TIME_WASH.night) : TIME_WASH[tb]) : null;
+  const tw = tw0 && soft ? { ...tw0, alpha: tw0.alpha * NUDGE } : tw0;
   const mw = mood ? MOOD_WASH[mood] : null;
   const night = time === 'night';
   const starC = planet === 'neptune' ? 'rgba(140,255,240,.95)' : 'rgba(255,255,255,.95)';
@@ -56,7 +68,7 @@ export function ShowLookLayer({ planet, mood, time }: { planet: HomePlanet; mood
   return (
     <>
       <style>{LOOK_KEYFRAMES}</style>
-      {tw && <div aria-hidden data-show-over="" data-testid="show-look-time" data-time={time ?? ''} style={{ ...fix(1003), background: tw.bg, mixBlendMode: tw.blend, opacity: tw.alpha, transition: 'opacity .8s' }} />}
+      {tw && <div aria-hidden data-show-over="" data-testid="show-look-time" data-time={tb ?? ''} data-nudge={soft ? '1' : undefined} style={{ ...fix(1003), background: tw.bg, mixBlendMode: tw.blend, opacity: tw.alpha, transition: 'opacity .8s' }} />}
       {mw && <div aria-hidden data-show-over="" data-testid="show-look-mood" data-mood={mood ?? ''} style={{ ...fix(1003), background: mw.bg, mixBlendMode: mw.blend, opacity: mw.alpha, transition: 'opacity .8s' }} />}
       {mood === 'chill' && <div aria-hidden data-show-over="" style={{ ...fix(1003), background: 'radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(10,20,50,.28) 100%)' }} />}
       {night && <div aria-hidden data-show-over="" data-look-anim style={{ ...fix(1003), bottom: '45%', backgroundImage: dots(starC, 26, 3), animation: 'showLookTwinkle 3.2s ease-in-out infinite' }} />}

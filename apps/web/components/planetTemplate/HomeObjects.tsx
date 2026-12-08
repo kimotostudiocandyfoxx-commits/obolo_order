@@ -1,7 +1,7 @@
 'use client';
 
 import type { HomePlanet } from '@obolo/shared';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent } from 'react';
 import {
   DEPART_MS,
   HOME_OBJECT_KINDS,
@@ -17,6 +17,7 @@ import {
   type HomeObjectKind,
 } from '@/lib/planetTemplate/homeObjects';
 import { playSample } from '@/lib/planetTemplate/sfx';
+import type { ObjectLight } from '@/lib/planetTemplate/homeTime';
 import { armShowStart } from '@/lib/player/showStart';
 import s from './HomeObjects.module.css';
 
@@ -33,6 +34,7 @@ export function HomeObjects({
   me,
   hidden,
   onAct,
+  light = null,
 }: {
   planet: HomePlanet;
   W: number;
@@ -43,6 +45,8 @@ export function HomeObjects({
   hidden: boolean;
   /** after the scene: open what it starts (the seat / the vehicle: the show in that mode; mine: your place) */
   onAct: (kind: HomeObjectKind) => void;
+  /** step 4 (時間帯): the band's light on the painted cut-outs (homeTime objectLight; null: as painted) */
+  light?: ObjectLight | null;
 }) {
   const [scene, setScene] = useState<HomeObjectKind | null>(null);
   const [named, setNamed] = useState<HomeObjectKind | null>(null);
@@ -97,6 +101,30 @@ export function HomeObjects({
     else setTour(tour + 1);
   };
 
+  /** the press: a tap plays the scene, a long press shows the name (the thing itself and its core above the residents) */
+  const pressOf = (kind: HomeObjectKind) => ({
+    onPointerDown: (e: RPointerEvent) => {
+      e.stopPropagation();
+      if (press.current) clearTimeout(press.current.timer);
+      const p = { kind, long: false, timer: setTimeout(() => {
+        p.long = true;
+        setNamed(kind);
+      }, LONG_PRESS_MS) };
+      press.current = p;
+    },
+    onPointerUp: () => press.current && clearTimeout(press.current.timer),
+    onPointerCancel: () => press.current && clearTimeout(press.current.timer),
+    onPointerLeave: () => press.current && clearTimeout(press.current.timer),
+    onContextMenu: (e: RMouseEvent) => e.preventDefault(),
+    onClick: (e: RMouseEvent) => {
+      e.stopPropagation();
+      const p = press.current;
+      press.current = null;
+      if (p?.long && p.kind === kind) return;
+      act(kind);
+    },
+  });
+
   if (hidden && !scene) return null;
   const boxes = HOME_OBJECT_KINDS.map((k) => ({ kind: k, b: objectBox(planet, k, W, H) }));
   const tourKind = tour === null ? null : HOME_OBJECT_KINDS[tour];
@@ -117,26 +145,7 @@ export function HomeObjects({
           style={{ left: b.l, top: b.t, width: b.w, height: b.h, '--i': i } as CSSProperties}
           aria-label={kind === 'mine' ? OBJECT_NAME[planet].mine : `${OBJECT_NAME[planet][kind]}（${OBJECT_WHAT[planet][kind]}）`}
           data-testid={`home-object-${kind}`}
-          onPointerDown={(e) => {
-            e.stopPropagation();
-            if (press.current) clearTimeout(press.current.timer);
-            const p = { kind, long: false, timer: setTimeout(() => {
-              p.long = true;
-              setNamed(kind);
-            }, LONG_PRESS_MS) };
-            press.current = p;
-          }}
-          onPointerUp={() => press.current && clearTimeout(press.current.timer)}
-          onPointerCancel={() => press.current && clearTimeout(press.current.timer)}
-          onPointerLeave={() => press.current && clearTimeout(press.current.timer)}
-          onContextMenu={(e) => e.preventDefault()}
-          onClick={(e) => {
-            e.stopPropagation();
-            const p = press.current;
-            press.current = null;
-            if (p?.long && p.kind === kind) return;
-            act(kind);
-          }}
+          {...pressOf(kind)}
         >
           {b.set ? null : b.pad ? <i className={s.pad} aria-hidden /> : <i className={s.shadow} aria-hidden />}
           <i className={s.glow} aria-hidden />
@@ -149,9 +158,25 @@ export function HomeObjects({
               alt=""
               draggable={false}
               decoding="async"
-              style={b.flip ? { transform: 'scaleX(-1)' } : undefined}
+              style={b.flip || light?.filter ? { ...(b.flip ? { transform: 'scaleX(-1)' } : {}), ...(light?.filter ? { filter: light.filter } : {}) } : undefined}
               onError={(e) => ((e.currentTarget.style.visibility = 'hidden'))}
             />
+            {/* the band's light, clipped to the thing's own shape (the same picture as its mask) */}
+            {light && (
+              <i
+                className={s.relit}
+                data-set={b.set ? '1' : undefined}
+                aria-hidden
+                style={{
+                  background: light.wash,
+                  mixBlendMode: light.blend,
+                  opacity: light.alpha,
+                  WebkitMaskImage: `url(${objectArt(planet, kind, W, H)})`,
+                  maskImage: `url(${objectArt(planet, kind, W, H)})`,
+                  ...(b.flip ? { transform: 'scaleX(-1)' } : {}),
+                }}
+              />
+            )}
             {/* you, on the seat / in the vehicle, for the moment before it starts */}
             {scene === kind && kind !== 'mine' && me && <img className={s.me} data-kind={kind} src={me} alt="" draggable={false} />}
             <Life planet={planet} kind={kind} flip={b.flip} />
@@ -165,6 +190,20 @@ export function HomeObjects({
           )}
         </button>
       ))}
+      {/* each thing's core, above the residents and their name tags (a tag drifting over the boat must not take its tap) */}
+      {!hidden && !scene && tour === null &&
+        boxes.map(({ kind, b }) => (
+          <button
+            key={`core-${kind}`}
+            type="button"
+            className={s.core}
+            tabIndex={-1}
+            aria-hidden
+            data-testid={`home-object-core-${kind}`}
+            style={{ left: b.l + b.w * 0.22, top: b.t + b.h * 0.28, width: b.w * 0.56, height: b.h * 0.56 }}
+            {...pressOf(kind)}
+          />
+        ))}
       {!hidden && !scene && tour === null && (
         <button type="button" className={s.help} onClick={() => (playSample('tap', 0.5), setTour(0))} aria-label="つかいかた" data-testid="home-objects-help">
           ?
