@@ -66499,6 +66499,320 @@
         "design/mv-art/out/mikiemv/h/p2-r09-rina-cu.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. FIRST reference is the exact background plate and camera setup (the backstage waiting room with the other contestants seated around RINA and the EMPTY folding chair to her right): keep its framing, room, neighbors, empty chair and lighting exactly. SECOND reference shows only RINA's expression, gaze and gesture for this moment; apply that to Rina in the plate. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). THREE-QUARTER DIAGONAL MEDIUM SHOT exactly like the FIRST reference (Rina large in frame, empty chair beside her, neighbors receding behind her). NOT a wide shot of the whole row. Rina glances sideways along the row with a quietly confident, calculating look, a faint knowing smile; her inner voice says the last slot is surely hers. Rich anime feature-film rendering, cold blue backstage light. No old woman visible, no judges, no stage in the room. Absolutely no letters or writing; the badge is blank. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/c6-r01-ots-yui-r18a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/plate/cafe-rev-close-r.jpg",
+        "design/mv-art/out/mikiemv/h/c6-r01-ots-yui.jpg",
+        "design/mv-art/out/mikiemv/h/c6-r02-two-window.jpg",
+        "design/mv-art/out/mikiemv/h/c6-r02-two-window.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. The FIRST reference is the exact background plate for this shot: the view from Yui's booth seat across the table toward the AISLE bentwood chair, with the wooden front door, coat stand and bar behind it. Use the SECOND reference for the characters and shot size, the THIRD for the seating layout. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Fixed cafe layout: YUI (17, brown ponytail, navy school blazer, beige cardigan, red ribbon tie, plaid skirt) always sits on the teal leather booth sofa that runs along the big street window; MIKIE always sits on the bentwood AISLE chair directly across the same small square wooden table from Yui. Seen from the side, Yui's booth is on the LEFT and Mikie's chair on the RIGHT, with the bright street window behind both; seen from Yui's seat, behind Mikie are the cafe's wooden front door, the coat stand and the bar counter with shelves, and the window on the left. Over-the-shoulder shot from Yui's booth seat: the back of YUI's head, brown ponytail and navy-blazer shoulder fill the LEFT foreground, soft out of focus. Across the small wooden table, MIKIE sits on the AISLE bentwood chair of the plate, facing the camera and Yui, talking gently, forearms resting on the table. Background exactly as the plate: front door, coat stand, bar counter and shelves; NO teal booth behind Mikie. MIKIE: right forearm is a gunmetal gatling gauntlet, left forearm a single chrome hook, no human hands; navy blazer, pink blouse, diamond necklace, colorful floral skirt; round black sunglasses; relaxed lowered shoulders. Facing camera: gatling gauntlet on the viewer's LEFT, hook on the viewer's RIGHT. Exactly 2 people. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facin"
+    },
+    {
+      "id": "mikiemv/hx/c6-r01-ots-yui-r18b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/plate/cafe-rev-close-r.jpg",
+        "design/mv-art/out/mikiemv/h/c6-r01-ots-yui.jpg",
+        "design/mv-art/out/mikiemv/h/c6-r02-two-window.jpg",
+        "design/mv-art/out/mikiemv/h/c6-r02-two-window.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. The FIRST reference is the exact background plate for this shot: the view from Yui's booth seat across the table toward the AISLE bentwood chair, with the wooden front door, coat stand and bar behind it. Use the SECOND reference for the characters and shot size, the THIRD for the seating layout. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Fixed cafe layout: YUI (17, brown ponytail, navy school blazer, beige cardigan, red ribbon tie, plaid skirt) always sits on the teal leather booth sofa that runs along the big street window; MIKIE always sits on the bentwood AISLE chair directly across the same small square wooden table from Yui. Seen from the side, Yui's booth is on the LEFT and Mikie's chair on the RIGHT, with the bright street window behind both; seen from Yui's seat, behind Mikie are the cafe's wooden front door, the coat stand and the bar counter with shelves, and the window on the left. Over-the-shoulder shot from Yui's booth seat: the back of YUI's head, brown ponytail and navy-blazer shoulder fill the LEFT foreground, soft out of focus. Across the small wooden table, MIKIE sits on the AISLE bentwood chair of the plate, facing the camera and Yui, talking gently, forearms resting on the table. Background exactly as the plate: front door, coat stand, bar counter and shelves; NO teal booth behind Mikie. MIKIE: right forearm is a gunmetal gatling gauntlet, left forearm a single chrome hook, no human hands; navy blazer, pink blouse, diamond necklace, colorful floral skirt; round black sunglasses; relaxed lowered shoulders. Facing camera: gatling gauntlet on the viewer's LEFT, hook on the viewer's RIGHT. Exactly 2 people. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facin"
+    },
+    {
+      "id": "mikiemv/hx/c6-r03-mikie-profile-r18a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/c6-r02-two-window.jpg",
+        "design/mv-art/out/mikiemv/plate/cafe-side.jpg",
+        "design/mv-art/out/mikiemv/h/c6-r03-mikie-profile.jpg",
+        "design/mv-art/out/mikiemv/h/c6-r02-two-window.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. The FIRST reference shows the exact seating and background: Yui on the teal booth at LEFT, Mikie on the bentwood chair at RIGHT across the same small table, the big street window behind. The SECOND is the empty plate from the same angle. Use the THIRD only for Mikie's calm profile mood. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Fixed cafe layout: YUI (17, brown ponytail, navy school blazer, beige cardigan, red ribbon tie, plaid skirt) always sits on the teal leather booth sofa that runs along the big street window; MIKIE always sits on the bentwood AISLE chair directly across the same small square wooden table from Yui. Seen from the side, Yui's booth is on the LEFT and Mikie's chair on the RIGHT, with the bright street window behind both; seen from Yui's seat, behind Mikie are the cafe's wooden front door, the coat stand and the bar counter with shelves, and the window on the left. Two-shot from the side, a little tighter than the first reference: MIKIE sits on her bentwood chair on the RIGHT in calm profile facing LEFT toward Yui, a faint mysterious smile, saying something deep. YUI sits on the teal booth on the LEFT at the same table, in profile facing RIGHT toward Mikie, listening intently. The bright street window behind them. MIKIE: right forearm is a gunmetal gatling gauntlet, left forearm a single chrome hook, no human hands; navy blazer, pink blouse, diamond necklace, colorful floral skirt; round black sunglasses; relaxed lowered shoulders. Exactly 2 people. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos"
+    },
+    {
+      "id": "mikiemv/hx/c6-r03-mikie-profile-r18b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/c6-r02-two-window.jpg",
+        "design/mv-art/out/mikiemv/plate/cafe-side.jpg",
+        "design/mv-art/out/mikiemv/h/c6-r03-mikie-profile.jpg",
+        "design/mv-art/out/mikiemv/h/c6-r02-two-window.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. The FIRST reference shows the exact seating and background: Yui on the teal booth at LEFT, Mikie on the bentwood chair at RIGHT across the same small table, the big street window behind. The SECOND is the empty plate from the same angle. Use the THIRD only for Mikie's calm profile mood. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Fixed cafe layout: YUI (17, brown ponytail, navy school blazer, beige cardigan, red ribbon tie, plaid skirt) always sits on the teal leather booth sofa that runs along the big street window; MIKIE always sits on the bentwood AISLE chair directly across the same small square wooden table from Yui. Seen from the side, Yui's booth is on the LEFT and Mikie's chair on the RIGHT, with the bright street window behind both; seen from Yui's seat, behind Mikie are the cafe's wooden front door, the coat stand and the bar counter with shelves, and the window on the left. Two-shot from the side, a little tighter than the first reference: MIKIE sits on her bentwood chair on the RIGHT in calm profile facing LEFT toward Yui, a faint mysterious smile, saying something deep. YUI sits on the teal booth on the LEFT at the same table, in profile facing RIGHT toward Mikie, listening intently. The bright street window behind them. MIKIE: right forearm is a gunmetal gatling gauntlet, left forearm a single chrome hook, no human hands; navy blazer, pink blouse, diamond necklace, colorful floral skirt; round black sunglasses; relaxed lowered shoulders. Exactly 2 people. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos"
+    },
+    {
+      "id": "mikiemv/hx/c6-r09-mikie-med-side-r18a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/c6-r02-two-window.jpg",
+        "design/mv-art/out/mikiemv/plate/cafe-side.jpg",
+        "design/mv-art/out/mikiemv/h/c6-r09-mikie-med-side.jpg",
+        "design/mv-art/out/mikiemv/h/c6-r02-two-window.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. The FIRST reference shows the exact seating and background: Yui on the teal booth at LEFT, Mikie on the bentwood chair at RIGHT across the same small table, the big street window behind. The SECOND is the empty background plate from the same angle. Use the THIRD only for Mikie's leaning pose. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Fixed cafe layout: YUI (17, brown ponytail, navy school blazer, beige cardigan, red ribbon tie, plaid skirt) always sits on the teal leather booth sofa that runs along the big street window; MIKIE always sits on the bentwood AISLE chair directly across the same small square wooden table from Yui. Seen from the side, Yui's booth is on the LEFT and Mikie's chair on the RIGHT, with the bright street window behind both; seen from Yui's seat, behind Mikie are the cafe's wooden front door, the coat stand and the bar counter with shelves, and the window on the left. Closer side medium shot from the same side angle as the first reference: MIKIE on the right on her bentwood chair, LEANING forward over the SAME small table toward Yui, talking earnestly, in profile facing LEFT. YUI is on the teal booth at the LEFT edge of the frame, at the SAME table (her shoulder, profile and ponytail partly visible), listening. The street window with trees and parked cars behind both. MIKIE: right forearm is a gunmetal gatling gauntlet, left forearm a single chrome hook, no human hands; navy blazer, pink blouse, diamond necklace, colorful floral skirt; round black sunglasses; relaxed lowered shoulders. She faces LEFT, so her near arm is the gatling gauntlet and her hook is on the far side resting on the table. Exactly 2 people. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when se"
+    },
+    {
+      "id": "mikiemv/hx/c6-r09-mikie-med-side-r18b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/c6-r02-two-window.jpg",
+        "design/mv-art/out/mikiemv/plate/cafe-side.jpg",
+        "design/mv-art/out/mikiemv/h/c6-r09-mikie-med-side.jpg",
+        "design/mv-art/out/mikiemv/h/c6-r02-two-window.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. The FIRST reference shows the exact seating and background: Yui on the teal booth at LEFT, Mikie on the bentwood chair at RIGHT across the same small table, the big street window behind. The SECOND is the empty background plate from the same angle. Use the THIRD only for Mikie's leaning pose. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Fixed cafe layout: YUI (17, brown ponytail, navy school blazer, beige cardigan, red ribbon tie, plaid skirt) always sits on the teal leather booth sofa that runs along the big street window; MIKIE always sits on the bentwood AISLE chair directly across the same small square wooden table from Yui. Seen from the side, Yui's booth is on the LEFT and Mikie's chair on the RIGHT, with the bright street window behind both; seen from Yui's seat, behind Mikie are the cafe's wooden front door, the coat stand and the bar counter with shelves, and the window on the left. Closer side medium shot from the same side angle as the first reference: MIKIE on the right on her bentwood chair, LEANING forward over the SAME small table toward Yui, talking earnestly, in profile facing LEFT. YUI is on the teal booth at the LEFT edge of the frame, at the SAME table (her shoulder, profile and ponytail partly visible), listening. The street window with trees and parked cars behind both. MIKIE: right forearm is a gunmetal gatling gauntlet, left forearm a single chrome hook, no human hands; navy blazer, pink blouse, diamond necklace, colorful floral skirt; round black sunglasses; relaxed lowered shoulders. She faces LEFT, so her near arm is the gatling gauntlet and her hook is on the far side resting on the table. Exactly 2 people. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when se"
+    },
+    {
+      "id": "mikiemv/hx/p1-05-13-glasses-crop-g-r18a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-13-glasses-crop-g.jpg",
+        "design/mv-art/out/mikiemv/h/p1-06-envelope.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r09-point-b.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference for the rooftop background and framing. The SECOND reference shows exactly the hook design to use. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Close-up insert on the sunny school rooftop (green fence, town softly blurred). MIKIE's left arm enters from the upper RIGHT (navy sleeve, pink cuff, gunmetal cuff). Round black sunglasses with folded temples HANG from the hook by their BRIDGE: the hook's curve passes through the bridge, the frame sits in the bottom of the hook's curve under gravity, the two round lenses hang evenly on both sides just below the hook, catching a glint of sun. The hook must match the hook reference exactly: a short gunmetal cylindrical cuff (pink blouse cuff peeking from the navy sleeve), then ONE smooth, polished chrome J-shaped hook of even thickness with a rounded blunt tip - a clean classic hook, never bent strangely, never doubled, never a tube or a spout. No people visible. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p1-05-13-glasses-crop-g-r18b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-13-glasses-crop-g.jpg",
+        "design/mv-art/out/mikiemv/h/p1-06-envelope.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r09-point-b.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference for the rooftop background and framing. The SECOND reference shows exactly the hook design to use. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Close-up insert on the sunny school rooftop (green fence, town softly blurred). MIKIE's left arm enters from the upper RIGHT (navy sleeve, pink cuff, gunmetal cuff). Round black sunglasses with folded temples HANG from the hook by their BRIDGE: the hook's curve passes through the bridge, the frame sits in the bottom of the hook's curve under gravity, the two round lenses hang evenly on both sides just below the hook, catching a glint of sun. The hook must match the hook reference exactly: a short gunmetal cylindrical cuff (pink blouse cuff peeking from the navy sleeve), then ONE smooth, polished chrome J-shaped hook of even thickness with a rounded blunt tip - a clean classic hook, never bent strangely, never doubled, never a tube or a spout. No people visible. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p1-05-16-envelope-r18a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-16-envelope.jpg",
+        "design/mv-art/out/mikiemv/h/p1-06-envelope.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r09-point-b.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference for the rooftop, SOUTA's chest framing and the action. The SECOND reference shows exactly the hook design and the envelope to use. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). On the sunny rooftop, chest-level medium close-up of SOUTA (navy blazer, white shirt, loosened red tie; his face starting at the chin at the top edge is fine). From the LEFT, MIKIE's left arm (navy sleeve, pink cuff, gunmetal cuff) holds out a crisp rectangular WHITE ENVELOPE: a neat flat Western envelope with straight edges, a triangular back flap and a dark red-brown wax seal at the flap point - correct envelope proportions and fold lines, not warped. The envelope's short edge is hooked: the tip of the hook slips over the top edge of the envelope and holds it naturally. Souta's right hand reaches up and takes the other end with his fingers. The hook must match the hook reference exactly: a short gunmetal cylindrical cuff (pink blouse cuff peeking from the navy sleeve), then ONE smooth, polished chrome J-shaped hook of even thickness with a rounded blunt tip - a clean classic hook, never bent strangely, never doubled, never a tube or a spout. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p1-05-16-envelope-r18b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-16-envelope.jpg",
+        "design/mv-art/out/mikiemv/h/p1-06-envelope.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r09-point-b.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference for the rooftop, SOUTA's chest framing and the action. The SECOND reference shows exactly the hook design and the envelope to use. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). On the sunny rooftop, chest-level medium close-up of SOUTA (navy blazer, white shirt, loosened red tie; his face starting at the chin at the top edge is fine). From the LEFT, MIKIE's left arm (navy sleeve, pink cuff, gunmetal cuff) holds out a crisp rectangular WHITE ENVELOPE: a neat flat Western envelope with straight edges, a triangular back flap and a dark red-brown wax seal at the flap point - correct envelope proportions and fold lines, not warped. The envelope's short edge is hooked: the tip of the hook slips over the top edge of the envelope and holds it naturally. Souta's right hand reaches up and takes the other end with his fingers. The hook must match the hook reference exactly: a short gunmetal cylindrical cuff (pink blouse cuff peeking from the navy sleeve), then ONE smooth, polished chrome J-shaped hook of even thickness with a rounded blunt tip - a clean classic hook, never bent strangely, never doubled, never a tube or a spout. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/s1-d11-teacher-in-r18a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-01-door-i.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d12-teacher.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d09-girl-k.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. The FIRST reference shows the exact classroom and camera angle from the students' seats: blackboard on the front wall, windows on the LEFT wall, and the open wooden sliding door on the RIGHT SIDE WALL near the front corner (not in the front wall). The SECOND reference shows the homeroom teacher. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). The same homeroom teacher (mid-50s, salt-and-pepper hair, beige knit vest, white shirt with rolled sleeves, brown tie) steps IN through that door on the RIGHT side wall, seen in perspective, raising one hand in a cheerful morning greeting, holding a green attendance book. The front wall shows only the blackboard and the lectern - no door in the front wall. Students seated from behind, plain navy blazer backs and plain dark hair: NO red bows, NO hair ribbons on any back or head. Exactly 1 adult. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/s1-d11-teacher-in-r18b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-01-door-i.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d12-teacher.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d09-girl-k.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. The FIRST reference shows the exact classroom and camera angle from the students' seats: blackboard on the front wall, windows on the LEFT wall, and the open wooden sliding door on the RIGHT SIDE WALL near the front corner (not in the front wall). The SECOND reference shows the homeroom teacher. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). The same homeroom teacher (mid-50s, salt-and-pepper hair, beige knit vest, white shirt with rolled sleeves, brown tie) steps IN through that door on the RIGHT side wall, seen in perspective, raising one hand in a cheerful morning greeting, holding a green attendance book. The front wall shows only the blackboard and the lectern - no door in the front wall. Students seated from behind, plain navy blazer backs and plain dark hair: NO red bows, NO hair ribbons on any back or head. Exactly 1 adult. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/s1-d13-yui-pov-c-r18a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/s1-d13-yui-pov-c.jpg",
+        "design/mv-art/out/mikiemv/plate/cls-front-full-1.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d09-girl-k.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. EDIT the FIRST reference image: keep its composition, both characters, their poses, expressions and the rich rendering, and change only the BACKGROUND as described. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Yui sits at the desk on Souta's LEFT, next to the WINDOW side of the classroom (the SECOND reference shows the room: windows run along the left wall). So directly behind Yui there must be the classroom's big WINDOWS with bright morning sunlight and trees outside - NO door, no sliding door, no lockers behind her. The blackboard and the front of the room stay in the right-hand background. Classmates seen from behind keep plain navy blazer backs, no ribbons or bows on their backs or hair. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/s1-d13-yui-pov-c-r18b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/s1-d13-yui-pov-c.jpg",
+        "design/mv-art/out/mikiemv/plate/cls-front-full-1.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d09-girl-k.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. EDIT the FIRST reference image: keep its composition, both characters, their poses, expressions and the rich rendering, and change only the BACKGROUND as described. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Yui sits at the desk on Souta's LEFT, next to the WINDOW side of the classroom (the SECOND reference shows the room: windows run along the left wall). So directly behind Yui there must be the classroom's big WINDOWS with bright morning sunlight and trees outside - NO door, no sliding door, no lockers behind her. The blackboard and the front of the room stay in the right-hand background. Classmates seen from behind keep plain navy blazer backs, no ribbons or bows on their backs or hair. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/s1-d21-doorway-r18a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-01-door-i.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d21-doorway.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d09-girl-k.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. The FIRST reference shows the classroom: the sliding door is on the RIGHT side wall near the front, the blackboard is on the front wall, windows on the left wall. The SECOND reference shows MIKIE's pose standing in the doorway, backlit (its room layout is wrong; ignore it). The THIRD is her turnaround sheet. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Camera inside the classroom near the front, looking straight at the open sliding door in the side wall, MIKIE standing in the doorway facing the camera, full figure, backlit from the bright corridor. Room geometry: on the LEFT of the frame is the FRONT wall with the green BLACKBOARD, seen running away from the camera in steep perspective (the blackboard plane is perpendicular to the camera, receding toward the door), with the teacher's lectern in front of it - NO student desks on the left side. The wall on the RIGHT of the door is a plain side wall with a window or bulletin board - NO blackboard on the right wall. MIKIE: right forearm is a gunmetal gatling gauntlet, left forearm a single chrome hook, no human hands; navy blazer, pink blouse, diamond necklace, colorful floral skirt; round black sunglasses; relaxed lowered shoulders. Facing camera: gatling gauntlet on the viewer's LEFT, hook on the viewer's RIGHT, spiral drill below her right knee on the viewer's LEFT, navy sock and white sneaker on the viewer's RIGHT. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/s1-d21-doorway-r18b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-01-door-i.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d21-doorway.jpg",
+        "design/mv-art/out/mikiemv/plate/mikie-turnaround-v2-1.jpg",
+        "design/mv-art/out/mikiemv/h/s1-d09-girl-k.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. The FIRST reference shows the classroom: the sliding door is on the RIGHT side wall near the front, the blackboard is on the front wall, windows on the left wall. The SECOND reference shows MIKIE's pose standing in the doorway, backlit (its room layout is wrong; ignore it). The THIRD is her turnaround sheet. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Camera inside the classroom near the front, looking straight at the open sliding door in the side wall, MIKIE standing in the doorway facing the camera, full figure, backlit from the bright corridor. Room geometry: on the LEFT of the frame is the FRONT wall with the green BLACKBOARD, seen running away from the camera in steep perspective (the blackboard plane is perpendicular to the camera, receding toward the door), with the teacher's lectern in front of it - NO student desks on the left side. The wall on the RIGHT of the door is a plain side wall with a window or bulletin board - NO blackboard on the right wall. MIKIE: right forearm is a gunmetal gatling gauntlet, left forearm a single chrome hook, no human hands; navy blazer, pink blouse, diamond necklace, colorful floral skirt; round black sunglasses; relaxed lowered shoulders. Facing camera: gatling gauntlet on the viewer's LEFT, hook on the viewer's RIGHT, spiral drill below her right knee on the viewer's LEFT, navy sock and white sneaker on the viewer's RIGHT. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p1-05-r03-hook-b-r18a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-r03-hook-b.jpg",
+        "design/mv-art/out/mikiemv/h/p1-06-envelope.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r09-point-b.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference for SOUTA, the rooftop and the camera. The SECOND reference shows exactly the hook design to use. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Sunny school rooftop, green fence and blue sky. SOUTA (black messy hair, navy blazer, loosened red tie) looks sideways, unsure. From the RIGHT edge of the frame MIKIE's left arm reaches in (navy blazer sleeve, pink cuff, gunmetal cuff) and holds out her ROUND BLACK SUNGLASSES to him: the sunglasses visibly HANG from the hook by the BRIDGE between the lenses - the hook passes through the gap of the bridge, the frame rests on the inside of the hook's curve, the two round lenses dangle symmetrically below it, temples folded, swinging slightly. The hook must match the hook reference exactly: a short gunmetal cylindrical cuff (pink blouse cuff peeking from the navy sleeve), then ONE smooth, polished chrome J-shaped hook of even thickness with a rounded blunt tip - a clean classic hook, never bent strangely, never doubled, never a tube or a spout. Mikie herself is off-screen. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Previous attempts failed; this time make sure: Keep exactly the current rooftop close-up (Souta alone, blue sky with clouds, green chain-link fence, Mikie's chrome hook entering from the right holding her round sunglasses) with no other people, desks or classroom elements; repaint it in a visibly richer painterly style with sun rim-light on the hair, layered skin shading and atmospheric haze. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p1-05-r03-hook-b-r18b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-r03-hook-b.jpg",
+        "design/mv-art/out/mikiemv/h/p1-06-envelope.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r09-point-b.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. Use the FIRST reference for SOUTA, the rooftop and the camera. The SECOND reference shows exactly the hook design to use. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Sunny school rooftop, green fence and blue sky. SOUTA (black messy hair, navy blazer, loosened red tie) looks sideways, unsure. From the RIGHT edge of the frame MIKIE's left arm reaches in (navy blazer sleeve, pink cuff, gunmetal cuff) and holds out her ROUND BLACK SUNGLASSES to him: the sunglasses visibly HANG from the hook by the BRIDGE between the lenses - the hook passes through the gap of the bridge, the frame rests on the inside of the hook's curve, the two round lenses dangle symmetrically below it, temples folded, swinging slightly. The hook must match the hook reference exactly: a short gunmetal cylindrical cuff (pink blouse cuff peeking from the navy sleeve), then ONE smooth, polished chrome J-shaped hook of even thickness with a rounded blunt tip - a clean classic hook, never bent strangely, never doubled, never a tube or a spout. Mikie herself is off-screen. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Previous attempts failed; this time make sure: Keep exactly the current rooftop close-up (Souta alone, blue sky with clouds, green chain-link fence, Mikie's chrome hook entering from the right holding her round sunglasses) with no other people, desks or classroom elements; repaint it in a visibly richer painterly style with sun rim-light on the hair, layered skin shading and atmospheric haze. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
     }
   ],
   "redo": [],
