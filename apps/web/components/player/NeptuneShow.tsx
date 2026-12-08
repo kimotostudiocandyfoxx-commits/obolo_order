@@ -67,6 +67,7 @@ import { loadDecoded } from './RaceView';
 import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
 import { useSkyJump } from './stage/SkyJump';
+import { carried, isHandoff, keepMarked } from '@/lib/player/skyJump';
 
 /**
  * Neptune's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Neptune home and in マイゲームセンター:
@@ -363,7 +364,8 @@ export function NeptuneShow({ people, own, onClose, auto }: { people: HomePerson
     return list;
   }, [people, own]);
   // client 2026-12-08 (上空ジャンプ): the sub breaches and a whale's spout blasts it high; landed on a game dome, its games first
-  const jump = useSkyJump({ planet: 'neptune', active: mounted && phase === 'dive' && !playing, people: everyone });
+  // the dive carries on after landing: the beat keeps playing, your depth and the ★ of the games played are kept
+  const jump = useSkyJump({ planet: 'neptune', active: mounted && phase === 'dive' && !playing, people: everyone, continues: true, tilt });
   const cabinets = useMemo(() => showCabinets(jump.people), [jump.people]);
   const ownColour = colourOf(own?.works[0]);
   const ownFigure = own?.figure ?? own?.chibi ?? null;
@@ -459,7 +461,7 @@ export function NeptuneShow({ people, own, onClose, auto }: { people: HomePerson
           data-phase={phase}
         >
           {phase === 'aquarium' && voice.current && beat.current && <Aquarium cabinets={cabinets} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} ov={ov} onPlay={openGame} />}
-          {phase === 'dive' && !jump.away && voice.current && beat.current && <Dive key={jump.rideKey} cabinets={cabinets} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held || jump.busy} colour={ownColour} figure={ownFigure} ov={ov} tilt={tilt} onPlay={openGame} />}
+          {phase === 'dive' && !jump.away && voice.current && beat.current && <Dive key={jump.rideKey} carry={jump.carry} cabinets={cabinets} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held || jump.busy} colour={ownColour} figure={ownFigure} ov={ov} tilt={tilt} onPlay={openGame} />}
 
           {/* top bar */}
           <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
@@ -1476,6 +1478,7 @@ type Blip = { i: number; t0: number };
 type Bub = { x: number; y: number; vy: number; life: number; r: number };
 
 function Dive({
+  carry,
   cabinets,
   voice,
   beat,
@@ -1487,6 +1490,8 @@ function Dive({
   tilt,
   onPlay,
 }: {
+  /** kept across a sky jump (client 2026-12-08): your depth and the games already played (their ★) */
+  carry?: { current: Record<string, unknown> };
   cabinets: Cabinet[];
   voice: NameVoice;
   beat: SeaBeat;
@@ -1499,6 +1504,9 @@ function Dive({
   onPlay: (c: Cabinet) => void;
 }) {
   const n = cabinets.length;
+  // what the dive had before a sky jump: where you were (depth, facing) and the games played (by work id)
+  const kept = useMemo(() => carried<{ y: number; face: number; played: string[] } | null>(carry?.current, 'neptuneDive', null), [carry]);
+  const keptPlayed = useMemo(() => (kept ? keepMarked(kept.played, cabinets.map((c) => c.work.id)) : []), [kept, cabinets]);
   const worldW = diveWorldW(n);
   const spots = useMemo(() => cabinetSpots(n, worldW), [n, worldW]);
   const canvas = useRef<HTMLCanvasElement | null>(null);
@@ -1517,13 +1525,13 @@ function Dive({
   const [docking, setDocking] = useState(false);
   const [cut, setCut] = useState<{ k: number; i: number; out: boolean } | null>(null);
   const [zone, setZone] = useState<Zone>('sunlit');
-  const [played, setPlayed] = useState<number[]>([]);
+  const [played, setPlayed] = useState<number[]>(keptPlayed);
   const art = useRef<DiveArt>({ cabs: [], sub: null, seabed: null, reef: null, rocks: [], kelp: null, angler: null, whale: null, jellies: [], fish: null, glow: null, warm: null, mote: null, cone: null, hole: null });
   const input = useRef({ hold: null as null | { x: number; y: number; t: number; moved: boolean }, keys: { l: false, r: false, u: false, d: false }, tx: 0, ty: 0, sonar: false });
   const st = useRef({
-    sub: { x: 0, y: 14, vx: 0, vy: 2, face: 1 } as Sub,
+    sub: { x: 0, y: kept?.y ?? 14, vx: 0, vy: kept ? 0 : 2, face: kept?.face ?? 1 } as Sub,
     camX: 0,
-    camY: 14,
+    camY: kept?.y ?? 14,
     W: 390,
     H: 844,
     dpr: 1,
@@ -1539,7 +1547,7 @@ function Dive({
     cutAt: -1e9,
     lastPing: -1e9,
     ducked: null as boolean | null,
-    played: new Set<number>(),
+    played: new Set<number>(keptPlayed),
     docked: -1,
     meter: -1,
   });
@@ -1550,9 +1558,16 @@ function Dive({
   useEffect(() => {
     void beat.start(1);
     return () => {
+      // a sky jump's landing hands the dive over to its next mount: the beat plays on (and where you were is saved)
+      if (carry) {
+        const s = st.current;
+        carry.current.neptuneDive = { y: s.sub.y, face: s.sub.face, played: [...s.played].map((i) => cabinets[i]?.work.id).filter(Boolean) };
+        if (isHandoff(carry.current)) return;
+      }
       beat.to(0, 0.3);
       setTimeout(() => beat.stop(), 700);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [beat]);
 
   // back from a game: a little push up and away, no docking again for a moment, the cabinet marked played

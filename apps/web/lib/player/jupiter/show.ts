@@ -196,10 +196,11 @@ export function wave(arts: readonly number[], mode: ShowModeId, t0: number, rnd:
   const n = arts.length;
   const spots =
     mode === 'sky'
-      ? [
-          { x: 0.6, y: 0.3 },
-          { x: 0.78, y: 0.52 },
-          { x: 0.62, y: 0.72 },
+      ? // spread in a wide triangle (client 2026-12-08: they stacked in one column on the right)
+        [
+          { x: 0.42, y: 0.26 },
+          { x: 0.84, y: 0.44 },
+          { x: 0.56, y: 0.72 },
         ]
       : [
           { x: 0.24, y: 0.32 },

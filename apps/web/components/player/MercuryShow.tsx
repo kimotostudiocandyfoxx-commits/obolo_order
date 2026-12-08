@@ -119,7 +119,8 @@ export function MercuryShow({
   const deck = useRef<SongDeck | null>(null);
   // client 2026-12-08 (上空ジャンプ): a magic circle opens under the boat and it flies on magic wings; landed on a continent,
   // its people's songs come first
-  const jump = useSkyJump({ planet: 'mercury', active: mounted && phase === 'hop' && !warp, people });
+  // carries on after landing in one go (the song playing goes on; the new continent's islands are around you)
+  const jump = useSkyJump({ planet: 'mercury', active: mounted && phase === 'hop' && !warp, people, continues: true, tilt });
   const songs = useMemo(() => showSongs(jump.people), [jump.people]);
   const songOf = useSongs(load);
   const stageK = useStageScale();

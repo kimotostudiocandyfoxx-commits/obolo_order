@@ -6,6 +6,7 @@ import { audioCtx, masterBus } from '@/lib/onboarding/audio';
 import { buzz } from '@/lib/player/haptics';
 import { useShowBati } from '@/lib/bati/showBati';
 import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
+import { isHandoff } from '@/lib/player/skyJump';
 import type { ShowGoods } from '@/lib/player/uranusShow';
 import {
   GUST,
@@ -198,24 +199,88 @@ function boothSprite(booth: HTMLImageElement | null, win: FracBox, goods: HTMLIm
   return c;
 }
 
-/** a balloon drawn once in a colour (body, light, knot), 64 × 84 px; its knot at the bottom middle */
+/** the two pastel balloons you start with besides your own (client 2026-12-08: start with 3) */
+const START_BALLOONS = ['#ffa6d6', '#9fe8d8', '#c7b4ff'];
+
+/** a balloon's shape, by its colour (the same colour always the same shape): round, a heart or a star, as at home */
+function balloonShape(colour: string): 'round' | 'heart' | 'star' {
+  let h = 0;
+  for (const ch of colour) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  const k = Math.abs(h) % 5;
+  return k === 3 ? 'heart' : k === 4 ? 'star' : 'round';
+}
+
+/**
+ * a balloon drawn once in a colour, 64 × 84 px, its knot at the bottom middle — in the home's look (client 2026-12-08:
+ * the walk's balloons should match the home's bunch): glossy pastel foil, see-through at the middle with a bright rim,
+ * a pearly highlight; some are hearts or stars
+ */
 function balloonSprite(colour: string): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = 64;
   c.height = 84;
   const x = c.getContext('2d')!;
   const col = balloonColours(colour);
-  const g = x.createRadialGradient(24, 24, 2, 32, 34, 34);
+  const shape = balloonShape(colour);
+  const path = () => {
+    x.beginPath();
+    if (shape === 'heart') {
+      x.moveTo(32, 64);
+      x.bezierCurveTo(6, 46, 2, 24, 14, 14);
+      x.bezierCurveTo(23, 7, 31, 12, 32, 21);
+      x.bezierCurveTo(33, 12, 41, 7, 50, 14);
+      x.bezierCurveTo(62, 24, 58, 46, 32, 64);
+    } else if (shape === 'star') {
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        const r = i % 2 ? 14 : 30;
+        const px = 32 + Math.cos(a) * r;
+        const py = 36 + Math.sin(a) * r;
+        if (i) x.lineTo(px, py);
+        else x.moveTo(px, py);
+      }
+      x.closePath();
+    } else x.ellipse(32, 34, 28, 33, 0, 0, Math.PI * 2);
+  };
+  // the body: foil, a little see-through in the middle
+  const g = x.createRadialGradient(24, 24, 2, 32, 36, 36);
   g.addColorStop(0, col.light);
-  g.addColorStop(0.45, col.body);
+  g.addColorStop(0.5, col.body);
   g.addColorStop(1, col.dark);
   x.fillStyle = g;
-  x.beginPath();
-  x.ellipse(32, 34, 28, 33, 0, 0, Math.PI * 2);
+  if (shape === 'star') {
+    x.lineJoin = 'round';
+    x.lineWidth = 9;
+    x.strokeStyle = g;
+    path();
+    x.stroke();
+  }
+  path();
   x.fill();
-  x.fillStyle = 'rgba(255,255,255,.85)';
+  // a pearly sheen across it (pink → sky), lighter in the middle
+  x.save();
+  path();
+  x.clip();
+  const sh = x.createLinearGradient(8, 10, 56, 62);
+  sh.addColorStop(0, 'rgba(255,214,240,.35)');
+  sh.addColorStop(0.5, 'rgba(255,255,255,.08)');
+  sh.addColorStop(1, 'rgba(170,230,255,.35)');
+  x.fillStyle = sh;
+  x.fillRect(0, 0, 64, 84);
+  x.restore();
+  // a bright rim
+  x.strokeStyle = 'rgba(255,255,255,.55)';
+  x.lineWidth = 1.6;
+  path();
+  x.stroke();
+  // the highlight
+  x.fillStyle = 'rgba(255,255,255,.88)';
   x.beginPath();
-  x.ellipse(21, 20, 7, 10, -0.5, 0, Math.PI * 2);
+  x.ellipse(shape === 'heart' ? 18 : 21, shape === 'heart' ? 22 : 20, 6, 9, -0.5, 0, Math.PI * 2);
+  x.fill();
+  x.fillStyle = 'rgba(255,255,255,.6)';
+  x.beginPath();
+  x.arc(shape === 'heart' ? 24 : 27, shape === 'heart' ? 32 : 31, 2.2, 0, Math.PI * 2);
   x.fill();
   x.fillStyle = col.dark;
   x.beginPath();
@@ -413,9 +478,12 @@ export function UranusWalk({
   useEffect(() => {
     void beat.start();
     return () => {
+      // a sky jump's landing hands the walk over to its next mount: the beat plays on (client 2026-12-08)
+      if (carry && isHandoff(carry.current)) return;
       beat.to(0, 0.3);
       setTimeout(() => beat.stop(), 700);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [beat]);
 
   // the pictures, decoded before the first frame; the booths (each with its goods) and you drawn once
@@ -454,9 +522,11 @@ export function UranusWalk({
       // after a sky jump: the people already met keep their balloons in your bunch
       const kept = (carry?.current.met as { id: string; colour: string }[] | undefined) ?? [];
       for (const c of [ownColour, ...digests.map((d) => d.colour), ...kept.map((k) => k.colour)]) if (!A.balloons.has(c)) A.balloons.set(c, balloonSprite(c));
-      // your own balloon to start with
-      const n0 = kept.length + 1;
-      st.current.bunch = [tieBalloon(ownColour, 0, n0, 100), ...kept.map((k, i) => tieBalloon(k.colour, i + 1, n0, 100))];
+      // your own balloon to start with, and two pastel ones (client 2026-12-08: one balloon alone looked lonely)
+      const extra = kept.length ? [] : START_BALLOONS.filter((c) => c.toLowerCase() !== ownColour.toLowerCase()).slice(0, 2);
+      for (const c of extra) if (!A.balloons.has(c)) A.balloons.set(c, balloonSprite(c));
+      const start = [ownColour, ...extra, ...kept.map((k) => k.colour)];
+      st.current.bunch = start.map((c, i) => tieBalloon(c, i, start.length, 100));
       st.current.metIds = kept.map((k) => k.id);
       if (kept.length) setMet(kept.length);
       setReady(true);
@@ -805,8 +875,9 @@ export function UranusWalk({
             const p = walkProject(b.x, 0, dz, camX, W, H, hz);
             if (!p || !spr) return;
             const fade = fadeOf(dz) * Math.min(1, (dz - 0.35) / 1.0);
-            // far booths a little bigger than true (a gentle cheat) so the next one is seen coming
-            const h = 1.95 * p.s * (1 + 0.5 * Math.min(1, Math.max(0, (dz - 4) / 16)));
+            // far booths bigger than true (a cheat) so the next one reads from afar and the street never looks empty
+            // (client 2026-12-08: the booths were far and tiny)
+            const h = 2.35 * p.s * (1 + 0.9 * Math.min(1, Math.max(0, (dz - 3) / 14)));
             const wd = h * (spr.width / spr.height);
             if (p.sx + wd * 1.5 < 0 || p.sx - wd * 1.5 > W) return;
             if (A.glow) {

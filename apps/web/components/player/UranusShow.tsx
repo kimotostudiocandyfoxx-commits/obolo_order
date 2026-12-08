@@ -472,7 +472,8 @@ export function UranusShow({
     return list;
   }, [people, own]);
   // client 2026-12-08 (上空ジャンプ): your balloons grow and lift you; landed on a shop street, its goods come first
-  const jump = useSkyJump({ planet: 'uranus', active: mounted && phase === 'walk' && !viewing, people: everyone });
+  // the walk carries on after landing: the beat keeps playing and your balloons stay in your hand
+  const jump = useSkyJump({ planet: 'uranus', active: mounted && phase === 'walk' && !viewing, people: everyone, continues: true, tilt });
   const goods = useMemo(() => showGoods(jump.people, per, 14), [jump.people, per]);
   const digests = useMemo(() => goods.map(digestOf), [goods]);
   const ownColour = colourOf(own?.works[0]);

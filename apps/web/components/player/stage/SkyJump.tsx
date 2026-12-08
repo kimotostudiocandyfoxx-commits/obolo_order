@@ -9,6 +9,7 @@ import { isShowHeld, useShowBati } from '@/lib/bati/showBati';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { SKY_PLACE, type SkySource } from '@/lib/planetTemplate/sky';
 import { sfxGain } from '@/lib/sfxVolume';
+import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
 import {
   LIFT,
   SKY_JUMP_ART,
@@ -18,6 +19,7 @@ import {
   hash01,
   landedPeople,
   layoutPlaces,
+  markHandoff,
   newFlight,
   phaseLength,
   placeUnder,
@@ -80,7 +82,18 @@ const calmQuery = () => typeof window !== 'undefined' && !!window.matchMedia?.('
  * a ride's sky jump: `active` while the ride is running (its button shows), `people` the ride's own people (yours
  * included). A show without a sky (the story's homes with none, a preview without a provider) gets no button.
  */
-export function useSkyJump<P extends { id: string } = HomePerson>(o: { planet: HomePlanet; active: boolean; people: P[] }): SkyJumpState<P> {
+export function useSkyJump<P extends { id: string } = HomePerson>(o: {
+  planet: HomePlanet;
+  active: boolean;
+  people: P[];
+  /**
+   * client 2026-12-08 (着地したら旅の続き): the ride carries on after landing — it is mounted again at once (no gap), the
+   * hand-off is marked in `carry` (isHandoff: its clean-up leaves the beat playing) and it reads back what it saved there
+   */
+  continues?: boolean;
+  /** the ride's tilt steering is on: the sky steers by tilt too (and offers its own toggle either way) */
+  tilt?: boolean;
+}): SkyJumpState<P> {
   const env = useContext(SkyJumpContext);
   const [phase, setPhase] = useState<SkyJumpPhase>('idle');
   const [people, setPeople] = useState<P[] | null>(null);
@@ -104,6 +117,13 @@ export function useSkyJump<P extends { id: string } = HomePerson>(o: { planet: H
     (place: SkyPlace, works: HomeWork[]) => {
       const r = landedPeople(o.planet, works, base);
       setLanded({ key: place.key, name: place.name, found: r.found });
+      if (o.continues) {
+        // carries on: swapped in one go under the landing — the beat keeps playing, the ride reads its carry back
+        markHandoff(carry.current);
+        setPeople(r.people);
+        setRideKey((k) => k + 1);
+        return;
+      }
       // the old ride goes first (its beat fades and stops), the new one comes in under the landing
       setAway(true);
       window.setTimeout(() => {
@@ -112,7 +132,7 @@ export function useSkyJump<P extends { id: string } = HomePerson>(o: { planet: H
         setAway(false);
       }, 850);
     },
-    [o.planet, base],
+    [o.planet, o.continues, base],
   );
   const node =
     can && (o.active || phase !== 'idle') && typeof document !== 'undefined'
@@ -127,6 +147,7 @@ export function useSkyJump<P extends { id: string } = HomePerson>(o: { planet: H
                 phase={phase}
                 setPhase={setPhase}
                 onLand={onLand}
+                tilt={!!o.tilt}
               />
             )}
           </>,
@@ -416,6 +437,7 @@ function SkyJumpLayer({
   phase,
   setPhase,
   onLand,
+  tilt: tiltIn,
 }: {
   planet: HomePlanet;
   source: SkySource;
@@ -423,7 +445,38 @@ function SkyJumpLayer({
   phase: SkyJumpPhase;
   setPhase: (p: SkyJumpPhase) => void;
   onLand: (p: SkyPlace, works: HomeWork[]) => void;
+  tilt: boolean;
 }) {
+  // tilt steering in the sky (client 2026-12-08): on if the ride had it on; its own toggle either way (phones only)
+  const [tilt, setTilt] = useState(tiltIn);
+  const tiltable = useMemo(() => typeof window !== 'undefined' && 'DeviceOrientationEvent' in window && !!window.matchMedia?.('(pointer: coarse)').matches, []);
+  const tiltPush = useRef({ x: 0, y: 0 });
+  useEffect(() => {
+    if (!tilt) return;
+    const roll = new TiltSteer();
+    const pitch = new TiltSteer('pitch');
+    const on = (e: DeviceOrientationEvent) => {
+      const t = performance.now() / 1000;
+      const a = screenAngleNow();
+      // tipping the top away flies "up" the map (forward)
+      tiltPush.current = { x: roll.feed(t, e.beta, e.gamma, a), y: -pitch.feed(t, e.beta, e.gamma, a) };
+    };
+    window.addEventListener('deviceorientation', on);
+    return () => {
+      window.removeEventListener('deviceorientation', on);
+      tiltPush.current = { x: 0, y: 0 };
+    };
+  }, [tilt]);
+  const toggleTilt = async () => {
+    if (tilt) return setTilt(false);
+    const DOE = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: () => Promise<string> } }).DeviceOrientationEvent;
+    try {
+      if (DOE?.requestPermission && (await DOE.requestPermission()) !== 'granted') return;
+      setTilt(true);
+    } catch {
+      /* no tilt here */
+    }
+  };
   const spec: LiftSpec = LIFT[planet];
   const noun = SKY_PLACE[planet];
   const calm = useMemo(calmQuery, []);
@@ -661,11 +714,13 @@ function SkyJumpLayer({
     if (!cv || !ctx) return;
     let raf = 0;
     let last = performance.now();
-    // the pixel budget: lower on a slow phone (checked every 1.2 s)
-    let budget = 2.2e6;
+    // the pixel budget: lower on a slow phone — a few-core device starts lower, and the first check comes early (the
+    // lift-off is the heaviest part and only lasts 2.6 s), then every 1.2 s
+    const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
+    let budget = cores <= 4 ? 1.3e6 : 2.2e6;
     let frames = 0;
     let slow = 0;
-    let checkAt = last + 1200;
+    let checkAt = last + 450;
     const fit = () => {
       const W = window.innerWidth;
       const H = window.innerHeight;
@@ -713,7 +768,9 @@ function SkyJumpLayer({
       } else if (s.phase === 'sky') {
         // steering
         const k = input.current.keys;
-        const push = { x: input.current.push.x + (k.r ? 1 : 0) - (k.l ? 1 : 0), y: input.current.push.y + (k.d ? 1 : 0) - (k.u ? 1 : 0) };
+        const tp = tiltPush.current;
+        const push = { x: input.current.push.x + (k.r ? 1 : 0) - (k.l ? 1 : 0) + tp.x, y: input.current.push.y + (k.d ? 1 : 0) - (k.u ? 1 : 0) + tp.y };
+        if (s.to && Math.hypot(tp.x, tp.y) > 0.35) s.to = null;
         s.f = stepFlight(s.f, { x: clamp(push.x, -1, 1), y: clamp(push.y, -1, 1) }, dt, s.to);
         if (s.to && Math.hypot(s.to.x - s.f.x, s.to.y - s.f.y) < 0.004) s.to = null;
         const U = view.current.U;
@@ -752,6 +809,11 @@ function SkyJumpLayer({
     function drawLift(c: CanvasRenderingContext2D, W: number, H: number, u: number, t: number, dt: number) {
       const short = Math.min(W, H);
       const coverU = calm ? 0.5 : 0.73;
+      // once the sky map has fully come in, nothing under it needs drawing (the heaviest frames are cut short)
+      if (u >= 1 || (u - coverU) / (1 - coverU) >= 1) {
+        drawSky(c, W, H, t, dt, 1);
+        return;
+      }
       // the ride dims a little while its vehicle gets ready
       c.fillStyle = `rgba(4,6,20,${0.55 * clamp(u / 0.2, 0, 1)})`;
       c.fillRect(0, 0, W, H);
@@ -892,7 +954,9 @@ function SkyJumpLayer({
       drawVehicle(c, vx, vy, vw * sc, vh * sc, rot, t, kind === 'wings' ? easeOut(clamp((u - 0.1) / 0.25, 0, 1)) : 0, kind === 'balloons');
       // the sky washes in from the top as it leaves, clouds rushing down
       const wash = clamp((u - (coverU - 0.22)) / 0.22, 0, 1);
-      if (wash > 0) {
+      const inSoon = clamp((u - coverU) / (1 - coverU), 0, 1);
+      // the wash only matters until the map is mostly in (it is drawn over by it after that)
+      if (wash > 0 && inSoon < 0.85) {
         c.save();
         c.globalAlpha = wash;
         skyGradient(c, W, H);
@@ -903,7 +967,7 @@ function SkyJumpLayer({
       const inU = clamp((u - coverU) / (1 - coverU), 0, 1);
       if (inU > 0) {
         c.save();
-        c.globalAlpha = inU;
+        c.globalAlpha = inU >= 0.85 ? 1 : inU;
         drawSky(c, W, H, t, dt, inU);
         c.restore();
       }
@@ -1311,6 +1375,18 @@ function SkyJumpLayer({
           >
             ← もどる
           </button>
+          {tiltable && (
+            <button
+              type="button"
+              onClick={() => void toggleTilt()}
+              className="absolute rounded-full"
+              aria-pressed={tilt}
+              style={{ right: 'calc(env(safe-area-inset-right) + 12px)', top: 'calc(env(safe-area-inset-top) + 12px)', minHeight: 44, padding: '0 14px', background: tilt ? 'rgba(255,255,255,.88)' : 'rgba(10,14,40,.55)', color: tilt ? '#1b2050' : '#fff', fontWeight: 800, fontSize: 14, border: '1.5px solid rgba(255,255,255,.5)', backdropFilter: 'blur(4px)' }}
+              data-testid="sky-jump-tilt"
+            >
+              {tilt ? 'かたむけ：オン' : 'かたむけ'}
+            </button>
+          )}
           {(hint || line) && (
             <div className="pointer-events-none absolute left-0 right-0 flex justify-center px-4" style={{ top: 'calc(env(safe-area-inset-top) + 66px)' }}>
               <div className="rounded-full px-4 py-2 text-center" style={{ background: 'rgba(10,14,40,.55)', color: '#fff', fontWeight: 800, fontSize: 'clamp(13px, 3.6vw, 17px)', border: '1px solid rgba(255,255,255,.35)' }}>

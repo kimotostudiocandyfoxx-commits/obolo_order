@@ -43,8 +43,8 @@ export const WALK = {
   maxHeading: 0.55,
   turn: 3.4,
   /** a booth every this much z (sides in turn), the first this far ahead */
-  boothGap: 12,
-  boothFirst: 9,
+  boothGap: 8,
+  boothFirst: 6,
   /** where the booths stand across (beyond the walkable ±1) */
   boothX: 1.28,
   /** a booth wakes when it is this near ahead and you are on its side at least this far */

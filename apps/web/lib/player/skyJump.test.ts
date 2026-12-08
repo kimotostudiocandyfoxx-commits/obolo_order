@@ -1,7 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import type { HomeWork } from '@obolo/shared';
 import type { HomePerson } from '@/lib/planetTemplate/people';
-import { LIFT, WORLD, coveredAt, findPlaces, landedPeople, layoutPlaces, newFlight, phaseAfter, phaseLength, placeUnder, placeWords, stepFlight, SKY_JUMP } from './skyJump';
+import { HANDOFF_MS, LIFT, WORLD, barShift, carried, coveredAt, findPlaces, isHandoff, keepMarked, landedPeople, layoutPlaces, markHandoff, newFlight, phaseAfter, phaseLength, placeUnder, placeWords, stepFlight, SKY_JUMP } from './skyJump';
+
+describe('carrying on after a landing', () => {
+  it('marks the hand-off for a moment only, so a real close still stops the beat', () => {
+    const carry: Record<string, unknown> = {};
+    expect(isHandoff(carry, 1000)).toBe(false);
+    markHandoff(carry, 1000);
+    expect(isHandoff(carry, 1000)).toBe(true);
+    expect(isHandoff(carry, 1000 + HANDOFF_MS - 1)).toBe(true);
+    expect(isHandoff(carry, 1000 + HANDOFF_MS)).toBe(false);
+    expect(isHandoff(null)).toBe(false);
+  });
+  it('reads a ride’s saved state, or the fallback', () => {
+    const carry: Record<string, unknown> = { dive: { y: 40 } };
+    expect(carried(carry, 'dive', { y: 0 })).toEqual({ y: 40 });
+    expect(carried(carry, 'walk', 3)).toBe(3);
+    expect(carried(undefined, 'walk', 3)).toBe(3);
+  });
+  it('moves a beat-locked ride’s clock by whole bars (so it stays on the beat and does not jump ahead)', () => {
+    expect(barShift(0, 2)).toBe(0);
+    expect(barShift(0.3, 2)).toBe(2);
+    expect(barShift(4, 2)).toBe(4);
+    expect(barShift(4.01, 2)).toBe(6);
+    expect(barShift(5, 0)).toBe(0);
+  });
+  it('keeps what was played / met by id in the new list', () => {
+    expect(keepMarked(['b', 'z'], ['a', 'b', 'c'])).toEqual([1]);
+    expect(keepMarked(new Set(['a', 'c']), ['c', 'x', 'a'])).toEqual([0, 2]);
+  });
+});
 
 const cont = (key: string, name: string, tags: string[] = []) => ({ key, name, tags, pictures: { sky: `/s/${key}.webp`, land: `/l/${key}.webp`, shore: null } });
 const work = (id: string, author: string, name = author): HomeWork =>
