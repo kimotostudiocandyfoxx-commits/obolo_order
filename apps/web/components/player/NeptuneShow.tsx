@@ -66,6 +66,7 @@ import { Place, placeGame } from './Place';
 import { loadDecoded } from './RaceView';
 import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
+import { useSkyJump } from './stage/SkyJump';
 
 /**
  * Neptune's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Neptune home and in マイゲームセンター:
@@ -355,12 +356,15 @@ export function NeptuneShow({ people, own, onClose, auto }: { people: HomePerson
   const [gen, setGen] = useState(0);
   const voice = useRef<NameVoice | null>(null);
   const beat = useRef<SeaBeat | null>(null);
-  const cabinets = useMemo(() => {
+  const everyone = useMemo(() => {
     const list: HomePerson[] = [...people];
     // your own games too (the show opened from マイゲームセンター), after everyone else's
     if (own && own.works.length && !people.some((p) => p.id === own.id)) list.push({ id: own.id, name: own.name, rel: 'own', figure: own.figure, sprite: '', face: null, chibi: own.chibi ?? null, works: own.works });
-    return showCabinets(list);
+    return list;
   }, [people, own]);
+  // client 2026-12-08 (上空ジャンプ): the sub breaches and a whale's spout blasts it high; landed on a game dome, its games first
+  const jump = useSkyJump({ planet: 'neptune', active: mounted && phase === 'dive' && !playing, people: everyone });
+  const cabinets = useMemo(() => showCabinets(jump.people), [jump.people]);
   const ownColour = colourOf(own?.works[0]);
   const ownFigure = own?.figure ?? own?.chibi ?? null;
   const stageK = useStageScale();
@@ -455,7 +459,7 @@ export function NeptuneShow({ people, own, onClose, auto }: { people: HomePerson
           data-phase={phase}
         >
           {phase === 'aquarium' && voice.current && beat.current && <Aquarium cabinets={cabinets} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} ov={ov} onPlay={openGame} />}
-          {phase === 'dive' && voice.current && beat.current && <Dive cabinets={cabinets} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} colour={ownColour} figure={ownFigure} ov={ov} tilt={tilt} onPlay={openGame} />}
+          {phase === 'dive' && !jump.away && voice.current && beat.current && <Dive key={jump.rideKey} cabinets={cabinets} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held || jump.busy} colour={ownColour} figure={ownFigure} ov={ov} tilt={tilt} onPlay={openGame} />}
 
           {/* top bar */}
           <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
@@ -525,6 +529,7 @@ export function NeptuneShow({ people, own, onClose, auto }: { people: HomePerson
         </div>,
         document.body,
       )}
+      {jump.node}
       {playing && <Place planet="neptune" work={playing.work} maker={playing.person.name} more={playing.person.works} figure={figureOf(playing.person)} trip={false} accent={colourOf(playing.work)} playNow onBack={closeGame} />}
     </>
   );

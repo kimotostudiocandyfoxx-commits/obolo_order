@@ -46,6 +46,7 @@ import { holdMusic, playSample, playSfx } from '@/lib/planetTemplate/sfx';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { loadDecoded } from './RaceView';
 import { AnimeCutIn, Warp, useStageScale, warpFromEl, type WarpFrom } from './stage';
+import { useSkyJump } from './stage/SkyJump';
 import { ParadeFx, type BoatNow } from './mercuryParadeFx';
 import { SHIP_HALF, SHIP_WL, SHIP_X, SceneGL, ShipFx, probeImage, sceneBox, type Probe, type SceneBox, type Spot } from './paradeScene';
 import { VinylDisc } from './VinylDisc';
@@ -116,7 +117,10 @@ export function MercuryShow({
   const [tilt, setTilt] = useState(false);
   const [warp, setWarp] = useState<{ from: WarpFrom | null; picture: string; colour: string } | null>(null);
   const deck = useRef<SongDeck | null>(null);
-  const songs = useMemo(() => showSongs(people), [people]);
+  // client 2026-12-08 (上空ジャンプ): a magic circle opens under the boat and it flies on magic wings; landed on a continent,
+  // its people's songs come first
+  const jump = useSkyJump({ planet: 'mercury', active: mounted && phase === 'hop' && !warp, people });
+  const songs = useMemo(() => showSongs(jump.people), [jump.people]);
   const songOf = useSongs(load);
   const stageK = useStageScale();
   const ov = Math.min(1.6, stageK);
@@ -201,7 +205,8 @@ export function MercuryShow({
   return createPortal(
     <div className="fixed inset-0 z-[1002] overflow-hidden bg-[#030817] text-white select-none" style={{ fontFamily: MAGIC_ROUND, touchAction: 'none' }} data-testid="mercury-show" data-phase={phase}>
       {phase === 'parade' && deck.current && <ParadeView songs={songs} deck={deck.current} songOf={songOf} ov={ov} onOpen={openIsland} onLeave={leave} />}
-      {phase === 'hop' && deck.current && <IslandHop songs={songs} own={own} deck={deck.current} songOf={songOf} ov={ov} tilt={tilt} onOpen={openIsland} />}
+      {phase === 'hop' && !jump.away && deck.current && <IslandHop key={jump.rideKey} paused={jump.busy} songs={songs} own={own} deck={deck.current} songOf={songOf} ov={ov} tilt={tilt} onOpen={openIsland} />}
+      {jump.node}
 
       {/* top bar */}
       <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
@@ -934,7 +939,10 @@ function IslandHop({
   ov,
   tilt,
   onOpen,
+  paused = false,
 }: {
+  /** the boat waits (a sky jump: the song plays on) */
+  paused?: boolean;
   songs: ShowSong[];
   own: MercuryShowOwn | null;
   deck: SongDeck;
@@ -944,6 +952,8 @@ function IslandHop({
   onOpen: (id: string, el: Element | null, look: MiniLook | null) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement | null>(null);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
   const isles = useMemo(() => layIsles(songs.map((s) => s.person)), [songs]);
   const byId = useMemo(() => new Map(songs.map((s) => [s.person.id, s])), [songs]);
   const looks = useMemo(() => new Map(songs.map((s) => [s.person.id, miniLookOf(s.person.id, s.work.author, s.work)])), [songs]);
@@ -1106,6 +1116,10 @@ function IslandHop({
 
     const frame = (nowMs: number) => {
       raf = requestAnimationFrame(frame);
+      if (pausedRef.current) {
+        last = nowMs;
+        return;
+      }
       const dt = Math.min(0.05, (nowMs - last) / 1000);
       last = nowMs;
       const t = (nowMs - t0) / 1000;

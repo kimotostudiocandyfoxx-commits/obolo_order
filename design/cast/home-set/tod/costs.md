@@ -1,0 +1,49 @@
+# 止め絵の費用（1枚ごと）
+
+| 日時 (UTC) | 絵 | 費用 |
+|---|---|---|
+| 2026-12-08T05:08 | tod/mercury-p-day | 約6.6円 |
+| 2026-12-08T05:08 | tod/uranus-w-evening | 約6.5円 |
+| 2026-12-08T05:08 | tod/jupiter-p-night | 約6.6円 |
+| 2026-12-08T05:08 | tod/neptune-p-night | 約6.6円 |
+| 2026-12-08T05:08 | tod/saturn-p-morning | 約6.5円 |
+| 2026-12-08T05:08 | tod/saturn-p-evening | 約6.5円 |
+| 2026-12-08T05:08 | tod/saturn-p-night | 約6.6円 |
+| 2026-12-08T05:12 | tod/jupiter-p-morning | 約6.5円 |
+| 2026-12-08T05:12 | tod/jupiter-w-morning | 約6.5円 |
+| 2026-12-08T05:12 | tod/jupiter-w-evening | 約6.5円 |
+| 2026-12-08T05:12 | tod/jupiter-p-evening | 約6.5円 |
+| 2026-12-08T05:13 | tod/jupiter-w-night | 約6.6円 |
+| 2026-12-08T05:13 | tod/mercury-w-morning | 約6.6円 |
+| 2026-12-08T05:13 | tod/mercury-p-evening | 約6.5円 |
+| 2026-12-08T05:13 | tod/mercury-p-morning | 約6.6円 |
+| 2026-12-08T05:13 | tod/mercury-w-day | 約6.6円 |
+| 2026-12-08T05:13 | tod/mercury-w-evening | 約6.5円 |
+| 2026-12-08T05:13 | tod/mars-p-day | 約6.5円 |
+| 2026-12-08T05:13 | tod/mars-p-morning | 約6.6円 |
+| 2026-12-08T05:14 | tod/mars-w-morning | 約6.6円 |
+| 2026-12-08T05:14 | tod/mars-p-evening | 約6.5円 |
+| 2026-12-08T05:14 | tod/mars-w-day | 約6.5円 |
+| 2026-12-08T05:14 | tod/mars-w-evening | 約6.5円 |
+| 2026-12-08T05:14 | tod/venus-p-morning | 約6.5円 |
+| 2026-12-08T05:14 | tod/venus-p-day | 約6.5円 |
+| 2026-12-08T05:14 | tod/venus-p-night | 約6.6円 |
+| 2026-12-08T05:14 | tod/venus-w-morning | 約6.5円 |
+| 2026-12-08T05:15 | tod/venus-w-day | 約6.5円 |
+| 2026-12-08T05:15 | tod/neptune-p-morning | 約6.5円 |
+| 2026-12-08T05:15 | tod/neptune-p-evening | 約6.5円 |
+| 2026-12-08T05:15 | tod/venus-w-night | 約6.6円 |
+| 2026-12-08T05:15 | tod/neptune-w-morning | 約6.5円 |
+| 2026-12-08T05:15 | tod/neptune-w-evening | 約6.5円 |
+| 2026-12-08T05:15 | tod/neptune-w-night | 約6.6円 |
+| 2026-12-08T05:16 | tod/pluto-p-morning | 約6.5円 |
+| 2026-12-08T05:16 | tod/pluto-p-day | 約6.5円 |
+| 2026-12-08T05:16 | tod/pluto-p-evening | 約6.6円 |
+| 2026-12-08T05:16 | tod/pluto-w-morning | 約6.5円 |
+| 2026-12-08T05:16 | tod/pluto-w-day | 約6.5円 |
+| 2026-12-08T05:16 | tod/pluto-w-evening | 約6.6円 |
+| 2026-12-08T05:16 | tod/uranus-p-morning | 約6.5円 |
+| 2026-12-08T05:16 | tod/uranus-p-evening | 約6.5円 |
+| 2026-12-08T05:16 | tod/uranus-p-night | 約6.6円 |
+| 2026-12-08T05:17 | tod/uranus-w-morning | 約6.5円 |
+| 2026-12-08T05:17 | tod/uranus-w-night | 約6.6円 |

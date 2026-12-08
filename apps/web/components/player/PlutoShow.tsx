@@ -64,6 +64,7 @@ import { Place } from './Place';
 import { loadDecoded } from './RaceView';
 import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
+import { useSkyJump } from './stage/SkyJump';
 
 /**
  * Pluto's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Pluto home and in マイ図書館:
@@ -376,12 +377,15 @@ export function PlutoShow({ people, own, onClose, auto }: { people: HomePerson[]
   const [gen, setGen] = useState(0);
   const voice = useRef<BookVoice | null>(null);
   const beat = useRef<NightBeat | null>(null);
-  const books = useMemo(() => {
+  const everyone = useMemo(() => {
     const list: HomePerson[] = [...people];
     // your own books too (the show opened from マイ図書館), after everyone else's
     if (own && own.works.length && !people.some((p) => p.id === own.id)) list.push({ id: own.id, name: own.name, rel: 'own', figure: own.figure, sprite: '', face: null, chibi: own.chibi ?? null, works: own.works });
-    return showBooks(list);
+    return list;
   }, [people, own]);
+  // client 2026-12-08 (上空ジャンプ): the sled jumps off a ski jump into the aurora; landed on a library, its books come first
+  const jump = useSkyJump({ planet: 'pluto', active: mounted && phase === 'sled' && !reading, people: everyone });
+  const books = useMemo(() => showBooks(jump.people), [jump.people]);
   const digests = useMemo(() => books.map(digestOf), [books]);
   const ownColour = colourOf(own?.works[0]);
   const stageK = useStageScale();
@@ -476,7 +480,7 @@ export function PlutoShow({ people, own, onClose, auto }: { people: HomePerson[]
           data-phase={phase}
         >
           {phase === 'meteor' && voice.current && beat.current && <Meteor books={books} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} ov={ov} onRead={openBook} />}
-          {phase === 'sled' && voice.current && beat.current && <SnowSled books={books} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} colour={ownColour} ov={ov} tilt={tilt} onRead={openBook} />}
+          {phase === 'sled' && !jump.away && voice.current && beat.current && <SnowSled key={jump.rideKey} books={books} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held || jump.busy} colour={ownColour} ov={ov} tilt={tilt} onRead={openBook} />}
 
           {/* top bar */}
           <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
@@ -546,6 +550,7 @@ export function PlutoShow({ people, own, onClose, auto }: { people: HomePerson[]
         </div>,
         document.body,
       )}
+      {jump.node}
       {reading && <Place planet="pluto" work={reading.work} maker={reading.person.name} more={reading.person.works} figure={figureOf(reading.person)} trip={false} accent={colourOf(reading.work)} readNow onBack={closeBook} />}
     </>
   );

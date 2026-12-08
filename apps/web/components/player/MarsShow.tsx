@@ -52,6 +52,7 @@ import { holdMusic, playSample } from '@/lib/planetTemplate/sfx';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { loadDecoded } from './RaceView';
 import { Motes, beatPulse } from './stage/Motes';
+import { useSkyJump } from './stage/SkyJump';
 import { AnimeCutIn, useStageScale } from './stage';
 import { TheaterRoom } from './TheaterRoom';
 
@@ -363,8 +364,10 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
   const [gen, setGen] = useState(0);
   const screen = useRef<DigestScreen | null>(null);
   const beat = useRef<MarsBeat | null>(null);
+  // client 2026-12-08 (上空ジャンプ): the UFO shoots up a light pillar; landed on a theater district, its films come first
+  const jump = useSkyJump({ planet: 'mars', active: mounted && phase === 'chase' && !theater, people });
   const films = useMemo(() => {
-    const list = showFilms(people);
+    const list = showFilms(jump.people);
     // the local preview only: ?showFilm=<url> puts a member's film first (a digest seen playing from its point)
     const test = process.env.NODE_ENV !== 'production' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('showFilm') : null;
     if (test && people[0]) {
@@ -378,7 +381,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
       list.push(...showFilms([me], 2, 2));
     }
     return list;
-  }, [people, own]);
+  }, [people, own, jump.people]);
   const ownColour = colourOf(own?.id ?? 'me', own?.works[0] ?? null);
   const ownColourId = marsColourOfWork(own?.id ?? 'me', own?.works[0] ?? null);
   const ownRider = shownRider(marsRiderPicture(own?.id ?? 'me', own?.works[0] ?? null), ownColourId);
@@ -475,8 +478,8 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
           data-testid="mars-show"
           data-phase={phase}
         >
-          {phase === 'chase' && screen.current && beat.current && (
-            <UfoChase films={films} screen={screen.current} gen={gen} paused={paused || held} beat={beat.current} disc={ownDisc} colour={ownColour} ov={ov} tilt={tilt} onTheater={openTheater} />
+          {phase === 'chase' && !jump.away && screen.current && beat.current && (
+            <UfoChase key={jump.rideKey} films={films} screen={screen.current} gen={gen} paused={paused || held || jump.busy} beat={beat.current} disc={ownDisc} colour={ownColour} ov={ov} tilt={tilt} onTheater={openTheater} />
           )}
           {phase === 'drive' && screen.current && beat.current && (
             <DriveIn films={films} people={people} ownId={own?.id ?? null} ownRider={ownRider} screen={screen.current} gen={gen} paused={paused || held} beat={beat.current} ov={ov} onTheater={openTheater} onLeave={leave} />
@@ -550,6 +553,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
         </div>,
         document.body,
       )}
+      {jump.node}
       {theater && (
         <TheaterRoom
           key={theater.work.id}

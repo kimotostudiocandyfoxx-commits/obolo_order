@@ -61,6 +61,7 @@ import { loadDecoded } from './RaceView';
 import { Motes, beatPulse } from './stage/Motes';
 import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
+import { useSkyJump } from './stage/SkyJump';
 
 /**
  * Venus's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Venus home and in マイラジオ局:
@@ -404,12 +405,15 @@ export function VenusShow({ people, own, onClose, auto }: { people: HomePerson[]
   const voice = useRef<DigestVoice | null>(null);
   const beat = useRef<VenusBeat | null>(null);
   const noise = useRef<Static | null>(null);
-  const stations = useMemo(() => {
+  const everyone = useMemo(() => {
     const list: HomePerson[] = [...people];
     // your own shows too (the show opened from マイラジオ局), after everyone else's
     if (own && own.works.length && !people.some((p) => p.id === own.id)) list.push({ id: own.id, name: own.name, rel: 'own', figure: own.figure, sprite: '', face: null, chibi: own.chibi ?? null, works: own.works });
-    return showStations(list);
+    return list;
   }, [people, own]);
+  // client 2026-12-08 (上空ジャンプ): a huge wave launches the board into the sky; landed on a station, its shows come first
+  const jump = useSkyJump({ planet: 'venus', active: mounted && phase === 'surf' && !onAir, people: everyone });
+  const stations = useMemo(() => showStations(jump.people), [jump.people]);
   const ownColour = colourOf(own?.works[0]);
   const stageK = useStageScale();
   const ov = Math.min(1.6, stageK);
@@ -509,8 +513,8 @@ export function VenusShow({ people, own, onClose, auto }: { people: HomePerson[]
           {phase === 'dial' && voice.current && beat.current && noise.current && (
             <DialRadio stations={stations} voice={voice.current} beat={beat.current} noise={noise.current} gen={gen} paused={paused || held} ov={ov} onAir={openOnAir} />
           )}
-          {phase === 'surf' && voice.current && beat.current && (
-            <CloudSurf stations={stations} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} colour={ownColour} ov={ov} tilt={tilt} onAir={openOnAir} />
+          {phase === 'surf' && !jump.away && voice.current && beat.current && (
+            <CloudSurf key={jump.rideKey} stations={stations} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held || jump.busy} colour={ownColour} ov={ov} tilt={tilt} onAir={openOnAir} />
           )}
 
           {/* top bar */}
@@ -581,6 +585,7 @@ export function VenusShow({ people, own, onClose, auto }: { people: HomePerson[]
         </div>,
         document.body,
       )}
+      {jump.node}
       {onAir && (
         <Place planet="venus" work={onAir.work} maker={onAir.person.name} more={onAir.person.works} figure={figureOf(onAir.person)} trip={false} accent={colourOf(onAir.work)} onAirNow onBack={closeOnAir} />
       )}

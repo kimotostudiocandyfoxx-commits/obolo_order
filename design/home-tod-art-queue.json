@@ -1,0 +1,779 @@
+{
+  "note": "依頼主 2026-12-08（ステップ4・時間帯）：舞台のホームを 朝・昼・夕・夜 に描き分ける（今の絵の時間帯はそのまま）。3つを抜いた背景を同じ構図のまま光だけ変える。夜は怖くしない（神秘的でワクワク）。scripts/home-set/mk-tod-queue.py で作る。",
+  "dir": "../../../design/cast/home-set",
+  "png": false,
+  "always": "",
+  "quality": "high",
+  "redo": [],
+  "ledger": "design/cast/home-set/tod/costs.md",
+  "maxYen": 700,
+  "budgetYen": 700,
+  "expectYen": 11,
+  "items": [
+    {
+      "id": "tod/jupiter-p-night",
+      "ja": "jupiter たて night",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/jupiter-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a magical NIGHT forest, inviting and never scary: a starry deep-blue sky with the Jupiter swirl softly moonlit, hundreds of fireflies, glowing mushrooms, glowing fairy lights on the trees, the winding path softly luminous. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/mercury-p-day",
+      "ja": "mercury たて day",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/mercury-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a bright sunny DAY: a clear blue sky with soft white clouds and faint glowing aurora ribbons, the sea a sparkling turquoise and deep blue in the sunshine, the far castle towns white and gold. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/neptune-p-night",
+      "ja": "neptune たて night",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/neptune-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a bioluminescent NIGHT in the sea, wondrous and friendly, NOT dark and NOT scary: deep teal-blue water made bright by glowing plankton, cute glowing jellyfish like lanterns, coral and seaweed glowing neon pink, turquoise and violet, the sand softly lit. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/uranus-w-evening",
+      "ja": "uranus よこ evening",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/uranus-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a candy SUNSET: a pink, orange and lilac sky, the pastel rings glowing, shop lights and heart lamps turning on, warm reflections on the glossy tiles. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/saturn-p-morning",
+      "ja": "saturn たて morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/saturn-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a soft pastel SUNRISE: a pink-and-gold dawn glow low in the sky, dewy pastel morning mist drifting between the clouds, gentle warm light, fresh and sweet. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/saturn-p-evening",
+      "ja": "saturn たて evening",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/saturn-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a candy SUNSET: the sky glowing coral, peach, lilac and gold, the rainbow lit warm, long soft rosy light across the clouds and the record, a few first sparkles. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/saturn-p-night",
+      "ja": "saturn たて night",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/saturn-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a dreamy pastel NIGHT, bright and cute, never dark: a lavender-indigo sky full of twinkling stars and soft pastel nebula swirls, a glowing crescent moon, pastel fairy lights and glowing candy lamps among the clouds, the record shimmering with starlight. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/jupiter-p-morning",
+      "ja": "jupiter たて morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/jupiter-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a fresh MORNING: soft misty dawn light, pale gold sunrays slanting through the trees, dew sparkling on the moss, a gentle peach-gold sky swirl. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/jupiter-p-evening",
+      "ja": "jupiter たて evening",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/jupiter-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a golden EVENING: warm amber sunset light pouring through the trees, long soft shadows, the Jupiter sky swirl glowing orange and rose, the first fireflies. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/jupiter-w-morning",
+      "ja": "jupiter よこ morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/jupiter-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a fresh MORNING: soft misty dawn light, pale gold sunrays slanting through the trees, dew sparkling on the moss, a gentle peach-gold sky swirl. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/jupiter-w-evening",
+      "ja": "jupiter よこ evening",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/jupiter-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a golden EVENING: warm amber sunset light pouring through the trees, long soft shadows, the Jupiter sky swirl glowing orange and rose, the first fireflies. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/jupiter-w-night",
+      "ja": "jupiter よこ night",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/jupiter-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a magical NIGHT forest, inviting and never scary: a starry deep-blue sky with the Jupiter swirl softly moonlit, hundreds of fireflies, glowing mushrooms, glowing fairy lights on the trees, the winding path softly luminous. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/mercury-p-morning",
+      "ja": "mercury たて morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/mercury-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a pastel DAWN over the harbour: a pink, peach and gold sunrise sky, the aurora fading into soft ribbons, the sea sparkling rose-gold, the far castle towns catching the first light. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/mercury-p-evening",
+      "ja": "mercury たて evening",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/mercury-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a golden SUNSET harbour: an orange, rose and violet sky, the sun low over the far shore, the sea glittering gold, lanterns and town windows just lighting up. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/mercury-w-morning",
+      "ja": "mercury よこ morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/mercury-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a pastel DAWN over the harbour: a pink, peach and gold sunrise sky, the aurora fading into soft ribbons, the sea sparkling rose-gold, the far castle towns catching the first light. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/mercury-w-day",
+      "ja": "mercury よこ day",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/mercury-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a bright sunny DAY: a clear blue sky with soft white clouds and faint glowing aurora ribbons, the sea a sparkling turquoise and deep blue in the sunshine, the far castle towns white and gold. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/mercury-w-evening",
+      "ja": "mercury よこ evening",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/mercury-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a golden SUNSET harbour: an orange, rose and violet sky, the sun low over the far shore, the sea glittering gold, lanterns and town windows just lighting up. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/mars-p-morning",
+      "ja": "mars たて morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/mars-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a rose-gold DAWN on Mars: a soft pink and apricot sky, the ringed planet pale and pearly, the crystal spires catching golden light, the neon still softly glowing. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/mars-p-day",
+      "ja": "mars たて day",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/mars-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a bright Martian DAY: a warm peach-and-coral sky, the ringed planet pale in the daylight, the crystal spires gleaming in the sun, glossy reflections on the deck. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/mars-p-evening",
+      "ja": "mars たて evening",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/mars-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a magenta DUSK: a sky of hot pink, orange and violet, the ringed planet glowing, the neon lights turning on all over the city, warm reflections on the deck. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/mars-w-morning",
+      "ja": "mars よこ morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/mars-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a rose-gold DAWN on Mars: a soft pink and apricot sky, the ringed planet pale and pearly, the crystal spires catching golden light, the neon still softly glowing. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/mars-w-day",
+      "ja": "mars よこ day",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/mars-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a bright Martian DAY: a warm peach-and-coral sky, the ringed planet pale in the daylight, the crystal spires gleaming in the sun, glossy reflections on the deck. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/mars-w-evening",
+      "ja": "mars よこ evening",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/mars-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a magenta DUSK: a sky of hot pink, orange and violet, the ringed planet glowing, the neon lights turning on all over the city, warm reflections on the deck. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/venus-p-morning",
+      "ja": "venus たて morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/venus-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a pearly SUNRISE above the clouds: soft pink, lilac and pale gold light, the cloud sea glowing gently, fresh and luminous. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/venus-p-day",
+      "ja": "venus たて day",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/venus-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a bright luminous DAY above the clouds: a clear sky blue, the cloud sea white and soft gold in the sunshine, crisp and airy. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/venus-p-night",
+      "ja": "venus たて night",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/venus-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a magical NIGHT above the clouds, never dark: a deep blue-violet sky full of stars and a bright crescent moon, the cloud sea lit silver by the moon, little glowing lanterns floating, the observatory windows glowing warm. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/venus-w-morning",
+      "ja": "venus よこ morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/venus-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a pearly SUNRISE above the clouds: soft pink, lilac and pale gold light, the cloud sea glowing gently, fresh and luminous. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/venus-w-day",
+      "ja": "venus よこ day",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/venus-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a bright luminous DAY above the clouds: a clear sky blue, the cloud sea white and soft gold in the sunshine, crisp and airy. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/venus-w-night",
+      "ja": "venus よこ night",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/venus-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a magical NIGHT above the clouds, never dark: a deep blue-violet sky full of stars and a bright crescent moon, the cloud sea lit silver by the moon, little glowing lanterns floating, the observatory windows glowing warm. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/neptune-p-morning",
+      "ja": "neptune たて morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/neptune-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a soft MORNING in the sea: rosy-gold sunbeams slanting down from the surface, pastel pink and turquoise water, gentle sparkles. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/neptune-p-evening",
+      "ja": "neptune たて evening",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/neptune-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to an EVENING in the sea: amber and violet light filtering down from the surface, warm coral glow, the first glowing jellyfish lighting up. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/neptune-w-morning",
+      "ja": "neptune よこ morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/neptune-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a soft MORNING in the sea: rosy-gold sunbeams slanting down from the surface, pastel pink and turquoise water, gentle sparkles. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/neptune-w-evening",
+      "ja": "neptune よこ evening",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/neptune-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to an EVENING in the sea: amber and violet light filtering down from the surface, warm coral glow, the first glowing jellyfish lighting up. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/neptune-w-night",
+      "ja": "neptune よこ night",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/neptune-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a bioluminescent NIGHT in the sea, wondrous and friendly, NOT dark and NOT scary: deep teal-blue water made bright by glowing plankton, cute glowing jellyfish like lanterns, coral and seaweed glowing neon pink, turquoise and violet, the sand softly lit. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/pluto-p-morning",
+      "ja": "pluto たて morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/pluto-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a pastel DAWN on the snow: a pink and lavender sky, the snowfield glowing soft gold and rose, the lanterns still faintly lit, the tower catching the first light. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/pluto-p-day",
+      "ja": "pluto たて day",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/pluto-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a bright crisp snowy DAY: a pale clear blue sky with a faint moon, the snowfield sparkling white in the sun, soft blue shadows, the tower's stone and windows clear. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/pluto-p-evening",
+      "ja": "pluto たて evening",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/pluto-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a violet-gold TWILIGHT: the sky deep violet fading to gold at the horizon, the first stars, the lanterns and the tower windows lighting up warm, the snow tinted lilac. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/pluto-w-morning",
+      "ja": "pluto よこ morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/pluto-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a pastel DAWN on the snow: a pink and lavender sky, the snowfield glowing soft gold and rose, the lanterns still faintly lit, the tower catching the first light. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/pluto-w-day",
+      "ja": "pluto よこ day",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/pluto-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a bright crisp snowy DAY: a pale clear blue sky with a faint moon, the snowfield sparkling white in the sun, soft blue shadows, the tower's stone and windows clear. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/pluto-w-evening",
+      "ja": "pluto よこ evening",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/pluto-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a violet-gold TWILIGHT: the sky deep violet fading to gold at the horizon, the first stars, the lanterns and the tower windows lighting up warm, the snow tinted lilac. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/uranus-p-morning",
+      "ja": "uranus たて morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/uranus-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a soft peachy MORNING: a pastel pink and peach sky, gentle morning mist over the town, fresh soft light on the promenade. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/uranus-p-evening",
+      "ja": "uranus たて evening",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/uranus-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a candy SUNSET: a pink, orange and lilac sky, the pastel rings glowing, shop lights and heart lamps turning on, warm reflections on the glossy tiles. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/uranus-p-night",
+      "ja": "uranus たて night",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/uranus-p.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a pastel NIGHT, cute and bright, never dark: a soft indigo-lilac sky full of stars, the pastel rings glowing, glowing pastel neon signs, heart-shaped lamps and lit-up shop windows along the street, the glossy tiles reflecting the lights. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/uranus-w-morning",
+      "ja": "uranus よこ morning",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/uranus-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a soft peachy MORNING: a pastel pink and peach sky, gentle morning mist over the town, fresh soft light on the promenade. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    },
+    {
+      "id": "tod/uranus-w-night",
+      "ja": "uranus よこ night",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 864,
+      "size": [
+        1536,
+        864
+      ],
+      "quality": "high",
+      "always": false,
+      "refs": [
+        "apps/web/public/planets/home-set/uranus-w.webp"
+      ],
+      "prompt": "Relight THIS EXACT picture to a pastel NIGHT, cute and bright, never dark: a soft indigo-lilac sky full of stars, the pastel rings glowing, glowing pastel neon signs, heart-shaped lamps and lit-up shop windows along the street, the glossy tiles reflecting the lights. Keep EVERYTHING else exactly as it is: the same composition and framing, the same horizon line, the same ground, floor, water and cloud shapes in the same places, the same landmarks, buildings, trees and props at the same positions and sizes, the same camera angle and perspective. The empty areas stay empty. Change ONLY the light, the sky, the colours, the shadows and the lamps or glows. Keep the same high-end anime film key-art style, painterly cel shading, crisp and detailed. Add no people, no characters, no animals, no vehicles, no furniture, no new buildings, no text, no logos."
+    }
+  ]
+}

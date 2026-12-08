@@ -45,7 +45,9 @@ import { ShowVoices, showVoiceOf } from '@/lib/player/jupiter/voice';
 import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
 import { holdMusic, playSample } from '@/lib/planetTemplate/sfx';
 import { artTitleOf } from '@/lib/planetTemplate/jupiter';
-import { lookOfMe } from '@/lib/planetTemplate/people';
+import { lookOfMe, type HomePerson } from '@/lib/planetTemplate/people';
+import { showArtsOf } from '@/lib/player/jupiter/showArts';
+import { useSkyJump } from './stage/SkyJump';
 import { getApi } from '@/lib/api';
 import { ownBack } from '@/lib/talk/ownBack';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
@@ -125,7 +127,6 @@ interface Spark {
 }
 
 export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClose, auto }: { arts: ShowArt[]; /** your chibi (seen from the side; on the throne) */ pilot: string | null; /** your back view (climbing: seen from behind) */ back: string | null; onClose: () => void; /** client 2026-12-08: from the party throne (watch) or the propeller plane (play: 森の旅) — no picker */ auto?: ShowAuto }) {
-  const arts = useMemo(() => allArts.filter((a) => galleryPic('jupiter', a.work)).slice(0, previewCount() ?? MAX_ARTS), [allArts]);
   const [phase, setPhase] = useState<Phase>('pick');
   const [play, setPlay] = useState<ShowPlay>(auto === 'play' ? 'journey' : 'party');
   const [beatId, setBeatId] = useState<JupiterBeat['id']>('sunny');
@@ -134,6 +135,13 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
   const picked = useRef<JupiterBeat | null>(null);
   const beat = picked.current?.id === beatId ? picked.current : baseBeat;
   const [mounted, setMounted] = useState(false);
+  // client 2026-12-08 (上空ジャンプ): the plane climbs steeply through the clouds; landed on a forest, the journey starts
+  // again there with its people's arts first
+  const basePeople = useMemo(() => peopleOfArts(allArts), [allArts]);
+  const jump = useSkyJump({ planet: 'jupiter', active: mounted && phase === 'play' && play === 'journey', people: basePeople });
+  const jumpBusy = useRef(false);
+  jumpBusy.current = jump.busy;
+  const arts = useMemo(() => (jump.rideKey ? showArtsOf(jump.people) : allArts).filter((a) => galleryPic('jupiter', a.work)).slice(0, previewCount() ?? MAX_ARTS), [allArts, jump.rideKey, jump.people]);
   const [seen, setSeen] = useState<number[]>([]);
   const [reveal, setReveal] = useState<{ art: number; out: boolean; k: number } | null>(null);
   const [secChip, setSecChip] = useState<{ sec: JourneySec; k: number } | null>(null);
@@ -298,6 +306,17 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     buzz('tap');
     setTimeout(() => setHint(false), 4200);
   };
+  // landed somewhere new (上空ジャンプ): the pictures were kept by place in the list — forget them, and fly again from there
+  useEffect(() => {
+    if (!jump.rideKey) return;
+    const p = pics.current;
+    p.arts.clear();
+    p.figs.clear();
+    beatRef.current?.stop();
+    beatRef.current = null;
+    void start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jump.rideKey]);
 
   const leave = () => {
     beatRef.current?.fade(0.3);
@@ -579,6 +598,11 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     const auto = previewFlag('showAuto') === '1';
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
+      // the sky jump covers the forest: nothing is drawn under it
+      if (jumpBusy.current) {
+        last = now;
+        return;
+      }
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
       const g = game.current;
@@ -974,9 +998,24 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
         </div>
       )}
       <style>{SHOW_CSS + SEC_CSS}</style>
+      {jump.node}
     </div>,
     document.body,
   );
+}
+
+/** the people behind the arts (the sky jump keeps them, landed people first) */
+function peopleOfArts(arts: readonly ShowArt[]): HomePerson[] {
+  const by = new Map<string, HomePerson>();
+  for (const a of arts) {
+    let p = by.get(a.id);
+    if (!p) {
+      p = { id: a.id, name: a.name, rel: a.work.rel, figure: a.figure ?? null, wings: a.wings ?? null, sprite: '', face: a.face, chibi: a.face, works: [] };
+      by.set(a.id, p);
+    }
+    p.works.push(a.work);
+  }
+  return [...by.values()];
 }
 
 const SEC_CSS = `

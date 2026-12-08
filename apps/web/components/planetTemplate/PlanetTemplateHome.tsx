@@ -42,6 +42,8 @@ import {
 } from "@/lib/planetTemplate/people";
 import { hasPlayShow } from "@/lib/planetTemplate/playShow";
 import { stageSize, uiScale } from "@/lib/planetTemplate/viewport";
+import { SkyJumpProvider } from "@/components/player/stage/SkyJump";
+import type { SkySource } from "@/lib/planetTemplate/sky";
 import { SAMPLE_OWN_FIGURE } from "@/lib/planetTemplate/sample";
 import { nameFont, saturnHomeBox, shadesOf } from "@/lib/planetTemplate/saturn";
 import {
@@ -119,6 +121,8 @@ export interface TemplateHooks {
   config?: Partial<Omit<PlanetTemplateConfig, "planet">>;
   /** the sky (06: pinch in on the home, M-R295): drawn over the home while open */
   sky?: (o: SkyOpen) => ReactNode;
+  /** client 2026-12-08 (上空ジャンプ): the sky's places, for the rides' jump into the sky (planetHooks: the page's SkySource) */
+  skySource?: SkySource | null;
   /** ▶ the planet's own stage in the view from your place, in place of the visitors one at a time (Saturn: the groove) */
   playStage?: PlayStage;
   /**
@@ -1300,9 +1304,12 @@ export function PlanetTemplateHome({
       )}
 
       {/* client 2026-12-08 (ホームの設計): the pills are gone — the seat, the vehicle and your place are on the home itself */}
-      {cypher && <CypherView people={cypher} auto={showAuto ?? undefined} onClose={() => (setCypher(null), setShowAuto(null))} />}
-      {planetShow && hooks.show?.({ people: planetShow, own, onOpenPerson: openProfile, onClose: () => (setPlanetShow(null), setShowAuto(null)), auto: showAuto ?? undefined })}
-      {showtime && <JupiterShow arts={showtime} pilot={me.chibi ?? me.dance ?? null} back={me.back ?? null} auto={showAuto ?? undefined} onClose={() => (setShowtime(null), setShowAuto(null))} />}
+      {/* client 2026-12-08 (上空ジャンプ): the rides jump into this planet's sky and land on one of its places */}
+      <SkyJumpProvider planet={planet} source={hooks.skySource ?? null} me={me.figure ?? me.back ?? null}>
+        {cypher && <CypherView people={cypher} auto={showAuto ?? undefined} onClose={() => (setCypher(null), setShowAuto(null))} />}
+        {planetShow && hooks.show?.({ people: planetShow, own, onOpenPerson: openProfile, onClose: () => (setPlanetShow(null), setShowAuto(null)), auto: showAuto ?? undefined })}
+        {showtime && <JupiterShow arts={showtime} pilot={me.chibi ?? me.dance ?? null} back={me.back ?? null} auto={showAuto ?? undefined} onClose={() => (setShowtime(null), setShowAuto(null))} />}
+      </SkyJumpProvider>
       {/* client 2026-12-04 (M-R412): Uranus's ▶ is a goods show — one item at a time from the shelf; a tap opens it */}
       {playing && planet === "uranus" && (
         <GoodsShow
