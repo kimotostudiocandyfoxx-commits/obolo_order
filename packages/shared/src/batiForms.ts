@@ -238,7 +238,8 @@ export const BATI_VIBES = [
   {
     id: 'fushigi',
     ja: 'ふしぎ',
-    en: 'its vibe is MYSTERIOUS AND DREAMY: floating a little above the ground, calm half-lidded glowing eyes, a soft aura; its accessory: a slowly orbiting ring of tiny glowing runes and star motes around it',
+    // sample round 1 (2026-12-08): "calm half-lidded eyes" read as sleepy or bored; now dreamy eyes and a knowing smile
+    en: 'its vibe is MYSTERIOUS AND DREAMY: floating a little above the ground, big dreamy eyes with tiny stars reflected in them, a soft knowing smile, a gentle glowing aura; its accessory: a slowly orbiting ring of tiny glowing runes and star motes around it',
   },
   {
     id: 'itazura',

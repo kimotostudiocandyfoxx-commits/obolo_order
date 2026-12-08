@@ -51,3 +51,11 @@
 | 2026-12-08T13:14 | sheet-v2-daifuku-a-kakkoii-surprise | 約3.0円 |
 | 2026-12-08T13:14 | sheet-v2-daifuku-a-kakkoii-shy | 約3.0円 |
 | 2026-12-08T13:14 | sheet-v2-daifuku-a-kakkoii-talk | 約3.0円 |
+| 2026-12-08T13:33 | v1-daifuku-slime | 約3.0円 |
+| 2026-12-08T13:33 | v1-daifuku-hedgehog | 約3.0円 |
+| 2026-12-08T13:33 | v1-daifuku-fox | 約3.0円 |
+| 2026-12-08T13:34 | v1-daifuku-knight | 約3.0円 |
+| 2026-12-08T13:34 | v1-ramen-ryu | 約3.0円 |
+| 2026-12-08T13:34 | v1-ramen-cat | 約3.0円 |
+| 2026-12-08T13:34 | v1-ramen-turtle | 約3.0円 |
+| 2026-12-08T13:34 | v1-ramen-chick | 約3.0円 |
