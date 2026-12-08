@@ -62,6 +62,7 @@ import { Motes, beatPulse } from './stage/Motes';
 import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
 import { useSkyJump } from './stage/SkyJump';
+import { EmptyState } from './stage/EmptyState';
 import { carried, isHandoff } from '@/lib/player/skyJump';
 
 /**
@@ -574,7 +575,7 @@ export function VenusShow({ people, own, onClose, auto }: { people: HomePerson[]
                 <button type="button" onClick={start} disabled={!stations.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40 [@media(max-height:480px)]:mt-0 [@media(max-height:480px)]:min-h-[46px]" style={{ background: ownColour, color: INK, boxShadow: `0 0 22px ${tint(ownColour, 0.55)}` }} data-testid="show-go">
                   スタート
                 </button>
-                {!stations.length && <div className="text-xs text-white/70">まだ番組がないみたい</div>}
+                {!stations.length && <EmptyState planet="venus" compact />}
                 {mode === 'surf' && isDeviceOrientation() && !hoverMouse() && (
                   <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/30 px-4 text-sm font-bold text-white/90" data-testid="show-tilt-pick">
                     {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}

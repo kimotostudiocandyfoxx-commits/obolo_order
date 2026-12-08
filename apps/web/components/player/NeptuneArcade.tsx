@@ -10,7 +10,7 @@ import { GestureHint, useGestures } from './useGestures';
 import { EndCard, IdleScreen, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale, RoomBackdrop, type BackdropArea, WhereChip } from './stage';
 import { PLACES } from '@/lib/player/places';
 import { STAGE } from '@/lib/player/stage';
-import { arcadeLayout, ATTRACT_EVERY_MS, ATTRACT_IDLE_MS, cardColours, coverOf, OVER_CARD_MS, overWord } from '@/lib/player/neptuneArcade';
+import { arcadeLayout, ATTRACT_EVERY_MS, ATTRACT_IDLE_MS, cardColours, coverOf, coverTemplate, OVER_CARD_MS, overWord } from '@/lib/player/neptuneArcade';
 
 const ARCADE_CSS = `
 @keyframes arcadeIn { from { opacity: 0; transform: scale(1.04) } to { opacity: 1; transform: none } }
@@ -21,11 +21,11 @@ const ARCADE_CSS = `
 `;
 
 /** a game with no painted cover yet: a card drawn in code — the title big on the sea's colours, the maker's figure if any */
-export function CoverCard({ id, title, figure, size, glow }: { id: string; title: string; figure: string | null; size: number; glow: string }) {
+export function CoverCard({ id, title, figure, size, glow, template }: { id: string; title: string; figure: string | null; size: number; glow: string; /** client 2026-12-08: the genre's painted cover template (coverTemplate) under the title */ template?: string | null }) {
   const c = cardColours(id);
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: `radial-gradient(circle at 30% 20%, ${c.a}, ${c.b} 72%)` }} data-testid="arcade-cover-card">
-      {Array.from({ length: 9 }, (_, i) => (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: template ? `linear-gradient(180deg, rgba(4,10,40,.55), rgba(4,10,40,0) 46%), url(${template}) center / cover, radial-gradient(circle at 30% 20%, ${c.a}, ${c.b} 72%)` : `radial-gradient(circle at 30% 20%, ${c.a}, ${c.b} 72%)` }} data-testid="arcade-cover-card" data-template={template ? '1' : undefined}>
+      {!template && Array.from({ length: 9 }, (_, i) => (
         <i key={i} aria-hidden className="absolute block rounded-full border border-white/60 bg-white/15" style={{ left: `${(i * 37) % 92}%`, bottom: `${(i * 23) % 40}%`, width: 6 + (i % 4) * 4, height: 6 + (i % 4) * 4, animation: `arcadeBubble ${3 + (i % 3)}s ${i * 0.4}s ease-in infinite` }} />
       ))}
       {figure && (
@@ -36,7 +36,7 @@ export function CoverCard({ id, title, figure, size, glow }: { id: string; title
         <span className="tracking-[0.35em] text-white/80" style={{ fontSize: Math.max(9, size * 0.045), fontFamily: MAGIC_ROUND, fontWeight: 800 }}>
           GAME
         </span>
-        <span className="leading-tight text-white" style={{ fontSize: Math.max(14, size * 0.1), fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 0 ${size * 0.04}px ${glow}, 0 2px 6px rgba(0,0,0,.6)`, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+        <span className="leading-tight text-white" style={{ fontSize: Math.max(14, size * 0.1), fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 0 ${size * 0.04}px ${glow}, 0 2px 6px rgba(0,0,0,.6)`, ...(template ? { WebkitTextStroke: `${Math.max(1, size * 0.008)}px rgba(6,12,48,.85)`, paintOrder: 'stroke fill' } : {}), display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
           {title || 'ゲーム'}
         </span>
       </div>
@@ -49,7 +49,7 @@ function Attract({ w, size, glow }: { w: HomeWork; size: number; glow: string })
   const cover = coverOf(w);
   return (
     <div className="pointer-events-none absolute inset-0" data-testid="arcade-attract" data-cover={cover.kind}>
-      {cover.kind === 'art' ? <IdleScreen size={size} jacket={cover.src} title={w.title ?? ''} glow={glow} planet="neptune" beam={false} testId="arcade" /> : <CoverCard id={w.id} title={w.title ?? ''} figure={cover.figure} size={size} glow={glow} />}
+      {cover.kind === 'art' ? <IdleScreen size={size} jacket={cover.src} title={w.title ?? ''} glow={glow} planet="neptune" beam={false} testId="arcade" /> : <CoverCard id={w.id} title={w.title ?? ''} figure={cover.figure} size={size} glow={glow} template={coverTemplate(w)} />}
       {cover.kind === 'card' && (
         <span className="absolute inset-x-0 bottom-[7%] text-center tracking-[0.3em] text-white" style={{ fontSize: Math.max(10, size * 0.05), fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: `0 0 10px ${glow}`, animation: 'arcadeBlink 1.2s steps(2) infinite' }}>
           PRESS START
@@ -209,9 +209,9 @@ export function NeptuneArcade({
             data-preview={w.title || undefined}
             data-testid="arcade-game"
           >
-            <span className="relative block h-[84px] w-[64px] overflow-hidden rounded-lg bg-cover bg-center" style={{ backgroundImage: c.kind === 'art' ? `url(${c.src})` : `radial-gradient(circle at 30% 20%, ${col.a}, ${col.b} 72%)`, border: `2px solid ${i === at ? glow : 'rgba(255,255,255,.25)'}`, boxShadow: i === at ? `0 0 12px ${tint(glow, 0.6)}` : undefined }}>
+            <span className="relative block h-[84px] w-[64px] overflow-hidden rounded-lg bg-cover bg-center" style={{ backgroundImage: c.kind === 'art' ? `url(${c.src})` : `url(${coverTemplate(w)}), radial-gradient(circle at 30% 20%, ${col.a}, ${col.b} 72%)`, border: `2px solid ${i === at ? glow : 'rgba(255,255,255,.25)'}`, boxShadow: i === at ? `0 0 12px ${tint(glow, 0.6)}` : undefined }}>
               {/* audit L4: a game with no cover is the drawn card here too (its title, the maker's figure), never a plain tile */}
-              {c.kind === 'card' && <CoverCard id={w.id} title={w.title ?? ''} figure={c.figure} size={64} glow={glow} />}
+              {c.kind === 'card' && <CoverCard id={w.id} title={w.title ?? ''} figure={c.figure} size={64} glow={glow} template={coverTemplate(w)} />}
             </span>
             <FitText text={w.title || 'ゲーム'} max={12} min={10} className="block w-full text-center text-white/85" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }} />
           </button>

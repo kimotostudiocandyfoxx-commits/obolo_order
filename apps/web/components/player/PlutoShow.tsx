@@ -65,6 +65,7 @@ import { loadDecoded } from './RaceView';
 import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
 import { useSkyJump } from './stage/SkyJump';
+import { EmptyState } from './stage/EmptyState';
 import { carried, isHandoff } from '@/lib/player/skyJump';
 
 /**
@@ -93,6 +94,29 @@ const INK = '#120d2c';
 const PAPER = 'linear-gradient(180deg,#fbf3df,#f1e3c2)';
 const PAPER_INK = '#3a2a14';
 const GOLD = '#e9cf8a';
+/** client 2026-12-08 (クオリティの提案5): the open book's painted paper (a fibrous ivory sheet) over the plain cream, and its gold corners */
+const BOOK_PIC = { paper: '/planets/pluto-book/paper.webp', corner: '/planets/pluto-book/corner.webp' };
+const PAPER_BG = `url(${BOOK_PIC.paper}) center / cover, ${PAPER}`;
+/** the four gold corners of a page (the painted one is the top-left; the others are mirrored) */
+function PageCorners({ size }: { size: number }) {
+  return (
+    <>
+      {(['tl', 'tr', 'bl', 'br'] as const).map((k) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={k}
+          src={BOOK_PIC.corner}
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="pointer-events-none absolute"
+          style={{ width: size, height: size, top: k[0] === 't' ? 2 : undefined, bottom: k[0] === 'b' ? 2 : undefined, left: k[1] === 'l' ? 2 : undefined, right: k[1] === 'r' ? 2 : undefined, transform: `scale(${k[1] === 'r' ? -1 : 1}, ${k[0] === 'b' ? -1 : 1})`, opacity: 0.92 }}
+          onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')}
+        />
+      ))}
+    </>
+  );
+}
 const isDeviceOrientation = () => typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
 const hoverMouse = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
@@ -539,7 +563,7 @@ export function PlutoShow({ people, own, onClose, auto }: { people: HomePerson[]
                 <button type="button" onClick={start} disabled={!books.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40 [@media(max-height:480px)]:mt-0 [@media(max-height:480px)]:min-h-[46px]" style={{ background: ownColour, color: INK, boxShadow: `0 0 22px ${tint(ownColour, 0.55)}` }} data-testid="show-go">
                   スタート
                 </button>
-                {!books.length && <div className="text-xs text-white/70">まだ本がないみたい</div>}
+                {!books.length && <EmptyState planet="pluto" compact />}
                 {mode === 'sled' && isDeviceOrientation() && !hoverMouse() && (
                   <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/30 px-4 text-sm font-bold text-white/90" data-testid="show-tilt-pick">
                     {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
@@ -696,8 +720,11 @@ const SHOW_CSS = `
 @keyframes psFloat { from { opacity: 0; transform: translate(-50%, 18px) scale(.96) } to { opacity: 1; transform: translate(-50%, 0) } }
 @keyframes psHint { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
 @keyframes psCaret { 0%,49% { opacity: 1 } 50%,100% { opacity: 0 } }
+/* client 2026-12-08: the right page turns over onto its place as the book opens */
+.psTurn { animation: psTurnA .9s cubic-bezier(.3,.7,.3,1) both }
+@keyframes psTurnA { 0% { transform: perspective(900px) rotateY(-150deg); filter: brightness(.7) } 60% { filter: brightness(1.08) } 100% { transform: none; filter: none } }
 /* audit 2: reduce motion — the slow drifting and bobbing stop (the show itself still moves) */
-@media (prefers-reduced-motion: reduce) { [style*="psLeaf"],[style*="psFloat"] { animation: none !important } }
+@media (prefers-reduced-motion: reduce) { [style*="psLeaf"],[style*="psFloat"],.psTurn { animation: none !important } }
 `;
 
 /**
@@ -1188,9 +1215,11 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
           >
             <div ref={openEl} className="absolute inset-0" style={{ opacity: 0, transformOrigin: '50% 50%' }}>
               <img src={PLUTO_SHOW_PIC.bookOpen} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" draggable={false} />
-              {/* the left page: the cover, the title, the maker */}
-              <div className="absolute flex flex-col items-center justify-center gap-[4%] overflow-hidden p-[5%] text-center" style={{ ...pages('left'), background: PAPER, color: PAPER_INK, borderRadius: 4 }}>
-                <div className="relative h-[46%] max-w-[64%] shrink-0 overflow-hidden rounded-[3px]" style={{ aspectRatio: '3 / 4', boxShadow: '0 2px 6px rgba(60,40,10,.35)', background: d.cover ? undefined : 'linear-gradient(#2a2470,#120d3a)' }}>
+              {/* the left page — client 2026-12-08 (クオリティの提案5): page 1's picture big, the title never cut (it shrinks to
+                  two lines), the maker; painted paper and gold corners */}
+              <div className="absolute flex flex-col items-center justify-center overflow-hidden text-center" style={{ ...pages("left"), padding: `${Math.round(ph * 0.07)}px ${Math.round(pw * 0.07)}px`, gap: Math.round(ph * 0.03), background: PAPER_BG, color: PAPER_INK, borderRadius: 4, boxShadow: 'inset -10px 0 18px -10px rgba(90,60,20,.45)' }} data-testid="meteor-left">
+                <PageCorners size={L.pageW * 0.15} />
+                <div className="relative w-full shrink-0 overflow-hidden rounded-[3px]" style={{ height: Math.round(ph * 0.52), width: Math.round(pw * 0.84), maxWidth: "100%", minHeight: 40, boxShadow: '0 2px 8px rgba(60,40,10,.35), 0 0 0 2px rgba(233,207,138,.9)', background: d.cover ? undefined : 'linear-gradient(#2a2470,#120d3a)' }}>
                   {d.cover ? (
                     <img src={d.cover} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
                   ) : (
@@ -1199,7 +1228,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
                     </span>
                   )}
                 </div>
-                <div className="line-clamp-2 w-full leading-tight" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, fontSize: Math.max(10, Math.min(fs, (L.pageW * 0.9) / Math.max(5, Math.min(9, d.title.length)))), letterSpacing: '0.02em', wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-testid="meteor-title">
+                <div className="w-full shrink-0 leading-tight" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, fontSize: Math.max(9, Math.min(fs * 0.9, (L.pageW * 0.86 * 2) / Math.max(6, d.title.length + 1))), display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", letterSpacing: '0.02em', wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-testid="meteor-title">
                   {d.title}
                 </div>
                 <div className="truncate w-full" style={{ fontSize: Math.max(10, Math.min(13, fs * 0.72)), fontWeight: 800, color: tint(d.colour === PLUTO ? '#6a5acd' : d.colour, 1) }}>
@@ -1207,7 +1236,8 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
                 </div>
               </div>
               {/* the right page: its first lines, written out */}
-              <div className="absolute flex flex-col overflow-hidden px-[6%] py-[5%]" style={{ ...pages('right'), background: PAPER, borderRadius: 4, justifyContent: 'safe center' }}>
+              <div className={`absolute flex flex-col overflow-hidden px-[6%] py-[5%]${stage === 'open' ? ' psTurn' : ''}`} style={{ ...pages('right'), background: PAPER_BG, borderRadius: 4, justifyContent: 'safe center', boxShadow: 'inset 10px 0 18px -10px rgba(90,60,20,.45)', transformOrigin: '0% 50%' }} data-testid="meteor-right">
+                <PageCorners size={L.pageW * 0.15} />
                 <div ref={wordsEl} className="whitespace-pre-wrap" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, fontSize: fs, lineHeight: 1.75, color: PAPER_INK, wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-testid="meteor-words">
                   <span />
                   <i className="not-italic" style={{ color: d.colour === PLUTO ? '#6a5acd' : d.colour, animation: 'psCaret 1s steps(1) infinite' }}>
@@ -1317,7 +1347,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
           )}
         </>
       )}
-      {ready && !n && <div className="absolute inset-0 flex items-center justify-center text-sm text-white/80">まだ本がないみたい</div>}
+      {ready && !n && <div className="absolute inset-0 flex items-center justify-center px-4"><EmptyState planet="pluto" /></div>}
       <span hidden data-testid="meteor-read-s">{read.toFixed(1)}</span>
     </div>
   );

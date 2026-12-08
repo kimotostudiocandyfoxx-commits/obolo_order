@@ -16,7 +16,7 @@ import type { CypherBeat } from '@/lib/player/cypher/modes';
 import { buzz } from '@/lib/player/haptics';
 import { memberColourOfWork } from '@/lib/player/marsRoom';
 import { borrow, primeMedia, release } from '@/lib/player/mediaPool';
-import { cardColours, coverOf } from '@/lib/player/neptuneArcade';
+import { cardColours, coverOf, coverTemplate } from '@/lib/player/neptuneArcade';
 import {
   AQUA,
   CABINET_BOX,
@@ -67,6 +67,7 @@ import { loadDecoded } from './RaceView';
 import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
 import { useSkyJump } from './stage/SkyJump';
+import { EmptyState } from './stage/EmptyState';
 import { carried, isHandoff, keepMarked } from '@/lib/player/skyJump';
 
 /**
@@ -519,7 +520,7 @@ export function NeptuneShow({ people, own, onClose, auto }: { people: HomePerson
                 <button type="button" onClick={start} disabled={!cabinets.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40 [@media(max-height:480px)]:mt-0 [@media(max-height:480px)]:min-h-[46px]" style={{ background: ownColour, color: INK, boxShadow: `0 0 22px ${tint(ownColour, 0.55)}` }} data-testid="show-go">
                   スタート
                 </button>
-                {!cabinets.length && <div className="text-xs text-white/70">まだゲームがないみたい</div>}
+                {!cabinets.length && <EmptyState planet="neptune" compact />}
                 {mode === 'dive' && isDeviceOrientation() && !hoverMouse() && (
                   <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/30 px-4 text-sm font-bold text-white/90" data-testid="show-tilt-pick">
                     {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
@@ -588,14 +589,25 @@ function drawCover(x: CanvasRenderingContext2D, img: CanvasImageSource & { width
 
 /** a game's cover drawn into a screen box: its own picture, or the drawn card (its colours, the maker's figure, its title) */
 function paintCover(x: CanvasRenderingContext2D, c: Cabinet, cover: HTMLImageElement | null, fig: HTMLImageElement | null, l: number, t: number, w: number, h: number) {
-  if (cover) return drawCover(x, cover, l, t, w, h);
-  const col = cardColours(c.work.id);
-  const g = x.createRadialGradient(l + w * 0.3, t + h * 0.2, 0, l + w * 0.3, t + h * 0.2, Math.max(w, h));
-  g.addColorStop(0, col.a);
-  g.addColorStop(0.72, col.b);
-  g.addColorStop(1, col.b);
-  x.fillStyle = g;
-  x.fillRect(l, t, w, h);
+  const card = coverOf(c.work).kind === 'card';
+  if (cover && !card) return drawCover(x, cover, l, t, w, h);
+  if (cover) {
+    // the genre's cover template, darkened at the top for the title
+    drawCover(x, cover, l, t, w, h);
+    const sh = x.createLinearGradient(0, t, 0, t + h * 0.46);
+    sh.addColorStop(0, 'rgba(4,10,40,.6)');
+    sh.addColorStop(1, 'rgba(4,10,40,0)');
+    x.fillStyle = sh;
+    x.fillRect(l, t, w, h * 0.46);
+  } else {
+    const col = cardColours(c.work.id);
+    const g = x.createRadialGradient(l + w * 0.3, t + h * 0.2, 0, l + w * 0.3, t + h * 0.2, Math.max(w, h));
+    g.addColorStop(0, col.a);
+    g.addColorStop(0.72, col.b);
+    g.addColorStop(1, col.b);
+    x.fillStyle = g;
+    x.fillRect(l, t, w, h);
+  }
   if (fig) {
     const fh = h * 0.52;
     const fw = fh * (fig.naturalWidth / fig.naturalHeight);
@@ -608,7 +620,13 @@ function paintCover(x: CanvasRenderingContext2D, c: Cabinet, cover: HTMLImageEle
   x.font = `800 ${fs}px ${MAGIC_SERIF}`;
   const s = titleOf(c);
   const lines = s.length > 7 ? [s.slice(0, 7), s.slice(7, 14) + (s.length > 14 ? '…' : '')] : [s];
-  lines.forEach((ln, i) => x.fillText(ln, l + w / 2, t + h * 0.1 + i * fs * 1.15, w * 0.9));
+  x.lineJoin = 'round';
+  x.lineWidth = Math.max(2, fs * 0.16);
+  x.strokeStyle = 'rgba(6,12,48,.85)';
+  lines.forEach((ln, i) => {
+    x.strokeText(ln, l + w / 2, t + h * 0.1 + i * fs * 1.15, w * 0.9);
+    x.fillText(ln, l + w / 2, t + h * 0.1 + i * fs * 1.15, w * 0.9);
+  });
 }
 
 /** a whole cabinet drawn once: the cover in its screen, then the cabinet picture over it (its screen is see-through) */
@@ -780,7 +798,8 @@ function Aquarium({ cabinets, voice, beat, gen, paused, ov, onPlay }: { cabinets
         ...P.cabinets.map((u) => loadDecoded(u)),
         ...cabinets.map((c) => {
           const cv = coverOf(c.work);
-          return cv.kind === 'art' ? loadDecoded(cv.src) : Promise.resolve(null);
+          // client 2026-12-08: a game with no cover is painted on its genre's cover template (the title drawn over it)
+          return loadDecoded(cv.kind === 'art' ? cv.src : coverTemplate(c.work)).catch(() => null);
         }),
         ...cabinets.map((c) => {
           const f = figureOf(c.person);
@@ -1374,8 +1393,18 @@ const FrontCabinet = ({
   return (
     <div ref={ref} className="absolute left-0 top-0" style={{ width: w, height: h, zIndex: 5, willChange: 'transform', transformOrigin: `${(sl + sw / 2) * w}px ${(st + sh / 2) * h}px` }} data-testid="aqua-cabinet" data-work={c.work.id}>
       <button type="button" className="absolute overflow-hidden bg-[#061232]" style={scr} onPointerDown={(e) => e.stopPropagation()} onClick={onTap} aria-label={`${titleOf(c)}であそぶ`} data-cut-focus="" data-testid="aqua-screen">
-        {cover.kind === 'art' ? <img src={cover.src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" /> : <CoverCard id={c.work.id} title={c.work.title ?? ''} figure={cover.figure} size={sw * w} glow={colourOf(c.work)} />}
+        {cover.kind === 'art' ? <img src={cover.src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" /> : <CoverCard id={c.work.id} title={c.work.title ?? ''} figure={cover.figure} size={sw * w} glow={colourOf(c.work)} template={coverTemplate(c.work)} />}
         {game && <DemoScreen game={game} w={sw * w} h={sh * h} testId="aqua-demo" />}
+        {/* client 2026-12-08 (クオリティの提案4): while the demo plays, an arcade attract look — the title on a glowing
+            marquee at the top and a frame of light in the maker's colour, so a few moving dots still read as a game */}
+        {game && (
+          <>
+            <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 truncate px-[6%] py-[2.5%] text-center text-white" style={{ fontFamily: MAGIC_SERIF, fontWeight: 900, fontSize: Math.max(11, sw * w * 0.085), background: `linear-gradient(180deg, ${tint(colourOf(c.work), 0.55)}, rgba(4,10,40,0))`, textShadow: `0 0 8px ${colourOf(c.work)}, 0 1px 3px rgba(0,0,0,.8)` }} data-testid="aqua-demo-title">
+              {titleOf(c)}
+            </span>
+            <i aria-hidden className="pointer-events-none absolute inset-0" style={{ boxShadow: `inset 0 0 0 2px ${tint(colourOf(c.work), 0.9)}, inset 0 0 ${Math.max(10, sw * w * 0.08)}px ${tint(colourOf(c.work), 0.55)}` }} />
+          </>
+        )}
         <i aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,0) 40%), repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 3px)' }} />
       </button>
       <img src={frame} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full" />

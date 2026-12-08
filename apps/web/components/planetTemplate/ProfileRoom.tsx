@@ -5,7 +5,8 @@ import { useLayoutEffect, useState, type CSSProperties, type RefObject } from 'r
 import { memberColourOfWork } from '@/lib/player/marsRoom';
 import { areaOnScreen, planetRoomBox, type PersonRoom } from '@/lib/player/planetRooms';
 import { CoverCard } from '@/components/player/NeptuneArcade';
-import { coverOf } from '@/lib/player/neptuneArcade';
+import { coverOf, coverTemplate } from '@/lib/player/neptuneArcade';
+import { emptyOf } from '@/lib/player/emptyState';
 
 /** a work's picture for the room's display (a jacket, a cover, an artwork, the goods' art) */
 const picOfWork = (w: HomeWork | null | undefined) => (w ? w.thumbUrl || (w.kind === 'jupiter_post' ? w.url : null) : null);
@@ -39,7 +40,7 @@ export function roomShelfStyle(planet: RoomTypePlanet, room: PersonRoom, size: {
  * (lib/player/planetRooms.ts). Their newest work sits right in the room's display (a tap opens it); sideways the room
  * stands large on the left over a blurred copy of itself. Saturn's has no display: the kororins hop on its record floor.
  */
-export function ProfileRoom({ planet, room, size, work, onOpen }: { planet: RoomTypePlanet; room: PersonRoom; size: { w: number; h: number }; work: HomeWork | null; onOpen: (w: HomeWork) => void }) {
+export function ProfileRoom({ planet, room, size, work, onOpen, mine = false }: { planet: RoomTypePlanet; room: PersonRoom; size: { w: number; h: number }; work: HomeWork | null; onOpen: (w: HomeWork) => void; /** your own room: its empty display says your work will hang here */ mine?: boolean }) {
   const box = planetRoomBox(planet, size.w, size.h, room.floor);
   const pic = picOfWork(work);
   const c = memberColourOfWork(work);
@@ -65,9 +66,21 @@ export function ProfileRoom({ planet, room, size, work, onOpen }: { planet: Room
           data-testid="profile-room-fill"
         >
           {planet === 'neptune' && work ? (
-            <CoverCard id={work.id} title={work.title ?? ''} figure={(coverOf(work) as { figure?: string | null }).figure ?? null} size={Math.min(a.width, a.height)} glow={glow} />
+            <CoverCard id={work.id} title={work.title ?? ''} template={coverTemplate(work)} figure={(coverOf(work) as { figure?: string | null }).figure ?? null} size={Math.min(a.width, a.height)} glow={glow} />
           ) : (
             <i className="absolute inset-0 block" style={{ background: book ? 'radial-gradient(circle at 50% 50%, #fffaf0, #e9dcb8)' : `radial-gradient(circle at 50% 45%, ${glow}77, #0c0816 75%)` }} />
+          )}
+          {/* client 2026-12-08 (クオリティの提案「作品が0個」): an empty display shows the planet's painted empty picture; your own says your work will hang here */}
+          {!work && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={emptyOf(planet).src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
+              {mine && (
+                <span className="absolute inset-x-[8%] top-1/2 -translate-y-1/2 text-center font-black leading-snug text-white" style={{ fontSize: Math.max(11, Math.min(16, Math.min(a.width, a.height) * 0.09)), textShadow: '0 0 8px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.85)' }} data-testid="profile-room-empty">
+                  ここにあなたの{emptyOf(planet).noun}が飾られるよ
+                </span>
+              )}
+            </>
           )}
         </button>
       )}

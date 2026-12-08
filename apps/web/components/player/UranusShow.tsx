@@ -64,6 +64,7 @@ import { loadDecoded } from './RaceView';
 import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
 import { useSkyJump } from './stage/SkyJump';
+import { EmptyState } from './stage/EmptyState';
 
 /** 風船さんぽ (client 2026-12-08): its own module, loaded when it is chosen (it borrows this one's sounds and sprites) */
 const UranusWalk = dynamic(() => import('./UranusWalk').then((m) => m.UranusWalk), { ssr: false });
@@ -632,7 +633,7 @@ export function UranusShow({
                 <button type="button" onClick={() => start()} disabled={!goods.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40 [@media(max-height:480px)]:mt-0 [@media(max-height:480px)]:min-h-[46px]" style={{ background: ownColour, color: INK, boxShadow: `0 0 22px ${tint(ownColour, 0.6)}` }} data-testid="show-go">
                   スタート
                 </button>
-                {!goods.length && <div className="text-xs text-white/70">まだグッズがないみたい</div>}
+                {!goods.length && <EmptyState planet="uranus" compact />}
                 {mode === 'walk' && tiltOffer && (
                   <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/30 px-4 text-sm font-bold text-white/90" data-testid="show-tilt-pick">
                     {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
@@ -1310,7 +1311,7 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
         </>
       )}
       <canvas ref={canvas} className="pointer-events-none absolute inset-0 h-full w-full" style={{ zIndex: 3 }} data-testid="runway-canvas" />
-      {ready && !n && <div className="absolute inset-0 flex items-center justify-center text-sm text-white/85">まだグッズがないみたい</div>}
+      {ready && !n && <div className="absolute inset-0 flex items-center justify-center px-4"><EmptyState planet="uranus" /></div>}
     </div>
   );
 }
@@ -1815,7 +1816,7 @@ function Gacha({ goods, digests, voice, beat, paused, ov, onOpen }: { goods: Sho
           </div>
         </div>
       )}
-      {ready && !n && <div className="absolute inset-0 flex items-center justify-center text-sm text-white/85">まだグッズがないみたい</div>}
+      {ready && !n && <div className="absolute inset-0 flex items-center justify-center px-4"><EmptyState planet="uranus" /></div>}
     </div>
   );
 }

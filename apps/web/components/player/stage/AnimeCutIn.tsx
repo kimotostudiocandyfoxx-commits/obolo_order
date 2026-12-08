@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react';
 import { LyricBurst } from '../LyricBurst';
 import { MAGIC_SERIF } from '../controls';
+import { lookOf, useShowPlanet } from './showPlanet';
 
 /**
  * The anime-style cut-in (client 2026-12-07: the race's hologram was too faint → 「アニメのカットインみたいな感じ」),
@@ -40,6 +41,8 @@ export function AnimeCutIn({
   /** the words are a rap line (the record race), not a work's title: cut by word to pop in on the beat */
   rap?: boolean;
 }) {
+  // client 2026-12-08: the band's dark ends and edge lines in the open show's planet colours (none known: gold-and-violet)
+  const look = lookOf(useShowPlanet());
   // a picture without its own cut-out (a member's photo face) gets a soft round vignette instead of standing on the band
   const [opaque, setOpaque] = useState(false);
   useLayoutEffect(() => setOpaque(false), [face]);
@@ -152,7 +155,7 @@ export function AnimeCutIn({
       <div
         ref={cutRef}
         className={`rcCut${out || early ? ' rcOut' : ''}${allIn ? ' rcAll' : ''}`}
-        style={{ ...style, ...(moveTop != null ? { top: moveTop } : {}), ...(moveH != null ? { height: moveH } : {}), ['--c' as string]: colour } as CSSProperties}
+        style={{ ...style, ...(moveTop != null ? { top: moveTop } : {}), ...(moveH != null ? { height: moveH } : {}), ['--c' as string]: colour, ...(look ? { ['--b0' as string]: look.b0, ['--b1' as string]: look.b1, ['--ed' as string]: look.edge } : {}) } as CSSProperties}
         data-testid={testId}
         aria-live="polite"
       >
@@ -201,9 +204,9 @@ const CUT_CSS = `
 .rcCut.rcOut{animation:rcAway .36s cubic-bezier(.6,0,.8,.4) both}
 @keyframes rcIn{from{transform:translateX(-112%)}to{transform:none}}
 @keyframes rcAway{from{transform:none;opacity:1}to{transform:translateX(112%);opacity:.6}}
-.rcBand{position:absolute;inset:0 -6%;transform:skewY(-6deg);transform-origin:50% 0;border-top:3px solid #fff;border-bottom:3px solid #fff;
+.rcBand{position:absolute;inset:0 -6%;transform:skewY(-6deg);transform-origin:50% 0;border-top:3px solid var(--ed,#fff);border-bottom:3px solid var(--ed,#fff);
  background:repeating-conic-gradient(from 0deg at 24% 50%,rgba(255,255,255,.2) 0deg 1.2deg,rgba(255,255,255,0) 1.2deg 6.5deg),
- linear-gradient(100deg,#07030d 0%,color-mix(in srgb,var(--c) 78%,#000) 42%,#140820 100%);
+ linear-gradient(100deg,var(--b0,#07030d) 0%,color-mix(in srgb,var(--c) 78%,#000) 42%,var(--b1,#140820) 100%);
  box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 55%,transparent),0 14px 40px rgba(0,0,0,.55);
  animation:rcShake .3s steps(6) both,rcStrip .42s .8s cubic-bezier(.4,0,.2,1) forwards;will-change:transform}
 @keyframes rcStrip{to{transform:skewY(-6deg) scaleY(.62)}}

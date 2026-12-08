@@ -52,6 +52,23 @@ export function coverOf(w: Pick<HomeWork, 'thumbUrl'>): Cover {
   return { kind: 'art', src: t };
 }
 
+/**
+ * Client 2026-12-08 (クオリティの提案4): a game with no painted cover is laid on a painted cover template of its genre (its
+ * hidden tag — gameTags in shared planetWorks), the title over it in code. No genre known: one picked from its id.
+ */
+export const GAME_COVER_GENRES: Record<string, string> = { アクション: 'action', パズル: 'puzzle', レース: 'race', リズム: 'rhythm', シューティング: 'shooting', クイズ: 'quiz' };
+const COVER_IDS = Object.values(GAME_COVER_GENRES);
+export function coverTemplate(w: { id: string; tags?: { main?: string | null } | null }): string {
+  const g = w.tags?.main ? GAME_COVER_GENRES[w.tags.main] : undefined;
+  let id = g;
+  if (!id) {
+    let h = 0;
+    for (const ch of w.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    id = COVER_IDS[h % COVER_IDS.length];
+  }
+  return `/planets/game-covers/cover-${id}.webp`;
+}
+
 /** the drawn card's two colours, from the game's id (the same game always the same card) */
 export function cardColours(id: string): { a: string; b: string } {
   let h = 0;
