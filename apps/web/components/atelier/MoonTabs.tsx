@@ -383,7 +383,6 @@ export function BluenaDevice({ onClose, onSend, sendTo, onView, dachi = null }: 
         <p className="min-h-[18px] px-4 pt-1.5 text-center text-[11px] text-sky-100/75 [text-shadow:0_1px_4px_#000]">{line || (send ? (sendTo === 'dachi' ? 'タップで見る・〔送る〕でこの会話に' : 'タップで見る・〔送る〕でバティに材料を') : 'タップで、見たり聴いたり')}</p>
         <div className="no-scrollbar pointer-events-auto min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-1">
           {found === null && <p className="py-10 text-center text-xs text-white/60">…</p>}
-          {found !== null && !shown.length && !(clipsShown && (clips?.length ?? 0) > 0) && <p className="py-10 text-center text-[13px] text-white/75 [text-shadow:0_1px_4px_#000]">{q || starOnly || kind !== 'all' ? 'みつからなかった' : 'まだ、なにもない'}</p>}
           <ul className="space-y-3.5">
             {/* 📎: pictures, films, sounds, files from this phone / iPad, first in the list; then the ones kept (BluenaClip) */}
             {(kind === 'all' || kind === 'photo') && !q && <BluenaClip mode={send ? sendTo : 'keep'} onSent={onClose} onLine={setLine} />}
@@ -417,6 +416,8 @@ export function BluenaDevice({ onClose, onSend, sendTo, onView, dachi = null }: 
               </li>
             ))}
           </ul>
+          {/* Moon UI round 3: the empty line under the 📎 tile (it read as if the tile were empty too) */}
+          {found !== null && !shown.length && !(clipsShown && (clips?.length ?? 0) > 0) && <p className="py-8 text-center text-[13.5px] leading-relaxed text-white/75 [text-shadow:0_1px_4px_#000]">{q || starOnly || kind !== 'all' ? 'みつからなかった' : 'つくった作品と、惑星で★した作品が、ここにたまるよ'}</p>}
         </div>
       </div>
       {ring.node}

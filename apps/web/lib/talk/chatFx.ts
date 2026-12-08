@@ -9,7 +9,7 @@
  *    ありがとう, a sticker, the first line of the day), at most one per ~30 s in a chat (ひかえめ: 60 s, つよめ: 20 s;
  *    a group: twice as rare, never for the first line of the day)
  *  - text effects by mood: subtle, one per line; ひかえめ only for a celebration
- *  - the drama camera: a long line (≥ 3 lines / ≥ 60 characters, or a voice over ~5 s), at most one per 45 s; not in a
+ *  - the drama camera: a long line (≥ 3 lines / ≥ 45 characters — about three lines of a phone's bubble, or a voice over ~5 s), at most one per 45 s; not in a
  *    group unless つよめ; never ひかえめ
  *  ギャグ (gag) — the comic side: manga symbols (a sweat drop, an anger mark, shock lines), ガーン / ずこー words, a
  *    bouncy SFX, the comic cut-in variant. ひかえめ: only a line that is itself a gag (ガーン, ずこー); ふつう: the comic
@@ -157,12 +157,12 @@ const GAG_OF: Partial<Record<ChatMood, GagFx>> = {
 /** the line is itself a gag (its own ガーン / ずこー) */
 const SELF_GAG = /ガーン|がーん|ずこ[ーっ]|ズコ[ーッ]|がびーん|ガビーン/;
 
-/** a long line: three lines or more, ≥ 60 characters, or a voice over ~5 s */
+/** a long line: three lines or more, ≥ 45 characters, or a voice over ~5 s */
 export function isLong(m: FxMessage): boolean {
   if (m.kind === 'voice') return (m.seconds ?? 0) > 5;
   if (m.kind !== 'text') return false;
   const lines = m.text.split('\n').filter((l) => l.trim()).length;
-  return lines >= 3 || [...m.text].length >= 60;
+  return lines >= 3 || [...m.text].length >= 45;
 }
 
 function gagOf(m: FxMessage, mood: ChatMood, c: FxContext): GagFx | null {

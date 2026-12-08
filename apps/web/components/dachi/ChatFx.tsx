@@ -197,19 +197,21 @@ function DramaShot({ shot, out }: { shot: Extract<FxShot, { kind: 'drama' }>; ou
   const back = shot.listener.back;
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ animation: out ? 'dfx-out .35s ease-in both' : 'dfx-in .3s ease-out both' }} data-testid="chat-drama">
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 70% at 50% 45%, rgba(255,236,190,.22), rgba(6,8,30,.9) 70%)' }} />
+      {/* round 3: an opaque set of its own (the talk behind no longer shows through), a warm key light on the speaker */}
+      <div className="absolute inset-0 bg-[#070a22]" />
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 55% 65% at 58% 42%, rgba(255,226,170,.30), rgba(60,70,140,.18) 45%, rgba(7,10,34,0) 75%)' }} />
       {/* the speaker, centred and lit, with the punch-in */}
       {shot.who.stand && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={shot.who.stand} alt="" className="absolute bottom-[-6%] left-1/2 h-[96%] w-auto max-w-none -translate-x-1/2 object-contain" style={{ filter: 'drop-shadow(0 0 22px rgba(255,230,170,.35))', animation: `dfx-punch ${shot.ms}ms cubic-bezier(.3,.7,.3,1) both`, transformOrigin: '50% 28%' }} />
+        <img src={shot.who.stand} alt="" className="absolute bottom-[-38%] left-[58%] h-[130%] w-auto max-w-none -translate-x-1/2 object-contain" style={{ filter: 'drop-shadow(0 0 22px rgba(255,230,170,.35))', animation: `dfx-punch ${shot.ms}ms cubic-bezier(.3,.7,.3,1) both`, transformOrigin: '50% 28%' }} />
       )}
       {/* the listener: big, near, blurred, the back of the head at the lower left */}
       {back ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={back} alt="" className="absolute bottom-[-58%] left-[-14%] h-[150%] w-auto max-w-none object-contain" style={{ filter: shot.lite ? 'brightness(.6)' : 'blur(5px) brightness(.7)' }} data-testid="drama-back" />
+        <img src={back} alt="" className="absolute bottom-[-118%] left-[-34%] h-[190%] w-auto max-w-none object-contain" style={{ filter: shot.lite ? 'brightness(.6)' : 'blur(5px) brightness(.7)' }} data-testid="drama-back" />
       ) : shot.listener.stand ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={shot.listener.stand} alt="" className="absolute bottom-[-62%] left-[-16%] h-[150%] w-auto max-w-none object-contain" style={{ filter: shot.lite ? 'brightness(.18)' : 'blur(6px) brightness(.18) saturate(.4)', transform: 'scaleX(-1)' }} data-testid="drama-back" />
+        <img src={shot.listener.stand} alt="" className="absolute bottom-[-118%] left-[-38%] h-[190%] w-auto max-w-none object-contain" style={{ filter: shot.lite ? 'brightness(.18)' : 'blur(6px) brightness(.18) saturate(.4)', transform: 'scaleX(-1)' }} data-testid="drama-back" />
       ) : null}
       {/* letterbox bars */}
       <span className="absolute inset-x-0 top-0 h-[7%] bg-black/80" style={{ animation: 'dfx-bar .4s ease-out both' }} />
