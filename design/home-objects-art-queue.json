@@ -4,7 +4,10 @@
   "png": false,
   "always": "",
   "quality": "medium",
-  "redo": [],
+  "redo": [
+    "venus-ride",
+    "mars-ride"
+  ],
   "ledger": "design/cast/home-objects/costs.md",
   "maxYen": 600,
   "budgetYen": 600,
@@ -260,7 +263,7 @@
         "apps/web/public/planets/bg-venus.webp"
       ],
       "cut": true,
-      "prompt": "ONE glossy SURFBOARD of pearl white and rose-gold with a soft pink stripe, riding on a curling little WAVE MADE OF FLUFFY SUNSET CLOUD, a few sparkles flying off the wave's crest. Pointing to the right, ready to surf. Seen in a gentle three-quarter view from slightly above (as from a few steps away, eye level a little above it), turned slightly toward the RIGHT. The whole object in frame, centred, generous empty margin around it, standing on its own (a soft small contact shadow right under it is fine). Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no floor, no scenery, no shadow on the background. STYLE: match the attached reference picture's art style, palette and lighting exactly - a dreamy sunset above the clouds of Venus: warm peach, rose-pink, apricot and gold light, rose-gold metal, soft lavender shadows; high-end anime film key-art quality, clean line art, soft painterly cel shading, glossy highlights, rich charming detail, crisp clean edges, so it looks painted into that very picture. NOT photoreal, NOT a 3D render, NOT a plastic toy. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
+      "prompt": "ONE big glossy SURFBOARD, clearly the main subject, lying almost flat and angled toward the viewer so its whole top face shows: pearl-white with a bold rose-pink stripe down its middle, rose-gold rails and a small rose-gold star near its nose, a soft shine; it rests on a SMALL low puff of fluffy sunset cloud that curls up only a little behind its tail, a few sparkles. The board fills most of the picture's width. Pointing to the right, ready to surf. Seen in a gentle three-quarter view from slightly above (as from a few steps away, eye level a little above it), turned slightly toward the RIGHT. The whole object in frame, centred, generous empty margin around it, standing on its own (a soft small contact shadow right under it is fine). Everything around it is plain flat light-grey (#C8C8C8), nothing else in the picture, no floor, no scenery, no shadow on the background. STYLE: match the attached reference picture's art style, palette and lighting exactly - a dreamy sunset above the clouds of Venus: warm peach, rose-pink, apricot and gold light, rose-gold metal, soft lavender shadows; high-end anime film key-art quality, clean line art, soft painterly cel shading, glossy highlights, rich charming detail, crisp clean edges, so it looks painted into that very picture. NOT photoreal, NOT a 3D render, NOT a plastic toy. No people, no characters, no animals, nobody sitting or riding. No text, no letters, no numbers, no logos, no watermark, no UI."
     },
     {
       "id": "venus-mine",
