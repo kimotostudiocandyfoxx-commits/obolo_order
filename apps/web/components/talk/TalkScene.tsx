@@ -1545,7 +1545,7 @@ export function TalkScene({
           いまに戻る
         </button>
       ) : (
-        cursor != null && hint && <p className="pointer-events-none absolute inset-x-0 z-[19] text-center text-[11px] text-[#b9bde6] [text-shadow:0_1px_4px_#000]" style={{ bottom: dockH + 14 }}>押すと次へ・下へなぞると過去へ</p>
+        cursor != null && hint && <p className="pointer-events-none absolute inset-x-0 z-[19] text-center text-[11px] text-[#b9bde6] [text-shadow:0_1px_4px_#000]" style={{ bottom: dockH + 36 }}>押すと次へ・下へなぞると過去へ</p>
       )}
 
       {composer && <div className="absolute inset-x-0 bottom-0 z-[20]">{composer}</div>}

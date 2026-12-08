@@ -134,6 +134,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   };
   const [bar, setBar] = useState(0);
   const [keyboard, setKeyboard] = useState(false);
+  // Moon UI: while you write, your mini fidgets (the 'think' sway) and theirs looks up to listen
+  const [composing, setComposing] = useState(false);
   /** R9: KIMORIN⭐︎'s answer is on its way (thinking … until its voice is ready) */
   const [waiting, setWaiting] = useState(false);
   const readCb = useRef(onRead);
@@ -450,7 +452,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         key={id}
         people={people}
         items={items}
-        thinking={waiting ? 'them' : null}
+        thinking={waiting ? 'them' : composing ? 'me' : null}
+        listening={composing}
         place={place ? PLACE_BG[place] : undefined}
         fixedSelfFace={me?.story?.[TALK_FIXED_FACE_KEY] === '1'}
         top={0}
@@ -507,7 +510,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
                 </span>
               );
               if (typing)
-                return <TalkComposer key={bar} micPath="dachi" startTyping lead={left} stages={{ left: stagesLeft(), onSend: (t, st) => { useStage(); void sendText(t, st); setBar((n) => n + 1); } }} placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} onVoice={() => setTyping(false)} onState={(st) => setKeyboard(st.keyboard)} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />;
+                return <TalkComposer key={bar} micPath="dachi" startTyping lead={left} stages={{ left: stagesLeft(), onSend: (t, st) => { useStage(); void sendText(t, st); setBar((n) => n + 1); } }} placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} onVoice={() => setTyping(false)} onState={(st) => (setKeyboard(st.keyboard), setComposing(st.listening))} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />;
               return me?.mediaOk && !wordsOnly ? (
                 <TapVoice
                   onSend={sendVoice}
@@ -536,7 +539,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
                       </button>
                     </div>
                   )}
-                  <TalkComposer key={`w${bar}`} micPath="dachi" placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} side={left} cost={cuteOn ? cuteCost : undefined} onState={(st) => setKeyboard(st.keyboard)} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />
+                  <TalkComposer key={`w${bar}`} micPath="dachi" placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} side={left} cost={cuteOn ? cuteCost : undefined} onState={(st) => (setKeyboard(st.keyboard), setComposing(st.listening))} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />
                 </>
               );
             })()}
