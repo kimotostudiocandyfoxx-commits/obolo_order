@@ -1,4 +1,5 @@
-import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
+import { audioCtx, unlockAudio } from '@/lib/onboarding/audio';
+import { showBus } from '@/lib/player/showBus';
 import { MUTE_KEY } from '@/lib/planetTemplate/sound';
 import { primeMedia } from '@/lib/player/mediaPool';
 import { sfxGain } from '@/lib/sfxVolume';
@@ -410,7 +411,7 @@ export class CypherEngine {
     // threshold, so it only catches a stray peak instead of squashing the whole mix
     const head = ctx.createGain();
     head.gain.value = CYPHER_HEADROOM;
-    out.connect(head).connect(masterBus(ctx));
+    out.connect(head).connect(showBus(ctx));
     this.out = out;
     // the voices' level (the race's hologram moves with it): an analyser on the voices only, through a silent gain
     const meter = ctx.createAnalyser();

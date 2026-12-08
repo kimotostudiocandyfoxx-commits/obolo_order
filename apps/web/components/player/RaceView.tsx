@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { createPortal } from 'react-dom';
+import { useShowBati } from '@/lib/bati/showBati';
 import { CypherEngine } from '@/lib/player/cypher/engine';
 import type { CypherMode } from '@/lib/player/cypher/modes';
 import { barSeconds, withBeat } from '@/lib/player/cypher/modes';
@@ -1002,6 +1003,9 @@ export function RaceView({ people, mode: picked, onClose, autoGo }: { people: Cy
     input.current.drag = null;
   };
 
+  // client 2026-12-08: Bati over the race (the look, the sound; the race keeps its own beat)
+  useShowBati(mounted ? { group: 'saturn-race', planet: 'saturn', mode: 'race', label: 'レコードレース', kind: 'play', close: leave, batiLift: 150 } : null);
+
   if (!mounted) return null;
   const mic = onMic >= 0 ? singers[onMic] : null;
   const ov = Math.min(1.6, stageK);
@@ -1124,7 +1128,7 @@ export function RaceView({ people, mode: picked, onClose, autoGo }: { people: Cy
           {callout.text}
         </div>
       )}
-      <style>{`body[data-race-cover] > *:not([data-testid=race]){visibility:hidden!important}@keyframes raceCallout{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-18px) scale(1)}}`}</style>
+      <style>{`body[data-race-cover] > *:not([data-testid=race]):not([data-show-over]){visibility:hidden!important}@keyframes raceCallout{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-18px) scale(1)}}`}</style>
 
       {phase === 'load' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" data-testid="race-load">

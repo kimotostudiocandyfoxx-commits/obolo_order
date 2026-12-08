@@ -9,6 +9,9 @@ import type { ProfilePerson } from '@/components/planetTemplate/Profile';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
 import { URANUS_GACHA_BEATS, URANUS_RUNWAY_BEATS, URANUS_WALK_BEATS } from '@/lib/player/beatPool';
+import { pickBeat, type BeatMood } from '@/lib/player/beatMood';
+import { showBus } from '@/lib/player/showBus';
+import { showLook, useShowBati, useShowHeld } from '@/lib/bati/showBati';
 import { barSeconds, downbeatOf, type CypherBeat } from '@/lib/player/cypher/modes';
 import { galleryPic } from '@/lib/player/galleryPlace';
 import { buzz } from '@/lib/player/haptics';
@@ -141,13 +144,25 @@ function loadBoxes(): Promise<UranusBoxes> {
 export class ShowBeat {
   private src: AudioBufferSourceNode | null = null;
   private out: GainNode | null = null;
-  readonly beat: CypherBeat;
+  beat: CypherBeat;
   level = 0.6;
   private started = false;
   /** the audio clock's time the track started at (null: not playing) */
   t0: number | null = null;
-  constructor(pool: readonly CypherBeat[]) {
-    this.beat = pool[Math.floor(Math.random() * pool.length)];
+  constructor(private readonly pool: readonly CypherBeat[]) {
+    // client 2026-12-08: the mood Bati was asked for (アゲ / チル) picks the track
+    this.beat = pickBeat(pool, showLook().mood);
+  }
+  /** バティに「アゲて」「チルにして」: the beat fades over to a track of that mood (the steps follow its tempo) */
+  async swap(mood: BeatMood) {
+    const next = pickBeat(this.pool, mood, this.beat.src ?? null);
+    if (!next || next.src === this.beat.src) return;
+    const was = this.started;
+    this.to(0, 0.12);
+    await new Promise((r) => setTimeout(r, 380));
+    this.stop();
+    this.beat = next;
+    if (was) await this.start();
   }
   async start(): Promise<boolean> {
     if (this.started) {
@@ -166,7 +181,7 @@ export class ShowBeat {
       this.level = Math.pow(10, this.beat.gainDb / 20) * 0.6;
       out.gain.value = 0;
       out.gain.setTargetAtTime(this.level, c.currentTime, 0.4);
-      out.connect(masterBus(c));
+      out.connect(showBus(c));
       const s = c.createBufferSource();
       s.buffer = buf;
       s.loop = true;
@@ -533,6 +548,11 @@ export function UranusShow({
     return () => window.removeEventListener('keydown', k);
   }, [viewing, leave]);
 
+  // client 2026-12-08: Bati over the show — what it can do here; the show waits while the member talks to him
+  const held = useShowHeld();
+  const label = phase === 'pick' ? 'ショー' : URANUS_MODE_LABEL[phase];
+  useShowBati(mounted && !viewing ? { group: 'uranus-show', planet: 'uranus', mode: phase, label, kind: phase === 'runway' || phase === 'pick' ? 'watch' : 'play', close: leave, beat: (m) => void beat.current?.swap(m), batiLift: 120 } : null);
+
   if (!mounted) return null;
   const paused = !!viewing;
   return (
@@ -549,9 +569,9 @@ export function UranusShow({
             unlockAudio();
           }}
         >
-          {phase === 'runway' && voice.current && beat.current && <Runway goods={goods} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused} ov={ov} onOpen={openGoods} />}
-          {phase === 'walk' && voice.current && beat.current && <UranusWalk goods={goods} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused} ov={ov} tilt={tilt} ownColour={ownColour} ownFigure={own?.figure ?? null} onOpen={openGoods} />}
-          {phase === 'gacha' && voice.current && beat.current && <Gacha goods={goods} digests={digests} voice={voice.current} beat={beat.current} paused={paused} ov={ov} onOpen={openGoods} />}
+          {phase === 'runway' && voice.current && beat.current && <Runway goods={goods} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} ov={ov} onOpen={openGoods} />}
+          {phase === 'walk' && voice.current && beat.current && <UranusWalk goods={goods} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} ov={ov} tilt={tilt} ownColour={ownColour} ownFigure={own?.figure ?? null} onOpen={openGoods} />}
+          {phase === 'gacha' && voice.current && beat.current && <Gacha goods={goods} digests={digests} voice={voice.current} beat={beat.current} paused={paused || held} ov={ov} onOpen={openGoods} />}
 
           {/* top bar */}
           <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
@@ -943,6 +963,25 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [skip, onOpen, goods]);
+
+  // Bati: the goods on the big screen, ← → and opening it (the show's group)
+  useShowBati({
+    group: 'uranus-show',
+    planet: 'uranus',
+    mode: 'runway',
+    label: 'ランウェイ',
+    kind: 'watch',
+    get now() {
+      const g = goods[st.current.i];
+      return g ? { title: (g.work.title || '').split('\n')[0], maker: g.person.name, makerId: g.person.id } : null;
+    },
+    next: () => skip(1),
+    prev: () => skip(-1),
+    open: () => {
+      const g = goods[st.current.i];
+      if (g) onOpen(g);
+    },
+  });
 
   // back from the goods: the show goes on with the next one
   useEffect(() => {
@@ -1661,6 +1700,16 @@ function Gacha({ goods, digests, voice, beat, paused, ov, onOpen }: { goods: Sho
   const kSize = knob.r * 2 * 1.38;
   const gd = got !== null ? digests[got] : null;
   const gg = got !== null ? goods[got] : null;
+  // Bati: the goods just out of its capsule can be opened from him too
+  useShowBati({
+    group: 'uranus-show',
+    planet: 'uranus',
+    mode: 'gacha',
+    label: 'ガチャ',
+    kind: 'play',
+    now: gg ? { title: (gg.work.title || '').split('\n')[0], maker: gg.person.name, makerId: gg.person.id } : null,
+    open: gg ? () => onOpen(gg) : undefined,
+  });
   const revealBox = M.wide ? Math.min(vp.h * 0.42, vp.w * 0.3) : Math.min(vp.w * 0.62, vp.h * 0.32);
   const wideCard = M.wide;
   return (

@@ -105,6 +105,31 @@ function watchVisibility() {
   });
 }
 
+/**
+ * client 2026-12-08 (バティに相談する間、ショーは止まる): every borrowed / in-page element that is playing is paused until
+ * the returned release plays them again. A page hidden meanwhile leaves them to the visibility watch above.
+ */
+export function holdMedia(): () => void {
+  if (typeof document === 'undefined') return () => undefined;
+  const mine = new Set<HTMLMediaElement>();
+  const all = new Set<HTMLMediaElement>([...lent, ...document.querySelectorAll<HTMLMediaElement>('audio,video')]);
+  for (const el of all) {
+    if (el.paused || el.ended) continue;
+    mine.add(el);
+    el.pause();
+  }
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    if (document.visibilityState === 'hidden') {
+      for (const el of mine) held.add(el);
+      return;
+    }
+    for (const el of mine) if (el.isConnected || lent.has(el)) void Promise.resolve(el.play()).catch(() => undefined);
+  };
+}
+
 /** borrow the kept element (a fresh one if it is already borrowed); give it back with `release` */
 export function borrow(kind: MediaKind): HTMLMediaElement {
   if (typeof document === 'undefined') throw new Error('no document');
