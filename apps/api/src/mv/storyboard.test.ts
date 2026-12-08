@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_HERO, normalizeStory, ruleStory, sceneCount, storyToPlan, type StoryInput } from './storyboard';
+import { DEFAULT_HERO, normalizeStory, ruleStory, sceneCount, storyClaudeModel, storyPrompt, storyToPlan, type StoryInput } from './storyboard';
 
 const input = (o: Partial<StoryInput> = {}): StoryInput => ({
   title: 'ラーメンの歌',
@@ -113,5 +113,18 @@ describe('two looks (chibi verses, key-visual chorus)', () => {
     ]);
     expect(p.scenes[2].tags).toBe('c1');
     expect(p.scenes[3].tags).toBe('c3');
+  });
+});
+
+describe('the storyboard on Haiku (client 2026-12-08, haiku-bakeoff)', () => {
+  it('Claude Haiku on Runware first by default; MV_STORY_CLAUDE picks another or turns it off', () => {
+    expect(storyClaudeModel({})).toBe('claude-haiku-5-5');
+    expect(storyClaudeModel({ MV_STORY_CLAUDE: 'claude-sonnet-5-5' })).toBe('claude-sonnet-5-5');
+    expect(storyClaudeModel({ MV_STORY_CLAUDE: 'off' })).toBeNull();
+  });
+  it('the request is the exported prompt (the bake-off sends exactly this)', () => {
+    const p = storyPrompt(input());
+    expect(p).toContain('storyboard');
+    expect(p).toContain('lyric effects');
   });
 });

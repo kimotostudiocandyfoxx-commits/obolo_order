@@ -1,4 +1,4 @@
-import { meterRunware } from './meter';
+import { meterClaude, meterGemini, meterRunware } from './meter';
 
 /**
  * Every Gemini call through Runware (client 2026-12-08: Google AI Studio's prepaid credit ran out — 402 — and every
@@ -26,6 +26,11 @@ export function runwareKeyFromEnv(env: NodeJS.ProcessEnv = process.env): string 
  * asked for the answer gets this much room on top, and the thinking is kept low. Flash-Lite does not think.
  */
 export const RUNWARE_THINK_ROOM = 4096;
+/**
+ * Gemini Pro on Runware refuses `response_format: json_object` ("Missing required parameter: 'jsonSchema'", haiku-bakeoff
+ * 2026-12-08) — so a game's full chain on Pro failed every time and fell to Flash. Pro gets the JSON from the instructions.
+ */
+export const runwareJsonFormat = (model: string, json: boolean) => (json && !/pro/i.test(model) ? { response_format: { type: 'json_object' } } : {});
 export function runwareThinking(model: string, maxTokens: number | undefined): { max_tokens?: number; reasoning_effort?: 'low' } {
   const lite = /lite/i.test(model);
   return { ...(maxTokens ? { max_tokens: maxTokens + (lite ? 0 : RUNWARE_THINK_ROOM) } : {}), ...(lite ? {} : { reasoning_effort: 'low' as const }) };
@@ -96,7 +101,7 @@ export function toRunwareChat(model: string, body: GeminiBody): Record<string, u
     ...(g.temperature != null ? { temperature: g.temperature } : {}),
     ...(g.topP != null ? { top_p: g.topP } : {}),
     ...(g.seed != null ? { seed: g.seed } : {}),
-    ...(json ? { response_format: { type: 'json_object' } } : {}),
+    ...runwareJsonFormat(air, json),
     ...(search ? { web_search_options: {} } : {}),
   };
 }
@@ -130,7 +135,56 @@ export async function geminiOnRunware(key: string, model: string, body: GeminiBo
   const j = (await res.json().catch(() => null)) as ChatJson | null;
   if (!res.ok || !j) throw new Error(`Runware Gemini HTTP ${res.status}: ${j?.error?.message ?? ''}`.trim());
   if (!(j.choices?.[0]?.message?.content ?? '').trim()) throw new Error(`Runware Gemini (${String(req.model)}) returned an empty response`);
-  return toGeminiResponse(j, String(req.model));
+  // booked here at the Runware model's own price (GEMINI_PRICES has the AIR ids); `metered` stops the caller's
+  // meteredGemini from booking it again at the old Google model's price
+  meterGemini(String(req.model), { promptTokenCount: j.usage?.prompt_tokens ?? 0, candidatesTokenCount: j.usage?.completion_tokens ?? 0 }, req.web_search_options ? 1 : 0);
+  return { ...toGeminiResponse(j, String(req.model)), metered: true };
+}
+
+/**
+ * The same Gemini generateContent body answered by Claude on Runware (client 2026-12-08: text work where Haiku is as good
+ * and cheaper — the MV storyboard). Pictures go as image blocks; a JSON / schema request is told so in the system text.
+ * Gemini's response shape back, already metered.
+ */
+export async function geminiBodyOnClaude(key: string, model: string, body: GeminiBody, o: { timeoutMs?: number; effort?: 'low' | 'medium' | 'high'; fetcher?: typeof fetch } = {}): Promise<Record<string, unknown>> {
+  const chat = toRunwareChat('gemini-flash', body);
+  const msgs = (chat.messages as { role: string; content: string | { type: string; text?: string; image_url?: { url: string } }[] }[]) ?? [];
+  const system = msgs.filter((m) => m.role === 'system').map((m) => String(m.content)).join('\n');
+  const json = !!body.generationConfig?.responseMimeType?.includes('json') || !!body.generationConfig?.responseSchema;
+  const messages = msgs
+    .filter((m) => m.role !== 'system')
+    .map((m) => ({
+      role: m.role === 'assistant' ? 'assistant' : 'user',
+      content:
+        typeof m.content === 'string'
+          ? m.content
+          : m.content.map((p) => {
+              if (p.type === 'text') return { type: 'text', text: p.text ?? '' };
+              const d = p.image_url?.url.match(/^data:([^;]+);base64,(.*)$/);
+              return d ? { type: 'image', source: { type: 'base64', media_type: d[1], data: d[2] } } : { type: 'image', source: { type: 'url', url: p.image_url?.url ?? '' } };
+            }),
+    }));
+  const visible = body.generationConfig?.maxOutputTokens ?? 2000;
+  const res = await (o.fetcher ?? fetch)('https://api.runware.ai/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${key}`, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({
+      model,
+      max_tokens: Math.min(64_000, Math.max(800, visible * 2)),
+      ...(system || json ? { system: [system, json ? 'Reply with the JSON object only: no code fence, no words before or after it.' : ''].filter(Boolean).join('\n\n') } : {}),
+      messages,
+      output_config: { effort: o.effort ?? 'low' },
+    }),
+    signal: AbortSignal.timeout(o.timeoutMs ?? 90_000),
+  });
+  const j = (await res.json().catch(() => null)) as { content?: { type: string; text?: string }[]; usage?: { input_tokens?: number; output_tokens?: number }; stop_reason?: string; error?: { message?: string } } | null;
+  if (!res.ok || !j) throw new Error(`Runware Claude HTTP ${res.status}: ${j?.error?.message ?? ''}`.trim());
+  if (j.stop_reason === 'refusal') throw new Error(`Runware Claude (${model}) refused`);
+  let text = (j.content ?? []).filter((b) => b.type === 'text').map((b) => b.text ?? '').join('').trim();
+  text = text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i)?.[1] ?? text;
+  if (!text) throw new Error(`Runware Claude (${model}) returned no text (${j.stop_reason ?? ''})`);
+  meterClaude(model, j.usage ?? null);
+  return { candidates: [{ content: { role: 'model', parts: [{ text }] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: j.usage?.input_tokens ?? 0, candidatesTokenCount: j.usage?.output_tokens ?? 0 }, modelVersion: model, metered: true };
 }
 
 const GOOGLE_GENERATE = /^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/([^:/?]+):generateContent/;
@@ -140,7 +194,7 @@ const GOOGLE_GENERATE = /^https:\/\/generativelanguage\.googleapis\.com\/v1beta\
  * response shape back, so the caller's parsing and metering stay as they are), Google's own endpoint only when
  * Runware can not take it (pictures / speech out, inline sound) or fails. Anything else passes straight to fetch.
  */
-export async function geminiFetch(input: string | URL, init?: RequestInit, o: { key?: string; fetcher?: typeof fetch } = {}): Promise<Response> {
+export async function geminiFetch(input: string | URL, init?: RequestInit, o: { key?: string; fetcher?: typeof fetch; /** a Claude model on Runware to try first (text work, e.g. the storyboard) */ claude?: string | null } = {}): Promise<Response> {
   const url = String(input);
   const fetcher = o.fetcher ?? fetch;
   const m = url.match(GOOGLE_GENERATE);
@@ -153,6 +207,14 @@ export async function geminiFetch(input: string | URL, init?: RequestInit, o: { 
     return fetcher(input, init);
   }
   if (!runwareCanAnswer(body)) return fetcher(input, init);
+  if (o.claude) {
+    try {
+      const json = await geminiBodyOnClaude(key, o.claude, body, { fetcher });
+      return new Response(JSON.stringify(json), { status: 200, headers: { 'content-type': 'application/json' } });
+    } catch (e) {
+      console.warn(`[gemini→claude] ${String(e).slice(0, 200)}; trying Gemini on Runware`);
+    }
+  }
   try {
     const json = await geminiOnRunware(key, decodeURIComponent(m[1]), body, { fetcher });
     return new Response(JSON.stringify(json), { status: 200, headers: { 'content-type': 'application/json' } });

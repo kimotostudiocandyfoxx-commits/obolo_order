@@ -1,0 +1,55 @@
+name: Haiku bake-off
+
+# Client 2026-12-08: where Claude Haiku 5.5 is about as good as Gemini, use the cheaper Haiku. scripts/haiku-bakeoff/run.ts
+# sends the app's own prompts (novel / lyrics / spell / MV storyboard, and games to Haiku / Sonnet / Gemini Pro) through
+# Runware and prints latency, tokens, cost, the answers and a check of each (text only, never a key). Under $1 a run.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'comma-separated tasks (novel,lyrics,spell,story,game); empty = all'
+        required: false
+        default: ''
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/haiku-bakeoff.yml', 'scripts/haiku-bakeoff/run.ts']
+
+concurrency:
+  group: haiku-bakeoff-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  bakeoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Ask the models
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          echo "::add-mask::$RUNWARE_API_KEY"
+          export RUNWARE_API_KEY
+          npx --yes tsx@4.19.2 scripts/haiku-bakeoff/run.ts

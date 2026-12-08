@@ -21,7 +21,8 @@ describe('per-task models (NOVEL_MODEL / GAME_MODEL)', () => {
     ]);
     expect(parseModelSpec(TASK_MODEL_DEFAULTS.gameTrial)[0]).toEqual({ provider: 'gemini', model: 'gemini-2.5-flash-lite', think: 0 });
     expect(parseModelSpec(TASK_MODEL_DEFAULTS.gameCheap)[0].model).toBe('gemini-2.5-flash');
-    expect(parseModelSpec(TASK_MODEL_DEFAULTS.spell)[0].think).toBe(0);
+    expect(parseModelSpec(TASK_MODEL_DEFAULTS.spell)[0]).toEqual({ provider: 'claude', model: 'claude-haiku-5-5', effort: 'low' });
+    expect(parseModelSpec(TASK_MODEL_DEFAULTS.spell)[1].think).toBe(0);
     expect(createTaskLlm(TASK_MODEL_DEFAULTS.gameCheap, { geminiApiKey: 'k' }).name).toBe('gemini:gemini-2.5-flash>gemini:gemini-flash-latest');
   });
   it('steps without a key are skipped; nothing usable is the offline mock', () => {

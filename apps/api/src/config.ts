@@ -138,7 +138,7 @@ const Env = z.object({
    * client 2026-11-25: the models a book's chapters and a game's code are written with — a chain of provider:model
    * (packages/ai task.ts; gemini / claude / openai), the next tried on a timeout or quota. Claude later = change these.
    */
-  NOVEL_MODEL: z.string().default('gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0'),
+  NOVEL_MODEL: z.string().default('claude:claude-haiku-5-5?effort=low,gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0'),
   /** the old name of GAME_MODEL_FULL (kept: a set GitHub Variable still works) */
   GAME_MODEL: z.string().optional(),
   /**
@@ -153,14 +153,14 @@ const Env = z.object({
   GAME_MODEL_TIMEOUT_MS: z.coerce.number().min(10_000).max(600_000).default(150_000),
   NOVEL_MODEL_TIMEOUT_MS: z.coerce.number().min(5_000).max(300_000).default(60_000),
   /** R13: the model a song's lyrics with metatags are written with (a chain like NOVEL_MODEL; Claude later = change this) */
-  LYRICS_MODEL: z.string().default('gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0'),
+  LYRICS_MODEL: z.string().default('claude:claude-haiku-5-5?effort=low,gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0'),
   LYRICS_MODEL_TIMEOUT_MS: z.coerce.number().min(5_000).max(120_000).default(30_000),
   /**
    * R14 (client 2026-11-25: 「サイケデリックトランスの曲」 came back as a pop spell): the model that builds every スペル first
    * (POST /moon/spell; a chain like LYRICS_MODEL — Claude = e.g. claude:claude-haiku-4-5,gemini:gemini-2.5-flash); the
    * rules only fill what it left empty, or stand alone when it fails
    */
-  SPELL_MODEL: z.string().default('gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0'),
+  SPELL_MODEL: z.string().default('claude:claude-haiku-5-5?effort=low,gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0'),
   SPELL_MODEL_TIMEOUT_MS: z.coerce.number().min(2_000).max(60_000).default(9_000),
   /**
    * How fast {bati} speaks (R14: 1.2; M-R342, client 2026-11-27: 1.3 with the pitch unchanged) — Fish prosody.speed, and
