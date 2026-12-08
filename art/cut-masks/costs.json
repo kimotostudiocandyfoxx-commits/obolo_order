@@ -1,7 +1,7 @@
 {
  "model": "runware:109@1",
- "calls": 649,
- "usd": 0.3922,
+ "calls": 671,
+ "usd": 0.4054,
  "note": "the first run (2026-11-30) stopped before writing its costs: its calls are counted at $0.0006 each (the price Runware reported for runware:109@1)",
  "items": {
   "chibi-bossg": 0.0006,
@@ -649,6 +649,28 @@
   "v1p-saturn-p-m-sequin--b-red": 0.0006,
   "v1p-saturn-p-m-sequin--e-yellow": 0.0006,
   "v1p-saturn-p-m-vinylcoat--b-red": 0.0006,
-  "v1p-saturn-p-m-vinylcoat--e-yellow": 0.0006
+  "v1p-saturn-p-m-vinylcoat--e-yellow": 0.0006,
+  "v1p-r2-earth-p-f-initiate--c-white": 0.0006,
+  "v1p-r2-earth-p-f-initiate--e-green": 0.0006,
+  "v1p-r2-earth-p-f-tea--c-white": 0.0006,
+  "v1p-r2-earth-p-f-tea--e-green": 0.0006,
+  "v1p-r2-earth-p-m-bedhair--b-blue": 0.0006,
+  "v1p-r2-earth-p-m-bedhair--e-green": 0.0006,
+  "v1p-r2-earth-p-m-gatekeeper--b-blue": 0.0006,
+  "v1p-r2-earth-p-m-gatekeeper--e-green": 0.0006,
+  "v1p-r2-earth-p-m-homebody--b-blue": 0.0006,
+  "v1p-r2-earth-p-m-homebody--e-green": 0.0006,
+  "v1p-r2-saturn-p-f-penlight--c-pink": 0.0006,
+  "v1p-r2-saturn-p-f-penlight--e-yellow": 0.0006,
+  "v1p-r2-saturn-p-f-ringphones--c-pink": 0.0006,
+  "v1p-r2-saturn-p-f-ringphones--e-yellow": 0.0006,
+  "v1p-r2-saturn-p-m-bigphones--b-red": 0.0006,
+  "v1p-r2-saturn-p-m-bigphones--e-yellow": 0.0006,
+  "v1p-r2-saturn-p-m-firsttrain--b-red": 0.0006,
+  "v1p-r2-saturn-p-m-firsttrain--e-yellow": 0.0006,
+  "v1p-r2-saturn-p-m-sax--b-red": 0.0006,
+  "v1p-r2-saturn-p-m-sax--e-yellow": 0.0006,
+  "v1p-r2-saturn-p-m-sequin--b-red": 0.0006,
+  "v1p-r2-saturn-p-m-sequin--e-yellow": 0.0006
  }
 }
