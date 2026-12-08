@@ -12,8 +12,11 @@ import type { ChatRequest, LlmProvider } from './types';
  *   LYRICS_MODEL=gemini:gemini-2.5-flash,gemini:gemini-flash-latest
  */
 export const TASK_MODEL_DEFAULTS = {
-  /** a book's chapters: Flash-class (long Japanese prose, cheap) */
-  novel: 'claude:claude-haiku-5-5?effort=low,gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0',
+  /**
+   * a book's chapters: Flash-class (long Japanese prose, cheap). Stays on Gemini (haiku-bakeoff 2026-12-08: Haiku's
+   * chapters read well but came out about half as long, ~1,300 characters, even when 2,000–3,000 was asked)
+   */
+  novel: 'gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0',
   /** a game's code: Pro-class, Flash behind it for a timeout / the quota */
   game: 'gemini:gemini-2.5-pro,gemini:gemini-2.5-flash',
   /** R17: the first game's template values (a tiny JSON) */

@@ -138,7 +138,7 @@ const Env = z.object({
    * client 2026-11-25: the models a book's chapters and a game's code are written with — a chain of provider:model
    * (packages/ai task.ts; gemini / claude / openai), the next tried on a timeout or quota. Claude later = change these.
    */
-  NOVEL_MODEL: z.string().default('claude:claude-haiku-5-5?effort=low,gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0'),
+  NOVEL_MODEL: z.string().default('gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0'),
   /** the old name of GAME_MODEL_FULL (kept: a set GitHub Variable still works) */
   GAME_MODEL: z.string().optional(),
   /**
