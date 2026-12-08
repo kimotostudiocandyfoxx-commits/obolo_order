@@ -1,7 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimeCutIn } from '@/components/player/stage/AnimeCutIn';
+import { AnimeCutIn, type CutBand } from '@/components/player/stage/AnimeCutIn';
+import { pickVariant, type Variant } from '@/lib/talk/variety';
+import type { ChatMood } from '@/lib/talk/chatFx';
 import { sfxGain } from '@/lib/sfxVolume';
 import { usePartner } from '@/lib/partner';
 import { FX_CHANGED, FX_LEVEL_LABEL, FX_LEVELS, MOOD_COLOUR, MOOD_SHOUT, fullPlan, fxPlan, readFxSettings, saveFxSettings, type FxLevel, type FxMessage, type FxPlan, type FxSettings } from '@/lib/talk/chatFx';
@@ -17,7 +19,7 @@ import { FX_CHANGED, FX_LEVEL_LABEL, FX_LEVELS, MOOD_COLOUR, MOOD_SHOUT, fullPla
 
 export type FxSpeaker = { name: string; face: string | null; stand: string | null };
 export type FxShot =
-  | { kind: 'cut'; style: 'anime' | 'comic'; key: string; who: FxSpeaker; words: string; colour: string }
+  | { kind: 'cut'; style: 'anime' | 'comic'; key: string; who: FxSpeaker; words: string; colour: string; /** the mood's band (a variant picked with no recent repeat) */ band?: CutBand }
   | { kind: 'drama'; key: string; who: FxSpeaker; listener: { back: string | null; stand: string | null; me: boolean }; ms: number; /** a slow phone: no blur (filters are the costly part) */ lite?: boolean };
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -65,7 +67,7 @@ export function useChatFx(chat: string | null, opts: { group?: boolean } = {}) {
       if (plan.cutIn) {
         last.current.cut = now;
         const words = m.text.trim() ? [...m.text.trim()].slice(0, 18).join('') : MOOD_SHOUT[plan.mood] || '…';
-        setShot({ kind: 'cut', style: plan.cutStyle, key: `c${now}`, who, words, colour: MOOD_COLOUR[plan.mood] });
+        setShot({ kind: 'cut', style: plan.cutStyle, key: `c${now}`, who, words, colour: MOOD_COLOUR[plan.mood], band: cutBandOf(plan.mood) });
       } else if (plan.drama) {
         last.current.drama = now;
         setShot({ kind: 'drama', key: `d${now}`, who, listener, ms: 2600, lite: slow.current });
@@ -79,7 +81,7 @@ export function useChatFx(chat: string | null, opts: { group?: boolean } = {}) {
   const replay = useCallback((m: FxMessage, who: FxSpeaker, listener: { back: string | null; stand: string | null; me: boolean }): FxPlan => {
     const plan = fullPlan(m);
     const now = Date.now();
-    if (plan.cutIn) setShot({ kind: 'cut', style: plan.cutStyle, key: `c${now}`, who, words: m.text.trim() ? [...m.text.trim()].slice(0, 18).join('') : MOOD_SHOUT[plan.mood] || '…', colour: MOOD_COLOUR[plan.mood] });
+    if (plan.cutIn) setShot({ kind: 'cut', style: plan.cutStyle, key: `c${now}`, who, words: m.text.trim() ? [...m.text.trim()].slice(0, 18).join('') : MOOD_SHOUT[plan.mood] || '…', colour: MOOD_COLOUR[plan.mood], band: cutBandOf(plan.mood) });
     else if (plan.drama) setShot({ kind: 'drama', key: `d${now}`, who, listener, ms: 2600 });
     if (plan.sfx) playSfx(plan.sfx);
     return plan;
@@ -132,6 +134,58 @@ export function playSfx(kind: 'chime' | 'boing') {
   }
 }
 
+/**
+ * client 2026-12-08: the cut-in's band by the mood — joy warm gold-pink with sparkles, surprise electric cyan with speed
+ * lines, moved deep indigo with a soft glow, laugh bright pop, magic moon-silver with runes — two or more variants each
+ * (and a rare gold one), picked with no recent repeat; all inside the temple palette (deep ends, one bright edge).
+ */
+const B = (c: string, b0: string, b1: string, edge: string, deco: CutBand['deco']): CutBand => ({ c, b0, b1, edge, deco });
+const GOLD_JACKPOT: Variant<CutBand> = { id: 'jackpot-gold', value: B('#ffd36b', '#2a1604', '#3a1a08', '#fff3c4', 'sparkle'), jackpot: true };
+const CUT_BANDS: Partial<Record<ChatMood, Variant<CutBand>[]>> = {
+  joy: [
+    { id: 'joy-a', value: B('#f2b85a', '#1d0f14', '#3a1730', '#ffe7b0', 'sparkle') },
+    { id: 'joy-b', value: B('#f59ab8', '#1a0c1e', '#3b1428', '#ffd9e6', 'sparkle') },
+    { id: 'joy-c', value: B('#f6c56b', '#170d22', '#2c1640', '#fff1cf', 'glow') },
+  ],
+  celebrate: [
+    { id: 'cel-a', value: B('#f2c14e', '#1c1006', '#3a1e0a', '#fff3c4', 'sparkle') },
+    { id: 'cel-b', value: B('#ff9fc4', '#1a0a18', '#2f1030', '#ffe0ee', 'pop') },
+  ],
+  praise: [
+    { id: 'pr-a', value: B('#f2c14e', '#1a1206', '#33200a', '#fff0c0', 'sparkle') },
+    { id: 'pr-b', value: B('#9fe3c8', '#06161a', '#0c2a2a', '#dffff3', 'glow') },
+  ],
+  surprise: [
+    { id: 'sur-a', value: B('#46d2ff', '#030a1c', '#071a3a', '#d8f8ff', 'speed') },
+    { id: 'sur-b', value: B('#7ae7ff', '#020814', '#0b1440', '#ffffff', 'speed') },
+  ],
+  shock: [
+    { id: 'sh-a', value: B('#6fb8ff', '#02040e', '#0a0f2a', '#e6f2ff', 'speed') },
+    { id: 'sh-b', value: B('#b4c2ff', '#05040f', '#151034', '#ffffff', 'speed') },
+  ],
+  moved: [
+    { id: 'mv-a', value: B('#8f8cff', '#050722', '#12124a', '#e2e0ff', 'glow') },
+    { id: 'mv-b', value: B('#c9a0ff', '#0a0620', '#1e1040', '#efe2ff', 'glow') },
+  ],
+  laugh: [
+    { id: 'la-a', value: B('#ffb547', '#1d0d03', '#341808', '#fff0cf', 'pop') },
+    { id: 'la-b', value: B('#ff8fb1', '#1c0710', '#36102a', '#ffe4ee', 'pop') },
+    { id: 'la-c', value: B('#7fe0a8', '#04140c', '#0a2a1a', '#e5fff0', 'pop') },
+  ],
+  magic: [
+    { id: 'mg-a', value: B('#c9d6ff', '#04071c', '#10183e', '#f2f6ff', 'rune') },
+    { id: 'mg-b', value: B('#9fe8ff', '#020a1a', '#0a2036', '#e8fbff', 'rune') },
+  ],
+};
+/** a band for this mood (other moods: the calm moon-silver pair) */
+export function cutBandOf(mood: ChatMood): CutBand | undefined {
+  const list = CUT_BANDS[mood] ?? [
+    { id: `${mood}-a`, value: B(MOOD_COLOUR[mood], '#05071c', '#141a40', '#eef0ff', 'glow') },
+    { id: `${mood}-b`, value: B(MOOD_COLOUR[mood], '#07051a', '#1a1038', '#ffffff', 'sparkle') },
+  ];
+  return pickVariant(`cutband:${mood}`, [...list, GOLD_JACKPOT]) ?? undefined;
+}
+
 /** the cut-in / the drama shot over the stage; a tap skips */
 export function ChatFxLayer({ shot, onDone }: { shot: FxShot | null; onDone: () => void }) {
   const [out, setOut] = useState(false);
@@ -163,7 +217,7 @@ export function ChatFxLayer({ shot, onDone }: { shot: FxShot | null; onDone: () 
     <div className="absolute inset-x-0 top-0 z-[30] h-[min(56svh,520px)] motion-reduce:hidden" onClick={onDone} data-testid="chat-fx" data-shot={shot.kind === 'cut' ? `cut-${shot.style}` : 'drama'}>
       <style>{FX_CSS}</style>
       {shot.kind === 'cut' && shot.style === 'anime' && (
-        <AnimeCutIn out={out} name={shot.who.name} face={shot.who.face ?? shot.who.stand} colour={shot.colour} words={shot.words} wordsKey={shot.key} wordsRef={words} style={{ top: '22%', left: 0, right: 0, height: 190, zIndex: 31 }} testId="chat-cutin" />
+        <AnimeCutIn out={out} name={shot.who.name} face={shot.who.stand ?? shot.who.face} bust band={shot.band} colour={shot.colour} words={shot.words} wordsKey={shot.key} wordsRef={words} style={{ top: '22%', left: 0, right: 0, height: 190, zIndex: 31 }} testId="chat-cutin" />
       )}
       {shot.kind === 'cut' && shot.style === 'comic' && <ComicCut shot={shot} out={out} />}
       {shot.kind === 'drama' && <DramaShot shot={shot} out={out} />}

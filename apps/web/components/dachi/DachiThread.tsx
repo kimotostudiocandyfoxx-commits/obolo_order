@@ -27,6 +27,7 @@ import { HandOverReceive, HandOverSend } from './HandOver';
 import { BLUENA_ORB } from '@/lib/bluena/orb';
 import { BluenaClip } from '@/components/atelier/BluenaClip';
 import { ChatFxLayer, useChatFx } from './ChatFx';
+import { BeatBackdrop, BeatLayer, useBeat } from './BeatLayer';
 import { MoonBatiButton } from '@/components/bati/MoonBatiButton';
 import { useShowBati } from '@/lib/bati/showBati';
 import { BatiHint } from './BatiHint';
@@ -39,6 +40,9 @@ import { talkDayOf } from '@/lib/finds/talks';
 import { castLook } from '@/lib/talk/demoLooks';
 import { groupPlayOrder, type DachiGroupView } from '@obolo/shared';
 import { isGroupThread } from '@/lib/dachi/groupThread';
+import { chatDirections } from '@/lib/talk/chatCamera';
+import { moodShape } from '@/lib/talk/mangaType';
+import { moodOf, strongOf } from '@/lib/talk/chatFx';
 import { GroupSheet, type GroupFriend } from './GroupSheets';
 import { usePersonaColor } from '@/lib/talk/personaColor';
 import { characterLook, colorOf, DACHI_COLOR, PLACE_BG, SELF_COLOR, selfLook, selfTone } from '@/lib/talk/looks';
@@ -97,6 +101,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   // client 2026-12-08: the viewer's ギャグ / 演出 for this talk (components/dachi/ChatFx.tsx) — for each NEW line only
   const chatFx = useChatFx(day ? null : id, { group: isGroupThread(id) });
   const fxSeen = useRef<Set<string> | null>(null);
+  // client 2026-12-08: a strong moment on the stage (the beat recipe's layers; components/dachi/BeatLayer)
+  const beat = useBeat();
   const [fxOf, setFxOf] = useState<Record<string, { fx?: ChatTextFx; gag?: GagFx; badge?: boolean }>>({});
   const [err, setErr] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
@@ -153,7 +159,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const [waiting, setWaiting] = useState(false);
   const readCb = useRef(onRead);
   readCb.current = onRead;
-  const person = (thread?.kind ?? (id === 'kimorin' || id === 'mikie' ? id : 'dachi')) === 'dachi';
+  const person = !isGroup && (thread?.kind ?? (id === 'kimorin' || id === 'mikie' ? id : 'dachi')) === 'dachi';
 
   useEffect(() => setThread(given), [given]);
   useEffect(() => {
@@ -368,7 +374,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     { id: 'them', name, look: thread?.talk ?? characterLook(kind) ?? (pic ? { of: pic, stand: pic } : null), color: DACHI_COLOR, avatar: kind === 'dachi' ? pic : undefined, ...(glass ? { glass: glassThem } : {}) },
     ...[...new Set((msgs ?? []).filter((m) => m.character && m.character !== kind).map((m) => m.character!))].map((c) => ({ id: c, name: charName(c), look: characterLook(c), color: colorOf(c, 3) })),
     // client 2026-11-24: you stand beside them, side by side, as in the story (no look yet: the talk cast's stand-in)
-    { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon, ...(glass ? { glass: glassMe } : {}) },
+    { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon, ...(glass ? { glass: glassMe } : {}), ...(me?.lookBack ? { views: { back: me.lookBack } } : {}) },
   ];
   // R12: what was sent floats as relics — a 📎 file, a work, the portal of each URL in the words (the words stay in the
   // bubble); relics sent together by the same one float as one cluster (one item: the unread line counts in items)
@@ -407,6 +413,13 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       fxSeen.current.add(m.id);
       const { who, listener } = fxWho(m);
       const plan = chatFx.play(fxMsgOf(m), who, listener);
+      // the escalation ladder: L3 rides the cut-in (the strongest version), L2 a strong feeling or a trigger word on the
+      // stage, L1 a small reaction (lib/talk/beatRecipe.ts)
+      if (m.text) {
+        const sayer = m.fromMe ? 'me' : isGroup ? (m.senderId && memberIds.has(m.senderId) ? m.senderId : others[0]?.id) : 'them';
+        const ladder = plan.cutIn ? 'L3' : strongOf(m.text, moodOf(m.text)) ? 'L2' : 'L1';
+        if (sayer) beat.fire({ text: m.text, who: sayer, level: chatFx.settings, ladder });
+      }
       if (plan.textFx || plan.gag || plan.badge) add[m.id] = { ...(plan.textFx ? { fx: plan.textFx } : {}), ...(plan.gag ? { gag: plan.gag } : {}), ...(plan.badge ? { badge: true } : {}) };
     }
     if (Object.keys(add).length) setFxOf((o) => ({ ...o, ...add }));
@@ -436,6 +449,17 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   // a group: many unheard lines play in the order they came, the newest few only (shared groupPlayOrder)
   const firstUnread = isGroup ? list.findIndex((m) => m.id === groupPlayOrder(list)[0]) : list.findIndex((m) => !m.fromMe && m.read === false);
   const unreadFrom = firstUnread >= 0 ? itemAt[firstUnread] : null;
+  // client 2026-12-08: the camera grammar by this viewer's 演出 (lib/talk/chatCamera.ts) — none at ひかえめ
+  const directions = day
+    ? new Map()
+    : chatDirections(
+        groups.map((g) => {
+          const { m, who, words } = parts[g[0]];
+          return { id: m.id, who, text: words, kind: m.kind, at: Date.parse(m.createdAt) || 0 };
+        }),
+        { level: chatFx.settings.show, backs: new Set(me?.lookBack ? ['me'] : []), group: isGroup },
+      );
+  const typeLevel = day ? undefined : chatFx.settings.show === 'strong' ? ('manga' as const) : chatFx.settings.show === 'normal' ? ('mild' as const) : undefined;
   const items: TalkItem[] = groups.map((g) => {
     const { m, who, words, label } = parts[g[0]];
     const relics = g.flatMap((i) => parts[i].relics);
@@ -449,6 +473,9 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       // a voice bubble plays for both sides, the sender too (lib/dachi/voiceSend.ts)
       ...voicePartOf(m),
       mark: { kind: 'dachi_message' as const, id: m.id },
+      ...(directions.get(m.id) ? { direction: directions.get(m.id) } : {}),
+      // client 2026-12-08: 演出 typography and the mood's bubble shape (つよめ manga, ふつう milder, ひかえめ none)
+      ...(typeLevel && words ? { type: typeLevel, ...(moodShape(moodOf(words), typeLevel) ? { moodShape: moodShape(moodOf(words), typeLevel)! } : {}) } : {}),
       ...(fxOf[m.id]?.fx ? { fx: fxOf[m.id].fx } : {}),
       ...(fxOf[m.id]?.gag ? { gag: fxOf[m.id].gag } : {}),
       // 「見せ場」 above this viewer's setting: a small ✨ to watch it whole (their choice)
@@ -508,6 +535,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         }}
         group={isGroup && group ? { name: group.name, count: group.members.length } : undefined}
         noMute
+        behind={<BeatBackdrop beat={beat.now} />}
         keyboard={typing && keyboard}
         log
         onReachTop={day ? undefined : () => void loadOlder()}
@@ -585,6 +613,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       {/* client 2026-12-08: {bati} in the corner of the talk — anything you want done here, ask {bati} */}
       {!day && <MoonBatiButton />}
       {!day && <BatiHint />}
+      <BeatLayer beat={beat.now} onDone={beat.clear} />
       <ChatFxLayer shot={chatFx.shot} onDone={chatFx.clear} />
       {handSend && <HandOverSend title={handSend} onDone={() => setHandSend(null)} />}
       {handRecv?.work && (

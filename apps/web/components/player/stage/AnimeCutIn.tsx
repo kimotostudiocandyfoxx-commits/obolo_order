@@ -4,6 +4,10 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 
 import { LyricBurst } from '../LyricBurst';
 import { MAGIC_SERIF } from '../controls';
 import { lookOf, useShowPlanet } from './showPlanet';
+import { bustCrop, useHead } from '@/lib/talk/figureBox';
+
+/** client 2026-12-08 (chat cut-ins): the band's colours and its decoration, by the line's mood (shows leave it out) */
+export type CutBand = { c: string; b0: string; b1: string; edge: string; deco: 'sparkle' | 'speed' | 'glow' | 'pop' | 'rune' };
 
 /**
  * The anime-style cut-in (client 2026-12-07: the race's hologram was too faint → 「アニメのカットインみたいな感じ」),
@@ -24,6 +28,8 @@ export function AnimeCutIn({
   style,
   testId,
   rap = false,
+  bust = false,
+  band,
 }: {
   out: boolean;
   name: string;
@@ -40,9 +46,19 @@ export function AnimeCutIn({
   testId?: string;
   /** the words are a rap line (the record race), not a work's title: cut by word to pop in on the beat */
   rap?: boolean;
+  /**
+   * client 2026-12-08 (chat): the character as a BUST-UP — chest up, the face big, cropped by where the figure's head and
+   * neck are (else the centred upper part); the head may rise above the band's top, the bottom edge stays clean
+   */
+  bust?: boolean;
+  /** client 2026-12-08 (chat): the band's colours and decoration by the mood (over the planet's) */
+  band?: CutBand;
 }) {
   // client 2026-12-08: the band's dark ends and edge lines in the open show's planet colours (none known: gold-and-violet)
-  const look = lookOf(useShowPlanet());
+  const planetLook = lookOf(useShowPlanet());
+  const look = band ? { b0: band.b0, b1: band.b1, edge: band.edge } : planetLook;
+  const head = useHead(bust ? face : null);
+  const crop = bust ? bustCrop(head) : null;
   // a picture without its own cut-out (a member's photo face) gets a soft round vignette instead of standing on the band
   const [opaque, setOpaque] = useState(false);
   useLayoutEffect(() => setOpaque(false), [face]);
@@ -155,15 +171,28 @@ export function AnimeCutIn({
       <div
         ref={cutRef}
         className={`rcCut${out || early ? ' rcOut' : ''}${allIn ? ' rcAll' : ''}`}
-        style={{ ...style, ...(moveTop != null ? { top: moveTop } : {}), ...(moveH != null ? { height: moveH } : {}), ['--c' as string]: colour, ...(look ? { ['--b0' as string]: look.b0, ['--b1' as string]: look.b1, ['--ed' as string]: look.edge } : {}) } as CSSProperties}
+        style={{ ...style, ...(moveTop != null ? { top: moveTop } : {}), ...(moveH != null ? { height: moveH } : {}), ['--c' as string]: band?.c ?? colour, ...(look ? { ['--b0' as string]: look.b0, ['--b1' as string]: look.b1, ['--ed' as string]: look.edge } : {}) } as CSSProperties}
         data-testid={testId}
         aria-live="polite"
       >
         <div className="rcFlash" aria-hidden />
         <div className="rcBand" aria-hidden />
+        {band && <div className={`rcDeco rcDeco-${band.deco}`} aria-hidden />}
         <div className="rcBody" style={{ zoom }}>
-          <div className={`rcFace${opaque ? ' rcRound' : ''}`}>
-            {face ? <img src={face} alt="" draggable={false} onLoad={(e) => setOpaque(isOpaqueCorner(e.currentTarget))} /> : <div className="rcNoFace" />}
+          <div className={`rcFace${opaque ? ' rcRound' : ''}${crop && !opaque ? ' rcBust' : ''}`}>
+            {face ? (
+              <img
+                src={face}
+                alt=""
+                draggable={false}
+                onLoad={(e) => setOpaque(isOpaqueCorner(e.currentTarget))}
+                // the crop's span fills the band's height and a quarter above it (the head breaks out of the top); the
+                // head's middle on the face column's middle
+                style={crop && !opaque ? { height: `${125 / (crop.bottom - crop.top)}%`, top: `${-25 - (crop.top * 125) / (crop.bottom - crop.top)}%`, bottom: 'auto', ['--hx' as string]: `${-crop.cx * 100}%` } : undefined}
+              />
+            ) : (
+              <div className="rcNoFace" />
+            )}
           </div>
           <div className="rcText">
             <div ref={nameRef} className="rcName" style={{ fontFamily: MAGIC_SERIF }}>{name}</div>
@@ -226,6 +255,21 @@ const CUT_CSS = `
  -webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);
  filter:drop-shadow(0 0 3px #fff) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 @keyframes rcZoom{from{transform:translateX(-50%) scale(.96)}to{transform:translateX(-50%) scale(1.06)}}
+/* client 2026-12-08 (chat): the bust-up — the picture placed by its crop, free above the band, clipped clean at its bottom */
+.rcBust{clip-path:inset(-60% -45% 0 -45%)}
+.rcBust img{max-width:none;width:auto;-webkit-mask-image:none;mask-image:none;transform:translateX(var(--hx,-50%));transform-origin:50% 30%;animation:rcBustZoom 3.2s ease-out both}
+@keyframes rcBustZoom{from{transform:translateX(var(--hx,-50%)) scale(.97)}to{transform:translateX(var(--hx,-50%)) scale(1.05)}}
+.rcBust::before{top:-20%;bottom:0}
+/* the mood's decoration over the band (under the character): sparkles, speed lines, a soft glow, pop dots, runes */
+.rcDeco{position:absolute;inset:0 -6%;transform:skewY(-6deg);transform-origin:50% 0;pointer-events:none;mix-blend-mode:screen;overflow:hidden}
+.rcDeco-sparkle{background:radial-gradient(2px 2px at 12% 30%,#fff,transparent 70%),radial-gradient(3px 3px at 68% 22%,#fff8d8,transparent 70%),radial-gradient(2px 2px at 84% 70%,#fff,transparent 70%),radial-gradient(4px 4px at 42% 78%,#ffe6f2,transparent 70%),radial-gradient(2px 2px at 92% 40%,#fff,transparent 70%);animation:rcTw 1.4s ease-in-out infinite alternate}
+@keyframes rcTw{from{opacity:.45}to{opacity:1}}
+.rcDeco-speed{background:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 22px,rgba(220,250,255,.55) 22px 24px,rgba(255,255,255,0) 24px 61px);animation:rcSpd .35s linear infinite}
+@keyframes rcSpd{from{background-position:0 0}to{background-position:-61px 0}}
+.rcDeco-glow{background:radial-gradient(60% 120% at 30% 50%,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%);animation:rcTw 2.2s ease-in-out infinite alternate}
+.rcDeco-pop{background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.5) 0 5px,transparent 6px),radial-gradient(circle at 75% 65%,rgba(255,255,255,.4) 0 7px,transparent 8px),radial-gradient(circle at 55% 25%,rgba(255,240,180,.5) 0 4px,transparent 5px);background-size:120px 90px;animation:rcSpd 1.2s linear infinite}
+.rcDeco-rune{background:radial-gradient(closest-side,transparent 72%,rgba(220,235,255,.5) 73% 74%,transparent 75%) 22% 50%/180px 180px no-repeat,radial-gradient(closest-side,transparent 60%,rgba(220,235,255,.35) 61% 62%,transparent 63%) 22% 50%/130px 130px no-repeat;animation:rcTw 1.8s ease-in-out infinite alternate}
+@media (prefers-reduced-motion: reduce){.rcDeco{animation:none!important}.rcBust img{animation:none}}
 .rcRound img{height:100%;bottom:0;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);filter:none}
 .rcNoFace{position:absolute;inset:12% 8%;border-radius:50%;background:#ffd7ef}
 .rcText{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:.2em}

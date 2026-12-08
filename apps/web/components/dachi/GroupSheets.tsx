@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { ApiError, getApi } from '@/lib/api';
 import { groupsChanged } from '@/lib/dachi/useDachiGroups';
 import { castLook } from '@/lib/talk/demoLooks';
+import { useHead } from '@/lib/talk/figureBox';
 
 /**
  * client 2026-12-08 — グループの会話: the group's mark (the members' minis in a ring around a lantern), making a group, and
@@ -20,16 +21,24 @@ export type GroupFriend = { id: string; name: string; stand?: string | null; ava
 
 const faceSrc = (m: { talk?: { stand?: string | null } | null; pic?: string | null; stand?: string | null; avatar?: string | null }) => m.pic ?? m.avatar ?? m.talk?.stand ?? m.stand ?? castLook('friend').stand ?? '';
 
-/** one round mini (the head of their figure) */
+/** one round mini: the head of their figure, found where it is in the picture (lib/talk/figureBox) */
 export function MiniFace({ src, name, size = 34, ring = GOLD }: { src: string; name: string; size?: number; ring?: string }) {
+  const head = useHead(src || null);
+  // the head (its top to its neck) fills about 80% of the circle, its middle on the circle's middle
+  const hh = head ? Math.max(0.03, head.neck - head.top) : 0;
+  const imgH = head ? (size * 0.8) / hh : 0;
+  const box = head ? { width: imgH * head.aspect, height: imgH, left: size / 2 - head.headCx * imgH * head.aspect, top: size * 0.1 - head.top * imgH } : null;
   return (
-    <span className="block shrink-0 overflow-hidden rounded-full" style={{ width: size, height: size, boxShadow: `0 0 0 1.5px ${ring}, 0 4px 10px rgba(0,0,0,.45)`, background: 'radial-gradient(circle at 50% 35%,#2c3570,#0d1130)' }}>
-      {src ? (
+    <span className="relative block shrink-0 overflow-hidden rounded-full" style={{ width: size, height: size, boxShadow: `0 0 0 1.5px ${ring}, 0 4px 10px rgba(0,0,0,.45)`, background: 'radial-gradient(circle at 50% 35%,#3a4688,#121740)' }}>
+      {src && box ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={name} className="h-full w-full object-cover" style={{ objectPosition: '50% 8%', transform: 'scale(1.9)', transformOrigin: '50% 0%' }} />
+        <img src={src} alt={name} className="absolute max-w-none" style={box} draggable={false} />
       ) : (
-        <span className="grid h-full w-full place-items-center text-[12px] text-amber-100/80">{name.slice(0, 1)}</span>
+        <span className="grid h-full w-full place-items-center text-[12px] text-amber-100/80" style={{ fontFamily: DISPLAY }}>
+          {name.slice(0, 1)}
+        </span>
       )}
+      <span className="pointer-events-none absolute inset-0 rounded-full" style={{ background: 'radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.18),rgba(255,255,255,0) 55%)' }} />
     </span>
   );
 }

@@ -34,6 +34,7 @@ import { getApi } from '@/lib/api';
 import type { DachiGroupView, DachiHistoryRow } from '@obolo/shared';
 import { CreateGroupSheet, GroupLantern, type GroupFriend } from '@/components/dachi/GroupSheets';
 import { groupThreadId } from '@/lib/dachi/groupThread';
+import { useHeads, type Head } from '@/lib/talk/figureBox';
 import { whenShort } from './DachiHistory';
 
 /** the Moon chat's three tabs (client 2026-11-24), kept in the URL as ?tab= (none = {bati}) */
@@ -495,69 +496,6 @@ const BOX = 0.78;
  * fractions of the picture, with its natural aspect (width / height) — so the unread dot sits by the head, not in the
  * picture's empty padding. Measured once per picture on a small canvas.
  */
-type Head = { top: number; cx: number; aspect: number; /** the figure's opaque box: left, right, bottom (fractions) */ l: number; r: number; b: number };
-const HEADS = new Map<string, Head | Promise<Head | null>>();
-function headOf(src: string): Promise<Head | null> {
-  const got = HEADS.get(src);
-  if (got) return Promise.resolve(got);
-  const p = new Promise<Head | null>((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const w = 64;
-        const h = Math.max(1, Math.round((64 * img.naturalHeight) / Math.max(1, img.naturalWidth)));
-        const c = document.createElement('canvas');
-        c.width = w;
-        c.height = h;
-        const g = c.getContext('2d', { willReadFrequently: true });
-        if (!g) return resolve(null);
-        g.drawImage(img, 0, 0, w, h);
-        const d = g.getImageData(0, 0, w, h).data;
-        let top = -1;
-        let cx = 0.5;
-        let l = w;
-        let r = -1;
-        let b = -1;
-        for (let y = 0; y < h; y++) {
-          let lo = -1;
-          let hi = -1;
-          for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) (lo < 0 && (lo = x), (hi = x));
-          if (lo < 0) continue;
-          if (top < 0) (top = y), (cx = (lo + hi + 1) / 2 / w);
-          l = Math.min(l, lo);
-          r = Math.max(r, hi);
-          b = y;
-        }
-        if (top < 0) return resolve(null);
-        const head = { top: top / h, cx, aspect: img.naturalWidth / Math.max(1, img.naturalHeight), l: l / w, r: (r + 1) / w, b: (b + 1) / h };
-        HEADS.set(src, head);
-        resolve(head);
-      } catch {
-        resolve(null);
-      }
-    };
-    img.onerror = () => resolve(null);
-    img.src = src;
-  });
-  HEADS.set(src, p as Promise<Head | null>);
-  return p;
-}
-function useHeads(srcs: string[]) {
-  const [heads, setHeads] = useState<Record<string, Head>>({});
-  const key = srcs.join('|');
-  useEffect(() => {
-    let live = true;
-    for (const src of new Set(srcs))
-      void headOf(src).then((h) => {
-        if (live && h) setHeads((was) => (was[src] ? was : { ...was, [src]: h }));
-      });
-    return () => {
-      live = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return heads;
-}
 
 /** where a figure's picture lies in its W × H box (contained, at the bottom) and the unread dot by its head */
 function pictureIn(W: number, H: number, hd: Head | undefined) {
