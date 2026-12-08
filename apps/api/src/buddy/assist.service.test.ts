@@ -68,7 +68,12 @@ describe('AssistService (phase 1)', () => {
   it('client 2026-12-07: Gemini (the ordinary chain) is the model — Claude only when asked for by name, with its key', () => {
     const llm = { name: 'gemini', chat: async () => '' } as never;
     expect(assistBrainOf({ ANTHROPIC_API_KEY: 'k', ANTHROPIC_MODEL: undefined, BATI_ASSIST_MODEL: 'gemini' }, llm)).toBeInstanceOf(LlmAssistBrain);
-    expect(assistBrainOf({ ANTHROPIC_API_KEY: 'k', ANTHROPIC_MODEL: undefined }, llm)).toBeInstanceOf(LlmAssistBrain);
+    // client 2026-12-08: without BATI_ASSIST_MODEL the ears follow Bati's model (Haiku), here on the Anthropic key
+    expect(assistBrainOf({ ANTHROPIC_API_KEY: 'k', ANTHROPIC_MODEL: undefined }, llm)).toBeInstanceOf(ClaudeAssistBrain);
+    expect(assistBrainOf({ ANTHROPIC_API_KEY: undefined, ANTHROPIC_MODEL: undefined, LOOK_RUNWARE_KEY: 'rw' }, llm)).toBeInstanceOf(ClaudeAssistBrain);
+    expect(assistBrainOf({ ANTHROPIC_API_KEY: undefined, ANTHROPIC_MODEL: undefined, LOOK_RUNWARE_KEY: 'rw', BATI_BRAIN: 'gemini' }, llm)).toBeInstanceOf(LlmAssistBrain);
+    expect(assistBrainOf({ ANTHROPIC_API_KEY: undefined, ANTHROPIC_MODEL: undefined, LOOK_RUNWARE_KEY: 'rw', BATI_ASSIST_MODEL: 'gemini' }, llm)).toBeInstanceOf(LlmAssistBrain);
+    expect(assistBrainOf({ ANTHROPIC_API_KEY: undefined, ANTHROPIC_MODEL: undefined }, llm)).toBeInstanceOf(LlmAssistBrain);
     expect(assistBrainOf({ ANTHROPIC_API_KEY: 'k', ANTHROPIC_MODEL: undefined, BATI_ASSIST_MODEL: 'claude' }, llm)).toBeInstanceOf(ClaudeAssistBrain);
     expect(assistBrainOf({ ANTHROPIC_API_KEY: undefined, ANTHROPIC_MODEL: undefined, BATI_ASSIST_MODEL: 'claude' }, llm)).toBeInstanceOf(LlmAssistBrain);
   });

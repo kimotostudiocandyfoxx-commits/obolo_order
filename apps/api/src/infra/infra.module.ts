@@ -1,6 +1,6 @@
 import { Global, Inject, Logger, Module, OnApplicationShutdown } from '@nestjs/common';
 import { createBackgroundRemover, createBuddyLlm, createPictureProvider, createLlm, createTaskLlm, LlmProvider } from '@obolo/ai';
-import { AppConfig, artModelOf, CONFIG, gameFullOf, loadConfig, makeSetupOf } from '../config';
+import { AppConfig, artModelOf, CONFIG, gameFullOf, loadConfig, makeSetupOf, runwareTextKeyOf } from '../config';
 import { Database } from '../db/db';
 import { BATI_BIRTH_MODEL, LOOK_GACHA_MODEL, LOOK_GACHA_SIZE, LOOK_STEP_MODEL, MARS_RIDER_MODEL, MARS_RIDER_SIZE, MERCURY_SHIP_MODEL, MERCURY_SHIP_SIZE, MV_POSE_MODEL, MV_POSE_SIZE } from '@obolo/shared';
 import { createEmailSender } from './email';
@@ -85,6 +85,8 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
           geminiModel: c.GEMINI_MODEL,
           openaiApiKey: c.OPENAI_API_KEY,
           openaiModel: c.OPENAI_MODEL,
+          runwareApiKey: runwareTextKeyOf(c),
+          runwareGeminiModel: c.RUNWARE_GEMINI_MODEL,
           onError: (p, e) => log.warn(`${p} failed, falling back: ${String(e)}`),
         });
         log.log(`provider chain: ${llm.name}`);
@@ -103,6 +105,10 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
           geminiModel: c.GEMINI_MODEL,
           openaiApiKey: c.OPENAI_API_KEY,
           openaiModel: c.OPENAI_MODEL,
+          runwareApiKey: runwareTextKeyOf(c),
+          runwareGeminiModel: c.RUNWARE_GEMINI_MODEL,
+          batiBrain: c.BATI_BRAIN,
+          haikuModel: c.BATI_HAIKU_MODEL,
           onError: (p, e) => log.warn(`Bati: ${p} failed, falling back: ${String(e)}`),
         });
         log.log(`Bati chain: ${llm.name}`);

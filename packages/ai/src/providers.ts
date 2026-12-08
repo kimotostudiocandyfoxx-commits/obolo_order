@@ -24,6 +24,111 @@ export function geminiContents(req: ChatRequest): { system: string; contents: { 
   return { system, contents };
 }
 
+/** Gemini on Runware (client 2026-12-08: one bill) — the model the probe checked (bati-brain-probe.yml) */
+export const RUNWARE_GEMINI_MODEL = 'google:gemini@3.8-flash';
+const RUNWARE_CHAT_URL = 'https://api.runware.ai/v1/chat/completions';
+
+/** a public YouTube link (watch, youtu.be, shorts, live) */
+export const YOUTUBE_LINK = /https?:\/\/(?:(?:www|m|music)\.)?(?:youtube\.com\/(?:watch\?[^\s]*v=|shorts\/|live\/|embed\/)|youtu\.be\/)[\w-]{6,}[^\s]*/i;
+
+/**
+ * Gemini through Runware's OpenAI Chat Completions endpoint (bati-brain-probe, 2026-12-08): plain answers; a web search
+ * with `web_search_options` (the pages come back as `annotations`; `tools: [{google_search}]` is rejected); and a public
+ * YouTube link read as the video when sent as an `image_url` part (`video_url` / `file` parts are rejected). Inline
+ * pictures go as data URLs; inline sound is not taken here (the caller's next provider answers).
+ */
+export class RunwareGeminiProvider implements LlmProvider {
+  readonly name = 'gemini-runware';
+  constructor(
+    private readonly key: string,
+    private readonly model: string = RUNWARE_GEMINI_MODEL,
+    private readonly timeoutMs = 45_000,
+    private readonly fetcher: typeof fetch = fetch,
+  ) {}
+
+  private async ask(body: Record<string, unknown>): Promise<{ text: string; sources: SearchAnswer['sources']; usage?: { prompt_tokens?: number; completion_tokens?: number } }> {
+    const res = await this.fetcher(RUNWARE_CHAT_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${this.key}` },
+      body: JSON.stringify({ model: this.model, ...body }),
+      signal: AbortSignal.timeout(this.timeoutMs),
+    });
+    const json = (await res.json().catch(() => null)) as {
+      choices?: { message?: { content?: string | null; annotations?: { url?: string; title?: string; url_citation?: { url?: string; title?: string } }[] } }[];
+      usage?: { prompt_tokens?: number; completion_tokens?: number };
+      error?: { message?: string };
+    } | null;
+    if (!res.ok) throw new Error(`Runware Gemini HTTP ${res.status}: ${json?.error?.message ?? ''}`.trim());
+    const m = json?.choices?.[0]?.message;
+    const text = (m?.content ?? '').trim();
+    if (!text) throw new Error(`Runware Gemini (${this.model}) returned an empty response`);
+    const sources = pickSources((m?.annotations ?? []).map((a) => ({ url: a.url_citation?.url ?? a.url, title: a.url_citation?.title ?? a.title })));
+    return { text, sources, usage: json?.usage };
+  }
+
+  private meter(usage: { prompt_tokens?: number; completion_tokens?: number } | undefined, searches = 0) {
+    meterGemini(this.model, usage ? { promptTokenCount: usage.prompt_tokens ?? 0, candidatesTokenCount: usage.completion_tokens ?? 0 } : null, searches);
+  }
+
+  private messages(req: ChatRequest) {
+    const { system, contents } = geminiContents(req);
+    return [{ role: 'system', content: system }, ...contents.map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts[0].text }))];
+  }
+
+  async chat(req: ChatRequest): Promise<string> {
+    const r = await this.ask({ messages: this.messages(req), max_tokens: req.maxOutputTokens ?? 800, ...(req.json ? { response_format: { type: 'json_object' } } : {}) });
+    this.meter(r.usage);
+    return r.text;
+  }
+
+  async search(req: ChatRequest): Promise<SearchAnswer> {
+    const r = await this.ask({ messages: this.messages(req), max_tokens: req.maxOutputTokens ?? 800, web_search_options: {} });
+    this.meter(r.usage, 1);
+    return { text: r.text, sources: r.sources, searches: 1 };
+  }
+
+  async perceive(input: { mime: string; data: Buffer } | { url: string }, prompt: string): Promise<string> {
+    let part: { type: 'image_url'; image_url: { url: string } };
+    if ('url' in input) part = { type: 'image_url', image_url: { url: input.url } };
+    else if (/^image\//.test(input.mime)) part = { type: 'image_url', image_url: { url: `data:${input.mime};base64,${input.data.toString('base64')}` } };
+    else throw new Error(`Runware Gemini does not take ${input.mime} here`);
+    const r = await this.ask({ messages: [{ role: 'user', content: [part, { type: 'text', text: prompt }] }], max_tokens: 900 });
+    this.meter(r.usage);
+    return r.text;
+  }
+}
+
+/**
+ * Bati's brain (client 2026-12-08): the conversation from `talk` (Claude Haiku 5.5 through Runware, with the ordinary
+ * chain behind it for an outage), while a web search and anything that has to look or listen (a YouTube link, a
+ * picture) go quietly to `look` (Gemini). The member never sees the switch: Bati's voice is the same prompt.
+ */
+export class BatiBrainProvider implements LlmProvider {
+  readonly name: string;
+  readonly oneCall?: boolean;
+  readonly stream?: LlmProvider['stream'];
+  readonly search?: LlmProvider['search'];
+  readonly perceive?: LlmProvider['perceive'];
+  readonly transcribe?: LlmProvider['transcribe'];
+  constructor(
+    private readonly talk: LlmProvider,
+    look: LlmProvider,
+  ) {
+    this.name = `${talk.name}|look:${look.name}`;
+    this.oneCall = talk.oneCall;
+    if (talk.stream) this.stream = (req, onText) => talk.stream!(req, onText);
+    const searcher = look.search ? look : talk.search ? talk : null;
+    if (searcher) this.search = (req) => searcher.search!(req);
+    const looker = look.perceive ? look : talk.perceive ? talk : null;
+    if (looker) this.perceive = (input, prompt) => looker.perceive!(input, prompt);
+    const hearer = look.transcribe ? look : talk.transcribe ? talk : null;
+    if (hearer) this.transcribe = (audio, mime) => hearer.transcribe!(audio, mime);
+  }
+  chat(req: ChatRequest): Promise<string> {
+    return this.talk.chat(req);
+  }
+}
+
 export class GeminiProvider implements LlmProvider {
   readonly name = 'gemini';
   private readonly client: GoogleGenAI;
@@ -299,10 +404,19 @@ export class FallbackProvider implements LlmProvider {
     throw lastErr ?? new Error('No provider can search');
   }
 
+  /** the first provider that can look or listen; an outage (e.g. Google credits run out) moves on to the next one that can */
   async perceive(input: { mime: string; data: Buffer } | { url: string }, prompt: string): Promise<string> {
-    const p = this.providers.find((x) => x.perceive);
-    if (!p?.perceive) throw new Error('No provider can look or listen');
-    return p.perceive(input, prompt);
+    let lastErr: unknown;
+    for (const p of this.providers) {
+      if (!p.perceive) continue;
+      try {
+        return await p.perceive(input, prompt);
+      } catch (err) {
+        lastErr = err;
+        this.onError?.(p.name, err);
+      }
+    }
+    throw lastErr ?? new Error('No provider can look or listen');
   }
 
   async transcribe(audio: Buffer, mime: string): Promise<string> {
@@ -320,6 +434,14 @@ export interface LlmConfig {
   geminiModel?: string;
   openaiApiKey?: string;
   openaiModel?: string;
+  /** Runware (client 2026-12-08): Bati's Claude, and Gemini behind Google's own endpoint */
+  runwareApiKey?: string;
+  /** Gemini on Runware (default RUNWARE_GEMINI_MODEL) */
+  runwareGeminiModel?: string;
+  /** Bati's model (default haiku-runware) */
+  batiBrain?: BatiBrain;
+  /** Bati's Claude model (default claude-haiku-5-5) */
+  haikuModel?: string;
   onError?: (provider: string, err: unknown) => void;
 }
 
@@ -329,20 +451,41 @@ export function createLlm(cfg: LlmConfig): LlmProvider {
   // P-AI-1: Flash-Lite for every text call (Bati chat on all planets, song design) — client, 2026-10-06 (cost).
   // The "-latest" alias follows Google's current Flash-Lite, so a retired version never breaks the app.
   if (cfg.geminiApiKey) chain.push(new GeminiProvider(cfg.geminiApiKey, cfg.geminiModel ? [cfg.geminiModel] : ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite']));
+  // client 2026-12-08: Gemini on Runware behind it (the same model family, one bill) — an outage of Google's own
+  // endpoint (credits run out, 402) is answered there instead of failing; the compass keeps reading YouTube on Gemini
+  if (cfg.runwareApiKey) chain.push(new RunwareGeminiProvider(cfg.runwareApiKey, cfg.runwareGeminiModel || RUNWARE_GEMINI_MODEL));
   if (cfg.openaiApiKey) chain.push(new OpenAiProvider(cfg.openaiApiKey, cfg.openaiModel || 'gpt-4o-mini'));
   if (chain.length === 0) return new MockProvider();
   return chain.length === 1 ? chain[0] : new FallbackProvider(chain, cfg.onError);
 }
 
+/** which model Bati talks with (BATI_BRAIN) */
+export type BatiBrain = 'haiku-runware' | 'claude-direct' | 'gemini';
+
 /**
- * Bati's conversation (client decision 2026-11-21): Claude Haiku 5.5, with the ordinary chain (Gemini) behind it for an
- * outage. Without an Anthropic key it is the ordinary chain, so the app keeps working until the key is set.
+ * Bati's conversation (client 2026-12-08, replacing 2026-11-21's direct key): Claude Haiku 5.5 through Runware, with the
+ * ordinary chain behind it for an outage; a web search and anything to look at or listen to (a YouTube link, a picture)
+ * go quietly to Gemini — Runware's first (one bill), Google's own behind it. `claude-direct` talks with Anthropic's own
+ * endpoint (ANTHROPIC_API_KEY); `gemini` is the ordinary chain alone. Without the key a brain needs, it is the ordinary
+ * chain, so the app keeps working.
  */
 export function createBuddyLlm(cfg: LlmConfig): LlmProvider {
   const base = createLlm(cfg);
-  if (!cfg.anthropicApiKey) return base;
-  const claude = new ClaudeProvider(cfg.anthropicApiKey, cfg.anthropicModel || undefined);
-  return base.name === 'mock' ? claude : new FallbackProvider([claude, base], cfg.onError);
+  const brain: BatiBrain = cfg.batiBrain ?? 'haiku-runware';
+  const model = cfg.haikuModel || cfg.anthropicModel || undefined;
+  const claude =
+    brain === 'gemini'
+      ? null
+      : brain === 'haiku-runware' && cfg.runwareApiKey
+        ? ClaudeProvider.runware(cfg.runwareApiKey, model)
+        : cfg.anthropicApiKey
+          ? new ClaudeProvider(cfg.anthropicApiKey, cfg.anthropicModel || undefined)
+          : null;
+  if (!claude) return base;
+  if (base.name === 'mock') return claude;
+  const talk = new FallbackProvider([claude, base], cfg.onError);
+  const look = cfg.runwareApiKey ? new FallbackProvider([new RunwareGeminiProvider(cfg.runwareApiKey, cfg.runwareGeminiModel || RUNWARE_GEMINI_MODEL), base], cfg.onError) : base;
+  return new BatiBrainProvider(talk, look);
 }
 
 /** Offline: the compass's fixed reads (a picture: a watercolour seaside at dusk; a song: a night-drive city pop) */
