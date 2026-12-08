@@ -2,6 +2,7 @@ import type { HomeWork } from '@obolo/shared';
 import { clamp, HOME_MAX, nextWork, type Heard } from './layout';
 import { makeBody, type Body, type FigureMotion, type FloorState } from './motion';
 import { BATI_PAD, batiBox } from './viewport';
+import { setsOn } from './setMode';
 
 /** the pop's bubble (the prototype's .bub): at most 62% of the screen wide, its middle kept within 24%–76% of the screen */
 export const BUBBLE = { maxW: 0.62, from: 0.24, to: 0.76, edge: 6 } as const;
@@ -26,6 +27,11 @@ export function bubbleX(x: number, w: number, W: number): number {
 
 /** the record on the home picture (fractions of the 9:16 picture; the prototype's REC) */
 export const REC = { cx: 0.481, cy: 0.702, rx: 0.574, ry: 0.1885 } as const;
+/** client 2026-12-08 (ホームの設計): the record on the repainted stage set (home-set saturn-p: a little higher, the DJ sofa in
+ * front of its lower left) — the kororins hop on this one while the set is on screen (setMode.ts) */
+export const REC_SET = { cx: 0.49, cy: 0.6, rx: 0.6, ry: 0.185 } as const;
+/** the home's record now: the set's while the repainted home is on screen, else the old picture's */
+export const homeRec = (): FloorRec => (setsOn() ? REC_SET : REC);
 /** the floor's ellipse on a W×H screen (px). The picture covers the screen, centred (the template's .stage) */
 export interface Floor {
   cx: number;
@@ -58,7 +64,7 @@ export function saturnStageTop(W: number, H: number): number | null {
  * kororins bunched in its middle under an empty sky. The home picture is drawn a little closer there (up to 1.32× on a
  * 9:19.5 phone, none on an iPad), the record's middle at about 60% of the screen, still covering the whole screen.
  */
-export const homeZoom = (W: number, H: number): number => (W > H ? 1 : clamp(H / W / 1.62, 1, 1.32));
+export const homeZoom = (W: number, H: number): number => (W > H || setsOn() ? 1 : clamp(H / W / 1.62, 1, 1.32));
 /** the home picture's box on a W×H screen (px): its size and its top-left corner */
 export function saturnHomeBox(W: number, H: number): { w: number; h: number; x0: number; y0: number } {
   const k = Math.max(W / 9, H / 16) * homeZoom(W, H);
@@ -67,17 +73,19 @@ export function saturnHomeBox(W: number, H: number): { w: number; h: number; x0:
   const top = saturnStageTop(W, H);
   if (top != null) return { w, h, x0: (W - w) / 2, y0: top };
   // the record's middle at 60% of the screen, the picture still covering it
-  const y0 = clamp(H * 0.6 - REC.cy * h, H - h, 0);
+  const y0 = clamp(H * 0.6 - homeRec().cy * h, H - h, 0);
   return { w, h, x0: (W - w) / 2, y0 };
 }
 /** a record floor on a 9:16 picture (fractions): the home's REC, or a plaza's landed scene (06) */
 export type FloorRec = { cx: number; cy: number; rx: number; ry: number };
 export function floorOf(W: number, H: number, rec: FloorRec = REC): Floor {
+  // the home's record (REC stands for it): the set's while the repainted home is on screen
+  if (rec === REC && !(W > H)) rec = homeRec();
   if (W > H && rec === REC) {
     const L = SATURN_LAND_FLOOR;
     return { cx: L.cx * W, cy: L.cy * H, rx: L.rx * W, ry: L.ry * H, W, H, k: kororinScale(W, H) };
   }
-  if (rec === REC) {
+  if (rec === REC || rec === REC_SET) {
     const b = saturnHomeBox(W, H);
     return { cx: b.x0 + rec.cx * b.w, cy: b.y0 + rec.cy * b.h, rx: rec.rx * b.w, ry: rec.ry * b.h, W, H, k: kororinScale(W, H) };
   }
