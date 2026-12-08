@@ -1,0 +1,733 @@
+{
+  "note": "依頼主 2026-12-08（バティの見た目 v2 の見本：4つの食べ物 × v1 / v2、Seedream 5.0 Flash＝本番のバティ誕生モデル）",
+  "dir": "../../../design/cast/bati-v2",
+  "png": false,
+  "always": "",
+  "redo": [],
+  "ledger": "design/cast/bati-v2/costs.md",
+  "budgetYen": 300,
+  "maxYen": 230,
+  "expectYen": 5,
+  "items": [
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-takoyaki-a-itazura",
+      "ja": "v2 たこ焼き たこ焼きだこ（itazura・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure cyan (#00FFFF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"たこ焼き\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a little octopus whose round head is a golden takoyaki ball with brown sauce and mayonnaise lines, dancing bonito flakes as hair, short pink octopus legs; its vibe is PLAYFUL AND MISCHIEVOUS: a cheeky grin, one eye winking, a sneaky tiptoe or hop; its accessory: a tiny tilted hood or a little crooked crown with a crescent on it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-takoyaki-a-kawaii",
+      "ja": "v2 たこ焼き つまようじハリネズミ（kawaii・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure cyan (#00FFFF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"たこ焼き\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round hedgehog whose body is a takoyaki ball, its spines made of little toothpicks each holding a tiny takoyaki, offering one with a smile; its vibe is CUTE AND CUDDLY: extra round and soft, sparkling big eyes, rosy cheeks, a happy little bounce; its accessory: a tiny star-tipped tail or a small soft moon-cloth scarf. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-takoyaki-a-fushigi",
+      "ja": "v2 たこ焼き あつあつたこ焼き忍者（fushigi・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure cyan (#00FFFF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"たこ焼き\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round little ninja whose body is a takoyaki ball, a strip of nori seaweed as the ninja mask, green aonori sprinkles, hiding but giving itself away with rising steam; its vibe is MYSTERIOUS AND DREAMY: floating a little above the ground, calm half-lidded glowing eyes, a soft aura; its accessory: a slowly orbiting ring of tiny glowing runes and star motes around it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-takoyaki-a-kakkoii",
+      "ja": "v2 たこ焼き まんまるたこ焼きすずめ（kakkoii・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure cyan (#00FFFF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"たこ焼き\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a puffed-up round sparrow whose body is a takoyaki ball, brown sauce cheeks, a mayonnaise zigzag on its chest, tiny bonito-flake feathers; its vibe is COOL AND SLEEK: a confident little smirk, a slightly sharper silhouette (still round and chibi), a small heroic pose; its accessory: a short flowing midnight-blue mini cape with a gold crescent clasp. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-takoyaki-b-itazura",
+      "ja": "v2 たこ焼き たこ焼きだこ（itazura・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure cyan (#00FFFF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"たこ焼き\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a little octopus whose round head is a golden takoyaki ball with brown sauce and mayonnaise lines, dancing bonito flakes as hair, short pink octopus legs; its vibe is PLAYFUL AND MISCHIEVOUS: a cheeky grin, one eye winking, a sneaky tiptoe or hop; its accessory: a tiny tilted hood or a little crooked crown with a crescent on it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-takoyaki-b-kawaii",
+      "ja": "v2 たこ焼き つまようじハリネズミ（kawaii・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure cyan (#00FFFF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"たこ焼き\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round hedgehog whose body is a takoyaki ball, its spines made of little toothpicks each holding a tiny takoyaki, offering one with a smile; its vibe is CUTE AND CUDDLY: extra round and soft, sparkling big eyes, rosy cheeks, a happy little bounce; its accessory: a tiny star-tipped tail or a small soft moon-cloth scarf. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-takoyaki-b-fushigi",
+      "ja": "v2 たこ焼き あつあつたこ焼き忍者（fushigi・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure cyan (#00FFFF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"たこ焼き\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round little ninja whose body is a takoyaki ball, a strip of nori seaweed as the ninja mask, green aonori sprinkles, hiding but giving itself away with rising steam; its vibe is MYSTERIOUS AND DREAMY: floating a little above the ground, calm half-lidded glowing eyes, a soft aura; its accessory: a slowly orbiting ring of tiny glowing runes and star motes around it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-takoyaki-b-kakkoii",
+      "ja": "v2 たこ焼き まんまるたこ焼きすずめ（kakkoii・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure cyan (#00FFFF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"たこ焼き\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a puffed-up round sparrow whose body is a takoyaki ball, brown sauce cheeks, a mayonnaise zigzag on its chest, tiny bonito-flake feathers; its vibe is COOL AND SLEEK: a confident little smirk, a slightly sharper silhouette (still round and chibi), a small heroic pose; its accessory: a short flowing midnight-blue mini cape with a gold crescent clasp. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-melonpan-a-itazura",
+      "ja": "v2 メロンパン メロンパンハリネズミ（itazura・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"メロンパン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round hedgehog whose spines are small soft pieces of the food, offering one with a smile; its vibe is PLAYFUL AND MISCHIEVOUS: a cheeky grin, one eye winking, a sneaky tiptoe or hop; its accessory: a tiny tilted hood or a little crooked crown with a crescent on it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-melonpan-a-fushigi",
+      "ja": "v2 メロンパン メロンパンふくろう（fushigi・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"メロンパン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round little owl with big round eyes and small ear tufts, looking wise but sleepy; its vibe is MYSTERIOUS AND DREAMY: floating a little above the ground, calm half-lidded glowing eyes, a soft aura; its accessory: a slowly orbiting ring of tiny glowing runes and star motes around it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-melonpan-a-kawaii",
+      "ja": "v2 メロンパン メロンパンうさぎ（kawaii・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"メロンパン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a little rabbit with long floppy ears and a round fluffy tail, hopping; its vibe is CUTE AND CUDDLY: extra round and soft, sparkling big eyes, rosy cheeks, a happy little bounce; its accessory: a tiny star-tipped tail or a small soft moon-cloth scarf. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-melonpan-a-kakkoii",
+      "ja": "v2 メロンパン メロンパンドラゴン（kakkoii・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"メロンパン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a small chubby baby dragon with two tiny stubby wings and a short round tail, puffing a little curl of steam instead of fire; its vibe is COOL AND SLEEK: a confident little smirk, a slightly sharper silhouette (still round and chibi), a small heroic pose; its accessory: a short flowing midnight-blue mini cape with a gold crescent clasp. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-melonpan-b-itazura",
+      "ja": "v2 メロンパン メロンパンハリネズミ（itazura・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"メロンパン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round hedgehog whose spines are small soft pieces of the food, offering one with a smile; its vibe is PLAYFUL AND MISCHIEVOUS: a cheeky grin, one eye winking, a sneaky tiptoe or hop; its accessory: a tiny tilted hood or a little crooked crown with a crescent on it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-melonpan-b-fushigi",
+      "ja": "v2 メロンパン メロンパンふくろう（fushigi・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"メロンパン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round little owl with big round eyes and small ear tufts, looking wise but sleepy; its vibe is MYSTERIOUS AND DREAMY: floating a little above the ground, calm half-lidded glowing eyes, a soft aura; its accessory: a slowly orbiting ring of tiny glowing runes and star motes around it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-melonpan-b-kawaii",
+      "ja": "v2 メロンパン メロンパンうさぎ（kawaii・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"メロンパン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a little rabbit with long floppy ears and a round fluffy tail, hopping; its vibe is CUTE AND CUDDLY: extra round and soft, sparkling big eyes, rosy cheeks, a happy little bounce; its accessory: a tiny star-tipped tail or a small soft moon-cloth scarf. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-melonpan-b-kakkoii",
+      "ja": "v2 メロンパン メロンパンドラゴン（kakkoii・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"メロンパン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a small chubby baby dragon with two tiny stubby wings and a short round tail, puffing a little curl of steam instead of fire; its vibe is COOL AND SLEEK: a confident little smirk, a slightly sharper silhouette (still round and chibi), a small heroic pose; its accessory: a short flowing midnight-blue mini cape with a gold crescent clasp. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-daifuku-a-itazura",
+      "ja": "v2 いちご大福 いちご大福ハリネズミ（itazura・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"いちご大福\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round hedgehog whose spines are small soft pieces of the food, offering one with a smile; its vibe is PLAYFUL AND MISCHIEVOUS: a cheeky grin, one eye winking, a sneaky tiptoe or hop; its accessory: a tiny tilted hood or a little crooked crown with a crescent on it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-daifuku-a-kakkoii",
+      "ja": "v2 いちご大福 いちご大福の騎士（kakkoii・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"いちご大福\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a tiny brave knight in rounded armour, a round cookie shield and a little silver spoon held up like a sword; its vibe is COOL AND SLEEK: a confident little smirk, a slightly sharper silhouette (still round and chibi), a small heroic pose; its accessory: a short flowing midnight-blue mini cape with a gold crescent clasp. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-daifuku-a-kawaii",
+      "ja": "v2 いちご大福 ぷるぷるいちご大福スライム（kawaii・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"いちご大福\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a jiggly round blob creature, wider at the bottom, with two tiny nub arms, wobbling happily; its vibe is CUTE AND CUDDLY: extra round and soft, sparkling big eyes, rosy cheeks, a happy little bounce; its accessory: a tiny star-tipped tail or a small soft moon-cloth scarf. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-daifuku-a-fushigi",
+      "ja": "v2 いちご大福 いちご大福ぎつね（fushigi・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"いちご大福\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a little fox with a big fluffy tail and pointed ears, grinning; its vibe is MYSTERIOUS AND DREAMY: floating a little above the ground, calm half-lidded glowing eyes, a soft aura; its accessory: a slowly orbiting ring of tiny glowing runes and star motes around it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-daifuku-b-itazura",
+      "ja": "v2 いちご大福 いちご大福ハリネズミ（itazura・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"いちご大福\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round hedgehog whose spines are small soft pieces of the food, offering one with a smile; its vibe is PLAYFUL AND MISCHIEVOUS: a cheeky grin, one eye winking, a sneaky tiptoe or hop; its accessory: a tiny tilted hood or a little crooked crown with a crescent on it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-daifuku-b-kakkoii",
+      "ja": "v2 いちご大福 いちご大福の騎士（kakkoii・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"いちご大福\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a tiny brave knight in rounded armour, a round cookie shield and a little silver spoon held up like a sword; its vibe is COOL AND SLEEK: a confident little smirk, a slightly sharper silhouette (still round and chibi), a small heroic pose; its accessory: a short flowing midnight-blue mini cape with a gold crescent clasp. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-daifuku-b-kawaii",
+      "ja": "v2 いちご大福 ぷるぷるいちご大福スライム（kawaii・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"いちご大福\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a jiggly round blob creature, wider at the bottom, with two tiny nub arms, wobbling happily; its vibe is CUTE AND CUDDLY: extra round and soft, sparkling big eyes, rosy cheeks, a happy little bounce; its accessory: a tiny star-tipped tail or a small soft moon-cloth scarf. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-daifuku-b-fushigi",
+      "ja": "v2 いちご大福 いちご大福ぎつね（fushigi・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"いちご大福\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a little fox with a big fluffy tail and pointed ears, grinning; its vibe is MYSTERIOUS AND DREAMY: floating a little above the ground, calm half-lidded glowing eyes, a soft aura; its accessory: a slowly orbiting ring of tiny glowing runes and star motes around it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-ramen-a-kakkoii",
+      "ja": "v2 ラーメン ずるずるラーメン龍（kakkoii・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure magenta (#FF00FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"ラーメン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a cute Eastern-style dragon whose long body is curly ramen noodles, a naruto swirl on its forehead, menma whiskers, its tail still dipped in a bowl; its vibe is COOL AND SLEEK: a confident little smirk, a slightly sharper silhouette (still round and chibi), a small heroic pose; its accessory: a short flowing midnight-blue mini cape with a gold crescent clasp. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-ramen-a-itazura",
+      "ja": "v2 ラーメン なるとほっぺのねこ（itazura・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure magenta (#FF00FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"ラーメン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a little cat with naruto fish-cake swirl cheeks, wearing a ramen bowl as a hat with noodles hanging like hair; its vibe is PLAYFUL AND MISCHIEVOUS: a cheeky grin, one eye winking, a sneaky tiptoe or hop; its accessory: a tiny tilted hood or a little crooked crown with a crescent on it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-ramen-a-fushigi",
+      "ja": "v2 ラーメン チャーシューこうらのかめ（fushigi・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure magenta (#FF00FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"ラーメン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a small turtle whose shell is a big slice of chashu pork, a nori sheet as a little cape, slow and proud; its vibe is MYSTERIOUS AND DREAMY: floating a little above the ground, calm half-lidded glowing eyes, a soft aura; its accessory: a slowly orbiting ring of tiny glowing runes and star motes around it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-ramen-a-kawaii",
+      "ja": "v2 ラーメン 煮たまごひよこ（kawaii・coral pink）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure magenta (#FF00FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"ラーメン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a chick hatching from a soft-boiled ramen egg (ajitama), the jammy orange yolk as its body, half-asleep eyes; its vibe is CUTE AND CUDDLY: extra round and soft, sparkling big eyes, rosy cheeks, a happy little bounce; its accessory: a tiny star-tipped tail or a small soft moon-cloth scarf. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small coral pink accent. A tiny Saturn-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-ramen-b-kakkoii",
+      "ja": "v2 ラーメン ずるずるラーメン龍（kakkoii・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure magenta (#FF00FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"ラーメン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a cute Eastern-style dragon whose long body is curly ramen noodles, a naruto swirl on its forehead, menma whiskers, its tail still dipped in a bowl; its vibe is COOL AND SLEEK: a confident little smirk, a slightly sharper silhouette (still round and chibi), a small heroic pose; its accessory: a short flowing midnight-blue mini cape with a gold crescent clasp. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-ramen-b-itazura",
+      "ja": "v2 ラーメン なるとほっぺのねこ（itazura・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure magenta (#FF00FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"ラーメン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a little cat with naruto fish-cake swirl cheeks, wearing a ramen bowl as a hat with noodles hanging like hair; its vibe is PLAYFUL AND MISCHIEVOUS: a cheeky grin, one eye winking, a sneaky tiptoe or hop; its accessory: a tiny tilted hood or a little crooked crown with a crescent on it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-ramen-b-fushigi",
+      "ja": "v2 ラーメン チャーシューこうらのかめ（fushigi・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure magenta (#FF00FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"ラーメン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a small turtle whose shell is a big slice of chashu pork, a nori sheet as a little cape, slow and proud; its vibe is MYSTERIOUS AND DREAMY: floating a little above the ground, calm half-lidded glowing eyes, a soft aura; its accessory: a slowly orbiting ring of tiny glowing runes and star motes around it. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v2-ramen-b-kawaii",
+      "ja": "v2 ラーメン 煮たまごひよこ（kawaii・teal）",
+      "prompt": "Rules: ONE single cute original mascot creature, a little moon familiar, full body head to toe, facing the viewer, centred with space around it, on a perfectly flat, solid pure magenta (#FF00FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Exactly 2 heads tall (chibi): a big round head, a small soft body, short stubby limbs, big expressive eyes. No gender cues: neither boyish nor girlish, no makeup, no beard. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"ラーメン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a chick hatching from a soft-boiled ramen egg (ajitama), the jammy orange yolk as its body, half-asleep eyes; its vibe is CUTE AND CUDDLY: extra round and soft, sparkling big eyes, rosy cheeks, a happy little bounce; its accessory: a tiny star-tipped tail or a small soft moon-cloth scarf. Moon familiar marks (keep them small and tasteful, the food stays the star): softly glowing eyes with a gentle inner light, a tiny glowing crescent-moon rune mark on its forehead or chest, and one small moon-temple accessory as described. The accessory carries a small teal accent. A tiny Neptune-planet motif on the accessory. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — clean confident line art, lush soft painterly colour, luminous highlights, a soft silver-blue moonlit rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-takoyaki-octopus",
+      "ja": "v1 たこ焼き たこ焼きだこ",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure cyan (#00FFFF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"たこ焼き\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a little octopus whose round head is a golden takoyaki ball with brown sauce and mayonnaise lines, dancing bonito flakes as hair, short pink octopus legs. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-takoyaki-hedgehog",
+      "ja": "v1 たこ焼き つまようじハリネズミ",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure cyan (#00FFFF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"たこ焼き\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round hedgehog whose body is a takoyaki ball, its spines made of little toothpicks each holding a tiny takoyaki, offering one with a smile. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-takoyaki-ninja",
+      "ja": "v1 たこ焼き あつあつたこ焼き忍者",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure cyan (#00FFFF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"たこ焼き\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round little ninja whose body is a takoyaki ball, a strip of nori seaweed as the ninja mask, green aonori sprinkles, hiding but giving itself away with rising steam. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-takoyaki-sparrow",
+      "ja": "v1 たこ焼き まんまるたこ焼きすずめ",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure cyan (#00FFFF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"たこ焼き\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a puffed-up round sparrow whose body is a takoyaki ball, brown sauce cheeks, a mayonnaise zigzag on its chest, tiny bonito-flake feathers. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-melonpan-hedgehog",
+      "ja": "v1 メロンパン メロンパンハリネズミ",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"メロンパン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round hedgehog whose spines are small soft pieces of the food, offering one with a smile. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-melonpan-owl",
+      "ja": "v1 メロンパン メロンパンふくろう",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"メロンパン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round little owl with big round eyes and small ear tufts, looking wise but sleepy. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-melonpan-rabbit",
+      "ja": "v1 メロンパン メロンパンうさぎ",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"メロンパン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a little rabbit with long floppy ears and a round fluffy tail, hopping. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-melonpan-dragon",
+      "ja": "v1 メロンパン メロンパンドラゴン",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"メロンパン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a small chubby baby dragon with two tiny stubby wings and a short round tail, puffing a little curl of steam instead of fire. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-daifuku-hedgehog",
+      "ja": "v1 いちご大福 いちご大福ハリネズミ",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"いちご大福\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a round hedgehog whose spines are small soft pieces of the food, offering one with a smile. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-daifuku-knight",
+      "ja": "v1 いちご大福 いちご大福の騎士",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"いちご大福\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a tiny brave knight in rounded armour, a round cookie shield and a little silver spoon held up like a sword. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-daifuku-slime",
+      "ja": "v1 いちご大福 ぷるぷるいちご大福スライム",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"いちご大福\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a jiggly round blob creature, wider at the bottom, with two tiny nub arms, wobbling happily. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-daifuku-fox",
+      "ja": "v1 いちご大福 いちご大福ぎつね",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure chroma-key blue (#0000FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"いちご大福\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a little fox with a big fluffy tail and pointed ears, grinning. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-ramen-ryu",
+      "ja": "v1 ラーメン ずるずるラーメン龍",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure magenta (#FF00FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"ラーメン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a cute Eastern-style dragon whose long body is curly ramen noodles, a naruto swirl on its forehead, menma whiskers, its tail still dipped in a bowl. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-ramen-cat",
+      "ja": "v1 ラーメン なるとほっぺのねこ",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure magenta (#FF00FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"ラーメン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a little cat with naruto fish-cake swirl cheeks, wearing a ramen bowl as a hat with noodles hanging like hair. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-ramen-turtle",
+      "ja": "v1 ラーメン チャーシューこうらのかめ",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure magenta (#FF00FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"ラーメン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a small turtle whose shell is a big slice of chashu pork, a nori sheet as a little cape, slow and proud. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    },
+    {
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        768,
+        768
+      ],
+      "always": false,
+      "refs": [],
+      "cut": true,
+      "id": "v1-ramen-chick",
+      "ja": "v1 ラーメン 煮たまごひよこ",
+      "prompt": "Rules: ONE single cute original mascot creature, full body head to toe, standing, facing the viewer, centred with space around it, on a perfectly flat, solid pure magenta (#FF00FF) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. About 2 to 2.5 heads tall: a big round head, a small soft body, short stubby limbs; big friendly eyes, happy and a little silly. Cute and kind, absolutely nothing scary: no sharp teeth, no angry face, no weapons, no blood. NO writing anywhere: no text, letters, numbers, logo or watermark. Not any existing character, mascot or brand. No frame, no white outline or sticker border. The creature is the food \"ラーメン\" itself turned into a living partner character (the food's own shapes, colours and texture are its body): a chick hatching from a soft-boiled ramen egg (ajitama), the jammy orange yolk as its body, half-asleep eyes. Style: a Japanese 2D anime feature film with \"kami-sakuga\" quality — fine expressive hand-drawn line art, lush soft painterly colour, luminous highlights and a gentle warm rim light. NOT 3D, NOT a toy or clay figure, NOT a western cartoon."
+    }
+  ]
+}

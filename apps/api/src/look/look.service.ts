@@ -1,6 +1,6 @@
 import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { decideBatiPersona, decideBatiWish, moderateLookWish, rewriteBatiLines, withAgeBand, withTouch, batiPrompt, batiFormPrompt, decideBatiForms, foodNameOf, keyedBackground, batiRestylePrompt, batiSeedRule, butterflyPrompt, stickerArtPrompt, type GeneratedImage, type ImageProvider, type LlmProvider, moderateText, neoFromPhotoPrompt, neoFromReferencePrompt, neoAnimalPrompt, neoLookPrompt, neoMorePrompt, neoOmakasePrompt, neoWordsPrompt, kororinPicPrompt, refineLookPrompt } from '@obolo/ai';
+import { decideBatiPersona, decideBatiWish, moderateLookWish, rewriteBatiLines, withAgeBand, withTouch, batiPrompt, batiFormPrompt, batiFormPromptV2, decideBatiForms, decideBatiFormsV2, type BatiFormPlan, type BatiFormPlanV2, foodNameOf, keyedBackground, batiRestylePrompt, batiSeedRule, butterflyPrompt, stickerArtPrompt, type GeneratedImage, type ImageProvider, type LlmProvider, moderateText, neoFromPhotoPrompt, neoFromReferencePrompt, neoAnimalPrompt, neoLookPrompt, neoMorePrompt, neoOmakasePrompt, neoWordsPrompt, kororinPicPrompt, refineLookPrompt } from '@obolo/ai';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
@@ -8,7 +8,7 @@ import type { BackgroundRemover } from '@obolo/ai';
 import { cutByModel, cutLadder, cutPicture, ladderRecord, llmCutJudge, type LadderResult } from '../media/cutting';
 import { KORORIN_BASE, keyForWords, keysClearOf } from '../media/matte';
 import { chooseKey, cutoutKey, FLAT_MIN, KEY_WORDS, keyFlatness, onKey, rankKeys, rekeyPrompt, type KeyName } from '../media/keying';
-import { ageBand, BATI_BIRTH_FORMS, type BatiFormView, BATI_SEED_QUESTION, BATI_WISH_REFUSE, batiEggState, BATI_RESTYLE_TOUCHES, LOOK_HISTORY_MAX, BATI_MAX, BATI_SCRIPT_LINES, batiSeedKind, type BatiEggKind, type BatiNewHatchBody, type BatiSpeechBody, BATI_FACES, BATI_MAGIC_PER_DAY, BATI_RESTYLE_PER_DAY, type BatiRestyleResult, type BatiFace, JOURNEY_DONE, type MakeKind, type MakeConfirm, type SpellTag, spellKey, spellPrompt, type StickerArtBody, type BatiEggBody, type Me, type NeoLookBody, type NeoLookResult, type PuniPicBody, type PuniPicResult, type RefineLookBody, SELF_TALK_FACES, TALK_FACES, type TalkExpression, type TalkFace, type TalkLook } from '@obolo/shared';
+import { ageBand, BATI_BIRTH_FORMS, type BatiFormView, BATI_SEED_QUESTION, BATI_WISH_REFUSE, batiEggState, BATI_RESTYLE_TOUCHES, LOOK_HISTORY_MAX, BATI_MAX, BATI_SCRIPT_LINES, batiSeedKind, type BatiEggKind, type BatiNewHatchBody, type BatiSpeechBody, BATI_FACES, BATI_FACES_V2, BATI_MAGIC_PER_DAY, BATI_RESTYLE_PER_DAY, type BatiRestyleResult, type BatiFace, JOURNEY_DONE, type MakeKind, type MakeConfirm, type SpellTag, spellKey, spellPrompt, type StickerArtBody, type BatiEggBody, type Me, type NeoLookBody, type NeoLookResult, type PuniPicBody, type PuniPicResult, type RefineLookBody, SELF_TALK_FACES, TALK_FACES, type TalkExpression, type TalkFace, type TalkLook } from '@obolo/shared';
 import { eq } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
@@ -109,6 +109,8 @@ const FACE_WORDS: Record<BatiFace, string> = {
   sad: 'a slightly sad, droopy face, eyebrows tilted, mouth a small frown',
   // test 1, E: "half closed" read as grumpy, with teeth, like an old cat
   yawn: 'a cute sleepy yawn: both eyes fully closed as soft curved lines, a small round open mouth with no teeth, a tiny tear at the corner of one eye, one paw near the mouth, cosy and sweet',
+  // client 2026-12-08 (BATI_GEN=v2): the talking icons' fifth feeling
+  shy: 'a shy, bashful face: cheeks blushing pink, eyes looking a little aside, a small embarrassed smile, both little paws held together in front of its chest',
 };
 const BATI_FACE_PROMPT = (f: BatiFace, key: KeyName) =>
   `Edit the first picture: keep the same creature exactly — the same body, colours, materials, size, framing and light, on ${keyedBackground(KEY_WORDS[key])} — and change only its expression to ${FACE_WORDS[f]}. A small natural change of pose that fits the expression is fine. Cute, kids-friendly. No text, no letters.`;
@@ -1156,12 +1158,15 @@ export class LookService {
     const seed = u.batiFood ?? '';
     const kind = paintKind(activeBati(u)?.seedKind);
     const t0 = Date.now();
-    const { forms: plans, by } = await decideBatiForms(this.llm, seed, kind);
+    // client 2026-12-08 (BATI_GEN=v2): the same food-born forms, each with its vibe and the moon familiar's marks
+    const v2 = this.cfg?.BATI_GEN === 'v2';
+    const { forms: plans, by }: { forms: (BatiFormPlan | BatiFormPlanV2)[]; by: string } = v2 ? await decideBatiFormsV2(this.llm, seed, kind) : await decideBatiForms(this.llm, seed, kind);
+    const promptOf = (p: BatiFormPlan | BatiFormPlanV2) => ('vibe' in p ? batiFormPromptV2(seed, p, KEY_WORDS[p.key], kind) : batiFormPrompt(seed, p, KEY_WORDS[p.key], kind));
     const made = await Promise.all(
       plans.map(async (p, i): Promise<BatiFormView | null> => {
         for (let k = 0; k < 2; k++) {
           try {
-            const img = await this.birth.generate(batiFormPrompt(seed, p, KEY_WORDS[p.key], kind), i + BATI_BIRTH_FORMS * k, []);
+            const img = await this.birth.generate(promptOf(p), i + BATI_BIRTH_FORMS * k, []);
             const cut = await this.cutOrNothing(img, 768, p.key, `bati form ${p.id} of ${userId}`);
             if (!cut.png) throw new Error(`cut-out failed (${cut.record})`);
             const m = await this.media.storeImage(userId, 'bati', 'image/png', cut.png, origin);
@@ -1266,7 +1271,7 @@ export class LookService {
     })();
     // client 2026-11-27: a face whose cut-out failed every retry for this picture is not painted again and again
     const failed = cutFailsOf((u.onboardingJson as Record<string, string> | null)?.[BATI_FACES_CUTFAIL], u.batiImageUrl);
-    const todo = BATI_FACES.filter((f) => !have[f] && !failed[f]);
+    const todo = (this.cfg?.BATI_GEN === 'v2' ? BATI_FACES_V2 : BATI_FACES).filter((f) => !have[f] && !failed[f]);
     if (!todo.length) return toMe(u);
     const png = await this.media.bytesByUrl(userId, u.batiImageUrl);
     if (!png) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Bati picture not found');

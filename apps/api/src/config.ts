@@ -91,6 +91,12 @@ const Env = z.object({
   ART_MODEL: z.string().optional(),
   LOOK_MODEL: z.string().default('runware:400@4'),
   BATI_MODEL: z.string().default('bytedance:seedream@5.0-flash'),
+  /**
+   * Client 2026-12-08: how a {bati} is born. v1 = the food gacha as it was (four food × creature forms); v2 = the same
+   * food-born forms with the shared moon-familiar marks, no gender and four vibes (かわいい / かっこいい / ふしぎ /
+   * いたずら), and a 'shy' face on the expression sheet. Off (v1) until the client picks it.
+   */
+  BATI_GEN: z.enum(['v1', 'v2']).default('v1'),
   KORORIN_MODEL: z.string().default('runware:400@4'),
   /** client 2026-11-25 (art/lab/runware-planet-avatar): the member's planet figures — the Saturn chibi on FLUX.2 klein 4B, the Saturn ball and the seven planets' chibis on Qwen-Image 2.1 Turbo */
   SATURN_CHIBI_MODEL: z.string().default('runware:400@4'),

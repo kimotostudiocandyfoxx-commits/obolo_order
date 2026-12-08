@@ -237,7 +237,12 @@ export interface BatiSummary {
   createdAt: string;
 }
 export const BATI_FACES = ['smile', 'sparkle', 'surprise', 'think', 'sad', 'yawn'] as const;
-export type BatiFace = (typeof BATI_FACES)[number];
+/**
+ * Client 2026-12-08 (Bati v2, BATI_GEN=v2): the expression sheet adds 'shy' (照れ) — the talking icons' five feelings are
+ * happy = smile, excited = sparkle, surprised = surprise, thinking = think, shy = shy. v1 keeps its six.
+ */
+export const BATI_FACES_V2 = [...BATI_FACES, 'shy'] as const;
+export type BatiFace = (typeof BATI_FACES_V2)[number];
 
 export interface NeoLookCandidate {
   id: string;
