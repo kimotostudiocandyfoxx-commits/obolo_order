@@ -163,6 +163,39 @@ add("scene-drivein", "見本：火星ドライブイン（人間ユーザー3人
     "ears and sunglasses. Lit by the screen's blue glow from above and magenta neon rim light from the deck. " + NEW + " Vertical 9:16.",
     ["design/style-samples/before/mars-phone.jpg", f"{D}/new-fig-d.jpg", f"{D}/new-fig-a.jpg", f"{D}/new-fig-b.jpg"], quality="high")
 
+# Round 2 (review of round 1): the hood's shadow lost the hair colour (19: blond → brown) and every figure fell back to the
+# same black clothes. A short caption of the LOOK (what an image-captioning LLM would write from the profile look — the
+# app never keeps the photo) is added to the prompt, and the hood sits back so the hair shows. Note: 20's teal streak was
+# already lost in the current look itself, so no figure can bring it back from the look alone.
+CAPTION = {
+    "a": "long straight black hair with see-through bangs falling past the shoulders, a pastel lilac hoodie under the soft pink cloak, cat ears",
+    "b": "short messy dark brown hair, a grey hoodie under the deep blue cloak, soft dog ears, a slim face",
+    "c": "a short ash-pink bob, a cream knit cardigan over a white top, black shorts, a violet cloak with white lining, long rabbit ears",
+    "d": "medium-length BLEACHED BLOND hair parted in the middle (bright pale blond, clearly visible), a black hoodie with a silver chain necklace under the crimson cloak with gold lining, tall fox ears",
+    "e": "a sleek jaw-length black wolf cut, a black high-neck top under the emerald cloak with black lining, feathered ear tufts, a narrow neat face",
+}
+SHOW_HAIR = " The hood sits pushed back a little so the hairstyle, fringe and HAIR COLOUR are clearly visible. The clothes under the cloak are exactly as described, not plain black."
+for i, cap in CAPTION.items():
+    add(f"mini2-{i}", f"新ミニ（2回目・見た目の説明つき）{i}", V,
+        NEW_MINI.replace("IDENTITY IS THE MOST IMPORTANT RULE:", f"This person: {cap}. IDENTITY IS THE MOST IMPORTANT RULE:") + SHOW_HAIR,
+        [f"{D}/look-{i}.jpg"], cut=True)
+    add(f"fig2-{i}", f"新ショーフィギュア（2回目・見た目の説明つき）{i}", V,
+        NEW_FIG.replace("IDENTITY IS THE MOST IMPORTANT RULE:", f"This person: {cap}. IDENTITY IS THE MOST IMPORTANT RULE:") + SHOW_HAIR,
+        [f"{D}/look-{i}.jpg"], cut=True)
+add("open2-d", "参考：フードとサングラスを外したら d（2回目）", V,
+    OPEN.replace("IDENTITY IS THE MOST IMPORTANT RULE:", f"This person: {CAPTION['d']}. IDENTITY IS THE MOST IMPORTANT RULE:"),
+    [f"{D}/fig2-d.jpg", f"{D}/look-d.jpg"], cut=True)
+add("scene-drivein2", "見本：火星ドライブイン（人間ユーザー3人・2回目）", V,
+    "Redraw this Mars sky drive-in theater scene (the first attached picture is the current screen, keep its composition): a neon sci-fi city "
+    "on Mars at night under a crimson starry sky with a huge red planet, a grand art-deco movie screen with a gold frame and marquee bulbs "
+    "floating high in the middle showing a glowing blue fantasy city film still, a projector beam with floating dust, a glossy reflective "
+    "neon deck. In the lower half, THREE DIFFERENT people stand side by side at the SAME size on three glowing neon hover discs, facing the "
+    "viewer in a three-quarter view, relaxed cool standing poses (no sitting), drawn as stylish 4.5-heads-tall anime show figures: centre the "
+    f"person of the SECOND attached picture ({CAPTION['d']}), left the person of the THIRD ({CAPTION['a']}), right the person of the FOURTH "
+    f"({CAPTION['b']}) — each clearly a different person with their own hair colour and cloak colour, animal ears and gold sunglasses. "
+    "Lit by the screen's blue glow from above and magenta neon rim light from the deck. " + NEW + " Vertical 9:16.",
+    ["design/style-samples/before/mars-phone.jpg", f"{D}/fig2-d.jpg", f"{D}/fig2-a.jpg", f"{D}/fig2-b.jpg"], quality="high")
+
 q = {
     "note": "依頼主 2026-12-08：人間のユーザーでおすすめのタッチを試す。架空の5人（合成の人物）。いまの作り方（ネオの見た目→土星ミニ・天王星フィギュア）と、"
     "新しい2頭身ミニ・4.5頭身ショーフィギュアを並べる。見本だけでアプリは使わない。",

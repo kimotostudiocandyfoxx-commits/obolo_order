@@ -605,6 +605,225 @@
       ],
       "prompt": "Redraw this Mars sky drive-in theater scene (the first attached picture is the current screen, keep its composition): a neon sci-fi city on Mars at night under a crimson starry sky with a huge red planet, a grand art-deco movie screen with a gold frame and marquee bulbs floating high in the middle showing a glowing blue fantasy city film still, a projector beam with floating dust, a glossy reflective neon deck. In front, three people ride glowing neon hover discs, FACING THE VIEWER in a three-quarter view (we see their faces), each in a cool relaxed pose, drawn as stylish 4.5-heads-tall anime show figures: centre front the person of the SECOND attached picture, left the person of the THIRD, right the person of the FOURTH — each exactly the same person, outfit, hooded cloak in their own colour, animal ears and sunglasses. Lit by the screen's blue glow from above and magenta neon rim light from the deck. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. Vertical 9:16.",
       "quality": "high"
+    },
+    {
+      "id": "mini2-a",
+      "ja": "新ミニ（2回目・見た目の説明つき）a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-a.jpg"
+      ],
+      "prompt": "A 2-heads-tall mini character of this person: a big head (about half the height) and a small soft body, cute but still stylish — like premium official chibi art of a popular anime. Full body, standing, facing the viewer, a happy little wave. This person: long straight black hair with see-through bangs falling past the shoulders, a pastel lilac hoodie under the soft pink cloak, cat ears. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background. The hood sits pushed back a little so the hairstyle, fringe and HAIR COLOUR are clearly visible. The clothes under the cloak are exactly as described, not plain black.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "fig2-a",
+      "ja": "新ショーフィギュア（2回目・見た目の説明つき）a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-a.jpg"
+      ],
+      "prompt": "A full-body SHOW FIGURE of this person in stylish anime proportions about 4.5 head-heights tall (a slightly large head, long legs, slim fashionable body — like a modern idol / rhythm game character card, cooler and more grown-up than a chibi, not realistic). Standing in a confident cool pose, front three-quarter view, the cloak flowing a little, one hand doing a small peace sign or adjusting the sunglasses. This person: long straight black hair with see-through bangs falling past the shoulders, a pastel lilac hoodie under the soft pink cloak, cat ears. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. Soft neutral studio light with a gentle warm rim light. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background. The hood sits pushed back a little so the hairstyle, fringe and HAIR COLOUR are clearly visible. The clothes under the cloak are exactly as described, not plain black.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "mini2-b",
+      "ja": "新ミニ（2回目・見た目の説明つき）b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-b.jpg"
+      ],
+      "prompt": "A 2-heads-tall mini character of this person: a big head (about half the height) and a small soft body, cute but still stylish — like premium official chibi art of a popular anime. Full body, standing, facing the viewer, a happy little wave. This person: short messy dark brown hair, a grey hoodie under the deep blue cloak, soft dog ears, a slim face. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background. The hood sits pushed back a little so the hairstyle, fringe and HAIR COLOUR are clearly visible. The clothes under the cloak are exactly as described, not plain black.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "fig2-b",
+      "ja": "新ショーフィギュア（2回目・見た目の説明つき）b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-b.jpg"
+      ],
+      "prompt": "A full-body SHOW FIGURE of this person in stylish anime proportions about 4.5 head-heights tall (a slightly large head, long legs, slim fashionable body — like a modern idol / rhythm game character card, cooler and more grown-up than a chibi, not realistic). Standing in a confident cool pose, front three-quarter view, the cloak flowing a little, one hand doing a small peace sign or adjusting the sunglasses. This person: short messy dark brown hair, a grey hoodie under the deep blue cloak, soft dog ears, a slim face. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. Soft neutral studio light with a gentle warm rim light. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background. The hood sits pushed back a little so the hairstyle, fringe and HAIR COLOUR are clearly visible. The clothes under the cloak are exactly as described, not plain black.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "mini2-c",
+      "ja": "新ミニ（2回目・見た目の説明つき）c",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-c.jpg"
+      ],
+      "prompt": "A 2-heads-tall mini character of this person: a big head (about half the height) and a small soft body, cute but still stylish — like premium official chibi art of a popular anime. Full body, standing, facing the viewer, a happy little wave. This person: a short ash-pink bob, a cream knit cardigan over a white top, black shorts, a violet cloak with white lining, long rabbit ears. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background. The hood sits pushed back a little so the hairstyle, fringe and HAIR COLOUR are clearly visible. The clothes under the cloak are exactly as described, not plain black.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "fig2-c",
+      "ja": "新ショーフィギュア（2回目・見た目の説明つき）c",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-c.jpg"
+      ],
+      "prompt": "A full-body SHOW FIGURE of this person in stylish anime proportions about 4.5 head-heights tall (a slightly large head, long legs, slim fashionable body — like a modern idol / rhythm game character card, cooler and more grown-up than a chibi, not realistic). Standing in a confident cool pose, front three-quarter view, the cloak flowing a little, one hand doing a small peace sign or adjusting the sunglasses. This person: a short ash-pink bob, a cream knit cardigan over a white top, black shorts, a violet cloak with white lining, long rabbit ears. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. Soft neutral studio light with a gentle warm rim light. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background. The hood sits pushed back a little so the hairstyle, fringe and HAIR COLOUR are clearly visible. The clothes under the cloak are exactly as described, not plain black.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "mini2-d",
+      "ja": "新ミニ（2回目・見た目の説明つき）d",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-d.jpg"
+      ],
+      "prompt": "A 2-heads-tall mini character of this person: a big head (about half the height) and a small soft body, cute but still stylish — like premium official chibi art of a popular anime. Full body, standing, facing the viewer, a happy little wave. This person: medium-length BLEACHED BLOND hair parted in the middle (bright pale blond, clearly visible), a black hoodie with a silver chain necklace under the crimson cloak with gold lining, tall fox ears. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background. The hood sits pushed back a little so the hairstyle, fringe and HAIR COLOUR are clearly visible. The clothes under the cloak are exactly as described, not plain black.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "fig2-d",
+      "ja": "新ショーフィギュア（2回目・見た目の説明つき）d",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-d.jpg"
+      ],
+      "prompt": "A full-body SHOW FIGURE of this person in stylish anime proportions about 4.5 head-heights tall (a slightly large head, long legs, slim fashionable body — like a modern idol / rhythm game character card, cooler and more grown-up than a chibi, not realistic). Standing in a confident cool pose, front three-quarter view, the cloak flowing a little, one hand doing a small peace sign or adjusting the sunglasses. This person: medium-length BLEACHED BLOND hair parted in the middle (bright pale blond, clearly visible), a black hoodie with a silver chain necklace under the crimson cloak with gold lining, tall fox ears. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. Soft neutral studio light with a gentle warm rim light. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background. The hood sits pushed back a little so the hairstyle, fringe and HAIR COLOUR are clearly visible. The clothes under the cloak are exactly as described, not plain black.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "mini2-e",
+      "ja": "新ミニ（2回目・見た目の説明つき）e",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-e.jpg"
+      ],
+      "prompt": "A 2-heads-tall mini character of this person: a big head (about half the height) and a small soft body, cute but still stylish — like premium official chibi art of a popular anime. Full body, standing, facing the viewer, a happy little wave. This person: a sleek jaw-length black wolf cut, a black high-neck top under the emerald cloak with black lining, feathered ear tufts, a narrow neat face. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background. The hood sits pushed back a little so the hairstyle, fringe and HAIR COLOUR are clearly visible. The clothes under the cloak are exactly as described, not plain black.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "fig2-e",
+      "ja": "新ショーフィギュア（2回目・見た目の説明つき）e",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/look-e.jpg"
+      ],
+      "prompt": "A full-body SHOW FIGURE of this person in stylish anime proportions about 4.5 head-heights tall (a slightly large head, long legs, slim fashionable body — like a modern idol / rhythm game character card, cooler and more grown-up than a chibi, not realistic). Standing in a confident cool pose, front three-quarter view, the cloak flowing a little, one hand doing a small peace sign or adjusting the sunglasses. This person: a sleek jaw-length black wolf cut, a black high-neck top under the emerald cloak with black lining, feathered ear tufts, a narrow neat face. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses with pitch-black lenses (eyes hidden). Same age as the portrait, a teenager or a young adult — never older, never a child. Soft neutral studio light with a gentle warm rim light. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background. The hood sits pushed back a little so the hairstyle, fringe and HAIR COLOUR are clearly visible. The clothes under the cloak are exactly as described, not plain black.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "open2-d",
+      "ja": "参考：フードとサングラスを外したら d（2回目）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/cast/style-samples-human/fig2-d.jpg",
+        "design/cast/style-samples-human/look-d.jpg"
+      ],
+      "prompt": "A full-body SHOW FIGURE of this person in stylish anime proportions about 4.5 head-heights tall, the same as the first attached figure but with the HOOD PUSHED DOWN onto the shoulders (the animal ears now on the head) and the SUNGLASSES RAISED onto the top of the head, so the face and the eyes are fully visible: draw the eyes the way they would look on this person — friendly, natural, attractive anime eyes matching the second attached portrait. This person: medium-length BLEACHED BLOND hair parted in the middle (bright pale blond, clearly visible), a black hoodie with a silver chain necklace under the crimson cloak with gold lining, tall fox ears. IDENTITY IS THE MOST IMPORTANT RULE: this is the SAME person as in the attached portrait — keep their face shape, jawline, nose and mouth, hairstyle, hair length and hair colour, skin tone, their accessories (glasses, earrings) and the outfit under the cloak; keep the secret-society look exactly: the oversized hooded cloak in the same colours with the gold embroidered edge, the animal ears coming out through the hood, the round thin gold-rimmed sunglasses (pushed up on the head). Same age as the portrait, a teenager or a young adult — never older, never a child. Soft neutral studio light. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. The whole figure in frame with empty margin, standing on nothing; everything around it is plain flat light grey (#C8C8C8), no shadow on the background.",
+      "quality": "medium",
+      "cut": true
+    },
+    {
+      "id": "scene-drivein2",
+      "ja": "見本：火星ドライブイン（人間ユーザー3人・2回目）",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 864,
+      "h": 1536,
+      "size": [
+        864,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/style-samples/before/mars-phone.jpg",
+        "design/cast/style-samples-human/fig2-d.jpg",
+        "design/cast/style-samples-human/fig2-a.jpg",
+        "design/cast/style-samples-human/fig2-b.jpg"
+      ],
+      "prompt": "Redraw this Mars sky drive-in theater scene (the first attached picture is the current screen, keep its composition): a neon sci-fi city on Mars at night under a crimson starry sky with a huge red planet, a grand art-deco movie screen with a gold frame and marquee bulbs floating high in the middle showing a glowing blue fantasy city film still, a projector beam with floating dust, a glossy reflective neon deck. In the lower half, THREE DIFFERENT people stand side by side at the SAME size on three glowing neon hover discs, facing the viewer in a three-quarter view, relaxed cool standing poses (no sitting), drawn as stylish 4.5-heads-tall anime show figures: centre the person of the SECOND attached picture (medium-length BLEACHED BLOND hair parted in the middle (bright pale blond, clearly visible), a black hoodie with a silver chain necklace under the crimson cloak with gold lining, tall fox ears), left the person of the THIRD (long straight black hair with see-through bangs falling past the shoulders, a pastel lilac hoodie under the soft pink cloak, cat ears), right the person of the FOURTH (short messy dark brown hair, a grey hoodie under the deep blue cloak, soft dog ears, a slim face) — each clearly a different person with their own hair colour and cloak colour, animal ears and gold sunglasses. Lit by the screen's blue glow from above and magenta neon rim light from the deck. ART STYLE: high-end Japanese anime feature-film character art: crisp cel shading with soft gradient shading, clean confident line art, a clear readable silhouette, attractive modern Japanese character design that teenagers and young adults find cool and flattering. NOT babyish, NOT realistic, NOT a photo, NOT a 3D render, not western cartoon. No text, no letters, no logo, no watermark. Vertical 9:16.",
+      "quality": "high"
     }
   ]
 }
