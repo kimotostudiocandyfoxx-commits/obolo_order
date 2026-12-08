@@ -19,6 +19,7 @@ import { GestureHint, useGestures } from './useGestures';
 import { useWideStage } from './stage/wide';
 import { useStageScale } from './stage';
 import { RaceView } from './RaceView';
+import { useSkyJump } from './stage/SkyJump';
 import { captionFor, LyricBurst } from './LyricBurst';
 export { captionOf } from './LyricBurst';
 
@@ -64,6 +65,10 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
   // client 2026-12-07: 「レース」 next to the ring — the record race (RaceView) with the same beats and voices
   const [kind, setKind] = useState<Kind>(auto === 'play' ? 'race' : 'ring');
   const [race, setRace] = useState<CypherMode | null>(null);
+  // client 2026-12-08 (上空ジャンプ): a ramp rises from the track and the kart leaps into the sky; landed on a plaza, the
+  // race starts again there with its people first
+  const jump = useSkyJump({ planet: 'saturn', active: !!race, people });
+  const raceSingers = useMemo(() => jump.people.filter((p) => voiceOfPerson(p)).slice(0, 12), [jump.people]);
   const engine = useRef<CypherEngine | null>(null);
   // cheers this round, per singer (the next round goes most-cheered first)
   const cheers = useRef<Record<number, number>>({});
@@ -376,7 +381,13 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
   );
 
   if (!mounted) return null;
-  if (race) return <RaceView people={singers} mode={race} autoGo={auto === 'play'} onClose={() => (auto ? leave() : setRace(null))} />;
+  if (race)
+    return (
+      <>
+        {!jump.away && <RaceView key={jump.rideKey} people={raceSingers} mode={race} autoGo={auto === 'play' || jump.rideKey > 0} onClose={() => (auto ? leave() : setRace(null))} />}
+        {jump.node}
+      </>
+    );
   const ring = singers.length;
   const active = st?.active ?? -1;
   const next = st?.next ?? -1;

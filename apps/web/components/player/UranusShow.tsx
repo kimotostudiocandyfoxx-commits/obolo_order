@@ -63,6 +63,7 @@ import { Place } from './Place';
 import { loadDecoded } from './RaceView';
 import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
+import { useSkyJump } from './stage/SkyJump';
 
 /** 風船さんぽ (client 2026-12-08): its own module, loaded when it is chosen (it borrows this one's sounds and sprites) */
 const UranusWalk = dynamic(() => import('./UranusWalk').then((m) => m.UranusWalk), { ssr: false });
@@ -464,12 +465,15 @@ export function UranusShow({
   const [gen, setGen] = useState(0);
   const voice = useRef<GoodsVoice | null>(null);
   const beat = useRef<ShowBeat | null>(null);
-  const goods = useMemo(() => {
+  const everyone = useMemo(() => {
     const list: HomePerson[] = [...people];
     // your own goods too (the show opened from マイショップ), after everyone else's
     if (own && own.works.length && !people.some((p) => p.id === own.id)) list.push({ id: own.id, name: own.name, rel: 'own', figure: own.figure, sprite: '', face: null, chibi: own.chibi ?? null, works: own.works });
-    return showGoods(list, per, 14);
-  }, [people, own, per]);
+    return list;
+  }, [people, own]);
+  // client 2026-12-08 (上空ジャンプ): your balloons grow and lift you; landed on a shop street, its goods come first
+  const jump = useSkyJump({ planet: 'uranus', active: mounted && phase === 'walk' && !viewing, people: everyone });
+  const goods = useMemo(() => showGoods(jump.people, per, 14), [jump.people, per]);
   const digests = useMemo(() => goods.map(digestOf), [goods]);
   const ownColour = colourOf(own?.works[0]);
   const stageK = useStageScale();
@@ -570,7 +574,7 @@ export function UranusShow({
           }}
         >
           {phase === 'runway' && voice.current && beat.current && <Runway goods={goods} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} ov={ov} onOpen={openGoods} />}
-          {phase === 'walk' && voice.current && beat.current && <UranusWalk goods={goods} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} ov={ov} tilt={tilt} ownColour={ownColour} ownFigure={own?.figure ?? null} onOpen={openGoods} />}
+          {phase === 'walk' && !jump.away && voice.current && beat.current && <UranusWalk key={jump.rideKey} carry={jump.carry} goods={goods} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held || jump.busy} ov={ov} tilt={tilt} ownColour={ownColour} ownFigure={own?.figure ?? null} onOpen={openGoods} />}
           {phase === 'gacha' && voice.current && beat.current && <Gacha goods={goods} digests={digests} voice={voice.current} beat={beat.current} paused={paused || held} ov={ov} onOpen={openGoods} />}
 
           {/* top bar */}
@@ -639,6 +643,7 @@ export function UranusShow({
         </div>,
         document.body,
       )}
+      {jump.node}
       {viewing && <Place planet="uranus" work={viewing.work} maker={viewing.person.name} more={viewing.person.works} figure={figureOf(viewing.person)} trip={false} accent={colourOf(viewing.work)} viewNow onBack={closeGoods} />}
     </>
   );

@@ -351,6 +351,7 @@ export function UranusWalk({
   ownColour,
   ownFigure,
   onOpen,
+  carry,
 }: {
   goods: ShowGoods[];
   digests: Digest[];
@@ -364,6 +365,8 @@ export function UranusWalk({
   /** your Uranus figure, if you have no back view yet */
   ownFigure: string | null;
   onOpen: (g: ShowGoods) => void;
+  /** kept across a sky jump (client 2026-12-08): who you have met, and their balloons */
+  carry?: { current: Record<string, unknown> };
 }) {
   const n = goods.length;
   const vp = useViewport();
@@ -448,9 +451,14 @@ export function UranusWalk({
       A.me = back.img ? trimmed(back.img, 560, isSilhouette(back.b)) : trimmed(fig, 560, false);
       A.glow = glowSprite('#fff3fb');
       A.star = shrink(star, 128);
-      for (const c of [ownColour, ...digests.map((d) => d.colour)]) if (!A.balloons.has(c)) A.balloons.set(c, balloonSprite(c));
+      // after a sky jump: the people already met keep their balloons in your bunch
+      const kept = (carry?.current.met as { id: string; colour: string }[] | undefined) ?? [];
+      for (const c of [ownColour, ...digests.map((d) => d.colour), ...kept.map((k) => k.colour)]) if (!A.balloons.has(c)) A.balloons.set(c, balloonSprite(c));
       // your own balloon to start with
-      st.current.bunch = [tieBalloon(ownColour, 0, 1, 100)];
+      const n0 = kept.length + 1;
+      st.current.bunch = [tieBalloon(ownColour, 0, n0, 100), ...kept.map((k, i) => tieBalloon(k.colour, i + 1, n0, 100))];
+      st.current.metIds = kept.map((k) => k.id);
+      if (kept.length) setMet(kept.length);
       setReady(true);
     })();
     return () => {
@@ -642,6 +650,7 @@ export function UranusWalk({
           s.metIds.push(g.person.id);
           const nb = s.bunch.length + 1;
           s.bunch.push(tieBalloon(d?.colour ?? URANUS, nb - 1, nb, 100));
+          if (carry) carry.current.met = [...((carry.current.met as { id: string; colour: string }[] | undefined) ?? []), { id: g.person.id, colour: d?.colour ?? URANUS }];
           setTimeout(() => {
             playSample('pop', 0.55);
             squeak();

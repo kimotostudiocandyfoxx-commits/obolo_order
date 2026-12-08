@@ -30,7 +30,7 @@ export interface PlanetHookDeps {
  */
 export function planetHooks(planet: HomePlanet, deps: PlanetHookDeps): TemplateHooks {
   // 06 the sky: the same SkyExplore on every planet with a sky, with the planet's figures and opener (sky/skyKits.tsx)
-  return { ...ownHooks(planet, deps), sky: skyHookOf(planet, deps) };
+  return { ...ownHooks(planet, deps), sky: skyHookOf(planet, deps), skySource: deps.sky };
 }
 
 function ownHooks(planet: HomePlanet, deps: PlanetHookDeps): TemplateHooks {
