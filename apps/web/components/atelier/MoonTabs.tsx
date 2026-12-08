@@ -272,7 +272,7 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
  * in the Bati chat to {bati} as material). At the top: the kinds you have (すべて・曲・絵・動画・本・ゲーム・写真), ★, and a
  * search box (its title and its spell's words).
  */
-export function BluenaDevice({ onClose, onSend, sendTo, onView }: { onClose: () => void; onSend?: (w: Work) => void; sendTo: 'bati' | 'dachi'; /** R16: a work tapped — its viewer */ onView: (x: ViewItem) => void }) {
+export function BluenaDevice({ onClose, onSend, sendTo, onView, dachi = null }: { onClose: () => void; onSend?: (w: Work) => void; sendTo: 'bati' | 'dachi'; /** R16: a work tapped — its viewer */ onView: (x: ViewItem) => void; /** the open ダチ talk (its 〔惑星でキープした作品〕) */ dachi?: string | null }) {
   const { me } = useAuth();
   const ctx = useAtelierCtx();
   const [found, setFound] = useState<Found[] | null>(null);
@@ -320,7 +320,7 @@ export function BluenaDevice({ onClose, onSend, sendTo, onView }: { onClose: () 
       <button aria-label="とじる" onClick={onClose} className="absolute inset-0 cursor-default bg-[rgba(7,11,36,.5)] backdrop-blur-[8px]" style={{ animation: 'bluena-in .3s ease-out both', WebkitBackdropFilter: 'blur(8px)' }} />
       <div className="pointer-events-none relative z-[1] flex min-h-0 flex-1 flex-col pt-safe" style={{ animation: 'bluena-in .3s ease-out both' }}>
         <header className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5">
-          <span className="block h-[42px] w-[42px] overflow-hidden rounded-full border border-sky-200/40">
+          <span className="block h-11 w-11">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/ui/bluena/orb-closed.webp" alt="" className="h-full w-full object-contain drop-shadow-[0_0_6px_rgba(180,200,255,.55)]" />
           </span>
@@ -352,6 +352,24 @@ export function BluenaDevice({ onClose, onSend, sendTo, onView }: { onClose: () 
             ペルソナとバティ
           </button>
         </div>
+        {/* client 2026-12-08: the works favourited on the planets are in Bluena too — in a ダチ talk they are picked here
+            (the talk's KeptPicker, which knows who may see each; the old 〔Bluenaから送る〕 pill is gone) */}
+        {send && sendTo === 'dachi' && dachi && (
+          <div className="pointer-events-auto px-4 pt-2">
+            <button
+              onClick={() => {
+                window.dispatchEvent(new CustomEvent('obolo:dachi-kept', { detail: { to: dachi } }));
+                onClose();
+              }}
+              className="flex min-h-[44px] w-full items-center gap-2.5 rounded-2xl border border-[rgba(240,215,150,.35)] bg-[linear-gradient(90deg,rgba(240,215,150,.16),rgba(16,22,64,.55))] px-3.5 text-left text-[14px] font-bold text-amber-50 backdrop-blur"
+              data-testid="bluena-kept"
+            >
+              <span className="text-amber-300">★</span>
+              <span className="flex-1">惑星でキープした作品</span>
+              <span className="text-[12px] text-amber-100/70">ひらく ›</span>
+            </button>
+          </div>
+        )}
         {/* the kinds you have */}
         {kinds.length > 2 && (
           <div className="no-scrollbar pointer-events-auto flex gap-1.5 overflow-x-auto px-4 pt-2" role="tablist" aria-label="しゅるい" data-testid="bluena-kinds">

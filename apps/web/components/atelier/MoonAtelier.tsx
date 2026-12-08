@@ -134,7 +134,7 @@ export function MoonAtelier({ threads, renderThread }: { threads?: ThreadInfo[];
       </div>
       {tab === 'dachi' && <DachiTab threads={threadsInDrawer('dachi', { name: partner.name }, threads ?? [])} open={dachi} onOpen={openDachi} onBack={back} banner={banner} renderThread={renderThread} onDevice={openDevice} />}
       {/* R10: the Bluena device, over whatever is open (the place behind blurs); from a talk each work can be sent */}
-      {device && <BluenaDevice onClose={() => setDevice(false)} onSend={sendTo} sendTo={tab === 'dachi' ? 'dachi' : 'bati'} onView={(item) => show({ item })} />}
+      {device && <BluenaDevice onClose={() => setDevice(false)} onSend={sendTo} sendTo={tab === 'dachi' ? 'dachi' : 'bati'} dachi={dachi} onView={(item) => show({ item })} />}
       {/* R16: the song goes on in the corner when its viewer is closed */}
       <MiniPlayer onOpen={(id) => {
         const item = viewed.current.get(id.split('#')[0]);
