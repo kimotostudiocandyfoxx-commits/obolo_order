@@ -59,3 +59,11 @@
 | 2026-12-08T13:34 | v1-ramen-cat | 約3.0円 |
 | 2026-12-08T13:34 | v1-ramen-turtle | 約3.0円 |
 | 2026-12-08T13:34 | v1-ramen-chick | 約3.0円 |
+| 2026-12-08T13:41 | v2-melonpan-a-fushigi | 約3.0円 |
+| 2026-12-08T13:41 | v2-melonpan-b-fushigi | 約3.0円 |
+| 2026-12-08T13:41 | v2-takoyaki-a-fushigi | 約3.0円 |
+| 2026-12-08T13:41 | v2-takoyaki-b-fushigi | 約3.0円 |
+| 2026-12-08T13:41 | v2-ramen-a-fushigi | 約3.0円 |
+| 2026-12-08T13:41 | v2-ramen-b-fushigi | 約3.0円 |
+| 2026-12-08T13:41 | v2-daifuku-a-fushigi | 約3.0円 |
+| 2026-12-08T13:41 | v2-daifuku-b-fushigi | 約3.0円 |
