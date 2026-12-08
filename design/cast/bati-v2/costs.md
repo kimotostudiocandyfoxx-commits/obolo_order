@@ -131,3 +131,15 @@
 | 2026-12-08T14:57 | v3-ramen-sun-b-itazura | 約3.0円 |
 | 2026-12-08T14:57 | v3-ramen-sun-b-fushigi | 約3.0円 |
 | 2026-12-08T14:57 | v3-ramen-sun-b-kawaii | 約3.0円 |
+| 2026-12-08T15:05 | sheet-v3-melonpan-moon-a-kakkoii-think | 約3.0円 |
+| 2026-12-08T15:05 | sheet-v3-melonpan-moon-a-kakkoii-surprise | 約3.0円 |
+| 2026-12-08T15:05 | sheet-v3-melonpan-moon-a-kakkoii-sparkle | 約3.0円 |
+| 2026-12-08T15:05 | sheet-v3-melonpan-moon-a-kakkoii-smile | 約3.0円 |
+| 2026-12-08T15:06 | sheet-v3-melonpan-moon-a-kakkoii-shy | 約3.0円 |
+| 2026-12-08T15:06 | sheet-v3-takoyaki-sun-b-kakkoii-sparkle | 約3.0円 |
+| 2026-12-08T15:06 | sheet-v3-melonpan-moon-a-kakkoii-talk | 約3.0円 |
+| 2026-12-08T15:06 | sheet-v3-takoyaki-sun-b-kakkoii-smile | 約3.0円 |
+| 2026-12-08T15:06 | sheet-v3-takoyaki-sun-b-kakkoii-surprise | 約3.0円 |
+| 2026-12-08T15:06 | sheet-v3-takoyaki-sun-b-kakkoii-shy | 約3.0円 |
+| 2026-12-08T15:06 | sheet-v3-takoyaki-sun-b-kakkoii-think | 約3.0円 |
+| 2026-12-08T15:06 | sheet-v3-takoyaki-sun-b-kakkoii-talk | 約3.0円 |
