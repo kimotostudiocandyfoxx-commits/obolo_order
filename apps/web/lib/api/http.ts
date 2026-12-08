@@ -827,6 +827,9 @@ export class HttpApi implements Api {
   lookStep(body: Parameters<Api['lookStep']>[0]) {
     return this.req<Awaited<ReturnType<Api['lookStep']>>>('POST', '/me/look/steps', body);
   }
+  lookGachaGen() {
+    return this.req<Awaited<ReturnType<Api['lookGachaGen']>>>('GET', '/me/look/steps/gacha/gen');
+  }
   lookGachaPreset(archetype: string) {
     return this.req<Awaited<ReturnType<Api['lookGachaPreset']>>>('POST', '/me/look/steps/gacha/preset', { archetype });
   }

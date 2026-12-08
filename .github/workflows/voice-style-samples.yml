@@ -1,0 +1,50 @@
+name: Voice style samples
+
+# Client 2026-12-09: how should a ダチ voice message sound? Four ways side by side (A–D) on the same three lines —
+# scripts/voice-style-samples/README.md. eleven.mjs makes the ElevenLabs parts (a flat synthetic read for A, the reaction
+# phrases for C / D; premade voices only, never a real person); babble.py makes the mini voice and puts it all together.
+# One artifact to download from the run page. Prints only status, voice names, models and characters — never a key or
+# any audio. Runs on push of its own files (a new workflow can not be dispatched off the default branch) or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/voice-style-samples.yml', 'scripts/voice-style-samples/**']
+
+concurrency:
+  group: voice-style-samples-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/voice-style-samples
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet numpy
+      - name: The ElevenLabs parts
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          OUT: out/el
+        run: node scripts/voice-style-samples/eleven.mjs
+      - name: The mini voice, and all of it put together
+        run: python scripts/voice-style-samples/babble.py --el out/el --out out/voice-style-samples
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-style-samples
+          path: out/voice-style-samples/
+          retention-days: 14

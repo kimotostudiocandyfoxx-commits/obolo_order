@@ -1,4 +1,4 @@
-import { gachaArchetypesOf, LOOK_STEP_MAX, MAKE_COST, MEDIA_CONSENT_VERSION } from '@obolo/shared';
+import { gachaArchetypesOf, gachaV3ArchetypesOf, LOOK_ANIMAL_KEY, LOOK_STEP_MAX, MAKE_COST, MEDIA_CONSENT_VERSION } from '@obolo/shared';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { LookStepsService, stepsOf } from './steps.service';
@@ -10,7 +10,7 @@ async function pic(fill = '#e05050') {
   return sharp(dot).png().toBuffer();
 }
 
-function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail?: boolean; confirmed?: boolean; /** the cut-out fails every retry */ badCut?: boolean; /** pictures may be used (the agreement, an adult) */ media?: boolean; /** under 13 with the agreement */ child?: boolean; /** the painter gives back the picture it was given: always, or only the first time */ same?: 'always' | 'once'; /** these calls (1-based) throw */ failCalls?: number[]; /** the planet's first look fails every time (its seed is 0, and 10 when painted again) */ failFirst?: boolean; /** more than this many at once: Runware's concurrentRequestLimitExceeded */ refuseAbove?: number } = {}) {
+function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail?: boolean; confirmed?: boolean; /** the cut-out fails every retry */ badCut?: boolean; /** pictures may be used (the agreement, an adult) */ media?: boolean; /** under 13 with the agreement */ child?: boolean; /** the painter gives back the picture it was given: always, or only the first time */ same?: 'always' | 'once'; /** these calls (1-based) throw */ failCalls?: number[]; /** the planet's first look fails every time (its seed is 0, and 10 when painted again) */ failFirst?: boolean; /** more than this many at once: Runware's concurrentRequestLimitExceeded */ refuseAbove?: number; /** the gacha's generation (LOOK_GEN) */ gen?: 'v1' | 'v2' | 'v3' } = {}) {
   const user: Record<string, unknown> = {
     id: 'u',
     email: 'u@example.com',
@@ -108,7 +108,8 @@ function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail
       return { me: {}, mana: MAKE_COST.profileLook };
     },
   };
-  const s = new LookStepsService(db as never, media as never, painter as never, { name: 'mock' } as never, ledger as never, look as never, painter as never);
+  const cfg = o.gen ? { LOOK_GEN: o.gen, LOOK_SKIN_FILTER: 'off' } : undefined;
+  const s = new LookStepsService(db as never, media as never, painter as never, { name: 'mock' } as never, ledger as never, look as never, painter as never, cfg as never);
   return { s, user, prompts, charged, refunded, worn, confirmed, stored, cuts, balance: () => balance, peak: () => peak, peakAfterRefusal: () => peakAfter };
 }
 
@@ -344,6 +345,30 @@ describe('{name} の姿 — the planet gacha (D03-S004, client 2026-12-01)', () 
     expect(f.mana).toBe(MAKE_COST.profileLook);
     expect(f.steps.fixed).toBe(true);
     expect(t.balance()).toBe(Math.round((88 - MAKE_COST.profileLook) * 10) / 10);
+  });
+
+  it('client 2026-12-08 (LOOK_GEN=v3): the 8 looks with the animal, empty hands, 4.5 heads with the silhouette as the last reference; the animal kept on the account', async () => {
+    const t = make({ gen: 'v3' });
+    expect(t.s.gachaGen()).toBe('v3');
+    const r = await t.s.gacha('u', { wish: '銀色の髪の旅人', planet: 'neptune', colour: 'blue', animal: 'fox' }, 'https://x');
+    expect(r.gen).toBe('v3');
+    expect(r.candidates.map((c) => c.archetype)).toEqual(gachaV3ArchetypesOf('neptune').map((a) => a.id));
+    expect(t.prompts).toHaveLength(8);
+    expect(t.prompts.every((p) => p.prompt.startsWith('Rules:') && p.prompt.includes('EMPTY HANDS') && p.prompt.includes('clearly a fox') && p.prompt.includes('EXACTLY 4.5 heads') && p.prompt.includes('grey silhouette'))).toBe(true);
+    // no photo: the silhouette is the only reference
+    expect(t.prompts.every((p) => p.refs === 1)).toBe(true);
+    expect((t.user.onboardingJson as Record<string, string>)[LOOK_ANIMAL_KEY]).toBe('fox');
+    // the 6–7-head comparison body: no silhouette
+    const tall = make({ gen: 'v3' });
+    await tall.s.gacha('u', { wish: '旅人', planet: 'earth', colour: 'white', animal: 'rabbit', body: 'tall' }, 'https://x');
+    expect(tall.prompts.every((p) => p.refs === 0 && p.prompt.includes('6.5 heads'))).toBe(true);
+    // v2 still the v2 designs, and no animal kept
+    const v2 = make({ gen: 'v2' });
+    expect(v2.s.gachaGen()).toBe('v2');
+    const r2 = await v2.s.gacha('u', { wish: '旅人', planet: 'earth', colour: 'white', animal: 'rabbit' }, 'https://x');
+    expect(r2.gen).toBe('v2');
+    expect(r2.candidates.every((c) => c.archetype.includes('-v2-'))).toBe(true);
+    expect((v2.user.onboardingJson as Record<string, string>)[LOOK_ANIMAL_KEY]).toBeUndefined();
   });
 
   it('a photo is the reference of all 8; refused for an account whose photo may not be used (the words instead)', async () => {

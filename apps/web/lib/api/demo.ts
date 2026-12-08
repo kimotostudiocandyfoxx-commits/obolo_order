@@ -222,6 +222,7 @@ import {
 import { findOrderPass, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import type { WorkScope } from '@obolo/shared';
+import type { LookGen } from '@obolo/shared';
 import type { DachiGroupView } from '@obolo/shared';
 import { ruleBluenaQuery } from '@obolo/shared';
 import { BatiAssistBody, lineOf, ruleAct, showRuleAct, type BatiAct } from '@obolo/shared';
@@ -3057,6 +3058,11 @@ export class DemoApi implements Api {
    * scripts/look-lab/gacha-app-assets.py), the same for every colour. Free; LOOK_GACHA_MAX_PULLS pulls.
    * `?gachaSlow=1` holds the last look back past the screen's wait (LOOK_GACHA_WAIT_MS) to see the early choice.
    */
+  /** the demo paints v2 (pictures made in advance); `?lookGen=v3` shows the v3 screen (the animal picker) */
+  async lookGachaGen(): Promise<{ gen: LookGen }> {
+    const v3 = typeof location !== 'undefined' && new URLSearchParams(location.search).get('lookGen') === 'v3';
+    return { gen: v3 ? 'v3' : 'v2' };
+  }
   async lookGachaPreset(archetype: string): Promise<LookGachaCandidate> {
     const c = { id: uid(), url: `/look/gacha/demo/${archetype}.webp`, archetype };
     this.lookCache = [...this.lookCache, c];
