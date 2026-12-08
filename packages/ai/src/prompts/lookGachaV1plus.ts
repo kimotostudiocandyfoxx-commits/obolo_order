@@ -56,7 +56,7 @@ export const V1PLUS_COSTUMES: Record<string, V1plusCostume> = {
     accent: 'the record label and a thin stripe on the coat lining',
   },
   'saturn-p-m-bigphones': {
-    costume: 'a charcoal oversized bomber jacket with a small ringed-planet embroidery, a hoodie under it, wide cargo trousers and chunky sneakers; ENORMOUS over-ear headphones worn on the head, far too big (each ear cup bigger than the face, solid and glossy), eyes closed, nodding to the beat, one hand pressing an ear cup.',
+    costume: 'a charcoal oversized bomber jacket with a small ringed-planet embroidery, a hoodie under it, wide cargo trousers and chunky sneakers; ABSURDLY GIGANTIC headphones on the head — each ear cup as big as his whole torso is wide, the headband arching high above, comically oversized like a cartoon gag, yet sleek and glossy; both hands holding the giant ear cups, eyes closed in bliss.',
     base: 'charcoal, black and cream',
     accent: 'the headphone cushions and the bomber’s inner collar',
   },
@@ -71,7 +71,7 @@ export const V1PLUS_COSTUMES: Record<string, V1plusCostume> = {
     accent: 'the jacket’s side stripes',
   },
   'saturn-p-m-firsttrain': {
-    costume: 'an oversized varsity jacket with leather sleeves, a hoodie, loose trousers and untied sneakers; standing perfectly upright but fast asleep, head tilted, mouth open with a tiny drool, sunglasses pushed up into the hair, hands deep in the pockets.',
+    costume: 'a plain oversized varsity jacket with leather sleeves and NO letters or patches, a hoodie, loose trousers and untied sneakers; standing perfectly upright but deeply asleep: head drooping sideways, mouth wide open, a long comic drool, a sleep bubble-free snooze face, sunglasses slid crooked down the nose, hands deep in the pockets.',
     base: 'deep navy, cream and black',
     accent: 'the varsity jacket’s body',
   },
@@ -81,7 +81,7 @@ export const V1PLUS_COSTUMES: Record<string, V1plusCostume> = {
     accent: 'the coat lining and the horn tips',
   },
   'saturn-p-m-sequin': {
-    costume: 'a fitted vest covered in small mirror sequins over a black shirt with rolled sleeves, wide black trousers, glossy loafers; standing tall in a dead-serious model pose, chin up, while the vest sparkles.',
+    costume: 'a fitted vest covered in small mirror sequins over a black shirt with rolled sleeves, wide black trousers, glossy loafers; a dead-serious model pose — while wearing a small solid mirror-ball as a hat, perched on his head, completely straight-faced about it.',
     base: 'black and silver',
     accent: 'a tint in some of the sequins and the pocket square',
   },
@@ -106,18 +106,18 @@ export const V1PLUS_COSTUMES: Record<string, V1plusCostume> = {
     accent: 'the skate wheels and the bomber’s cuffs',
   },
   'saturn-p-m-sax': {
-    costume: 'a long camel coat over a black turtleneck, slim trousers, loafers; playing a saxophone held close to the body, cheeks puffed out enormously, eyes squeezed shut in passion.',
+    costume: 'a long camel coat over a black turtleneck, slim trousers, loafers; playing a saxophone held close to the body, his cheeks blown up into two huge round balloons like a cartoon trumpeter, face red, eyes squeezed shut in total passion.',
     base: 'camel, black and brass',
     accent: 'the coat’s lining and a small lapel pin',
   },
   // --- Saturn, cute ---
   'saturn-p-f-ringphones': {
-    costume: 'an oversized cropped hoodie, a pleated mini skirt over bike shorts, chunky boots with socks; big over-ear headphones with a small solid ring around each ear cup like Saturn; hands on the headphones, eyes closed, swaying happily.',
+    costume: 'an oversized cropped hoodie, a pleated mini skirt over bike shorts, chunky boots with socks; big over-ear headphones whose ear cups ARE two little planets, each with a clearly visible flat tilted ring around it like Saturn (solid, attached to the cup); hands on the planets, eyes closed, swaying happily.',
     base: 'black, lavender grey and white',
     accent: 'the headphone rings and the hoodie strings',
   },
   'saturn-p-f-penlight': {
-    costume: 'a cropped jacket styled like a fan’s happi coat over a tee, wide trousers, platform sneakers, a towel scarf around the neck; two short glowing light sticks crossed against the chest, tears of joy streaming, overwhelmed by love for her idol.',
+    costume: 'a cropped jacket styled like a fan’s happi coat over a tee, wide trousers, platform sneakers, a towel scarf around the neck; two short light sticks crossed against the chest (matte solid plastic, switched off, no glow), big comic waterfall tears of joy running down her cheeks, mouth wobbling, overwhelmed by love for her idol.',
     base: 'white, black and silver',
     accent: 'the light sticks and the jacket trim',
   },
@@ -173,7 +173,7 @@ export const V1PLUS_COSTUMES: Record<string, V1plusCostume> = {
   },
   // --- Earth, cool ---
   'earth-p-m-gatekeeper': {
-    costume: 'a heavy long black coat with a very tall stand collar and wide gold-embroidered cuffs over a high-neck top, slim trousers, boots; cool and imposing — but frantically patting his pockets with a panicked face, the pockets turned out, while a large golden key hangs unnoticed from the back of his collar.',
+    costume: 'a heavy long black coat with a very tall stand collar and wide gold-embroidered cuffs over a high-neck top, slim trousers, boots; cool and imposing — but in full panic: eyes wide, mouth open in a silent scream, both trouser pockets pulled inside-out with his hands, while a BIG golden key (as long as his forearm) hangs clearly visible from a hook on the back of his collar, right behind his head.',
     base: 'black and gold',
     accent: 'the coat lining and a small gem on the collar',
   },
@@ -188,7 +188,7 @@ export const V1PLUS_COSTUMES: Record<string, V1plusCostume> = {
     accent: 'the headset and the blanket’s edge',
   },
   'earth-p-m-homebody': {
-    costume: 'a huge comfy knit hoodie, soft sweatpants, fluffy slippers; a big bag of potato chips (blank) hugged under one arm, a completely satisfied relaxed smile.',
+    costume: 'a huge comfy knit hoodie, soft sweatpants, fluffy slippers, a heavy gold secret-society chain of office worn over the hoodie like a lord; a giant bag of potato chips (blank) hugged like a treasure, cheeks stuffed full like a hamster, a blissful smile.',
     base: 'cream, oatmeal and brown',
     accent: 'the chip bag and the hoodie strings',
   },
@@ -203,7 +203,7 @@ export const V1PLUS_COSTUMES: Record<string, V1plusCostume> = {
     accent: 'the waistcoat and the watch’s gem',
   },
   'earth-p-m-bedhair': {
-    costume: 'a utility jacket over a hoodie, cargo trousers, boots, a backpack; a heroic pose with a toothbrush in the mouth — while their own hair (same colour as theirs) stands up in a huge bed-hair explosion, a solid wild crown of spikes and swirls twice the size of the head.',
+    costume: 'a utility jacket over a hoodie, cargo trousers, boots, a backpack; a heroic pose with a toothbrush in the mouth — while their own hair (same colour as theirs) has exploded straight UP into a gigantic solid bed-hair tower as tall as the head itself, shaped like a wild crown of spikes and swirls, one comically defiant strand on top.',
     base: 'olive, black and cream',
     accent: 'the backpack straps and the toothbrush',
   },
@@ -259,7 +259,7 @@ export const V1PLUS_COSTUMES: Record<string, V1plusCostume> = {
     accent: 'the headscarf and the jacket lining',
   },
   'earth-p-f-initiate': {
-    costume: 'a tailored black cape-jacket with gold trim over a pleated skirt and tights, loafers, a blindfold pushed up on the forehead; reading a thick rulebook held upside down, head tilted, very confused.',
+    costume: 'a tailored black cape-jacket with gold trim over a pleated skirt and tights, loafers, a blindfold pushed up on the forehead; reading a thick rulebook held upside down (a plain leather cover with only a gold emblem, no writing), head tilted, a big question-mark face.',
     base: 'black and gold',
     accent: 'the cape lining and the book’s ribbon marker',
   },
@@ -274,7 +274,7 @@ export const V1PLUS_COSTUMES: Record<string, V1plusCostume> = {
     accent: 'some of the book spines and the cardigan buttons',
   },
   'earth-p-f-tea': {
-    costume: 'a long haori-inspired jacket over a turtleneck and wide trousers, sandals with socks; holding a tea bowl close in both hands, just sipped — far too hot, eyes watering, mouth a wobbly line.',
+    costume: 'a long haori-inspired jacket over a turtleneck and wide trousers, sandals with socks; holding a tea bowl close in both hands, just sipped — far too hot: cheeks bright red, eyes squeezed into tearful lines, tongue sticking out, fanning her tongue with her free hand.',
     base: 'black, ivory and gold',
     accent: 'the jacket’s lining and the tea bowl',
   },
