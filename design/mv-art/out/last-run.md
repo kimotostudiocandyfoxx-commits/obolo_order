@@ -1,6 +1,44 @@
-# UI art — 2026-12-08T04:06:55.193Z
+# UI art — 2026-12-08T04:42:54.978Z
 
-openai:gpt-image@2.5-sunburst / 2枚 / 約19円
+openai:gpt-image@2.5-sunburst / 40枚 / 約467円
 
-- ✅ mikiemv/hx/p2-14-03c-yui-react-r20a
-- ✅ mikiemv/hx/p2-14-03c-yui-react-r20b
+- ✅ mikiemv/hx/p1-01-door-i-r21a
+- ✅ mikiemv/hx/p1-01-door-i-r21b
+- ✅ mikiemv/hx/p1-03-gap-g3-r21a
+- ✅ mikiemv/hx/p1-03-my-bust-r21a
+- ✅ mikiemv/hx/p1-03-my-bust-r21b
+- ✅ mikiemv/hx/p1-03-sm-bust-r21a
+- ✅ mikiemv/hx/p1-03-sm-bust-r21b
+- ✅ mikiemv/hx/p1-03-souta-startled-r21a
+- ✅ mikiemv/hx/p1-03-souta-startled-r21b
+- ✅ mikiemv/hx/p1-03-three-r21a
+- ✅ mikiemv/hx/p1-03-three-r21b
+- ✅ mikiemv/hx/p1-04-earphones-r21a
+- ✅ mikiemv/hx/p1-04-earphones-r21b
+- ✅ mikiemv/hx/p1-04-follow-r21a
+- ✅ mikiemv/hx/p1-04-follow-r21b
+- ✅ mikiemv/hx/p1-04-haze-side-c-r21a
+- ✅ mikiemv/hx/p1-04-haze-side-c-r21b
+- ✅ mikiemv/hx/p1-04-leave-r21a
+- ✅ mikiemv/hx/p1-04-leave-r21b
+- ✅ mikiemv/hx/p1-05-16-envelope-r21a
+- ✅ mikiemv/hx/p1-05-16-envelope-r21b
+- ✅ mikiemv/hx/p1-05-r01-ots-r21a
+- ✅ mikiemv/hx/p1-05-r01-ots-r21b
+- ✅ mikiemv/hx/p1-05-r02-ecu-r21a
+- ✅ mikiemv/hx/p1-05-r02-ecu-r21b
+- ✅ mikiemv/hx/p1-05-r05-backwide-r21a
+- ✅ mikiemv/hx/p1-05-r05-backwide-r21b
+- ✅ mikiemv/hx/p1-05-r06-profile-r21a
+- ✅ mikiemv/hx/p1-05-r06-profile-r21b
+- ✅ mikiemv/hx/p1-06-hook-point-b-r21a
+- ✅ mikiemv/hx/p1-06-hook-point-b-r21b
+- ✅ mikiemv/hx/p2-11-01-wait-r21a
+- ✅ mikiemv/hx/p2-11-01-wait-r21b
+- ✅ mikiemv/hx/p2-13-08c-papers-v2-r21a
+- ✅ mikiemv/hx/p2-13-08c-papers-v2-r21b
+- ✅ mikiemv/hx/s1-d08-sit-r21a
+- ✅ mikiemv/hx/s1-d08-sit-r21b
+- ✅ mikiemv/hx/s1-d09-girl-k-r21a
+- ✅ mikiemv/hx/s1-d09-girl-k-r21b
+- ❌ mikiemv/hx/p1-03-gap-g3-r21b: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_7b7784f04bb24099be00820249b161be. safety_violation
