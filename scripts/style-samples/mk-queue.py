@@ -105,20 +105,44 @@ add("mars-drivein-wide", "見本：火星ドライブインシアター（横・
 FIG = "ONE single full-body character standing in a confident cool pose, front three-quarter view: {who}. Soft neutral studio light with a gentle warm rim light."
 add("fig-mikie", "見本：ショー用フィギュア MIKIE（3.5頭身）", V, FIG.format(who=MIKIE), REF_MIKIE, cut=True)
 add("fig-croco", "見本：ショー用フィギュア クロコパトラ（3.5頭身）", V, FIG.format(who=CROCO), REF_CROCO, cut=True)
-add("fig-onimonk", "見本：ショー用フィギュア オニモンク（3.5頭身）", V, FIG.format(who=ONI), REF_ONI, cut=True)
-add("fig-kimorin", "見本：ショー用フィギュア KIMORIN（3.5頭身）", V, FIG.format(who=KIMO), REF_KIMO, cut=True)
+# round 1 (above) came out at normal anime proportions (~6-7 heads, pulled by the tall Mars rider references): kept as
+# the "tall" comparison. Round 2: the recommended 3.5-head look, forced in words and with the chibi figure as the
+# proportion reference first.
+D35 = (
+    "PROPORTIONS ARE THE MOST IMPORTANT RULE: a stylish DEFORMED anime figure exactly 3.5 head-heights tall — the head is big "
+    "(about 29% of the whole height), the body and legs short, hands and feet slightly oversized, like a premium anime "
+    "collectible figure in deformed proportions. Still cool and fashionable: sharp confident eyes, a stylish pose, detailed "
+    "costume — NOT a round baby chibi, NOT normal tall proportions. Use the first attached picture for the proportions and the "
+    "second for the costume details."
+)
+FIG35 = "ONE single full-body character standing in a confident cool pose, front three-quarter view: {who}. " + D35 + " Soft neutral studio light with a gentle warm rim light."
+SW = lambda refs: [refs[1], refs[0]]  # the chibi figure first (proportions), the rider second (details)
+add("fig35-mikie", "見本：ショー用フィギュア MIKIE（3.5頭身・2回目）", V, FIG35.format(who=MIKIE), SW(REF_MIKIE), cut=True)
+add("fig35-croco", "見本：ショー用フィギュア クロコパトラ（3.5頭身・2回目）", V, FIG35.format(who=CROCO), SW(REF_CROCO), cut=True)
+add("fig35-onimonk", "見本：ショー用フィギュア オニモンク（3.5頭身・2回目）", V, FIG35.format(who=ONI), SW(REF_ONI), cut=True)
+add("fig35-kimorin", "見本：ショー用フィギュア KIMORIN（3.5頭身・2回目）", V, FIG35.format(who=KIMO), SW(REF_KIMO), cut=True)
+add("uranus-runway-35", "見本：天王星ランウェイ（縦・3.5頭身・2回目）", V,
+    RUNWAY.replace("walking toward the viewer mid-stride with a model's confident pose", "walking toward the viewer mid-stride with a model's confident pose, drawn as a 3.5-heads-tall stylish deformed figure")
+    + " " + D35.replace("Use the first attached picture for the proportions and the second for the costume details.", "")
+    + " Vertical 9:16; the screen in the top third, MIKIE large in the lower half.",
+    ["design/style-samples/before/uranus-phone.jpg", f"{R}/sample/fig-uranus-mikie.webp", f"{R}/mars-rider/cast-mikie.webp"], quality="high")
+add("mars-drivein-35", "見本：火星ドライブインシアター（縦・3.5頭身・正面向き・2回目）", V,
+    DRIVE.replace("in a cool relaxed pose watching the film", "facing the viewer in a three-quarter view (we see their faces), each in a cool confident pose, drawn as 3.5-heads-tall stylish deformed figures")
+    + " " + D35.replace("Use the first attached picture for the proportions and the second for the costume details.", "")
+    + " Vertical 9:16; the screen in the top third behind them, the three riders large in the lower half facing us.",
+    ["design/style-samples/before/mars-phone.jpg", f"{R}/sample/fig-mars-onimonk.webp", f"{R}/sample/fig-mars-croco.webp", f"{R}/sample/fig-mars-kimorin.webp", f"{R}/mars-rider/cast-onimonk.webp"], quality="high")
 
 q = {
     "note": "依頼主 2026-12-08（絵のタッチとデフォルメの相談）：おすすめのタッチの見本。コロリンは2頭身のまま、ショーに出るフィギュアは"
     "3.5頭身のスタイリッシュなアニメ調、世界は映画のように。公式キャラのデザインは変えない（等身と描き方だけ）。見本だけでアプリは使わない。",
-    "dir": "../../../design/style-samples",
+    "dir": "../../../design/cast/style-samples",
     "png": False,
     "always": "",
     "quality": "medium",
     "redo": [],
-    "ledger": "design/style-samples/costs.md",
+    "ledger": "design/cast/style-samples/costs.md",
     "maxYen": 150,
-    "expectYen": 12,
+    "expectYen": 6,
     "items": items,
 }
 json.dump(q, open("design/style-samples-queue.json", "w"), ensure_ascii=False, indent=2)
