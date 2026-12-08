@@ -6,8 +6,9 @@ import { parseModelSpec, TASK_MODEL_DEFAULTS } from './task';
 const tags = spellFrom('song', '夏の海の明るい曲');
 
 describe('R13: the lyrics writer (LYRICS_MODEL)', () => {
-  it('a Flash-class chain by default', () => {
-    expect(parseModelSpec(TASK_MODEL_DEFAULTS.lyrics)[0]).toEqual({ provider: 'gemini', model: 'gemini-2.5-flash', think: 0 });
+  it('Haiku first, a Flash-class chain behind it', () => {
+    // client 2026-12-08 (haiku-bakeoff): Haiku on Runware first, Gemini Flash behind it
+    expect(parseModelSpec(TASK_MODEL_DEFAULTS.lyrics).slice(0, 2)).toEqual([{ provider: 'claude', model: 'claude-haiku-5-5', effort: 'low' }, { provider: 'gemini', model: 'gemini-2.5-flash', think: 0 }]);
   });
   it('offers only the engine’s tags, original lyrics only, JSON', () => {
     const s = lyricsSystem();

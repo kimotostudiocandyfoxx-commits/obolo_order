@@ -1,4 +1,4 @@
-import { ClaudeProvider } from './claude';
+import { ClaudeProvider, type ClaudeEffort } from './claude';
 import { FallbackProvider, GeminiProvider, MockProvider, OpenAiProvider, RunwareGeminiProvider } from './providers';
 import { runwareGeminiModelFor } from './runwareGemini';
 import type { ChatRequest, LlmProvider } from './types';
@@ -13,7 +13,7 @@ import type { ChatRequest, LlmProvider } from './types';
  */
 export const TASK_MODEL_DEFAULTS = {
   /** a book's chapters: Flash-class (long Japanese prose, cheap) */
-  novel: 'gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0',
+  novel: 'claude:claude-haiku-5-5?effort=low,gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0',
   /** a game's code: Pro-class, Flash behind it for a timeout / the quota */
   game: 'gemini:gemini-2.5-pro,gemini:gemini-2.5-flash',
   /** R17: the first game's template values (a tiny JSON) */
@@ -21,19 +21,27 @@ export const TASK_MODEL_DEFAULTS = {
   /** R17: a member's own game and every tweak, first */
   gameCheap: 'gemini:gemini-2.5-flash?think=4096,gemini:gemini-flash-latest?think=4096',
   /** R13: a song's lyrics with metatags (Japanese, short, JSON): Flash-class; Claude later by LYRICS_MODEL only */
-  lyrics: 'gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0',
+  lyrics: 'claude:claude-haiku-5-5?effort=low,gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0',
   /** R14: every スペル is built by the model first (short JSON, must be quick): Flash-class; Claude by SPELL_MODEL */
-  spell: 'gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0',
+  spell: 'claude:claude-haiku-5-5?effort=low,gemini:gemini-2.5-flash?think=0,gemini:gemini-flash-latest?think=0',
 } as const;
 export type TaskName = keyof typeof TASK_MODEL_DEFAULTS;
 
-export type ModelStep = { provider: 'gemini' | 'claude' | 'openai'; model: string; /** R17: `?think=N` — a Gemini step's thinking cap */ think?: number };
-/** `model?think=N` → the model and its thinking cap */
+export type ModelStep = {
+  provider: 'gemini' | 'claude' | 'openai';
+  model: string;
+  /** R17: `?think=N` — a Gemini step's thinking cap */
+  think?: number;
+  /** client 2026-12-08: `?effort=low|medium|high` — a Claude step's effort (default low) */
+  effort?: ClaudeEffort;
+};
+/** `model?think=N&effort=…` → the model and its options */
 function options(step: ModelStep): ModelStep {
   const m = step.model.match(/^([^?]+)\?(.*)$/);
   if (!m) return step;
   const think = m[2].match(/(?:^|&)think=(\d+)/);
-  return { ...step, model: m[1].trim(), ...(think ? { think: Number(think[1]) } : {}) };
+  const effort = m[2].match(/(?:^|&)effort=(low|medium|high)\b/);
+  return { ...step, model: m[1].trim(), ...(think ? { think: Number(think[1]) } : {}), ...(effort ? { effort: effort[1] as ClaudeEffort } : {}) };
 }
 export function parseModelSpec(spec: string): ModelStep[] {
   return spec
@@ -65,18 +73,28 @@ export class TimeoutProvider implements LlmProvider {
 export function createTaskLlm(spec: string, keys: { geminiApiKey?: string; anthropicApiKey?: string; openaiApiKey?: string; runwareApiKey?: string }, o: { timeoutMs?: number; onError?: (provider: string, err: unknown) => void } = {}): LlmProvider {
   const chain: LlmProvider[] = [];
   const steps = parseModelSpec(spec);
-  // client 2026-12-08 (Google's prepaid credit ran out, 402): each Gemini step on Runware first (the closest Gemini
-  // there, one bill), every step of the chain kept behind those (Google's own Gemini last)
+  const add = (p: LlmProvider, name: string) => {
+    const named = Object.assign(Object.create(Object.getPrototypeOf(p)), p, { name }) as LlmProvider;
+    chain.push(o.timeoutMs ? new TimeoutProvider(named, o.timeoutMs) : named);
+  };
+  // client 2026-12-08 (Google's prepaid credit ran out, 402): each step on Runware first, in the spec's order (one
+  // bill) — a Gemini step on the closest Gemini there, a Claude step on Anthropic's Messages endpoint there (same price;
+  // client 2026-12-08: Haiku where it is as good and cheaper). Every step of the chain is kept behind those.
   if (keys.runwareApiKey) {
     const seen = new Set<string>();
+    const wait = o.timeoutMs ? o.timeoutMs + 5_000 : 180_000;
     for (const s of steps) {
+      if (s.provider === 'claude') {
+        if (seen.has(s.model)) continue;
+        seen.add(s.model);
+        add(ClaudeProvider.runware(keys.runwareApiKey, s.model, undefined, { timeoutMs: wait, effort: s.effort }), `runware:${s.model}`);
+        continue;
+      }
       if (s.provider !== 'gemini') continue;
       const air = runwareGeminiModelFor(s.model);
       if (seen.has(air)) continue;
       seen.add(air);
-      const p = new RunwareGeminiProvider(keys.runwareApiKey, air, o.timeoutMs ? o.timeoutMs + 5_000 : 180_000, fetch, null);
-      const named = Object.assign(Object.create(Object.getPrototypeOf(p)), p, { name: `runware:${air}` }) as LlmProvider;
-      chain.push(o.timeoutMs ? new TimeoutProvider(named, o.timeoutMs) : named);
+      add(new RunwareGeminiProvider(keys.runwareApiKey, air, wait, fetch, null), `runware:${air}`);
     }
   }
   for (const s of steps) {
@@ -84,13 +102,12 @@ export function createTaskLlm(spec: string, keys: { geminiApiKey?: string; anthr
       s.provider === 'gemini' && keys.geminiApiKey
         ? new GeminiProvider(keys.geminiApiKey, s.model, s.think != null ? { thinkingBudget: s.think } : {})
         : s.provider === 'claude' && keys.anthropicApiKey
-          ? new ClaudeProvider(keys.anthropicApiKey, s.model)
+          ? new ClaudeProvider(keys.anthropicApiKey, s.model, undefined, 'claude', s.effort ?? 'low')
           : s.provider === 'openai' && keys.openaiApiKey
             ? new OpenAiProvider(keys.openaiApiKey, s.model)
             : null;
     if (!p) continue;
-    const named = Object.assign(Object.create(Object.getPrototypeOf(p)), p, { name: `${s.provider}:${s.model}` }) as LlmProvider;
-    chain.push(o.timeoutMs ? new TimeoutProvider(named, o.timeoutMs) : named);
+    add(p, `${s.provider}:${s.model}`);
   }
   if (!chain.length) return new MockProvider();
   return chain.length === 1 ? chain[0] : new FallbackProvider(chain, o.onError);

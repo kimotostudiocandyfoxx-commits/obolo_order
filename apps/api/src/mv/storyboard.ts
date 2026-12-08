@@ -203,6 +203,15 @@ export const STORY_SCHEMA = {
   required: ['note', 'style', 'scenes', 'lyrics'],
 };
 
+/**
+ * client 2026-12-08 (Haiku where it is as good and cheaper; scripts/haiku-bakeoff): the storyboard is text in, JSON out,
+ * so Claude Haiku on Runware writes it first, Gemini behind it. MV_STORY_CLAUDE=off goes back to Gemini only.
+ */
+export function storyClaudeModel(env: NodeJS.ProcessEnv = process.env): string | null {
+  const v = (env.MV_STORY_CLAUDE ?? '').trim();
+  return v === 'off' ? null : v || 'claude-haiku-5-5';
+}
+
 /** the storyboard request (exported: the model bake-off sends exactly this) */
 export function storyPrompt(i: StoryInput): string {
   const n = sceneCount(i);
@@ -225,15 +234,19 @@ export async function planStory(i: StoryInput, apiKey: string | undefined, model
   if (!apiKey && !runwareKeyFromEnv()) return ruleStory(i);
   const prompt = storyPrompt(i);
   try {
-    const res = await geminiFetch(gemini(model), {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey ?? '' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json', responseSchema: STORY_SCHEMA, temperature: 0.7, maxOutputTokens: 8192 },
-      }),
-      signal: AbortSignal.timeout(60_000),
-    });
+    const res = await geminiFetch(
+      gemini(model),
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey ?? '' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', responseSchema: STORY_SCHEMA, temperature: 0.7, maxOutputTokens: 8192 },
+        }),
+        signal: AbortSignal.timeout(60_000),
+      },
+      { claude: storyClaudeModel() },
+    );
     if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 200)}`);
     const json = meteredGemini(model, await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
     const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';

@@ -54,14 +54,16 @@ export class ClaudeProvider implements LlmProvider {
     private readonly model: string = CLAUDE_BUDDY_MODEL,
     client?: Anthropic,
     name = 'claude',
+    /** how hard it thinks (client 2026-12-08: task chains set it per task — a game's code thinks more than a spell) */
+    private readonly effort: ClaudeEffort = 'low',
   ) {
     this.client = client ?? new Anthropic({ apiKey, maxRetries: 1, timeout: 30_000 });
     this.name = name;
   }
 
   /** the same model through Runware (runwareAnthropic) */
-  static runware(key: string, model: string = CLAUDE_BUDDY_MODEL, client?: Anthropic): ClaudeProvider {
-    return new ClaudeProvider('', model, client ?? runwareAnthropic(key), 'claude-runware');
+  static runware(key: string, model: string = CLAUDE_BUDDY_MODEL, client?: Anthropic, o: { timeoutMs?: number; effort?: ClaudeEffort } = {}): ClaudeProvider {
+    return new ClaudeProvider('', model, client ?? runwareAnthropic(key, o.timeoutMs ?? 30_000), 'claude-runware', o.effort ?? 'low');
   }
 
   private params(req: ChatRequest): Anthropic.MessageCreateParamsNonStreaming {
@@ -69,17 +71,20 @@ export class ClaudeProvider implements LlmProvider {
     return {
       model: this.model,
       // thinking comes out of the same budget: a small visible answer still needs room to think first
-      max_tokens: Math.max(400, (req.maxOutputTokens ?? 800) * 3),
-      system,
+      max_tokens: claudeMaxTokens(req.maxOutputTokens),
+      // a JSON task (book / lyrics / spell / game): Claude has no JSON mode here, so it is told; textOf unwraps a fence
+      system: req.json ? `${system}\n\n${CLAUDE_JSON_ONLY}` : system,
       messages,
-      output_config: { effort: 'low' },
+      output_config: { effort: this.effort },
     };
   }
 
   async chat(req: ChatRequest): Promise<string> {
-    const res = await this.client.messages.create(this.params(req));
+    const params = this.params(req);
+    // a long answer (a game's code) streams: the SDK refuses a non-streamed request this large
+    const res = params.max_tokens > CLAUDE_STREAM_ABOVE ? await this.client.messages.stream(params).finalMessage() : await this.client.messages.create(params);
     meterClaude(this.model, res.usage);
-    return textOf(res);
+    return req.json ? unfence(textOf(res)) : textOf(res);
   }
 
   /** the answer as it is written (onText gets each new piece); resolves to the whole text */
@@ -119,6 +124,16 @@ export class ClaudeProvider implements LlmProvider {
     return { text: textOf(res), sources: claudeSources(res), searches };
   }
 }
+
+export type ClaudeEffort = 'low' | 'medium' | 'high';
+/** the line a JSON task gets on Claude (no JSON mode on this path) */
+export const CLAUDE_JSON_ONLY = 'Reply with the JSON object only: no code fence, no words before or after it.';
+/** a request asking more than this many tokens is streamed (the SDK refuses large non-streamed requests) */
+export const CLAUDE_STREAM_ABOVE = 16_000;
+/** the cap: the visible answer ×3 (thinking shares the budget), at least 400, at most 64K */
+export const claudeMaxTokens = (visible: number | undefined) => Math.min(64_000, Math.max(400, (visible ?? 800) * 3));
+/** a JSON answer wrapped in a code fence → the JSON */
+export const unfence = (t: string) => t.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i)?.[1] ?? t;
 
 /** web searches one answer may make (each is billed) */
 export const CLAUDE_SEARCH_MAX_USES = 2;

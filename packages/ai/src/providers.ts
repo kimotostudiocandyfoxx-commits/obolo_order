@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { runwareThinking } from './runwareGemini';
+import { runwareJsonFormat, runwareThinking } from './runwareGemini';
 import { ClaudeProvider, LlmRefusalError, pickSources } from './claude';
 import { meterGemini, reportCost } from './meter';
 import { mockSongDesign } from './song';
@@ -81,7 +81,7 @@ export class RunwareGeminiProvider implements LlmProvider {
 
   async chat(req: ChatRequest): Promise<string> {
     const max = req.maxOutputTokens ?? this.defaultMax;
-    const r = await this.ask({ messages: this.messages(req), ...(max ? { max_tokens: max } : {}), ...(req.json ? { response_format: { type: 'json_object' } } : {}) });
+    const r = await this.ask({ messages: this.messages(req), ...(max ? { max_tokens: max } : {}), ...runwareJsonFormat(this.model, !!req.json) });
     this.meter(r.usage);
     return r.text;
   }

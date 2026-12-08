@@ -50,8 +50,13 @@ export function meterGemini(model: string, usage: GeminiUsage | null | undefined
   });
 }
 
-/** a raw Gemini REST response, metered from its usageMetadata, handed back as it is */
+/**
+ * a raw Gemini REST response, metered from its usageMetadata, handed back as it is. An answer that came through
+ * geminiFetch from Runware (or Claude) was already metered there at what it really cost (`metered` set), so it is
+ * not booked again at the Google model's price.
+ */
 export function meteredGemini<T>(model: string, json: T): T {
+  if ((json as { metered?: unknown } | null)?.metered) return json;
   meterGemini(model, (json as { usageMetadata?: GeminiUsage } | null)?.usageMetadata);
   return json;
 }

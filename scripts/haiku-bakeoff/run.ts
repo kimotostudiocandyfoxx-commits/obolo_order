@@ -57,7 +57,8 @@ async function gemini(model: string, system: string, user: string, maxTokens: nu
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
         max_tokens: maxTokens + (lite ? 0 : 4096),
         ...(lite ? {} : { reasoning_effort: 'low' }),
-        ...(json ? { response_format: { type: 'json_object' } } : {}),
+        // Gemini Pro on Runware refuses json_object without a jsonSchema (first run): the instructions ask for JSON
+        ...(json && !/pro/i.test(model) ? { response_format: { type: 'json_object' } } : {}),
       }),
       signal: AbortSignal.timeout(420_000),
     });

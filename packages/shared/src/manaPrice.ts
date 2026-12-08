@@ -125,6 +125,10 @@ export const GEMINI_PRICES: Record<string, TokenPrice> = {
   'gemini-2.0-flash': { inUsd: 0.1, outUsd: 0.4 },
   // Gemini on Runware (client 2026-12-08; runware.ai/models/google-gemini-3-8-flash)
   'google:gemini@3.8-flash': { inUsd: 0.75, outUsd: 3.75, cachedUsd: 0.075 },
+  // runware.ai/models/google-gemini-3-5-flash-lite (2026-12-08)
+  'google:gemini@3.5-flash-lite': { inUsd: 0.3, outUsd: 2.5, cachedUsd: 0.03 },
+  // Gemini 3.1 Pro on Runware: its page's price could not be read (2026-12-08) — Google's 3 Pro list price, so it is not under-priced
+  'google:gemini@3.1-pro': { inUsd: 2, outUsd: 12 },
 };
 const GEMINI_UNKNOWN: TokenPrice = { inUsd: 0.5, outUsd: 3 };
 /** Google Search grounding, per request that searched (after the free daily allowance — counted in full here) */
