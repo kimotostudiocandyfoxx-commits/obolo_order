@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Sticker } from '@/components/jupiter/JupiterLesson';
-import { Record } from '@/components/mercury/MercuryLesson';
+import { Sticker } from '@/components/jupiter/sticker';
+import { Record } from '@/components/mercury/Record';
 import type { Made } from '@/lib/onboarding/made';
 
 /**

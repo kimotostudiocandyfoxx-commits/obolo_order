@@ -1,4 +1,3 @@
-import { kimorinBack } from './kimorinBack';
 import { learnMagic, SPELLBOOK_APPEARS } from './magics';
 import type { Step } from './script';
 import { DAY4_LIGHT } from './days456';
@@ -44,7 +43,6 @@ const DAY4_OLD: Step[] = [
   { t: 'set', key: 'f_d04_bluena', value: 'true' },
   { t: 'still', image: 's/moon-temple', fade: 0.6 },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  ...kimorinBack(4), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます、{neo}。' },
   { t: 'say', who: 'KIMORIN', text: '切符によると、次は、木星です。' },
   { t: 'say', who: 'OBOLON', text: '、、、木星へ、遊びに行け。' },

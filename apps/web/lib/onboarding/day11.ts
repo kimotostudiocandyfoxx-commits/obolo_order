@@ -1,5 +1,4 @@
 import type { Step } from './script';
-import { kimorinBack } from './kimorinBack';
 import { M_END } from './outer';
 
 /**
@@ -43,7 +42,6 @@ export const DAY11: Step[] = [
   { t: 'label', id: 'morning-both' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '、、、今日は、地球の神殿へ、帰れ。MONBANが、待っている。' },
-  ...kimorinBack(11), // SYS-S002: once, if he walked out and no great-hall close came since
   { t: 'say', who: 'KIMORIN', text: '……では、問いただしに参りましょう。この結社の、本当の狙いを。' },
   { t: 'action', label: 'ロケットで地球に帰る' },
   { t: 'sprite', image: null },

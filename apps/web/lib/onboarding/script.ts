@@ -116,12 +116,6 @@ export type Step =
    * to your own room (or skip), the sister's sunset kororin. Saves answers.f_d04_kororin (try/skip).
    */
   | { t: 'saturn' }
-  /** Jupiter (day 4): two of the kororins become stickers → sticker book → sticker butterflies. Saves answers.stickers. */
-  | { t: 'jupiter' }
-  /** Mercury (day 5): one sticker becomes a song (lyrics → touch up → feel → sung); its jacket spins. Saves answers.song. */
-  | { t: 'mercury' }
-  /** Mars (day 6): the song gets an MV from the visitor's wish; kept in the 裏スタジオ. Saves answers.mv. */
-  | { t: 'mars' }
   /** Venus (day 7, draft 21): the easy DJ — practice rhythm → your song, a kororin at the seam, 〔🎤 見せる〕. Saves answers.f_d07v_show (send / keep). Not on the first journey any more (M-R208). */
   | { t: 'venus' }
   /** Show what was made: the MV on Mars's big screen, … (tap to continue). */

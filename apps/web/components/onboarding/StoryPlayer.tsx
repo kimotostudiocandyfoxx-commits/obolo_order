@@ -56,9 +56,6 @@ import { ART_TITLE_KEY, keepPlan, LYRICS_KEY, MOVIE_STORY_KEY, readPlan } from '
 import { MovieStoryStep } from '@/components/onboarding/MovieStoryStep';
 import { FLY_WHATS, flyStoryFirst, type FlyWhat } from '@/lib/onboarding/storyFlight';
 import { NeoChooser } from './NeoChooser';
-import { JupiterLesson } from '@/components/jupiter/JupiterLesson';
-import { MarsLesson } from '@/components/mars/MarsLesson';
-import { MercuryLesson } from '@/components/mercury/MercuryLesson';
 import type { LessonApi } from '@/lib/onboarding/lessonApi';
 import { madeFrom } from '@/lib/onboarding/made';
 import { Camera, Cast, CutIn, Motes, OFFSTAGE, Smoke, Spark, speakerSprite, StillMouth } from '@/components/story/Stage';
@@ -2134,66 +2131,6 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             setUnder(null);
             shownStill.current = null;
             setStillState(null);
-            run(iRef.current + 1);
-          }}
-        />
-      )}
-      {started && step?.t === 'jupiter' && lessonApi && (
-        <JupiterLesson
-          api={lessonApi}
-          kororins={v.made?.kororins ?? []}
-          neo={v.neo || v.name}
-          bati={v.bati || 'バティ'}
-          inviter={v.inviter || 'ともだち'}
-          batiImage={v.batiImage}
-          look={v.look}
-          chibi={v.lookChibi}
-          onDone={(stickers, atelier, sent) => {
-            remember('stickers', JSON.stringify(stickers));
-            remember('my_atelier', JSON.stringify(atelier));
-            remember('f_d05_send', sent ? 'send' : 'keep');
-            run(iRef.current + 1);
-          }}
-        />
-      )}
-      {started && step?.t === 'mercury' && lessonApi && (
-        <MercuryLesson
-          api={lessonApi}
-          look={v.look}
-          chibi={v.lookChibi}
-          stickers={v.made?.stickers ?? []}
-          neo={v.neo || v.name}
-          bati={v.bati || 'バティ'}
-          inviter={v.inviter || 'ともだち'}
-          batiImage={v.batiImage}
-          onDone={(song, island, sailed) => {
-            remember('f_song_from', song ? 'made' : 'none');
-            if (song) remember('song', JSON.stringify(song));
-            remember('my_island', JSON.stringify(island));
-            remember('f_d06_sail', sailed ? 'sail' : 'keep');
-            run(iRef.current + 1);
-          }}
-        />
-      )}
-      {started && step?.t === 'mars' && lessonApi && (
-        <MarsLesson
-          api={lessonApi}
-          song={v.made?.song ?? null}
-          stickers={v.made?.stickers ?? []}
-          look={v.look}
-          chibi={v.lookChibi}
-          neo={v.neo || v.name}
-          bati={v.bati || 'バティ'}
-          inviter={v.inviter || 'ともだち'}
-          batiImage={v.batiImage}
-          onDone={(r) => {
-            if (r.mv) remember('mv', JSON.stringify(r.mv));
-            if (r.studio) {
-              remember('my_studio', JSON.stringify(r.studio));
-            }
-            remember('f_d07_send', r.sent ? 'send' : 'keep');
-            remember('f_d07_screen', r.mv ? 'big' : 'pick');
-            if (r.frame) remember('mars_frame', r.frame);
             run(iRef.current + 1);
           }}
         />

@@ -1,6 +1,5 @@
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { learnMagic } from './magics';
-import { kimorinBack } from './kimorinBack';
 import { oshiNote } from './newHomeScenes';
 import { SEND_SCOPE_FLAGS } from '@obolo/shared';
 import { moonNight, onlyPlanet, projection, screenGone, sendSteps, TOLD, toWorkshop, unlessMine } from './workshop';
@@ -113,7 +112,6 @@ export const DAY8_BEFORE: Step[] = [
   { t: 'still', image: 's/moon-temple' }, // 〔背景 moon-temple（仮）〕
   { t: 'caption', text: '8日目' },
   { t: 'sprite', image: 'kimorin-sun' },
-  ...kimorinBack(8), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……今日は、冥王星だそうです。' },
   // {neo}のBluenaが光る。正方形のスクリーンに、切符の裏の星図。錠の印のついた三つの星のうち、白い小さな星の錠が、かちり、と外れる
   { t: 'se', sound: 'blip' },
@@ -259,7 +257,6 @@ export const DAY9_BEFORE: Step[] = [
   { t: 'still', image: 's/moon-temple' }, // 〔背景 moon-temple（仮）〕
   { t: 'caption', text: '9日目' },
   { t: 'sprite', image: 'kimorin-sun' },
-  ...kimorinBack(9), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……今日は、海王星。海の底だそうです。' },
   // {neo}のBluenaが光る。切符の裏の星図で、深い青の星の錠が、かちり、と外れる
   { t: 'se', sound: 'blip' },
@@ -391,7 +388,6 @@ export const DAY10_BEFORE: Step[] = [
   { t: 'still', image: 's/moon-temple' }, // 〔背景 moon-temple（仮）〕
   { t: 'caption', text: '10日目' },
   { t: 'sprite', image: 'kimorin-sun' },
-  ...kimorinBack(10), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……今日は、天王星。最後の星だそうです。' },
   // {neo}のBluenaが光る。正方形のスクリーンに、切符の裏の星図。錠の印のついた三つの星のうち、青緑の星の錠が、かちり、と外れる
   { t: 'se', sound: 'blip' },

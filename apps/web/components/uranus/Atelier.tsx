@@ -2,8 +2,8 @@
 
 import { ATELIER_MAX_ITEMS, type AtelierItem, type AtelierLayout } from '@obolo/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Sticker } from '@/components/jupiter/JupiterLesson';
-import { Record } from '@/components/mercury/MercuryLesson';
+import { Sticker } from '@/components/jupiter/sticker';
+import { Record } from '@/components/mercury/Record';
 import { useToast } from '@/components/Toast';
 import { getApi } from '@/lib/api';
 import { DECOS, FLOORS, KIND_SIZE, WALLS, decoById, floorCss, newItemId, wallCss, type Piece } from '@/lib/atelier';

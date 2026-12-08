@@ -11,7 +11,7 @@ import { keepWordSpell } from '@/lib/spellKeep';
 import { unlockAudio } from '@/lib/onboarding/audio';
 import { type Clip } from '@/lib/voice/webVoice';
 import { preloadQuick, speakChain } from '@/lib/voice/batiQuick';
-import { saveSpell } from '@/components/jupiter/JupiterLesson';
+import { saveSpell } from '@/components/jupiter/sticker';
 import { talkPlain, TALK_FIXED_FACE_KEY, type BatiView, type Me, type TalkBeat, type TalkFace, type TalkMotion } from '@obolo/shared';
 import { TalkComposer } from '@/components/talk/TalkComposer';
 import { TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/TalkScene';

@@ -4,7 +4,6 @@ import { learnMagic } from './magics';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { D5_STAMP, d5Island, journeyNotes } from './newHomeScenes';
 import { sendSteps, TOLD, toWorkshop } from './workshop';
-import { kimorinBack } from './kimorinBack';
 
 /**
  * DAY 5 【月 → 水星 → 月の工房】 — wip/P03/c03.md D06-S001 → S002 → S003, c04.md D06-S005 → S006 → S007 → S007b →
@@ -32,7 +31,6 @@ const DAY5_OLD: Step[] = [
   { t: 'caption', text: '5日目' },
   { t: 'still', image: 's/moon-temple' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  ...kimorinBack(5), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……今日は、水星ですね。' },
   { t: 'say', who: 'OBOLON', text: '、、、水星へ、遊びに行け。' },
   { t: 'action', label: 'ロケットで水星へ' },
