@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { bareText, ELEVEN_FLASH_MODEL, ElevenError, elevenSettingsFor, elevenTts, KORORIN_ELEVEN_VOICES, pickKororinVoice } from './elevenlabs';
+import { bareText, ELEVEN_FLASH_MODEL, ElevenError, elevenSettingsFor, elevenStt, elevenTts, KORORIN_ELEVEN_VOICES, pickKororinVoice } from './elevenlabs';
 
 describe('ElevenLabs Flash (kororin voices)', () => {
   it('posts to the voice with xi-api-key, Flash, the language and settings; returns the bytes', async () => {
@@ -25,6 +25,17 @@ describe('ElevenLabs Flash (kororin voices)', () => {
     expect(pickKororinVoice('user-1')).toBe(pickKororinVoice('user-1'));
     expect(ids).toContain(pickKororinVoice('user-2'));
     expect(pickKororinVoice('x', ['only'])).toBe('only');
+  });
+
+  it('Scribe: multipart to /v1/speech-to-text with the model and no audio tags; returns the text', async () => {
+    const f = vi.fn(async () => new Response(JSON.stringify({ text: ' こんにちは ', words: [{ end: 1.2 }] }), { status: 200 }));
+    expect(await elevenStt('sk', { audio: Buffer.from([1, 2]), mime: 'audio/mp4' }, f as unknown as typeof fetch)).toBe('こんにちは');
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://api.elevenlabs.io/v1/speech-to-text');
+    const form = init.body as FormData;
+    expect(form.get('model_id')).toBe('scribe_v1');
+    expect(form.get('tag_audio_events')).toBe('false');
+    expect((form.get('file') as File).name).toBe('take.m4a');
   });
 
   it('strips Fish tags and maps styles', () => {

@@ -1,4 +1,4 @@
-import { meterEleven } from './meter';
+import { meterEleven, reportCost } from './meter';
 
 /**
  * ElevenLabs text-to-speech (client 2026-12-08): kororins speak on Flash — ordinary ダチ messages are the member's own
@@ -82,6 +82,37 @@ export async function elevenTts(key: string, o: ElevenTtsOptions, f: typeof fetc
   const mp3 = Buffer.from(await res.arrayBuffer());
   meterEleven(model, text);
   return mp3;
+}
+
+/** Scribe's list price, USD per hour of audio (an estimate for the meter) */
+export const ELEVEN_STT_USD_PER_HOUR = 0.4;
+
+/**
+ * Speech → words on ElevenLabs Scribe (client 2026-12-08: the mic-first talk). Gemini's audio input has no Runware
+ * route (the Google key ran dry), so the server's dictation and the ダチ voice captions read here first.
+ * POST /v1/speech-to-text (multipart: model_id, file, tag_audio_events=false). `languageCode` omitted = auto.
+ */
+export async function elevenStt(key: string, o: { audio: Buffer; mime: string; languageCode?: string; model?: string; timeoutMs?: number }, f: typeof fetch = fetch): Promise<string> {
+  const model = o.model ?? 'scribe_v1';
+  const form = new FormData();
+  form.append('model_id', model);
+  form.append('tag_audio_events', 'false');
+  if (o.languageCode) form.append('language_code', o.languageCode);
+  const ext = o.mime.includes('mp4') || o.mime.includes('m4a') || o.mime.includes('aac') ? 'm4a' : o.mime.includes('webm') ? 'webm' : o.mime.includes('ogg') ? 'ogg' : o.mime.includes('wav') ? 'wav' : 'mp3';
+  form.append('file', new Blob([new Uint8Array(o.audio)], { type: o.mime }), `take.${ext}`);
+  const res = await f(`${ELEVEN_BASE}/v1/speech-to-text`, { method: 'POST', headers: { 'xi-api-key': key }, body: form, signal: AbortSignal.timeout(o.timeoutMs ?? 30_000) });
+  if (!res.ok) {
+    const body = (await res.text().catch(() => '')).slice(0, 200);
+    throw new ElevenError(res.status, `ElevenLabs STT ${res.status}: ${body}`);
+  }
+  const j = (await res.json()) as { text?: string; words?: { end?: number }[] };
+  const seconds = j.words?.length ? (j.words[j.words.length - 1].end ?? 0) : 0;
+  if (seconds > 0) reportScribe(model, seconds);
+  return (j.text ?? '').trim();
+}
+
+function reportScribe(model: string, seconds: number) {
+  reportCost({ provider: 'elevenlabs', model, usd: (seconds / 3600) * ELEVEN_STT_USD_PER_HOUR, units: { seconds: Math.round(seconds * 10) / 10 }, exact: false });
 }
 
 /**

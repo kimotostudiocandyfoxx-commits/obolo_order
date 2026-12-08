@@ -1,5 +1,5 @@
 import { Global, Inject, Logger, Module, OnApplicationShutdown } from '@nestjs/common';
-import { createBackgroundRemover, createBuddyLlm, createPictureProvider, createLlm, createTaskLlm, LlmProvider } from '@obolo/ai';
+import { createBackgroundRemover, createBuddyLlm, createPictureProvider, createLlm, createTaskLlm, elevenStt, LlmProvider } from '@obolo/ai';
 import { AppConfig, artModelOf, CONFIG, gameFullOf, loadConfig, makeSetupOf, runwareTextKeyOf } from '../config';
 import { Database } from '../db/db';
 import { BATI_BIRTH_MODEL, LOOK_GACHA_MODEL, LOOK_GACHA_SIZE, LOOK_STEP_MODEL, MARS_RIDER_MODEL, MARS_RIDER_SIZE, MERCURY_SHIP_MODEL, MERCURY_SHIP_SIZE, MV_POSE_MODEL, MV_POSE_SIZE } from '@obolo/shared';
@@ -9,6 +9,25 @@ import { BullQueue, CloudTasksQueue, InlineQueue, JobQueue } from './queue';
 import { BATI_BIRTH_IMAGES, LOOK_GACHA_IMAGES, LOOK_STEP_IMAGES, BATI_IMAGES, BUDDY_LLM, CUTOUT_MODEL, EMAIL, GAME_CHEAP_LLM, GAME_LLM, GAME_TRIAL_LLM, IMAGES, KORORIN_IMAGES, KV, LLM, LOOK_IMAGES, LYRICS_LLM, MARS_RIDER_IMAGES, MERCURY_SHIP_IMAGES, MV_POSE_IMAGES, NOVEL_LLM, PLANET_CHIBI_IMAGES, QUEUE, SATURN_BALL_IMAGES, SATURN_CHIBI_IMAGES, SPELL_LLM } from './tokens';
 
 /** R17: one picture use's painter, logged with its model */
+/**
+ * Client 2026-12-08 (the mic-first talk): speech → words on ElevenLabs Scribe first, the chain's own transcribe
+ * (Gemini audio — no Runware route) behind it. No key: the chain as it was.
+ */
+export function withScribe(llm: LlmProvider, key: string | undefined, log: Pick<Logger, 'warn'>, f: typeof fetch = fetch): LlmProvider {
+  if (!key) return llm;
+  const base = llm.transcribe?.bind(llm);
+  const transcribe = async (audio: Buffer, mime: string): Promise<string> => {
+    try {
+      return await elevenStt(key, { audio, mime }, f);
+    } catch (e) {
+      if (!base) throw e;
+      log.warn(`Scribe failed, the chain hears it: ${String(e).slice(0, 160)}`);
+      return base(audio, mime);
+    }
+  };
+  return new Proxy(llm, { get: (t, p, r) => (p === 'transcribe' ? transcribe : Reflect.get(t, p, r)) });
+}
+
 function picture(use: string, model: string, c: AppConfig, size: number | readonly [number, number] = 1024) {
   const p = createPictureProvider(model, { runwareKey: c.LOOK_RUNWARE_KEY, geminiApiKey: c.GEMINI_API_KEY }, size);
   new Logger('Images').log(`${use}: ${p.name} (${model}${typeof size === 'number' ? '' : `, ${size[0]}×${size[1]}`})`);
@@ -90,7 +109,7 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
           onError: (p, e) => log.warn(`${p} failed, falling back: ${String(e)}`),
         });
         log.log(`provider chain: ${llm.name}`);
-        return llm;
+        return withScribe(llm, c.ELEVENLABS_API_KEY, log);
       },
     },
     {
