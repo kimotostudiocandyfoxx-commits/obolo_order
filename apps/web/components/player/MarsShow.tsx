@@ -28,7 +28,7 @@ import {
   boardAhead,
   boardsIn,
   dragAxes,
-  parkLot,
+  stageLot,
   project,
   showFilms,
   spansIn,
@@ -1600,7 +1600,6 @@ function DriveIn({
   const wordsRef = useRef<HTMLDivElement | null>(null);
   const barRef = useRef<HTMLDivElement | null>(null);
   const st = useRef({ cur: 0, next: 0, turn: DIGEST_S, start: 0, saidAt: 0, beatOn: false, fading: false, ducked: null as boolean | null, last: 0 });
-  const lot = useMemo(() => parkLot([...new Set(people.map((p) => p.id))], ownId), [people, ownId]);
   const byId = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
   // client 2026-12-08 (雰囲気を上げる): dust in the projector's light, the beams and the deck light on the beat, sparks
   // from the rider whose film is on (stage/Motes; driven by this view's one loop)
@@ -1734,8 +1733,8 @@ function DriveIn({
             const bar = Math.floor((c.currentTime - beat.t0) / beat.bar);
             if (bar !== fx.current.bar) {
               fx.current.bar = bar;
-              const p = f ? lot.find((q) => q.id === f.person.id) : null;
-              if (p) m.burst(p.x * window.innerWidth, (0.47 + 0.41 * p.y) * window.innerHeight - 20, 7, pn, 50);
+              // the featured rider always stands front and centre (stageLot)
+              if (f) m.burst(0.5 * window.innerWidth, 0.88 * window.innerHeight - 20, 7, pn, 50);
             }
           }
           m.frame(pn, dtF || 0.016, pulse);
@@ -1762,7 +1761,7 @@ function DriveIn({
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [n, show, screen, lot]);
+  }, [n, show, screen]);
 
   useEffect(() => {
     if (!card || card.out) return;
@@ -1814,6 +1813,9 @@ function DriveIn({
 
   if (!n) return null;
   const f = films[cur];
+  // client 2026-12-08 (R59 on iPad): few riders — the maker whose film is on front and centre, big; four at most around
+  const order = useMemo(() => films.map((x) => x.person.id), [films]);
+  const lot = useMemo(() => stageLot(order, f?.person.id ?? order[0] ?? '', ownId), [order, f?.person.id, ownId]);
   const fc = colourOf(f.person.id, f.work);
   const title = (f.work.title || f.work.text || '').split('\n')[0];
   const box = MARS_SCREENS[SKY_SCREEN];
@@ -1872,7 +1874,7 @@ function DriveIn({
         </div>
       </div>
 
-      {/* the parked discs: everyone's riders, yours front and centre */}
+      {/* the riders (client 2026-12-08): the featured maker front and centre, big; a few others smaller and further back */}
       <div className="pointer-events-none absolute inset-0">
         {[...lot].reverse().map((p) => {
           const person = byId.get(p.id);
@@ -1885,7 +1887,7 @@ function DriveIn({
               key={p.id}
               type="button"
               className="mdPark pointer-events-auto absolute"
-              style={{ left: `calc(${p.x * 100}% - ${size} / 2)`, top: `calc(${(0.47 + 0.41 * p.y) * 100}% - ${size} * 1.5)`, width: size, aspectRatio: '2 / 3', animationDelay: `${-(p.x * 7 + p.y * 3) % 5}s`, zIndex: p.mine ? 6 : 3 }}
+              style={{ left: `calc(${p.x * 100}% - ${size} / 2)`, top: `calc(${(0.47 + 0.41 * p.y) * 100}% - ${size} * 1.5)`, width: size, aspectRatio: '2 / 3', animation: `mdIn .6s ease-out both, mdPark 5s ease-in-out ${-(p.x * 7 + p.y * 3) % 5}s infinite`, zIndex: playing ? 6 : p.y > 0.6 ? 4 : 3, transition: 'left .7s cubic-bezier(.3,.9,.3,1), top .7s cubic-bezier(.3,.9,.3,1), width .7s cubic-bezier(.3,.9,.3,1), filter .7s', filter: playing ? undefined : `brightness(${p.y > 0.6 ? 0.92 : 0.78})` }}
               onClick={() => {
                 const i = films.findIndex((x) => x.person.id === p.id);
                 if (i >= 0) show(i);
@@ -1897,7 +1899,7 @@ function DriveIn({
               data-mine={p.mine ? '1' : undefined}
             >
               <i className="absolute inset-x-[12%] bottom-[2%] block h-[10%] rounded-[50%]" style={{ background: `radial-gradient(closest-side, ${tint(hex, playing ? 0.95 : 0.5)}, transparent)`, transform: playing ? 'scale(calc(1 + var(--mp, 0) * 0.35))' : undefined }} />
-              <img src={lightPicture(src, !p.mine)} alt="" draggable={false} className="relative block h-full w-full object-contain" style={{ opacity: playing || p.mine ? 1 : 0.88, transform: playing ? 'translateY(calc(var(--mp, 0) * -7px)) scale(calc(1 + var(--mp, 0) * 0.03))' : undefined, transformOrigin: '50% 90%' }} />
+              <img src={lightPicture(src, !p.mine)} alt="" draggable={false} className="relative block h-full w-full object-contain" style={{ opacity: 1, transform: playing ? 'translateY(calc(var(--mp, 0) * -7px)) scale(calc(1 + var(--mp, 0) * 0.03))' : undefined, transformOrigin: '50% 90%' }} />
             </button>
           );
         })}
@@ -1954,8 +1956,9 @@ const DRIVE_CSS = `
 .mdBeams{opacity:.55}
 .mdPark{animation:mdPark 5s ease-in-out infinite}
 @keyframes mdPark{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes mdIn{from{opacity:0}to{opacity:1}}
 .mdMarquee{animation:mdMarqueeIn .45s ease-out both,mdGlow 2.4s ease-in-out .45s infinite}
 @keyframes mdMarqueeIn{from{opacity:0;letter-spacing:.3em}to{opacity:1;letter-spacing:0}}
 @keyframes mdGlow{0%,100%{text-shadow:0 0 8px var(--mdg)}50%{text-shadow:0 0 16px var(--mdg),0 0 2px #fff}}
-@media (prefers-reduced-motion: reduce){.mdFloat,.mdPark,.mdMarquee{animation:none}}
+@media (prefers-reduced-motion: reduce){.mdFloat,.mdPark,.mdMarquee{animation:none!important}}
 `;

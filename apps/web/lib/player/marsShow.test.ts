@@ -18,6 +18,7 @@ import {
   dragAxes,
   nextBar,
   parkLot,
+  stageLot,
   project,
   showFilms,
   spansIn,
@@ -175,5 +176,23 @@ describe('空のドライブインシアター', () => {
     const front = lot.filter((p) => !p.mine && p.y === lot[1].y);
     for (const p of front) expect(Math.abs(p.x - 0.5)).toBeGreaterThan(0.15 + p.size / 2 - 0.05);
     expect(parkLot(Array.from({ length: 40 }, (_, i) => `p${i}`), null)).toHaveLength(14);
+  });
+  it('the drive-in stage: the featured maker front and centre and biggest, at most five riders, deeper ones smaller', () => {
+    const order = ['a', 'b', 'me', 'c', 'd', 'e', 'f', 'g'];
+    const lot = stageLot(order, 'c', 'me');
+    expect(lot[0]).toMatchObject({ id: 'c', x: 0.5, y: 1 });
+    expect(lot.length).toBeLessThanOrEqual(5);
+    for (const p of lot.slice(1)) expect(p.size).toBeLessThan(lot[0].size);
+    expect(new Set(lot.map((p) => p.id)).size).toBe(lot.length);
+    // the next maker and yours are always among them
+    expect(lot.map((p) => p.id)).toContain('d');
+    expect(lot.find((p) => p.id === 'me')?.mine).toBe(true);
+    // far riders smaller than near ones
+    const near = lot.filter((p) => p.y > 0.6 && p.id !== 'c');
+    const far = lot.filter((p) => p.y < 0.6);
+    for (const a of far) for (const b of near) expect(a.size).toBeLessThan(b.size);
+    // yours featured: still one rider each
+    expect(stageLot(order, 'me', 'me')[0]).toMatchObject({ id: 'me', mine: true });
+    expect(stageLot(['solo'], 'solo', null)).toHaveLength(1);
   });
 });

@@ -358,3 +358,33 @@ export function parkLot(ids: readonly string[], ownId: string | null, max = 14):
   }
   return out;
 }
+
+/** the spots around the featured rider (client 2026-12-08: few riders, strong perspective): two near, two far */
+export const STAGE_SPOTS: readonly { x: number; y: number; size: number }[] = [
+  { x: 0.17, y: 0.74, size: 0.25 },
+  { x: 0.83, y: 0.74, size: 0.25 },
+  { x: 0.33, y: 0.47, size: 0.16 },
+  { x: 0.67, y: 0.47, size: 0.16 },
+];
+
+/**
+ * the drive-in's riders (client 2026-12-08, R59 on iPad: 「今の人が真ん中の前、ドカンと1人。人数は少なく」): the maker
+ * whose film is on stands front and centre, big; at most four others around and behind them, smaller and further back —
+ * the makers coming next first, then yours, then the one just before. `order` is the makers in film order.
+ */
+export function stageLot(order: readonly string[], featuredId: string, ownId: string | null, max = 5): ParkedDisc[] {
+  const ids = [...new Set(order)];
+  const i = Math.max(0, ids.indexOf(featuredId));
+  const want: string[] = [];
+  const add = (id: string | null | undefined) => {
+    if (id && id !== featuredId && !want.includes(id) && ids.includes(id)) want.push(id);
+  };
+  add(ids[(i + 1) % ids.length]);
+  add(ownId);
+  add(ids[(i + 2) % ids.length]);
+  add(ids[(i - 1 + ids.length) % ids.length]);
+  for (let k = 3; want.length < max - 1 && k < ids.length; k++) add(ids[(i + k) % ids.length]);
+  const out: ParkedDisc[] = [{ id: featuredId, x: 0.5, y: 1, size: 0.44, mine: featuredId === ownId }];
+  want.slice(0, Math.min(max - 1, STAGE_SPOTS.length)).forEach((id, k) => out.push({ id, ...STAGE_SPOTS[k], mine: id === ownId }));
+  return out;
+}
