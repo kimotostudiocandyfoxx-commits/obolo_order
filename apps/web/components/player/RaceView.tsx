@@ -1103,20 +1103,17 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
               <div className="inline-block rounded-full bg-black/35 px-3 py-1 text-[clamp(12px,3.2vw,15px)] text-white/85">聴きたいコロリンのレーンに入ろう</div>
             )}
           </div>
+          {/* client 2026-12-08 (R59 on iPad): the row coming up — just each kororin's icon and name, no 「ひだり寄り」 words
+              (the icons already stand where their lanes are), in a smaller panel */}
           {preview && (
-            <div className={`flex gap-1.5 rounded-2xl bg-black/60 p-1.5 ${side ? 'flex-col' : 'items-stretch'}`} data-testid="race-preview">
+            <div className={`flex gap-1 rounded-xl bg-black/50 p-1 ${side ? 'flex-col' : 'items-stretch'}`} data-testid="race-preview">
               {preview.who.map((who, li) => {
                 const p = who == null ? null : singers[who];
-                const px = preview.xs[li] ?? 0;
-                const lane = px < -0.5 ? 'ひだり' : px < -0.18 ? 'ひだり寄り' : px <= 0.18 ? 'まんなか' : px <= 0.5 ? 'みぎ寄り' : 'みぎ';
                 const on = li === preview.lane;
                 return (
-                  <div key={li} className={side ? "flex w-[124px] flex-row items-center gap-1.5 rounded-xl px-1.5 py-1 text-left" : "flex w-[clamp(74px,22vw,110px)] flex-col items-center rounded-xl px-1 py-1"} style={{ background: on ? tint(mode.colour, 0.35) : 'rgba(255,255,255,.06)', boxShadow: on ? `0 0 0 2px ${mode.colour}` : undefined }}>
-                    {p && (p.figure ?? p.chibi) ? <img src={(p.figure ?? p.chibi)!} alt="" className="h-9 w-9 object-contain" /> : <div className="h-9 w-9 rounded-full bg-pink-200/60" />}
-                    <div className={side ? 'min-w-0 flex-1' : 'w-full'}>
-                      <div className="w-full truncate text-[11px] font-bold leading-tight">{p?.name ?? ''}</div>
-                      <div className="text-[10px] text-white/60">{lane}</div>
-                    </div>
+                  <div key={li} className={side ? 'flex w-[104px] flex-row items-center gap-1 rounded-lg px-1 py-0.5 text-left' : 'flex w-[clamp(58px,15vw,84px)] flex-col items-center rounded-lg px-0.5 py-0.5'} style={{ background: on ? tint(mode.colour, 0.35) : 'rgba(255,255,255,.06)', boxShadow: on ? `0 0 0 2px ${mode.colour}` : undefined }}>
+                    {p && (p.figure ?? p.chibi) ? <img src={(p.figure ?? p.chibi)!} alt="" className="h-7 w-7 object-contain" /> : <div className="h-7 w-7 rounded-full bg-pink-200/60" />}
+                    <div className={`truncate text-[11px] font-bold leading-tight ${side ? 'min-w-0 flex-1' : 'w-full'}`}>{p?.name ?? ''}</div>
                   </div>
                 );
               })}
