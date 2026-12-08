@@ -3,7 +3,7 @@
 placeholders until the client brings the production beats). Each track becomes a CypherBeat: the voices may start one
 bar after the track's first downbeat, and a round that outlasts the track loops on bar lines.
   python3 scripts/show-modes/mk-beat-pool.py apps/web/public/planets/beats/ace/tracks.json"""
-import json, sys
+import json, os, sys
 
 src = sys.argv[1]
 tracks = json.load(open(src))
@@ -54,7 +54,39 @@ BORROWED = {
     'URANUS_GACHA': ('天王星のショー（ガチャ）: the bright Jupiter flight and the chill tracks', ['jfly', 'chill']),
     'URANUS_WALK': ('天王星のショー（風船さんぽ）: the bright Jupiter flight and party tracks (a happy stroll down the fashion street)', ['jfly', 'jparty']),
 }
+# client 2026-12-08 (「旅に出るとき…モダンな四つ打ち、ダンスミュージック、速いやつ」): the trial ride BGMs, one ACE-Step and
+# one MiniMax take per ride (scripts/show-modes/ride-bgm*.{mjs,py} → apps/web/public/planets/beats/ride/tracks.json)
+RIDE_SRC = 'apps/web/public/planets/beats/ride/tracks.json'
+rides = json.load(open(RIDE_SRC)) if os.path.exists(RIDE_SRC) else {}
+# the rides play the engines named in RIDE_ENGINES (default: ACE-Step only — MiniMax ignores the asked tempo and came out
+# at 110–127 BPM, slower than 「速いやつ」; its takes stay in the folder for listening)
+ENGINES = set(os.environ.get('RIDE_ENGINES', 'ace').split(','))
+rides = {k: [t for t in v if t.get('engine') in ENGINES] for k, v in rides.items()}
+RIDE_NAMES = {'rsaturn': 'SATURN', 'rjupiter': 'JUPITER', 'rmercury': 'MERCURY', 'rmars': 'MARS', 'rvenus': 'VENUS',
+              'rneptune': 'NEPTUNE', 'rpluto': 'PLUTO', 'ruranus': 'URANUS'}
+RIDE_OF = {'NEPTUNE_DIVE': 'rneptune', 'PLUTO_SLED': 'rpluto', 'URANUS_WALK': 'ruranus'}
+if rides:
+    out.append("/** a trial ride BGM (public/planets/beats/ride/): the same bar maths as the ACE placeholders */")
+    out.append("const ride = (file: string, bpm: number, root: NoteName, scale: 'major' | 'minor', downbeat: number, from: number, to: number): CypherBeat => ({")
+    out.append("  ...ace(file, bpm, root, scale, downbeat, from, to),")
+    out.append("  src: `/planets/beats/ride/${file}`,")
+    out.append("});")
+    out.append('')
+for key, name in RIDE_NAMES.items():
+    ts = rides.get(key, [])
+    out.append(f'/** {name.lower()}\'s ride (動かして遊ぶ): the trial four-on-the-floor BGMs (empty → the ride keeps its old pool) */')
+    out.append(f'export const RIDE_{name}_BEATS: readonly CypherBeat[] = [')
+    for t in ts:
+        root, scale = t['key'].split()
+        out.append(f"  ride('{t['file']}', {t['bpm']}, '{root}', '{scale}', {t['downbeat']}, {t['loop'][0]}, {t['loop'][1]}),")
+    out.append('];')
+    out.append('')
 for name, (why, keys) in BORROWED.items():
+    if rides.get(RIDE_OF.get(name, '')):
+        out.append(f'/** {why.split(":")[0]}: its trial ride BGMs */')
+        out.append(f'export const {name}_BEATS: readonly CypherBeat[] = RIDE_{RIDE_NAMES[RIDE_OF[name]]}_BEATS;')
+        out.append('')
+        continue
     keys = [k for k in keys if k in tracks]
     if not keys:
         continue
@@ -70,6 +102,10 @@ for key, ts in tracks.items():
         mood = t.get('mood')
         if mood in ('up', 'chill'):
             out.append(f"  '/planets/beats/ace/{t['file']}': '{mood}',")
+for key, ts in rides.items():
+    for t in ts:
+        if t.get('mood') in ('up', 'chill'):
+            out.append(f"  '/planets/beats/ride/{t['file']}': '{t['mood']}',")
 out.append('};')
 out.append('')
 open('apps/web/lib/player/beatPool.ts', 'w').write('\n'.join(out))

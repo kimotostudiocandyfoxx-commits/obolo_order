@@ -7,7 +7,10 @@ import { useShowBati } from '@/lib/bati/showBati';
 import { CypherEngine } from '@/lib/player/cypher/engine';
 import type { CypherMode } from '@/lib/player/cypher/modes';
 import { barSeconds, withBeat } from '@/lib/player/cypher/modes';
-import { RACE_BEATS } from '@/lib/player/beatPool';
+import { RACE_BEATS, RIDE_SATURN_BEATS } from '@/lib/player/beatPool';
+
+/** client 2026-12-08: the race runs on the trial ride BGMs (fast four-on-the-floor); the old race pool if none yet */
+const RACE_POOL = RIDE_SATURN_BEATS.length ? RIDE_SATURN_BEATS : RACE_BEATS;
 import { PRESET_LABEL } from '@/lib/player/cypher/dsp';
 import {
   buildCourse,
@@ -179,7 +182,7 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
     if (carry) delete carry.current.saturnRace;
     return k;
   });
-  const [mode, setMode] = useState<CypherMode>(() => kept?.mode ?? withBeat(picked, 'race', RACE_BEATS));
+  const [mode, setMode] = useState<CypherMode>(() => kept?.mode ?? withBeat(picked, 'race', RACE_POOL));
   const singersNew = useMemo(() => people.filter((p) => voiceOf(p)).slice(0, 12), [people]);
   const singers = kept ? kept.singers : singersNew;
   const [phase, setPhase] = useState<Phase>(kept ? 'play' : 'load');
@@ -1029,7 +1032,7 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
   };
   const again = () => {
     engine.current?.stop();
-    const nm = withBeat(picked, 'race', RACE_BEATS);
+    const nm = withBeat(picked, 'race', RACE_POOL);
     setMode(nm);
     const e = new CypherEngine(nm, singers.map((p) => ({ id: p.id, name: p.name, url: voiceOf(p)?.url ?? null })), { manual: true, speed: raceSpeed(mode) });
     engine.current = e;

@@ -10,7 +10,7 @@ import type { ProfilePerson } from '@/components/planetTemplate/Profile';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { getApi } from '@/lib/api';
 import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
-import { VENUS_BEATS } from '@/lib/player/beatPool';
+import { RIDE_VENUS_BEATS, VENUS_BEATS } from '@/lib/player/beatPool';
 import { pickBeat, type BeatMood } from '@/lib/player/beatMood';
 import { showBus } from '@/lib/player/showBus';
 import { showLook, useShowBati, useShowHeld } from '@/lib/bati/showBati';
@@ -318,13 +318,16 @@ class VenusBeat {
   level = 0.6;
   private started = false;
   private base = 1;
-  constructor() {
+  /** client 2026-12-08: the cloud surf runs on its trial ride BGMs (fast four-on-the-floor); the dial keeps its pool */
+  private pool: readonly CypherBeat[];
+  constructor(surf = false) {
+    this.pool = surf && RIDE_VENUS_BEATS.length ? RIDE_VENUS_BEATS : VENUS_BEATS;
     // client 2026-12-08: the mood Bati was asked for (アゲ / チル) picks the track
-    this.beat = pickBeat(VENUS_BEATS, showLook().mood);
+    this.beat = pickBeat(this.pool, showLook().mood);
   }
   /** バティに「アゲて」「チルにして」: the beat fades over to a track of that mood */
   async swap(mood: BeatMood) {
-    const next = pickBeat(VENUS_BEATS, mood, this.beat.src ?? null);
+    const next = pickBeat(this.pool, mood, this.beat.src ?? null);
     if (!next || next.src === this.beat.src) return;
     const was = this.started;
     this.to(0, 0.12);
@@ -458,7 +461,7 @@ export function VenusShow({ people, own, onClose, auto }: { people: HomePerson[]
     primeMedia();
     unlockAudio();
     voice.current ??= new DigestVoice();
-    beat.current ??= new VenusBeat();
+    beat.current ??= new VenusBeat(mode === 'surf');
     noise.current ??= new Static();
     playSample('confirm');
     setPhase(mode);

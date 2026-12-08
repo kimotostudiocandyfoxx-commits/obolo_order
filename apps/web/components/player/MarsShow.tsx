@@ -11,7 +11,7 @@ import type { ProfilePerson } from '@/components/planetTemplate/Profile';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { getApi } from '@/lib/api';
 import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
-import { MARS_BEATS } from '@/lib/player/beatPool';
+import { MARS_BEATS, RIDE_MARS_BEATS } from '@/lib/player/beatPool';
 import { pickBeat, type BeatMood } from '@/lib/player/beatMood';
 import { showBus } from '@/lib/player/showBus';
 import { showLook, useShowBati, useShowHeld } from '@/lib/bati/showBati';
@@ -275,13 +275,16 @@ class MarsBeat {
   t0 = 0;
   level = 0.8;
   private on = false;
-  constructor() {
+  /** client 2026-12-08: the UFO chase runs on its trial ride BGMs (fast four-on-the-floor); the drive-in keeps its pool */
+  private pool: readonly CypherBeat[];
+  constructor(chase = false) {
+    this.pool = chase && RIDE_MARS_BEATS.length ? RIDE_MARS_BEATS : MARS_BEATS;
     // client 2026-12-08: the mood Bati was asked for (アゲ / チル) picks the track
-    this.beat = pickBeat(MARS_BEATS, showLook().mood);
+    this.beat = pickBeat(this.pool, showLook().mood);
   }
   /** バティに「アゲて」「チルにして」: the beat fades over to a track of that mood (the turns follow its bars) */
   async swap(mood: BeatMood) {
-    const next = pickBeat(MARS_BEATS, mood, this.beat.src ?? null);
+    const next = pickBeat(this.pool, mood, this.beat.src ?? null);
     if (!next || next.src === this.beat.src) return;
     const was = this.on;
     this.to(0, 0.12);
@@ -435,7 +438,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
     primeMedia();
     unlockAudio();
     screen.current ??= new DigestScreen();
-    beat.current ??= new MarsBeat();
+    beat.current ??= new MarsBeat(mode === 'chase');
     playSample('confirm');
     setPhase(mode);
   };

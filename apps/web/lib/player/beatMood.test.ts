@@ -4,7 +4,8 @@ import { moodOfBeat, moodPool, pickBeat } from './beatMood';
 
 describe('client 2026-12-08: the beats by mood (バティに「アゲて」「チルにして」)', () => {
   it('every placeholder track has a mood', () => {
-    expect(Object.keys(BEAT_MOOD)).toHaveLength(21);
+    // 21 ACE placeholders + 8 trial ride BGMs (client 2026-12-08)
+    expect(Object.keys(BEAT_MOOD)).toHaveLength(29);
     expect(CHILL_BEATS.every((b) => moodOfBeat(b) === 'chill')).toBe(true);
     expect(EMO_BEATS.every((b) => moodOfBeat(b) === 'chill')).toBe(true);
   });

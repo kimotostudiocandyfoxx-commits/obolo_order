@@ -20,7 +20,7 @@ describe('Jupiter ショータイム (client 2026-12-07): the timing', () => {
     for (const b of JUPITER_BEATS) {
       expect(b.mode.beat.bpm).toBeGreaterThan(60);
       // client 2026-12-07: placeholder tracks (ACE-Step) in a pool, the first one as the default
-      expect(b.mode.beat.src).toMatch(/^\/planets\/beats\/ace\/.+\.mp3$/);
+      expect(b.mode.beat.src).toMatch(/^\/planets\/beats\/(ace|ride)\/.+\.mp3$/);
       expect(b.mode.beats?.length).toBeGreaterThanOrEqual(3);
     }
   });

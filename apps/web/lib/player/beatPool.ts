@@ -64,6 +64,52 @@ export const JUPITER_PARTY_BEATS: readonly CypherBeat[] = [
   ace('jparty-3.mp3', 126.05, 'B', 'minor', 0.585, 8.201, 88.169),
 ];
 
+/** a trial ride BGM (public/planets/beats/ride/): the same bar maths as the ACE placeholders */
+const ride = (file: string, bpm: number, root: NoteName, scale: 'major' | 'minor', downbeat: number, from: number, to: number): CypherBeat => ({
+  ...ace(file, bpm, root, scale, downbeat, from, to),
+  src: `/planets/beats/ride/${file}`,
+});
+
+/** saturn's ride (動かして遊ぶ): the trial four-on-the-floor BGMs (empty → the ride keeps its old pool) */
+export const RIDE_SATURN_BEATS: readonly CypherBeat[] = [
+  ride('rsaturn-ace.mp3', 145.7, 'F#', 'minor', 1.579, 8.168, 88.882),
+];
+
+/** jupiter's ride (動かして遊ぶ): the trial four-on-the-floor BGMs (empty → the ride keeps its old pool) */
+export const RIDE_JUPITER_BEATS: readonly CypherBeat[] = [
+  ride('rjupiter-ace.mp3', 126.0, 'D', 'major', 1.111, 8.73, 88.73),
+];
+
+/** mercury's ride (動かして遊ぶ): the trial four-on-the-floor BGMs (empty → the ride keeps its old pool) */
+export const RIDE_MERCURY_BEATS: readonly CypherBeat[] = [
+  ride('rmercury-ace.mp3', 124.05, 'A', 'minor', 0.101, 7.84, 87.163),
+];
+
+/** mars's ride (動かして遊ぶ): the trial four-on-the-floor BGMs (empty → the ride keeps its old pool) */
+export const RIDE_MARS_BEATS: readonly CypherBeat[] = [
+  ride('rmars-ace.mp3', 150.4, 'E', 'minor', 0.939, 7.322, 88.705),
+];
+
+/** venus's ride (動かして遊ぶ): the trial four-on-the-floor BGMs (empty → the ride keeps its old pool) */
+export const RIDE_VENUS_BEATS: readonly CypherBeat[] = [
+  ride('rvenus-ace.mp3', 128.9, 'C#', 'minor', 0.815, 8.263, 88.325),
+];
+
+/** neptune's ride (動かして遊ぶ): the trial four-on-the-floor BGMs (empty → the ride keeps its old pool) */
+export const RIDE_NEPTUNE_BEATS: readonly CypherBeat[] = [
+  ride('rneptune-ace.mp3', 124.0, 'G', 'minor', 0.645, 8.387, 87.742),
+];
+
+/** pluto's ride (動かして遊ぶ): the trial four-on-the-floor BGMs (empty → the ride keeps its old pool) */
+export const RIDE_PLUTO_BEATS: readonly CypherBeat[] = [
+  ride('rpluto-ace.mp3', 129.8, 'B', 'minor', 1.185, 8.581, 88.088),
+];
+
+/** uranus's ride (動かして遊ぶ): the trial four-on-the-floor BGMs (empty → the ride keeps its old pool) */
+export const RIDE_URANUS_BEATS: readonly CypherBeat[] = [
+  ride('ruranus-ace.mp3', 124.0, 'G', 'major', 1.673, 9.415, 88.77),
+];
+
 /** 火星のショー（UFOチェイス）: the race and age-age tracks, until its own beats come */
 export const MARS_BEATS: readonly CypherBeat[] = [...RACE_BEATS, ...AGEAGE_BEATS];
 
@@ -73,14 +119,14 @@ export const VENUS_BEATS: readonly CypherBeat[] = [...CHILL_BEATS, ...JUPITER_FL
 /** 海王星のショー（深海の水族館）: the chill tracks, until its own beats come */
 export const NEPTUNE_AQUA_BEATS: readonly CypherBeat[] = [...CHILL_BEATS];
 
-/** 海王星のショー（潜水艦ダイブ）: the liquid emo and the chill tracks (muffled deeper under water), until its own beats come */
-export const NEPTUNE_DIVE_BEATS: readonly CypherBeat[] = [...EMO_BEATS, ...CHILL_BEATS];
+/** 海王星のショー（潜水艦ダイブ）: its trial ride BGMs */
+export const NEPTUNE_DIVE_BEATS: readonly CypherBeat[] = RIDE_NEPTUNE_BEATS;
 
 /** 冥王星のショー（本の流れ星）: the chill tracks, until its own beats come */
 export const PLUTO_METEOR_BEATS: readonly CypherBeat[] = [...CHILL_BEATS];
 
-/** 冥王星のショー（雪原のそり）: the bright Jupiter flight and the chill tracks, until its own beats come */
-export const PLUTO_SLED_BEATS: readonly CypherBeat[] = [...JUPITER_FLY_BEATS, ...CHILL_BEATS];
+/** 冥王星のショー（雪原のそり）: its trial ride BGMs */
+export const PLUTO_SLED_BEATS: readonly CypherBeat[] = RIDE_PLUTO_BEATS;
 
 /** 天王星のショー（ランウェイ）: the Jupiter party house tracks (a fashion show's four-on-the-floor), until its own beats come */
 export const URANUS_RUNWAY_BEATS: readonly CypherBeat[] = [...JUPITER_PARTY_BEATS];
@@ -88,8 +134,8 @@ export const URANUS_RUNWAY_BEATS: readonly CypherBeat[] = [...JUPITER_PARTY_BEAT
 /** 天王星のショー（ガチャ）: the bright Jupiter flight and the chill tracks, until its own beats come */
 export const URANUS_GACHA_BEATS: readonly CypherBeat[] = [...JUPITER_FLY_BEATS, ...CHILL_BEATS];
 
-/** 天王星のショー（風船さんぽ）: the bright Jupiter flight and party tracks (a happy stroll down the fashion street), until its own beats come */
-export const URANUS_WALK_BEATS: readonly CypherBeat[] = [...JUPITER_FLY_BEATS, ...JUPITER_PARTY_BEATS];
+/** 天王星のショー（風船さんぽ）: its trial ride BGMs */
+export const URANUS_WALK_BEATS: readonly CypherBeat[] = RIDE_URANUS_BEATS;
 
 /** each track's mood (tracks.json "mood"): バティの「アゲて」「チルにして」 picks by it (lib/player/beatMood.ts) */
 export const BEAT_MOOD: Readonly<Record<string, 'up' | 'chill'>> = {
@@ -114,4 +160,12 @@ export const BEAT_MOOD: Readonly<Record<string, 'up' | 'chill'>> = {
   '/planets/beats/ace/jparty-1.mp3': 'up',
   '/planets/beats/ace/jparty-2.mp3': 'up',
   '/planets/beats/ace/jparty-3.mp3': 'up',
+  '/planets/beats/ride/rsaturn-ace.mp3': 'up',
+  '/planets/beats/ride/rjupiter-ace.mp3': 'up',
+  '/planets/beats/ride/rmercury-ace.mp3': 'up',
+  '/planets/beats/ride/rmars-ace.mp3': 'up',
+  '/planets/beats/ride/rvenus-ace.mp3': 'up',
+  '/planets/beats/ride/rneptune-ace.mp3': 'up',
+  '/planets/beats/ride/rpluto-ace.mp3': 'up',
+  '/planets/beats/ride/ruranus-ace.mp3': 'up',
 };

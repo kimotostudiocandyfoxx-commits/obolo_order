@@ -1,6 +1,6 @@
 import type { CypherMode } from '../cypher/modes';
 import { barSeconds, beatSeconds, withBeat } from '../cypher/modes';
-import { CHILL_BEATS, JUPITER_FLY_BEATS, JUPITER_PARTY_BEATS } from '../beatPool';
+import { CHILL_BEATS, JUPITER_FLY_BEATS, JUPITER_PARTY_BEATS, RIDE_JUPITER_BEATS } from '../beatPool';
 import { flapSeconds } from '../../planetTemplate/jupiter';
 
 /**
@@ -114,7 +114,7 @@ const beatMode = (id: CypherMode['id'], bpm: number, synth: CypherMode['synth'],
 const pooled = (m: CypherMode, pool: readonly CypherMode['beat'][]): CypherMode => ({ ...m, beat: pool[0], beats: pool });
 
 export const JUPITER_BEATS: readonly JupiterBeat[] = [
-  { id: 'sunny', label: 'ひだまり', blurb: 'キラキラのトランスで、木もれ日の中を', colour: '#ffcf5a', mode: pooled(beatMode('ageage', 132, 'four', 'E'), JUPITER_FLY_BEATS) },
+  { id: 'sunny', label: 'ひだまり', blurb: 'キラキラのトランスで、木もれ日の中を', colour: '#ffcf5a', mode: pooled(beatMode('ageage', 132, 'four', 'E'), [...RIDE_JUPITER_BEATS, ...JUPITER_FLY_BEATS]) },
   { id: 'breeze', label: 'そよかぜ', blurb: 'メロディアスなハウスで、のんびり飛ぶ', colour: '#7fe0b8', mode: pooled(beatMode('chill', 126, 'lofi', 'A'), CHILL_BEATS) },
   { id: 'festival', label: 'もりのまつり', blurb: 'フェスのパーティービートで、にぎやかに', colour: '#ff9fc4', mode: pooled(beatMode('hiphop', 128, 'four', 'B'), JUPITER_PARTY_BEATS) },
 ];
