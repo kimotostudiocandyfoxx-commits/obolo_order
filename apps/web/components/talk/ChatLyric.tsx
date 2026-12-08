@@ -1,7 +1,7 @@
 'use client';
 
 import { talkRuns, talkSentences, type TalkBeat } from '@obolo/shared';
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { tint } from '@/components/player/controls';
 import { lyricTokens } from '@/lib/player/cypher/stage';
 import { activeQualities } from '@/lib/player/adaptiveQuality';
@@ -157,7 +157,14 @@ export function ChatLyric({
   const inkOf = (loud: boolean) => (skin.ink === 'C' ? C : skin.overlay ? skin.ink! : loud && (style.skin === 'plain' || style.skin === 'hand' || style.skin === 'ink') ? C : (skin.ink ?? '#ffffff'));
   const out = (t: ChatLyricToken) => shown == null || t.at < shown;
   const visibleHits = toks.filter((t) => t.hit && out(t)).length;
+  const allHits = toks.filter((t) => t.hit).length;
+  // the SFX word lands at the line's peak, on its last hit word (or its last word), so it always sits by the words
+  const peakAt = (() => {
+    for (let k = toks.length - 1; k >= 0; k--) if (toks[k].hit) return k;
+    return toks.length - 1;
+  })();
   const done = shown == null || toks.every(out);
+  const sfxOn = !!style.sfx && gag && !faded && (done || (allHits > 0 && visibleHits === allHits));
   const live = !faded && shown != null && !done;
   const fx = !faded && visibleHits > 0 && style.hitFx !== 'none' && !lite ? `clFx-${style.hitFx}${visibleHits % 2 ? 'A' : 'B'}` : '';
   const orn = !faded && (visibleHits > 0 || done) && style.ornament && (gag || !GAG_ORNAMENTS.has(style.ornament)) ? style.ornament : null;
@@ -183,11 +190,7 @@ export function ChatLyric({
           </span>
         )}
         {orn && <Ornament kind={orn} lite={lite} align={align} />}
-        {style.sfx && gag && !faded && (visibleHits > 0 || done) && (
-          <span className={`clSfx clSfx-${align}`} aria-hidden style={{ color: SFX_COLOUR[style.family] ?? C, WebkitTextStroke: '.1em rgba(10,4,20,.9)' } as CSSProperties} data-testid="chat-lyric-sfx">
-            {style.sfx}
-          </span>
-        )}
+        {sfxOn && <Sfx word={style.sfx!} colour={SFX_COLOUR[style.family] ?? C} peak={peakAt} align={align} />}
         {toks.map((t, i) => {
           const w = lyricWayOf(t.way);
           const chars = [...t.text];
@@ -216,6 +219,31 @@ export function ChatLyric({
         })}
       </div>
     </>
+  );
+}
+
+/**
+ * The SFX word, over the line at its peak word: placed above the box (never on the words), its x measured from the
+ * peak word once it is in (a line that wraps keeps it by the right word, not at the far edge of a wide box).
+ */
+function Sfx({ word, colour, peak, align }: { word: string; colour: string; peak: number; align: 'left' | 'right' | 'center' }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const [x, setX] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const boxEl = el?.parentElement;
+    if (!el || !boxEl) return;
+    const toks = boxEl.querySelectorAll<HTMLElement>(':scope > .clTok');
+    const t = toks[peak];
+    if (!t) return;
+    // layout boxes (offset*), not the screen rects: the word may still be mid-entrance (scaled 3×)
+    const at = align === 'right' ? t.offsetLeft : t.offsetLeft + t.offsetWidth;
+    setX(Math.max(0, Math.min(boxEl.clientWidth, at)));
+  }, [peak, align, word]);
+  return (
+    <span ref={ref} className={`clSfx clSfx-${align === 'right' ? 'right' : 'left'}`} aria-hidden style={{ color: colour, WebkitTextStroke: '.1em rgba(10,4,20,.9)', left: x == null ? undefined : `${x}px`, visibility: x == null ? 'hidden' : 'visible' } as CSSProperties} data-testid="chat-lyric-sfx">
+      {word}
+    </span>
   );
 }
 
@@ -303,8 +331,8 @@ const CHAT_LYRIC_CSS = `
 @keyframes clBoxFlashA { 0% { filter: brightness(2.4); } 100% { filter: none; } } @keyframes clBoxFlashB { 0% { filter: brightness(2.4); } 100% { filter: none; } }
 .clFx-pulseA { animation: clBoxPulseA .5s ease-out both; } .clFx-pulseB { animation: clBoxPulseB .5s ease-out both; }
 @keyframes clBoxPulseA { 0%, 100% { transform: none; } 40% { transform: scale(1.035); } } @keyframes clBoxPulseB { 0%, 100% { transform: none; } 40% { transform: scale(1.035); } }
-.clSfx { position: absolute; top: -1.05em; z-index: 2; font-family: 'Dela Gothic One', sans-serif; font-size: .64em; font-weight: 400; letter-spacing: .04em; paint-order: stroke fill; text-shadow: 0 2px 0 rgba(10,4,20,.6), 0 0 12px var(--mood); white-space: nowrap; pointer-events: none; animation: clSfxIn .36s cubic-bezier(.2,1.6,.4,1) both; }
-.clSfx-center, .clSfx-left { right: -.4em; transform: rotate(-9deg); } .clSfx-right { left: -.4em; transform: rotate(8deg); }
+.clSfx { position: absolute; top: -.78em; z-index: 3; font-family: 'Dela Gothic One', sans-serif; font-size: .64em; font-weight: 400; letter-spacing: .04em; paint-order: stroke fill; text-shadow: 0 2px 0 rgba(10,4,20,.6), 0 0 12px var(--mood); white-space: nowrap; pointer-events: none; animation: clSfxIn .36s cubic-bezier(.2,1.6,.4,1) both; }
+.clSfx-left { transform: translateX(-62%) rotate(-9deg); } .clSfx-right { transform: translateX(-38%) rotate(8deg); }
 .clAlign-left { margin: 0 auto 0 0; } .clAlign-right { margin: 0 0 0 auto; }
 @keyframes clSfxIn { from { opacity: 0; scale: 2.2; } 60% { opacity: 1; scale: .9; } to { opacity: 1; scale: 1; } }
 .clOrn { position: absolute; z-index: 2; overflow: visible; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }

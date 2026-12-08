@@ -113,8 +113,12 @@ export function lyricTokens(text: string): LyricToken[] {
   const out: string[] = [];
   for (const w of words) {
     const last = out[out.length - 1];
-    const tiny = Array.from(w).length <= 1 || /^[、。！？!?,…ー〜っ]+$/.test(w);
-    if (last !== undefined && (tiny || Array.from(last).length + Array.from(w).length <= 3) && Array.from(last).length + Array.from(w).length <= MAX_CHUNK) out[out.length - 1] = last + w;
+    const punct = /^[、。！？!?,…ー〜っ]+$/.test(w);
+    const tiny = Array.from(w).length <= 1 || punct;
+    // chat 2026-12-09: a sentence's end (！？。) closes its piece — the next word's first kana never glues onto it
+    // (「まじで！？す｜ごすぎ」), it starts the next piece instead
+    const closed = last !== undefined && /[。！？!?]$/.test(last) && !punct;
+    if (last !== undefined && !closed && (tiny || Array.from(last).length + Array.from(w).length <= 3) && Array.from(last).length + Array.from(w).length <= MAX_CHUNK) out[out.length - 1] = last + w;
     else out.push(w);
   }
   // long words split so no piece is huge

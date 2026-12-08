@@ -19,6 +19,7 @@ import { unlockAudio } from '@/lib/onboarding/audio';
 import { playClip, stopClip, type Clip } from '@/lib/voice/webVoice';
 import { miniVoiceOf, playMiniVoice } from '@/lib/voice/miniVoice';
 import { ChatLyric } from './ChatLyric';
+import { crowdMotionOf } from '@/lib/talk/crowd';
 import { BARGE_FADE_MS, onBargeIn } from '@/lib/voice/barge';
 import { setSoundOff, SOUND_PREF_WORDS, useSoundOff, voiceUrlFor } from '@/lib/voice/soundPref';
 import { OTS_BACK } from './SelfBack';
@@ -665,6 +666,19 @@ export function TalkScene({
     if (beat.motion && beat.motion !== 'none') setReact((r) => ({ ...r, [who]: { motion: beat.motion!, key: (r[who]?.key ?? 0) + 1 } }));
     // the one listening nods to each sentence (a group's quiet ones keep still)
     if (people.length <= 2) for (const p of people) if (p.id !== who) setReact((r) => ({ ...r, [p.id]: { motion: 'nod', key: (r[p.id]?.key ?? 0) + 1 } }));
+    // client 2026-12-09 (演出つよめ): a group's big moment — a shout, a surprise, a laugh — gets the crowd's reaction: the
+    // others lean back / hop / sway one after another (a lyric line only, never in a quiet chat or with reduced motion)
+    if (people.length > 2 && !reduced && items.find((i) => i.id === speech?.id)?.lyric) {
+      const crowd = crowdMotionOf(beat);
+      if (crowd) {
+        let k = 0;
+        for (const p of people) {
+          if (p.id === who) continue;
+          const id = p.id;
+          window.setTimeout(() => setReact((r) => ({ ...r, [id]: { motion: crowd, key: (r[id]?.key ?? 0) + 1 } })), 90 + 110 * k++);
+        }
+      }
+    }
     setHold((h) => ({ ...h, [who]: { face: beat.face, until: Date.now() + 99_000 } }));
   });
   // the end: the last face stays a little, then plain again; the next line of a row
