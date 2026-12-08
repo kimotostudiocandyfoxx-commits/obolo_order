@@ -20,6 +20,17 @@ export function runwareKeyFromEnv(env: NodeJS.ProcessEnv = process.env): string 
   return env.RUNWARE_API_KEY || env.LOOK_RUNWARE_KEY || undefined;
 }
 
+/**
+ * Gemini 3.x on Runware thinks before it answers, and its `max_tokens` counts the thinking too (probe 2026-12-08: a
+ * 200-token cap left 8–30 tokens of answer, finish "length"; even reasoning_effort "none" thought ~190 tokens). So a cap
+ * asked for the answer gets this much room on top, and the thinking is kept low. Flash-Lite does not think.
+ */
+export const RUNWARE_THINK_ROOM = 4096;
+export function runwareThinking(model: string, maxTokens: number | undefined): { max_tokens?: number; reasoning_effort?: 'low' } {
+  const lite = /lite/i.test(model);
+  return { ...(maxTokens ? { max_tokens: maxTokens + (lite ? 0 : RUNWARE_THINK_ROOM) } : {}), ...(lite ? {} : { reasoning_effort: 'low' as const }) };
+}
+
 /** a Google Gemini model name → the closest Gemini on Runware (an AIR id passes through unchanged) */
 export function runwareGeminiModelFor(model: string, env: NodeJS.ProcessEnv = process.env): string {
   const m = model.trim();
@@ -77,10 +88,11 @@ export function toRunwareChat(model: string, body: GeminiBody): Record<string, u
     messages.push({ role: c.role === 'model' ? 'assistant' : 'user', content: onlyText ? content.map((x) => x.text).join('\n') : content });
   }
   const search = (body.tools ?? []).some((t) => t && typeof t === 'object' && ('googleSearch' in t || 'google_search' in t));
+  const air = runwareGeminiModelFor(model);
   return {
-    model: runwareGeminiModelFor(model),
+    model: air,
     messages,
-    ...(g.maxOutputTokens ? { max_tokens: g.maxOutputTokens } : {}),
+    ...runwareThinking(air, g.maxOutputTokens),
     ...(g.temperature != null ? { temperature: g.temperature } : {}),
     ...(g.topP != null ? { top_p: g.topP } : {}),
     ...(g.seed != null ? { seed: g.seed } : {}),

@@ -380,7 +380,7 @@ export class LineVoiceService implements OnModuleInit {
     const rw = runwareKeyFromEnv();
     if (rw) {
       for (let attempt = 0; attempt < Math.min(attempts, 2); attempt++) {
-        const got = await runwareGeminiSpeech(rw, { text: prompt, voice: p.spec.voice, model: p.model }).catch((e) => (this.log.warn(`runware tts: ${String(e).slice(0, 200)}`), null));
+        const got = await runwareGeminiSpeech(rw, { text: ttsText(p.text), style: prompt.slice(0, Math.max(0, prompt.lastIndexOf('\n\n'))).slice(0, 1500), voice: p.spec.voice, model: p.model }).catch((e) => (this.log.warn(`runware tts: ${String(e).slice(0, 200)}`), null));
         if (got) return finish(got.data, [], filter);
       }
     }

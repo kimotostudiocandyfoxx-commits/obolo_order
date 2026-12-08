@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import { runwareThinking } from './runwareGemini';
 import { ClaudeProvider, LlmRefusalError, pickSources } from './claude';
 import { meterGemini, reportCost } from './meter';
 import { mockSongDesign } from './song';
@@ -52,7 +53,8 @@ export class RunwareGeminiProvider implements LlmProvider {
     const res = await this.fetcher(RUNWARE_CHAT_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${this.key}` },
-      body: JSON.stringify({ model: this.model, ...body }),
+      // the thinking counts inside max_tokens on Gemini 3.x (runwareThinking): room on top of the answer's cap
+      body: JSON.stringify({ model: this.model, ...body, ...runwareThinking(this.model, typeof body.max_tokens === 'number' ? body.max_tokens : undefined) }),
       signal: AbortSignal.timeout(this.timeoutMs),
     });
     const json = (await res.json().catch(() => null)) as {

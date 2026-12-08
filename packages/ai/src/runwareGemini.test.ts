@@ -26,7 +26,8 @@ describe('Gemini on Runware (client 2026-12-08: Google credit ran out)', () => {
       tools: [{ googleSearch: {} }],
     });
     expect(req.model).toBe('google:gemini@3.8-flash');
-    expect(req.max_tokens).toBe(100);
+    expect(req.max_tokens).toBe(100 + 4096); // thinking counts inside the cap on Gemini 3.x
+    expect(req.reasoning_effort).toBe('low');
     expect(req.response_format).toEqual({ type: 'json_object' });
     expect(req.web_search_options).toEqual({});
     const msgs = req.messages as { role: string; content: unknown }[];

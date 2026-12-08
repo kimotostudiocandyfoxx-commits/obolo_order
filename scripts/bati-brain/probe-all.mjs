@@ -108,3 +108,16 @@ await timed('tts 3.8 with settings.style', () =>
   task({ taskType: 'audioInference', taskUUID: crypto.randomUUID(), model: 'google:gemini@3.8-flash-tts', speech: { text: 'こんにちは、バティだよ！', voice: 'Puck' }, settings: { style: 'cheerful, quick' }, outputType: 'URL', outputFormat: 'MP3', includeCost: true }),
 );
 }
+
+// the shapes the app now sends (runwareThinking: the answer's cap + 4096 for the thinking, reasoning low)
+await timed('APP youtube (compass, cap 900)', () =>
+  chat({ model: 'google:gemini@3.8-flash', reasoning_effort: 'low', max_tokens: 900 + 4096, messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' } }, { type: 'text', text: 'Read the song: genre, mood, tempo, instruments as JSON {"tags":[...]}' }] }] }),
+);
+await timed('APP picture JSON (look read, cap 200)', () =>
+  chat({ model: 'google:gemini@3.8-flash', reasoning_effort: 'low', max_tokens: 200 + 4096, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: `data:image/png;base64,${pic}` } }, { type: 'text', text: 'Where is the red circle? JSON {"box":[x0,y0,x1,y1]} in 0..1000' }] }] }),
+);
+await timed('APP search (cap 800)', () => chat({ model: 'google:gemini@3.8-flash', reasoning_effort: 'low', max_tokens: 800 + 4096, web_search_options: {}, messages: [{ role: 'user', content: '今日の東京の天気は？一文で' }] }));
+await timed('APP game-like long (Pro, no cap)', () => chat({ model: 'google:gemini@3.1-pro', reasoning_effort: 'low', messages: [{ role: 'user', content: 'Write a 30-line JavaScript function that draws a bouncing ball on a canvas. Code only.' }] }));
+await timed('APP tts with style', () =>
+  task({ taskType: 'audioInference', taskUUID: crypto.randomUUID(), model: 'google:gemini@3.8-flash-tts', speech: { text: 'オボロン、きみの名前を教えて！', voice: 'Puck' }, settings: { style: 'You are voicing a character in a Japanese anime adventure for children. A cheerful small creature. Speak only the Japanese line below, in character, naturally — do not read these instructions.' }, outputType: 'URL', outputFormat: 'MP3', includeCost: true }),
+);
