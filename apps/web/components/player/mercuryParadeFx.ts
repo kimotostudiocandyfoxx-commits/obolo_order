@@ -19,6 +19,10 @@ export interface ParadeScene {
   pic: { w: number; h: number; horizon: number; moon: { x: number; y: number; r: number } };
   /** object-position y of the picture (cover) */
   posY: number;
+  /** v2 (the members' own ship scenes): the picture's box on the screen in css px, instead of cover */
+  box?: { left: number; top: number; width: number; height: number };
+  /** where the two waiting boats float, as fractions of the screen's width */
+  waitAt?: readonly [number, number];
 }
 
 export const PARADE_SCENE: Record<'tall' | 'wide', ParadeScene> = {
@@ -28,6 +32,7 @@ export const PARADE_SCENE: Record<'tall' | 'wide', ParadeScene> = {
 
 /** where the picture's point (fx, fy) lands on a W×H screen with object-fit: cover and object-position 50% posY */
 export function coverPoint(s: ParadeScene, W: number, H: number, fx: number, fy: number): { x: number; y: number; k: number } {
+  if (s.box) return { x: s.box.left + fx * s.box.width, y: s.box.top + fy * s.box.height, k: s.box.width / s.pic.w };
   const k = Math.max(W / s.pic.w, H / s.pic.h);
   const dw = s.pic.w * k;
   const dh = s.pic.h * k;
@@ -218,6 +223,8 @@ export class ParadeFx {
   private H = 844;
   private dpr = 1;
   private scene: ParadeScene = PARADE_SCENE.tall;
+  /** v2: the scene picture the light is fitted to (null: the harbour picture) */
+  private custom: ParadeScene | null = null;
   private calm: boolean;
   private colour: [number, number, number] = [127, 227, 255];
   private dots = { white: null as HTMLCanvasElement | null, cyan: null as HTMLCanvasElement | null, own: null as HTMLCanvasElement | null, gold: null as HTMLCanvasElement | null };
@@ -294,6 +301,17 @@ export class ParadeFx {
     this.waitDots = this.waiting.map((wb) => dot(rgb(wb.colour), 32));
   }
 
+  /** the back canvas (over the scene, under the boats) and its scale, for the ship's own sparkle (paradeScene ShipFx) */
+  get backLayer(): { c: CanvasRenderingContext2D | null; dpr: number } {
+    return { c: this.back, dpr: this.dpr };
+  }
+
+  /** v2: fit the light to a scene picture (its box, horizon and moon); null: back to the harbour picture */
+  setScene(s: ParadeScene | null) {
+    this.custom = s;
+    if (s) this.scene = s;
+  }
+
   resize(backCv: HTMLCanvasElement, frontCv: HTMLCanvasElement, W: number, H: number, wide: boolean) {
     // soft gradients only: ~40 k pixels are plenty, stretched by the browser
     this.gdpr = Math.min(0.5, Math.sqrt(4e4 / (W * H)));
@@ -303,7 +321,7 @@ export class ParadeFx {
     }
     this.W = W;
     this.H = H;
-    this.scene = wide ? PARADE_SCENE.wide : PARADE_SCENE.tall;
+    this.scene = this.custom ?? (wide ? PARADE_SCENE.wide : PARADE_SCENE.tall);
     // soft light needs few pixels: each canvas is drawn at ≤ ~0.5 M pixels and stretched (cheap on every phone)
     this.dpr = Math.min(window.devicePixelRatio || 1, 1, Math.sqrt((this.lite ? 0.3e6 : 0.5e6) / (W * H)));
     for (const cv of [backCv, frontCv]) {
@@ -416,7 +434,7 @@ export class ParadeFx {
         this.stars.length = 36;
         this.glints.length = 36;
         this.sea.length = 24;
-        this.resize(this.backCv, this.frontCv, this.W, this.H, this.scene === PARADE_SCENE.wide);
+        this.resize(this.backCv, this.frontCv, this.W, this.H, this.W > this.H * 1.05);
       }
     }
     const back = this.back;
@@ -474,7 +492,8 @@ export class ParadeFx {
     const mr = m.r * this.scene.pic.w * mp.k;
     {
       const halo = mr * (2.3 + b.level * 0.5 + b.pulse * 0.25);
-      G.globalAlpha = 0.28 + b.pulse * 0.12;
+      // (a painted scene has its own bright moon: only a faint breath over it)
+      G.globalAlpha = this.custom ? 0.08 + b.pulse * 0.06 : 0.28 + b.pulse * 0.12;
       G.drawImage(this.dots.white!, mp.x - halo, mp.y - halo, halo * 2, halo * 2);
       G.globalAlpha = 1;
     }
@@ -513,10 +532,12 @@ export class ParadeFx {
     // the next boats, waiting far out: little silhouettes with a lantern each, drifting on the horizon
     back.globalCompositeOperation = 'source-over';
     {
-      const bw = Math.min(W, H) * 0.095;
+      // (v2: the waiting ones are their own big ships, cropped: big enough to read)
+      const bw = Math.min(W, H) * (this.custom ? 0.15 : 0.095);
       this.waiting.forEach((wb, i) => {
         const side = i === 0 ? -1 : 1;
-        const x = W * (0.5 + side * (0.28 + i * 0.04)) + Math.sin(t * 0.13 + i * 2) * W * 0.03;
+        const wa = this.scene.waitAt;
+        const x = (wa ? W * wa[i] : W * (0.5 + side * (0.28 + i * 0.04))) + Math.sin(t * 0.13 + i * 2) * W * (wa ? 0.012 : 0.03);
         const y = hy + H * 0.026 + i * H * 0.008 + Math.sin(t * 1.1 + i) * 1.2;
         const s = bw * (1 - i * 0.18);
         const el = this.waitEls[i];
@@ -555,7 +576,27 @@ export class ParadeFx {
 
     // the light path: when a boat sails in, a road of its colour opens on the water from the horizon to it
     const sinceArrive = t - this.arrivedAt;
-    if (boat && sinceArrive < 7) {
+    if (boat && this.custom) {
+      // v2 (the ship painted big in its scene, the horizon behind it): the road opens on the water in front of the bow,
+      // from the hull to us — once the new ship is through the mist (arrivedAt is set a little ahead)
+      if (sinceArrive >= 0 && sinceArrive < 7) {
+        const a = Math.min(1, sinceArrive / 0.8) * Math.max(0, 1 - Math.max(0, sinceArrive - 4) / 3);
+        const g = G.createLinearGradient(0, boat.y, 0, H);
+        g.addColorStop(0, rgba(this.colour, 0.55 * a));
+        g.addColorStop(0.6, rgba(this.colour, 0.22 * a));
+        g.addColorStop(1, rgba(this.colour, 0));
+        G.fillStyle = g;
+        const topW = boat.w * 0.28;
+        const botW = boat.w * 0.95;
+        G.beginPath();
+        G.moveTo(boat.x - topW, boat.y + 4);
+        G.lineTo(boat.x + topW, boat.y + 4);
+        G.lineTo(boat.x + botW, H);
+        G.lineTo(boat.x - botW, H);
+        G.closePath();
+        G.fill();
+      }
+    } else if (boat && sinceArrive < 7) {
       const a = Math.min(1, sinceArrive / 0.8) * Math.max(0, 1 - Math.max(0, sinceArrive - 4) / 3);
       const g = G.createLinearGradient(0, hy, 0, boat.y + 20);
       g.addColorStop(0, rgba(this.colour, 0));
@@ -577,8 +618,9 @@ export class ParadeFx {
     // the member's colour pooling under the hull, swelling on the beat
     if (boat) {
       const r = boat.w * (0.62 + b.pulse * 0.1);
-      G.globalAlpha = 0.45 + b.level * 0.3;
-      G.drawImage(this.dots.own!, boat.x - r, boat.y - r * 0.32, r * 2, r * 0.64);
+      // (v2: below the waterline only, so it lights the sea and not the painted hull)
+      G.globalAlpha = (0.45 + b.level * 0.3) * (this.custom ? 0.6 : 1);
+      G.drawImage(this.dots.own!, boat.x - r, boat.y - (this.custom ? 0 : r * 0.32), r * 2, r * (this.custom ? 0.4 : 0.64));
       G.globalAlpha = 1;
     }
 
