@@ -26,6 +26,8 @@ export function useRecorder(maxSec = VOICE_MAX_SECONDS, path: MicPath = 'other',
   const [duration, setDuration] = useState(0);
   const [fault, setFault] = useState<MicFault | null>(null);
   const [level, setLevel] = useState(0);
+  // client 2026-12-09: the stream of the take, while it records (the live words tap it: one capture — lib/mic/scribeLive.ts)
+  const [live, setLive] = useState<MediaStream | null>(null);
   const recRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -42,6 +44,7 @@ export function useRecorder(maxSec = VOICE_MAX_SECONDS, path: MicPath = 'other',
     // the page's one stream is kept a short while (quiet), so the next press does not ask again
     if (streamRef.current) quietMic();
     streamRef.current = null;
+    setLive(null);
   }, []);
 
   useEffect(
@@ -125,6 +128,7 @@ export function useRecorder(maxSec = VOICE_MAX_SECONDS, path: MicPath = 'other',
       return fail(faultOfError(e), (e as Error)?.name, mime);
     }
     setRecording(true);
+    setLive(stream);
     meterRef.current = micMeter(stream, { own: currentEnv().os === 'ios' });
     timerRef.current = setInterval(() => {
       const s = (Date.now() - startedRef.current) / 1000;
@@ -151,5 +155,5 @@ export function useRecorder(maxSec = VOICE_MAX_SECONDS, path: MicPath = 'other',
   const error: RecorderError = fault === 'denied' ? 'denied' : fault && fault !== 'silent' ? 'unsupported' : null;
   const advice: MicAdvice | null = fault ? micAdvice(fault, currentEnv()) : null;
 
-  return { recording, elapsed, blob, duration, error, fault, advice, level, start, stop, reset };
+  return { recording, elapsed, blob, duration, error, fault, advice, level, stream: live, start, stop, reset };
 }

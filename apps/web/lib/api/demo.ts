@@ -2536,6 +2536,10 @@ export class DemoApi implements Api {
   async dachiCuteVoice() {
     return { on: false, rate: CUTE_VOICE_RATE };
   }
+  /** the demo has no ElevenLabs: no live words (the take's own words fill the card after the stop) */
+  async dachiVoiceLive(): Promise<never> {
+    throw new ApiError(503, 'LIVE_OFF', 'Live words are off in the demo');
+  }
   async discardDachiVoice() {
     /* demo: the take stays on the device */
   }

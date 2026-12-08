@@ -176,6 +176,9 @@ export class HttpApi implements Api {
   dachiCuteVoice() {
     return this.req<Awaited<ReturnType<Api['dachiCuteVoice']>>>('GET', '/dachi/voice/cute');
   }
+  dachiVoiceLive() {
+    return this.req<Awaited<ReturnType<Api['dachiVoiceLive']>>>('POST', '/dachi/voice/live');
+  }
   async discardDachiVoice(mediaId: string) {
     await this.req<unknown>('DELETE', `/dachi/voice/${encodeURIComponent(mediaId)}`);
   }
