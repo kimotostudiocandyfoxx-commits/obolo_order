@@ -4,7 +4,6 @@ import { learnMagic } from './magics';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { D7_BOOTHS, D7_BOOTHS_FROM, d7Booth, journeyNotes, replaceStretch, withNewHomes } from './newHomeScenes';
 import { sendSteps, TOLD, toWorkshop } from './workshop';
-import { kimorinBack } from './kimorinBack';
 
 /**
  * DAY 7 【月 → 金星 → 月の工房】 — wip/P04/c01v.md D07V-S001 → S003 → S001b → S002 → S004 (M-R349, the planet
@@ -32,7 +31,6 @@ const DAY7_OLD: Step[] = [
   { t: 'caption', text: '7日目' },
   { t: 'still', image: 's/moon-temple' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  ...kimorinBack(7), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……切符の欄は、あと一つですね。' },
   { t: 'say', who: 'OBOLON', text: '、、、金星へ、遊びに行け。' },
   { t: 'action', label: 'ロケットで金星へ' },

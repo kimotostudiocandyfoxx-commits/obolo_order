@@ -19,5 +19,7 @@ describe('M-R274: becoming Obolo Order early', () => {
     expect(joinFlags({ 'sys.f_join_early_now': 'early' })).toMatchObject({ f_join_early: 'true' });
     expect(joinFlags({ 'd3.f_join_early_now': 'early' })).toMatchObject({ f_join_early: 'true' });
     expect(joinFlags({})).toEqual({});
+    // M-R416: KIMORIN no longer walks out of SYS-S002, so an old walk-out answer brings no 「母に言いましたが」 line
+    expect(joinFlags({ 'sys.f_ej_first_now': 'true' })).toEqual({});
   });
 });

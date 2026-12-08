@@ -4,7 +4,6 @@ import { learnMagic } from './magics';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { D6_MIKIE_MOON, D6_NIGHT, d6Studio, journeyNotes } from './newHomeScenes';
 import { sendSteps, TOLD, toWorkshop } from './workshop';
-import { kimorinBack } from './kimorinBack';
 
 /**
  * DAY 6 【月 → 火星 → 月の工房】 — wip/P04/c01.md D07-S001 → S002 → S004 → S005 → S005b → S007 (M-R349, the planet
@@ -36,7 +35,6 @@ const DAY6_OLD: Step[] = [
   { t: 'caption', text: '6日目' },
   { t: 'still', image: 's/moon-temple' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  ...kimorinBack(6), // SYS-S002: once, if he walked out
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。' },
   { t: 'say', who: 'OBOLON', text: '、、、火星へ、遊びに行け。' },
   ...D6_MIKIE_MOON, // M-R351: MIKIE⭐︎DRILL at the rocket — KIMORIN becomes KIMORIN⭐︎

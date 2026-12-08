@@ -1,4 +1,3 @@
-import { kimorinBack } from './kimorinBack';
 import { chat, countdown, liftOff, morning, say, set, toHall, toMoon } from './days456';
 import { learnMagic } from './magics';
 import type { Step } from './script';
@@ -106,7 +105,6 @@ export const DAY7_LIGHT: Step[] = [
 
   // D07V-S004 大広間で締める
   ...toHall('D07V-S004'),
-  ...kimorinBack(7), // SYS-S002: at the next great-hall close, once
   { t: 'branch', key: 'f_d07v_voice', cases: { songonly: 'd7v-plain', text: 'd7v-plain' }, otherwise: 'd7v-voice' },
   { t: 'label', id: 'd7v-voice' },
   say('KIMORIN', '{name}さんの番組、聴きました。……いい声ですね。私の、次くらいに。'),
@@ -213,7 +211,6 @@ export const DAY8_LIGHT: Step[] = [
 
   // M-PLUTO-S004 大広間で締める
   ...toHall('M-PLUTO-S004'),
-  ...kimorinBack(8), // SYS-S002: at the next great-hall close, once
   { t: 'branch', key: 'f_m_pluto_story', cases: { none: 'm-pluto-none' }, otherwise: 'm-pluto-made' },
   { t: 'label', id: 'm-pluto-made' },
   say('KIMORIN', '{name}さんの絵本、冥王星の空に、灯ったそうですね。'),
@@ -304,7 +301,6 @@ export const DAY9_LIGHT: Step[] = [
 
   // M-NEPTUNE-S004 大広間で締める
   ...toHall('M-NEPTUNE-S004'),
-  ...kimorinBack(9), // SYS-S002: at the next great-hall close, once
   { t: 'branch', key: 'f_m_neptune_game', cases: { none: 'm-neptune-none' }, otherwise: 'm-neptune-made' },
   { t: 'label', id: 'm-neptune-made' },
   say('KIMORIN', '{name}さんのゲーム、さっそく、遊ばせていただきました。……まだ、クリアできていません。'),
@@ -382,7 +378,6 @@ export const DAY10_LIGHT: Step[] = [
 
   // M-URANUS-S004 大広間で締める／星は、ぜんぶ
   ...toHall('M-URANUS-S004'),
-  ...kimorinBack(10), // SYS-S002: at the next great-hall close, once
   say('KIMORIN', '{name}さんのグッズ、天王星の町に、並んでいました。……少し、うらやましいです。'),
   say('OBOLON', '、、、これで、星は、ぜんぶだ。'),
   say('KIMORIN', '……八つ。……長い旅でしたね。'),

@@ -26,9 +26,6 @@ const norm = (t: string) => t.replace(/\s+/g, '').replace(/[／/]/g, '');
 /** the planet practices keep their lines in their own beat lists (who: 'kaiser' …): read those too, for their day */
 const LESSONS: Record<number, { step: string; file: string }> = {
   3: { step: 'saturn', file: 'components/saturn/SaturnLesson.tsx' },
-  4: { step: 'jupiter', file: 'components/jupiter/JupiterLesson.tsx' },
-  5: { step: 'mercury', file: 'components/mercury/MercuryLesson.tsx' },
-  6: { step: 'mars', file: 'components/mars/MarsLesson.tsx' },
   7: { step: 'venus', file: 'components/venus/VenusLesson.tsx' },
 };
 const WHO: Record<string, string> = {
@@ -59,8 +56,8 @@ function lessonLines(day: number): L[] {
 
 const out: string[] = ['# 台本と画面の台詞の照合', '', `台本：public/story（${idx.parts.join('・')}）／画面：lib/onboarding/dayN.ts・outer.ts と各星の練習（SaturnLesson など）の台詞。8〜10日目（冥王星・海王星・天王星、M-R341）は lib/onboarding/outer.ts、11日目（エクリプス）は day11.ts。3〜7日目は、新しい星の家に切りかえた時の台詞（lib/onboarding/newHomeScenes.ts）と照合する`, ''];
 let total = 0;
-// SYS-S002's last line (KIMORIN back from his mother) plays on whichever day he appears next (lib/onboarding/kimorinBack.ts)
-const ANY_DAY = new Set(['KIMORIN|' + norm('……母に言いましたが、聞く耳を持ちません。調査は、続けます。')]);
+// lines that play on whichever day fits (none since M-R416: KIMORIN no longer walks out of SYS-S002)
+const ANY_DAY = new Set<string>();
 
 /** the `say` steps anywhere in a step list (branches and labels included, and the lines a step keeps for its screen: the look, the atelier) */
 function sayLines(steps: unknown): L[] {

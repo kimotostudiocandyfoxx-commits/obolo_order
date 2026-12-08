@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { pauseText } from '@obolo/shared';
-import { KIMORIN_JACKET, Sticker } from '@/components/jupiter/JupiterLesson';
+import { KIMORIN_JACKET, Sticker } from '@/components/jupiter/sticker';
 import { Big, LessonShell, NextButton, Panel, Soft, type CoachLine } from '@/components/onboarding/LessonShell';
 import { playSfx } from '@/components/onboarding/StoryExtras';
 import { EasyDj } from '@/lib/dj/easy';
