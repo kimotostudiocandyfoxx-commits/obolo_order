@@ -9,6 +9,9 @@ import type { ProfilePerson } from '@/components/planetTemplate/Profile';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
 import { NEPTUNE_AQUA_BEATS, NEPTUNE_DIVE_BEATS } from '@/lib/player/beatPool';
+import { pickBeat, type BeatMood } from '@/lib/player/beatMood';
+import { showBus } from '@/lib/player/showBus';
+import { showLook, useShowBati, useShowHeld } from '@/lib/bati/showBati';
 import type { CypherBeat } from '@/lib/player/cypher/modes';
 import { buzz } from '@/lib/player/haptics';
 import { memberColourOfWork } from '@/lib/player/marsRoom';
@@ -141,11 +144,25 @@ class SeaBeat {
   private src: AudioBufferSourceNode | null = null;
   private out: GainNode | null = null;
   private lp: BiquadFilterNode | null = null;
-  readonly beat: CypherBeat;
+  beat: CypherBeat;
   level = 0.6;
   private started = false;
-  constructor(pool: readonly CypherBeat[]) {
-    this.beat = pool[Math.floor(Math.random() * pool.length)];
+  private base = 1;
+  private deep = -1;
+  constructor(private readonly pool: readonly CypherBeat[]) {
+    // client 2026-12-08: the mood Bati was asked for (アゲ / チル) picks the track
+    this.beat = pickBeat(pool, showLook().mood);
+  }
+  /** バティに「アゲて」「チルにして」: the beat fades over to a track of that mood (its depth kept) */
+  async swap(mood: BeatMood) {
+    const next = pickBeat(this.pool, mood, this.beat.src ?? null);
+    if (!next || next.src === this.beat.src) return;
+    const was = this.started;
+    this.to(0, 0.12);
+    await new Promise((r) => setTimeout(r, 380));
+    this.stop();
+    this.beat = next;
+    if (was) await this.start(this.base);
   }
   async start(base = 1): Promise<boolean> {
     if (this.started) {
@@ -153,6 +170,7 @@ class SeaBeat {
       return true;
     }
     this.started = true;
+    this.base = base;
     const c = unlockAudio();
     if (!c || !this.beat.src) return false;
     try {
@@ -166,10 +184,10 @@ class SeaBeat {
       out.gain.setTargetAtTime(this.level, c.currentTime, 0.3);
       const lp = c.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 9000;
+      lp.frequency.value = this.deep >= 0 ? 9000 * Math.pow(700 / 9000, this.deep) : 9000;
       lp.Q.value = 0.5;
       lp.connect(out);
-      out.connect(masterBus(c));
+      out.connect(showBus(c));
       const s = c.createBufferSource();
       s.buffer = buf;
       s.loop = true;
@@ -195,6 +213,7 @@ class SeaBeat {
   }
   /** how muffled: 0 clear … 1 deep (the cutoff falls from 9 kHz to ~700 Hz) */
   depth(f: number) {
+    this.deep = Math.max(0, Math.min(1, f));
     const c = audioCtx();
     if (!c || !this.lp) return;
     const hz = 9000 * Math.pow(700 / 9000, Math.max(0, Math.min(1, f)));
@@ -410,6 +429,10 @@ export function NeptuneShow({ people, own, onClose, auto }: { people: HomePerson
     return () => window.removeEventListener('keydown', k);
   }, [playing, leave]);
 
+  // client 2026-12-08: Bati over the show — what it can do here; the show waits while the member talks to him
+  const held = useShowHeld();
+  const label = phase === 'pick' ? 'ショー' : (NEPTUNE_SHOW_MODES.find((m) => m.id === phase)?.label ?? '');
+  useShowBati(mounted && !playing ? { group: 'neptune-show', planet: 'neptune', mode: phase, label, kind: phase === 'dive' ? 'play' : 'watch', close: leave, beat: (m) => void beat.current?.swap(m), batiLift: phase === 'dive' ? 150 : 'clamp(156px, 40vh, 400px)' } : null);
   // client 2026-12-08 (ホームの設計): from the seat / the vehicle the chosen mode starts at once (the tap that started it
   // already unlocked the media: armShowStart); before the first paint, so the picker never shows
   const autoRan = useRef(false);
@@ -431,8 +454,8 @@ export function NeptuneShow({ people, own, onClose, auto }: { people: HomePerson
           data-testid="neptune-show"
           data-phase={phase}
         >
-          {phase === 'aquarium' && voice.current && beat.current && <Aquarium cabinets={cabinets} voice={voice.current} beat={beat.current} gen={gen} paused={paused} ov={ov} onPlay={openGame} />}
-          {phase === 'dive' && voice.current && beat.current && <Dive cabinets={cabinets} voice={voice.current} beat={beat.current} gen={gen} paused={paused} colour={ownColour} figure={ownFigure} ov={ov} tilt={tilt} onPlay={openGame} />}
+          {phase === 'aquarium' && voice.current && beat.current && <Aquarium cabinets={cabinets} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} ov={ov} onPlay={openGame} />}
+          {phase === 'dive' && voice.current && beat.current && <Dive cabinets={cabinets} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} colour={ownColour} figure={ownFigure} ov={ov} tilt={tilt} onPlay={openGame} />}
 
           {/* top bar */}
           <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
@@ -838,6 +861,29 @@ function Aquarium({ cabinets, voice, beat, gen, paused, ov, onPlay }: { cabinets
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [advance, onPlay, cabinets]);
+
+  // Bati: the cabinet in front, ← → and play (the show's group)
+  const frontCab = () => {
+    const a = st.current.slots[st.current.cur];
+    return a ? cabinets[a.i] : null;
+  };
+  useShowBati({
+    group: 'neptune-show',
+    planet: 'neptune',
+    mode: 'aquarium',
+    label: '深海の水族館',
+    kind: 'watch',
+    get now() {
+      const c = frontCab();
+      return c ? { title: c.work.title ?? '', maker: c.person.name, makerId: c.person.id } : null;
+    },
+    next: () => advance(1),
+    prev: () => advance(-1),
+    open: () => {
+      const c = frontCab();
+      if (c) onPlay(c);
+    },
+  });
 
   // the frame loop: the sea on the canvas; the cabinets in front moved by their transforms
   useEffect(() => {
@@ -1637,6 +1683,23 @@ function Dive({
     },
     [cabinets, onPlay],
   );
+
+  // Bati: the cabinet the sub is near (its demo awake) can be played from him too
+  useShowBati({
+    group: 'neptune-show',
+    planet: 'neptune',
+    mode: 'dive',
+    label: '潜水艦ダイブ',
+    kind: 'play',
+    get now() {
+      const c = st.current.near >= 0 ? cabinets[st.current.near] : null;
+      return c ? { title: c.work.title ?? '', maker: c.person.name, makerId: c.person.id } : null;
+    },
+    open: () => {
+      if (st.current.near >= 0) dockNow(st.current.near);
+    },
+    batiLift: 150,
+  });
 
   // the frame loop
   useEffect(() => {

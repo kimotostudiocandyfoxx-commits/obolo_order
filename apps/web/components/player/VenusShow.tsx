@@ -10,6 +10,9 @@ import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { getApi } from '@/lib/api';
 import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
 import { VENUS_BEATS } from '@/lib/player/beatPool';
+import { pickBeat, type BeatMood } from '@/lib/player/beatMood';
+import { showBus } from '@/lib/player/showBus';
+import { showLook, useShowBati, useShowHeld } from '@/lib/bati/showBati';
 import type { CypherBeat } from '@/lib/player/cypher/modes';
 import { buzz } from '@/lib/player/haptics';
 import { memberColourOfWork } from '@/lib/player/marsRoom';
@@ -305,15 +308,29 @@ class Static {
 class VenusBeat {
   private src: AudioBufferSourceNode | null = null;
   private out: GainNode | null = null;
-  readonly beat: CypherBeat;
+  beat: CypherBeat;
   t0 = 0;
   level = 0.6;
   private started = false;
+  private base = 1;
   constructor() {
-    this.beat = VENUS_BEATS[Math.floor(Math.random() * VENUS_BEATS.length)];
+    // client 2026-12-08: the mood Bati was asked for (アゲ / チル) picks the track
+    this.beat = pickBeat(VENUS_BEATS, showLook().mood);
+  }
+  /** バティに「アゲて」「チルにして」: the beat fades over to a track of that mood */
+  async swap(mood: BeatMood) {
+    const next = pickBeat(VENUS_BEATS, mood, this.beat.src ?? null);
+    if (!next || next.src === this.beat.src) return;
+    const was = this.started;
+    this.to(0, 0.12);
+    await new Promise((r) => setTimeout(r, 380));
+    this.stop();
+    this.beat = next;
+    if (was) await this.start(this.base);
   }
   /** `base`: its loudness in this mode (the dial's lounge bed is softer than the surf) */
   async start(base = 1): Promise<boolean> {
+    this.base = base;
     if (this.started) {
       this.level = Math.pow(10, this.beat.gainDb / 20) * 0.7 * base;
       this.to(1, 0.4);
@@ -330,7 +347,7 @@ class VenusBeat {
       this.level = Math.pow(10, this.beat.gainDb / 20) * 0.7 * base;
       out.gain.value = 0;
       out.gain.setTargetAtTime(this.level, c.currentTime, 0.3);
-      out.connect(masterBus(c));
+      out.connect(showBus(c));
       const s = c.createBufferSource();
       s.buffer = buf;
       s.loop = true;
@@ -463,6 +480,10 @@ export function VenusShow({ people, own, onClose, auto }: { people: HomePerson[]
     return () => window.removeEventListener('keydown', k);
   }, [onAir, leave]);
 
+  // client 2026-12-08: Bati over the show — what it can do here; the show waits while the member talks to him
+  const held = useShowHeld();
+  const label = phase === 'pick' ? 'ショー' : phase === 'dial' ? 'ダイヤルを回す' : '雲のサーフィン';
+  useShowBati(mounted && !onAir ? { group: 'venus-show', planet: 'venus', mode: phase, label, kind: phase === 'surf' ? 'play' : 'watch', close: leave, beat: (m) => void beat.current?.swap(m), batiLift: 120 } : null);
   // client 2026-12-08 (ホームの設計): from the seat / the vehicle the chosen mode starts at once (the tap that started it
   // already unlocked the media: armShowStart); before the first paint, so the picker never shows
   const autoRan = useRef(false);
@@ -485,10 +506,10 @@ export function VenusShow({ people, own, onClose, auto }: { people: HomePerson[]
           data-phase={phase}
         >
           {phase === 'dial' && voice.current && beat.current && noise.current && (
-            <DialRadio stations={stations} voice={voice.current} beat={beat.current} noise={noise.current} gen={gen} paused={paused} ov={ov} onAir={openOnAir} />
+            <DialRadio stations={stations} voice={voice.current} beat={beat.current} noise={noise.current} gen={gen} paused={paused || held} ov={ov} onAir={openOnAir} />
           )}
           {phase === 'surf' && voice.current && beat.current && (
-            <CloudSurf stations={stations} voice={voice.current} beat={beat.current} gen={gen} paused={paused} colour={ownColour} ov={ov} tilt={tilt} onAir={openOnAir} />
+            <CloudSurf stations={stations} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} colour={ownColour} ov={ov} tilt={tilt} onAir={openOnAir} />
           )}
 
           {/* top bar */}
@@ -1009,6 +1030,24 @@ function DialRadio({
   const shown = cur ?? stations[st.current.cur] ?? null;
   const col = shown ? colourOf(shown.work) : VENUS;
   const pic = shown ? picOf(shown) : null;
+  // Bati: the station the dial is on, ← → and ON AIR (the show's group)
+  useShowBati({
+    group: 'venus-show',
+    planet: 'venus',
+    mode: 'dial',
+    label: 'ダイヤルを回す',
+    kind: 'watch',
+    get now() {
+      const x = tuned.i >= 0 ? stations[tuned.i] : (stations[st.current.cur] ?? null);
+      return x ? { title: (x.work.title || '').split('\n')[0], maker: x.person.name, makerId: x.person.id } : null;
+    },
+    next: () => skip(1),
+    prev: () => skip(-1),
+    open: () => {
+      const x = tuned.i >= 0 ? stations[tuned.i] : (stations[st.current.cur] ?? null);
+      if (x) onAir(x);
+    },
+  });
   const fig = shown ? figureOf(shown.person) : null;
   const sky = wide ? VENUS_SHOW_PIC.dialSkyWide : VENUS_SHOW_PIC.dialSky;
   const [sx, sy, sw, sh] = box.screen;
@@ -1773,6 +1812,16 @@ function CloudSurf({
   };
 
   const bs = burst ? stations[burst.i] : null;
+  // Bati: the station surfed through (its digest playing) can go ON AIR from him too
+  useShowBati({
+    group: 'venus-show',
+    planet: 'venus',
+    mode: 'surf',
+    label: '雲のサーフィン',
+    kind: 'play',
+    now: bs && !burst?.out ? { title: (bs.work.title || '').split('\n')[0], maker: bs.person.name, makerId: bs.person.id } : null,
+    open: bs && !burst?.out ? () => onAir(bs) : undefined,
+  });
   const bCol = bs ? colourOf(bs.work) : colour;
   return (
     <div className="absolute inset-0" data-testid="show-surf" data-stations={n} data-caught={caughtN}>

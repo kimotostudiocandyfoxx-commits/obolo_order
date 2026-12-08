@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointer
 import { getApi } from '@/lib/api';
 import { audioCtx, masterBus } from '@/lib/onboarding/audio';
 import { buzz } from '@/lib/player/haptics';
+import { useShowBati } from '@/lib/bati/showBati';
 import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
 import type { ShowGoods } from '@/lib/player/uranusShow';
 import {
@@ -512,6 +513,25 @@ export function UranusWalk({
       window.removeEventListener('keyup', up);
     };
   }, [goods, onOpen]);
+
+  // client 2026-12-08: Bati — the goods at the booth you are at can be opened from him too (the show's group)
+  useShowBati({
+    group: 'uranus-show',
+    planet: 'uranus',
+    mode: 'walk',
+    label: '風船さんぽ',
+    kind: 'play',
+    get now() {
+      const vis = st.current.visit;
+      const g = vis ? goods[vis.booth.goods] : null;
+      return g ? { title: (g.work.title || '').split('\n')[0], maker: g.person.name, makerId: g.person.id } : null;
+    },
+    open: () => {
+      const vis = st.current.visit;
+      if (vis) onOpen(goods[vis.booth.goods]);
+    },
+    batiLift: 140,
+  });
 
   // the frame loop
   useEffect(() => {

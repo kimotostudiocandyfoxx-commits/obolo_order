@@ -10,6 +10,9 @@ import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { getApi } from '@/lib/api';
 import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
 import { PLUTO_METEOR_BEATS, PLUTO_SLED_BEATS } from '@/lib/player/beatPool';
+import { pickBeat, type BeatMood } from '@/lib/player/beatMood';
+import { showBus } from '@/lib/player/showBus';
+import { showLook, useShowBati, useShowHeld } from '@/lib/bati/showBati';
 import type { CypherBeat } from '@/lib/player/cypher/modes';
 import { buzz } from '@/lib/player/haptics';
 import { memberColourOfWork } from '@/lib/player/marsRoom';
@@ -144,11 +147,24 @@ function loadBoxes(): Promise<PlutoBoxes> {
 class NightBeat {
   private src: AudioBufferSourceNode | null = null;
   private out: GainNode | null = null;
-  readonly beat: CypherBeat;
+  beat: CypherBeat;
   level = 0.6;
   private started = false;
-  constructor(pool: readonly CypherBeat[]) {
-    this.beat = pool[Math.floor(Math.random() * pool.length)];
+  private base = 1;
+  constructor(private readonly pool: readonly CypherBeat[]) {
+    // client 2026-12-08: the mood Bati was asked for (アゲ / チル) picks the track
+    this.beat = pickBeat(pool, showLook().mood);
+  }
+  /** バティに「アゲて」「チルにして」: the beat fades over to a track of that mood */
+  async swap(mood: BeatMood) {
+    const next = pickBeat(this.pool, mood, this.beat.src ?? null);
+    if (!next || next.src === this.beat.src) return;
+    const was = this.started;
+    this.to(0, 0.12);
+    await new Promise((r) => setTimeout(r, 380));
+    this.stop();
+    this.beat = next;
+    if (was) await this.start(this.base);
   }
   async start(base = 1): Promise<boolean> {
     if (this.started) {
@@ -156,6 +172,7 @@ class NightBeat {
       return true;
     }
     this.started = true;
+    this.base = base;
     const c = unlockAudio();
     if (!c || !this.beat?.src) return false;
     try {
@@ -167,7 +184,7 @@ class NightBeat {
       this.level = Math.pow(10, this.beat.gainDb / 20) * 0.62 * base;
       out.gain.value = 0;
       out.gain.setTargetAtTime(this.level, c.currentTime, 0.5);
-      out.connect(masterBus(c));
+      out.connect(showBus(c));
       const s = c.createBufferSource();
       s.buffer = buf;
       s.loop = true;
@@ -433,6 +450,10 @@ export function PlutoShow({ people, own, onClose, auto }: { people: HomePerson[]
     return () => window.removeEventListener('keydown', k);
   }, [reading, leave]);
 
+  // client 2026-12-08: Bati over the show — what it can do here; the show waits while the member talks to him
+  const held = useShowHeld();
+  const label = phase === 'pick' ? 'ショー' : phase === 'meteor' ? '本の流れ星' : '雪原のそり';
+  useShowBati(mounted && !reading ? { group: 'pluto-show', planet: 'pluto', mode: phase, label, kind: phase === 'sled' ? 'play' : 'watch', close: leave, beat: (m) => void beat.current?.swap(m), batiLift: phase === 'sled' ? 130 : 'clamp(14px, calc(100vh - 500px), 110px)' } : null);
   // client 2026-12-08 (ホームの設計): from the seat / the vehicle the chosen mode starts at once (the tap that started it
   // already unlocked the media: armShowStart); before the first paint, so the picker never shows
   const autoRan = useRef(false);
@@ -454,8 +475,8 @@ export function PlutoShow({ people, own, onClose, auto }: { people: HomePerson[]
           data-testid="pluto-show"
           data-phase={phase}
         >
-          {phase === 'meteor' && voice.current && beat.current && <Meteor books={books} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused} ov={ov} onRead={openBook} />}
-          {phase === 'sled' && voice.current && beat.current && <SnowSled books={books} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused} colour={ownColour} ov={ov} tilt={tilt} onRead={openBook} />}
+          {phase === 'meteor' && voice.current && beat.current && <Meteor books={books} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} ov={ov} onRead={openBook} />}
+          {phase === 'sled' && voice.current && beat.current && <SnowSled books={books} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} colour={ownColour} ov={ov} tilt={tilt} onRead={openBook} />}
 
           {/* top bar */}
           <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
@@ -819,6 +840,25 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [skip, onRead, books]);
+
+  // Bati: the book open in the air, ← → and reading it (the show's group)
+  useShowBati({
+    group: 'pluto-show',
+    planet: 'pluto',
+    mode: 'meteor',
+    label: '本の流れ星',
+    kind: 'watch',
+    get now() {
+      const b = books[st.current.i];
+      return b ? { title: (b.work.title || '').split('\n')[0], maker: b.person.name, makerId: b.person.id } : null;
+    },
+    next: () => skip(1),
+    prev: () => skip(-1),
+    open: () => {
+      const b = books[st.current.i];
+      if (b) onRead(b);
+    },
+  });
 
   // back from the book: the night goes on with the next one
   useEffect(() => {
@@ -1512,6 +1552,24 @@ function SnowSled({
       window.removeEventListener('keyup', upk);
     };
   }, [books, onRead]);
+
+  // Bati: the book whose words are up can be read from him too
+  useShowBati({
+    group: 'pluto-show',
+    planet: 'pluto',
+    mode: 'sled',
+    label: '雪原のそり',
+    kind: 'play',
+    get now() {
+      const b = st.current.upI >= 0 ? books[st.current.upI] : null;
+      return b ? { title: (b.work.title || '').split('\n')[0], maker: b.person.name, makerId: b.person.id } : null;
+    },
+    open: () => {
+      const i = st.current.upI;
+      if (i >= 0) onRead(books[i]);
+    },
+    batiLift: 130,
+  });
 
   // back from the book: its words go and the ride goes on
   useEffect(() => {

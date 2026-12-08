@@ -1,7 +1,8 @@
 'use client';
 
 import type { CSSProperties, Ref } from 'react';
-import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
+import { audioCtx, unlockAudio } from '@/lib/onboarding/audio';
+import { showBus } from '@/lib/player/showBus';
 import { synthBeat } from '@/lib/player/cypher/beats';
 import { downbeatOf, loopOf } from '@/lib/player/cypher/modes';
 import { galleryPic } from '@/lib/player/galleryPlace';
@@ -67,7 +68,7 @@ export class ShowBeat {
     const out = c.createGain();
     this.level = Math.pow(10, b.gainDb / 20) * 0.8;
     out.gain.value = this.level;
-    out.connect(masterBus(c));
+    out.connect(showBus(c));
     const s = c.createBufferSource();
     s.buffer = this.buf;
     const lp = loopOf(b);
@@ -182,7 +183,7 @@ export function ArtReveal({
 }
 
 export const SHOW_CSS = `
-body[data-race-cover] > *:not([data-testid=race]):not([data-testid=jupiter-show]){visibility:hidden!important}
+body[data-race-cover] > *:not([data-testid=race]):not([data-testid=jupiter-show]):not([data-show-over]){visibility:hidden!important}
 .jsReveal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 42%,rgba(255,220,140,.28) 0%,rgba(20,10,0,.62) 70%);animation:jsFade .25s ease-out both}
 .jsReveal.jsOut{animation:jsAway .36s ease-in both}
 @keyframes jsFade{from{opacity:0}to{opacity:1}}

@@ -1,5 +1,6 @@
 import type { HomeWork } from '@obolo/shared';
-import { audioCtx, masterBus } from '@/lib/onboarding/audio';
+import { audioCtx } from '@/lib/onboarding/audio';
+import { showBus } from '@/lib/player/showBus';
 import { castOfWork, castTapVoice } from '@/lib/planetTemplate/castWorks';
 
 /**
@@ -62,7 +63,7 @@ export class ShowVoices {
     this.stop();
     const out = c.createGain();
     out.gain.value = gain;
-    out.connect(masterBus(c));
+    out.connect(showBus(c));
     const s = c.createBufferSource();
     s.buffer = b;
     s.connect(out);

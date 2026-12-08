@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { eq, sql } from 'drizzle-orm';
 import { ClaudeAssistBrain, CLAUDE_BUDDY_MODEL, LlmAssistBrain, type AssistBrain, type LlmProvider } from '@obolo/ai';
-import { BATI_ASSIST_DAILY, callNamesPerson, lineOf, resolveCall, ruleAct, type AssistPersonIn, type BatiAct, type BatiAssistBody, type BatiAssistResponse } from '@obolo/shared';
+import { BATI_ASSIST_DAILY, callNamesPerson, lineOf, resolveCall, ruleAct, showRuleAct, type AssistPersonIn, type BatiAct, type BatiAssistBody, type BatiAssistResponse } from '@obolo/shared';
 import { KV, LLM } from '../infra/tokens';
 import { CONFIG, type AppConfig } from '../config';
 import type { KvStore } from '../infra/kv';
@@ -85,14 +85,14 @@ export class AssistService {
     const ctx: { here: BatiAssistBody['here']; recent: string | null; people: readonly AssistPersonIn[]; me: { id: string; name: string } } = { here: body.here, recent: body.recent, people: body.people, me };
     const done = (act: BatiAct, by: BatiAssistResponse['by'], used?: number): BatiAssistResponse => ({
       act,
-      ...lineOf(act, { here: body.here.planet, nowPlaying: body.here.nowPlaying }),
+      ...lineOf(act, { here: body.here.planet, nowPlaying: body.here.nowPlaying, place: body.here.show?.place ?? null }),
       heard: body.text,
       by,
       ...(used !== undefined ? { usedToday: used, dailyCap: tester ? null : BATI_ASSIST_DAILY } : {}),
     });
 
-    // our own rules first: no model call, nothing counted
-    const rule = ruleAct(body.text, { here: body.here.planet, people: body.people });
+    // our own rules first: no model call, nothing counted (inside a show, its plain requests — the chips — first)
+    const rule = showRuleAct(body.text, body.here.show) ?? ruleAct(body.text, { here: body.here.planet, people: body.people });
     if (rule) return done(rule, 'rule');
 
     const used = await this.kv.incr(this.dayKey(userId), 2 * 86400);
@@ -101,7 +101,7 @@ export class AssistService {
     }
     if (!this.brain) return { ...done({ kind: 'cannot', later: true }, 'rest', used) };
     try {
-      const picked = await this.brain.pick({ text: body.text, here: body.here.planet, viewing: !!body.here.viewing, playing: !!body.here.nowPlaying });
+      const picked = await this.brain.pick({ text: body.text, here: body.here.planet, viewing: !!body.here.viewing, playing: !!body.here.nowPlaying, show: body.here.show });
       if (!picked.call) return done({ kind: 'ask', choices: [] }, 'model', used);
       // a person named: the member's dachi and 推し join the screen's people, so anyone they can visit is found
       if (callNamesPerson(picked.call)) {
