@@ -1216,9 +1216,9 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
               <img src={PLUTO_SHOW_PIC.bookOpen} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" draggable={false} />
               {/* the left page — client 2026-12-08 (クオリティの提案5): page 1's picture big, the title never cut (it shrinks to
                   two lines), the maker; painted paper and gold corners */}
-              <div className="absolute flex flex-col items-center justify-center gap-[3%] overflow-hidden px-[7%] py-[6%] text-center" style={{ ...pages('left'), background: PAPER_BG, color: PAPER_INK, borderRadius: 4, boxShadow: 'inset -10px 0 18px -10px rgba(90,60,20,.45)' }} data-testid="meteor-left">
+              <div className="absolute flex flex-col items-center justify-center overflow-hidden text-center" style={{ ...pages("left"), padding: `${Math.round(ph * 0.07)}px ${Math.round(pw * 0.07)}px`, gap: Math.round(ph * 0.03), background: PAPER_BG, color: PAPER_INK, borderRadius: 4, boxShadow: 'inset -10px 0 18px -10px rgba(90,60,20,.45)' }} data-testid="meteor-left">
                 <PageCorners size={L.pageW * 0.15} />
-                <div className="relative w-full shrink-0 overflow-hidden rounded-[3px]" style={{ height: '64%', boxShadow: '0 2px 8px rgba(60,40,10,.35), 0 0 0 2px rgba(233,207,138,.9)', background: d.cover ? undefined : 'linear-gradient(#2a2470,#120d3a)' }}>
+                <div className="relative w-full shrink-0 overflow-hidden rounded-[3px]" style={{ height: Math.round(ph * 0.52), width: Math.round(pw * 0.84), maxWidth: "100%", minHeight: 40, boxShadow: '0 2px 8px rgba(60,40,10,.35), 0 0 0 2px rgba(233,207,138,.9)', background: d.cover ? undefined : 'linear-gradient(#2a2470,#120d3a)' }}>
                   {d.cover ? (
                     <img src={d.cover} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
                   ) : (
@@ -1227,7 +1227,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
                     </span>
                   )}
                 </div>
-                <div className="w-full leading-tight" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, fontSize: Math.max(9, Math.min(fs * 1.05, (L.pageW * 0.86 * 2) / Math.max(6, d.title.length + 1))), letterSpacing: '0.02em', wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-testid="meteor-title">
+                <div className="w-full shrink-0 leading-tight" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, fontSize: Math.max(9, Math.min(fs * 0.9, (L.pageW * 0.86 * 2) / Math.max(6, d.title.length + 1))), display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", letterSpacing: '0.02em', wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-testid="meteor-title">
                   {d.title}
                 </div>
                 <div className="truncate w-full" style={{ fontSize: Math.max(10, Math.min(13, fs * 0.72)), fontWeight: 800, color: tint(d.colour === PLUTO ? '#6a5acd' : d.colour, 1) }}>

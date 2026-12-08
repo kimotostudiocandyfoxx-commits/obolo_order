@@ -837,7 +837,7 @@ function ParadeView({
           <button type="button" onClick={() => skip(-1)} disabled={n < 2} aria-label="まえの船" className="min-h-[48px] min-w-[48px] rounded-full border border-white/20 bg-black/45 text-lg disabled:opacity-30" data-testid="parade-prev">
             ⏮
           </button>
-          <button type="button" onClick={(e) => onOpen(now.person.id, e.currentTarget, look)} className="min-h-[48px] min-w-0 flex-1 truncate rounded-full px-4 text-sm font-black" style={{ background: tint(colour, 0.85), color: '#06142a' }} data-testid="parade-island">
+          <button type="button" onClick={(e) => onOpen(now.person.id, e.currentTarget, look)} className={side ? "min-h-[48px] min-w-0 flex-1 rounded-full px-3 text-[12px] font-black leading-tight [overflow-wrap:anywhere]" : "min-h-[48px] min-w-0 flex-1 truncate rounded-full px-4 text-sm font-black"} style={{ background: tint(colour, 0.85), color: '#06142a' }} data-testid="parade-island">
             {now.person.name}の島へ
           </button>
           <button type="button" onClick={() => skip(1)} disabled={n < 2} aria-label="つぎの船" className="min-h-[48px] min-w-[48px] rounded-full border border-white/20 bg-black/45 text-lg disabled:opacity-30" data-testid="parade-next">
