@@ -10,12 +10,18 @@ import json, os, re, sys
 from PIL import Image, ImageDraw, ImageFont
 
 SRC, OUT = sys.argv[1], sys.argv[2]
-FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
+FONTS = [
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf",
+    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+]
 def font(n):
-    try:
-        return ImageFont.truetype(FONT, n)
-    except Exception:
-        return ImageFont.load_default()
+    for f in FONTS:
+        try:
+            return ImageFont.truetype(f, n)
+        except Exception:
+            pass
+    return ImageFont.load_default()
 
 KEYS = {"g": (0, 255, 0), "m": (255, 0, 255), "b": (0, 0, 255), "r": (255, 0, 0), "c": (0, 255, 255)}
 def keyed(path, w):
@@ -44,8 +50,9 @@ for f in files:
 
 PEOPLE = {"b": "16歳・男の子（メガネ）", "c": "18歳・女の子（ピンクのボブ）", "e": "20歳・中性的（2色のウルフ）"}
 COMBO = {"c1": "赤／土星", "c2": "青／海王星", "c3": "白／地球", "c4": "黄色／木星"}
-ORDER = ["v2-b-c1", "v1-b-c1", "v2-b-c2", "v2-c-c3", "v1-c-c3", "v2-c-c3-soft", "v2-c-c3-close", "v2-c-c4", "v2-e-c1", "v2-e-c4", "v1-e-c4"]
+ORDER = ["v2-b-c1", "v1-b-c1", "v2-b-c2", "v2-c-c3-soft", "v2-c-c3", "v2-c-c3-close", "v1-c-c3", "v2-c-c4", "v2-e-c1", "v2-e-c4", "v1-e-c4"]
 CW, LABEL = 220, 46
+NAMES = {1: "アイドル", 2: "秘密結社", 3: "魔法使い", 4: "けもみみ", 5: "テック魔導士", 6: "星図の学者", 7: "星雲の騎士", 8: "レトロ飛行士（遊び）"}
 rows = [k for k in ORDER if k in groups]
 cell_h = int(CW * 1664 / 1248)
 sheet = Image.new("RGB", (CW * 8, len(rows) * (cell_h + LABEL) + 60), (18, 18, 28))
@@ -54,13 +61,16 @@ d.text((10, 12), "自分の姿ガチャ　v1（いま）と v2（新しい案）
 y = 60
 for k in rows:
     gen, person, combo = k.split("-")[0], k.split("-")[1], k.split("-")[2]
-    tag = {"soft": "　似せ度：ふんわり", "close": "　似せ度：そっくり"}.get(k.split("-")[3] if len(k.split("-")) > 3 else "", "")
+    tag = {"soft": "　似せ度：ふんわり", "close": "　似せ度：そっくり"}.get(k.split("-")[3] if len(k.split("-")) > 3 else "", "　似せ度：ちょうど" if gen == "v2" else "")
     label = f"{'v2 新しい案' if gen == 'v2' else 'v1 いま'}　{PEOPLE[person]}　{COMBO[combo]}{tag}"
     d.text((10, y + 8), label, fill=(255, 255, 255) if gen == "v2" else (190, 190, 200), font=font(26))
     y += LABEL
-    for i, f in enumerate(sorted(groups[k])[:8]):
+    for f in sorted(groups[k])[:8]:
         try:
+            n = int(f.rsplit("-", 1)[1].split(".")[0])
+            i = n - 1
             sheet.paste(keyed(os.path.join(SRC, f), CW), (i * CW, y))
+            d.text((i * CW + 6, y + 4), NAMES.get(n, ""), fill=(90, 90, 110), font=font(18))
         except Exception as e:
             print("skip", f, e)
     y += cell_h
