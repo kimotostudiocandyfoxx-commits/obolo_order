@@ -2501,13 +2501,13 @@ export class DemoApi implements Api {
     const v = (this.s as { voiceVersion?: unknown }).voiceVersion;
     return isVoiceVersion(v) ? v : 'asis';
   }
-  async dachiVoiceDraft(blob: Blob, seconds: number, as?: VoiceVersion) {
+  async dachiVoiceDraft(blob: Blob, seconds: number, as?: VoiceVersion, words?: string) {
     await sleep(900);
     const version = as ?? this.demoVoiceVersion();
     const clean = { on: true, own: false, rate: CUTE_VOICE_RATE };
-    if (version === 'clean') return { version, mediaId: null, seconds: 0, text: '（デモ）こんにちは', sound: 'ureshii' as const, soft: true, clean };
+    if (version === 'clean') return { version, mediaId: null, seconds: 0, text: words?.trim() || '（デモ）こんにちは', sound: 'ureshii' as const, soft: true, clean };
     const { id } = await this.uploadVoice(blob);
-    return { version, mediaId: id, seconds: Math.round(seconds * 10) / 10, text: '（デモ）こんにちは', sound: 'ureshii' as const, soft: true, clean };
+    return { version, mediaId: id, seconds: Math.round(seconds * 10) / 10, text: words?.trim() || '（デモ）こんにちは', sound: 'ureshii' as const, soft: true, clean };
   }
   // 〔▶ きいてみる〕 in the demo: the take as it is (no server to mix a sound into it)
   async dachiVoicePreview(body: Parameters<Api['dachiVoicePreview']>[0]) {

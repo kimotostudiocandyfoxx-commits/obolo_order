@@ -173,13 +173,14 @@ export class DachiController {
    * the recording as the raw body (audio/*, main.ts) → made ready in the version the member sends (remembered;
    * `?as=asis|clean` asks for the other one — the button on the draft card). 「そのまま」: the made-ready voice kept,
    * its words, the sound picked from them. 「きれい」: its words and the sound only — nothing of the take is kept.
+   * `?words=` (client 2026-12-09): the words the page already showed while it was spoken — the take is not heard again.
    */
   @Post('voice')
   @HttpCode(200)
-  async voiceDraft(@UserId() userId: string, @Headers('content-type') type: string | undefined, @Req() req: Request, @Query('as') as?: string): Promise<DachiVoiceDraft> {
+  async voiceDraft(@UserId() userId: string, @Headers('content-type') type: string | undefined, @Req() req: Request, @Query('as') as?: string, @Query('words') words?: string): Promise<DachiVoiceDraft> {
     await rateLimit(this.kv, `dachi-voice-draft:${userId}`, 40, 3600);
     const clean = await this.cute.cleanInfo(userId);
-    const draft = await this.drafts.draft(userId, type, req.body, `${req.protocol}://${req.get('host')}`, { as: isVoiceVersion(as) ? as : undefined, cleanOn: clean.on });
+    const draft = await this.drafts.draft(userId, type, req.body, `${req.protocol}://${req.get('host')}`, { as: isVoiceVersion(as) ? as : undefined, cleanOn: clean.on, words });
     return { ...draft, clean };
   }
 

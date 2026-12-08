@@ -1,10 +1,11 @@
 'use client';
 
-import { MicAura } from '@/components/mic/MicAura';
 import { cleanTake } from '@/lib/dachi/cleanTake';
 import { useLiveCaption } from '@/lib/mic/liveCaption';
+import { currentEnv, recognizerClass } from '@/lib/mic/env';
+import { liveWordsOff, liveWordsPlan, markLiveWordsOff, type LivePlan } from '@/lib/mic/liveWords';
 import { pickCaption, useScribeLive } from '@/lib/mic/scribeLive';
-import { CUTE_VOICE_RATE, DACHI_PAID_REVOICE, DACHI_TEXT_MAX, DACHI_VOICE_MAX_SECONDS, type DachiVoiceDraft } from '@obolo/shared';
+import { CUTE_VOICE_RATE, DACHI_PAID_REVOICE, DACHI_TEXT_MAX, DACHI_VOICE_MAX_SECONDS, liveWordsOf, type DachiVoiceDraft } from '@obolo/shared';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { MicNotice } from '@/components/mic/MicCheck';
 import { useVoiceEdit, VoiceText } from '@/components/mic/VoiceText';
@@ -14,13 +15,16 @@ import { useDictation } from '@/lib/useDictation';
 import { bargeIn } from '@/lib/voice/barge';
 import { voiceToSend, type VoiceToSend } from '@/lib/dachi/voiceSend';
 import { MicGlyph, SendGlyph } from './HoldMic';
+import { MOON_MIC, MOON_SMALL, MoonMic, StopGlyph } from './MoonMic';
 
 /**
  * The ダチ talk's voice message — ONE big mic (client 2026-12-09: 「文字1個送るのにややこしすぎる」).
  *
- *  - tap the big mic: it records; tap again: it stops. While it records the words appear, fast, in the glass panel
- *    above (lib/mic/scribeLive.ts: ElevenLabs Scribe v2 Realtime fed from the recorder's own stream — iPhone / iPad
- *    included; the browser's free recogniser where it can run beside the recorder, lib/mic/liveCaption.ts).
+ *  - tap the big mic (components/dachi/MoonMic.tsx, the Moon temple's moonstone in its engraved gold ring): it
+ *    records; tap again: it stops. While it records the words appear, fast, in the glass panel above. Where they come
+ *    from is lib/mic/liveWords.ts (client 2026-12-09: free wherever possible): the phone's own recogniser on Android /
+ *    the desktop; ElevenLabs Scribe v2 Realtime (lib/mic/scribeLive.ts) only on iPhone / iPad, and it can be turned off
+ *    on the server. The words go WITH the take, so the server does not hear it a second time.
  *  - stopped: the same panel keeps the words, ready to fix — the caret is already at the end and 〔けす〕 takes one
  *    character away (held: it keeps going); a tap on the words moves the caret (components/mic/VoiceText.tsx).
  *  - the big mic then says it again AT the caret (words only: the voice stays the take — 「言い直す」). One meaning per
@@ -66,7 +70,25 @@ type Card = { n: number; draft: Draft | null; making: boolean };
 
 /** the glass of the Moon: deep navy, a gold hairline */
 const GLASS = 'rounded-[28px] border border-[rgba(232,205,140,.28)] bg-[linear-gradient(180deg,rgba(18,24,70,.84),rgba(8,12,44,.9))] shadow-[0_18px_44px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,236,190,.12)] backdrop-blur-xl';
-const MIC = 120;
+const MIC = MOON_MIC;
+
+/** this composer sends the recording: the plan of the phone it runs on (the mini voice would pass false) */
+function planHere(): LivePlan {
+  if (typeof window === 'undefined') return { engine: 'none', record: true };
+  const hasStreamTap = typeof WebSocket !== 'undefined' && !!(window.AudioContext ?? (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext);
+  return liveWordsPlan({ env: currentEnv(), hasRecognizer: !!recognizerClass(), sendsRecording: true, hasStreamTap });
+}
+
+/** the token for the paid live words; LIVE_OFF (no key, turned off) is remembered for the visit */
+async function liveToken() {
+  if (liveWordsOff()) throw new Error('LIVE_OFF');
+  try {
+    return await getApi().dachiVoiceLive();
+  } catch (e) {
+    if (e instanceof ApiError && (e.code === 'LIVE_OFF' || e.code === 'VOICE_NOT_ALLOWED')) markLiveWordsOff();
+    throw e;
+  }
+}
 
 export function TapVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceToSend) => Promise<void>; disabled?: boolean; left?: ReactNode; right?: ReactNode }) {
   const rec = useRecorder(DACHI_VOICE_MAX_SECONDS, 'dachi-voice');
@@ -98,10 +120,11 @@ export function TapVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceT
     [setCaption],
   );
 
-  // the live words: the browser's own recogniser where it may run beside the recorder (free), else Scribe Realtime
-  const browser = useLiveCaption(rec.recording);
-  const scribe = useScribeLive(rec.stream, () => getApi().dachiVoiceLive(), !browser.supported);
-  const live = browser.supported ? browser.text : scribe.text;
+  // the live words (lib/mic/liveWords.ts): the phone's free recogniser, or the paid one on iPhone / iPad only
+  const [plan] = useState(planHere);
+  const browser = useLiveCaption(rec.recording, plan.engine === 'browser');
+  const scribe = useScribeLive(rec.stream, liveToken, plan.engine === 'scribe');
+  const live = plan.engine === 'browser' ? browser.text : plan.engine === 'scribe' ? scribe.text : '';
   const liveNow = useRef('');
   useEffect(() => {
     if (live) liveNow.current = live;
@@ -137,9 +160,13 @@ export function TapVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceT
       if (c.silent) return setCard(null), setTooShort(true);
       const blob = c.blob;
       const seconds = Math.max(MIN_SECONDS, Math.min(c.seconds, DACHI_VOICE_MAX_SECONDS));
+      // the live session's last words first (at most a moment): they go with the take, so it is not heard again
+      const said = await fin.catch(() => '');
+      if (!mine()) return;
+      const words = liveWordsOf(touched.current ? captionNow.current : said.trim() || captionNow.current);
       let d: Draft | null = null;
       try {
-        const got = await api.dachiVoiceDraft(blob, seconds, DACHI_PAID_REVOICE ? undefined : 'asis');
+        const got = await api.dachiVoiceDraft(blob, seconds, DACHI_PAID_REVOICE ? undefined : 'asis', words || undefined);
         d = { ...got, ready: true };
       } catch (e) {
         if (!mine()) return;
@@ -160,8 +187,6 @@ export function TapVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceT
         if (d?.ready && d.mediaId) void api.discardDachiVoice(d.mediaId).catch(() => undefined);
         return;
       }
-      await fin.catch(() => '');
-      if (!mine()) return;
       if (!touched.current) setCaption(pickCaption(captionNow.current, d.text));
       setCard({ n, draft: d, making: false });
     })();
@@ -171,7 +196,7 @@ export function TapVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceT
   const toggle = () => {
     if (rec.recording) {
       // the live session finishes first (its last words), then the recorder lets the stream go
-      finishing.current = browser.supported ? Promise.resolve(liveNow.current) : scribe.finish();
+      finishing.current = plan.engine === 'scribe' ? scribe.finish() : Promise.resolve(liveNow.current);
       return rec.stop();
     }
     setErr(null);
@@ -241,9 +266,9 @@ export function TapVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceT
         <div className="relative flex items-center justify-center pb-1 pt-2">
           {!rec.recording && <div className="absolute left-1 top-1/2 -translate-y-1/2">{left}</div>}
           {right && !rec.recording && <div className="absolute right-1 top-1/2 -translate-y-1/2">{right}</div>}
-          <BigMic level={loud} active={rec.recording} disabled={disabled} onClick={toggle} label={rec.recording ? '録音をおわる' : '録音をはじめる'} testId="tap-mic">
-            {rec.recording ? <span className="h-[30px] w-[30px] rounded-[8px] bg-[#c2334f] shadow-[0_0_14px_rgba(194,51,79,.6)]" /> : <MicGlyph className="h-[46px] w-[46px]" />}
-          </BigMic>
+          <MoonMic level={loud} active={rec.recording} disabled={disabled} onClick={toggle} label={rec.recording ? '録音をおわる' : '録音をはじめる'} testId="tap-mic">
+            {rec.recording ? <StopGlyph /> : <MicGlyph className="h-[46px] w-[46px]" />}
+          </MoonMic>
         </div>
         {note === null ? (
           <MicNotice advice={rec.advice} className="mt-2 min-h-[18px] px-2 text-center text-xs leading-relaxed text-rose-200 [text-shadow:0_1px_4px_#000]" linkClass="ml-1 rounded-full border border-rose-200/60 px-2 py-0.5 text-[11px] font-bold text-rose-50" />
@@ -254,36 +279,6 @@ export function TapVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceT
         )}
       </div>
     </div>
-  );
-}
-
-/** the one big mic: a moonstone with a gold rim, the aura following the voice */
-function BigMic({ level, active, disabled, onClick, label, testId, children, busy }: { level: number | null; active: boolean; disabled?: boolean; onClick: () => void; label: string; testId: string; children: ReactNode; busy?: boolean }) {
-  return (
-    <span className="relative grid place-items-center" style={{ width: MIC, height: MIC }}>
-      <span aria-hidden className="pointer-events-none absolute inset-0">
-        <MicAura level={level} active={active} testId="mic-ring" />
-      </span>
-      <button
-        data-testid={testId}
-        type="button"
-        disabled={disabled || busy}
-        aria-label={label}
-        aria-pressed={active}
-        onClick={onClick}
-        className={`relative grid place-items-center rounded-full text-[#0a0f33] transition duration-200 active:scale-95 disabled:opacity-35 ${active ? 'scale-105' : ''}`}
-        style={{
-          width: MIC,
-          height: MIC,
-          background: active ? 'radial-gradient(circle at 35% 28%,#ffffff,#ffe3ea 50%,#f4a9bd)' : 'radial-gradient(circle at 35% 28%,#ffffff,#e4e9ff 48%,#a9b8ff)',
-          boxShadow: active
-            ? '0 0 0 3px rgba(241,213,143,.9),0 0 0 16px rgba(255,170,190,.14),0 0 64px rgba(255,150,180,.85)'
-            : '0 0 0 3px rgba(241,213,143,.85),0 0 0 12px rgba(223,230,255,.10),0 0 46px rgba(160,180,255,.6)',
-        }}
-      >
-        {busy ? <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-[#0a0f33]/25 border-t-[#0a0f33]" /> : children}
-      </button>
-    </span>
   );
 }
 
@@ -326,7 +321,7 @@ function AfterTake({
   const d = card.draft;
   const out = d ? voiceToSend(d, caption, 'none', false) : null;
   const sendable = !!out && !card.making && !busy && !mic.listening;
-  const small = 'grid h-12 w-12 shrink-0 place-items-center rounded-full border border-[rgba(232,205,140,.3)] bg-[rgba(14,19,60,.72)] text-[#f4f1ff] backdrop-blur-md transition active:scale-95 disabled:opacity-40';
+  const small = MOON_SMALL;
 
   return (
     <div className="pb-safe px-3" data-testid="voice-draft">
@@ -353,16 +348,18 @@ function AfterTake({
         {err && <p className="mt-2 text-center text-xs text-rose-300">{err}</p>}
         <div className="relative mt-3 flex items-center justify-center pb-1">
           <div className="absolute left-1 top-1/2 -translate-y-1/2">
-            <button type="button" onClick={onDrop} disabled={busy} aria-label={TAP_VOICE_WORDS.retake} data-testid="voice-retake" className={`${small} text-[18px]`}>
-              ✕
+            <button type="button" onClick={onDrop} disabled={busy} aria-label={TAP_VOICE_WORDS.retake} data-testid="voice-retake" className={small}>
+              <svg aria-hidden viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
+                <path d="M5 5l10 10M15 5L5 15" />
+              </svg>
             </button>
           </div>
           {mic.supported ? (
-            <BigMic level={mic.level} active={mic.listening} disabled={typing} onClick={mic.toggle} label={mic.listening ? '言い直しをおわる' : TAP_VOICE_WORDS.sayAgain} testId="caption-mic">
-              {mic.listening ? <span className="h-[30px] w-[30px] rounded-[8px] bg-[#c2334f]" /> : <MicGlyph className="h-[46px] w-[46px]" />}
-            </BigMic>
+            <MoonMic level={mic.level} active={mic.listening} disabled={typing} onClick={mic.toggle} label={mic.listening ? '言い直しをおわる' : TAP_VOICE_WORDS.sayAgain} testId="caption-mic">
+              {mic.listening ? <StopGlyph /> : <MicGlyph className="h-[46px] w-[46px]" />}
+            </MoonMic>
           ) : (
-            <span style={{ width: MIC, height: MIC }} />
+            <span style={{ width: MIC + 36, height: MIC + 36 }} />
           )}
           <div className="absolute right-0 top-1/2 -translate-y-1/2">
             <button
@@ -370,8 +367,11 @@ function AfterTake({
               onClick={() => out && onSend(out)}
               disabled={!sendable}
               data-testid="voice-send"
-              className="flex h-14 items-center gap-1.5 rounded-full px-5 text-[16px] font-bold text-[#2b1b06] shadow-[0_8px_24px_rgba(215,157,69,.35)] transition active:scale-95 disabled:opacity-45"
-              style={{ background: 'linear-gradient(135deg, #fdeec4, #d79d45)' }}
+              className="relative flex h-14 items-center gap-1.5 overflow-hidden rounded-full px-5 text-[16px] font-bold tracking-[0.12em] text-[#2b1b06] transition active:scale-95 disabled:opacity-45"
+              style={{
+                background: 'linear-gradient(160deg,#fff4d6 0%,#f1d58f 38%,#c98f3f 100%)',
+                boxShadow: '0 0 0 1px rgba(255,236,190,.9),0 0 0 4px rgba(232,205,140,.18),0 10px 26px rgba(201,143,63,.38),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -6px 12px rgba(120,70,20,.25)',
+              }}
             >
               {busy || card.making ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#2b1b06]/30 border-t-[#2b1b06]" /> : <SendGlyph />}
               {TAP_VOICE_WORDS.send}

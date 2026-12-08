@@ -376,6 +376,22 @@ export interface DachiLiveToken {
 }
 /** live-word sessions a member may open a day (each take is one; the voice messages' own cap is lower in practice) */
 export const DACHI_LIVE_PER_DAY = 200;
+/**
+ * Client 2026-12-09 (「無料の読み取り機能だと微妙なの？」): the words shown while a take is spoken come with the take
+ * (POST /dachi/voice?words=…), so the server does not hear the take again (no second Scribe call). Cut to this length.
+ */
+export const DACHI_LIVE_WORDS_MAX = 300;
+/** the words sent with a take: trimmed, one line of spaces, at most DACHI_LIVE_WORDS_MAX; '' = none (the server hears it) */
+export function liveWordsOf(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  return [...raw.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim()].slice(0, DACHI_LIVE_WORDS_MAX).join('');
+}
+/**
+ * Whether a voice message still sends the recording (today: yes). The "mini voice" being evaluated (2026-12-09) would
+ * send the words only — then no recorder runs while speaking, and iPhone / iPad can use their free recogniser alone
+ * (apps/web lib/mic/liveWords.ts liveWordsPlan). A seam only: flipping it is not enough to ship the mini voice.
+ */
+export const DACHI_VOICE_SENDS_RECORDING = true;
 /** POST /dachi/voice/preview (〔▶ きいてみる〕): the 「そのまま」 draft with the sound chosen now ('none': the voice alone) */
 export const VoicePreviewBody = z.object({ mediaId: z.string().uuid(), sound: z.enum(VOICE_SOUNDS), soft: z.boolean().optional() });
 export type VoicePreviewBody = z.infer<typeof VoicePreviewBody>;
