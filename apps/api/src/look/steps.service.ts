@@ -9,6 +9,8 @@ import {
   gachaArchetype, gachaArchetypesOf, gachaV2ArchetypesOf, leanOf, type LookLean,
   gachaPullsOf,
   LOOK_GACHA_KEY,
+  BATI_TOUCH_COLOUR_KEY,
+  BATI_TOUCH_PLANET_KEY,
   LOOK_GACHA_MAX_PULLS,
   lookRefusalLine,
   lookStepView,
@@ -313,7 +315,7 @@ export class LookStepsService {
     if (!candidates.length) return { candidates, pulls, ...gen };
     // a new pull starts the round over; counted on the account
     const cur = await this.user(userId);
-    const j = { ...((cur.onboardingJson ?? {}) as Record<string, string>), [stepsKey('self')]: JSON.stringify({ ...EMPTY_LOOK_STEPS, back: [] }), [LOOK_GACHA_KEY]: String(pulls + 1) };
+    const j = { ...((cur.onboardingJson ?? {}) as Record<string, string>), [stepsKey('self')]: JSON.stringify({ ...EMPTY_LOOK_STEPS, back: [] }), [LOOK_GACHA_KEY]: String(pulls + 1), [BATI_TOUCH_COLOUR_KEY]: String(body.colour), [BATI_TOUCH_PLANET_KEY]: String(body.planet) };
     await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
     return { candidates, pulls: pulls + 1, ...gen };
   }

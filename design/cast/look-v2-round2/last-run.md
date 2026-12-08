@@ -1,31 +1,8 @@
-# UI art — 2026-12-08T14:01:57.049Z
+# UI art — 2026-12-08T14:11:36.367Z
 
-bytedance:seedream@5.0-flash, openai:gpt-image@2.5-sunburst / 27枚 / 約88円
+bytedance:seedream@5.0-flash / 4枚 / 約12円
 
-- ✅ bo-sheetxl-b-blue-neptune (40.7s, 約4.9円)
-- ✅ bo-sheetxl-c-white-earth (28.8s, 約4.9円)
-- ✅ r2-c-blue-neptune-01 (17.2s, 約2.9円)
-- ✅ r2-c-blue-neptune-02 (15.4s, 約2.9円)
-- ✅ r2-c-blue-neptune-03 (17.4s, 約2.9円)
-- ✅ r2-c-blue-neptune-04 (18.4s, 約2.9円)
-- ✅ r2-c-white-earth-04 (18.9s, 約2.9円)
-- ✅ r2-c-white-earth-05 (17.7s, 約2.9円)
-- ✅ r2-c-white-earth-06 (15.1s, 約2.9円)
-- ✅ r2-c-white-earth-07 (18.3s, 約2.9円)
-- ✅ r2-c-white-earth-08 (17.6s, 約2.9円)
-- ✅ r2-e-green-pluto-01 (18.1s, 約2.9円)
-- ✅ r2-e-green-pluto-02 (14.5s, 約2.9円)
-- ✅ r2-e-green-pluto-03 (18.4s, 約2.9円)
-- ✅ r2-e-green-pluto-04 (16.5s, 約2.9円)
-- ✅ r2-e-green-pluto-05 (16.6s, 約2.9円)
-- ✅ r2-e-green-pluto-06 (17.2s, 約2.9円)
-- ✅ r2-e-green-pluto-07 (19.1s, 約2.9円)
-- ✅ r2-e-green-pluto-08 (14.8s, 約2.9円)
-- ✅ te-flash-neptune-v2-agent-b (14.0s, 約2.9円)
-- ✅ te-flash-neptune-v2-beast-b (16.7s, 約2.9円)
-- ✅ te-flash-neptune-v2-beast-c (16.6s, 約2.9円)
-- ✅ te-flash-neptune-v2-witch-c (17.1s, 約2.9円)
-- ✅ te-gpt-neptune-v2-agent-b (19.9s, 約4.3円)
-- ✅ te-gpt-neptune-v2-beast-b (19.4s, 約4.3円)
-- ✅ te-gpt-neptune-v2-beast-c (19.9s, 約4.3円)
-- ✅ te-gpt-neptune-v2-witch-c (20.7s, 約4.3円)
+- ✅ r2b-e-green-pluto-01 (17.8s, 約2.9円)
+- ✅ r2b-e-green-pluto-02 (19.1s, 約2.9円)
+- ✅ r2b-e-green-pluto-03 (15.2s, 約2.9円)
+- ✅ r2b-e-green-pluto-07 (19.3s, 約2.9円)

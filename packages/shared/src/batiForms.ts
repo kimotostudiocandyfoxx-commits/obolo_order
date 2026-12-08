@@ -1,3 +1,5 @@
+import { GACHA_PALETTE, GACHA_PLANETS } from './lookGachaData';
+
 /**
  * Client 2026-12-01 (prototype design/look-lab/bati-forms.json, design/refs/2026-12-01-bati-gacha/): a {bati} is born as
  * a "food gacha". The favourite food is asked exactly as before; the chosen egg cracks over the Moon water bowl, four
@@ -228,23 +230,23 @@ export const BATI_VIBES = [
   {
     id: 'kawaii',
     ja: 'かわいい',
-    en: 'its vibe is CUTE AND CUDDLY: extra round and soft, sparkling big eyes, rosy cheeks, a happy little bounce; its accessory: a tiny star-tipped tail or a small soft moon-cloth scarf',
+    en: 'its vibe is CUTE AND CUDDLY: extra round and soft, sparkling big eyes, rosy cheeks, a happy little bounce',
   },
   {
     id: 'kakkoii',
     ja: 'かっこいい',
-    en: 'its vibe is COOL AND SLEEK: a confident little smirk, a slightly sharper silhouette (still round and chibi), a small heroic pose; its accessory: a short flowing midnight-blue mini cape with a gold crescent clasp',
+    en: 'its vibe is COOL AND SLEEK: a confident little smirk, a slightly sharper silhouette (still round and chibi), a small heroic pose',
   },
   {
     id: 'fushigi',
     ja: 'ふしぎ',
     // sample round 1 (2026-12-08): "calm half-lidded eyes" read as sleepy or bored; now dreamy eyes and a knowing smile
-    en: 'its vibe is MYSTERIOUS AND DREAMY: floating a little above the ground, big dreamy eyes with tiny stars reflected in them, a soft knowing smile, a gentle glowing aura; its accessory: a slowly orbiting ring of tiny glowing runes and star motes around it',
+    en: 'its vibe is MYSTERIOUS AND DREAMY: floating a little above the ground, big dreamy eyes with tiny stars reflected in them, a soft knowing smile, a gentle glowing aura',
   },
   {
     id: 'itazura',
     ja: 'いたずら',
-    en: 'its vibe is PLAYFUL AND MISCHIEVOUS: a cheeky grin, one eye winking, a sneaky tiptoe or hop; its accessory: a tiny tilted hood or a little crooked crown with a crescent on it',
+    en: 'its vibe is PLAYFUL AND MISCHIEVOUS: a cheeky grin, one eye winking, a sneaky tiptoe or hop',
   },
 ] as const;
 export type BatiVibe = (typeof BATI_VIBES)[number]['id'];
@@ -281,4 +283,106 @@ export function assignBatiVibes(shapes: readonly string[]): BatiVibe[] {
   }
   // more than four shapes (never in a birth): the extra ones repeat the list
   return out.map((v, i) => v ?? ids[i % ids.length]);
+}
+
+/**
+ * client 2026-12-08 (round 2): each vibe's signature accessory, drawn from a pool so a member's four forms and two
+ * members never wear the same thing by rote (the かっこいい one was always a navy cape). Small: it decorates the food
+ * body, it never covers it.
+ */
+export const BATI_VIBE_ACCESSORIES: Record<BatiVibe, readonly string[]> = {
+  kawaii: [
+    'a tiny star-tipped tail',
+    'a small soft scarf tied in a bow',
+    'a little flower-petal collar',
+    'a tiny pom-pom beret',
+    'a small ribbon on the top of its head',
+    'a little knitted mitten pair',
+  ],
+  kakkoii: [
+    'a short flowing mini cape',
+    'a long trailing scarf that waves behind it',
+    'a single small shoulder guard and an arm bracer',
+    'round adventurer goggles pushed up on its head',
+    'a diagonal sash with a small badge',
+    'a tiny hooded traveller cloak thrown back',
+    'a small belt with a pouch',
+    'a pilot scarf and a little flight cap',
+  ],
+  fushigi: [
+    'a slowly orbiting ring of tiny glowing runes and star motes',
+    'a small floating lantern that follows it',
+    'a little veil of starlight over its head',
+    'a few small floating crystal shards circling it',
+    'a tiny open spellbook floating beside it',
+  ],
+  itazura: [
+    'a tiny tilted hood',
+    'a little crooked crown',
+    'a small jester collar with bells',
+    'a mask band over its eyes',
+    'a tiny backpack stuffed with snacks',
+    'a little folded paper hat',
+  ],
+};
+
+/** a small stable hash (FNV-1a) of a string */
+function hash32(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/**
+ * The accessory of each form of one birth: seeded by the member (and the food), so the same birth repaints the same,
+ * two members drift apart, and no two forms of a birth share one.
+ */
+export function batiAccessoriesOf(vibes: readonly BatiVibe[], seed: string): string[] {
+  const used = new Set<string>();
+  return vibes.map((v, i) => {
+    const pool = BATI_VIBE_ACCESSORIES[v] ?? BATI_VIBE_ACCESSORIES.kawaii;
+    let k = hash32(`${seed}|${v}|${i}`) % pool.length;
+    for (let n = 0; n < pool.length && used.has(pool[k]); n++) k = (k + 1) % pool.length;
+    used.add(pool[k]);
+    return pool[k];
+  });
+}
+
+/**
+ * client 2026-12-08: the egg chosen on day 2 marks its {bati} as a moon familiar or a sun familiar — one art family,
+ * two emblems. The crest must read at phone size (a clear emblem, not a speck).
+ */
+export const BATI_FAMILIARS = {
+  moon: {
+    crest: "a clear glowing silver crescent-moon crest emblem (about a quarter of the head's width) on its forehead or chest",
+    glow: 'softly glowing silver-blue eyes',
+    trim: 'silver and pale moonstone-blue trims with a tiny crescent charm',
+    light: 'a soft silver-blue moonlit rim light',
+  },
+  sun: {
+    crest: "a clear glowing golden sun-disc crest emblem with short rays (about a quarter of the head's width) on its forehead or chest",
+    glow: 'softly glowing warm amber-gold eyes',
+    trim: 'warm gold and sunset-orange trims with a tiny sun charm',
+    light: 'a warm golden sunlit rim light',
+  },
+} as const;
+export type BatiFamiliar = keyof typeof BATI_FAMILIARS;
+
+/** round 2: the member's latest look-gacha choice, kept on onboardingJson so the {bati} birth can wear it */
+export const BATI_TOUCH_COLOUR_KEY = 'gacha.colour';
+export const BATI_TOUCH_PLANET_KEY = 'gacha.planet';
+/**
+ * the colour accent and planet charm a v2 {bati} wears: the palette's English words for the member's chosen colour
+ * (none for おまかせ), the chosen planet's English name
+ */
+export function batiTouchOf(json: Record<string, unknown> | null | undefined): { accent?: string; planet?: string } {
+  const c = GACHA_PALETTE.find((p) => p.id === json?.[BATI_TOUCH_COLOUR_KEY]);
+  const p = GACHA_PLANETS.find((q) => q.id === json?.[BATI_TOUCH_PLANET_KEY]);
+  return {
+    ...(c?.words ? { accent: c.words } : {}),
+    ...(p ? { planet: p.id.charAt(0).toUpperCase() + p.id.slice(1) } : {}),
+  };
 }

@@ -69,3 +69,7 @@
 | 2026-12-08T14:01 | te-flash-neptune-v2-witch-c | 約2.9円 |
 | 2026-12-08T14:01 | te-flash-neptune-v2-beast-c | 約2.9円 |
 | 2026-12-08T14:01 | te-gpt-neptune-v2-beast-c | 約4.3円 |
+| 2026-12-08T14:11 | r2b-e-green-pluto-03 | 約2.9円 |
+| 2026-12-08T14:11 | r2b-e-green-pluto-01 | 約2.9円 |
+| 2026-12-08T14:11 | r2b-e-green-pluto-02 | 約2.9円 |
+| 2026-12-08T14:11 | r2b-e-green-pluto-07 | 約2.9円 |
