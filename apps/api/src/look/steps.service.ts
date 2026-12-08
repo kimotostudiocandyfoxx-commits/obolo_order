@@ -1,12 +1,12 @@
 import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { lookEditOf, lookGachaPrompt, lookStepPrompt, moderateLookWish, moderateOwnLookWish, type GeneratedImage, type ImageProvider, type LlmProvider } from '@obolo/ai';
+import { LOOK_CAPTION_PROMPT, lookGachaPromptV2, parseLookCaption, lookEditOf, lookGachaPrompt, lookStepPrompt, moderateLookWish, moderateOwnLookWish, type GeneratedImage, type ImageProvider, type LlmProvider } from '@obolo/ai';
 import {
   afterLookStep,
   backLookStep,
   canLookStep,
   canLookStepBack,
   EMPTY_LOOK_STEPS,
-  gachaArchetype, gachaArchetypesOf,
+  gachaArchetype, gachaArchetypesOf, gachaV2ArchetypesOf, leanOf, type LookLean,
   gachaPullsOf,
   LOOK_GACHA_KEY,
   LOOK_GACHA_MAX_PULLS,
@@ -260,12 +260,29 @@ export class LookStepsService {
     }
     const refs: GeneratedImage[] = body.photo ? [{ data: Buffer.from(body.photo.data, 'base64'), mime: body.photo.mime }] : [];
     const painter = this.gachaPainter ?? this.painter;
-    const all = gachaArchetypesOf(body.planet);
+    // client 2026-12-08 (LOOK_GEN=v2): the 8 nuance designs, a short identity caption written from the photo and a private
+    // style guess (only picks the lean; never shown, never stored), the member's own lean and 似せ度 when they chose them
+    const v2 = this.cfg?.LOOK_GEN === 'v2';
+    let caption = '';
+    let guess: 'masc' | 'fem' | 'neutral' = 'neutral';
+    if (v2 && refs.length && this.llm.perceive) {
+      try {
+        const c = parseLookCaption(await this.llm.perceive(refs[0], LOOK_CAPTION_PROMPT));
+        caption = c.caption;
+        guess = c.presentation;
+      } catch (e) {
+        this.log.warn(`look gacha caption: ${String(e).slice(0, 160)}`);
+      }
+    }
+    const lean = leanOf(body.lean as LookLean | undefined, guess);
+    const all = v2 ? gachaV2ArchetypesOf(body.planet) : gachaArchetypesOf(body.planet);
     const pool = new AdaptivePool();
     const t0 = Date.now();
     const sec = (t: number) => ((t - t0) / 1000).toFixed(1);
     const one = async (archetype: string, i: number, attempt: number): Promise<LookGachaCandidate | null> => {
-      const { prompt, key } = lookGachaPrompt({ archetype, colour: body.colour, photo: refs.length > 0, wish });
+      const { prompt, key } = v2
+        ? lookGachaPromptV2({ archetype, colour: body.colour, photo: refs.length > 0, wish, lean, caption, likeness: body.likeness, variant: i })
+        : lookGachaPrompt({ archetype, colour: body.colour, photo: refs.length > 0, wish });
       const painted0 = await pool.run(() => painter.generate(prompt, i + attempt * 10, refs));
       // client 2026-12-02: a background that is not the flat key (a glow, a gradient) is painted flat before the cut
       const img = await this.look.flatKey(painted0, key as KeyName, `look gacha ${archetype} of ${userId}`);
@@ -292,12 +309,13 @@ export class LookStepsService {
       );
     const candidates = await costScope.run({ ...costScope.get(), userId, feature: 'lookGachaFirst', kind: undefined, paid: false }, run);
     this.log.log(`look gacha of ${userId} (${body.planet}, ${body.colour}, pull ${pulls + 1}): ${candidates.length}/${all.length} in ${sec(Date.now())} s${pool.narrowed ? ` (narrowed to ${pool.limit} at once)` : ''}`);
-    if (!candidates.length) return { candidates, pulls };
+    const gen = v2 ? { gen: 'v2' as const } : {};
+    if (!candidates.length) return { candidates, pulls, ...gen };
     // a new pull starts the round over; counted on the account
     const cur = await this.user(userId);
     const j = { ...((cur.onboardingJson ?? {}) as Record<string, string>), [stepsKey('self')]: JSON.stringify({ ...EMPTY_LOOK_STEPS, back: [] }), [LOOK_GACHA_KEY]: String(pulls + 1) };
     await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
-    return { candidates, pulls: pulls + 1 };
+    return { candidates, pulls: pulls + 1, ...gen };
   }
 
   /**
