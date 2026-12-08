@@ -362,6 +362,8 @@ export interface Api {
    */
   /** one of the planet's 8 looks as made, stored as one's own picture (then lookStepBase / lookStepFix) */
   lookGachaPreset(archetype: string): Promise<import('@obolo/shared').LookGachaCandidate>;
+  /** client 2026-12-08: which generation the gacha paints (v3 asks for the animal before the planet) */
+  lookGachaGen(): Promise<{ gen: import('@obolo/shared').LookGen }>;
   lookGacha(body: import('@obolo/shared').LookGachaBody, onLook?: (c: import('@obolo/shared').LookGachaCandidate) => void): Promise<import('@obolo/shared').LookGachaResult>;
   lookStepBase(mediaId: string): Promise<import('@obolo/shared').LookStepResult>;
   /** 〔↶ ひとつ前の姿にもどす〕: the picture before the last step again (the count and the mana stay) */

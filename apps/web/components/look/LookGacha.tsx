@@ -1,6 +1,6 @@
 'use client';
 
-import { GACHA_PALETTE, GACHA_PLANETS, gachaArchetype, gachaCanChoose, LOOK_GACHA_PULL, LOOK_GACHA_WAIT_MS, type GachaColour, type LookGachaBody, type LookGachaCandidate, type LookLean } from '@obolo/shared';
+import { GACHA_PALETTE, GACHA_PLANETS, gachaArchetype, gachaCanChoose, LOOK_ANIMAL_OMAKASE, LOOK_ANIMALS, LOOK_GACHA_PULL, LOOK_GACHA_WAIT_MS, type GachaColour, type LookGachaBody, type LookGachaCandidate, type LookGen, type LookLean } from '@obolo/shared';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { NeoChooser } from '@/components/onboarding/NeoChooser';
 import { SwipeCarousel } from '@/components/SwipeCarousel';
@@ -47,22 +47,25 @@ export interface GachaLines {
   noCamera: StepLine;
   words: StepLine;
   colour: StepLine;
+  /** v3: the animal (missing: OBOLON's own line) */
+  animal?: StepLine;
   planet: StepLine;
   spell: StepLine;
   pick: StepLine;
 }
-/** what the screen answered: `f_d03_photo`, `f_d03_card` (1–8: the archetype's place on the planet), `f_d03_colour`, `f_d03_planet`, `f_d03_pulls` */
+/** what the screen answered: `f_d03_photo`, `f_d03_card` (1–8: the archetype's place on the planet), `f_d03_colour`, `f_d03_animal` (v3), `f_d03_planet`, `f_d03_pulls` */
 export interface GachaFlags {
   photo?: 'camera' | 'words';
   card?: number;
   colour?: string;
+  animal?: string;
   planet?: string;
   pulls?: number;
 }
 
 /** a choice out of the planet's own 8 looks as made (presets): its id until it is stored */
 const PRESET = 'preset:';
-type Phase = 'camera' | 'words' | 'colour' | 'planet' | 'ritual' | 'failed' | 'forms' | 'tweak' | 'film' | 'reveal';
+type Phase = 'camera' | 'words' | 'colour' | 'animal' | 'planet' | 'ritual' | 'failed' | 'forms' | 'tweak' | 'film' | 'reveal';
 
 /**
  * client 2026-12-08 (v2): small fixes after picking a look, before it is decided — the existing look-edit step (one step
@@ -119,7 +122,19 @@ export function LookGacha({
   const [spent, setSpent] = useState(false);
   const [picked, setPicked] = useState<LookGachaCandidate | null>(null);
   const [run, setRun] = useState(0);
-  const [gen, setGen] = useState<'v1' | 'v2'>('v1');
+  const [gen, setGen] = useState<LookGen>('v1');
+  // client 2026-12-08 (v3): the member's animal, asked after the colour when the gacha paints v3 (known before the pull)
+  const [animal, setAnimal] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    getApi()
+      .lookGachaGen()
+      .then((r) => live && setGen(r.gen))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
   const [tweaking, setTweaking] = useState(false);
   const [tweaksLeft, setTweaksLeft] = useState<number | null>(null);
   const [glasses, setGlasses] = useState(false);
@@ -127,7 +142,7 @@ export function LookGacha({
   const fixing = useRef<Promise<unknown> | null>(null);
   const pullId = useRef(0);
 
-  const flags = (): GachaFlags => ({ photo: photo ? 'camera' : 'words', colour: colour ?? undefined, planet, pulls });
+  const flags = (): GachaFlags => ({ photo: photo ? 'camera' : 'words', colour: colour ?? undefined, ...(animal ? { animal } : {}), planet, pulls });
   const finish = (url: string | null, extra: GachaFlags = {}) => {
     if (ended.current) return;
     ended.current = true;
@@ -136,7 +151,7 @@ export function LookGacha({
 
   const pull = async (lean?: LookLean) => {
     if (!colour) return;
-    const body: LookGachaBody = { colour, planet, ...(lean ? { lean } : {}), ...(photo ? { photo, via: 'camera' as const } : { wish: wish.trim() }) };
+    const body: LookGachaBody = { colour, planet, ...(gen === 'v3' && animal ? { animal } : {}), ...(lean ? { lean } : {}), ...(photo ? { photo, via: 'camera' as const } : { wish: wish.trim() }) };
     const me = ++pullId.current;
     const mine = () => me === pullId.current;
     setErr(null);
@@ -207,7 +222,7 @@ export function LookGacha({
     setPicked(c);
     setErr(null);
     // v2: the picked look becomes the round's picture, then the small fixes (〔髪をもっと似せる〕〔メガネ〕〔目の感じ〕) before deciding
-    const tweakable = gen === 'v2' && !c.id.startsWith(PRESET);
+    const tweakable = gen !== 'v1' && !c.id.startsWith(PRESET);
     const asked = (async () => {
       const id = c.id.startsWith(PRESET) ? (await getApi().lookGachaPreset(c.archetype)).id : c.id;
       const base = await getApi().lookStepBase(id);
@@ -347,6 +362,15 @@ export function LookGacha({
               line={lines.colour}
               onPick={(c) => {
                 setColour(c.id);
+                setPhase(gen === 'v3' ? 'animal' : 'planet');
+              }}
+            />
+          )}
+          {phase === 'animal' && (
+            <AnimalPicker
+              line={lines.animal ?? { name: lines.planet.name, face: lines.planet.face, text: '、、、いっしょにいる動物は？' }}
+              onPick={(id) => {
+                setAnimal(id);
                 setPhase('planet');
               }}
             />
@@ -354,7 +378,7 @@ export function LookGacha({
           {phase === 'planet' && <PlanetCarousel line={lines.planet} planet={planet} onPlanet={setPlanet} onPull={() => void pull()} />}
           {phase === 'ritual' && <Ritual key={run} bowl={bowl} spell={lines.spell} pick={lines.pick} err={err} cands={cands} allDone={allDone} waited={waited} picked={picked} onChoose={choose} />}
           {/* client 2026-12-08 (v2): the guess of the style was off? one tap paints the 8 again in another lean (a pull) */}
-          {phase === 'ritual' && gen === 'v2' && allDone && !spent && !picked && (
+          {phase === 'ritual' && gen !== 'v1' && allDone && !spent && !picked && (
             <div data-testid="look-gacha-lean" className="absolute inset-x-0 top-3 z-30 flex justify-center gap-2 px-4" style={{ fontFamily: SERIF }}>
               {(
                 [
@@ -688,6 +712,67 @@ function ColourOrbs({ bowl, line, onPick }: { bowl: Bowl; line: StepLine; onPick
   );
 }
 
+// --- 2b. (v3) the animal: small line icons in the app's gold, like the colour orbs --------------------------------------
+
+/** the animals' faces in one gold line (24×24, stroke only); おまかせ is a sparkle */
+const ANIMAL_ICON: Record<string, ReactNode> = {
+  cat: <path d="M5 9 4 3.5l4.5 3M19 9l1-5.5-4.5 3M5 9c0 5 3 9 7 9s7-4 7-9c-1.8-1.7-4.3-2.5-7-2.5S6.8 7.3 5 9ZM9.5 12.2v.1M14.5 12.2v.1M11 14.8h2l-1 1Z" />,
+  rabbit: <path d="M9.5 8.5C8 6 8 2.5 9.2 2c1.4-.4 2 3.5 2.1 6.3M14.5 8.5C16 6 16 2.5 14.8 2c-1.4-.4-2 3.5-2.1 6.3M6 14c0-3.6 2.7-6 6-6s6 2.4 6 6-2.7 6-6 6-6-2.4-6-6ZM9.8 13.5v.1M14.2 13.5v.1M11 16h2l-1 .9Z" />,
+  fox: <path d="M4 4.5 7.5 10M20 4.5 16.5 10M4 4.5c3 .3 5.5 2 8 3.2 2.5-1.2 5-2.9 8-3.2-.3 4-1.2 7.5-3 10L12 20l-5-5.5c-1.8-2.5-2.7-6-3-10ZM9.5 12v.1M14.5 12v.1M11.2 16.5h1.6" />,
+  dog: <path d="M7 6.5C4.5 6 3 8 3.5 12c.3 1.6 1.4 2.4 2.5 2.2M17 6.5c2.5-.5 4 1.5 3.5 5.5-.3 1.6-1.4 2.4-2.5 2.2M6.5 11c0-3.3 2.5-5 5.5-5s5.5 1.7 5.5 5v2.5c0 3.3-2.5 5.5-5.5 5.5s-5.5-2.2-5.5-5.5ZM9.8 11.5v.1M14.2 11.5v.1M10.8 15h2.4l-1.2 1.2Z" />,
+  bear: <path d="M7.5 7.3A2.5 2.5 0 1 1 5.6 4.4M16.5 7.3a2.5 2.5 0 1 0 1.9-2.9M5 13c0-4 3-7 7-7s7 3 7 7-3 7-7 7-7-3-7-7ZM9.6 12v.1M14.4 12v.1M10.4 15.3c.4.9 2.8.9 3.2 0" />,
+  wolf: <path d="M5.5 10 5 2.8l4.3 4.4M18.5 10l.5-7.2-4.3 4.4M5.5 10c-.5 3 0 5.5 2 7.5L12 21l4.5-3.5c2-2 2.5-4.5 2-7.5L15 7.5c-2-1-4-1-6 0ZM9.3 12.2l1.2.6M14.7 12.2l-1.2.6M11 17h2l-1 1.2Z" />,
+  panda: <path d="M7.5 7.3A2.5 2.5 0 1 1 5.6 4.4M16.5 7.3a2.5 2.5 0 1 0 1.9-2.9M5 13c0-4 3-7 7-7s7 3 7 7-3 7-7 7-7-3-7-7ZM8 12.5c.4-1.4 2-1.8 2.4-.6.4 1.4-1.6 2.6-2.4.6ZM16 12.5c-.4-1.4-2-1.8-2.4-.6-.4 1.4 1.6 2.6 2.4.6ZM11.2 15.6h1.6" />,
+  squirrel: <path d="M15 20c-4 0-7-2.5-7-6.5S11 7 13.5 7 17 9 17 11.5M17 11.5c3-.5 4.5-3.5 3.5-6.5-1-2.5-4-3-5.5-1M13.5 7l-.5-2.5 2 1.8M11 11.5v.1M8.5 14H10" />,
+  [LOOK_ANIMAL_OMAKASE]: <path d="M12 3.5 13.6 10.4 20.5 12l-6.9 1.6L12 20.5l-1.6-6.9L3.5 12l6.9-1.6ZM18.5 4.5v3M17 6h3M5.5 17v2.6M4.2 18.3h2.6" />,
+};
+
+/** the animal picker: 8 safe animals + おまかせ, a tap lights one up and goes on */
+function AnimalPicker({ line, onPick }: { line: StepLine; onPick: (id: string) => void }) {
+  const [chosen, setChosen] = useState<string | null>(null);
+  const all = [...LOOK_ANIMALS.map((a) => ({ id: a.id, ja: a.ja })), { id: LOOK_ANIMAL_OMAKASE, ja: 'おまかせ' }];
+  const tap = (id: string) => {
+    if (chosen) return;
+    setChosen(id);
+    setTimeout(() => onPick(id), 650);
+  };
+  return (
+    <>
+      <Bubble line={line} />
+      <div className="absolute inset-x-0 top-[13.5rem] z-10 flex flex-col items-center px-4" style={{ fontFamily: SERIF }} data-testid="gacha-animals">
+        <p className="mb-3 text-center text-[12px] tracking-[0.2em] text-amber-50/70">8つの姿、ぜんぶに入る</p>
+        <div className="grid w-full max-w-[19rem] grid-cols-3 gap-x-3 gap-y-3">
+          {all.map((a) => {
+            const me = chosen === a.id;
+            return (
+              <button
+                key={a.id}
+                type="button"
+                data-testid={`gacha-animal-${a.id}`}
+                aria-label={a.ja}
+                aria-pressed={me}
+                onClick={() => tap(a.id)}
+                className="flex flex-col items-center gap-1 transition-[opacity,transform] duration-300"
+                style={{ opacity: chosen && !me ? 0.25 : 1, transform: me ? 'scale(1.12)' : undefined }}
+              >
+                <span
+                  className="flex h-[3.6rem] w-[3.6rem] items-center justify-center rounded-full border bg-black/45 backdrop-blur-sm"
+                  style={{ borderColor: me ? 'rgba(253,230,138,0.95)' : 'rgba(253,230,138,0.38)', boxShadow: me ? '0 0 22px 6px rgba(255,214,140,0.55)' : '0 0 10px 1px rgba(255,214,140,0.15)' }}
+                >
+                  <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="#fde68a" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    {ANIMAL_ICON[a.id]}
+                  </svg>
+                </span>
+                <span className="text-[12px] tracking-wider text-white/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">{a.ja}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+}
+
 // --- 3. the favourite planet: the carousel and its 8 silhouettes ------------------------------------------------------
 
 const planetIcon = (id: string) => (id === 'earth' ? null : `/planets/icon-${id}.webp`);
@@ -971,12 +1056,17 @@ function Ritual({
         <div className="pb-safe absolute inset-x-0 bottom-0 z-20 flex flex-col items-center px-6 pb-5" style={{ fontFamily: SERIF }} data-testid="gacha-status">
           {look && lookOut && a && (
             <div className="mb-2 flex w-full max-w-sm flex-col items-center text-center">
-              <p key={`n${look.id}`} className="animate-[fadeIn_0.3s_ease-out] text-[22px] tracking-[0.15em] text-amber-200 [text-shadow:0_0_14px_rgba(255,200,120,0.5)]">
-                {a.ja}
-              </p>
-              <p key={`d${look.id}`} className="mt-0.5 min-h-[2.6em] animate-[fadeIn_0.3s_ease-out] text-[13.5px] leading-snug text-amber-50/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
-                {a.desc}
-              </p>
+              {/* client 2026-12-08 (v3): looks only — no names under them */}
+              {a.ja && (
+                <p key={`n${look.id}`} className="animate-[fadeIn_0.3s_ease-out] text-[22px] tracking-[0.15em] text-amber-200 [text-shadow:0_0_14px_rgba(255,200,120,0.5)]">
+                  {a.ja}
+                </p>
+              )}
+              {a.desc && (
+                <p key={`d${look.id}`} className="mt-0.5 min-h-[2.6em] animate-[fadeIn_0.3s_ease-out] text-[13.5px] leading-snug text-amber-50/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
+                  {a.desc}
+                </p>
+              )}
               {can && (
                 <div className="mt-2 w-full">
                   <Gold onClick={() => onChoose(look)} testid="gacha-decide">
