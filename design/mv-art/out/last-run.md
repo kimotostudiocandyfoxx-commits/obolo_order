@@ -1,44 +1,44 @@
-# UI art — 2026-12-08T04:42:54.978Z
+# UI art — 2026-12-08T04:51:21.565Z
 
-openai:gpt-image@2.5-sunburst / 40枚 / 約467円
+openai:gpt-image@2.5-sunburst / 40枚 / 約409円
 
-- ✅ mikiemv/hx/p1-01-door-i-r21a
-- ✅ mikiemv/hx/p1-01-door-i-r21b
-- ✅ mikiemv/hx/p1-03-gap-g3-r21a
-- ✅ mikiemv/hx/p1-03-my-bust-r21a
-- ✅ mikiemv/hx/p1-03-my-bust-r21b
-- ✅ mikiemv/hx/p1-03-sm-bust-r21a
-- ✅ mikiemv/hx/p1-03-sm-bust-r21b
-- ✅ mikiemv/hx/p1-03-souta-startled-r21a
-- ✅ mikiemv/hx/p1-03-souta-startled-r21b
-- ✅ mikiemv/hx/p1-03-three-r21a
-- ✅ mikiemv/hx/p1-03-three-r21b
-- ✅ mikiemv/hx/p1-04-earphones-r21a
-- ✅ mikiemv/hx/p1-04-earphones-r21b
-- ✅ mikiemv/hx/p1-04-follow-r21a
-- ✅ mikiemv/hx/p1-04-follow-r21b
-- ✅ mikiemv/hx/p1-04-haze-side-c-r21a
-- ✅ mikiemv/hx/p1-04-haze-side-c-r21b
-- ✅ mikiemv/hx/p1-04-leave-r21a
-- ✅ mikiemv/hx/p1-04-leave-r21b
-- ✅ mikiemv/hx/p1-05-16-envelope-r21a
-- ✅ mikiemv/hx/p1-05-16-envelope-r21b
-- ✅ mikiemv/hx/p1-05-r01-ots-r21a
-- ✅ mikiemv/hx/p1-05-r01-ots-r21b
-- ✅ mikiemv/hx/p1-05-r02-ecu-r21a
-- ✅ mikiemv/hx/p1-05-r02-ecu-r21b
-- ✅ mikiemv/hx/p1-05-r05-backwide-r21a
-- ✅ mikiemv/hx/p1-05-r05-backwide-r21b
-- ✅ mikiemv/hx/p1-05-r06-profile-r21a
-- ✅ mikiemv/hx/p1-05-r06-profile-r21b
-- ✅ mikiemv/hx/p1-06-hook-point-b-r21a
-- ✅ mikiemv/hx/p1-06-hook-point-b-r21b
-- ✅ mikiemv/hx/p2-11-01-wait-r21a
-- ✅ mikiemv/hx/p2-11-01-wait-r21b
-- ✅ mikiemv/hx/p2-13-08c-papers-v2-r21a
-- ✅ mikiemv/hx/p2-13-08c-papers-v2-r21b
-- ✅ mikiemv/hx/s1-d08-sit-r21a
-- ✅ mikiemv/hx/s1-d08-sit-r21b
-- ✅ mikiemv/hx/s1-d09-girl-k-r21a
-- ✅ mikiemv/hx/s1-d09-girl-k-r21b
-- ❌ mikiemv/hx/p1-03-gap-g3-r21b: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_7b7784f04bb24099be00820249b161be. safety_violation
+- ✅ mikiemv/hx/c6-00-exterior-r21a
+- ✅ mikiemv/hx/c6-00-exterior-r21b
+- ✅ mikiemv/hx/c6-yui-listen-r21a
+- ✅ mikiemv/hx/c6-yui-listen-r21b
+- ✅ mikiemv/hx/p1-03-gap-g3-r21b
+- ✅ mikiemv/hx/p1-05-08-souta-down-r21a
+- ✅ mikiemv/hx/p1-05-08-souta-down-r21b
+- ✅ mikiemv/hx/p1-05-09b-fortune-r21a
+- ✅ mikiemv/hx/p1-05-09b-fortune-r21b
+- ✅ mikiemv/hx/p1-05-09c-data-r21a
+- ✅ mikiemv/hx/p1-05-09c-data-r21b
+- ✅ mikiemv/hx/p1-05-09d-world-r21a
+- ✅ mikiemv/hx/p1-05-09d-world-r21b
+- ✅ mikiemv/hx/p1-05-13b-eyes-k-r21a
+- ✅ mikiemv/hx/p1-05-13b-eyes-k-r21b
+- ✅ mikiemv/hx/p1-05-13c-glasses-off-r21a
+- ✅ mikiemv/hx/p1-05-13c-glasses-off-r21b
+- ✅ mikiemv/hx/p2-00-exterior-r21a
+- ✅ mikiemv/hx/p2-00-exterior-r21b
+- ✅ mikiemv/hx/p2-11-03-glance-r21a
+- ✅ mikiemv/hx/p2-11-03-glance-r21b
+- ✅ mikiemv/hx/p2-17-01-empty-r21a
+- ✅ mikiemv/hx/p2-17-01-empty-r21b
+- ✅ mikiemv/hx/p2-17-05-resolve-st2-r21a
+- ✅ mikiemv/hx/p2-17-05-resolve-st2-r21b
+- ✅ mikiemv/hx/p2-19-04-souta-haze-r21a
+- ✅ mikiemv/hx/p2-19-04-souta-haze-r21b
+- ✅ mikiemv/hx/p2-r09-rina-cu-r21a
+- ✅ mikiemv/hx/p2-r09-rina-cu-r21b
+- ✅ mikiemv/hx/p2-r11-lips-ecu-r21a
+- ✅ mikiemv/hx/p2-r11-lips-ecu-r21b
+- ✅ mikiemv/hx/p2-r12-topdown-r21a
+- ✅ mikiemv/hx/p2-r12-topdown-r21b
+- ✅ mikiemv/hx/p2-r13-silhouette-r21a
+- ✅ mikiemv/hx/s1-d20-faces-r21a
+- ✅ mikiemv/hx/s1-d20-faces-r21b
+- ✅ mikiemv/hx/s1-d26-class-shock-r21a
+- ✅ mikiemv/hx/s1-d26-class-shock-r21b
+- ✅ mikiemv/hx/s7-27-soften-r21a
+- ✅ mikiemv/hx/s7-27-soften-r21b
