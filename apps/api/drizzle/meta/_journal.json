@@ -505,6 +505,13 @@
       "when": 1796170634721,
       "tag": "0071_spell_book_star",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1796734798551,
+      "tag": "0072_dachi_groups",
+      "breakpoints": true
     }
   ]
 }

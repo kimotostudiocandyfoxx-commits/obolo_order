@@ -132,7 +132,7 @@ export class CommsService {
 
   async report(userId: string, body: ReportBody) {
     if (userId === body.userId) throw apiError(HttpStatus.BAD_REQUEST, 'BAD_REQUEST', 'That is you');
-    await this.db.write.insert(userReports).values({ reporterId: userId, targetUserId: body.userId, kind: body.kind, reason: body.reason, note: body.note });
+    await this.db.write.insert(userReports).values({ reporterId: userId, targetUserId: body.userId, kind: body.kind, reason: body.reason, note: body.note, ...(body.groupId ? { targetId: body.groupId } : {}) });
     this.log.warn(`report: ${body.kind}/${body.reason} about ${body.userId}`);
     return { ok: true };
   }

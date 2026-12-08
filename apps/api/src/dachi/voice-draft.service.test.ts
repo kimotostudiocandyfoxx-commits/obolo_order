@@ -133,7 +133,7 @@ describe('a ダチ voice message made ready (client 2026-11-27, the trial)', () 
     const d2 = await bad.s.draft(U, 'audio/webm', audio, '');
     await expect(bad.s.preview(U, { mediaId: d2.mediaId!, sound: 'oyasumi' })).rejects.toSatisfy((e) => code(e)?.code === 'BAD_AUDIO');
     // through the controller: an MP3, counted against the hour's limit
-    const c = new DachiController({} as never, {} as never, {} as never, new MemoryKv(), {} as never, w.s, {} as never);
+    const c = new DachiController({} as never, {} as never, {} as never, new MemoryKv(), {} as never, w.s, {} as never, {} as never);
     const file = await c.voicePreview(U, { mediaId: d.mediaId, sound: 'oyasumi' });
     expect(file.getStream().read().toString()).toBe('mix:oyasumi:clean:a recording');
     await expect(c.voicePreview(U, { mediaId: 'not an id', sound: 'oyasumi' })).rejects.toBeTruthy();
@@ -149,7 +149,7 @@ describe('a ダチ voice message made ready (client 2026-11-27, the trial)', () 
   });
 
   it('the voice settings’ trial on the last take stays gone (410 for everyone), and no take is kept for it', () => {
-    const c = new DachiController({} as never, {} as never, {} as never, new MemoryKv(), {} as never, world().s, {} as never);
+    const c = new DachiController({} as never, {} as never, {} as never, new MemoryKv(), {} as never, world().s, {} as never, {} as never);
     let err: unknown;
     try {
       c.voiceTunePreview();

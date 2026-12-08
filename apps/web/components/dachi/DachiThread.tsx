@@ -37,6 +37,9 @@ import { TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/Tal
 import { useMarkRing } from '@/components/finds/MarkRing';
 import { talkDayOf } from '@/lib/finds/talks';
 import { castLook } from '@/lib/talk/demoLooks';
+import { groupPlayOrder, type DachiGroupView } from '@obolo/shared';
+import { isGroupThread } from '@/lib/dachi/groupThread';
+import { GroupSheet, type GroupFriend } from './GroupSheets';
 import { usePersonaColor } from '@/lib/talk/personaColor';
 import { characterLook, colorOf, DACHI_COLOR, PLACE_BG, SELF_COLOR, selfLook, selfTone } from '@/lib/talk/looks';
 
@@ -72,6 +75,11 @@ export type DachiThreadProps = {
   onBack?: () => void;
   /** R10: the Bluena device (bottom left, beside the mic), its works sent into this talk */
   onDevice?: () => void;
+  /** client 2026-12-08 — グループの会話: the group (its talk's id is `g:<group id>`) and the ダチ who can be asked in */
+  group?: DachiGroupView;
+  friends?: GroupFriend[];
+  /** the group changed (renamed, someone asked in / out, notices) — or you left it (null) */
+  onGroup?: (g: DachiGroupView | null) => void;
 };
 
 /**
@@ -80,17 +88,20 @@ export type DachiThreadProps = {
  * from its draft card (TapVoice.tsx), where it can be heard first; here both sides play a voice bubble, the sender too. Block and report are in the menu at the top right (a person's thread only). Messages go only
  * between dachi — the server refuses anything else. No live calls here (a later members' feature).
  */
-export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone, place = 'moon', day, banner, onBack, onDevice, wordsOnly = false }: DachiThreadProps) {
+export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone, place = 'moon', day, banner, onBack, onDevice, wordsOnly = false, group, friends = [], onGroup }: DachiThreadProps) {
+  const isGroup = isGroupThread(id);
   const ring = useMarkRing();
   const { me } = useAuth();
   const [thread, setThread] = useState<DachiThreadView | undefined>(given);
   const [msgs, setMsgs] = useState<DachiMessageView[] | null>(null);
   // client 2026-12-08: the viewer's ギャグ / 演出 for this talk (components/dachi/ChatFx.tsx) — for each NEW line only
-  const chatFx = useChatFx(day ? null : id);
+  const chatFx = useChatFx(day ? null : id, { group: isGroupThread(id) });
   const fxSeen = useRef<Set<string> | null>(null);
   const [fxOf, setFxOf] = useState<Record<string, { fx?: ChatTextFx; gag?: GagFx; badge?: boolean }>>({});
   const [err, setErr] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
+  /** client 2026-12-08: the group's sheet (its members, or straight to asking ダチ in) */
+  const [groupSheet, setGroupSheet] = useState<'home' | 'invite' | null>(null);
   const [works, setWorks] = useState<BluenaWork[] | null>(null);
   const [kept, setKept] = useState<KeptRow[] | null>(null);
   /** client 2026-12-08: the hand-over moment — the title of the work just sent (it flies to them), the letter received */
@@ -137,8 +148,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   };
   const [bar, setBar] = useState(0);
   const [keyboard, setKeyboard] = useState(false);
-  // Moon UI: while you write, your mini fidgets (the 'think' sway) and theirs looks up to listen
-  const [composing, setComposing] = useState(false);
+  // client 2026-12-08: no "typing" anywhere (no fidget while you write, nobody shown listening) — a kind app, no pressure
   /** R9: KIMORIN⭐︎'s answer is on its way (thinking … until its voice is ready) */
   const [waiting, setWaiting] = useState(false);
   const readCb = useRef(onRead);
@@ -147,7 +157,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
 
   useEffect(() => setThread(given), [given]);
   useEffect(() => {
-    if (given) return;
+    if (given || isGroup) return;
     void getApi()
       .dachiThreads()
       .then((l) => setThread(l.find((t) => t.id === id)))
@@ -340,15 +350,21 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   };
 
   const charName = (c: string) => (c === 'kimorin' ? kimorinName(kimorinStarOfMe(me)) : (CHAR_NAME[c] ?? c));
-  const name = (thread?.kind ?? id) === 'kimorin' ? charName('kimorin') : (thread?.name ?? CHAR_NAME[id] ?? '');
+  const name = group ? group.name : (thread?.kind ?? id) === 'kimorin' ? charName('kimorin') : (thread?.name ?? CHAR_NAME[id] ?? '');
   const pic = thread?.pic ?? CHARACTER_AVATAR[thread?.kind ?? id];
   const kind = thread?.kind ?? (id === 'kimorin' || id === 'mikie' ? id : 'dachi');
   // M-R399: between members the bubbles are glowing glass, the line in each one's persona colour (from their picture)
   const glassThem = usePersonaColor(kind === 'dachi' ? (pic ?? thread?.talk?.stand) : null, `them:${id}`);
   const glassMe = usePersonaColor(kind === 'dachi' ? (me?.lookIcon ?? selfLook(me)?.stand) : null, `me:${me?.id ?? ''}`);
-  const glass = kind === 'dachi';
+  const glass = kind === 'dachi' && !isGroup;
   // the people: the dachi (their own look, or a character's story art), a character speaking in their thread, you
-  const people: TalkPerson[] = [
+  // client 2026-12-08: a group — everyone else in it stands on the stage (the speaker is spotlighted), you at the right
+  const others = (group?.members ?? []).filter((m) => !m.me);
+  const memberIds = new Set(others.map((m) => m.id));
+  const people: TalkPerson[] = isGroup ? [
+    ...others.map((m) => ({ id: m.id, name: m.name, look: m.talk ?? castLook('friend'), color: DACHI_COLOR, avatar: m.pic ?? undefined })),
+    { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon },
+  ] : [
     { id: 'them', name, look: thread?.talk ?? characterLook(kind) ?? (pic ? { of: pic, stand: pic } : null), color: DACHI_COLOR, avatar: kind === 'dachi' ? pic : undefined, ...(glass ? { glass: glassThem } : {}) },
     ...[...new Set((msgs ?? []).filter((m) => m.character && m.character !== kind).map((m) => m.character!))].map((c) => ({ id: c, name: charName(c), look: characterLook(c), color: colorOf(c, 3) })),
     // client 2026-11-24: you stand beside them, side by side, as in the story (no look yet: the talk cast's stand-in)
@@ -364,11 +380,11 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     stage: m.stage ?? null,
   });
   const fxWho = (m: DachiMessageView) => {
-    const themP = people[0];
+    const themP = (isGroup && m.senderId ? people.find((p) => p.id === m.senderId) : null) ?? people[0];
     const meP = people[people.length - 1];
     const sp = m.fromMe ? meP : themP;
     return {
-      who: { name: sp.name, face: (m.fromMe ? me?.lookIcon : pic) ?? null, stand: sp.look?.stand ?? null },
+      who: { name: sp.name, face: (m.fromMe ? me?.lookIcon : isGroup ? sp.avatar : pic) ?? null, stand: sp.look?.stand ?? null },
       listener: m.fromMe ? { back: null, stand: themP.look?.stand ?? null, me: false } : { back: me?.lookBack ?? viewsOf('talk-user')?.back ?? null, stand: null, me: true },
     };
   };
@@ -402,7 +418,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   }, [id]);
   const list = msgs ?? [];
   const parts = list.map((m) => {
-    const who = m.fromMe ? 'me' : m.character && m.character !== kind ? m.character : 'them';
+    const who = m.fromMe ? 'me' : isGroup ? (m.senderId && memberIds.has(m.senderId) ? m.senderId : (others[0]?.id ?? 'them')) : m.character && m.character !== kind ? m.character : 'them';
     const links = m.kind === 'text' && m.text ? wordsAndLinks(m.text) : { words: m.text ?? '', urls: [] };
     const relics: React.ReactNode[] =
       m.kind === 'file' && m.file
@@ -417,7 +433,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const groups = groupRelics(parts.map((p) => ({ who: p.who, at: Date.parse(p.m.createdAt) || 0, relicOnly: p.relicOnly })));
   const itemAt = itemIndexOf(groups);
   // M-R239: the first line not heard yet (opening plays from the one before it)
-  const firstUnread = list.findIndex((m) => !m.fromMe && m.read === false);
+  // a group: many unheard lines play in the order they came, the newest few only (shared groupPlayOrder)
+  const firstUnread = isGroup ? list.findIndex((m) => m.id === groupPlayOrder(list)[0]) : list.findIndex((m) => !m.fromMe && m.read === false);
   const unreadFrom = firstUnread >= 0 ? itemAt[firstUnread] : null;
   const items: TalkItem[] = groups.map((g) => {
     const { m, who, words, label } = parts[g[0]];
@@ -460,6 +477,9 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
           batiLift: 96,
           chat: {
             profile: person && thread ? () => setMenu(true) : undefined,
+            group: isGroup,
+            members: isGroup && group ? () => setGroupSheet('home') : undefined,
+            invite: isGroup && group ? () => setGroupSheet('invite') : undefined,
             bluena: onDevice ?? (() => void openWorks()),
             fx: () => chatFx.settings,
           },
@@ -472,8 +492,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         key={id}
         people={people}
         items={items}
-        thinking={waiting ? 'them' : composing ? 'me' : null}
-        listening={composing}
+        thinking={waiting ? 'them' : null}
         place={place ? PLACE_BG[place] : undefined}
         fixedSelfFace={me?.story?.[TALK_FIXED_FACE_KEY] === '1'}
         top={0}
@@ -485,8 +504,9 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
           below: banner,
           // client 2026-12-08 (バティにたのむ): no buttons of the talk's own at the right — the dials, the sound and the
           // rest go through {bati}; a tap on the name opens their profile (ブロック / 通報 under it)
-          onTitle: person ? () => setMenu(true) : undefined,
+          onTitle: person ? () => setMenu(true) : isGroup && group ? () => setGroupSheet('home') : undefined,
         }}
+        group={isGroup && group ? { name: group.name, count: group.members.length } : undefined}
         noMute
         keyboard={typing && keyboard}
         log
@@ -524,7 +544,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
                 </span>
               );
               if (typing)
-                return <TalkComposer key={bar} micPath="dachi" startTyping lead={left} stages={{ left: stagesLeft(), onSend: (t, st) => { useStage(); void sendText(t, st); setBar((n) => n + 1); } }} placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} onVoice={() => setTyping(false)} onState={(st) => (setKeyboard(st.keyboard), setComposing(st.listening))} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />;
+                return <TalkComposer key={bar} micPath="dachi" startTyping lead={left} stages={{ left: stagesLeft(), onSend: (t, st) => { useStage(); void sendText(t, st); setBar((n) => n + 1); } }} placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} onVoice={() => setTyping(false)} onState={(st) => setKeyboard(st.keyboard)} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />;
               return me?.mediaOk && !wordsOnly ? (
                 <TapVoice
                   onSend={sendVoice}
@@ -553,7 +573,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
                       </button>
                     </div>
                   )}
-                  <TalkComposer key={`w${bar}`} micPath="dachi" placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} side={left} cost={cuteOn ? cuteCost : undefined} onState={(st) => (setKeyboard(st.keyboard), setComposing(st.listening))} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />
+                  <TalkComposer key={`w${bar}`} micPath="dachi" placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} side={left} cost={cuteOn ? cuteCost : undefined} onState={(st) => setKeyboard(st.keyboard)} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />
                 </>
               );
             })()}
@@ -580,6 +600,24 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       )}
       {works && <WorkPicker works={works} onPick={(c) => void sendWork(c)} onClose={() => setWorks(null)} />}
       {kept && <KeptPicker rows={kept} onPick={(r) => void sendKept(r)} onClose={() => setKept(null)} />}
+      {groupSheet && group && (
+        <GroupSheet
+          group={group}
+          friends={friends}
+          start={groupSheet}
+          onClose={() => setGroupSheet(null)}
+          onChanged={(g) => onGroup?.(g)}
+          onLeft={() => {
+            setGroupSheet(null);
+            onGroup?.(null);
+          }}
+          onBlocked={() => {
+            setGroupSheet(null);
+            void load();
+            onGone?.(id);
+          }}
+        />
+      )}
       {menu && thread && (
         <SafetyMenu
           who={thread}

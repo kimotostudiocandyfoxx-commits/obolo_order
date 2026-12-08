@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Header, Headers, HttpCode, HttpStatus, Inject, NotFoundException, Param, Post, Put, Query, Req, StreamableFile, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
-import { DACHI_SEND_PER_DAY, DACHI_SEND_PER_HOUR, KIMORIN_REPLIES_PER_DAY, DELIVERY_KINDS, DeliverBody, isCharacterThread, isVoiceVersion, SendDachiMessageBody, VoicePreviewBody, VoiceTuneBody, VoiceVersionBody, type DachiVoiceDraft, type VoiceVersionView } from '@obolo/shared';
+import { DACHI_SEND_PER_DAY, DACHI_SEND_PER_HOUR, KIMORIN_REPLIES_PER_DAY, DELIVERY_KINDS, CreateGroupBody, DeliverBody, InviteGroupBody, isCharacterThread, MuteGroupBody, UpdateGroupBody, isVoiceVersion, SendDachiMessageBody, VoicePreviewBody, VoiceTuneBody, VoiceVersionBody, type DachiVoiceDraft, type VoiceVersionView } from '@obolo/shared';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { apiError } from '../common/errors';
 import { rateLimit } from '../common/rate-limit';
@@ -10,6 +10,7 @@ import { KV } from '../infra/tokens';
 import { OboloCardService } from './obolo-card.service';
 import { DachiService } from './dachi.service';
 import { DachiVoiceService } from './dachi-voice.service';
+import { DachiGroupService } from './dachi-group.service';
 import { DachiVoiceDraftService } from './voice-draft.service';
 import { CuteVoiceService } from './cute-voice.service';
 import { AccessService } from '../wallet/access.service';
@@ -18,6 +19,12 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 /** a thread: a dachi's user id, or a character's ('kimorin' | 'mikie') */
 function checkThread(id: string) {
   if (!isCharacterThread(id) && !UUID_RE.test(id)) throw new NotFoundException();
+  return id.toLowerCase();
+}
+
+/** a group's (or a person's) id */
+function checkGroup(id: string) {
+  if (!UUID_RE.test(id)) throw new NotFoundException();
   return id.toLowerCase();
 }
 
@@ -32,6 +39,7 @@ export class DachiController {
     private readonly access: AccessService,
     private readonly drafts: DachiVoiceDraftService,
     private readonly cute: CuteVoiceService,
+    private readonly groups: DachiGroupService,
   ) {}
 
   @Get()
@@ -89,6 +97,74 @@ export class DachiController {
     // R18: KIMORIN⭐︎'s read-aloud falls back to text for a non-member at 0 mana (the words stay free)
     const voiced = !(reply && (await this.access.outOfMana(userId)));
     return this.voice.send(userId, thread, b, { reply, voiced, origin: `${req.protocol}://${req.get('host')}` });
+  }
+
+  // ── client 2026-12-08: グループの会話 (shared/dachiGroup.ts) — no read marks, no typing ──
+
+  @Get('groups')
+  groupList(@UserId() userId: string) {
+    return this.groups.list(userId);
+  }
+
+  @Post('groups')
+  async groupCreate(@UserId() userId: string, @Body() body: unknown) {
+    const b = parseBody(CreateGroupBody, body);
+    await rateLimit(this.kv, `dachi-group-new:${userId}`, 10, 86400);
+    return this.groups.create(userId, b);
+  }
+
+  @Get('groups/:id')
+  groupGet(@UserId() userId: string, @Param('id') id: string) {
+    return this.groups.get(userId, checkGroup(id));
+  }
+
+  /** 管理者: rename, make (or unmake) a 管理者 */
+  @Put('groups/:id')
+  async groupUpdate(@UserId() userId: string, @Param('id') id: string, @Body() body: unknown) {
+    const b = parseBody(UpdateGroupBody, body);
+    await rateLimit(this.kv, `dachi-group-edit:${userId}`, 30, 3600);
+    return this.groups.update(userId, checkGroup(id), b);
+  }
+
+  /** anyone in it asks in their own ダチ */
+  @Post('groups/:id/members')
+  @HttpCode(200)
+  async groupInvite(@UserId() userId: string, @Param('id') id: string, @Body() body: unknown) {
+    const b = parseBody(InviteGroupBody, body);
+    await rateLimit(this.kv, `dachi-group-invite:${userId}`, 30, 3600);
+    return this.groups.invite(userId, checkGroup(id), b);
+  }
+
+  /** your own id: leave; someone else's (管理者): take them out */
+  @Delete('groups/:id/members/:user')
+  groupRemove(@UserId() userId: string, @Param('id') id: string, @Param('user') user: string) {
+    return this.groups.remove(userId, checkGroup(id), checkGroup(user));
+  }
+
+  @Put('groups/:id/mute')
+  groupMute(@UserId() userId: string, @Param('id') id: string, @Body() body: unknown) {
+    return this.groups.mute(userId, checkGroup(id), parseBody(MuteGroupBody, body).muted);
+  }
+
+  @Get('groups/:id/messages')
+  groupMessages(@UserId() userId: string, @Param('id') id: string, @Query('before') before?: string, @Query('limit') limit?: string) {
+    return this.groups.messages(userId, checkGroup(id), { before: before?.slice(0, 40) || undefined, limit: Number(limit) || undefined });
+  }
+
+  /** the same messages as a talk of two (voice with its words, text, works, 📎), the same limits */
+  @Post('groups/:id/messages')
+  async groupSend(@UserId() userId: string, @Param('id') id: string, @Body() body: unknown, @Req() req: Request) {
+    const b = parseBody(SendDachiMessageBody, body);
+    await rateLimit(this.kv, `dachi-voice:${userId}`, DACHI_SEND_PER_HOUR, 3600);
+    await rateLimit(this.kv, `dachi-voice-day:${userId}`, DACHI_SEND_PER_DAY, 86400);
+    await this.access.dachiSend(userId);
+    return this.groups.send(userId, checkGroup(id), b, { origin: `${req.protocol}://${req.get('host')}` });
+  }
+
+  @Post('groups/:id/read')
+  @HttpCode(200)
+  groupRead(@UserId() userId: string, @Param('id') id: string) {
+    return this.groups.markRead(userId, checkGroup(id));
   }
 
   // ── client 2026-11-27: a voice message made ready (clean-up, the member's voice settings, its words, a quiet sound) ──

@@ -222,12 +222,14 @@ import {
 import { findOrderPass, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import type { WorkScope } from '@obolo/shared';
+import type { DachiGroupView } from '@obolo/shared';
 import { BatiAssistBody, lineOf, ruleAct, showRuleAct, type BatiAct } from '@obolo/shared';
 import { autoRecordColour, DAY2_COLOUR_KEY } from '@obolo/shared';
 import { asksForPicture } from '@obolo/shared';
 import { demoEggOf, demoBatiEgg, demoBatiForms, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
 import { demoBati, demoFromReference, demoNeoLooks, demoRefine, demoStickerArt } from '@/lib/look';
 import { castLook } from '@/lib/talk/demoLooks';
+import { groupIdOf, groupThreadId, isGroupThread } from '@/lib/dachi/groupThread';
 import { getBlob, putBlob } from './idb';
 import { demoUnfurl } from './demoUnfurl';
 import { tokenStore } from './token';
@@ -349,6 +351,8 @@ interface DemoState {
   homeTold?: string[];
   /** R9 review shots: more ダチ for the Moon temple's hall and plain (no talk behind them) */
   reviewDachi?: { id: string; name: string; recent: number; lastAt: string | null; stand?: string; unread?: boolean }[];
+  /** client 2026-12-08: group talks in the demo (members: the demo's ダチ) */
+  dachiGroups?: { id: string; name: string; members: string[]; admins: string[]; muted?: boolean; createdAt: string }[];
   /** オボロカード in the demo: your card's token, the cards you asked on, stand-in requests (the review's) */
   cardToken?: string;
   cardSent?: string[];
@@ -2415,6 +2419,10 @@ export class DemoApi implements Api {
     return !!this.s.users[this.uid()]?.orderedAt || list.some((m) => m.thread === 'mikie' && m.fromMe);
   }
   private dachiThreadOk(thread: string) {
+    if (isGroupThread(thread)) {
+      if (!this.demoGroup(groupIdOf(thread))) throw new ApiError(404, 'GROUP_NOT_FOUND', 'Not found');
+      return;
+    }
     const ok = thread === 'kimorin' || !!this.s.reviewDachi?.some((d) => d.id === thread) || (!!this.s.dachiAt && ((thread === 'mikie' && this.mikieShown(this.s.dachiMsgs ?? [])) || (thread === 'demo-inviter' && !!this.s.dachiInviter)));
     if (!ok) throw new ApiError(403, 'NOT_DACHI', 'Voice messages go only between ダチ');
   }
@@ -2460,7 +2468,21 @@ export class DemoApi implements Api {
               })()
             : { id: uid(), fromMe: true, character: null, kind: 'work', audioUrl: null, seconds: null, text: null, work: body.work, face: body.face ?? null, createdAt: now() };
     const { cute: _cute, ...kept } = m;
+    const group = isGroupThread(thread) ? this.demoGroup(groupIdOf(thread)) : null;
+    if (group) kept.senderId = this.uid();
     (this.s.dachiMsgs ??= []).push({ ...kept, thread });
+    // a group in the demo: one of the others answers a little later (the stage's spotlight moves to them)
+    if (group) {
+      const others = group.members.filter((x) => x !== this.uid());
+      const who = others[(this.s.dachiMsgs.length * 7) % Math.max(1, others.length)];
+      if (who) {
+        const lines = ['わかる〜！それめっちゃいい', 'え、まって、すごくない？', 'こんど一緒にやろうよ', 'それな…！', 'ふふ、きいたよ'];
+        setTimeout(() => {
+          (this.s.dachiMsgs ??= []).push({ id: uid(), fromMe: false, senderId: who, character: null, kind: 'text', audioUrl: null, seconds: null, text: lines[this.s.dachiMsgs.length % lines.length], work: null, createdAt: now(), read: false, thread });
+          this.save();
+        }, 1800);
+      }
+    }
     // R9 in the demo: KIMORIN⭐︎ answers with a set line (the server answers through the chat provider)
     let reply: DachiMessageView | null = null;
     if (thread === 'kimorin') {
@@ -2515,6 +2537,88 @@ export class DemoApi implements Api {
   }
   async discardDachiVoice() {
     /* demo: the take stays on the device */
+  }
+  // ── client 2026-12-08: group talks (the members are the demo's ダチ: the inviter, the review's ダチ) ──
+  private demoPeople(): { id: string; name: string; stand?: string }[] {
+    const me = this.s.users[this.uid()];
+    const out: { id: string; name: string; stand?: string }[] = [];
+    if (this.s.dachiInviter && me?.invitedByName) out.push({ id: 'demo-inviter', name: me.invitedByName, stand: castLook('friend').stand });
+    for (const d of this.s.reviewDachi ?? []) out.push({ id: d.id, name: d.name, stand: d.stand });
+    return out;
+  }
+  private demoGroup(id: string) {
+    return (this.s.dachiGroups ?? []).find((g) => g.id === id && g.members.includes(this.uid())) ?? null;
+  }
+  private demoGroupView(g: NonNullable<DemoState['dachiGroups']>[number]): DachiGroupView {
+    const me = this.uid();
+    const people = new Map(this.demoPeople().map((p) => [p.id, p]));
+    const meU = this.s.users[me];
+    const msgs = (this.s.dachiMsgs ?? []).filter((m) => m.thread === groupThreadId(g.id));
+    const last = msgs.at(-1);
+    const nameOf = (id: string) => (id === me ? (meU?.displayName ?? 'あなた') : (people.get(id)?.name ?? 'ダチ'));
+    return {
+      id: g.id,
+      name: g.name,
+      members: [...g.members]
+        .sort((a, b) => Number(g.admins.includes(b)) - Number(g.admins.includes(a)))
+        .map((id) => {
+          const p = people.get(id);
+          return { id, name: nameOf(id), pic: null, ...(p?.stand ? { talk: { of: id, stand: p.stand } } : {}), admin: g.admins.includes(id), me: id === me, dachi: id !== me };
+        }),
+      unread: msgs.filter((m) => !m.fromMe && !m.read).length,
+      lastAt: last?.createdAt ?? g.createdAt,
+      preview: last ? { text: last.kind === 'voice' ? '🎤 声のメッセージ' : last.kind === 'work' ? `✦ ${last.work?.title || '作品'}` : (last.text ?? ''), fromMe: last.fromMe, who: last.fromMe ? nameOf(me) : nameOf(last.senderId ?? '') } : null,
+      muted: !!g.muted,
+      admin: g.admins.includes(me),
+      createdAt: g.createdAt,
+    };
+  }
+  async dachiGroups() {
+    const me = this.uid();
+    return (this.s.dachiGroups ?? []).filter((g) => g.members.includes(me)).map((g) => this.demoGroupView(g)).sort((a, b) => (b.lastAt ?? '').localeCompare(a.lastAt ?? ''));
+  }
+  async createDachiGroup(body: Parameters<Api['createDachiGroup']>[0]) {
+    const ok = new Set(this.demoPeople().map((p) => p.id));
+    const ids = [...new Set(body.memberIds)].filter((id) => ok.has(id));
+    if (!ids.length) throw new ApiError(403, 'NOT_DACHI', 'Only your ダチ can be asked in');
+    const g = { id: uid(), name: body.name.trim().slice(0, 20), members: [this.uid(), ...ids.slice(0, 7)], admins: [this.uid()], createdAt: now() };
+    (this.s.dachiGroups ??= []).push(g);
+    this.save();
+    return this.demoGroupView(g);
+  }
+  async updateDachiGroup(id: string, body: Parameters<Api['updateDachiGroup']>[1]) {
+    const g = this.demoGroup(id);
+    if (!g) throw new ApiError(404, 'GROUP_NOT_FOUND', 'Not found');
+    if (!g.admins.includes(this.uid())) throw new ApiError(403, 'NOT_ADMIN', 'Only a 管理者 can do this');
+    if (body.name) g.name = body.name.trim().slice(0, 20);
+    if (body.admin) g.admins = body.admin.on ? [...new Set([...g.admins, body.admin.userId])] : g.admins.filter((a) => a !== body.admin!.userId);
+    this.save();
+    return this.demoGroupView(g);
+  }
+  async inviteToDachiGroup(id: string, userIds: string[]) {
+    const g = this.demoGroup(id);
+    if (!g) throw new ApiError(404, 'GROUP_NOT_FOUND', 'Not found');
+    const ok = new Set(this.demoPeople().map((p) => p.id));
+    for (const u of userIds) if (ok.has(u) && !g.members.includes(u) && g.members.length < 8) g.members.push(u);
+    this.save();
+    return this.demoGroupView(g);
+  }
+  async removeFromDachiGroup(id: string, userId: string) {
+    const g = this.demoGroup(id);
+    if (!g) throw new ApiError(404, 'GROUP_NOT_FOUND', 'Not found');
+    if (userId !== this.uid() && !g.admins.includes(this.uid())) throw new ApiError(403, 'NOT_ADMIN', 'Only a 管理者 can do this');
+    g.members = g.members.filter((m) => m !== userId);
+    g.admins = g.admins.filter((m) => m !== userId);
+    if (!g.admins.length && g.members[0]) g.admins.push(g.members[0]);
+    this.save();
+    return { ok: true as const, left: userId === this.uid() };
+  }
+  async muteDachiGroup(id: string, muted: boolean) {
+    const g = this.demoGroup(id);
+    if (!g) throw new ApiError(404, 'GROUP_NOT_FOUND', 'Not found');
+    g.muted = muted;
+    this.save();
+    return { muted };
   }
   async readDachiThread(thread: string) {
     for (const m of this.s.dachiMsgs ?? []) if (m.thread === thread) m.read = true;

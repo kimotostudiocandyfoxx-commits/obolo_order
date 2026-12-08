@@ -1157,14 +1157,49 @@ export const dachiMessages = pgTable(
     seconds: real('seconds'),
     workJson: jsonb('work_json'),
     readAt: timestamp('read_at', { withTimezone: true }),
+    /** client 2026-12-08: a line in a group talk (no recipient; who has heard it: dachi_group_members.read_at) */
+    groupId: uuid('group_id').references(() => dachiGroups.id),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     deletedAt: timestamp('deleted_at', { withTimezone: true }),
   },
   (t) => [
+    index('dachi_messages_group_idx').on(t.groupId, t.createdAt),
     index('dachi_messages_recipient_idx').on(t.recipientId, t.createdAt),
     index('dachi_messages_sender_idx').on(t.senderId, t.createdAt),
     uniqueIndex('dachi_messages_line_uq').on(t.recipientId, t.lineId).where(sql`${t.lineId} IS NOT NULL`),
   ],
+);
+
+/** client 2026-12-08 — グループの会話 (shared/dachiGroup.ts): a talk among up to 8 ダチ */
+export const dachiGroups = pgTable('dachi_groups', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: text('name').notNull(),
+  createdBy: uuid('created_by')
+    .notNull()
+    .references(() => users.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  /** the last one left (the talk is gone for everyone) */
+  deletedAt: timestamp('deleted_at', { withTimezone: true }),
+});
+
+/** who is in a group now (left_at = gone; asked in again = the same row back), and up to when they have heard it */
+export const dachiGroupMembers = pgTable(
+  'dachi_group_members',
+  {
+    groupId: uuid('group_id')
+      .notNull()
+      .references(() => dachiGroups.id),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    admin: boolean('admin').notNull().default(false),
+    muted: boolean('muted').notNull().default(false),
+    invitedBy: uuid('invited_by').references(() => users.id),
+    joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow(),
+    readAt: timestamp('read_at', { withTimezone: true }),
+    leftAt: timestamp('left_at', { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.groupId, t.userId] }), index('dachi_group_members_user_idx').on(t.userId)],
 );
 
 /**

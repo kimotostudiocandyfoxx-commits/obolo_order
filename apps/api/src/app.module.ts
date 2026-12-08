@@ -43,6 +43,7 @@ import { DachiController } from './dachi/dachi.controller';
 import { DachiService } from './dachi/dachi.service';
 import { OboloCardService } from './dachi/obolo-card.service';
 import { DachiVoiceService } from './dachi/dachi-voice.service';
+import { DachiGroupService } from './dachi/dachi-group.service';
 import { DachiVoiceDraftService } from './dachi/voice-draft.service';
 import { CuteVoiceService } from './dachi/cute-voice.service';
 import { VoiceTakesCleanupController } from './dachi/voice-takes-cleanup.controller';
@@ -252,6 +253,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     DachiService,
     OboloCardService,
     DachiVoiceService,
+    DachiGroupService,
     DachiVoiceDraftService,
     CuteVoiceService,
     FindsService,

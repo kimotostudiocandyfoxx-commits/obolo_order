@@ -31,7 +31,9 @@ import type { RenderThread, ThreadInfo } from './threads';
 import { ownBack } from '@/lib/talk/ownBack';
 import { MoonLetter } from '@/components/dachi/MoonLetter';
 import { getApi } from '@/lib/api';
-import type { DachiHistoryRow } from '@obolo/shared';
+import type { DachiGroupView, DachiHistoryRow } from '@obolo/shared';
+import { CreateGroupSheet, GroupLantern, type GroupFriend } from '@/components/dachi/GroupSheets';
+import { groupThreadId } from '@/lib/dachi/groupThread';
 import { whenShort } from './DachiHistory';
 
 /** the Moon chat's three tabs (client 2026-11-24), kept in the URL as ?tab= (none = {bati}) */
@@ -101,8 +103,9 @@ function TabBar({ title, onBack, banner, right, onList }: { title: string; onBac
  * the under-15 rules), with ← back to the row. KIMORIN⭐︎ is always there (everyone's ダチ, client 2026-11-24); with no
  * real ダチ yet 〔🤝 オボロカード〕 sits under the row (client 2026-11-29).
  */
-export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, onDevice }: { threads: ThreadInfo[]; open: string | null; onOpen: (id: string | null) => void; onBack?: () => void; banner: React.ReactNode; renderThread?: RenderThread; /** R10: the Bluena device */ onDevice?: () => void }) {
+export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, onDevice, groups = [], friends = [] }: { threads: ThreadInfo[]; open: string | null; onOpen: (id: string | null) => void; onBack?: () => void; banner: React.ReactNode; renderThread?: RenderThread; /** R10: the Bluena device */ onDevice?: () => void; /** client 2026-12-08: group talks (lanterns on the plaza) */ groups?: DachiGroupView[]; friends?: GroupFriend[] }) {
   const [invite, setInvite] = useState(false);
+  const [making, setMaking] = useState(false);
   const { me } = useAuth();
   const scroller = useRef<HTMLDivElement>(null);
   const [history, setHistory] = useState(false);
@@ -171,6 +174,20 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={MOON_ZONES.hall} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: 'center 30%' }} />
           <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.55) 0%,rgba(7,11,36,0) 22%,rgba(7,11,36,0) 62%,rgba(7,11,36,.7) 100%)' }} />
+          {/* client 2026-12-08: each group stands on the plaza as its members' minis in a ring around a lantern; 〔＋〕 makes one */}
+          {(groups.length > 0 || friends.length > 0) && (
+            <div className="no-scrollbar absolute inset-x-0 top-[calc(env(safe-area-inset-top)+118px)] z-[14] flex gap-3 overflow-x-auto px-4 pb-1" data-testid="group-row">
+              {groups.map((g) => (
+                <GroupLantern key={g.id} group={g} size={78} onOpen={() => onOpen(groupThreadId(g.id))} />
+              ))}
+              {friends.length > 0 && (
+                <button onClick={() => setMaking(true)} className="flex shrink-0 flex-col items-center" aria-label="グループをつくる" data-testid="group-new">
+                  <span className="grid h-[78px] w-[78px] place-items-center rounded-full border border-dashed border-[rgba(240,215,150,.45)] bg-[rgba(10,14,44,.35)] text-[26px] font-light text-[#f6eccd] backdrop-blur-[6px]">＋</span>
+                  <span className="mt-1 text-[12px] font-bold text-[#f4f1ff]/85 [text-shadow:0_1px_6px_#000]">グループ</span>
+                </button>
+              )}
+            </div>
+          )}
           {hall.length ? (
             <Strollers threads={hall} onOpen={onOpen} onPeek={setPeek} arrived={arrived} rowsAt={[0.11, 0.29, 0.355]} eye={MOON_ZONES_EYE.hall} back={back} />
           ) : (
@@ -211,7 +228,8 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
       {/* R10: the Bluena device, bottom left, where it sits beside the mic in a talk */}
       {onDevice && <DeviceButton onClick={onDevice} floating />}
       {/* R10: ≡ every ダチ talk, newest first (like a chat app's list) */}
-      {history && <DachiHistory onClose={() => setHistory(false)} onOpen={(id) => (setHistory(false), onOpen(id))} />}
+      {history && <DachiHistory groups={groups} onClose={() => setHistory(false)} onOpen={(id) => (setHistory(false), onOpen(id))} />}
+      {making && <CreateGroupSheet friends={friends} onClose={() => setMaking(false)} onMade={(g) => (setMaking(false), onOpen(groupThreadId(g.id)))} />}
       {peek && (() => {
         const t = threads.find((x) => x.id === peek);
         if (!t) return null;

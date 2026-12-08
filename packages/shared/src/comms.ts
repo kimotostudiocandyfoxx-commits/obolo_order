@@ -25,9 +25,11 @@ export type CommsFound = CommsPerson & { followedByMe: boolean; followsMe: boole
 /** Report someone (mail, a call, a ダチ voice message thread (M-R212), or the person). Kept for the team to review (P-COMMS-5). */
 export const ReportBody = z.object({
   userId: z.string().uuid(),
-  kind: z.enum(['mail', 'call', 'person', 'voice']),
+  kind: z.enum(['mail', 'call', 'person', 'voice', 'group']),
   reason: z.enum(['mean', 'scary', 'other']),
   note: z.string().trim().max(300).default(''),
+  /** client 2026-12-08: kind 'group' — the group talk it happened in (kept as the report's target) */
+  groupId: z.string().uuid().optional(),
 });
 export type ReportBody = z.infer<typeof ReportBody>;
 

@@ -4,6 +4,7 @@ import type { BatiEggKind, InviteGiftPay, BatiRole, Me, MembersDay, LineVoicesBo
 import type { Api, BuddyChatOpts, Paid } from './types';
 import { ApiError } from './types';
 import { tokenStore } from './token';
+import { isGroupThread, talkPath } from '@/lib/dachi/groupThread';
 
 /** ?planet=…&star=1&mark=…&q=… (only what is set) */
 function findQs(f: Record<string, string | boolean | undefined>): string {
@@ -746,19 +747,39 @@ export class HttpApi implements Api {
     if (page.before) q.set('before', page.before);
     if (page.limit) q.set('limit', String(page.limit));
     const qs = q.toString();
-    return this.req<Awaited<ReturnType<Api['dachiMessages']>>>('GET', `/dachi/threads/${encodeURIComponent(thread)}/messages${qs ? `?${qs}` : ''}`);
+    return this.req<Awaited<ReturnType<Api['dachiMessages']>>>('GET', `${talkPath(thread)}/messages${qs ? `?${qs}` : ''}`);
   }
   dachiHistory(cursor?: string | null) {
     return this.req<Awaited<ReturnType<Api['dachiHistory']>>>('GET', `/dachi/history${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`);
   }
   dachiKept(thread: string) {
+    // client 2026-12-08: a group sends your own works (the planets' kept works go in a talk of two)
+    if (isGroupThread(thread)) return Promise.resolve([]);
     return this.req<Awaited<ReturnType<Api['dachiKept']>>>('GET', `/dachi/threads/${encodeURIComponent(thread)}/kept`);
   }
   sendDachiMessage(thread: string, body: Parameters<Api['sendDachiMessage']>[1]) {
-    return this.req<Awaited<ReturnType<Api['sendDachiMessage']>>>('POST', `/dachi/threads/${encodeURIComponent(thread)}/messages`, body);
+    return this.req<Awaited<ReturnType<Api['sendDachiMessage']>>>('POST', `${talkPath(thread)}/messages`, body);
   }
   async readDachiThread(thread: string) {
-    await this.req('POST', `/dachi/threads/${encodeURIComponent(thread)}/read`, {});
+    await this.req('POST', `${talkPath(thread)}/read`, {});
+  }
+  dachiGroups() {
+    return this.req<Awaited<ReturnType<Api['dachiGroups']>>>('GET', '/dachi/groups');
+  }
+  createDachiGroup(body: Parameters<Api['createDachiGroup']>[0]) {
+    return this.req<Awaited<ReturnType<Api['createDachiGroup']>>>('POST', '/dachi/groups', body);
+  }
+  updateDachiGroup(id: string, body: Parameters<Api['updateDachiGroup']>[1]) {
+    return this.req<Awaited<ReturnType<Api['updateDachiGroup']>>>('PUT', `/dachi/groups/${encodeURIComponent(id)}`, body);
+  }
+  inviteToDachiGroup(id: string, userIds: string[]) {
+    return this.req<Awaited<ReturnType<Api['inviteToDachiGroup']>>>('POST', `/dachi/groups/${encodeURIComponent(id)}/members`, { userIds });
+  }
+  removeFromDachiGroup(id: string, userId: string) {
+    return this.req<Awaited<ReturnType<Api['removeFromDachiGroup']>>>('DELETE', `/dachi/groups/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}`);
+  }
+  muteDachiGroup(id: string, muted: boolean) {
+    return this.req<Awaited<ReturnType<Api['muteDachiGroup']>>>('PUT', `/dachi/groups/${encodeURIComponent(id)}/mute`, { muted });
   }
   befriendInviter() {
     return this.req<Awaited<ReturnType<Api['befriendInviter']>>>('POST', '/dachi/inviter', {});

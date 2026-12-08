@@ -261,6 +261,8 @@ export interface DachiMessageView {
    */
   stage?: DachiStage | null;
   fromMe: boolean;
+  /** client 2026-12-08: a group talk's line — who said it (the stage spotlights them); absent in a talk of two */
+  senderId?: string | null;
   /** a character spoke it (MIKIE⭐︎DRILL's welcome in {inviter}'s thread, KIMORIN⭐︎'s lines) */
   character: DachiCharacter | null;
   /** client 2026-11-24: 'text' — words typed in the ダチ talk (in `text`); 'file' — a 📎 file from the device (in `file`) */

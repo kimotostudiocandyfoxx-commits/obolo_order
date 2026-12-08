@@ -64,6 +64,8 @@ const cardOf = (j: unknown): DachiWorkCardView | null => {
   return card as DachiWorkCardView;
 };
 type NewRow = typeof dachiMessages.$inferInsert;
+/** a work kept in Bluena, as 〔Bluenaから送る〕 names it */
+export type KeptRef = Extract<SendDachiMessageBody, { kept: unknown }>['kept'];
 /** a text message's words (work_json { text }) */
 /** a 📎 file's view kept with the message (work_json { file }) */
 const fileOf = (j: unknown): ClipFile | null => (j && typeof j === 'object' && (j as { file?: unknown }).file && typeof (j as { file: { id?: unknown } }).file.id === 'string' ? (j as { file: ClipFile }).file : null);
@@ -160,6 +162,11 @@ export class DachiVoiceService {
     return reachable({ follows: Number(r?.f), blocks: Number(r?.bl), peerOk: Number(r?.ok) === 1 });
   }
 
+  /** the same check for other parts of the ダチ talk (group talks) */
+  isDachi(a: string, b: string): Promise<boolean> {
+    return this.areDachi(a, b);
+  }
+
   protected async invitation(userId: string) {
     const [i] = await this.db.read
       .select({ inviterId: invites.inviterUserId, voiceUrl: invites.voiceUrl, voiceMediaId: invites.voiceMediaId, voiceSeconds: invites.voiceSeconds })
@@ -194,7 +201,7 @@ export class DachiVoiceService {
   }
 
   protected async rows(where: SQL, limit = 200): Promise<Row[]> {
-    const rows = await this.db.read.select().from(dachiMessages).where(and(where, isNull(dachiMessages.deletedAt))).orderBy(desc(dachiMessages.createdAt)).limit(limit);
+    const rows = await this.db.read.select().from(dachiMessages).where(and(where, isNull(dachiMessages.deletedAt), isNull(dachiMessages.groupId))).orderBy(desc(dachiMessages.createdAt)).limit(limit);
     return rows.reverse();
   }
 
@@ -305,7 +312,7 @@ export class DachiVoiceService {
            ELSE COALESCE(peer_id::text, character) END AS thread,
       count(*) AS n
       FROM ${dachiMessages}
-      WHERE (sender_id = ${userId} OR recipient_id = ${userId}) AND created_at > ${since} AND deleted_at IS NULL
+      WHERE (sender_id = ${userId} OR recipient_id = ${userId}) AND created_at > ${since} AND deleted_at IS NULL AND group_id IS NULL
       GROUP BY 1`);
     return new Map(res.rows.filter((r) => r.thread).map((r) => [r.thread, Number(r.n)]));
   }
@@ -362,57 +369,8 @@ export class DachiVoiceService {
     await this.mustReach(userId, thread);
     const character = isCharacterThread(thread) ? (thread as DachiCharacter) : null;
     const base: NewRow = { senderId: userId, recipientId: character ? null : thread, character };
-    let row: NewRow;
-    let cute: DachiMessageView['cute'];
-    if ('mediaId' in body) {
-      const m = await this.media.getOwned(userId, body.mediaId, 'voice');
-      if (!m) throw apiError(HttpStatus.NOT_FOUND, 'MEDIA_NOT_FOUND', 'Recording not found');
-      // M-R234: the sender's expression rides in work_json (a voice row has no card; no new column)
-      // client 2026-11-27 (the trial): the voice's words as its caption — checked like typed words; the sound mixed in
-      // quietly as a second file (the clean voice stays for 〔おとをけす〕). No mix (it failed, no mixer): the voice alone.
-      const caption = body.caption?.trim() || null;
-      if (caption && (await moderateText(caption, this.llm)).flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'CONTENT_FLAGGED', 'This cannot be sent');
-      const mixed = body.sound && body.sound !== 'none' && this.mixer ? await this.mixer.mixFor(userId, m.id, { sound: body.sound, soft: body.soft }, opts.origin ?? '') : null;
-      const json = {
-        ...(body.face ? { face: body.face } : {}),
-        ...(caption ? { text: caption } : {}),
-        ...(mixed ? { sound: { mood: body.sound, ...(body.soft ? { soft: true } : {}), plainUrl: m.url, plainMediaId: m.id } } : {}),
-      };
-      row = { ...base, kind: 'voice', audioUrl: mixed?.url ?? m.url, audioMediaId: mixed?.id ?? m.id, seconds: Math.round((mixed?.seconds ?? body.seconds) * 10) / 10, ...(Object.keys(json).length ? { workJson: json } : {}) };
-    } else if ('fileId' in body) {
-      // Bluena's 📎: one of your own files; its id in audio_media_id (who may open it: GET /media/files/:id)
-      const f = await this.media.getOwnedFile(userId, body.fileId);
-      if (!f) throw apiError(HttpStatus.NOT_FOUND, 'FILE_NOT_FOUND', 'File not found');
-      row = { ...base, kind: 'file', audioMediaId: f.id, seconds: f.seconds ?? null, workJson: { file: f, ...(body.face ? { face: body.face } : {}) } };
-    } else if ('text' in body) {
-      // client 2026-11-24: words typed in the ダチ talk — checked like Saturn's words (refused, never sent, when flagged);
-      // kept in work_json { text, face } (the kind column is free text: no migration)
-      if ((await moderateText(body.text, this.llm)).flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'CONTENT_FLAGGED', 'This cannot be sent');
-      row = { ...base, kind: 'text', workJson: { text: body.text, ...(body.face ? { face: body.face } : {}), ...(body.stage ? { stage: body.stage } : {}) } };
-      // client 2026-11-27 (shared/cuteVoice.ts, voiceVersion.ts): a voice was asked for — the checked words are read
-      // (mana) and sent as a voice message with the words as its caption: by the default cute voice for a member who
-      // is not recorded ('cute'), in their own voice model (else the cute voice) for a recorded member's 「きれい」
-      // version ('clean'). With no mana, or when it cannot be made, the words go as they are (`cute.miss`: a calm
-      // line, never an error)
-      if (body.spoken && this.cute) {
-        const v = await this.cute.speak(userId, body.text, opts.origin ?? '', { sound: body.sound, soft: body.soft }).catch((e: unknown) => (this.log.warn(`cute voice: ${String(e)}`), { miss: 'failed' as const }));
-        if (v && 'miss' in v) cute = v;
-        else if (v) {
-          cute = { mana: v.mana };
-          const sound = v.mixed ? { sound: { mood: v.mixed.mood, ...(v.mixed.soft ? { soft: true } : {}), plainUrl: v.voice.url, plainMediaId: v.voice.id } } : {};
-          row = { ...base, kind: 'voice', audioUrl: v.mixed?.url ?? v.voice.url, audioMediaId: v.mixed?.id ?? v.voice.id, seconds: Math.round(v.seconds * 10) / 10, workJson: { text: body.text, tts: v.tts, ...(body.face ? { face: body.face } : {}), ...(body.stage ? { stage: body.stage } : {}), ...sound } };
-        }
-      }
-      // the 「そのまま」 draft made from the same take before 「きれい」 was chosen: the recording is not kept beside it
-      if (body.drop && this.mixer) await this.mixer.discard(userId, body.drop).catch((e: unknown) => this.log.warn(`draft not dropped: ${String(e)}`));
-    } else if ('kept' in body) {
-      // M-R360 〔Bluenaから送る〕: someone else's work kept in Bluena — its card from its store, only to a ダチ who may see it
-      if (character || !this.works) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not found');
-      const card = await this.works.keptCard(userId, thread, body.kept);
-      row = { ...base, kind: 'work', workJson: body.face ? { ...card, face: body.face } : card };
-    } else {
-      row = { ...base, kind: 'work', workJson: body.face ? { ...body.work, face: body.face } : body.work };
-    }
+    const keptCard = character || !this.works ? null : (kept: KeptRef) => this.works!.keptCard(userId, thread, kept);
+    const { row, cute } = await this.makeRow(userId, base, body, { origin: opts.origin, keptCard });
     const m = await this.insertMessage(row);
     if (!character) {
       const name = (await this.journey(userId))?.displayName || 'ダチ';
@@ -436,6 +394,66 @@ export class DachiVoiceService {
       return { ...view, reply };
     }
     return view;
+  }
+
+  /**
+   * The row a message becomes (a voice with its caption and quiet sound, a 📎 file, words — read aloud when asked —, a
+   * Bluena work): one place for a talk of two and a group talk (client 2026-12-08). `keptCard` = how a kept work's card
+   * is made for this talk (null: none can be sent here).
+   */
+  async makeRow(userId: string, base: NewRow, body: SendDachiMessageBody, o: { origin?: string; keptCard: ((kept: KeptRef) => Promise<DachiWorkCardView>) | null }): Promise<{ row: NewRow; cute: DachiMessageView['cute'] }> {
+    let row: NewRow;
+    let cute: DachiMessageView['cute'];
+    if ('mediaId' in body) {
+      const m = await this.media.getOwned(userId, body.mediaId, 'voice');
+      if (!m) throw apiError(HttpStatus.NOT_FOUND, 'MEDIA_NOT_FOUND', 'Recording not found');
+      // M-R234: the sender's expression rides in work_json (a voice row has no card; no new column)
+      // client 2026-11-27 (the trial): the voice's words as its caption — checked like typed words; the sound mixed in
+      // quietly as a second file (the clean voice stays for 〔おとをけす〕). No mix (it failed, no mixer): the voice alone.
+      const caption = body.caption?.trim() || null;
+      if (caption && (await moderateText(caption, this.llm)).flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'CONTENT_FLAGGED', 'This cannot be sent');
+      const mixed = body.sound && body.sound !== 'none' && this.mixer ? await this.mixer.mixFor(userId, m.id, { sound: body.sound, soft: body.soft }, o.origin ?? '') : null;
+      const json = {
+        ...(body.face ? { face: body.face } : {}),
+        ...(caption ? { text: caption } : {}),
+        ...(mixed ? { sound: { mood: body.sound, ...(body.soft ? { soft: true } : {}), plainUrl: m.url, plainMediaId: m.id } } : {}),
+      };
+      row = { ...base, kind: 'voice', audioUrl: mixed?.url ?? m.url, audioMediaId: mixed?.id ?? m.id, seconds: Math.round((mixed?.seconds ?? body.seconds) * 10) / 10, ...(Object.keys(json).length ? { workJson: json } : {}) };
+    } else if ('fileId' in body) {
+      // Bluena's 📎: one of your own files; its id in audio_media_id (who may open it: GET /media/files/:id)
+      const f = await this.media.getOwnedFile(userId, body.fileId);
+      if (!f) throw apiError(HttpStatus.NOT_FOUND, 'FILE_NOT_FOUND', 'File not found');
+      row = { ...base, kind: 'file', audioMediaId: f.id, seconds: f.seconds ?? null, workJson: { file: f, ...(body.face ? { face: body.face } : {}) } };
+    } else if ('text' in body) {
+      // client 2026-11-24: words typed in the ダチ talk — checked like Saturn's words (refused, never sent, when flagged);
+      // kept in work_json { text, face } (the kind column is free text: no migration)
+      if ((await moderateText(body.text, this.llm)).flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'CONTENT_FLAGGED', 'This cannot be sent');
+      row = { ...base, kind: 'text', workJson: { text: body.text, ...(body.face ? { face: body.face } : {}), ...(body.stage ? { stage: body.stage } : {}) } };
+      // client 2026-11-27 (shared/cuteVoice.ts, voiceVersion.ts): a voice was asked for — the checked words are read
+      // (mana) and sent as a voice message with the words as its caption: by the default cute voice for a member who
+      // is not recorded ('cute'), in their own voice model (else the cute voice) for a recorded member's 「きれい」
+      // version ('clean'). With no mana, or when it cannot be made, the words go as they are (`cute.miss`: a calm
+      // line, never an error)
+      if (body.spoken && this.cute) {
+        const v = await this.cute.speak(userId, body.text, o.origin ?? '', { sound: body.sound, soft: body.soft }).catch((e: unknown) => (this.log.warn(`cute voice: ${String(e)}`), { miss: 'failed' as const }));
+        if (v && 'miss' in v) cute = v;
+        else if (v) {
+          cute = { mana: v.mana };
+          const sound = v.mixed ? { sound: { mood: v.mixed.mood, ...(v.mixed.soft ? { soft: true } : {}), plainUrl: v.voice.url, plainMediaId: v.voice.id } } : {};
+          row = { ...base, kind: 'voice', audioUrl: v.mixed?.url ?? v.voice.url, audioMediaId: v.mixed?.id ?? v.voice.id, seconds: Math.round(v.seconds * 10) / 10, workJson: { text: body.text, tts: v.tts, ...(body.face ? { face: body.face } : {}), ...(body.stage ? { stage: body.stage } : {}), ...sound } };
+        }
+      }
+      // the 「そのまま」 draft made from the same take before 「きれい」 was chosen: the recording is not kept beside it
+      if (body.drop && this.mixer) await this.mixer.discard(userId, body.drop).catch((e: unknown) => this.log.warn(`draft not dropped: ${String(e)}`));
+    } else if ('kept' in body) {
+      // M-R360 〔Bluenaから送る〕: someone else's work kept in Bluena — its card from its store, only to a ダチ who may see it
+      if (!o.keptCard) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not found');
+      const card = await o.keptCard(body.kept);
+      row = { ...base, kind: 'work', workJson: body.face ? { ...card, face: body.face } : card };
+    } else {
+      row = { ...base, kind: 'work', workJson: body.face ? { ...body.work, face: body.face } : body.work };
+    }
+    return { row, cute };
   }
 
   // ── R9: KIMORIN⭐︎ answers ──

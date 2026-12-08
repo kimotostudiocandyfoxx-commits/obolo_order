@@ -1,4 +1,5 @@
 import type { WorkScope } from '@obolo/shared';
+import type { CreateGroupBody, DachiGroupView, UpdateGroupBody } from '@obolo/shared';
 import type { BatiAssistBody, BatiAssistResponse } from '@obolo/shared';
 import type { LinkPreview } from '@obolo/shared';
 import type { PayCheckout, PayCheckoutBody, PaymentView, PayOptions } from '@obolo/shared';
@@ -398,6 +399,18 @@ export interface Api {
   sendDachiMessage(thread: string, body: SendDachiMessageBody): Promise<DachiMessageView>;
   readDachiThread(thread: string): Promise<void>;
   /**
+   * client 2026-12-08 — グループの会話 (shared/dachiGroup.ts). A group's talk uses the same calls as a talk of two with the
+   * thread id `g:<group id>` (dachiMessages / sendDachiMessage / readDachiThread); these are the group itself. No read
+   * marks, no typing: only your own unread count.
+   */
+  dachiGroups(): Promise<DachiGroupView[]>;
+  createDachiGroup(body: CreateGroupBody): Promise<DachiGroupView>;
+  updateDachiGroup(id: string, body: UpdateGroupBody): Promise<DachiGroupView>;
+  inviteToDachiGroup(id: string, userIds: string[]): Promise<DachiGroupView>;
+  /** your own id: leave; another's (管理者): take them out */
+  removeFromDachiGroup(id: string, userId: string): Promise<{ ok: true; left: boolean }>;
+  muteDachiGroup(id: string, muted: boolean): Promise<{ muted: boolean }>;
+  /**
    * client 2026-11-27: a take made ready to send (POST /dachi/voice) in the version the member sends — 「そのまま」: the
    * recording in their voice settings, kept as a draft; 「きれい」: heard as words only, nothing kept (shared
    * voiceVersion.ts). `as`: the other version of the same take (the button on the draft card). Heard as words, a sound
@@ -464,7 +477,7 @@ export interface Api {
   followPerson(id: string, on: boolean): Promise<CommsFound>;
   blockPerson(id: string, on: boolean): Promise<CommsFound>;
   blockedPeople(): Promise<CommsFound[]>;
-  reportPerson(body: { userId: string; kind: 'mail' | 'call' | 'person' | 'voice'; reason: 'mean' | 'scary' | 'other'; note?: string }): Promise<void>;
+  reportPerson(body: { userId: string; kind: 'mail' | 'call' | 'person' | 'voice' | 'group'; reason: 'mean' | 'scary' | 'other'; note?: string; groupId?: string }): Promise<void>;
   dmMessages(peerId: string, after?: string): Promise<DmMessage[]>;
   sendDm(peerId: string, body: { text: string; audioUrl?: string }): Promise<DmMessage>;
   readDm(peerId: string): Promise<void>;
