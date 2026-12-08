@@ -66363,6 +66363,142 @@
         "design/mv-art/out/mikiemv/h/s1-d09-girl-k.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. The FIRST reference shows the exact SCHOOL GATE design to use: square grey concrete gate pillars, black iron sliding gate opened, the white multi-storey school building behind, cherry blossom trees on both sides. Keep that gate, building and trees exactly. The SECOND reference shows SOUTA (black messy hair, navy blazer, red tie, grey trousers, school bag) for this moment. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). Morning. SOUTA, late for school, is seen FROM BEHIND running INTO the school through the open gate toward the school building, his back to the camera, bag swinging, cherry petals blowing. No other people, no woman. He is entering the school, not leaving it. Keep heads fully inside the frame with headroom (crop legs rather than heads). Absolutely no letters or writing. Exactly 0 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p2-12-02r-rina-r17a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/plate/wait-rina-bust.jpg",
+        "design/mv-art/out/mikiemv/h/p2-12-02r-rina.jpg",
+        "design/mv-art/out/mikiemv/h/p2-r09-rina-cu.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. FIRST reference is the exact background plate and camera setup (the backstage waiting room with the other contestants seated around RINA and the EMPTY folding chair to her right): keep its framing, room, neighbors, empty chair and lighting exactly. SECOND reference shows only RINA's expression, gaze and gesture for this moment; apply that to Rina in the plate. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). BUST-UP shot exactly like the FIRST reference (Rina fills the center, neighbors partly visible and blurred at the frame edges, empty chair at her right). NOT a wide shot of the whole row. Rina looks up at the glowing monitor in surprise, eyes widened, lips slightly parted, as an unexpected old woman walks onto the stage on screen. Rich anime feature-film rendering, cold blue backstage light. No old woman visible, no judges, no stage in the room. Absolutely no letters or writing; the badge is blank. Previous attempts failed; this time make sure: Not richer than current. Keep the same composition, pose and shocked expression, Rina alone, empty dark backstage, but repaint with clearly richer rendering: fine hair strands with blue rim light from the screen, layered skin shading, fabric texture on the hoodie, volumetric haze and soft light falloff. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p2-12-02r-rina-r17b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/plate/wait-rina-bust.jpg",
+        "design/mv-art/out/mikiemv/h/p2-12-02r-rina.jpg",
+        "design/mv-art/out/mikiemv/h/p2-r09-rina-cu.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. FIRST reference is the exact background plate and camera setup (the backstage waiting room with the other contestants seated around RINA and the EMPTY folding chair to her right): keep its framing, room, neighbors, empty chair and lighting exactly. SECOND reference shows only RINA's expression, gaze and gesture for this moment; apply that to Rina in the plate. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). BUST-UP shot exactly like the FIRST reference (Rina fills the center, neighbors partly visible and blurred at the frame edges, empty chair at her right). NOT a wide shot of the whole row. Rina looks up at the glowing monitor in surprise, eyes widened, lips slightly parted, as an unexpected old woman walks onto the stage on screen. Rich anime feature-film rendering, cold blue backstage light. No old woman visible, no judges, no stage in the room. Absolutely no letters or writing; the badge is blank. Previous attempts failed; this time make sure: Not richer than current. Keep the same composition, pose and shocked expression, Rina alone, empty dark backstage, but repaint with clearly richer rendering: fine hair strands with blue rim light from the screen, layered skin shading, fabric texture on the hoodie, volumetric haze and soft light falloff. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p2-14-03-rina-r17a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/plate/wait-rina-close.jpg",
+        "design/mv-art/out/mikiemv/h/p2-14-03-rina.jpg",
+        "design/mv-art/out/mikiemv/h/p2-r09-rina-cu.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. FIRST reference is the exact background plate and camera setup (the backstage waiting room with the other contestants seated around RINA and the EMPTY folding chair to her right): keep its framing, room, neighbors, empty chair and lighting exactly. SECOND reference shows only RINA's expression, gaze and gesture for this moment; apply that to Rina in the plate. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). CLOSE-UP exactly like the FIRST reference (Rina face and shoulders large, blurred neighbors at the edges: red track jacket at left, empty chair and denim girl at right). Rina is SEATED. NOT a wide shot. Rina is struck by the words she hears from the monitor: eyes wide, breath caught, a dawning realization, looking toward the monitor off-frame. Rich anime feature-film rendering, cold blue backstage light. No old woman visible, no judges, no stage in the room. Absolutely no letters or writing; the badge is blank. Previous attempts failed; this time make sure: Keep the current backstage frame (Rina alone in grey hoodie and white crop top, startled with lips parted, blue screen at left, folding chair, dark doorway) with NO other people anywhere; repaint it in a visibly richer painterly film style with cyan screen glow modelling her face and hair strands, layered fabric shading and haze in the dark backstage depth. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p2-14-03-rina-r17b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/plate/wait-rina-close.jpg",
+        "design/mv-art/out/mikiemv/h/p2-14-03-rina.jpg",
+        "design/mv-art/out/mikiemv/h/p2-r09-rina-cu.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. FIRST reference is the exact background plate and camera setup (the backstage waiting room with the other contestants seated around RINA and the EMPTY folding chair to her right): keep its framing, room, neighbors, empty chair and lighting exactly. SECOND reference shows only RINA's expression, gaze and gesture for this moment; apply that to Rina in the plate. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). CLOSE-UP exactly like the FIRST reference (Rina face and shoulders large, blurred neighbors at the edges: red track jacket at left, empty chair and denim girl at right). Rina is SEATED. NOT a wide shot. Rina is struck by the words she hears from the monitor: eyes wide, breath caught, a dawning realization, looking toward the monitor off-frame. Rich anime feature-film rendering, cold blue backstage light. No old woman visible, no judges, no stage in the room. Absolutely no letters or writing; the badge is blank. Previous attempts failed; this time make sure: Keep the current backstage frame (Rina alone in grey hoodie and white crop top, startled with lips parted, blue screen at left, folding chair, dark doorway) with NO other people anywhere; repaint it in a visibly richer painterly film style with cyan screen glow modelling her face and hair strands, layered fabric shading and haze in the dark backstage depth. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p2-17-03-shock-r17a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/plate/wait-rina-bust.jpg",
+        "design/mv-art/out/mikiemv/h/p2-17-03-shock.jpg",
+        "design/mv-art/out/mikiemv/h/p2-r09-rina-cu.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. FIRST reference is the exact background plate and camera setup (the backstage waiting room with the other contestants seated around RINA and the EMPTY folding chair to her right): keep its framing, room, neighbors, empty chair and lighting exactly. SECOND reference shows only RINA's expression, gaze and gesture for this moment; apply that to Rina in the plate. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). BUST-UP shot exactly like the FIRST reference (Rina fills the center, neighbors partly visible and blurred at the edges). NOT a wide shot of the whole row. Rina freezes in shock hearing her number called, one hand rising toward her mouth, eyes wide in disbelief. Rich anime feature-film rendering, cold blue backstage light. No old woman visible, no judges, no stage in the room. Absolutely no letters or writing; the badge is blank. Previous attempts failed; this time make sure: not richer than current - Rina alone in the dark backstage room, same pose and framing, but repainted with painterly layered skin shading, detailed lit hair strands, cold monitor glow and warm doorway light with volumetric haze and depth; no other people. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p2-17-03-shock-r17b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/plate/wait-rina-bust.jpg",
+        "design/mv-art/out/mikiemv/h/p2-17-03-shock.jpg",
+        "design/mv-art/out/mikiemv/h/p2-r09-rina-cu.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. FIRST reference is the exact background plate and camera setup (the backstage waiting room with the other contestants seated around RINA and the EMPTY folding chair to her right): keep its framing, room, neighbors, empty chair and lighting exactly. SECOND reference shows only RINA's expression, gaze and gesture for this moment; apply that to Rina in the plate. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). BUST-UP shot exactly like the FIRST reference (Rina fills the center, neighbors partly visible and blurred at the edges). NOT a wide shot of the whole row. Rina freezes in shock hearing her number called, one hand rising toward her mouth, eyes wide in disbelief. Rich anime feature-film rendering, cold blue backstage light. No old woman visible, no judges, no stage in the room. Absolutely no letters or writing; the badge is blank. Previous attempts failed; this time make sure: not richer than current - Rina alone in the dark backstage room, same pose and framing, but repainted with painterly layered skin shading, detailed lit hair strands, cold monitor glow and warm doorway light with volumetric haze and depth; no other people. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p2-11-03-glance-r17a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/plate/wait-diag.jpg",
+        "design/mv-art/out/mikiemv/h/p2-11-03-glance.jpg",
+        "design/mv-art/out/mikiemv/h/p2-r09-rina-cu.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. FIRST reference is the exact background plate and camera setup (the backstage waiting room with the other contestants seated around RINA and the EMPTY folding chair to her right): keep its framing, room, neighbors, empty chair and lighting exactly. SECOND reference shows only RINA's expression, gaze and gesture for this moment; apply that to Rina in the plate. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). THREE-QUARTER DIAGONAL MEDIUM SHOT exactly like the FIRST reference (Rina large in frame, empty chair beside her, neighbors receding behind her). NOT a wide shot of the whole row. Rina glances sideways along the row with a quietly confident, calculating look, a faint knowing smile; her inner voice says the last slot is surely hers. Rich anime feature-film rendering, cold blue backstage light. No old woman visible, no judges, no stage in the room. Absolutely no letters or writing; the badge is blank. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
+    },
+    {
+      "id": "mikiemv/hx/p2-11-03-glance-r17b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/plate/wait-diag.jpg",
+        "design/mv-art/out/mikiemv/h/p2-11-03-glance.jpg",
+        "design/mv-art/out/mikiemv/h/p2-r09-rina-cu.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. Serious grounded expressions. No text, no letters, no numbers, no logos, no watermark, no border. Create a NEW wide 16:9 cinematic frame for a broadcast anime drama. FIRST reference is the exact background plate and camera setup (the backstage waiting room with the other contestants seated around RINA and the EMPTY folding chair to her right): keep its framing, room, neighbors, empty chair and lighting exactly. SECOND reference shows only RINA's expression, gaze and gesture for this moment; apply that to Rina in the plate. Match the rich painterly rendering, detailed shading, cinematic lighting and color grading of the LAST reference image (style reference only, ignore its content) - theatrical anime feature film quality, never flat or cheap-looking. Keep exactly the setting of the first reference; never move the scene into a classroom or add bystanders unless the first reference shows them. Use the character references for faces and costumes (for MIKIE use the close-up face reference: an elegant, youthful-looking woman of about fifty with firm cheeks). THREE-QUARTER DIAGONAL MEDIUM SHOT exactly like the FIRST reference (Rina large in frame, empty chair beside her, neighbors receding behind her). NOT a wide shot of the whole row. Rina glances sideways along the row with a quietly confident, calculating look, a faint knowing smile; her inner voice says the last slot is surely hers. Rich anime feature-film rendering, cold blue backstage light. No old woman visible, no judges, no stage in the room. Absolutely no letters or writing; the badge is blank. Exactly 1 main people as described; never duplicate a character; no extra people beyond the described background extras. Everyone is modestly and decently dressed: knee-length skirts, knees together when seated facing the camera, never any underwear visible, no low angles up skirts. Finished high-end anime key visual quality, correct anatomy. No text, no letters, no logos. Characters: "
     }
   ],
   "redo": [],
