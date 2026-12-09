@@ -2,7 +2,11 @@
  "note": "依頼主 2026-12-09：チャットの演出 第3弾の素材（手書きの効果音文字・ストーリーキャラの追加ポーズ）。描き直しは redo に id を足す。",
  "dir": "../../../design/cast/talk-pack",
  "always": "",
- "redo": [],
+ "redo": [
+  "sfx/ink-dodon",
+  "sfx/magic-dodon",
+  "sfx/magic-don"
+ ],
  "ledger": "design/cast/talk-pack/costs.md",
  "budgetYen": 900,
  "expectYen": 6,
@@ -17,9 +21,9 @@
     768
    ],
    "always": false,
-   "cut": true,
+   "cut": false,
    "ja": "ドン",
-   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. Exactly these Japanese characters and nothing else written anywhere: 「ドン」. Every character correct and complete, in the right order, reading left to right on one line. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ドン (2 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
   },
   {
    "id": "sfx/magic-don",
@@ -33,7 +37,7 @@
    "always": false,
    "cut": false,
    "ja": "ドン",
-   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. Exactly these Japanese characters and nothing else written anywhere: 「ドン」. Every character correct and complete, in the right order, reading left to right on one line. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ドン (2 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
   },
   {
    "id": "sfx/ink-dodon",
@@ -45,9 +49,9 @@
     768
    ],
    "always": false,
-   "cut": true,
+   "cut": false,
    "ja": "ドドン",
-   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. Exactly these Japanese characters and nothing else written anywhere: 「ドドン」. Every character correct and complete, in the right order, reading left to right on one line. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ドドン (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
   },
   {
    "id": "sfx/magic-dodon",
@@ -61,7 +65,7 @@
    "always": false,
    "cut": false,
    "ja": "ドドン",
-   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. Exactly these Japanese characters and nothing else written anywhere: 「ドドン」. Every character correct and complete, in the right order, reading left to right on one line. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ドドン (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
   },
   {
    "id": "sfx/ink-gogogo",
@@ -73,9 +77,9 @@
     768
    ],
    "always": false,
-   "cut": true,
+   "cut": false,
    "ja": "ゴゴゴ",
-   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. Exactly these Japanese characters and nothing else written anywhere: 「ゴゴゴ」. Every character correct and complete, in the right order, reading left to right on one line. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ゴゴゴ (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
   },
   {
    "id": "sfx/magic-gogogo",
@@ -89,7 +93,7 @@
    "always": false,
    "cut": false,
    "ja": "ゴゴゴ",
-   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. Exactly these Japanese characters and nothing else written anywhere: 「ゴゴゴ」. Every character correct and complete, in the right order, reading left to right on one line. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ゴゴゴ (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
   },
   {
    "id": "sfx/ink-babaan",
@@ -101,9 +105,9 @@
     768
    ],
    "always": false,
-   "cut": true,
+   "cut": false,
    "ja": "ババーン",
-   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. Exactly these Japanese characters and nothing else written anywhere: 「ババーン」. Every character correct and complete, in the right order, reading left to right on one line. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ババーン (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
   },
   {
    "id": "sfx/magic-babaan",
@@ -117,7 +121,520 @@
    "always": false,
    "cut": false,
    "ja": "ババーン",
-   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. Exactly these Japanese characters and nothing else written anywhere: 「ババーン」. Every character correct and complete, in the right order, reading left to right on one line. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ババーン (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-kiraan",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "キラーン",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly キラーン (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-kiraan",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "キラーン",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly キラーン (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-zukoo",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ズコー",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ズコー (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-zukoo",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ズコー",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ズコー (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-gaan",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ガーン",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ガーン (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-gaan",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ガーン",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ガーン (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-doki",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ドキッ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ドキッ (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-doki",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ドキッ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ドキッ (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-wakuwaku",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ワクワク",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ワクワク (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-wakuwaku",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ワクワク",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ワクワク (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-shiin",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "シーン",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly シーン (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-shiin",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "シーン",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly シーン (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-zawazawa",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ザワザワ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ザワザワ (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-zawazawa",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ザワザワ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ザワザワ (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-pachipachi",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "パチパチ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly パチパチ (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-pachipachi",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "パチパチ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly パチパチ (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-do",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ドッ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ドッ (2 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-do",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ドッ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ドッ (2 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-hyuu",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ヒュー",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ヒュー (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-hyuu",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ヒュー",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ヒュー (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-pikaan",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ピカーン",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ピカーン (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-pikaan",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ピカーン",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ピカーン (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-jaan",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ジャーン",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ジャーン (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-jaan",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ジャーン",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ジャーン (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-mogumogu",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "もぐもぐ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly もぐもぐ (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-mogumogu",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "もぐもぐ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly もぐもぐ (4 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-suyaa",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "スヤァ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly スヤァ (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-suyaa",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "スヤァ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly スヤァ (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-muki",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ムキッ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ムキッ (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-muki",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ムキッ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ムキッ (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/ink-zowa",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ゾワッ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork. Hand-drawn bold brush-ink katakana/hiragana, very thick confident black strokes with dry-brush texture at the stroke ends, a crisp clean white outline around every letter and a thin black outer keyline, a dynamic forward slant, letters slightly overlapping with energetic size variation, a few short speed strokes behind. Centred with generous empty margin all round. Isolated on a perfectly flat, plain, uniform light grey background (#d4d4d4), no gradient, no shadow on the background. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ゾワッ (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "sfx/magic-zowa",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1152,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "ja": "ゾワッ",
+   "prompt": "A single Japanese manga sound-effect (onomatopoeia) lettering artwork with a magical, luxurious feel. Elegant hand-lettered katakana/hiragana in radiant pale gold to soft lavender light, glowing from within, fine sparkles, tiny four-pointed stars and a few light motes drifting around the letters, a thin glowing rim, refined and premium, never cheap. Centred with generous empty margin all round. Isolated on a perfectly flat pure black background (#000000), nothing else, so it can be added onto a scene with a screen blend. Original lettering design, not copied from any existing manga, anime, game or logo. The word written is exactly ゾワッ (3 characters) and nothing else — no brackets, no quotation marks, no punctuation added. Every character correct and complete, in the right order, reading left to right on one line, the whole word well inside the frame. No other text, no letters, no numbers, no signature, no watermark, no people, no characters, no frame, no panel border."
+  },
+  {
+   "id": "marks/focus-burst",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "prompt": "A manga focus-lines burst: sharp black speed lines radiating inward toward an empty white centre, drawn with ink, the centre clean and empty, the lines tapering, filling a square; isolated on a flat light grey (#d4d4d4) background around the outer edge. No text, no letters, no numbers, no characters, no watermark, no frame. Original design."
+  },
+  {
+   "id": "marks/heart-pop",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "prompt": "A manga heart-pop mark: two small glossy pink hearts popping with three little white sparkle stars and a curved motion line, thick clean black ink outline, cute and stylish; isolated on a flat light grey (#d4d4d4) background. No text, no letters, no numbers, no characters, no watermark, no frame. Original design."
+  },
+  {
+   "id": "marks/exclaim",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "prompt": "A manga surprise mark: one bold slanted exclamation mark with three small impact lines around it, thick black ink with a white outline; isolated on a flat light grey (#d4d4d4) background. No text, no letters, no numbers, no characters, no watermark, no frame. Original design."
+  },
+  {
+   "id": "marks/question",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "prompt": "A manga puzzled mark: one bold tilted question mark with two small swirl lines, thick black ink with a white outline; isolated on a flat light grey (#d4d4d4) background. No text, no letters, no numbers, no characters, no watermark, no frame. Original design."
+  },
+  {
+   "id": "marks/sparkles",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "prompt": "A manga sparkle cluster: four crisp four-pointed sparkle stars of different sizes, white with a thin black ink outline and a soft gold inner tint; isolated on a flat light grey (#d4d4d4) background. No text, no letters, no numbers, no characters, no watermark, no frame. Original design."
   },
   {
    "id": "poses/kimorin/laugh",
@@ -136,6 +653,86 @@
    "prompt": "the same character as the reference image: a small white-masked fox-like mystic with round black sunglasses, blue ear tips and blue face swirls, a hooded dark-red embroidered robe with a blue jewel clasp, a fan of black-and-white feathers behind, white paws with blue pads. Pose: laughing hard, head thrown back, mouth wide open, one paw on his belly. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
   },
   {
+   "id": "poses/kimorin/shock",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 992,
+   "h": 1104,
+   "size": [
+    816,
+    900
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/talk/kimorin/stand.webp"
+   ],
+   "prompt": "the same character as the reference image: a small white-masked fox-like mystic with round black sunglasses, blue ear tips and blue face swirls, a hooded dark-red embroidered robe with a blue jewel clasp, a fan of black-and-white feathers behind, white paws with blue pads. Pose: shocked and jumping back, both paws up, feathers flared, little sweat drops. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
+   "id": "poses/kimorin/facepalm",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 992,
+   "h": 1104,
+   "size": [
+    816,
+    900
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/talk/kimorin/stand.webp"
+   ],
+   "prompt": "the same character as the reference image: a small white-masked fox-like mystic with round black sunglasses, blue ear tips and blue face swirls, a hooded dark-red embroidered robe with a blue jewel clasp, a fan of black-and-white feathers behind, white paws with blue pads. Pose: facepalm: one paw over his sunglasses, head tilted down, exasperated. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
+   "id": "poses/kimorin/thumbsup",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 992,
+   "h": 1104,
+   "size": [
+    816,
+    900
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/talk/kimorin/stand.webp"
+   ],
+   "prompt": "the same character as the reference image: a small white-masked fox-like mystic with round black sunglasses, blue ear tips and blue face swirls, a hooded dark-red embroidered robe with a blue jewel clasp, a fan of black-and-white feathers behind, white paws with blue pads. Pose: a proud thumbs-up with one paw raised, confident little smile. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
+   "id": "poses/kimorin/shy",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 992,
+   "h": 1104,
+   "size": [
+    816,
+    900
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/talk/kimorin/stand.webp"
+   ],
+   "prompt": "the same character as the reference image: a small white-masked fox-like mystic with round black sunglasses, blue ear tips and blue face swirls, a hooded dark-red embroidered robe with a blue jewel clasp, a fan of black-and-white feathers behind, white paws with blue pads. Pose: shy: paws together in front of the robe, head tilted, a light blush on the mask. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
+   "id": "poses/kimorin/point",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 992,
+   "h": 1104,
+   "size": [
+    816,
+    900
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/talk/kimorin/stand.webp"
+   ],
+   "prompt": "the same character as the reference image: a small white-masked fox-like mystic with round black sunglasses, blue ear tips and blue face swirls, a hooded dark-red embroidered robe with a blue jewel clasp, a fan of black-and-white feathers behind, white paws with blue pads. Pose: a dramatic point straight at the viewer with one arm extended, robe swirling, very theatrical. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
    "id": "poses/mikie/laugh",
    "model": "bytedance:seedream@5.0-pro",
    "w": 864,
@@ -152,6 +749,86 @@
    "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly). Pose: laughing hard, mouth wide open, leaning back, the hook raised. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
   },
   {
+   "id": "poses/mikie/shock",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 864,
+   "h": 1280,
+   "size": [
+    690,
+    1020
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp"
+   ],
+   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly). Pose: shocked and jumping back, both arms up, mouth open. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
+   "id": "poses/mikie/facepalm",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 864,
+   "h": 1280,
+   "size": [
+    690,
+    1020
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp"
+   ],
+   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly). Pose: facepalm: the back of her hook against her forehead, exasperated. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
+   "id": "poses/mikie/thumbsup",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 864,
+   "h": 1280,
+   "size": [
+    690,
+    1020
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp"
+   ],
+   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly). Pose: proudly raising the shining hook high like a thumbs-up, big grin. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
+   "id": "poses/mikie/shy",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 864,
+   "h": 1280,
+   "size": [
+    690,
+    1020
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp"
+   ],
+   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly). Pose: shy: shoulders up, head tilted, a light blush, a small smile. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
+   "id": "poses/mikie/point",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 864,
+   "h": 1280,
+   "size": [
+    690,
+    1020
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp"
+   ],
+   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly). Pose: a dramatic point at the viewer with the hook, the gatling arm swung back, very theatrical. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
    "id": "poses/misako/laugh",
    "model": "bytedance:seedream@5.0-pro",
    "w": 800,
@@ -166,6 +843,86 @@
     "apps/web/public/onboarding/misako.webp"
    ],
    "prompt": "the same character as the reference image: a slim elegant elderly woman with black hair in a bun, black sunglasses, a long burgundy wool coat, a black top and trousers, long pearl necklaces, a small gold brooch and black shoes. Pose: laughing hard with a hand at her mouth, shoulders shaking, elegant. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
+   "id": "poses/misako/shock",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 800,
+   "h": 1360,
+   "size": [
+    600,
+    1020
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/onboarding/misako.webp"
+   ],
+   "prompt": "the same character as the reference image: a slim elegant elderly woman with black hair in a bun, black sunglasses, a long burgundy wool coat, a black top and trousers, long pearl necklaces, a small gold brooch and black shoes. Pose: shocked and leaning back, one hand at her pearls, eyebrows up. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
+   "id": "poses/misako/facepalm",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 800,
+   "h": 1360,
+   "size": [
+    600,
+    1020
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/onboarding/misako.webp"
+   ],
+   "prompt": "the same character as the reference image: a slim elegant elderly woman with black hair in a bun, black sunglasses, a long burgundy wool coat, a black top and trousers, long pearl necklaces, a small gold brooch and black shoes. Pose: facepalm: one hand over her forehead, tired, elegant. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
+   "id": "poses/misako/thumbsup",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 800,
+   "h": 1360,
+   "size": [
+    600,
+    1020
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/onboarding/misako.webp"
+   ],
+   "prompt": "the same character as the reference image: a slim elegant elderly woman with black hair in a bun, black sunglasses, a long burgundy wool coat, a black top and trousers, long pearl necklaces, a small gold brooch and black shoes. Pose: a cool thumbs-up with one hand, a small confident smile. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
+   "id": "poses/misako/shy",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 800,
+   "h": 1360,
+   "size": [
+    600,
+    1020
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/onboarding/misako.webp"
+   ],
+   "prompt": "the same character as the reference image: a slim elegant elderly woman with black hair in a bun, black sunglasses, a long burgundy wool coat, a black top and trousers, long pearl necklaces, a small gold brooch and black shoes. Pose: shy: hands together, head tilted, a light blush. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
+   "id": "poses/misako/point",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 800,
+   "h": 1360,
+   "size": [
+    600,
+    1020
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "apps/web/public/onboarding/misako.webp"
+   ],
+   "prompt": "the same character as the reference image: a slim elegant elderly woman with black hair in a bun, black sunglasses, a long burgundy wool coat, a black top and trousers, long pearl necklaces, a small gold brooch and black shoes. Pose: a dramatic point at the viewer with one arm extended, coat swirling, very theatrical. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
   }
  ]
 }

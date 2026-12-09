@@ -21,8 +21,9 @@ SFX = [
 
 RULES = (
     'Original lettering design, not copied from any existing manga, anime, game or logo. '
-    'Exactly these Japanese characters and nothing else written anywhere: 「{t}」. Every character correct and complete, '
-    'in the right order, reading left to right on one line. No other text, no letters, no numbers, no signature, no watermark, '
+    'The word written is exactly {t} ({n} characters) and nothing else — no brackets, no quotation marks, no punctuation '
+    'added. Every character correct and complete, in the right order, reading left to right on one line, the whole word '
+    'well inside the frame. No other text, no letters, no numbers, no signature, no watermark, '
     'no people, no characters, no frame, no panel border.'
 )
 
@@ -118,13 +119,13 @@ items = []
 sfx = SFX[:4] if PILOT else SFX
 for sid, t in sfx:
     items.append({'id': f'sfx/ink-{sid}', 'model': 'bytedance:seedream@5.0-flash', 'w': 1536, 'h': 1024, 'size': [1152, 768],
-                  'always': False, 'cut': True, 'ja': t, 'prompt': INK + RULES.format(t=t)})
+                  'always': False, 'cut': False, 'ja': t, 'prompt': INK + RULES.format(t=t, n=len(t))})
     items.append({'id': f'sfx/magic-{sid}', 'model': 'bytedance:seedream@5.0-flash', 'w': 1536, 'h': 1024, 'size': [1152, 768],
-                  'always': False, 'cut': False, 'ja': t, 'prompt': MAGIC + RULES.format(t=t)})
+                  'always': False, 'cut': False, 'ja': t, 'prompt': MAGIC + RULES.format(t=t, n=len(t))})
 if not PILOT:
     for mid, p in MARKS:
         items.append({'id': f'marks/{mid}', 'model': 'bytedance:seedream@5.0-flash', 'w': 1024, 'h': 1024, 'size': [768, 768],
-                      'always': False, 'cut': True, 'prompt': p + MARK_RULES})
+                      'always': False, 'cut': False, 'prompt': p + MARK_RULES})
 for cid, c in POSES.items():
     names = ['laugh'] if PILOT else list(c['poses'])
     for pid in names:
@@ -140,7 +141,8 @@ queue = {
     'note': '依頼主 2026-12-09：チャットの演出 第3弾の素材（手書きの効果音文字・ストーリーキャラの追加ポーズ）。描き直しは redo に id を足す。',
     'dir': '../../../design/cast/talk-pack',
     'always': '',
-    'redo': [],
+    # the pilot's three drew 「」 around the word
+    'redo': ['sfx/ink-dodon', 'sfx/magic-dodon', 'sfx/magic-don'],
     'ledger': 'design/cast/talk-pack/costs.md',
     'budgetYen': 900,
     'expectYen': 6,
