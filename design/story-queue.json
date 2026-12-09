@@ -768,6 +768,24 @@
     "design/story/refs/bg/hqgate.jpg"
    ],
    "prompt": "Same place and light as the reference: in front of the great headquarters gate at sunset under clouds. A different angle: a side view along the gate wall and a stone path, warm sunset light. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-earth-k",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/bg/earth.jpg"
+   ],
+   "prompt": "Exactly the same place, palette and art style as the reference: the Earth temple, a vast dark cosmic hall of black stone and glowing gold lines, starry night sky inside, golden astrolabe and armillary spheres on pedestals, tall dark pillars with golden lamps, a polished black floor reflecting gold circular star-chart patterns. A different angle: a closer view toward one side of the hall, a big golden armillary sphere on a pedestal and gold-lit pillars behind, the glowing golden Earth with orbit rings partly visible high in the corner. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces, no black sphere, no orb with eyes. Painterly high-quality anime film background, vertical 9:16, eye-level camera, depth, open space in the middle for a character. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-earth-o",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/bg/earth.jpg"
+   ],
+   "prompt": "Exactly the same place, palette and art style as the reference: the Earth temple, a vast dark cosmic hall of black stone and glowing gold lines, starry night sky inside, golden astrolabe and armillary spheres on pedestals, tall dark pillars with golden lamps, a polished black floor reflecting gold circular star-chart patterns. A different angle: looking down the long hall between rows of golden lamps and armillary spheres toward the far end, gold star-chart circles on the floor, the golden Earth with rings glowing far away above. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces, no black sphere, no orb with eyes. Painterly high-quality anime film background, vertical 9:16, eye-level camera, depth, open space in the middle for a character. Absolutely no text, letters, logos or watermark."
   }
  ],
  "run": 1
