@@ -573,6 +573,21 @@
         "apps/web/public/onboarding/obolon.webp"
       ],
       "prompt": "The same colossal tree made of countless lines of light inside a white-gold world of light, but now at the heart of the tree a perfectly round pitch-black sphere (the attached black round character, eyes closed) covers the brightest core, so only a brilliant golden ring of light remains around it like a total solar eclipse. Golden light particles fall slowly like snow, the tree's light branches spread across the whole sky connecting to eight small distant planets. Divine, sacred, breathtaking, cinematic, soft painterly anime illustration, vertical composition. Absolutely no text, letters or watermark."
+    },
+    {
+      "id": "sun-black-sphere",
+      "size": "1152x2048",
+      "n": 2,
+      "refs": [
+        "apps/web/public/onboarding/md2-landing.jpg"
+      ],
+      "prompt": "A colossal, perfectly round, mysterious pitch-black sphere, the size of a building, floating silently just above a launch pad like the reference picture at night. The sphere is pure deep black like a void, with only a faint thin halo of white-gold light along its rim, and a few tiny light particles drifting around it. Mystical, sacred, eerie and beautiful, starry night sky, cinematic lighting, vertical composition, soft painterly anime illustration matching the reference. No face, no eyes, no mouth, no windows, no engines, no thrusters, no machinery on the sphere. Absolutely no text, letters or watermark."
+    },
+    {
+      "id": "sun-black-sphere-inside",
+      "size": "1152x2048",
+      "n": 2,
+      "prompt": "Inside a colossal mysterious black sphere: a vast quiet darkness like deep space, a floor of faint dark mirror-like glass, countless tiny distant stars all around, and ahead a soft growing white-gold glow of the approaching sun seeping through the darkness. Mystical, calm, sacred, cinematic, vertical composition, soft painterly anime illustration. No people. No face, no eyes, no mouth, no windows, no engines, no thrusters, no machinery on the sphere. Absolutely no text, letters or watermark."
     }
   ],
   "run": 1
