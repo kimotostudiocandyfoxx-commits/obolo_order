@@ -70603,10 +70603,70 @@
         "design/mv-art/ref/app/planet-sun.jpg"
       ],
       "prompt": "Keep the first reference image's rocket cabin EXACTLY: the same luxurious futuristic neon interior design, the same cyan and magenta neon light strips, dark polished metal and black marble, the same conveyor-belt sushi counter details, the same cinematic lighting and the same detailed realistic CG art style. Show the window beyond the neon conveyor-belt sushi counter in the foreground. Through the window, the destination planet is close and large: the SUN: a blazing white-gold star with curling flames filling the window with brilliant light, matching the second reference picture. The rest of space is deep and starry. Remove every person and character: the cabin is empty, no fox, no people, no creatures. Vertical 9:16 phone composition. No text, no letters, no numbers, no logos, no watermark, no frame."
+    },
+    {
+      "id": "appsb/kaiser-sheet",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 2560,
+      "h": 1440,
+      "size": [
+        1280,
+        720
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/ref/app/kaiser-src.jpg"
+      ],
+      "prompt": "The character is DAIKON KAISER, exactly as in the reference image: a tall humanoid daikon-radish emperor. Head: a pale cream daikon radish with fine dark speckles and wrinkled texture, a crown of long feathery green daikon leaves sprouting upward from the top of the head, fierce glowing amber-orange eyes under deep frowning brows, a wide mouth full of sharp white fangs. Body: a tall man's body in a long white high-collared imperial coat with gold trim, gold embroidery, gold buttons and many draped gold chains, a black waistcoat, a dark shirt and a red patterned tie, dark trousers and polished black shoes; his hands are pale cream daikon-textured with gold rings. Keep the exact same face, leaves, costume and realistic, highly detailed dark-fantasy CG style as the reference. He is NOT holding chopsticks, sushi or anything: his hands are empty. Character reference turnaround sheet on a plain flat light grey background: four full-body views of the same character standing side by side at the same height — front view, three-quarter view, side profile, back view. Neutral standing pose, arms relaxed at his sides. The whole body from the leaf tips to the shoes is visible in every view, nothing cropped, even soft studio lighting. No text, no letters, no numbers, no labels, no logos, no watermark, no frame."
+    },
+    {
+      "id": "appsb/kaiser-talk",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        720,
+        1280
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/ref/app/kaiser-src.jpg"
+      ],
+      "prompt": "The character is DAIKON KAISER, exactly as in the reference image: a tall humanoid daikon-radish emperor. Head: a pale cream daikon radish with fine dark speckles and wrinkled texture, a crown of long feathery green daikon leaves sprouting upward from the top of the head, fierce glowing amber-orange eyes under deep frowning brows, a wide mouth full of sharp white fangs. Body: a tall man's body in a long white high-collared imperial coat with gold trim, gold embroidery, gold buttons and many draped gold chains, a black waistcoat, a dark shirt and a red patterned tie, dark trousers and polished black shoes; his hands are pale cream daikon-textured with gold rings. Keep the exact same face, leaves, costume and realistic, highly detailed dark-fantasy CG style as the reference. He is NOT holding chopsticks, sushi or anything: his hands are empty. Full-body portrait, facing the viewer at a slight three-quarter angle, standing tall and proud, mouth open as if speaking a grand line, showing his fangs, one hand raised in a commanding gesture, the other relaxed. Plain flat pure white background, even studio lighting, the whole body from the leaf tips to the shoes visible with space around it, nothing cropped. No text, no letters, no numbers, no labels, no logos, no watermark, no frame."
+    },
+    {
+      "id": "appsb/kaiser-calm",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        720,
+        1280
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/ref/app/kaiser-src.jpg"
+      ],
+      "prompt": "The character is DAIKON KAISER, exactly as in the reference image: a tall humanoid daikon-radish emperor. Head: a pale cream daikon radish with fine dark speckles and wrinkled texture, a crown of long feathery green daikon leaves sprouting upward from the top of the head, fierce glowing amber-orange eyes under deep frowning brows, a wide mouth full of sharp white fangs. Body: a tall man's body in a long white high-collared imperial coat with gold trim, gold embroidery, gold buttons and many draped gold chains, a black waistcoat, a dark shirt and a red patterned tie, dark trousers and polished black shoes; his hands are pale cream daikon-textured with gold rings. Keep the exact same face, leaves, costume and realistic, highly detailed dark-fantasy CG style as the reference. He is NOT holding chopsticks, sushi or anything: his hands are empty. Full-body portrait, facing the viewer, standing tall with a dignified grim expression, mouth closed in a thin smirk, both hands relaxed, one resting on his chest. Plain flat pure white background, even studio lighting, the whole body from the leaf tips to the shoes visible with space around it, nothing cropped. No text, no letters, no numbers, no labels, no logos, no watermark, no frame."
+    },
+    {
+      "id": "appsb/kaiser-bust",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1440,
+      "h": 1440,
+      "size": [
+        720,
+        720
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/ref/app/kaiser-src.jpg"
+      ],
+      "prompt": "The character is DAIKON KAISER, exactly as in the reference image: a tall humanoid daikon-radish emperor. Head: a pale cream daikon radish with fine dark speckles and wrinkled texture, a crown of long feathery green daikon leaves sprouting upward from the top of the head, fierce glowing amber-orange eyes under deep frowning brows, a wide mouth full of sharp white fangs. Body: a tall man's body in a long white high-collared imperial coat with gold trim, gold embroidery, gold buttons and many draped gold chains, a black waistcoat, a dark shirt and a red patterned tie, dark trousers and polished black shoes; his hands are pale cream daikon-textured with gold rings. Keep the exact same face, leaves, costume and realistic, highly detailed dark-fantasy CG style as the reference. He is NOT holding chopsticks, sushi or anything: his hands are empty. Bust portrait from the chest up, facing the viewer, fierce grin showing his fangs, eyes glowing. Plain flat pure white background, even studio lighting, the leaves fully visible, nothing cropped. No text, no letters, no numbers, no labels, no logos, no watermark, no frame."
     }
   ],
   "redo": [],
   "only": [
-    "appsb/rocket-"
+    "appsb/kaiser-"
   ]
 }
