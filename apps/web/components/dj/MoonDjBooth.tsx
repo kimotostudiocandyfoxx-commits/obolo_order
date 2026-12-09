@@ -272,7 +272,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
               aria-pressed={onAirNow}
               data-testid="onair-button"
               className="grid h-[54px] w-[54px] place-items-center rounded-full transition-transform active:scale-95 disabled:opacity-50"
-              style={{ ...neon(onAirNow ? '#ff3355' : NEON.orange, onAirNow, 1 + level * 0.6), borderWidth: 2, background: onAirNow ? 'radial-gradient(circle at 40% 32%, #ff8b9a, #d9203a 60%, #6d0a17)' : 'rgba(10,10,18,.75)' }}
+              style={{ ...neon(onAirNow ? '#ff3355' : NEON.orange, onAirNow, 1 + level * 0.6), background: onAirNow ? 'radial-gradient(circle at 40% 32%, #ff8b9a, #d9203a 60%, #6d0a17)' : 'rgba(10,10,18,.75)' }}
             >
               {onAirNow ? <span className="h-4 w-4 rounded-[4px] bg-white" /> : <span className="text-[9px] font-black tracking-[.1em]" style={{ fontFamily: FONT_NUM }}>ON AIR</span>}
             </button>
@@ -281,7 +281,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
           {/* top-left (under ✕): {bati} the co-host, his line, and the kororin pads */}
           <div className="fixed left-[calc(8px+env(safe-area-inset-left))] top-[calc(34px+env(safe-area-inset-top))] z-[320] flex flex-col items-start gap-1.5 portrait:hidden">
             <div className="flex items-start gap-1.5">
-              <span className="grid h-[46px] w-[46px] place-items-center overflow-hidden rounded-full" style={{ ...neon(NEON.violet, !!bubble, 0.8), borderWidth: 1.5, background: 'rgba(10,10,18,.75)', animation: bubble ? 'mdbTalk .32s ease-in-out infinite alternate' : undefined }} data-testid="cohost">
+              <span className="grid h-[46px] w-[46px] place-items-center overflow-hidden rounded-full" style={{ ...neon(NEON.violet, !!bubble, 0.8), background: 'rgba(10,10,18,.75)', animation: bubble ? 'mdbTalk .32s ease-in-out infinite alternate' : undefined }} data-testid="cohost">
                 {batiPic ? <img src={batiPic} alt="バティ" className="h-[42px] w-[42px] object-contain" /> : <span className="text-[10px] text-white/80">バティ</span>}
               </span>
               {bubble && (
@@ -293,7 +293,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
             {pads.length > 0 && (
               <div className="flex gap-1">
                 {pads.map((p) => (
-                  <button key={p.id} type="button" onPointerDown={() => void firePad(p)} className="h-[30px] max-w-[64px] truncate rounded-md px-1.5 text-[9.5px] font-bold" style={{ ...neon(NEON.blue, hit === p.id, 0.7), borderWidth: 1, background: 'rgba(10,10,18,.75)' }} data-testid="kororin-pad">
+                  <button key={p.id} type="button" onPointerDown={() => void firePad(p)} className="h-[30px] max-w-[64px] truncate rounded-md px-1.5 text-[9.5px] font-bold" style={{ ...neon(NEON.blue, hit === p.id, 0.7), background: 'rgba(10,10,18,.75)' }} data-testid="kororin-pad">
                     {p.label}
                   </button>
                 ))}
@@ -314,7 +314,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
 function Done({ title, seconds, onFly, onKeep, onAgain }: { title: string; seconds: number; onFly?: () => void; onKeep: () => void; onAgain: () => void }) {
   const btn = (label: string, on: (() => void) | undefined, color: string, lit = false): ReactNode =>
     on && (
-      <button type="button" onClick={on} className="h-11 min-w-[112px] rounded-full px-5 text-[14px] font-bold" style={{ ...neon(color, lit, 1.1), borderWidth: 2 }}>
+      <button type="button" onClick={on} className="h-11 min-w-[112px] rounded-full px-5 text-[14px] font-bold" style={neon(color, lit, 1.1)}>
         {label}
       </button>
     );

@@ -93,14 +93,16 @@ function rowLayout(look: TalismanLook, tags: SpellTag[], maxW: number, old?: boo
  * overlapping. Returns the arch in layout px (y down, 0 = its top; `pivot` = the circle's centre).
  */
 export function arcLayout(look: TalismanLook, tags: SpellTag[], width: number): FloatLayout {
-  const maxHalf = Math.max(120, width / 2 - 14);
+  // a wide screen keeps the charms between {bati} and the member (they stand at the sides): never wider than this
+  const maxHalf = Math.max(120, Math.min(width / 2 - 14, 236));
   const order = [...tags].sort((a, b) => (charmTier(a.group) === charmTier(b.group) ? 0 : charmTier(a.group) === 'key' ? -1 : 1));
-  const attempt = (tierOf: (t: SpellTag) => CharmSize, spanDeg: number, maxRings: number): FloatLayout | null => {
+  const attempt = (tierOf: (t: SpellTag) => CharmSize, spanDeg: number, maxRings: number, r0: number): FloatLayout | null => {
     const items = order.map((t) => ({ t, size: tierOf(t), ...charmSize(look, t.ja, tierOf(t)) }));
     const gap = 6;
-    const span = (spanDeg * Math.PI) / 180;
+    // a larger circle is a shallower arch (its ends must not sink onto the people below)
+    const span = (Math.min(spanDeg, r0 > 100 ? 92 : spanDeg) * Math.PI) / 180;
     const rings: { r: number; items: typeof items; len: number; h: number }[] = [];
-    let r = 92;
+    let r = r0;
     let k = 0;
     while (k < items.length) {
       const ring: (typeof rings)[number] = { r, items: [], len: 0, h: 0 };
@@ -136,7 +138,7 @@ export function arcLayout(look: TalismanLook, tags: SpellTag[], width: number): 
         cum += it.w + gap;
         const x = ring.r * Math.cos(a);
         const y = ring.r * Math.sin(a);
-        const rot = Math.max(-12, Math.min(12, (((a + Math.PI / 2) * 180) / Math.PI) * 0.3));
+        const rot = Math.max(-16, Math.min(16, (((a + Math.PI / 2) * 180) / Math.PI) * 0.42));
         at.set(it.t.en, { x, y, w: it.w, h: it.h, row: ri, size: it.size, rot });
         // a leaning charm's corners reach a little further
         const ex = Math.abs(Math.sin((rot * Math.PI) / 180)) * it.h * 0.5;
@@ -167,12 +169,15 @@ export function arcLayout(look: TalismanLook, tags: SpellTag[], width: number): 
     [(t) => (key(t) === 'key' ? 'detail' : 'mini'), 160, 5],
     [() => 'mini', 170, 6],
   ];
-  for (const [tier, span, rings] of plans) {
-    const l = attempt(tier, span, rings);
-    if (l) return l;
-  }
+  // the circle's size: a phone's first, a wide screen's (landscape, iPad) larger ones before any word is made smaller
+  const radii = [92, ...[0.42, 0.55, 0.68].map((k) => Math.round(maxHalf * k)).filter((r) => r > 110)];
+  for (const [tier, span, rings] of plans)
+    for (const r0 of radii) {
+      const l = attempt(tier, span, rings, r0);
+      if (l) return l;
+    }
   // the last resort: rows of minis (the caller shrinks it to fit)
-  return rowLayout(look, tags, width - 28, false, () => 'mini');
+  return rowLayout(look, tags, maxHalf * 2, false, () => 'mini');
 }
 
 /**

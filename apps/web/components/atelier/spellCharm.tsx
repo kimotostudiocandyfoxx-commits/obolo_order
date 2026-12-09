@@ -301,7 +301,7 @@ export function SpellCharm({ look, tag, mode, delay, tilt, gold, onRemove, size 
 
 /**
  * A 霊符 (books), v2: the paper talisman laid flat (client 2026-12-09: every spell horizontal — translations do not read
- * downwards): a gold-foil frame, 勅令 small at the head (left), the word in red ink, the 月 seal at the tail (right)
+ * downwards): a gold-foil frame, the 月 seal and 勅令 small at the head (left, clear of the ×), the word in red ink
  */
 function PaperCharm({ tag, mode, delay, tilt, onRemove, sz }: { tag: SpellTag; mode: CharmMode; delay: number; tilt: number; onRemove?: () => void; sz: (typeof TIER)[CharmSize] }) {
   const skin = CHARM_SKIN.reifu;
@@ -320,16 +320,20 @@ function PaperCharm({ tag, mode, delay, tilt, onRemove, sz }: { tag: SpellTag; m
           <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(115deg, transparent 38%, rgba(255,255,255,.9) 50%, transparent 62%)', backgroundSize: '260% 100%', mixBlendMode: 'overlay', animation: `cs-sheen ${7 + (seed % 5) * 0.5}s ease-in-out ${delay + 600}ms infinite` }} />
           <span className="relative flex items-center" style={{ height: sz.h - 2.6, gap: sz.gap - 1, paddingLeft: sz.pl - 2, paddingRight: sz.pl - 2, clipPath: facet(3), background: skin.field }}>
             <span aria-hidden className="pointer-events-none absolute inset-[2.4px]" style={{ clipPath: facet(2), boxShadow: `inset 0 0 0 .8px ${skin.line}` }} />
-            <span className="relative block whitespace-nowrap leading-none" style={{ fontSize: Math.max(7, sz.font * 0.46), fontFamily: face('reifu'), color: skin.ink.color, opacity: 0.85 }}>
-              勅令
+            <span className="relative grid shrink-0 place-items-center leading-none text-[#fbe6a4]" style={{ width: sz.ring * 0.72, height: sz.ring * 0.72, fontSize: sz.ring * 0.46, background: '#c21d10', rotate: `${(seed % 7) - 3}deg`, fontFamily: face('reifu'), opacity: 0.92 }}>
+              月
             </span>
+            {/* a long spell's small papers keep only the seal (room for the words) */}
+            {sz !== TIER.mini && (
+              <span className="relative block whitespace-nowrap leading-none" style={{ fontSize: Math.max(7, sz.font * 0.46), fontFamily: face('reifu'), color: skin.ink.color, opacity: 0.85 }}>
+                勅令
+              </span>
+            )}
             <span aria-hidden className="relative block w-[1.4px] self-stretch" style={{ margin: '5px 0', background: skin.ink.color, opacity: 0.6 }} />
             <span className="relative whitespace-nowrap pt-[1px] leading-none tracking-[.06em]" style={{ fontSize: sz.font, fontFamily: face('reifu'), color: skin.ink.color, filter: skin.ink.shadow }}>
               {tag.ja}
             </span>
-            <span className="relative grid shrink-0 place-items-center leading-none text-[#fbe6a4]" style={{ width: sz.ring * 0.72, height: sz.ring * 0.72, fontSize: sz.ring * 0.46, background: '#c21d10', rotate: `${(seed % 7) - 3}deg`, fontFamily: face('reifu'), opacity: 0.92 }}>
-              月
-            </span>
+
           </span>
         </span>
       </span>
@@ -345,6 +349,6 @@ export function charmSize(look: TalismanLook, ja: string, size: CharmSize = 'det
   const z = TIER[size];
   // a wide letter (kanji/kana) is about 1.08 em with the tracking; Latin letters (a translation) about .62 em
   const em = [...ja].reduce((a, c) => a + (/[\u3000-\u9fff\uff00-\uffef]/.test(c) ? 1.08 : 0.62), 0) || n;
-  if (look === 'reifu') return { w: Math.round(z.pl * 2 + z.font * em + z.font * 0.46 * 2.1 + z.ring * 0.72 + z.gap * 3 + 12), h: z.h + 10 };
+  if (look === 'reifu') return { w: Math.round(z.pl * 2 + z.font * em + (size === 'mini' ? 0 : z.font * 0.46 * 2.1 + z.gap) + z.ring * 0.72 + z.gap * 2 + 12), h: z.h + 10 };
   return { w: Math.round(z.pl + z.pr + z.ring + z.gap + z.font * em + 9), h: z.h + 10 };
 }
