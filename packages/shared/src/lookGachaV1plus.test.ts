@@ -15,11 +15,11 @@ describe('own-look gacha v1plus (client 2026-12-09)', () => {
       }
     expect(gachaArchetype('saturn-p-m-vinylcoat')?.planet).toBe('saturn');
   });
-  it('mix takes four of each lean; an uncurated planet keeps its v1 archetypes', () => {
+  it('mix takes four of each lean; every planet is curated now (2026-12-09: the other seven too)', () => {
     const m = gachaV1plusArchetypesOf('earth', 'mix');
     expect(m).toHaveLength(8);
     expect(m.filter((a) => a.id.includes('-p-m-'))).toHaveLength(4);
-    expect(gachaV1plusArchetypesOf('mars', 'cool').every((a) => !a.id.includes('-p-'))).toBe(true);
+    for (const p of ['mercury', 'venus', 'mars', 'jupiter', 'uranus', 'pluto', 'neptune']) for (const lean of ['cool', 'cute'] as const) expect(gachaV1plusArchetypesOf(p, lean).filter((a) => a.id.includes('-p-')), p + lean).toHaveLength(8);
   });
   it('no role name is shown (the name and the line), and a design never shares its key with a costume colour it holds', () => {
     const roles = /魔王|門番|神官|執事|巫女|ゲーマー|勇者|新人|職人|用心棒|ラッパー|ダンサー|庭師|騎士|学者|アイドル/;

@@ -371,7 +371,7 @@ describe('{name} の姿 — the planet gacha (D03-S004, client 2026-12-01)', () 
     expect((v2.user.onboardingJson as Record<string, string>)[LOOK_ANIMAL_KEY]).toBeUndefined();
   });
 
-  it('client 2026-12-09 (LOOK_GEN=v1plus): the curated designs of the lean, the colour as an accent only, places 0–7; a planet not curated yet keeps v1', async () => {
+  it('client 2026-12-09 (LOOK_GEN=v1plus): the curated designs of the lean, the colour as an accent only, places 0–7; every planet is curated now (the other seven, 2026-12-09)', async () => {
     const t = make({ gen: 'v1plus' });
     expect(t.s.gachaGen()).toBe('v1plus');
     const r = await t.s.gacha('u', { wish: '黒髪の高校生', planet: 'saturn', colour: 'red', lean: 'cool' }, 'https://x');
@@ -386,10 +386,11 @@ describe('{name} の姿 — the planet gacha (D03-S004, client 2026-12-01)', () 
     const rm = await m.s.gacha('u', { wish: '旅人', planet: 'earth', colour: 'white', lean: 'mix' }, 'https://x');
     expect(rm.candidates.filter((c) => c.archetype.startsWith('earth-p-m-'))).toHaveLength(4);
     expect(rm.candidates.filter((c) => c.archetype.startsWith('earth-p-f-'))).toHaveLength(4);
-    // a planet with no curated designs yet: its v1 archetypes and the v1 prompt
+    // the other seven planets are curated too (2026-12-09): Mars gives its own v1plus designs
     const v = make({ gen: 'v1plus' });
-    const rv = await v.s.gacha('u', { wish: '旅人', planet: 'mars', colour: 'red' }, 'https://x');
-    expect(rv.candidates.map((c) => c.archetype)).toEqual(gachaArchetypesOf('mars').map((a) => a.id));
+    const rv = await v.s.gacha('u', { wish: '旅人', planet: 'mars', colour: 'red', lean: 'cool' }, 'https://x');
+    expect(rv.candidates.map((c) => c.archetype)).toEqual(gachaV1plusArchetypesOf('mars', 'cool').map((a) => a.id));
+    expect(rv.candidates.every((c) => c.archetype.startsWith('mars-p-m-'))).toBe(true);
   });
 
   it('a photo is the reference of all 8; refused for an account whose photo may not be used (the words instead)', async () => {

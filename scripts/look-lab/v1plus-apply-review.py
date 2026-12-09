@@ -9,8 +9,9 @@ import json
 import re
 
 P = "packages/shared/src/lookGachaV1plus.ts"
+# the other seven planets (2026-12-09) are listed in their own file, same d(...) lines
+FILES = [P, "packages/shared/src/lookGachaV1plusMore.ts"]
 review = json.load(open("design/cast/look-v1plus/review.json"))
-src = open(P).read()
 n = 0
 
 
@@ -24,6 +25,8 @@ def fix(m):
     return m.group(1) + ("true" if review[did]["keep"] else "false")
 
 
-src = re.sub(r"(d\('(\w+)', '(cool|cute)', '(\w+)', '[^']*', '[^']*', )(true|false)", fix, src)
-open(P, "w").write(src)
+for f in FILES:
+    src = open(f).read()
+    src = re.sub(r"(d\('(\w+)', '(cool|cute)', '(\w+)', '[^']*', '[^']*', )(true|false)", fix, src)
+    open(f, "w").write(src)
 print(f"{n} verdicts applied")

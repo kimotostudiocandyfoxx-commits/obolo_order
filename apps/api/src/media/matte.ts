@@ -45,6 +45,11 @@ export const MATTE = {
    * half-transparent pixels (where the hair's grey / key-tinted fringe sits) keep only this share of their alpha
    */
   CHOKE_KEEP: 0.45,
+  /** a floor shadow in a darker shade of the key (dropKeyShade): its key-ness at least this … */
+  SHADE_KEYNESS: 20,
+  /** … and this share of its brightest channel, in the lowest SHADE_BAND of the figure's height */
+  SHADE_SHARE: 0.6,
+  SHADE_BAND: 0.25,
 } as const;
 
 // --- 1. the key colour of a picture ------------------------------------------------------------------------------------
@@ -573,10 +578,78 @@ export function chokeRim(alpha: Float32Array, W: number, H: number, keep: number
   return out;
 }
 
+/**
+ * client 2026-12-09: a floor shadow painted in a darker shade of the key (a dark-green blot at the feet) that the model
+ * kept as figure goes — pixels in the lowest SHADE_BAND of the figure whose hue is the key's (key-ness at least
+ * SHADE_KEYNESS and SHADE_SHARE of their brightest channel), reached from the transparent part through such pixels.
+ * `px`: RGBA (the decontaminated colours). A plain (non-key) background changes nothing.
+ */
+export function dropKeyShade(px: Uint8Array, alpha: Float32Array, W: number, H: number, bg: Rgb): Float32Array {
+  const ch = isChroma(bg) ? keyChannels(bg) : null;
+  if (!ch) return alpha;
+  let top = -1;
+  let bot = -1;
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (alpha[y * W + x] > 0.5) {
+        if (top < 0) top = y;
+        bot = y;
+        break;
+      }
+  if (top < 0) return alpha;
+  const y0 = Math.floor(bot - MATTE.SHADE_BAND * (bot - top));
+  const cand = new Uint8Array(W * H);
+  let any = false;
+  for (let y = Math.max(0, y0); y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (alpha[i] <= 0.02) continue;
+      const k = keyness(px, i * 4, ch);
+      const mx = Math.max(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]);
+      if (k >= MATTE.SHADE_KEYNESS && k >= MATTE.SHADE_SHARE * mx) {
+        cand[i] = 1;
+        any = true;
+      }
+    }
+  if (!any) return alpha;
+  const out = alpha.slice();
+  const stack: number[] = [];
+  const open = (x: number, y: number) => x < 0 || y < 0 || x >= W || y >= H || alpha[y * W + x] < 0.05;
+  for (let i = 0; i < W * H; i++) {
+    if (!cand[i]) continue;
+    const x = i % W;
+    const y = (i - x) / W;
+    let edge = false;
+    for (let dy = -1; dy <= 1 && !edge; dy++) for (let dx = -1; dx <= 1; dx++) if (open(x + dx, y + dy)) { edge = true; break; }
+    if (edge) {
+      cand[i] = 2;
+      stack.push(i);
+    }
+  }
+  while (stack.length) {
+    const i = stack.pop()!;
+    out[i] = 0;
+    const x = i % W;
+    const y = (i - x) / W;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx;
+        const yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const j = yy * W + xx;
+        if (cand[j] === 1) {
+          cand[j] = 2;
+          stack.push(j);
+        }
+      }
+  }
+  return out;
+}
+
 export function matteCut(px: Uint8Array, W: number, H: number, m: Uint8Array, bg: Rgb): MatteInfo {
   const raw = px.slice();
   const r = refineMatte(px, W, H, m, bg);
-  const a = chokeRim(decontaminate(px, r.alpha, W, H, bg), W, H);
+  const a = chokeRim(dropKeyShade(px, decontaminate(px, r.alpha, W, H, bg), W, H, bg), W, H);
   for (let i = 0; i < W * H; i++) px[i * 4 + 3] = Math.round(Math.min(1, Math.max(0, a[i])) * 255);
   const fixed = fixOverUnmix(raw, px, W, H, bg);
   const af = new Float32Array(W * H);
