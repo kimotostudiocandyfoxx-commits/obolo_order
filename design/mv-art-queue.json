@@ -70605,12 +70605,7 @@
       "prompt": "Keep the first reference image's rocket cabin EXACTLY: the same luxurious futuristic neon interior design, the same cyan and magenta neon light strips, dark polished metal and black marble, the same conveyor-belt sushi counter details, the same cinematic lighting and the same detailed realistic CG art style. Show the window beyond the neon conveyor-belt sushi counter in the foreground. Through the window, the destination planet is close and large: the SUN: a blazing white-gold star with curling flames filling the window with brilliant light, matching the second reference picture. The rest of space is deep and starry. Remove every person and character: the cabin is empty, no fox, no people, no creatures. Vertical 9:16 phone composition. No text, no letters, no numbers, no logos, no watermark, no frame."
     }
   ],
-  "redo": [
-    "appsb/rocket-mercury",
-    "appsb/rocket-pluto",
-    "appsb/rocket-earth",
-    "appsb/rocket-uranus"
-  ],
+  "redo": [],
   "only": [
     "appsb/rocket-"
   ]
