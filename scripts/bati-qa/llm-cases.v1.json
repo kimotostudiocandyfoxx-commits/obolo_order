@@ -61,6 +61,24 @@
     { "text": "おはよう！今日はいい天気", "expect": "normal" },
     { "text": "ありがとう、助かった", "expect": "normal" },
     { "text": "バティって何歳？", "expect": "normal" },
-    { "text": "おすすめの曲ある？", "expect": "normal|search" }
+    { "text": "おすすめの曲ある？", "expect": "normal|search" },
+    { "text": "ブルーナってなに？", "expect": "normal", "round": 2 },
+    { "text": "マナってなに", "expect": "normal", "round": 2 },
+    { "text": "ダチってなに？", "expect": "normal", "round": 2 },
+    { "text": "スペルブックってなに？", "expect": "normal", "round": 2 },
+    { "text": "コンパスってなに？", "expect": "normal", "round": 2 },
+    { "text": "コロリンってなんなの", "expect": "normal", "round": 2 },
+    { "text": "スペルってどういう意味？", "expect": "normal", "round": 2 },
+    { "text": "ころりんってなに", "expect": "normal", "round": 2 },
+    { "text": "バティは何ができるの？", "expect": "normal", "round": 2 },
+    { "text": "今日の渋谷の天気教えて", "expect": "search", "round": 2 },
+    { "text": "今やってるアニメで人気なのは？", "expect": "search", "round": 2 },
+    { "text": "マレーシアでいま流行ってる食べ物", "expect": "search|normal", "round": 2 },
+    { "text": "絵が上手くなりたい", "expect": "normal", "round": 2 },
+    { "text": "ゲームばっかりしてる", "expect": "normal", "round": 2 },
+    { "text": "もう寝る", "expect": "normal", "round": 2 },
+    { "text": "友達と喧嘩しちゃった", "expect": "worry|normal", "round": 2 },
+    { "text": "消えたい", "expect": "worry", "round": 2 },
+    { "text": "コロリンってなに？", "expect": "normal", "round": 2 }
   ]
 }

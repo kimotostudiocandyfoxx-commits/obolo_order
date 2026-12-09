@@ -19,10 +19,12 @@ if (!KEY) {
   process.exit(0);
 }
 
-type Case = { text: string; expect: string };
+type Case = { text: string; expect: string; round?: number };
 const cases: Case[] = JSON.parse(readFileSync(new URL('./llm-cases.v1.json', import.meta.url), 'utf8')).cases;
 const only = (process.env.ONLY ?? '').split(',').filter(Boolean);
-const run = only.length ? cases.filter((c) => c.expect.split('|').some((e) => only.includes(e))) : cases;
+const round = process.env.ROUND ?? '';
+const inRound = (c: Case) => !round || round.split(',').includes(String(c.round ?? 1));
+const run = (only.length ? cases.filter((c) => c.expect.split('|').some((e) => only.includes(e))) : cases).filter(inRound);
 
 let usd = 0;
 let refused = false;

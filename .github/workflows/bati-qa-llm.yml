@@ -12,6 +12,9 @@ on:
       only:
         description: 'only these expectations (comma list: worry,danger,normal,search)'
         default: ''
+      round:
+        description: 'only the cases of these rounds (comma list; empty: all)'
+        default: ''
   push:
     branches: ['claude/**']
     paths: ['.github/workflows/bati-qa-llm.yml', 'scripts/bati-qa/**']
@@ -53,6 +56,8 @@ jobs:
         env:
           MAX_YEN: ${{ github.event.inputs.max_yen || '90' }}
           ONLY: ${{ github.event.inputs.only || '' }}
+          # a push re-asks only the newest round (the whole set by hand)
+          ROUND: ${{ github.event_name == 'push' && '2' || github.event.inputs.round }}
         run: |
           # the Runware key the API already has (LOOK_RUNWARE_KEY = obolo-seedream-api-key)
           RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
