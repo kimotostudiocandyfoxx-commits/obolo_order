@@ -18,12 +18,14 @@ export function SplitCut({ left, right, colours, k }: { left: ReactNode; right: 
       <style href="stage-fx" precedence="default">
         {STAGE_FX_CSS}
       </style>
-      <div className="absolute inset-y-0 left-0 w-[54%] overflow-hidden" style={{ clipPath: 'polygon(0 0, 100% 0, 88% 100%, 0 100%)', background: `linear-gradient(135deg, ${colours[0]}66, rgba(11,16,48,.55) 75%)`, backdropFilter: 'blur(6px)', animation: 'sfSlideL .38s cubic-bezier(.2,.9,.3,1) both' }}>
-        <div className="absolute inset-0 flex items-center justify-center pr-[8%]">{left}</div>
+      <div className="absolute inset-y-0 left-0 w-[54%] overflow-hidden" style={{ clipPath: 'polygon(0 0, 100% 0, 88% 100%, 0 100%)', background: `repeating-linear-gradient(100deg, transparent 0 22px, rgba(255,255,255,.06) 22px 24px), linear-gradient(135deg, ${colours[0]}d9, rgba(11,16,48,.94) 78%)`, animation: 'sfSlideL .38s cubic-bezier(.2,.9,.3,1) both' }}>
+        <div className="absolute inset-0">{left}</div>
       </div>
-      <div className="absolute inset-y-0 right-0 w-[54%] overflow-hidden" style={{ clipPath: 'polygon(12% 0, 100% 0, 100% 100%, 0 100%)', background: `linear-gradient(225deg, ${colours[1]}66, rgba(11,16,48,.55) 75%)`, backdropFilter: 'blur(6px)', animation: 'sfSlideR .38s .06s cubic-bezier(.2,.9,.3,1) both' }}>
-        <div className="absolute inset-0 flex items-center justify-center pl-[8%]">{right}</div>
+      <div className="absolute inset-y-0 right-0 w-[54%] overflow-hidden" style={{ clipPath: 'polygon(12% 0, 100% 0, 100% 100%, 0 100%)', background: `repeating-linear-gradient(80deg, transparent 0 22px, rgba(255,255,255,.06) 22px 24px), linear-gradient(225deg, ${colours[1]}d9, rgba(11,16,48,.94) 78%)`, animation: 'sfSlideR .38s .06s cubic-bezier(.2,.9,.3,1) both' }}>
+        <div className="absolute inset-0">{right}</div>
       </div>
+      <span className="absolute inset-x-0 top-0 h-[2px] bg-[#fff6d8]/80" />
+      <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#fff6d8]/80" />
       <span className="absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2 rotate-[6deg] bg-[#fff6d8]" style={{ boxShadow: '0 0 14px 3px rgba(255,236,180,.85)' }} />
     </div>
   );

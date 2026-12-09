@@ -6,6 +6,7 @@ import { tint } from '@/components/player/controls';
 import { lyricTokens } from '@/lib/player/cypher/stage';
 import { activeQualities } from '@/lib/player/adaptiveQuality';
 import type { Cut } from '@/lib/talk/director';
+import { gradeFor, particleSpread, particlesFor } from '@/lib/talk/cine';
 import { forcedLyricWay, hashOf, lineStyleFor, lyricSkinOf, lyricWayOf, lyricWaysCss, pickLineStyle, seeded, type LineStyle, type LyricOrnament } from '@/lib/talk/lyricWays';
 
 /**
@@ -154,7 +155,7 @@ export function ChatLyric({
   /** ギャグ at つよめ: the SFX word and the comic ornaments */ gag?: boolean;
   /** a fixed look (the lab's catalogue) */ forceStyle?: LineStyle;
   /** client 2026-12-09: the 演出ディレクター's cut for this line — its typeface, the words' physics, a lit extrusion on the peak words, a reflection in water, the punch word */
-  cut?: Pick<Cut, 'font' | 'physics' | 'extrude' | 'reflect' | 'punch' | 'letter'>;
+  cut?: Pick<Cut, 'font' | 'physics' | 'extrude' | 'reflect' | 'punch' | 'letter'> & Partial<Pick<Cut, 'family' | 'mood' | 'tone' | 'peak' | 'level'>>;
   testId?: string;
 }) {
   const plain = useMemo(() => talkRuns(text).map((r) => r.t).join(''), [text]);
@@ -187,6 +188,14 @@ export function ChatLyric({
   const live = !faded && shown != null && !done;
   const fx = !faded && visibleHits > 0 && style.hitFx !== 'none' && !lite ? `clFx-${style.hitFx}${visibleHits % 2 ? 'A' : 'B'}` : '';
   const orn = !faded && (visibleHits > 0 || done) && style.ornament && (gag || !GAG_ORNAMENTS.has(style.ornament)) ? style.ornament : null;
+  // client 2026-12-09 (映像の質をもう一段上げる): the words shed fine light as they land (by the cut's grade), the hit
+  // words bloom with a glowing trail, and a long line gets its leading and tracking eased
+  const cine = cut?.level ? gradeFor({ family: cut.family ?? style.family, mood: cut.mood, tone: cut.tone, peak: cut.peak, level: cut.level }) : null;
+  const partN = !faded && !lite && cine && cut?.level !== 'calm' && (done || visibleHits > 0) ? (cut?.peak ? 14 : 8) : 0;
+  const parts = partN ? particleSpread(partN, hashOf(lineKey ?? plain)) : [];
+  const partLook = cine ? particlesFor(cine.id) : null;
+  const bloom = !faded && !lite && !!cine && cut?.level === 'strong';
+  const longLine = [...plain].length > 13;
   const edge = align === 'left' ? { borderLeft: `3px solid ${tint(colour, 0.85)}`, paddingLeft: 10 } : align === 'right' ? { borderRight: `3px solid ${tint(colour, 0.85)}`, paddingRight: 10 } : {};
   return (
     <>
@@ -194,7 +203,7 @@ export function ChatLyric({
         {CHAT_LYRIC_CSS + lyricWaysCss()}
       </style>
       <div
-        className={`clBox clAlign-${align} cs-${style.skin} clFam-${style.family} ${faded ? 'clFaded' : ''} ${lite ? 'clLite' : ''} ${fx} ${cut && cut.physics !== 'none' && !faded && !lite ? `clPhys-${cut.physics}` : ''} ${cut?.reflect && !faded ? 'clReflect' : ''}`}
+        className={`clBox clAlign-${align} cs-${style.skin} clFam-${style.family} ${faded ? 'clFaded' : ''} ${lite ? 'clLite' : ''} ${fx} ${cut && cut.physics !== 'none' && !faded && !lite ? `clPhys-${cut.physics}` : ''} ${cut?.reflect && !faded ? 'clReflect' : ''} ${bloom ? 'clBloom' : ''} ${longLine ? 'clLong' : ''}`}
         style={{ fontFamily: cut?.font ?? skin.font, ['--fit' as string]: String(fitOf([...plain].length)), ['--mood' as string]: FAMILY_ACCENT[style.family] ?? tint(colour, 0.9), textAlign: align, justifyContent: align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center', ...(name ? edge : {}) } as CSSProperties}
         data-testid={testId}
         data-pieces={toks.length}
@@ -209,6 +218,13 @@ export function ChatLyric({
           </span>
         )}
         {!faded && <span aria-hidden className="clFloor" />}
+        {partLook && parts.length > 0 && (
+          <span aria-hidden className={`clParts clPart-${partLook.kind}`} data-testid="lyric-particles" style={{ ['--pc' as string]: partLook.colour } as CSSProperties}>
+            {parts.map((q, i) => (
+              <span key={i} className="clPart" style={{ left: `${q.x}%`, ['--dx' as string]: `${q.dx}px`, ['--dy' as string]: `${q.dy}px`, ['--ps' as string]: String(q.s), animationDelay: `${q.d}ms` } as CSSProperties} />
+            ))}
+          </span>
+        )}
         {orn && <Ornament kind={orn} lite={lite} align={align} />}
         {sfxOn && <Sfx word={style.sfx!} colour={SFX_COLOUR[style.family] ?? C} peak={peakAt} align={align} />}
         {toks.map((t, i) => {
@@ -392,4 +408,20 @@ const CHAT_LYRIC_CSS = `
 .clReflect { -webkit-box-reflect: below -.2em linear-gradient(transparent 52%, rgba(255,255,255,.2)); }
 .clExtrude .clG { text-shadow: 0 1px 0 color-mix(in srgb, var(--mood) 70%, #000), 0 2px 0 color-mix(in srgb, var(--mood) 60%, #000), 0 3px 0 color-mix(in srgb, var(--mood) 50%, #000), 0 4px 0 color-mix(in srgb, var(--mood) 40%, #000), 0 5px 0 color-mix(in srgb, var(--mood) 30%, #000), 0 7px 10px rgba(0,0,0,.55), 0 -1px 0 rgba(255,255,255,.55) !important; }
 @media (prefers-reduced-motion: reduce) { .clTok, .clTok *, .clBox, .clOrn, .clSfx { animation: none !important; transform: none; } }
+
+/* client 2026-12-09 (映像の質をもう一段上げる): fine particles as the words land, bloom + a glowing trail on the hit words, eased leading for long lines */
+.clParts { position: absolute; left: 0; right: 0; bottom: .1em; height: 0; z-index: 1; pointer-events: none; }
+.clPart { position: absolute; bottom: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--pc); box-shadow: 0 0 6px 1px var(--pc); opacity: 0; animation: clPart 1.3s ease-out both; }
+.clPart-sparkle .clPart { width: 6px; height: 6px; border-radius: 0; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.clPart-petal .clPart { width: 7px; height: 5px; border-radius: 70% 0 70% 0; box-shadow: none; animation-duration: 1.8s; }
+.clPart-drop .clPart { width: 3px; height: 8px; border-radius: 3px; animation-name: clPartFall; }
+.clPart-ember .clPart { width: 4px; height: 4px; background: radial-gradient(circle, #fff3c8, var(--pc)); }
+.clPart-ink .clPart { width: 9px; height: 2px; border-radius: 2px; box-shadow: none; }
+@keyframes clPart { 0% { opacity: 0; transform: translate(0, 0) scale(var(--ps)); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(calc(var(--ps) * .4)) rotate(140deg); } }
+@keyframes clPartFall { 0% { opacity: 0; transform: translate(0, -1.2em); } 20% { opacity: .9; } 100% { opacity: 0; transform: translate(calc(var(--dx) * .2), .6em); } }
+.clBloom .clHit .clG { animation: clTrail 1.1s ease-out both; }
+@keyframes clTrail { 0% { filter: brightness(1.9) drop-shadow(0 0 14px var(--mood)); } 55% { filter: brightness(1.15) drop-shadow(0 0 7px var(--mood)); } 100% { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--mood) 70%, transparent)); } }
+.clLong { line-height: 1.24; letter-spacing: .012em; }
+.clLong .clTok { margin-top: -.24em; margin-bottom: -.24em; }
+@media (prefers-reduced-motion: reduce) { .clParts { display: none; } .clBloom .clHit .clG { animation: none; filter: drop-shadow(0 0 4px var(--mood)); } }
 `;

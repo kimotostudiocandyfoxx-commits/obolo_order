@@ -48,7 +48,9 @@ export default function ChatUnifiedLab() {
         }
         const go = new URLSearchParams(window.location.search).get('go');
         const to = go === 'group' ? `/moon?tab=dachi&group=${g.id}` : go === 'kimorin' ? '/moon?tab=dachi&dachi=kimorin' : go === 'dachi' ? '/moon?tab=dachi&dachi=demo-inviter' : go === 'bati' ? '/moon' : null;
-        if (to) return void (window.location.href = to);
+        // `&cinetier=0..3` rides along (the film tier pinned for review captures)
+        const ct = new URLSearchParams(window.location.search).get('cinetier');
+        if (to) return void (window.location.href = ct ? `${to}${to.includes('?') ? '&' : '?'}cinetier=${ct}` : to);
         setState({ group: g.id });
       } catch (e) {
         setState({ err: String(e) });

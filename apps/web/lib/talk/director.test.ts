@@ -70,6 +70,9 @@ describe('演出ディレクター (client 2026-12-09)', () => {
     expect(c.split).toBe(true);
     const solo = planCut(base('わかる！', { who: 'b', prevWho: 'a', prevAt: 1000, at: 2200 }), freshMemory(), zero).cut;
     expect(solo.split).toBe(false);
+    // a group's second voice comes 1.6–3.4 s after the first (pickGroupRepliers): still together
+    expect(planCut(base('わかる！', { who: 'b', prevWho: 'a', prevAt: 1000, at: 4300, group: true }), freshMemory(), zero).cut.split).toBe(true);
+    expect(planCut(base('わかる！', { who: 'b', prevWho: 'a', prevAt: 1000, at: 6000, group: true }), freshMemory(), zero).cut.split).toBe(false);
   });
 
   it('no gag: no boing / thud, no confetti', () => {

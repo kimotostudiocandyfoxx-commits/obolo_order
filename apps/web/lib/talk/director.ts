@@ -1,6 +1,7 @@
 import type { TalkBeat, TalkCam, TalkSfx } from '@obolo/shared';
 import { familyOf, peakOf } from './lyricWays';
 import { moodOf, type ChatMood } from './chatFx';
+import { toneOf, type CineTone } from './cine';
 
 /**
  * client 2026-12-09 — the 演出ディレクター (phase 1 of the chat quality push): every line of a ダチ / group / {bati}
@@ -106,6 +107,13 @@ export interface Cut {
   pose: PackPose | null;
   /** the listeners' pose (a laugh, a shock) */
   listenPose: PackPose | null;
+  /** the words' family and the line's mood (the cinematic pass grades the cut by them — lib/talk/cine.ts) */
+  family: string;
+  mood: ChatMood;
+  /** the film grade's own read (love / loneliness), see cine.ts */
+  tone: CineTone | null;
+  /** the viewer's 演出 dial when the cut was planned */
+  level: FxDial;
 }
 
 export interface DirectorMemory {
@@ -215,8 +223,9 @@ export function planCut(l: LineIn, mem: DirectorMemory, rand: () => number = Mat
   const rack = !quiet && (cam === 'slow' || cam === 'punch' || cam === 'tilt');
   // a beat of stillness before the punchline: the beats call asked for it, or a comic peak at つよめ
   const holdMs = !quiet && strong && (ai?.cam === 'hold' || (fam.id === 'comic' && peak && !mem.lastPeak)) ? 380 : 0;
-  // two replies landing together (another speaker within 1.8 s, in a group): a split screen
-  const split = !quiet && strong && !!l.group && newSpeaker && l.prevAt != null && l.at - l.prevAt < 1800;
+  // two replies landing together (another speaker within 3.6 s, in a group): a split screen — round 1 (2026-12-09): the
+  // window was 1.8 s, but a group's second voice comes 1.6–3.4 s after the first (pickGroupRepliers), so it almost never split
+  const split = !quiet && strong && !!l.group && newSpeaker && l.prevAt != null && l.at - l.prevAt < 3600;
 
   // --- the text ----------------------------------------------------------------------------------------------------
   let font: string | null = null;
@@ -304,7 +313,7 @@ export function planCut(l: LineIn, mem: DirectorMemory, rand: () => number = Mat
   }
   if (!quiet) listenPose = act === 'laugh' ? 'laugh' : act === 'startle' ? 'shock' : null;
 
-  const cut: Cut = { cam, tilt, whip, rack, holdMs, split, font, physics, extrude, reflect, sky, sfx, stinger, act, step, punch: punchOf(text, beats), peak, letter, pose, listenPose };
+  const cut: Cut = { cam, tilt, whip, rack, holdMs, split, font, physics, extrude, reflect, sky, sfx, stinger, act, step, punch: punchOf(text, beats), peak, letter, pose, listenPose, family: fam.id, mood: moodOf(text), tone: toneOf(text), level: l.level };
   const next: DirectorMemory = {
     cams: [...mem.cams, cam].slice(-6),
     skies: [...mem.skies, sky].slice(-6),

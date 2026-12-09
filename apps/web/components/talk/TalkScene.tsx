@@ -30,6 +30,8 @@ import { RelicCluster, RelicHost } from '@/components/relic/Relic';
 import { packPoseFile, type Cut } from '@/lib/talk/director';
 import { duckStage, playSfx, playStinger, startAmbience } from '@/lib/talk/stageSound';
 import { SkyFx } from './SkyFx';
+import { CineFx, cinePin, useCineFxTier } from './CineFx';
+import { backBlur, carryMood, cineTierFor, dofBlur, flareFor, gradeFor, raysFor, rimFilter, type MoodCarry } from '@/lib/talk/cine';
 import { LetterSlam, ReactionBurst, SparkBurst, SplitCut } from './StageFx';
 import type { TalkReaction } from '@obolo/shared';
 
@@ -745,6 +747,28 @@ export function TalkScene({
     return c;
   };
   const speechCut = speech ? cutOf(items.find((i) => i.id === speech.id)) : undefined;
+  // client 2026-12-09 (映像の質をもう一段上げる): the film layer — the last cut's grade lingers until the next line lands
+  const anyCut = items.some((i) => i.cut);
+  const cineFxTier = useCineFxTier(anyCut);
+  const [cineCut, setCineCut] = useState<{ cut: Cut; key: string; who: string; carry: MoodCarry } | null>(null);
+  const toCine = (cut: Cut, key: string, who: string) =>
+    setCineCut((prev) => (prev?.key === key ? prev : { cut, key, who, carry: carryMood(prev?.carry ?? null, { family: cut.family, mood: cut.mood, tone: cut.tone }) }));
+  useEffect(() => {
+    if (speech && speechCut && !past) toCine(speechCut, speech.id, speech.who);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speech?.id, speech?.start]);
+  // the user's own line sets the colour too (「合格した！！」 goes golden before the answer comes)
+  const newestCutItem = (() => {
+    for (let i = items.length - 1; i >= 0; i--) if (items[i].cut) return items[i];
+    return undefined;
+  })();
+  useEffect(() => {
+    const it = newestCutItem;
+    const cut = cutOf(it);
+    if (it && cut && !past && byId.get(it.who)?.self) toCine(cut, it.id, it.who);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newestCutItem?.id]);
+  const lastLevel = cineCut?.cut.level ?? items.find((i) => i.cut)?.cut?.level ?? 'normal';
   // the camera's extra moves restart on every line (two sets of keyframes, alternated)
   const cutAlt = speech && items.findIndex((i) => i.id === speech.id) % 2 ? 'B' : 'A';
   const [sky, setSky] = useState<{ kind: NonNullable<Cut['sky']>; key: string } | null>(null);
@@ -1542,6 +1566,13 @@ export function TalkScene({
   });
   const dirKey = nowItem ? 100000 + ([...nowItem.id].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7) % 100000) * 2 + (phase === 'after' ? 1 : 0) : 0;
   const speakerX = nowItem ? spots.get(nowItem.who)?.x : undefined;
+  // the film layer's tier, grade and light for the cut on stage (lib/talk/cine.ts)
+  const cinePinned = cinePin();
+  const cineTier = cineTierFor({ lite: cinePinned == null && talkLite, fxTier: cinePinned ?? cineFxTier, reduced, level: lastLevel });
+  const cineGrade = gradeFor({ family: cineCut?.carry.family, mood: cineCut?.carry.mood, tone: cineCut?.carry.tone, peak: cineCut?.cut.peak, level: lastLevel });
+  const cineSpot = cineCut ? spots.get(cineCut.who) : undefined;
+  const cineX = cineSpot?.x ?? 0.5;
+  const cineHeadY = cineSpot && stageH > 0 ? Math.max(0.12, Math.min(0.7, 1 - (dockH + cineSpot.bottom + cineSpot.h * 0.86) / Math.max(1, h))) : 0.32;
   // M-R242, R10: the undirected camera (the {bati} talk, the ダチ talks) — framed on the face of the one speaking: it
   // pushes in about that face and brings it toward the middle, then eases back between lines. (It was a fixed 1.1 with
   // a 3% shift by which half the speaker stood in, which pushed away from {bati} standing in the middle, and the place
@@ -1753,7 +1784,14 @@ export function TalkScene({
             height: stageH,
             ...(directed ? { transformOrigin: `${frame.ox}px ${frame.oy}px`, transform: `${frame.turn ? `perspective(1100px) rotateY(${frame.turn}deg) ` : ''}translateX(${frame.tx}px) scale(${frame.s})`, transition: `transform ${frame.ms}ms cubic-bezier(.2,.75,.25,1), filter .5s ease` } : {}),
             // sharp; a little soft only in a close-up (depth of field)
-            filter: directed && frame.s > 1.2 && !reduced ? 'blur(1.4px)' : undefined,
+            // client 2026-12-09: a lens-like depth of field — the background softens with the push (focus pulls with it)
+            filter: (() => {
+              if (reduced) return undefined;
+              if (!cineTier.dof) return directed && frame.s > 1.2 ? 'blur(1.4px)' : undefined;
+              const b = dofBlur(directed ? frame.s : liveCam.s, speechCut?.cam ?? 'none');
+              return b > 0 ? `blur(${b}px)` : undefined;
+            })(),
+            transition: `${directed ? `transform ${frame.ms}ms cubic-bezier(.2,.75,.25,1), ` : ''}filter .7s ease`,
           }}
         >
           {(() => {
@@ -1792,13 +1830,9 @@ export function TalkScene({
         const pa = people.find((x) => x.id === split.a);
         const pb = people.find((x) => x.id === split.b);
         if (!pa || !pb) return null;
-        const face = (q: TalkPerson) => (
-          <span className="flex flex-col items-center gap-1">
-            <SmallFace who={q} size={Math.round(Math.min(w * 0.34, stageH * 0.2, 150))} />
-            <span className="rounded-full bg-black/40 px-2.5 text-[11px] font-bold tracking-[.08em] text-white/90">{q.name}</span>
-          </span>
-        );
-        return <SplitCut k={split.key} left={face(pa)} right={face(pb)} colours={[pa.color ?? '#9fb2ff', pb.color ?? '#ffb0c8']} />;
+        // round 1: bust-up panels filling each half (the circles read as a contact list, not a film's split)
+        const bandH = Math.round(h * 0.27);
+        return <SplitCut k={split.key} left={<BustFace who={pa} height={bandH} name={pa.name} side="l" />} right={<BustFace who={pb} height={bandH} name={pb.name} side="r" />} colours={[pa.color ?? '#9fb2ff', pb.color ?? '#ffb0c8']} />;
       })()}
       {letter && <LetterSlam k={letter.key} src={`/talk/sfx/${letter.cut.style}-${letter.cut.id}.webp`} screen={letter.cut.style === 'magic'} x={letter.x} delay={letter.delay} reduced={reduced} />}
       {blooms.map((r, k) => (
@@ -1868,7 +1902,7 @@ export function TalkScene({
           const motion = { animation: g ? `talk-exit .6s ease-in forwards` : enter && !reduced ? `talk-enter .7s cubic-bezier(.2,.8,.25,1) both` : arriving && p.self ? 'talk-arrive 1.1s ease-out both' : undefined, ['--ex' as string]: `${(g ? g.side : enter) === 'l' ? -w * 0.6 : w * 0.6}px` };
           const casting = castBy === p.id && !past && !g;
           return (
-            <div key={p.id} data-talk-person={p.id} data-rack={speechCut?.rack && !past && !g && speech && speech.who !== p.id && !(backSelf && p.self) ? '1' : undefined} data-step={speechCut?.step && !past && !g && speech?.who === p.id ? String(speechCut.step) : undefined} data-zoom={zoomOn ? (zoomOn === p.id ? 'on' : 'aside') : undefined} data-casting={casting ? '1' : undefined} className={`absolute flex -translate-x-1/2 items-end justify-center transition-[bottom,left,height,filter] ${arriving || (wasFirst.current && !firstPerson) ? 'duration-[900ms] ease-out' : 'duration-300'}`} style={{ ...(ots && !p.self && !arriving ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...(zoomSpeaker && !arriving && !enter ? { transitionDuration: '560ms', transitionTimingFunction: 'cubic-bezier(.22,.9,.3,1)' } : {}), left: `${s.x * 100}%`, bottom: s.bottom, width: `${s.w * 100}%`, height: s.h, zIndex: speaking || zoomOn === p.id ? 5 : s.z, filter: [s.dim ? (zoomSpeaker ? 'brightness(.74) saturate(.86)' : 'brightness(.68) saturate(.85)') : '', ag?.blur ? `blur(${ag.blur}px)` : backSelf && p.self ? OTS_BACK.filter : '', moonLight && !talkLite && !ag?.blur && !(backSelf && p.self) ? MOON_LIGHT : ''].join(' ').trim() || undefined, opacity: ag?.hide ? 0 : undefined, transitionDuration: angle || lastAngled.current ? (shotChanged ? '0ms' : undefined) : undefined, ...(ots && !p.self && !angle ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...motion }}>
+            <div key={p.id} data-talk-person={p.id} data-rack={speechCut?.rack && !past && !g && speech && speech.who !== p.id && !(backSelf && p.self) ? '1' : undefined} data-step={speechCut?.step && !past && !g && speech?.who === p.id ? String(speechCut.step) : undefined} data-zoom={zoomOn ? (zoomOn === p.id ? 'on' : 'aside') : undefined} data-casting={casting ? '1' : undefined} className={`absolute flex -translate-x-1/2 items-end justify-center transition-[bottom,left,height,filter] ${arriving || (wasFirst.current && !firstPerson) ? 'duration-[900ms] ease-out' : 'duration-300'}`} style={{ ...(ots && !p.self && !arriving ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...(zoomSpeaker && !arriving && !enter ? { transitionDuration: '560ms', transitionTimingFunction: 'cubic-bezier(.22,.9,.3,1)' } : {}), left: `${s.x * 100}%`, bottom: s.bottom, width: `${s.w * 100}%`, height: s.h, zIndex: speaking || zoomOn === p.id ? 5 : s.z, filter: [s.dim ? (zoomSpeaker ? 'brightness(.74) saturate(.86)' : 'brightness(.68) saturate(.85)') : '', ag?.blur ? `blur(${ag.blur}px)` : backSelf && p.self ? (cineTier.dof && !reduced ? `blur(${backBlur(directed ? frame.s : liveCam.s)}px) brightness(.88)` : OTS_BACK.filter) : '', moonLight && !talkLite && !ag?.blur && !(backSelf && p.self) ? (anyCut && cineTier.rays ? rimFilter({ x: s.x, aim: cineCut ? cineX : 0.5, grade: cineGrade, strength: cineGrade.strength }) : MOON_LIGHT) : ''].join(' ').trim() || undefined, opacity: ag?.hide ? 0 : undefined, transitionDuration: angle || lastAngled.current ? (shotChanged ? '0ms' : undefined) : undefined, ...(ots && !p.self && !angle ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...motion }}>
               {/* client 2026-12-09: a soft shadow where they stand (the Moon's light from above) */}
               {moonLight && !s.chest && !(backSelf && p.self) && <span aria-hidden className="pointer-events-none absolute bottom-[-1.5%] left-1/2 h-[5%] w-[56%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(closest-side,rgba(2,4,18,.55),rgba(2,4,18,0))' }} />}
               {arriving && p.self && <ArrivalMotes />}
@@ -1987,6 +2021,19 @@ export function TalkScene({
         </>
       )}
 
+      {/* client 2026-12-09 (映像の質をもう一段上げる): the film layer — grade, light, lens — over the people, under the words */}
+      {anyCut && (
+        <CineFx
+          grade={cineGrade}
+          tier={cineTier}
+          rays={!!cineCut && raysFor({ grade: cineGrade.id, peak: cineCut.cut.peak, level: lastLevel })}
+          flare={!!cineCut && !!speech && flareFor({ peak: cineCut.cut.peak, grade: cineGrade.id, level: lastLevel })}
+          x={cineX}
+          headY={cineHeadY}
+          k={cineCut?.key ?? 'none'}
+          reduced={reduced}
+        />
+      )}
       {/* the bubbles: two at most over the heads (the newest lower), 62 px from the sides */}
       {staged && <div className="pointer-events-none absolute inset-0 z-[7]">{staged.node}</div>}
       {lines === 'bubbles' && log && (
@@ -2205,6 +2252,34 @@ export function SmallFace({ who, size }: { who?: TalkPerson; size: number }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt="" className="absolute h-[300%] w-auto max-w-none" style={{ left: '50%', top: size * 0.5 - fy * size * 3, transform: `translateX(-${fx * 100}%)` }} />
         ))}
+    </span>
+  );
+}
+
+/**
+ * client 2026-12-09 (映像の質をもう一段上げる, round 1): the split screen's panel — a bust-up crop of the standing figure
+ * filling its half (head and shoulders, the eyes a little above the middle), as an anime split does, not a small circle.
+ */
+export function BustFace({ who, height, name, side }: { who: TalkPerson; height: number; name: string; side: 'l' | 'r' }) {
+  const src = who.look?.stand || who.avatar;
+  const n = who.look?.faces?.normal;
+  const eb = n?.kind === 'image' ? n.eyesBox : undefined;
+  const fy = eb ? eb.y + eb.h * 0.6 : 0.16;
+  const fx = eb ? eb.x + eb.w / 2 : 0.5;
+  const ih = height * (who.look?.stand ? 2.7 : 1.05);
+  return (
+    <span className="absolute inset-0 block">
+      {src &&
+        (who.look?.stand ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="" className="absolute w-auto max-w-none" style={{ height: ih, left: side === 'l' ? '44%' : '56%', top: height * 0.44 - fy * ih, transform: `translateX(-${fx * 100}%)`, filter: 'drop-shadow(0 6px 14px rgba(2,4,20,.45))' }} />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        ))}
+      <span className={`absolute bottom-[8%] ${side === 'l' ? 'left-[6%]' : 'right-[6%]'} rounded-[3px] px-2 py-[1px] text-[11px] font-black tracking-[.12em] text-[#0b1030]`} style={{ background: who.color ?? '#f3ecd6', transform: 'skewX(-12deg)' }}>
+        {name}
+      </span>
     </span>
   );
 }
