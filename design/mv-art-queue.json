@@ -70417,10 +70417,55 @@
         "design/mv-art/out/mikiemv/h/s1-d12b-teacher-call.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look between a polished Korean webtoon and a premium painterly animated feature film: refined faces, thin subtle line art, soft gradient shading with visible hand-painted brush texture, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm grade. Hand-made illustration, never photoreal. No text, no letters, no numbers, no logos, no watermark, no border. Edit the first image: keep the classroom, the desks with walking aisles, the seated students, the camera angle and the light exactly the same. Add only the homeroom teacher from the second image (grey-haired Japanese man in his fifties, beige knit vest, brown tie, white shirt, grey trousers, holding a green attendance book) standing at the front right beside the blackboard, turned toward the open door and gesturing toward it with an open hand, calling someone in."
+    },
+    {
+      "id": "appsb/saturn-talk-a",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        720,
+        1280
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/ref/app/saturn-p.jpg"
+      ],
+      "prompt": "Edit the reference image into a NEW CAMERA ANGLE of the very same place, keeping its exact art style, pastel colour palette, soft painterly anime-game background look and lighting. The place: a giant black vinyl record floating in a sea of pastel cotton-candy clouds, a rainbow arch, a ringed planet (Saturn) and floating record platforms in the sky. New angle: the camera stands ON the record surface at a person's eye level, low and close, looking across the shiny grooves; the record surface fills the lower third as a stage with open empty space in the centre for characters to stand; behind it, layered clouds, the rainbow and the ringed planet with strong depth (near, middle, far), so it still looks good when softly blurred. Vertical 9:16 phone composition. No people, no characters, no creatures, no text, no letters, no numbers, no logos, no watermark, no frame."
+    },
+    {
+      "id": "appsb/saturn-talk-b",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        720,
+        1280
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/ref/app/saturn-p.jpg"
+      ],
+      "prompt": "Edit the reference image into a NEW CAMERA ANGLE of the very same place, keeping its exact art style, pastel colour palette, soft painterly anime-game background look and lighting. The place: a giant black vinyl record floating in a sea of pastel cotton-candy clouds, a rainbow arch, a ringed planet (Saturn) and floating record platforms in the sky. New angle: the camera stands ON the record surface at a person's eye level, low and close, looking across the shiny grooves; the record surface fills the lower third as a stage with open empty space in the centre for characters to stand; behind it, layered clouds, the rainbow and the ringed planet with strong depth (near, middle, far), so it still looks good when softly blurred. Vertical 9:16 phone composition. No people, no characters, no creatures, no text, no letters, no numbers, no logos, no watermark, no frame. Slightly higher camera, the edge of the record and the tonearm visible at one side."
+    },
+    {
+      "id": "appsb/saturn-talk-eve",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1440,
+      "h": 2560,
+      "size": [
+        720,
+        1280
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/ref/app/saturn-p-evening.jpg"
+      ],
+      "prompt": "Edit the reference image into a NEW CAMERA ANGLE of the very same place, keeping its exact art style, pastel colour palette, soft painterly anime-game background look and lighting: warm sunset evening, peach and violet sky, glowing horizon. The place: a giant black vinyl record floating in a sea of pastel cotton-candy clouds, a rainbow arch, a ringed planet (Saturn) and floating record platforms in the sky. New angle: the camera stands ON the record surface at a person's eye level, low and close, looking across the shiny grooves; the record surface fills the lower third as a stage with open empty space in the centre for characters to stand; behind it, layered clouds, the rainbow and the ringed planet with strong depth (near, middle, far), so it still looks good when softly blurred. Vertical 9:16 phone composition. No people, no characters, no creatures, no text, no letters, no numbers, no logos, no watermark, no frame."
     }
   ],
   "redo": [],
   "only": [
-    "mikiemv/hx/"
+    "appsb/"
   ]
 }
