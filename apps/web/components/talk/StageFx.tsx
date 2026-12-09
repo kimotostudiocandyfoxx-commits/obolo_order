@@ -14,15 +14,15 @@ import type { CSSProperties, ReactNode } from 'react';
 
 export function SplitCut({ left, right, colours, k }: { left: ReactNode; right: ReactNode; colours: [string, string]; k: string | number }) {
   return (
-    <div key={k} aria-hidden className="pointer-events-none absolute inset-x-0 top-[12%] z-[30] h-[34%] overflow-hidden" data-testid="split-cut" style={{ animation: 'sfSplit 1.6s ease-in-out both' }}>
+    <div key={k} aria-hidden className="pointer-events-none absolute inset-x-0 top-[13%] z-[30] h-[27%] overflow-hidden" data-testid="split-cut" style={{ animation: 'sfSplit 1.6s ease-in-out both' }}>
       <style href="stage-fx" precedence="default">
         {STAGE_FX_CSS}
       </style>
-      <div className="absolute inset-y-0 left-0 w-[54%] overflow-hidden" style={{ clipPath: 'polygon(0 0, 100% 0, 88% 100%, 0 100%)', background: `linear-gradient(135deg, ${colours[0]}55, #0b1030 70%)`, animation: 'sfSlideL .38s cubic-bezier(.2,.9,.3,1) both' }}>
-        <div className="absolute inset-0 flex items-end justify-center">{left}</div>
+      <div className="absolute inset-y-0 left-0 w-[54%] overflow-hidden" style={{ clipPath: 'polygon(0 0, 100% 0, 88% 100%, 0 100%)', background: `linear-gradient(135deg, ${colours[0]}66, rgba(11,16,48,.55) 75%)`, backdropFilter: 'blur(6px)', animation: 'sfSlideL .38s cubic-bezier(.2,.9,.3,1) both' }}>
+        <div className="absolute inset-0 flex items-center justify-center pr-[8%]">{left}</div>
       </div>
-      <div className="absolute inset-y-0 right-0 w-[54%] overflow-hidden" style={{ clipPath: 'polygon(12% 0, 100% 0, 100% 100%, 0 100%)', background: `linear-gradient(225deg, ${colours[1]}55, #0b1030 70%)`, animation: 'sfSlideR .38s .06s cubic-bezier(.2,.9,.3,1) both' }}>
-        <div className="absolute inset-0 flex items-end justify-center">{right}</div>
+      <div className="absolute inset-y-0 right-0 w-[54%] overflow-hidden" style={{ clipPath: 'polygon(12% 0, 100% 0, 100% 100%, 0 100%)', background: `linear-gradient(225deg, ${colours[1]}66, rgba(11,16,48,.55) 75%)`, backdropFilter: 'blur(6px)', animation: 'sfSlideR .38s .06s cubic-bezier(.2,.9,.3,1) both' }}>
+        <div className="absolute inset-0 flex items-center justify-center pl-[8%]">{right}</div>
       </div>
       <span className="absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2 rotate-[6deg] bg-[#fff6d8]" style={{ boxShadow: '0 0 14px 3px rgba(255,236,180,.85)' }} />
     </div>
@@ -88,12 +88,12 @@ const REACT_ART: Record<TalkReactionKind, { word: string; colour: string; glyph:
 export function ReactionBurst({ r, k, name, x = 0.5 }: { r: TalkReactionKind; k: string | number; name?: string; x?: number }) {
   const a = REACT_ART[r];
   return (
-    <div key={k} aria-hidden className="pointer-events-none absolute z-[35] -translate-x-1/2" style={{ left: `${x * 100}%`, top: '30%', color: a.colour }} data-testid="reaction-burst" data-r={r}>
+    <div key={k} aria-hidden className="pointer-events-none absolute z-[35] -translate-x-1/2" style={{ left: `${x * 100}%`, top: '46%', color: a.colour }} data-testid="reaction-burst" data-r={r}>
       <style href="stage-fx" precedence="default">
         {STAGE_FX_CSS}
       </style>
       <div className="sfReact flex flex-col items-center">
-        <span className="text-[54px] drop-shadow-[0_0_14px_currentColor]">{a.glyph}</span>
+        <span className="text-[64px] drop-shadow-[0_0_14px_currentColor]">{a.glyph}</span>
         <span className="sfReactWord" style={{ WebkitTextStroke: '5px rgba(10,6,24,.85)' }}>
           {a.word}
         </span>

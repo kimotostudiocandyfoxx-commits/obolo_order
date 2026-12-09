@@ -1,6 +1,8 @@
 'use client';
 
 import { planTalk } from '@/lib/talk/director';
+import { ReactionBar } from '@/components/talk/StageFx';
+import { addTalkReaction, type TalkReaction, type TalkReactionKind } from '@obolo/shared';
 import { hashOf, seeded } from '@/lib/talk/lyricWays';
 import { fxApplyEverywhere, fxChangedLine, readFxSettings } from '@/lib/talk/chatFx';
 import { fxGate, plainSaid } from './route';
@@ -248,6 +250,16 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     </span>
   );
   const [talkState, setTalkState] = useState({ listening: false, keyboard: false });
+  /** client 2026-12-09: the quick reactions with {bati} — just the two of you, so they stay on this device; {bati} sometimes answers in kind */
+  const [batiReacts, setBatiReacts] = useState<TalkReaction[]>([]);
+  const reactBati = (r: TalkReactionKind) => {
+    const at = Date.now();
+    setBatiReacts((l) => addTalkReaction(l, { id: `me-${at}`, who: 'me', r, at }, 12));
+    if (Math.random() < 0.6) {
+      const back: TalkReactionKind = r === 'love' ? 'love' : r === 'wow' ? 'lol' : r;
+      window.setTimeout(() => setBatiReacts((l) => addTalkReaction(l, { id: `bati-${at}`, who: 'bati', r: back, at: Date.now() }, 12)), 1300);
+    }
+  };
   const held = useRef(new Map<string, { blob: Blob; seconds: number }>());
   const lastSong = useRef<string | undefined>(undefined);
   const realCtx = useAtelierCtx();
@@ -2747,9 +2759,15 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     <Cards.Provider value={cards}>
     <div className="relative flex min-h-0 flex-1 flex-col" style={{ fontFamily: SERIF }}>
       {launch && <FlyLaunch kind={launch} />}
+      {!typingBati && !casting && (
+        <div className="absolute right-2.5 z-[40]" style={{ bottom: 172 }}>
+          <ReactionBar onReact={reactBati} vertical />
+        </div>
+      )}
       <TalkScene
         people={people}
         items={items}
+        reactions={batiReacts}
         stageAmbience={!!fxNow}
         thinking={!casting && !dance && (busy || making || voiceHeld.current.size > 0) ? 'bati' : null}
         dancing={dance && busy && !casting ? { who: 'bati', line: SEARCH_DANCE_LINE } : null}

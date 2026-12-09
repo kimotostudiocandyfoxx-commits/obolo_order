@@ -764,7 +764,9 @@ export function TalkScene({
     if (c.split && it) {
       const k = items.findIndex((i) => i.id === it.id);
       const prev = k > 0 ? items[k - 1] : null;
-      if (prev && prev.who !== it.who) setSplit({ a: prev.who, b: it.who, key });
+      // two replies landing together — both faces for a moment (never you + a reply: that's just a conversation)
+      const self = (w: string) => !!people.find((x) => x.id === w)?.self;
+      if (prev && prev.who !== it.who && !self(prev.who) && !self(it.who)) setSplit({ a: prev.who, b: it.who, key });
     }
     if (c.act && !reduced) {
       const motion: TalkMotion = c.act === 'laugh' ? 'hop' : c.act === 'startle' ? 'lean' : c.act === 'lean' ? 'tilt' : c.act === 'sway' ? 'sway' : 'nod';
@@ -819,6 +821,14 @@ export function TalkScene({
     const ids = fresh.map((r) => r.id);
     window.setTimeout(() => setBlooms((b) => b.filter((x) => !ids.includes(x.id))), 1800);
   }, [reactions]);
+  /** a bloom rises by the one who reacted: you at the right, the others spread over the left */
+  const bloomX = (who: string, k: number) => {
+    const p = people.find((x) => x.id === who);
+    if (p?.self) return 0.74;
+    const others = people.filter((x) => !x.self);
+    const i = Math.max(0, others.findIndex((x) => x.id === who));
+    return others.length > 1 ? 0.2 + (0.36 * i) / (others.length - 1) : 0.28 + ((k * 0.08) % 0.16);
+  };
   // a double-tap on a line: sparks where the finger was
   const [sparks, setSparks] = useState<{ x: number; y: number; key: number; colour?: string }[]>([]);
   const sparkAt = (x: number, y: number, colour?: string) => {
@@ -1709,11 +1719,16 @@ export function TalkScene({
         const pa = people.find((x) => x.id === split.a);
         const pb = people.find((x) => x.id === split.b);
         if (!pa || !pb) return null;
-        const face = (q: TalkPerson) => <SmallFace who={q} size={Math.round(Math.min(w * 0.3, stageH * 0.3))} />;
+        const face = (q: TalkPerson) => (
+          <span className="flex flex-col items-center gap-1">
+            <SmallFace who={q} size={Math.round(Math.min(w * 0.34, stageH * 0.2, 150))} />
+            <span className="rounded-full bg-black/40 px-2.5 text-[11px] font-bold tracking-[.08em] text-white/90">{q.name}</span>
+          </span>
+        );
         return <SplitCut k={split.key} left={face(pa)} right={face(pb)} colours={[pa.color ?? '#9fb2ff', pb.color ?? '#ffb0c8']} />;
       })()}
       {blooms.map((r, k) => (
-        <ReactionBurst key={r.id} k={r.id} r={r.r} name={people.find((x) => x.id === r.who)?.name} x={0.3 + ((k * 0.22) % 0.45)} />
+        <ReactionBurst key={r.id} k={r.id} r={r.r} name={people.find((x) => x.id === r.who)?.name} x={bloomX(r.who, k)} />
       ))}
       {sparks.map((p) => (
         <SparkBurst key={p.key} k={p.key} x={p.x} y={p.y} colour={p.colour} />
