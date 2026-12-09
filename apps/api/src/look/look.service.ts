@@ -82,6 +82,31 @@ const STANDEE_PROMPT = (key: KeyName) =>
   keyedBackground(KEY_WORDS[key]) +
   '. A human body with human legs and shoes or boots: the animal is only in the ears. The hood and cloak reach only to ' +
   'the knees, the head about one sixth of the height, the feet fully visible with empty space below them. Safe for children. No text, no letters.';
+// client 2026-12-10: the gacha's looks (v1plus …) are already full-body figures in their own outfit (no hood, cloak or
+// sunglasses): their standee is the look itself, and the chibi and the back keep that exact outfit (the Neo words above
+// are only for a Neo portrait)
+const CHIBI_FULL_PROMPT = (key: KeyName) =>
+  'Draw the character of the attached full-body figure as a small cute chibi figure: a big head and a small round body (about 2.5 heads tall), ' +
+  'exactly the same face, hair, outfit, accessories, props and colours, simplified and cute, the same painted style. Full body, standing, ' +
+  'facing the viewer, both hands a little forward as if holding something, the whole figure inside the frame with margin around it, on ' +
+  keyedBackground(KEY_WORDS[key]) +
+  '. Nothing added that the figure does not wear. Safe for children. No text, no letters.';
+const BACK_FULL_PROMPT = (key: KeyName) =>
+  'Draw the same character as the attached full-body figure, seen from directly behind: the back of the head and the same hair, and the back ' +
+  'of exactly the same outfit, accessories, shoes and colours, in the same painted style. Standing straight, facing away from the viewer, no ' +
+  'face visible, the arms relaxed at the sides, the same height, proportions and head-to-body ratio, the whole figure inside the frame with ' +
+  'margin around it and the feet fully visible, on ' +
+  keyedBackground(KEY_WORDS[key]) +
+  '. Nothing added that the figure does not wear (no hood, cape or ears unless the figure has them). Safe for children. No text, no letters.';
+/** a look that is already a full-body cut-out figure (taller than wide, with transparency): the gacha's looks */
+export async function isFullBodyFigure(png: Buffer): Promise<boolean> {
+  try {
+    const m = await sharp(png).metadata();
+    return !!m.hasAlpha && !!m.width && !!m.height && m.height / m.width >= 1.2;
+  } catch {
+    return false;
+  }
+}
 // the small chibi NEO (M-R155/M-R161): the Jupiter butterfly, the Uranus owl, the Mercury captain, the Mars pilot, the game hero
 const CHIBI_PROMPT = (key: KeyName) =>
   'Draw the character of the attached portrait as a small cute chibi figure: a big head and a small round body (about 2.5 heads tall), the same ' +
@@ -564,10 +589,21 @@ export class LookService {
     if (gate !== 'paint') return toMe(await this.user(userId));
     const src = await this.current(userId, u.avatarUrl);
     if (!src) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Look not found');
+    const full = await isFullBodyFigure(src.data);
+    // client 2026-12-10: a full-body look (the gacha's) stands as it is — nothing painted, never restyled into a Neo
+    if (full && kind === 'standee') {
+      const cur0 = ((await this.user(userId)).onboardingJson ?? {}) as Record<string, string>;
+      const [n0] = await this.db.write
+        .update(users)
+        .set({ onboardingJson: keepSet({ ...cur0, 'look.standee': u.avatarUrl, 'look.standee.of': u.avatarUrl }, u.avatarUrl, kind, u.avatarUrl), updatedAt: new Date() })
+        .where(eq(users.id, userId))
+        .returning();
+      return toMe(n0);
+    }
     // client 2026-11-25: part of the look's profileLook making (its price covers the standee and the chibi)
     await this.tagLookJob(u, u.avatarUrl);
     const key = await chooseKey(src.data);
-    const img = await this.looks.generate(kind === 'chibi' ? CHIBI_PROMPT(key) : STANDEE_PROMPT(key), 0, [src]);
+    const img = await this.looks.generate(kind === 'chibi' ? (full ? CHIBI_FULL_PROMPT(key) : CHIBI_PROMPT(key)) : STANDEE_PROMPT(key), 0, [src]);
     const cut = await this.cut(img, 1024, key);
     const m = cut ? await this.media.storeImage(userId, 'avatar', 'image/png', cut, origin) : await this.media.storeImage(userId, 'avatar', img.mime, img.data, origin);
     const cur = ((await this.user(userId)).onboardingJson ?? {}) as Record<string, string>;
@@ -1448,7 +1484,8 @@ export class LookService {
     if (!png) return toMe(u);
     await this.tagLookJob(u, u.avatarUrl);
     const key = await chooseKey(png);
-    const img = await this.looks.generate(BACK_PROMPT(key), 21, [await onKey(png, key)]);
+    // client 2026-12-10: the back of a full-body look (the gacha's) keeps its exact outfit, not the Neo hood and cloak
+    const img = await this.looks.generate((await isFullBodyFigure(png)) ? BACK_FULL_PROMPT(key) : BACK_PROMPT(key), 21, [await onKey(png, key)]);
     // client 2026-11-27: the shared cut-out, checked and retried; a back no try cut cleanly is not kept — the back of
     // before stays for its own look only, the app shows the talk cast's back (Me.lookBack is null), and it is recorded
     const cut = await this.cutOrNothing(img, 1024, key, `back view of ${userId}`);

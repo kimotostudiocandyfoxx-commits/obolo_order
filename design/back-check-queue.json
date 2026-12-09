@@ -1,0 +1,76 @@
+{
+  "note": "依頼主 2026-12-10：v1plus の後ろ姿（本番の BACK_FULL_PROMPT と同じ文）。FLUX.2 klein（本番の後ろ姿のモデル）3枚と Seedream Flash 1枚の比較。架空の人物だけ。",
+  "dir": "../../../design/cast/back-check",
+  "png": false,
+  "always": "",
+  "redo": [],
+  "ledger": "design/cast/back-check/costs.md",
+  "budgetYen": 40,
+  "expectYen": 2,
+  "items": [
+    {
+      "id": "klein-saturn-p-m-vinylcoat--b-red",
+      "ja": "後ろ姿 FLUX.2 klein saturn-p-m-vinylcoat--b-red",
+      "model": "runware:400@4",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/look-v1plus/saturn-p-m-vinylcoat--b-red.jpg"
+      ],
+      "prompt": "Draw the same character as the attached full-body figure, seen from directly behind: the back of the head and the same hair, and the back of exactly the same outfit, accessories, shoes and colours, in the same painted style. Standing straight, facing away from the viewer, no face visible, the arms relaxed at the sides, the same height, proportions and head-to-body ratio, the whole figure inside the frame with margin around it and the feet fully visible, on a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Nothing added that the figure does not wear (no hood, cape or ears unless the figure has them). Safe for children. No text, no letters.",
+      "always": false
+    },
+    {
+      "id": "klein-earth-p-f-bigkey--c-white",
+      "ja": "後ろ姿 FLUX.2 klein earth-p-f-bigkey--c-white",
+      "model": "runware:400@4",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/look-v1plus/earth-p-f-bigkey--c-white.jpg"
+      ],
+      "prompt": "Draw the same character as the attached full-body figure, seen from directly behind: the back of the head and the same hair, and the back of exactly the same outfit, accessories, shoes and colours, in the same painted style. Standing straight, facing away from the viewer, no face visible, the arms relaxed at the sides, the same height, proportions and head-to-body ratio, the whole figure inside the frame with margin around it and the feet fully visible, on a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Nothing added that the figure does not wear (no hood, cape or ears unless the figure has them). Safe for children. No text, no letters.",
+      "always": false
+    },
+    {
+      "id": "klein-earth-p-f-futoncape--c-white",
+      "ja": "後ろ姿 FLUX.2 klein earth-p-f-futoncape--c-white",
+      "model": "runware:400@4",
+      "w": 768,
+      "h": 1024,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/look-v1plus/earth-p-f-futoncape--c-white.jpg"
+      ],
+      "prompt": "Draw the same character as the attached full-body figure, seen from directly behind: the back of the head and the same hair, and the back of exactly the same outfit, accessories, shoes and colours, in the same painted style. Standing straight, facing away from the viewer, no face visible, the arms relaxed at the sides, the same height, proportions and head-to-body ratio, the whole figure inside the frame with margin around it and the feet fully visible, on a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Nothing added that the figure does not wear (no hood, cape or ears unless the figure has them). Safe for children. No text, no letters.",
+      "always": false
+    },
+    {
+      "id": "flash-saturn-p-m-vinylcoat--b-red",
+      "ja": "後ろ姿 Seedream Flash 比較",
+      "model": "bytedance:seedream@5.0-flash",
+      "w": 1248,
+      "h": 1664,
+      "size": [
+        768,
+        1024
+      ],
+      "refs": [
+        "design/cast/look-v1plus/saturn-p-m-vinylcoat--b-red.jpg"
+      ],
+      "prompt": "Draw the same character as the attached full-body figure, seen from directly behind: the back of the head and the same hair, and the back of exactly the same outfit, accessories, shoes and colours, in the same painted style. Standing straight, facing away from the viewer, no face visible, the arms relaxed at the sides, the same height, proportions and head-to-body ratio, the whole figure inside the frame with margin around it and the feet fully visible, on a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Nothing added that the figure does not wear (no hood, cape or ears unless the figure has them). Safe for children. No text, no letters.",
+      "always": false
+    }
+  ]
+}
