@@ -10,6 +10,7 @@ import { GLASS } from '@/components/talk/TalkScene';
 export function DeviceButton({ onClick, floating = false }: { onClick: () => void; floating?: boolean }) {
   const button = (
     <button
+      type="button"
       onClick={onClick}
       aria-label="ブルーナを開く"
       className={`${GLASS} overflow-hidden p-0 ${floating ? 'shadow-[0_4px_16px_rgba(0,0,0,.45)]' : ''}`}

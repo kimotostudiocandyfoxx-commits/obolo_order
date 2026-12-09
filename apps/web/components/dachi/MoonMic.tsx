@@ -1,6 +1,7 @@
 'use client';
 
 import { MicAura } from '@/components/mic/MicAura';
+import { ListenAura } from './ListenAura';
 import { activeQualities } from '@/lib/player/adaptiveQuality';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
@@ -97,6 +98,8 @@ export function MoonMic({ level, active, disabled, busy, onClick, label, testId,
       <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: MOON_MIC, height: MOON_MIC }}>
         <MicAura level={level} active={active} testId="mic-ring" />
       </span>
+      {/* client 2026-12-09: listening is unmistakable — the veil, the light rising with the voice, 「きいてるよ…」 */}
+      <ListenAura active={active} level={v} thin={thin} size={MOON_MIC} />
       {/* the engraved ring: gold hairlines, constellation dots, the four marks — slowly turning */}
       <svg
         aria-hidden

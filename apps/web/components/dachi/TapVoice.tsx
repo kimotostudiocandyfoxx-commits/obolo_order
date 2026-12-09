@@ -47,7 +47,7 @@ const MIN_SECONDS = 0.6;
 export const TAP_VOICE_WORDS = {
   idle: 'タップして、話してね',
   recording: (sec: number, max: number) => `話しおわったら、もう一度タップ　${sec}秒${max - sec <= 10 ? `（あと${Math.max(0, max - sec)}秒）` : ''}`,
-  listening: '聞いているよ…',
+  listening: 'きいてるよ…',
   tooShort: 'もう少し長く、話してね',
   making: 'ことばにしているよ…',
   noWords: 'ことばは、聞きとれなかったよ。マイクで言い直せるよ',
@@ -268,7 +268,7 @@ function RecordedVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceToS
                 <span aria-hidden className="ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[3px] animate-pulse bg-[#f1d58f]" />
               </p>
             ) : (
-              <p className="pt-1 text-center text-[15px] tracking-[0.12em] text-[#cfd3f7]/80">{TAP_VOICE_WORDS.listening}</p>
+              <p className="animate-pulse pt-1 text-center text-[16px] font-bold tracking-[0.14em] text-[#ffeacb]" data-testid="listen-label">{TAP_VOICE_WORDS.listening}</p>
             )}
           </div>
         )}

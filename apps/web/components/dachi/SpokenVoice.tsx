@@ -1,7 +1,7 @@
 'use client';
 
-import { DACHI_TEXT_MAX, MINI_ANIMAL_LABEL } from '@obolo/shared';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { DACHI_TEXT_MAX } from '@obolo/shared';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MicNotice } from '@/components/mic/MicCheck';
 import { useVoiceEdit, VoiceText } from '@/components/mic/VoiceText';
 import { ApiError } from '@/lib/api';
@@ -11,7 +11,6 @@ import { currentEnv, recognizerClass } from '@/lib/mic/env';
 import { liveWordsPlan } from '@/lib/mic/liveWords';
 import { useDictation } from '@/lib/useDictation';
 import { bargeIn } from '@/lib/voice/barge';
-import { playMiniVoice } from '@/lib/voice/miniVoice';
 import { primeAudio } from '@/lib/onboarding/audio';
 import { miniSpecOf, useMiniPrefs } from '@/lib/voice/miniVoicePrefs';
 import { LOOK_ANIMAL_KEY } from '@obolo/shared';
@@ -30,7 +29,7 @@ import { MOON_MIC, MOON_SMALL, MoonMic, StopGlyph } from './MoonMic';
 /** PROVISIONAL wording (the story chat confirms) */
 export const SPOKEN_WORDS = {
   idle: 'タップして、話してね',
-  listening: '聞いているよ…',
+  listening: 'きいてるよ…',
   speaking: '話しおわったら、もう一度タップ',
   noWords: 'ことばは、聞きとれなかったよ。マイクで言い直せるよ',
   sayAgain: 'タップで、言い直す',
@@ -40,7 +39,6 @@ export const SPOKEN_WORDS = {
   type: '文字で直す',
   typeDone: 'できた',
   typeHere: 'ここに書いてね',
-  hear: (animal: string) => `${animal}の声で、きいてみる`,
   failed: 'うまくいかなかったみたい。もう一度、ためしてね',
   flagged: 'そのことばは、送れないみたい',
 } as const;
@@ -129,7 +127,7 @@ export function SpokenVoice({ onSpoken, disabled, left, right, idleText, maxLeng
                 <span aria-hidden className="ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[3px] animate-pulse bg-[#f1d58f]" />
               </p>
             ) : (
-              <p className="pt-1 text-center text-[15px] tracking-[0.12em] text-[#cfd3f7]/80">{SPOKEN_WORDS.listening}</p>
+              <p className="animate-pulse pt-1 text-center text-[16px] font-bold tracking-[0.14em] text-[#ffeacb]" data-testid="listen-label">{SPOKEN_WORDS.listening}</p>
             )}
           </div>
         )}
@@ -186,7 +184,6 @@ function SpokenCard({
   const { me } = useAuth();
   const prefs = useMiniPrefs();
   const spec = miniSpecOf(me?.id ?? '', prefs, me?.story?.[LOOK_ANIMAL_KEY]);
-  const hear = useCallback(() => void playMiniVoice(caption, spec), [caption, spec]);
   const sendable = !!caption.trim() && !busy && !mic.listening;
   return (
     <div className="pb-safe px-3" data-testid="voice-draft">
@@ -209,12 +206,7 @@ function SpokenCard({
               {typing ? '✓' : '⌨'}
             </button>
           )}
-          {caption.trim() && (
-            <button type="button" onClick={hear} className="mt-1.5 inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-[rgba(232,205,140,.3)] px-3 text-[12px] tracking-[0.06em] text-[#f1dfae]/90 active:scale-95" data-testid="spoken-hear">
-              <span aria-hidden>♪</span>
-              {SPOKEN_WORDS.hear(MINI_ANIMAL_LABEL[spec.animal])}
-            </button>
-          )}
+          {/* client 2026-12-09: no 「〇〇の声で、きいてみる」 preview — the mini voice plays when the line is sent */}
           <MicNotice advice={mic.listening ? null : mic.advice} className="mt-1 text-[11px] leading-relaxed text-amber-100/90" linkClass="ml-1 rounded-full border border-amber-100/50 px-2 py-0.5 text-[11px] font-bold text-amber-50" />
         </div>
         {err && <p className="mt-2 text-center text-xs text-rose-300">{err}</p>}

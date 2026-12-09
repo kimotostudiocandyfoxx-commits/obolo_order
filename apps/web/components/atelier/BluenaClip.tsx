@@ -2,6 +2,7 @@
 
 import { CLIP_WORD, STORAGE_LINES, MEDIA_POLICY, type ClipFile, type ClipKind } from '@obolo/shared';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { getApi } from '@/lib/api';
 import { usePartner } from '@/lib/partner';
 import { CLIP_ACCEPT, extOf, keptWhen, lengthWord, progressOf, readyFiles, rowProgress, rowsOf, rowSub, sheetWords, sizeWord, type ClipMode, type ClipRow } from '@/lib/clip/rows';
@@ -263,7 +264,7 @@ export function BluenaClip({
     <>
         {rows && (
           <div className={`pointer-events-auto ${phone ? 'fixed z-[80]' : 'absolute z-[40]'} inset-0 flex flex-col justify-end`} data-testid="bluena-clip-sheet">
-            <button aria-label="やめる" onClick={cancel} className="absolute inset-0 cursor-default bg-[rgba(4,6,24,.45)]" />
+            <button type="button" aria-label="やめる" onClick={cancel} className="absolute inset-0 cursor-default bg-[rgba(4,6,24,.45)]" />
             <div
               className="pb-safe relative mx-auto w-full max-w-xl rounded-t-[26px] border-t border-sky-200/25 bg-[rgba(12,17,52,.94)] px-4 pt-3 shadow-[0_-12px_40px_rgba(0,0,0,.45)] backdrop-blur-xl"
               style={{ animation: 'bluena-in .25s ease-out both' }}
@@ -272,31 +273,25 @@ export function BluenaClip({
               <div className="flex items-center gap-2 pb-2">
                 <ClipMark className="h-4 w-4 text-sky-200" />
                 <b className="flex-1 text-[14px] text-[#f4f1ff]">{words.title}</b>
-                <button onClick={cancel} aria-label="やめる" className="grid h-8 w-8 place-items-center rounded-full text-sky-100/70">
+                <button type="button" onClick={cancel} aria-label="やめる" className="grid h-8 w-8 place-items-center rounded-full text-sky-100/70">
                   ✕
                 </button>
               </div>
-              <ul className="no-scrollbar max-h-[46svh] space-y-2 overflow-y-auto pb-1">
+              {/* client 2026-12-09: a strip of large previews (one fills the card; several scroll sideways), ✕ on each */}
+              <ul className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1" data-testid="bluena-clip-strip">
                 {rows.map((r) => (
-                  <li key={r.key} className="flex items-center gap-3 rounded-2xl bg-white/[.06] p-2" data-testid="bluena-clip-row">
-                    <span className="block h-12 w-12 shrink-0">
+                  <li key={r.key} className={`relative shrink-0 ${rows.length === 1 ? 'w-full' : 'w-[132px]'}`} data-testid="bluena-clip-row">
+                    <span className={`block overflow-hidden rounded-2xl bg-white/[.06] ${rows.length === 1 ? 'mx-auto h-[min(34svh,260px)] w-[min(100%,360px)]' : 'h-[132px] w-[132px]'}`}>
                       <LocalThumb file={files.current.get(r.key)} kind={r.kind} />
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-bold text-[#f4f1ff]">{r.name}</span>
-                      <span className={`block text-[11px] ${r.state === 'bad' ? 'text-rose-300' : 'text-[#c9cff5]/80'}`}>{rowSub(r)}</span>
-                      {r.state !== 'bad' && (
-                        <span className="mt-1 block h-[3px] overflow-hidden rounded-full bg-white/10">
-                          <span
-                            className={`block h-full rounded-full ${r.state === 'ready' ? 'bg-emerald-300/90' : 'bg-sky-300/90'} transition-[width] duration-200`}
-                            style={{
-                              width: `${Math.round(rowProgress(r) * 100)}%`,
-                            }}
-                          />
-                        </span>
-                      )}
-                    </span>
-                    <button onClick={() => drop(r)} aria-label={`${r.name}をやめる`} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/[.08] text-[12px] text-sky-100/80">
+                    <span className={`mt-1 block truncate text-[11.5px] font-bold text-[#f4f1ff] ${rows.length === 1 ? 'text-center' : ''}`}>{r.name}</span>
+                    <span className={`block truncate text-[10.5px] ${rows.length === 1 ? 'text-center' : ''} ${r.state === 'bad' ? 'text-rose-300' : 'text-[#c9cff5]/80'}`}>{rowSub(r)}</span>
+                    {r.state !== 'bad' && r.state !== 'ready' && (
+                      <span className="mt-1 block h-[3px] overflow-hidden rounded-full bg-white/10">
+                        <span className="block h-full rounded-full bg-sky-300/90 transition-[width] duration-200" style={{ width: `${Math.round(rowProgress(r) * 100)}%` }} />
+                      </span>
+                    )}
+                    <button type="button" onClick={() => drop(r)} aria-label={`${r.name}をやめる`} className="absolute right-1.5 top-1.5 grid h-8 w-8 place-items-center rounded-full bg-[rgba(8,10,32,.66)] text-[12px] text-sky-50 backdrop-blur">
                       ✕
                     </button>
                   </li>
@@ -304,12 +299,12 @@ export function BluenaClip({
               </ul>
               {hasVideo && <p className="pt-1 text-[10.5px] text-sky-100/60">動画は、はじめの{MEDIA_POLICY.video.maxSeconds}秒まで</p>}
               <div className="flex items-center gap-2 py-3">
-                <button onClick={pick} disabled={(rows.length ?? 0) >= 6} className={`${PILL} px-3.5 py-2 text-[12.5px] font-bold disabled:opacity-40`}>
+                <button type="button" onClick={pick} disabled={(rows.length ?? 0) >= 6} className={`${PILL} px-3.5 py-2 text-[12.5px] font-bold disabled:opacity-40`}>
                   ＋ ほかにも
                 </button>
                 <span className="flex-1" />
-                <button onClick={go} disabled={!ready.length || !!waiting || going} className={`${GO} px-6 py-2 text-[13.5px]`} data-testid="bluena-clip-go">
-                  {waiting ? `${Math.round(all * 100)}%` : words.go}
+                <button type="button" onClick={go} disabled={!ready.length || !!waiting || going} className={`${GO} px-6 py-2 text-[13.5px]`} data-testid="bluena-clip-go">
+                  {waiting && all < 1 ? `${words.go}… ${Math.round(all * 100)}%` : words.go}
                 </button>
               </div>
             </div>
@@ -320,7 +315,7 @@ export function BluenaClip({
   if (phone)
     return (
       <span className="relative inline-flex">
-        <button
+        <button type="button"
           onClick={() => setMenu((m) => !m)}
           aria-label="この端末から、写真・動画・音を送る"
           aria-expanded={menu}
@@ -332,14 +327,14 @@ export function BluenaClip({
         </button>
         {menu && (
           <>
-            <button aria-label="とじる" onClick={() => setMenu(false)} className="fixed inset-0 z-[70] cursor-default" />
+            <button type="button" aria-label="とじる" onClick={() => setMenu(false)} className="fixed inset-0 z-[70] cursor-default" />
             <span className="absolute bottom-[52px] left-0 z-[71] flex w-[208px] flex-col gap-1 rounded-2xl border border-[rgba(240,215,150,.3)] bg-[rgba(12,17,52,.95)] p-1.5 shadow-[0_10px_30px_rgba(0,0,0,.5)] backdrop-blur-xl" data-testid="moon-phone-menu">
               {[
                 { k: 'lib', label: '写真・動画をえらぶ', mark: 'photo' as const, go: () => input.current?.click() },
                 { k: 'cam', label: 'カメラでとる', mark: 'video' as const, go: () => cam.current?.click() },
                 { k: 'file', label: '音・ファイル', mark: 'audio' as const, go: () => input.current?.click() },
               ].map((o) => (
-                <button
+                <button type="button"
                   key={o.k}
                   onClick={() => {
                     setMenu(false);
@@ -357,7 +352,8 @@ export function BluenaClip({
         )}
         <input ref={input} type="file" multiple accept={CLIP_ACCEPT} className="hidden" onChange={(e) => picked(e.target.files)} data-testid="bluena-clip-input" />
         <input ref={cam} type="file" accept="image/*,video/*" capture="environment" className="hidden" onChange={(e) => picked(e.target.files)} data-testid="moon-phone-camera" />
-        {sheet}
+        {/* client 2026-12-09: the sheet goes to <body> — inside the composer (backdrop-filter) a fixed box took the composer's narrow width and the title stood vertically */}
+        {typeof document !== 'undefined' ? createPortal(sheet, document.body) : sheet}
       </span>
     );
 
@@ -365,7 +361,7 @@ export function BluenaClip({
     <>
       {/* the first tile of Bluena's list: a dashed ring with the paperclip */}
       <li className="flex items-center gap-2">
-        <button onClick={pick} aria-label="この端末から、写真や動画をとりこむ" className="flex min-w-0 flex-1 items-center gap-3 text-left" data-testid="bluena-clip">
+        <button type="button" onClick={pick} aria-label="この端末から、写真や動画をとりこむ" className="flex min-w-0 flex-1 items-center gap-3 text-left" data-testid="bluena-clip">
           <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-dashed border-sky-200/70 bg-[rgba(16,22,64,.55)] text-sky-100 shadow-[0_6px_16px_rgba(0,0,0,.35)] backdrop-blur-sm">
             <ClipMark className="h-6 w-6" />
           </span>
@@ -416,7 +412,7 @@ export function ClipRows({ mode, onSent, only, q }: { mode: ClipMode; onSent?: (
             </span>
           </button>
           {mode !== 'keep' && (
-            <button
+            <button type="button"
               onClick={() => {
                 sendClips(mode, [f]);
                 onSent?.();
@@ -551,7 +547,7 @@ function ClipSound({ f }: { f: ClipFile }) {
     setOn(true);
   };
   return (
-    <button
+    <button type="button"
       onClick={() => void toggle()}
       className="flex w-full max-w-[240px] items-center gap-2.5 rounded-xl bg-[#151c4a] p-2 text-left shadow-[0_2px_8px_rgba(0,0,0,.25)] text-[#f4f1ff]"
       aria-label={on ? '止める' : '聞く'}

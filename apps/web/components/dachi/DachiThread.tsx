@@ -49,7 +49,7 @@ import { moodShape } from '@/lib/talk/mangaType';
 import { moodOf, strongOf } from '@/lib/talk/chatFx';
 import { GroupSheet, type GroupFriend } from './GroupSheets';
 import { usePersonaColor } from '@/lib/talk/personaColor';
-import { characterLook, colorOf, DACHI_COLOR, PLACE_BG, SELF_COLOR, selfLook, selfTone, toneOf } from '@/lib/talk/looks';
+import { characterLook, colorOf, DACHI_COLOR, PLACE_ASPECT, PLACE_BG, PLACE_FLOOR, SELF_COLOR, selfLook, selfTone, toneOf } from '@/lib/talk/looks';
 import { dachiLookOr } from '@/lib/talk/silhouette';
 import { greetPeople, lastOpened, markOpened, shouldGreet } from '@/lib/talk/greet';
 
@@ -496,17 +496,19 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   }, [isGroup, group?.id, msgs === null, day]);
   /** who said a group line: a member by their id, a story character by its name */
   const groupWho = (m: DachiMessageView) => (m.senderId && memberIds.has(m.senderId) ? m.senderId : m.character && memberIds.has(m.character) ? m.character : null);
+  // client 2026-12-09: you are always seen from behind in the front (your own back, else the talk cast's)
+  const myBack = me?.lookBack ?? viewsOf('talk-user')?.back ?? '/talk/user/back.webp';
   const people: TalkPerson[] = isGroup ? [
     // client 2026-12-09: the story characters in the group stand in their story art, in their own colour
     ...others.map((m) => (m.character ? { id: m.id, name: charName(m.character), look: characterLook(m.character), color: colorOf(m.character, 3), avatar: CHARACTER_AVATAR[m.character] } : { id: m.id, name: m.name, look: dachiLookOr(m.talk, m.id, toneOf(m.id).line), color: DACHI_COLOR, avatar: m.pic ?? undefined })),
-    { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon },
+    { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon, views: { back: myBack } },
   ] : [
     // client 2026-12-09: a story character stands in their own story art first (a thread's stored look may be the
     // talk cast's stand-in — the demo gave MIKIE⭐︎DRILL the dachi stand-in)
     { id: 'them', name, look: (kind !== 'dachi' ? characterLook(kind) : null) ?? (kind === 'dachi' ? dachiLookOr(thread?.talk ?? (pic ? { of: pic, stand: pic } : null), name, toneOf(name).line) : thread?.talk ?? characterLook(kind) ?? (pic ? { of: pic, stand: pic } : null)), color: DACHI_COLOR, avatar: kind === 'dachi' ? pic : undefined, ...(glass ? { glass: glassThem } : {}) },
     ...[...new Set((msgs ?? []).filter((m) => m.character && m.character !== kind).map((m) => m.character!))].map((c) => ({ id: c, name: charName(c), look: characterLook(c), color: colorOf(c, 3) })),
     // client 2026-11-24: you stand beside them, side by side, as in the story (no look yet: the talk cast's stand-in)
-    { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon, ...(glass ? { glass: glassMe } : {}), ...(me?.lookBack ? { views: { back: me.lookBack } } : {}) },
+    { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon, ...(glass ? { glass: glassMe } : {}), views: { back: myBack } },
   ];
   // R12: what was sent floats as relics — a 📎 file, a work, the portal of each URL in the words (the words stay in the
   // bubble); relics sent together by the same one float as one cluster (one item: the unread line counts in items)
@@ -681,6 +683,12 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         // stage stands above it instead of behind it
         dock={day || typing ? undefined : 150}
         place={place ? PLACE_BG[place] : undefined}
+        // client 2026-12-09 (iPad): over your shoulder in every ダチ talk and group — your back big in the front, the
+        // others standing ON the Moon's ground (the picture's floor slides under their feet on any screen shape)
+        framing={day ? undefined : 'ots'}
+        otsAt={0.46}
+        placeAspect={place ? PLACE_ASPECT[place] : undefined}
+        placeFloor={place ? PLACE_FLOOR[place] : undefined}
         fixedSelfFace={me?.story?.[TALK_FIXED_FACE_KEY] === '1'}
         top={0}
         // the prototype's top bar: the conversations, the name (and the day of a past talk), ⋯ / mute / Bluena
@@ -723,7 +731,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
                       <DeviceButton onClick={onDevice} />
                     </span>
                   ) : (
-                    <button onClick={() => void openWorks()} aria-label="ブルーナから作品を送る" className="grid h-11 w-11 place-items-center rounded-full border border-[rgba(240,215,150,.35)] bg-[rgba(16,22,64,.46)] backdrop-blur-[10px]">
+                    <button type="button" onClick={() => void openWorks()} aria-label="ブルーナから作品を送る" className="grid h-11 w-11 place-items-center rounded-full border border-[rgba(240,215,150,.35)] bg-[rgba(16,22,64,.46)] backdrop-blur-[10px]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={BLUENA_ORB.closed} alt="" className="h-9 w-9 object-contain" />
                     </button>

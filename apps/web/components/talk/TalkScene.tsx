@@ -19,10 +19,11 @@ import { unlockAudio } from '@/lib/onboarding/audio';
 import { playClip, stopClip, type Clip } from '@/lib/voice/webVoice';
 import { miniVoiceOf, playMiniVoice } from '@/lib/voice/miniVoice';
 import { zoomSpots } from '@/lib/talk/speakerZoom';
+import { floorPlaceY } from '@/lib/talk/placeFloor';
 import { ChatLyric, useTalkLite } from './ChatLyric';
 import { crowdMotionOf } from '@/lib/talk/crowd';
 import { BARGE_FADE_MS, onBargeIn } from '@/lib/voice/barge';
-import { setSoundOff, SOUND_PREF_WORDS, useSoundOff, voiceUrlFor } from '@/lib/voice/soundPref';
+import { voiceUrlFor } from '@/lib/voice/soundPref';
 import { OTS_BACK } from './SelfBack';
 import { setTalkPlaying, TALK_SOUND_EVENT } from '@/lib/talk/talkSound';
 import { RelicCluster, RelicHost } from '@/components/relic/Relic';
@@ -296,6 +297,7 @@ export function TalkScene({
   otsAt = 0.44,
   otsStand,
   placeAspect,
+  placeFloor,
   placeFx,
   stage,
   onReachTop,
@@ -321,6 +323,12 @@ export function TalkScene({
   otsStand?: { v: number; h: number };
   /** R9: the place picture's width / height (for placeFx's cover mapping) */
   placeAspect?: number;
+  /**
+   * client 2026-12-09 ("KIMORIN floats in mid-air"): where the walkable ground is in the place picture (0..1 of its height)
+   * — the picture is moved so that line lies under the front row's feet (and the figures follow if it cannot move far
+   * enough), on every screen shape. Needs placeAspect.
+   */
+  placeFloor?: number;
   /**
    * R9: something drawn on the place itself (the temple bowl's glow), in the place's own box so it drifts and moves with
    * it; `at(u, v)` maps a point of the picture (0..1) to px in that box through the same cover fit, `scale` = px per
@@ -1021,9 +1029,36 @@ export function TalkScene({
     const ch = h * 1.04;
     const dh = Math.max(cw / placeAspect, ch);
     const dw = dh * placeAspect;
-    return { cw, ch, dw, dh, ox: (cw - dw) * 0.5, oy: (ch - dh) * 0.3 };
+    // client 2026-12-09: with a floor line, the picture slides so its ground lies under the stage (else center 30%)
+    const py = placeFloor != null ? floorPlaceY({ w, h, aspect: placeAspect, floor: placeFloor, feetY: stageTop + stageH }).py : 0.3;
+    return { cw, ch, dw, dh, ox: (cw - dw) * 0.5, oy: (ch - dh) * py, py };
   })();
+  /** a line of the place picture (0..1 of its height) on the screen (px from the top) */
+  const placeYAt = (v: number) => (cover ? cover.oy - h * 0.04 + v * cover.dh : null);
+  /** how far the picture's floor is above the stage's bottom (px; negative = below): the figures stand on it */
+  const floorLift = placeFloor != null && cover ? stageTop + stageH - placeYAt(placeFloor)! : 0;
   const ots = framing === 'ots' && n === 2 && !!self && !firstPerson && !!self.views?.back;
+  // client 2026-12-09: a group seen over your shoulder too — your back big in the front, the others in a row behind
+  const otsG = framing === 'ots' && n >= 3 && !!self && !firstPerson && !!self.views?.back;
+  /** your back stands in the foreground (the 1:1 or the group over the shoulder) */
+  const backSelf = ots || otsG;
+  // client 2026-12-09: a phone is narrow — your back keeps more to the edge and a little smaller, so the one you face
+  // stays clear of it
+  const narrow = w < 520;
+  const backSpot = { x: narrow ? 0.94 : OTS_BACK.x, bottom: -stageH * (narrow ? 1.12 : OTS_BACK.drop), h: stageH * (narrow ? 2.0 : OTS_BACK.h), z: 3, w: OTS_BACK.w, chest: false };
+  if (floorLift && !backRow.length) for (const [id, sp] of spots) spots.set(id, { ...sp, bottom: sp.bottom + floorLift });
+  if (otsG) {
+    const others = row.filter((p) => !p.self);
+    const k = others.length;
+    // (a tall screen — an iPad upright — lets them stand taller than the phone's 420 px stage)
+    const tall = placeFloor != null ? Math.max(stageH, Math.min(h * 0.44, 560)) : stageH;
+    const gh = tall * (k <= 2 ? 0.95 : k === 3 ? 0.86 : 0.76);
+    // a little behind the front line (further back on the ground), spread over the left three quarters
+    const backFeet = placeFloor != null ? placeYAt(placeFloor - 0.035) : null;
+    const gb = backFeet != null ? stageTop + stageH - backFeet : stageH * 0.05;
+    others.forEach((p, i) => spots.set(p.id, { x: k === 1 ? 0.42 : (narrow ? 0.18 : 0.16) + ((narrow ? 0.4 : 0.46) * i) / (k - 1), bottom: gb, h: gh, z: 2, w: Math.min(0.42, 0.86 / k), chest: false }));
+    spots.set(self!.id, { ...backSpot, z: 6 });
+  }
   if (ots) {
     const other = row.find((p) => !p.self)!;
     // R9 (client): the partner is the subject — large and sharp, a little left of centre; your back is a soft presence
@@ -1033,9 +1068,12 @@ export function TalkScene({
       other.id,
       feet != null && cover
         ? { x: otsAt, bottom: Math.max(0, stageTop + stageH - feet), h: Math.min(otsStand!.h * cover.dw, stageH * 1.1), z: 1, w: 0.5, chest: false }
-        : { x: otsAt, bottom: stageH * 0.06, h: stageH * 0.9, z: 1, w: 0.5, chest: false },
+        : placeFloor != null && cover
+          ? // client 2026-12-09: standing on the ground a little behind the front line, facing you
+            { x: narrow ? Math.min(otsAt, 0.4) : otsAt, bottom: stageTop + stageH - placeYAt(placeFloor - 0.04)!, h: Math.max(stageH, Math.min(h * 0.46, 580)) * 0.98, z: 1, w: 0.5, chest: false }
+          : { x: otsAt, bottom: stageH * 0.06, h: stageH * 0.9, z: 1, w: 0.5, chest: false },
     );
-    spots.set(self!.id, { x: OTS_BACK.x, bottom: -stageH * OTS_BACK.drop, h: stageH * OTS_BACK.h, z: 3, w: OTS_BACK.w, chest: false });
+    spots.set(self!.id, { ...backSpot, z: 3 });
   }
   // a wide picture at an end of the row (a painted resident with something held out to one side) is kept inside the
   // screen: its whole width, from its picture's own proportions
@@ -1043,7 +1081,7 @@ export function TalkScene({
     const sp = spots.get(p.id);
     const r = p.look?.stand ? aspects[p.look.stand] : undefined;
     // (the talk cast's pictures share a padded canvas: their figures are well inside it)
-    if (!sp || !r || sp.chest || p.look?.poses || ots) continue;
+    if (!sp || !r || sp.chest || p.look?.poses || ots || (otsG && p.self)) continue;
     const half = (sp.h * (p.scale ?? 1) * (r > 0.9 ? 0.58 : 1) * r) / 2 / w;
     // (a margin, so a wide painted prop — ハットG's cloud — does not sit on the screen's edge as if cut)
     const m = 16 / w;
@@ -1055,8 +1093,18 @@ export function TalkScene({
   // (a group with nobody speaking keeps the last speaker a little forward, half as far — three figures side by side
   // overlapped at rest)
   const zoomActive = talkingId ?? thinking ?? null;
-  const zoomOn = zoomSpeaker && !ots && !backRow.length ? (zoomActive ?? (n >= 3 ? (lead ?? row.find((p) => !p.self)?.id ?? null) : null)) : null;
-  if (zoomOn) for (const [id, s] of zoomSpots(spots, zoomOn, stageH, { calm: reduced || !zoomActive })) spots.set(id, s);
+  const zoomOn = zoomSpeaker && !backRow.length ? (zoomActive ?? (n >= 3 ? (lead ?? row.find((p) => !p.self)?.id ?? null) : null)) : null;
+  if (zoomOn && backSelf) {
+    // over the shoulder: your back stays put (the camera's foreground); the one speaking comes forward among the others
+    const front = new Map([...spots].filter(([id]) => id !== self!.id));
+    const calm = reduced || !zoomActive;
+    if (zoomOn !== self!.id && front.size >= 2) for (const [id, sp] of zoomSpots(front, zoomOn, stageH, { calm })) spots.set(id, sp);
+    else if (zoomOn !== self!.id && front.get(zoomOn)) {
+      const s0 = front.get(zoomOn)!;
+      const k = calm ? 0.5 : 1;
+      spots.set(zoomOn, { ...s0, x: s0.x + (0.5 - s0.x) * 0.6 * k, h: s0.h * (1 + 0.1 * k), z: 4 });
+    }
+  } else if (zoomOn) for (const [id, s] of zoomSpots(spots, zoomOn, stageH, { calm: reduced || !zoomActive })) spots.set(id, s);
   // with the keyboard up the bubbles sit over the canvas's top edge, clear of the two faces
   // the tallest in the row sets where the bubbles start (a small one alone lets them come down to its head)
   // (the story's back row: their heads by where they stand — lower and smaller than the front)
@@ -1067,7 +1115,29 @@ export function TalkScene({
     return 1 - (s.bottom + s.h * (1 - at)) / stageH;
   };
   const headAt = Math.min(...row.map(headOf), 0.9);
-  const heads = ots ? stageTop + stageH * 0.1 : chest ? stageTop - 6 : stageTop + stageH * (row.length ? headAt : 0.16) * (rows.length > 1 && !backRow.length ? 0.5 : 1);
+  // over the shoulder: the words stay above the heads of those facing you (their real height and place, zoom included)
+  // over the shoulder: nobody facing you grows into the top bar — a figure is never taller than the room under the bar
+  // and a line of words (iPad landscape stood them up to the header)
+  if (backSelf) {
+    const minTop = barH + top + (wide ? 120 : 96);
+    for (const [id, sp] of spots) {
+      if (id === self!.id) continue;
+      const room = stageTop + stageH - sp.bottom - minTop;
+      if (sp.h > room && room > 80) spots.set(id, { ...sp, h: room });
+    }
+  }
+  const otsHeads = backSelf
+    ? Math.min(
+        ...row
+          .filter((p) => !p.self)
+          .map((p) => {
+            const sp = spots.get(p.id);
+            // (the ears, hoods and story art reach the top of their box: keep the words over the box itself)
+            return sp ? stageTop + stageH - sp.bottom - sp.h * (1 - Math.min(p.headAt ?? 0.16, 0.05)) - 8 : stageTop + stageH * 0.1;
+          }),
+      )
+    : 0;
+  const heads = backSelf ? otsHeads : chest ? stageTop - 6 : stageTop + stageH * (row.length ? headAt : 0.16) * (rows.length > 1 && !backRow.length ? 0.5 : 1);
   // the bubbles stack from just above the heads; each at most half the free room tall (a long one scrolls inside)
   const room = Math.max(120, heads - (barH + top + 56) - 48);
   const pushK = placePush && cover ? placePush.k : 1;
@@ -1087,6 +1157,14 @@ export function TalkScene({
         })
       : null;
   const bubbleBottom = Math.max(h - heads + 8, staged ? h - staged.top + 6 : 0);
+  /** client 2026-12-09: the lyric lines still on the stage (the newest four), by item id → age (0 = newest) */
+  const lyricAges = new Map<string, number>(
+    items
+      .filter((it) => it.lyric)
+      .slice(-4)
+      .reverse()
+      .map((it, k) => [it.id, k] as [string, number]),
+  );
   // the camera's side: the one speaking (a group pushes toward them the same way)
   /** R10: a partner standing in the middle of the over-the-shoulder ({bati} before the bowl): its bubbles sit over it */
   const centred = (id: string) => ots && !byId.get(id)?.self && Math.abs((spots.get(id)?.x ?? 0) - 0.5) < 0.12;
@@ -1284,7 +1362,7 @@ export function TalkScene({
     if (!cam || !f || directed) return { s: 1, tx: 0 };
     camOrigin.current = { x: f.x, y: f.y };
     const mine = !!byId.get(cam)?.self;
-    if (mine && ots) return { s: 1.05, tx: (w / 2 - f.x) * 0.15 };
+    if (mine && backSelf) return { s: 1.05, tx: (w / 2 - f.x) * 0.15 };
     return { s: CAMERA.two.scale + 0.04, tx: (w / 2 - f.x) * 0.55 };
   })();
   const camO = camOrigin.current ?? { x: w / 2, y: stageH * 0.4 };
@@ -1378,7 +1456,7 @@ export function TalkScene({
             {/* client 2026-12-09: the camera leaning in toward the bowl while a work is waited for (placePush) */}
             <div className="absolute inset-0" data-place-push={pushK !== 1 ? pushK : undefined} style={{ transformOrigin: cover && placePush ? `${(cover.ox + placePush.u * cover.dw).toFixed(1)}px ${(cover.oy + placePush.v * cover.dh).toFixed(1)}px` : undefined, transform: pushK !== 1 ? `scale(${pushK})` : undefined, transition: `transform 1.6s cubic-bezier(.4,0,.2,1)` }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={place} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: 'center 30%' }} />
+            <img src={place} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: `center ${((cover?.py ?? 0.3) * 100).toFixed(2)}%` }} />
             <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.55) 0%,rgba(7,11,36,0) 22%,rgba(7,11,36,0) 62%,rgba(7,11,36,.7) 100%)' }} />
             {placeFx && cover && (() => {
               // the same cover fit as the picture (object-cover, center 30%) in this box (the root, 4% wider each side and taller at the top)
@@ -1525,9 +1603,9 @@ export function TalkScene({
           const motion = { animation: g ? `talk-exit .6s ease-in forwards` : enter && !reduced ? `talk-enter .7s cubic-bezier(.2,.8,.25,1) both` : arriving && p.self ? 'talk-arrive 1.1s ease-out both' : undefined, ['--ex' as string]: `${(g ? g.side : enter) === 'l' ? -w * 0.6 : w * 0.6}px` };
           const casting = castBy === p.id && !past && !g;
           return (
-            <div key={p.id} data-talk-person={p.id} data-zoom={zoomOn ? (zoomOn === p.id ? 'on' : 'aside') : undefined} data-casting={casting ? '1' : undefined} className={`absolute flex -translate-x-1/2 items-end justify-center transition-[bottom,left,height,filter] ${arriving || (wasFirst.current && !firstPerson) ? 'duration-[900ms] ease-out' : 'duration-300'}`} style={{ ...(ots && !p.self && !arriving ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...(zoomSpeaker && !arriving && !enter ? { transitionDuration: '560ms', transitionTimingFunction: 'cubic-bezier(.22,.9,.3,1)' } : {}), left: `${s.x * 100}%`, bottom: s.bottom, width: `${s.w * 100}%`, height: s.h, zIndex: speaking || zoomOn === p.id ? 5 : s.z, filter: [s.dim ? (zoomSpeaker ? 'brightness(.74) saturate(.86)' : 'brightness(.68) saturate(.85)') : '', ag?.blur ? `blur(${ag.blur}px)` : ots && p.self ? OTS_BACK.filter : '', moonLight && !talkLite && !ag?.blur && !(ots && p.self) ? MOON_LIGHT : ''].join(' ').trim() || undefined, opacity: ag?.hide ? 0 : undefined, transitionDuration: angle || lastAngled.current ? (shotChanged ? '0ms' : undefined) : undefined, ...(ots && !p.self && !angle ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...motion }}>
+            <div key={p.id} data-talk-person={p.id} data-zoom={zoomOn ? (zoomOn === p.id ? 'on' : 'aside') : undefined} data-casting={casting ? '1' : undefined} className={`absolute flex -translate-x-1/2 items-end justify-center transition-[bottom,left,height,filter] ${arriving || (wasFirst.current && !firstPerson) ? 'duration-[900ms] ease-out' : 'duration-300'}`} style={{ ...(ots && !p.self && !arriving ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...(zoomSpeaker && !arriving && !enter ? { transitionDuration: '560ms', transitionTimingFunction: 'cubic-bezier(.22,.9,.3,1)' } : {}), left: `${s.x * 100}%`, bottom: s.bottom, width: `${s.w * 100}%`, height: s.h, zIndex: speaking || zoomOn === p.id ? 5 : s.z, filter: [s.dim ? (zoomSpeaker ? 'brightness(.74) saturate(.86)' : 'brightness(.68) saturate(.85)') : '', ag?.blur ? `blur(${ag.blur}px)` : backSelf && p.self ? OTS_BACK.filter : '', moonLight && !talkLite && !ag?.blur && !(backSelf && p.self) ? MOON_LIGHT : ''].join(' ').trim() || undefined, opacity: ag?.hide ? 0 : undefined, transitionDuration: angle || lastAngled.current ? (shotChanged ? '0ms' : undefined) : undefined, ...(ots && !p.self && !angle ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...motion }}>
               {/* client 2026-12-09: a soft shadow where they stand (the Moon's light from above) */}
-              {moonLight && !s.chest && !(ots && p.self) && <span aria-hidden className="pointer-events-none absolute bottom-[-1.5%] left-1/2 h-[5%] w-[56%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(closest-side,rgba(2,4,18,.55),rgba(2,4,18,0))' }} />}
+              {moonLight && !s.chest && !(backSelf && p.self) && <span aria-hidden className="pointer-events-none absolute bottom-[-1.5%] left-1/2 h-[5%] w-[56%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(closest-side,rgba(2,4,18,.55),rgba(2,4,18,0))' }} />}
               {arriving && p.self && <ArrivalMotes />}
               {greetNow === p.id && !g && (
                 // client 2026-12-09: the group's 「やぁ」 by their head
@@ -1568,10 +1646,10 @@ export function TalkScene({
               <div className="flex h-full w-full items-end justify-center origin-bottom" style={casting && !reduced ? { animation: 'talk-cast 1.2s ease-in-out infinite' } : dancing?.who === p.id && !g && !past && !reduced ? { animation: 'talk-dance 1.9s ease-in-out infinite', transformOrigin: '50% 85%' } : waitAct?.who === p.id && !g && !past ? waitAct.body : undefined}>
               <div className="flex h-full items-end justify-center" style={mv?.mirror || ag?.mirror || ag?.turn ? { transform: `${mv?.mirror !== !!ag?.mirror && (mv?.mirror || ag?.mirror) ? 'scaleX(-1) ' : ''}${ag?.turn ? `perspective(700px) rotateY(${ag.turn}deg)` : ''}`.trim() } : undefined}>
               <Figure
-                look={ag?.look ?? (ots && p.self ? (viewLook(p.id, p.views?.back) ?? p.look) : p.look)}
+                look={ag?.look ?? (backSelf && p.self ? (viewLook(p.id, p.views?.back) ?? p.look) : p.look)}
                 face={faceOf(p)}
                 // a view of its own (the back in an over-the-shoulder, a 3/4 or side view): never a front pose over it
-                named={ag?.look || (ots && p.self) ? null : poseOf(p)}
+                named={ag?.look || (backSelf && p.self) ? null : poseOf(p)}
                 state={g ? 'idle' : stateOf(p)}
                 motion={past ? undefined : (mv?.motion ?? react[p.id]?.motion)}
                 motionKey={past ? 0 : mv ? dirKey : (react[p.id]?.key ?? 0)}
@@ -1584,7 +1662,7 @@ export function TalkScene({
                 reduced={reduced}
                 poise={p.poise}
                 // (never behind a view of its own — the back in an over-the-shoulder, a 3/4 or side view)
-                halo={ag?.look || (ots && p.self) ? undefined : p.halo}
+                halo={ag?.look || (backSelf && p.self) ? undefined : p.halo}
                 lit={speaking}
                 glow={isGroup && speaking && !directed ? p.color : undefined}
                 level={voice?.who === p.id && voice.level ? voice.level : speech?.who === p.id ? speech.level : undefined}
@@ -1661,11 +1739,15 @@ export function TalkScene({
             // client 2026-12-09 (the iPad test: the ダチ talk still showed bubbles at 演出つよめ): the log talks (the Moon's
             // ダチ talk, groups) now land the line being said — and the newest one — as lyric words too; the older lines
             // above stay plain bubbles to read back
-            if (it.lyric && (live || it.id === items[items.length - 1]?.id)) {
+            // client 2026-12-09: at 演出つよめ the last few lines keep their lyric type too — calm (no motion), a little
+            // smaller and fainter with age; only the newest one moves; older ones go back to plain bubbles in the log
+            const age = it.lyric ? lyricAges.get(it.id) : undefined;
+            if (it.lyric && (live || age != null)) {
               const x = spots.get(it.who)?.x ?? 0.5;
+              const a = live ? 0 : (age ?? 0);
               return (
-                <div className="cursor-pointer" style={lyricBox(x)} onClick={() => (speech?.id === it.id && (it.mini || it.voice) ? finish() : say(it))} data-testid="log-lyric">
-                  <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={wide ? 'center' : isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center'} faded={!newest} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} />
+                <div className="cursor-pointer" style={{ ...lyricBox(x), ...(a > 0 ? { transform: `scale(${(1 - 0.09 * a).toFixed(2)})`, transformOrigin: x < 0.4 ? '0 100%' : x > 0.6 ? '100% 100%' : '50% 100%', opacity: 1 - 0.17 * a } : {}) }} data-lyric-age={a} onClick={() => (speech?.id === it.id && (it.mini || it.voice) ? finish() : say(it))} data-testid="log-lyric">
+                  <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={wide ? 'center' : isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center'} faded={a > 0 || (!newest && !live)} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} />
                 </div>
               );
             }
@@ -1880,35 +1962,19 @@ export function toneFor(who?: TalkPerson): TalkTone {
 export const inkOf = (color?: string) => (Object.values(TONES).find((t) => t.line === color?.toLowerCase()) ?? TONES.pearl).ink;
 
 /** the top bubble when a third comes: it floats up and fades */
-/**
- * Client 2026-11-27 (the ダチ voice message trial): a small ♪ by a voice that has a quiet sound mixed in. A tap opens
- * 〔おとをけす〕 — the voice is then played alone, here and for every voice message on this device, until 〔おとをつける〕.
- */
-function SoundNote({ ink, onChange }: { ink: string; onChange: () => void }) {
-  const off = useSoundOff();
-  const [open, setOpen] = useState(false);
-  return (
-    <span className="ml-2 inline-flex items-center gap-1.5 align-middle">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-label={SOUND_PREF_WORDS.label} aria-expanded={open} data-testid="voice-sound-note" className="relative grid h-7 w-7 place-items-center rounded-full text-[13px]" style={{ background: `${ink}1a`, opacity: off ? 0.5 : 0.9 }}>
-        ♪{off && <i aria-hidden className="absolute left-1/2 top-1/2 h-[1.5px] w-5 -translate-x-1/2 -translate-y-1/2 rotate-[-38deg] rounded-full" style={{ background: ink }} />}
-      </button>
-      {open && (
-        <button
-          type="button"
-          data-testid="voice-sound-toggle"
-          onClick={() => {
-            setSoundOff(!off);
-            setOpen(false);
-            // heard again at once, the way it was just chosen
-            onChange();
-          }}
-          className="rounded-full px-2.5 py-1 text-[11.5px] font-bold"
-          style={{ border: `1px solid ${ink}55`, background: `${ink}12` }}
-        >
-          {off ? SOUND_PREF_WORDS.on : SOUND_PREF_WORDS.off}
-        </button>
-      )}
-    </span>
+/** client 2026-12-09: the small replay mark of a voiced line (no waveform) */
+function ReplayMark({ on, ink, small }: { on: boolean; ink: string; small?: boolean }) {
+  const z = small ? 12 : 16;
+  return on ? (
+    <svg viewBox="0 0 16 16" width={z} height={z} aria-hidden>
+      <rect x="4" y="3.5" width="2.6" height="9" rx="1" fill={ink} />
+      <rect x="9.4" y="3.5" width="2.6" height="9" rx="1" fill={ink} />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 16 16" width={z} height={z} aria-hidden fill="none" stroke={ink} strokeWidth="1.6" strokeLinecap="round">
+      <path d="M12.6 8a4.6 4.6 0 1 1-1.5-3.4" />
+      <path d="M11.4 2.6v2.6H8.8" />
+    </svg>
   );
 }
 
@@ -2052,23 +2118,24 @@ function Bubble({
         style={{ color: ink, ['--talk-ink' as string]: ink, ...box }}
       >
         <div className={`${pad} ${story ? 'font-medium' : 'font-bold'} leading-[1.6] ${grow || (maxH && shape !== 'burst') ? 'no-scrollbar min-h-0 overflow-y-auto overscroll-contain' : ''}`} style={{ ...(maxH && shape !== 'burst' ? { maxHeight: maxH } : {}), ...(shape === 'whisper' ? { fontFamily: "'Klee One', " + TALK_FONT, fontWeight: 600 } : {}) }} onClick={clamp ? onOpen : (e) => !(e.target as HTMLElement).closest('button,a') && onReplay()}>
-          {item.voice && (
-            <button onClick={onPlay} disabled={!item.voice.url} className="flex items-center gap-2 py-0.5" aria-label={on ? '止める' : muted ? '声を消して見る' : '聞く'}>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm" style={{ background: `${ink}1f` }}>{on ? '❚❚' : '▶'}</span>
-              <span className="flex h-5 items-end gap-[3px]" aria-hidden>
-                {Array.from({ length: 9 }, (_, k) => (
-                  <span key={k} className="w-[3px] rounded-full" style={{ background: ink, opacity: 0.55, height: `${30 + ((k * 37) % 70)}%`, animation: on ? `talk-nod ${0.5 + (k % 3) * 0.15}s ease-in-out infinite` : undefined }} />
-                ))}
-              </span>
-              {item.voice.seconds != null && <span className="text-xs opacity-70">{Math.max(1, Math.round(item.voice.seconds))}秒</span>}
+          {/* client 2026-12-09: a voiced line (a story character's, an old recorded message) reads like any other line —
+              no play-and-waveform block; a small replay mark (voice only: the mark and its length) */}
+          {item.voice && !item.text && (
+            <button onClick={onPlay} disabled={!item.voice.url} className="flex items-center gap-1.5 py-0.5 text-[13px]" aria-label={on ? '止める' : '聞く'} data-testid="voice-replay">
+              <ReplayMark on={on} ink={ink} />
+              {item.voice.seconds != null && <span className="opacity-70">{Math.max(1, Math.round(item.voice.seconds))}秒</span>}
             </button>
           )}
-          {item.voice?.plainUrl && !clamp && <SoundNote ink={ink} onChange={onReplay} />}
           {item.text && (
-            <p className={`whitespace-pre-line ${clamp ? 'line-clamp-2' : ''} ${item.voice ? 'mt-1 text-[12.5px] opacity-75' : ''}`}>
+            <p className={`whitespace-pre-line ${clamp ? 'line-clamp-2' : ''}`}>
               {item.type && !clamp ? <MangaText text={item.text} level={item.type} upto={shown} /> : <Marked text={item.text} upto={shown} />}
               {shown != null && <i className="ml-0.5 inline-block h-[1em] w-[6px] rounded-[2px] align-[-2px] opacity-50" style={{ background: 'currentColor', animation: 'talk-caret .8s steps(2) infinite' }} />}
               {item.live && <i className="ml-0.5 inline-block h-[1em] w-[6px] rounded-[2px] align-[-2px] opacity-50" style={{ background: 'currentColor', animation: 'talk-caret .8s steps(2) infinite' }} />}
+              {item.voice?.url && !clamp && (
+                <button onClick={onPlay} className="ml-1.5 inline-grid h-6 w-6 translate-y-[3px] place-items-center rounded-full align-baseline" style={{ background: `${ink}1a` }} aria-label={on ? '止める' : 'もう一度きく'} data-testid="voice-replay">
+                  <ReplayMark on={on} ink={ink} small />
+                </button>
+              )}
             </p>
           )}
           {item.card && !clamp && (
