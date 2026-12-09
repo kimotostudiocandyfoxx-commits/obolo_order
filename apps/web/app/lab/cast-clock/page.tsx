@@ -32,7 +32,14 @@ function register(e: CastEntry, job: JobView) {
   unwatch(e.jobId);
 }
 
-export default function CastClockLab() {
+/** after mounting only (it reads the address and the clock: nothing to render on the server) */
+export default function CastClockLabPage() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return ready ? <CastClockLab /> : <main className="h-svh bg-[#070a22]" />;
+}
+
+function CastClockLab() {
   const q = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
   const seq = q.get('seq') === '1';
   const n = Math.max(1, Math.min(4, Number(q.get('n') ?? 1) || 1));

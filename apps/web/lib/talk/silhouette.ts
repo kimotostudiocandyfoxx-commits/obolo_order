@@ -27,9 +27,11 @@ export function silhouetteSvg(color: string): string {
   const body = mix(base, night, 0.62);
   const deep = mix(base, night, 0.82);
   const rim = mix(base, [236, 242, 255], 0.55);
-  // a hooded figure, feet at y≈892, head top at y≈178 (the cast's stand box)
-  const cloak = 'M220 178c-58 0-96 46-98 104-1 30 8 54 22 72-44 22-72 64-84 118-14 66-18 160-20 270-1 56 10 112 30 150h300c20-38 31-94 30-150-2-110-6-204-20-270-12-54-40-96-84-118 14-18 23-42 22-72-2-58-40-104-98-104z';
-  const face = 'M220 236c-34 0-58 30-58 66 0 38 26 66 58 66s58-28 58-66c0-36-24-66-58-66z';
+  // a slim hooded figure (about the talk cast's width), feet at y≈892, the hood's tip at y≈172 (the cast's stand box)
+  const cloak = 'M220 172C186 176 160 208 157 252C154 290 164 322 180 344C150 356 132 384 126 426C118 500 118 630 124 760C127 818 132 860 138 892L302 892C308 860 313 818 316 760C322 630 322 500 314 426C308 384 290 356 260 344C276 322 286 290 283 252C280 208 254 176 220 172Z';
+  const face = 'M220 236c-27 0-46 24-46 54 0 31 20 54 46 54s46-23 46-54c0-30-19-54-46-54z';
+  // two soft folds of the cloak, and the line where it closes
+  const folds = 'M168 470C160 600 160 740 170 880M272 470C280 600 280 740 270 880';
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`,
     '<defs>',
@@ -42,8 +44,9 @@ export function silhouetteSvg(color: string): string {
     `<path d="${cloak}" fill="none" stroke="${css(rim, 0.55)}" stroke-width="3"/>`,
     `<path d="${face}" fill="url(#f)"/>`,
     // two soft lights where the eyes would be, and a seam of light down the cloak in the colour
-    `<circle cx="200" cy="306" r="5" fill="${css(rim, 0.85)}"/><circle cx="240" cy="306" r="5" fill="${css(rim, 0.85)}"/>`,
-    `<path d="M220 392v470" stroke="${css(base, 0.45)}" stroke-width="3" stroke-linecap="round"/>`,
+    `<circle cx="204" cy="292" r="4.5" fill="${css(rim, 0.85)}"/><circle cx="236" cy="292" r="4.5" fill="${css(rim, 0.85)}"/>`,
+    `<path d="${folds}" fill="none" stroke="${css(night, 0.35)}" stroke-width="5" stroke-linecap="round"/>`,
+    `<path d="M220 380v500" stroke="${css(base, 0.5)}" stroke-width="3" stroke-linecap="round"/>`,
     '</svg>',
   ].join('');
 }
