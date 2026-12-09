@@ -1,8 +1,7 @@
-# UI art — 2026-12-08T14:10:37.785Z
+# UI art — 2026-12-09T02:21:11.565Z
 
-bytedance:seedream@5.0-pro, bytedance:seedream@5.0-flash / 4枚 / 約36円
+bytedance:seedream@5.0-flash / 3枚 / 約9円
 
-- ✅ mikiemv/hx/s1-d11-teacher-in-r28a
-- ✅ mikiemv/hx/s1-d11-teacher-in-r28b
-- ✅ mikiemv/hx/s1-d12b-teacher-call-r28a
-- ✅ mikiemv/hx/s1-d12b-teacher-call-r28b
+- ✅ appsb/saturn-talk-a
+- ✅ appsb/saturn-talk-b
+- ✅ appsb/saturn-talk-eve
