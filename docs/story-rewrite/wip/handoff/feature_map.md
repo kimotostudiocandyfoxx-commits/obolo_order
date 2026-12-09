@@ -39,11 +39,11 @@
 | 1b | {bati} が足す白い札 | **新規** | `SPELL_GROUPS` に1グループ足す | |
 | 1c | 札をタップして別の言葉に替える | **新規** | 今のタップは `tapTag` → ヒントを出すだけ | |
 | 1d | スペルブック：OBOLON が手渡す・〔書きこむ〕で保存 | **削除・置き換え** | 自動保存（`AtelierChat` ~L936 `saveSpell`、`lib/spellKeep.ts` `keepSpellQuietly`、`introBook`）と、{bati} の手のひらから出す登場（`magics.ts` / `days456.ts` `{t:'spellbook',intro:'appear'}`） | 自動保存は止める。本は `SpellBook.tsx` と `spell_book` テーブルをそのまま使う |
-| 2 | 錬成陣を指でなぞって唱える | **新規**（古い「はい」を置き換え） | 今は言葉で「はい」→ `accept()` → `castNow()`。台本側にも `{t:'choice'}`〔使う〕〔やめる〕と「マナを、少し使うけど、いい？」がある（`days7to10.ts` L127–184, L266、`days456.ts` L147/252/441） | 物語では、言葉の「はい」と〔使う〕〔やめる〕を**両方とも**錬成陣に置き換える。残すと2回聞くことになる。円の見た目は `spellCharm` / `FloatingSpell` のものを使う |
+| 2 | 錬成陣を指でなぞって唱える | **新規**（古い「はい」を置き換え） | 今は言葉で「はい」→ `accept()` → `castNow()`。台本側にも `{t:'choice'}`〔使う〕〔やめる〕と「マナを、少し使うけど、いい？」がある（`days7to10.ts` L127–184, L266、`days456.ts` L147/252/441） | 物語では、言葉の「はい」と〔使う〕〔やめる〕を**両方とも**錬成陣に置き換える。残すと2回聞くことになる。円の見た目は `spellCharm` / `FloatingSpell` のものを使う。錬成陣は、マナを使わない魔法（ラジオ・クラフト・ボイス）も含めて、全部の魔法で出す（M-R469(4)） |
 | 3 | マナ：最初の旅は数字を出さない | **変更** | `ManaChip.tsx`、`FloatingSpell` L346「使うマナ N」、プランの `price` | 今は隠す仕組みが無い。数字を出す所すべてに `onFirstTrip()` の判定を足す |
-| 3b | 地球の神殿のマナの表 | **新規** | 値は `manaPricesNow()` を使う | 数字は開発で決める |
+| 3b | 地球の神殿のマナの表 | **新規** | 値は `manaPricesNow()` を使う | 数字は開発で決める。表には、マナを使う魔法だけを載せる（ラジオ・クラフト・ボイスは載せない：M-R469(4)） |
 | 3c | 古いマナの話・早い入会 | **削除** | 火星のマナの話（`days456.ts` ~L484–505, `f_mana_talk`）、SYS-S002（`sys002.ts`）、`app/settings/order-early`、`joinFlags.ts` の `canJoinEarly`、`day11.ts` の透明な {bati}（`@bati-weak`） | |
-| 4 | 声のたね（土星で録る） | バックエンドは**変更**、物語の画面は**新規** | 声のクローンは **Fish Audio で既にある**（`apps/api/src/voice/*`、`app/voice/page.tsx`、`VOICE_SAMPLE_SECONDS {8,30}`）。マイクは `lib/mic/meter.ts` `lib/micStream.ts` | **2つ目のクローンの仕組みを作らない**（下の「判断待ち B」）。12枚のカラオケ、たねが育つ演出、1枚ごとのチェック、`f_voice_seed` は新規 |
+| 4 | 声のたね（土星で録る） | バックエンドは**変更**、物語の画面は**新規** | 声のクローンの仕組みは今 Fish Audio で作られている（`apps/api/src/voice/*`、`app/voice/page.tsx`、`VOICE_SAMPLE_SECONDS {8,30}`）。マイクは `lib/mic/meter.ts` `lib/micStream.ts` | 声のクローンは **ElevenLabs** にする（M-R470）。今の声の仕組み（`apps/api/src/voice/*`・`app/voice`）の中身を ElevenLabs にする。**2つ目の仕組みは作らない**。録音の長さ（今は最大30秒）は、ElevenLabs に合わせて開発が決める。12枚のカラオケ、たねが育つ演出、1枚ごとのチェック、`f_voice_seed` は新規。最初の旅では録っておくだけ（{name}の声で歌うのは Obolo Order になってから：M-R469(2)） |
 | 5 | {bati} とのチャット・会話画面 | **済み**（調整） | `StoryBatiChat.tsx` `BatiChat.tsx`、`Stage.tsx` の bust（話す人だけ大きく、背景をぼかす） | `staging_D08_END.md` の大きさ・位置・ぼかしは調整の値。作り直さない |
 | 6 | 2人で同時に言うセリフ（`OBOLON・KIMORIN「…」`） | **新規** | `script.ts` の `say.who`、`lib/story/parse.ts` L155 | **今の正規表現は「・」を名前に入れない**。このまま取り込むと、話す人が KIMORIN だけになり「OBOLON・」が地の文として残る（金星のギャグが壊れる）。話す人の型、名前の札、声の割り当て、story-sync、`Stage` の並べ方も必要 |
 | 7 | ショックのカットイン（ピン・雷） | ほぼ**済み** | `{t:'spark', image, sound}`（`StoryPlayer` L729）。D02 のピンで使用中 | 雷は、画像と新しい `SoundFx` を足す。上下の黒い帯は新規かも。土星のサイファーのカット（`CypherView` `cyCut`）や `AnimeCutIn.tsx` は使わない |
@@ -54,17 +54,17 @@
 | 9b | 金色の星えらび | **新規** | `day11.ts` にコメントと効果音しか無い | |
 | 10 | エクリプス：黒い玉、光の木、本部の門のおわり | **削除・置き換え** | `day11.ts` のロケットの場面（`s/launch-pit` `s/rocket-sun` `s/sun-inside` `s/eclipse-ring`、`rec3-*`、「ロケットに乗る」）、`outer.ts` の `M_END`（ロケットの窓、「調査は、続けます」、`s/mend-window-works`） | 動画・静止画の仕組み（`still` `video` `whiteout` `bgvideo`、`MvPlayer.tsx`）はそのまま使う。新しい背景は `srocket` `sinside` `stree` `secl` `hqgate` |
 | 11 | エクリプスから MIKIE・MISAKO を外す | **削除** | `day11.ts` の MIKIE のセリフと MISAKO⭐︎ の場面（`f_mikie_reveal` `f_misako_dachi`） | **サーバーにも影響あり**：`apps/api/src/dachi/dachi-voice.service.ts` ~L122–127 は、どちらかのフラグで MISAKO の DM を開く。場面を消すと、誰に DM が開くかが変わる。すでにフラグがある人はそのまま |
-| 11b | 最初の旅は KIMORIN（⭐︎なし） | **変更** | `lib/story/kimorinStar.ts`（`KIMORIN_STAR_DAY=6` で自動で⭐︎）、`days456.ts` L364 `f_d07_kimorin_star` | 直さないと、7日目から⭐︎が付く。火星の MISAKO（L335–383）と feat. KIMORIN（`featArrives` `f_d06_feat_*`）も古い |
+| 11b | 最初の旅は KIMORIN（⭐︎なし） | **変更** | `lib/story/kimorinStar.ts`（`KIMORIN_STAR_DAY=6` で自動で⭐︎）、`days456.ts` L364 `f_d07_kimorin_star` | 最初の旅では、最後（エクリプス・おわり）にも⭐︎を付けない。ずっと KIMORIN（M-R471）。`kimorinStarOf` の自動の⭐︎（`KIMORIN_STAR_DAY`）と、火星の `f_d07_kimorin_star` は止める。⭐︎をいつ付けるかは、最初の旅のあとの話として、まだ決めない。火星の MISAKO（L335–383）と feat. KIMORIN（`featArrives` `f_d06_feat_*`）も古い |
 | 12 | ブルーナの投影と歌 | **済み** | `{t:'screen'}`（`workshop.ts` `projection()`）、`lib/bluena/music.ts` | 壁に MONBAN を映す絵だけ要るかも |
 | 13 | 物語のフラグ | 決まりに合わせる | `set` で書く → サーバーが `d<アプリの日>.<key>` で保存（`users.service.ts` L389） | **前の日のフラグは、前に付く番号ごと読む**。例：土星（アプリの日3）の `f_voice_seed` は `d3.f_voice_seed`。そのまま `f_voice_seed` で読むと空になる。または `StoryDay.tsx` L165 で渡す |
 
 ## 起きやすいミス 10
 
-1. ElevenLabs で声のクローンをもう1つ作ってしまう（Fish の仕組みが既にある）。
+1. 声のクローンの仕組みを、もう1つ作ってしまう。ElevenLabs へは、今の声の仕組み（`apps/api/src/voice/*`・`app/voice`）の中身を替えて切りかえる（M-R470）。
 2. 2人のセリフが、KIMORIN 1人のセリフとして取り込まれる。
 3. スペルの画面を作り直してしまう。`SpellTag.group` に色を割り当てるだけでよい。
 4. 錬成陣の横に、言葉の「はい」や〔使う〕〔やめる〕が残る。
-5. `kimorinStarOf` が6日目のあと自動で⭐︎を付ける。
+5. `kimorinStarOf` が6日目のあと自動で⭐︎を付ける（最初の旅では⭐︎を付けない。止める：M-R471）。
 6. 場面を消したのに、フラグ経由で MISAKO の DM が開く。
 7. 前の日のフラグを番号なしで読む。台本の D 番号をアプリの日と取り違える。
 8. 早送りと、サーバーの `journeyDay` 8〜10、星が開く日（`PLANET_OPEN_DAY`）がかみ合わない。
@@ -85,10 +85,10 @@
 | D08-S009、オボロ＝祭り | M-R465 |
 | ロケットで太陽へ、ロケットの窓のおわり | M-R464〜466 |
 | エクリプスの MIKIE・MISAKO | M-R440 / M-R464 |
+| Fish Audio の声のクローン（録音は最大30秒） | M-R470（中身を ElevenLabs に） |
+| `kimorinStarOf` の自動の⭐︎、`f_d07_kimorin_star` | M-R471 |
 
 ## 判断待ち（この資料を送る前に決める）
 
 - **A. 金色の意味**：スペル札の金色（自分・主題）と、今の「ひみつのスペル」の金色がぶつかる。
-- **B. 声のクローン**：今の Fish Audio を使い続けるか（録音は最大30秒。台本は60〜90秒）、ElevenLabs に替えるか。
 - **C. 早送りとアプリの日**：早送りを見たら、アプリの日を8にして9・10を自動で終わらせるか、11へ飛ぶか。
-- **D. KIMORIN⭐︎ を付ける場所**：最初の旅のあとのどこで⭐︎を付けるか。
