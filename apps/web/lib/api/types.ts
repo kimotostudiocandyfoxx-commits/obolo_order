@@ -512,6 +512,9 @@ export interface Api {
   /** Uranus: your atelier (ORDER members) */
   atelier(): Promise<AtelierLayout>;
   saveAtelier(layout: AtelierLayout): Promise<AtelierLayout>;
+  /** client 2026-12-09: the Moon DJ booth's mode and finished lessons, kept per member */
+  djBooth(): Promise<{ mode: 'easy' | 'normal' | 'pro'; done: number[] }>;
+  saveDjBooth(p: { mode: 'easy' | 'normal' | 'pro'; done: number[] }): Promise<{ mode: 'easy' | 'normal' | 'pro'; done: number[] }>;
   /** after POST /media/video */
   keepMarsVideo(body: MarsBackstageBody): Promise<MarsBackstageVideo>;
   removeMarsVideo(id: string): Promise<void>;

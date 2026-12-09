@@ -230,12 +230,28 @@ export function parsePrefs(raw: unknown): BoothPrefs {
 
 const KEY = (member: string) => `obolo.djBooth.${member || 'me'}`;
 export function readPrefs(member: string): BoothPrefs {
+  return readLocalPrefs(member) ?? DEFAULT_PREFS;
+}
+/** this device's copy, or null when this device has none yet (a new device takes the server's) */
+export function readLocalPrefs(member: string): BoothPrefs | null {
   try {
-    return parsePrefs(JSON.parse(localStorage.getItem(KEY(member)) ?? 'null'));
+    const raw = localStorage.getItem(KEY(member));
+    return raw ? parsePrefs(JSON.parse(raw)) : null;
   } catch {
-    return DEFAULT_PREFS;
+    return null;
   }
 }
+
+/**
+ * Client 2026-12-09: the prefs are kept on the server too (GET/PUT /me/dj-booth), so another device starts where this one
+ * left off. Merge: finished lessons from both; the mode this device chose wins when it has a copy, else the server's.
+ */
+export function mergePrefs(local: BoothPrefs | null, remote: BoothPrefs | null): BoothPrefs {
+  if (!local && !remote) return DEFAULT_PREFS;
+  const done = [...new Set([...(local?.done ?? []), ...(remote?.done ?? [])])].sort((a, b) => a - b);
+  return parsePrefs({ mode: (local ?? remote)!.mode, done });
+}
+export const samePrefs = (a: BoothPrefs, b: BoothPrefs) => a.mode === b.mode && a.done.join() === b.done.join();
 export function savePrefs(member: string, p: BoothPrefs) {
   try {
     localStorage.setItem(KEY(member), JSON.stringify(p));

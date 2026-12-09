@@ -3033,6 +3033,17 @@ export class DemoApi implements Api {
     return layout;
   }
 
+  /** client 2026-12-09: the Moon DJ booth's prefs (the demo keeps them in memory: lessons may start fresh each visit) */
+  private djPrefs: { mode: 'easy' | 'normal' | 'pro'; done: number[] } | null = null;
+  async djBooth() {
+    return this.djPrefs ?? { mode: 'easy' as const, done: [] };
+  }
+  async saveDjBooth(p: { mode: 'easy' | 'normal' | 'pro'; done: number[] }) {
+    const done = [...new Set([...(this.djPrefs?.done ?? []), ...p.done])].sort((a, b) => a - b);
+    this.djPrefs = { mode: p.mode, done };
+    return this.djPrefs;
+  }
+
   async marsBackstage() {
     const viewer = this.uid();
     return (this.s.backstage ?? []).filter((v) => v.owner === viewer).map(({ owner: _o, ...v }) => v);

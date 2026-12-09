@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alignment, beatOffset, DEFAULT_PREFS, finishLesson, lessonStep, lessonTick, LESSONS, loopTap, nextLesson, nextPadMode, padModeIn, padModes, parsePrefs, shows, unlockedBy, type BoothSnapshot } from './moonBooth';
+import { alignment, beatOffset, DEFAULT_PREFS, finishLesson, lessonStep, lessonTick, LESSONS, loopTap, mergePrefs, nextLesson, samePrefs, nextPadMode, padModeIn, padModes, parsePrefs, shows, unlockedBy, type BoothSnapshot } from './moonBooth';
 
 const snap = (s: Partial<BoothSnapshot> = {}): BoothSnapshot => ({ aPlaying: false, bPlaying: false, bLoaded: true, bSynced: false, lowB: 0, crossfader: 0.5, hotCueSet: false, loopOn: false, inPhaseFor: 0, ...s });
 
@@ -88,5 +88,18 @@ describe("{bati}'s lessons", () => {
     expect(parsePrefs(null)).toEqual(DEFAULT_PREFS);
     expect(parsePrefs({ mode: 'pro', done: [2, 1, 1, 9] })).toEqual({ mode: 'pro', done: [1, 2] });
     expect(parsePrefs({ mode: 'wizard' }).mode).toBe('easy');
+  });
+});
+
+describe('prefs kept on the server too (client 2026-12-09)', () => {
+  it('a new device takes the server copy', () => {
+    expect(mergePrefs(null, { mode: 'normal', done: [1] })).toEqual({ mode: 'normal', done: [1] });
+  });
+  it('finished lessons from both; this device chose the mode', () => {
+    expect(mergePrefs({ mode: 'easy', done: [2] }, { mode: 'pro', done: [1] })).toEqual({ mode: 'easy', done: [1, 2] });
+  });
+  it('nothing anywhere is the start', () => {
+    expect(mergePrefs(null, null)).toEqual({ mode: 'easy', done: [] });
+    expect(samePrefs({ mode: 'easy', done: [1] }, { mode: 'easy', done: [1] })).toBe(true);
   });
 });

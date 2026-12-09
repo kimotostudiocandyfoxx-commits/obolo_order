@@ -10,7 +10,7 @@ import { COHOST_LINES, cohostStart, cohostStep, deckOrder, onAirClock, pickLine,
 import { MINI_RATE, miniVoiceOf } from '@/lib/voice/miniVoice';
 import { micFailText } from '@/lib/mic/env';
 import { songCover } from '@/lib/songCover';
-import { alignment, BOOTH_MODE_LABEL, BOOTH_MODES, DEFAULT_PREFS, EXPLAIN, finishLesson, lessonStep, lessonTick, LESSONS, nextLesson, readPrefs, savePrefs, type BoothMode, type BoothPrefs, type BoothSnapshot, type ControlId, type LessonState } from '@/lib/dj/moonBooth';
+import { alignment, BOOTH_MODE_LABEL, BOOTH_MODES, DEFAULT_PREFS, EXPLAIN, finishLesson, lessonStep, lessonTick, LESSONS, mergePrefs, nextLesson, readLocalPrefs, samePrefs, savePrefs, type BoothMode, type BoothPrefs, type BoothSnapshot, type ControlId, type LessonState } from '@/lib/dj/moonBooth';
 import { DjConsole, type MoonConsole } from './DjConsole';
 import type { DjTrack } from './DjController';
 import './fonts';
@@ -131,7 +131,15 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
       if (!alive) return;
       setMediaOk(me?.mediaOk !== false);
       setMember(me?.id ?? '');
-      const stored = readPrefs(me?.id ?? '');
+      // this device's copy merged with the server's (another device's lessons count here too); the merged result goes back up
+      const local = readLocalPrefs(me?.id ?? '');
+      const remote = me?.id ? await api.djBooth().catch(() => null) : null;
+      if (!alive) return;
+      const stored = mergePrefs(local, remote);
+      if (me?.id) {
+        savePrefs(me.id, stored);
+        if (!remote || !samePrefs(remote, stored)) void api.saveDjBooth(stored).catch(() => undefined);
+      }
       const p = labMode ? { mode: labMode, done: labNoLesson ? [1, 2] : stored.done } : stored;
       prefsNow.current = p;
       setPrefs(p);
@@ -265,10 +273,16 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, songs]);
 
+  // kept on this device at once, and on the server (offline: the next open merges and sends it again)
+  const keepPrefs = (p: BoothPrefs) => {
+    savePrefs(member, p);
+    if (member && !labMode) void getApi().saveDjBooth(p).catch(() => undefined);
+  };
   const setMode = (mode: BoothMode) => {
     const next = { ...prefs, mode };
+    prefsNow.current = next;
     setPrefs(next);
-    savePrefs(member, next);
+    keepPrefs(next);
   };
   const startLesson = (id: number) => {
     const l = LESSONS.find((x) => x.id === id);
@@ -311,7 +325,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
         const next = finishLesson(prefsNow.current, res.finished);
         prefsNow.current = next;
         setPrefs(next);
-        savePrefs(member, next);
+        keepPrefs(next);
       }
     }, 250);
     return () => window.clearInterval(t);

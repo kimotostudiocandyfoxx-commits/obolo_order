@@ -218,6 +218,11 @@ function Console({ engine, songs, backHref }: { engine: DjEngine; songs: DjTrack
   const step = D * (1 - OV);
   const W = D + 2 * step;
   const k = D / 330; // 1 at the design size (an 844 × 390 phone)
+  // client 2026-12-09: on a tall landscape screen (iPad) the three circles are width-bound and left wide empty bands —
+  // the Moon booth then shows its BPM + beat meter as a large banner above the circles and centres the whole stack
+  const free = h - D;
+  const banner = !!moon && free > 150 && w >= 900;
+  const bk = banner ? Math.min(free * 0.62, 190) / 60 : 0;
 
   return (
     <div
@@ -233,7 +238,14 @@ function Console({ engine, songs, backHref }: { engine: DjEngine; songs: DjTrack
       }}
     >
       {moon && <style>{'@keyframes mbLit{0%,100%{opacity:.55}50%{opacity:1}}'}</style>}
-      <div className="flex h-full items-center justify-center portrait:hidden">
+      <div className="flex h-full flex-col items-center justify-center portrait:hidden" style={banner ? { gap: Math.min(free * 0.12, 28) } : undefined}>
+        {banner && (
+          <div data-testid="phase-banner" style={{ width: Math.min(W * 0.62, 820) }}>
+            <Ex id="phase" round={false}>
+              <PhaseMeter engine={engine} k={bk} w={Math.min(W * 0.62, 820)} big />
+            </Ex>
+          </div>
+        )}
         <div className="relative" style={{ width: W, height: D }}>
           <Body D={D} step={step} />
           <div data-circle="a" className="absolute" style={{ left: 0, top: 0, width: D, height: D }}>
@@ -244,7 +256,7 @@ function Console({ engine, songs, backHref }: { engine: DjEngine; songs: DjTrack
           </div>
           {/* the mixer's square box overlaps both decks: only its controls catch touches (the ½ / ×2 near it were dead) */}
           <div data-circle="m" className="pointer-events-none absolute" style={{ left: step, top: 0, width: D, height: D }}>
-            <MixerCircle engine={engine} D={D} k={k} />
+            <MixerCircle engine={engine} D={D} k={k} meterAbove={banner} />
           </div>
         </div>
       </div>
@@ -818,7 +830,7 @@ type FxMode = 'filter' | FxType;
 const FX_MODES: FxMode[] = ['filter', ...FX_TYPES];
 const FX_LABEL: Record<FxMode, string> = { filter: 'FILTER', ...FX_NAMES };
 
-function MixerCircle({ engine, D, k }: { engine: DjEngine; D: number; k: number }) {
+function MixerCircle({ engine, D, k, meterAbove = false }: { engine: DjEngine; D: number; k: number; meterAbove?: boolean }) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { DECK_COLOR, BLUE, ORANGE, NEON } = usePal();
   const moon = useMoon();
@@ -859,15 +871,15 @@ function MixerCircle({ engine, D, k }: { engine: DjEngine; D: number; k: number 
   return (
     <div className="pointer-events-none absolute inset-0">
       {/* the Moon booth: both BPMs large and the beat-phase meter, over the waveforms */}
-      {moon && (
-        <div style={{ ...box(0, -0.765), width: D * 0.48 }}>
+      {moon && !meterAbove && (
+        <div style={{ ...box(0, -0.725), width: D * 0.62 }}>
           <Ex id="phase" round={false}>
-            <PhaseMeter engine={engine} k={k} w={D * 0.48} />
+            <PhaseMeter engine={engine} k={k} w={D * 0.62} />
           </Ex>
         </div>
       )}
       {/* the two waveforms across the top: deck A above, deck B below */}
-      <div data-part style={{ ...box(0, moon ? -0.45 : -0.5), width: D * 0.58 }} className="flex flex-col gap-0.5">
+      <div data-part style={{ ...box(0, moon ? (meterAbove ? -0.5 : -0.38) : -0.5), width: D * 0.58 }} className="flex flex-col gap-0.5">
         {([0, 1] as const).map((i) => (
           <WaveTouch key={i} deck={engine.decks[i]}>
             <TrackLine deck={engine.decks[i]} i={i} k={k} />
@@ -1018,8 +1030,8 @@ function MixerCircle({ engine, D, k }: { engine: DjEngine; D: number; k: number 
           </div>
         ))}
       {/* the VJ screen: a small round vision in the middle */}
-      <div style={box(0, -0.06)}>
-        <VjScreen engine={engine} size={D * 0.24} />
+      <div style={box(0, moon && !meterAbove ? 0.02 : -0.06)}>
+        <VjScreen engine={engine} size={D * (moon && !meterAbove ? 0.17 : 0.24)} />
       </div>
       {/* crossfader at the bottom */}
       <div style={box(0, 0.74)}>
@@ -1132,13 +1144,16 @@ function VjScreen({ engine, size }: { engine: DjEngine; size: number }) {
  * large either side; between them two rows of four beat lights (deck A above, B below) lit on the beat, and a needle
  * showing how far B's beat is from A's — gold, with a glow, when the two are in phase (lib/dj/moonBooth alignment).
  */
-function PhaseMeter({ engine, k, w }: { engine: DjEngine; k: number; w: number }) {
+function PhaseMeter({ engine, k, w, big = false }: { engine: DjEngine; k: number; w: number; big?: boolean }) {
   const { DECK_COLOR } = usePal();
   const ref = useRef<HTMLCanvasElement>(null);
   const bpmRef = [useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null)];
   const driftRef = useRef<HTMLSpanElement>(null);
-  const cw = w * 0.5;
-  const ch = 20 * k;
+  const cardRef = useRef<HTMLDivElement>(null);
+  // client 2026-12-09: 「もっとおしゃれに大きく」 — the numerals on a row of their own, the beat lights the full width below
+  const padX = (big ? 14 : 7) * k;
+  const cw = Math.max(40, w - padX * 2 - 2);
+  const ch = (big ? 26 : 22) * k;
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
@@ -1157,6 +1172,13 @@ function PhaseMeter({ engine, k, w }: { engine: DjEngine; k: number; w: number }
       const both = a.playing && b.playing;
       const lit = both && al.inPhase;
       g.clearRect(0, 0, W, H);
+      const card = cardRef.current;
+      if (card) {
+        card.style.boxShadow = lit
+          ? `inset 0 0 ${12 * k}px rgba(0,0,0,0.55), 0 0 ${18 * k}px rgba(242,198,109,0.75), 0 0 ${40 * k}px rgba(242,198,109,0.35)`
+          : 'inset 0 0 10px rgba(0,0,0,0.6), 0 0 12px rgba(242,198,109,0.15)';
+        card.style.borderColor = lit ? MOON_GOLD : 'rgba(242,198,109,0.35)';
+      }
       const rowH = H * 0.34;
       const gap = W * 0.025;
       const cell = (W - gap * 5) / 4;
@@ -1192,7 +1214,7 @@ function PhaseMeter({ engine, k, w }: { engine: DjEngine; k: number; w: number }
         g.shadowColor = lit ? MOON_GOLD : '#ffffff';
         g.shadowBlur = (lit ? 14 : 4) * devicePixelRatio;
         g.beginPath();
-        g.arc(x, mid, H * 0.1, 0, Math.PI * 2);
+        g.arc(x, mid, H * 0.13, 0, Math.PI * 2);
         g.fill();
         g.shadowBlur = 0;
       }
@@ -1212,25 +1234,28 @@ function PhaseMeter({ engine, k, w }: { engine: DjEngine; k: number; w: number }
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, cw, ch]);
-  const num = (i: 0 | 1): CSSProperties => ({ fontFamily: FONT_NUM, fontWeight: 800, fontSize: 13 * k, color: DECK_COLOR[i], textShadow: `0 0 ${6 * k}px ${DECK_COLOR[i]}`, lineHeight: 1 });
+  // the numerals sized by the card's width so two BPMs and the drift always fit inside it
+  const numPx = Math.min((big ? 34 : 20) * k, w * (big ? 0.115 : 0.12));
+  const num = (i: 0 | 1): CSSProperties => ({ fontFamily: FONT_NUM, fontWeight: 800, fontSize: numPx, color: DECK_COLOR[i], textShadow: `0 0 ${8 * k}px ${DECK_COLOR[i]}, 0 0 ${18 * k}px ${DECK_COLOR[i]}55`, lineHeight: 1, letterSpacing: '0.02em' });
+  const lab: CSSProperties = { fontFamily: FONT_NUM, fontSize: numPx * 0.24, letterSpacing: '0.24em', color: 'rgba(255,255,255,0.55)' };
   return (
-    <div className="flex items-center justify-between rounded-full border px-2 py-1" style={{ width: w, borderColor: 'rgba(242,198,109,0.35)', background: 'linear-gradient(180deg, rgba(14,18,48,0.85), rgba(6,8,24,0.92))', boxShadow: 'inset 0 0 10px rgba(0,0,0,0.6), 0 0 12px rgba(242,198,109,0.15)' }} data-testid="phase-meter">
-      <span className="flex flex-col items-start">
-        <span ref={bpmRef[0]} className="tabular-nums" style={num(0)}>
-          --.-
+    <div ref={cardRef} className="flex flex-col items-center rounded-[18px] border" style={{ width: w, padding: `${(big ? 8 : 4) * k}px ${padX}px ${(big ? 7 : 4) * k}px`, borderColor: 'rgba(242,198,109,0.35)', background: 'linear-gradient(180deg, rgba(18,22,58,0.9), rgba(6,8,24,0.94))', transition: 'box-shadow .25s, border-color .25s' }} data-testid="phase-meter">
+      <div className="flex w-full items-end justify-between">
+        <span className="flex flex-col items-start">
+          <span style={lab}>A · BPM</span>
+          <span ref={bpmRef[0]} className="tabular-nums" style={num(0)}>
+            --.-
+          </span>
         </span>
-        <span style={{ fontFamily: FONT_NUM, fontSize: 5 * k, letterSpacing: '0.2em', color: 'rgba(255,255,255,0.5)' }}>A · BPM</span>
-      </span>
-      <span className="flex flex-col items-center">
-        <canvas ref={ref} style={{ width: cw, height: ch }} />
-        <span ref={driftRef} className="tabular-nums" style={{ fontFamily: FONT_NUM, fontSize: 5.5 * k, letterSpacing: '0.18em', lineHeight: 1.2 }} />
-      </span>
-      <span className="flex flex-col items-end">
-        <span ref={bpmRef[1]} className="tabular-nums" style={num(1)}>
-          --.-
+        <span ref={driftRef} className="tabular-nums" style={{ fontFamily: FONT_NUM, fontWeight: 800, fontSize: numPx * 0.36, letterSpacing: '0.22em', lineHeight: 1.3, paddingBottom: numPx * 0.08 }} />
+        <span className="flex flex-col items-end">
+          <span style={lab}>B · BPM</span>
+          <span ref={bpmRef[1]} className="tabular-nums" style={num(1)}>
+            --.-
+          </span>
         </span>
-        <span style={{ fontFamily: FONT_NUM, fontSize: 5 * k, letterSpacing: '0.2em', color: 'rgba(255,255,255,0.5)' }}>B · BPM</span>
-      </span>
+      </div>
+      <canvas ref={ref} style={{ width: cw, height: ch, marginTop: (big ? 6 : 3) * k }} />
     </div>
   );
 }

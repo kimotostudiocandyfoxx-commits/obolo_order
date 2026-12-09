@@ -13,6 +13,7 @@ import { MvPosesService } from '../look/mv-poses.service';
 import { UsersService } from './users.service';
 
 /** SYS-S002's flags (short keys, short values) */
+const DjBoothBody = z.object({ mode: z.enum(['easy', 'normal', 'pro']), done: z.array(z.number().int().min(1).max(9)).max(9) });
 const SysStoryBody = z.object({ answers: z.record(z.string().regex(/^[a-z_]{1,40}$/), z.string().max(40)).refine((a) => Object.keys(a).length <= 10) });
 
 @Controller('me')
@@ -85,6 +86,17 @@ export class UsersController {
   @Put('atelier')
   saveAtelier(@UserId() userId: string, @Body() body: unknown) {
     return this.users.saveAtelier(userId, parseBody(AtelierLayout, body));
+  }
+
+  /** client 2026-12-09: the Moon DJ booth's mode and finished lessons, per member */
+  @Get('dj-booth')
+  djBooth(@UserId() userId: string) {
+    return this.users.getDjBooth(userId);
+  }
+
+  @Put('dj-booth')
+  saveDjBooth(@UserId() userId: string, @Body() body: unknown) {
+    return this.users.saveDjBooth(userId, parseBody(DjBoothBody, body));
   }
 
   @Post('journey/complete')

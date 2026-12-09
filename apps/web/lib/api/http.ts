@@ -739,6 +739,12 @@ export class HttpApi implements Api {
   saveAtelier(layout: Parameters<Api['saveAtelier']>[0]) {
     return this.req<Awaited<ReturnType<Api['saveAtelier']>>>('PUT', '/me/atelier', layout);
   }
+  djBooth() {
+    return this.req<Awaited<ReturnType<Api['djBooth']>>>('GET', '/me/dj-booth');
+  }
+  saveDjBooth(p: Parameters<Api['saveDjBooth']>[0]) {
+    return this.req<Awaited<ReturnType<Api['saveDjBooth']>>>('PUT', '/me/dj-booth', p);
+  }
   marsBackstage() {
     return this.req<Awaited<ReturnType<Api['marsBackstage']>>>('GET', '/mars/backstage');
   }

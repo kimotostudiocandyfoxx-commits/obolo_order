@@ -307,6 +307,25 @@ export class UsersService {
   }
 
   /**
+   * Client 2026-12-09: the Moon DJ booth's mode and finished lessons, kept per member so another device starts where this
+   * one left off. Stored as one small JSON string under onboardingJson.dj_booth (no new column). A save merges: the
+   * mode given wins, finished lessons only ever grow (two devices can't undo each other).
+   */
+  async getDjBooth(userId: string): Promise<DjBoothPrefs> {
+    const u = await this.load(userId);
+    return readDjBooth(u.onboardingJson?.dj_booth);
+  }
+
+  async saveDjBooth(userId: string, body: DjBoothPrefs): Promise<DjBoothPrefs> {
+    const u = await this.load(userId);
+    const kept = readDjBooth(u.onboardingJson?.dj_booth);
+    const next: DjBoothPrefs = { mode: body.mode, done: [...new Set([...kept.done, ...body.done])].sort((a, b) => a - b) };
+    const json = { ...(u.onboardingJson ?? {}), dj_booth: JSON.stringify(next) };
+    await this.db.write.update(users).set({ onboardingJson: json, updatedAt: new Date() }).where(eq(users.id, userId));
+    return next;
+  }
+
+  /**
    * Uranus: your atelier. M-R341: Uranus is visited on the first journey's day 10, before becoming Obolo Order — the
    * atelier opens with the planet (planetIsOpen), a member or not (before: ORDER members only).
    */
@@ -537,5 +556,19 @@ export class UsersService {
     if (!u) return this.getMe(userId);
     await this.grantMonth(userId);
     return toMe(u);
+  }
+}
+
+export type DjBoothPrefs = { mode: 'easy' | 'normal' | 'pro'; done: number[] };
+const DJ_MODES = ['easy', 'normal', 'pro'] as const;
+/** the stored DJ booth prefs (a JSON string), anything odd read as the starting state */
+export function readDjBooth(raw: string | undefined): DjBoothPrefs {
+  try {
+    const o = JSON.parse(raw ?? 'null') as Partial<DjBoothPrefs> | null;
+    const mode = DJ_MODES.includes(o?.mode as DjBoothPrefs['mode']) ? (o!.mode as DjBoothPrefs['mode']) : 'easy';
+    const done = Array.isArray(o?.done) ? [...new Set(o!.done.filter((n): n is number => Number.isInteger(n) && n >= 1 && n <= 9))].sort((a, b) => a - b) : [];
+    return { mode, done };
+  } catch {
+    return { mode: 'easy', done: [] };
   }
 }
