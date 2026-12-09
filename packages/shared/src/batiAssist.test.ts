@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BatiAssistBody, callNamesPerson, lineOf, matchPerson, nameKey, planetOnly, resolveCall, ruleAct, type AssistCtx, type AssistPersonIn } from './batiAssist';
+import { BatiAssistBody, callNamesPerson, isSettingsAsk, lineOf, matchPerson, nameKey, planetOnly, resolveCall, ruleAct, showRuleAct, type AssistCtx, type AssistPersonIn } from './batiAssist';
 
 const P = (id: string, name: string, rel: AssistPersonIn['rel'] = 'cast', reading?: string): AssistPersonIn => ({ id, name, rel, ...(reading ? { reading } : {}) });
 const people: AssistPersonIn[] = [
@@ -137,5 +137,14 @@ describe('client 2026-12-07 (fix): our own rules for the eval misses', () => {
     expect(callNamesPerson({ name: 'open_profile', input: { person: 'はな' } })).toBe(true);
     expect(callNamesPerson({ name: 'go', input: { planet: 'mars' } })).toBe(false);
     expect(callNamesPerson(null)).toBe(false);
+  });
+});
+
+describe('the settings page from any talk (client 2026-12-09)', () => {
+  it('「設定」「データをうけとる」「アカウントを消して」 open it; the talk sheet words do not', () => {
+    for (const t of ['設定', '設定を開いて', 'アプリの設定見たい', 'データを受け取りたい', 'アカウント消したい', '退会したい']) expect(isSettingsAsk(t)).toBe(true);
+    for (const t of ['ミニ声の設定', '声の設定を変えて', 'こんにちは', '絵を描いて']) expect(isSettingsAsk(t)).toBe(false);
+    expect(showRuleAct('設定を開いて', { can: ['volume', 'settings'] })).toEqual({ kind: 'show', cmd: { do: 'settings' } });
+    expect(showRuleAct('ミニ声の設定', { can: ['voice', 'settings'] })).toEqual({ kind: 'show', cmd: { do: 'voice' } });
   });
 });

@@ -33,7 +33,6 @@ export const TOLD: Step = { t: 'set', key: MAKE_TOLD, value: 'true' };
 /** 〔Bluenaの門が開き、月の工房へ。OBOLONの光の柱が、奥までのびている〕 — the day's 88 minutes stop here (⑤) */
 export function toWorkshop(): Step[] {
   return [
-    { t: 'clock', on: false },
     { t: 'sprite', image: null },
     { t: 'se', sound: 'portal' },
     { t: 'bgm', track: 'moon' },
@@ -138,6 +137,5 @@ export function fromWorkshop(still: string, bgm: string): Step[] {
     { t: 'se', sound: 'portal' },
     { t: 'bgm', track: bgm },
     { t: 'still', image: still, fade: 0.8 },
-    { t: 'clock', on: true },
   ];
 }

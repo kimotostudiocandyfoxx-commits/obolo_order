@@ -1,12 +1,11 @@
 name: Bati talks purge
 
-# docs/privacy/room-bookmarks.md: {bati}'s talks are kept 88 days on the server. Every day (04:23 JST) this removes the
-# older messages: POST /admin/bati-talks/purge?limit=5000, again while a full page was removed (at most 40 pages a run).
+# docs/privacy/room-bookmarks.md: {bati}'s talks are kept 88 days on the server; this removes the
+# older messages. Since 2026-12-09 the daily run is inside the API (apps/api/src/moon/talks-purge.service.ts — the
+# GitHub cron only fired from the default branch); this workflow stays as a manual run of the admin purge.
 # A one-off Cloud Run job with the API's own service account, so the admin token stays in Google Cloud (as mana-fx).
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '23 19 * * *'
 
 env:
   REGION: asia-northeast1

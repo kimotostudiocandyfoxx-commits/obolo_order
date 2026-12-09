@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { elevenLiveToken, ELEVEN_LIVE_MODEL, ELEVEN_LIVE_WS, pickVoiceMood, timed, type LlmProvider } from '@obolo/ai';
+import { timed, type LlmProvider } from '@obolo/ai';
 import {
   clampVoiceTune,
   isDefaultVoiceTune,
@@ -14,9 +14,7 @@ import {
   voiceMixCapped,
   voiceTuneOf,
   voiceVersionOf,
-  DACHI_LIVE_PER_DAY,
   liveWordsOf,
-  type DachiLiveToken,
   type DachiVoiceDraft,
   type VoiceMood,
   type VoicePreviewBody,
@@ -38,6 +36,9 @@ import { canUseMedia } from '../voice/media-consent';
 import { cleanVoice, heardVoice, mixVoice, NoVoiceError, type CleanVoice } from '../voice/voice-mix';
 import { accessDay } from '../wallet/access.service';
 import { costScope } from '../wallet/cost-scope';
+
+/** client 2026-12-09: ordinary voice messages carry no added sound any more — no per-take sound pick (and no LLM call) */
+const NO_SOUND = { sound: 'none', soft: false } as const;
 
 /**
  * Client 2026-11-27 (the ダチ voice message, shared/voiceSound.ts, voiceTune.ts, voiceVersion.ts): a take made ready to
@@ -74,7 +75,7 @@ export class DachiVoiceDraftService {
     private readonly db: Database,
     private readonly media: MediaService,
     @Inject(KV) private readonly kv: KvStore,
-    @Inject(CONFIG) private readonly cfg: Pick<AppConfig, 'VOICE_MIX_DAILY_CAP'> & Partial<Pick<AppConfig, 'VOICE_TUNE_PYTHON' | 'VOICE_TUNE_TIMEOUT_MS' | 'ELEVENLABS_API_KEY' | 'LIVE_WORDS'>>,
+    @Inject(CONFIG) private readonly cfg: Pick<AppConfig, 'VOICE_MIX_DAILY_CAP'> & Partial<Pick<AppConfig, 'VOICE_TUNE_PYTHON' | 'VOICE_TUNE_TIMEOUT_MS' | 'ELEVENLABS_API_KEY'>>,
     @Optional() @Inject(LLM) private readonly llm?: LlmProvider,
   ) {}
 
@@ -122,30 +123,12 @@ export class DachiVoiceDraftService {
     return rows.map((r) => r.id);
   }
 
-  /** the realtime token (stubbed in tests) */
-  protected liveTokenOf(key: string): Promise<string> {
-    return elevenLiveToken(key);
-  }
-
   /**
-   * Client 2026-12-09 (the one big mic): a single-use token so the browser can show the words WHILE the member speaks
-   * (ElevenLabs Scribe v2 Realtime, opened from the page with this token — the key stays here). The same rule as the
-   * recording itself (never under 13), and a cap a day (each take asks for one). No key: 503 LIVE_OFF, the page then
-   * waits for the words of the take as before.
+   * Client 2026-12-09: the paid live words (ElevenLabs Scribe Realtime) were removed — no current page asks. An old
+   * page that still does gets 503 LIVE_OFF and waits for the take's own words, as it always could.
    */
-  async liveToken(userId: string, now = new Date()): Promise<DachiLiveToken> {
-    const key = this.cfg.ELEVENLABS_API_KEY;
-    if (!key || this.cfg.LIVE_WORDS === 'off') throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'LIVE_OFF', 'Live words are off');
-    if (!(await this.mayRecord(userId))) throw apiError(HttpStatus.FORBIDDEN, 'VOICE_NOT_ALLOWED', 'The voice is not recorded for this member');
-    const n = await this.kv.incr(`voice-live:${userId}:${accessDay(now)}`, 2 * 86400);
-    if (n > DACHI_LIVE_PER_DAY) throw apiError(HttpStatus.TOO_MANY_REQUESTS, 'LIVE_CAP', 'Live words: the day is full');
-    try {
-      const token = await this.liveTokenOf(key);
-      return { token, url: ELEVEN_LIVE_WS, model: ELEVEN_LIVE_MODEL, language: 'ja' };
-    } catch (e) {
-      this.log.warn(`live token failed: ${String(e).slice(0, 160)}`);
-      throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'LIVE_OFF', 'Live words are off');
-    }
+  liveToken(): never {
+    throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'LIVE_OFF', 'Live words are off');
   }
 
   /** counts one draft of today; past the cap a calm 429 */
@@ -200,8 +183,7 @@ export class DachiVoiceDraftService {
         throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'BAD_AUDIO', 'Could not read this recording');
       }
       const text = await heardWords(heard);
-      const pick = await pickVoiceMood(this.llm, text);
-      return { version, mediaId: null, seconds: 0, text, sound: pick.sound, soft: !!pick.soft };
+      return { version, mediaId: null, seconds: 0, text, ...NO_SOUND };
     }
     let clean: CleanVoice;
     try {
@@ -214,8 +196,7 @@ export class DachiVoiceDraftService {
     }
     // kept, and heard as words, at the same time; a voice that cannot be heard as words is still a voice message
     const [stored, text] = await Promise.all([this.media.storeVoice(userId, 'audio/mpeg', clean.mp3, origin), heardWords(clean.heard)]);
-    const pick = await pickVoiceMood(this.llm, text);
-    return { version, mediaId: stored.id, seconds: clean.seconds, text, sound: pick.sound, soft: !!pick.soft };
+    return { version, mediaId: stored.id, seconds: clean.seconds, text, ...NO_SOUND };
   }
 
   // ── the version the member sends (shared voiceVersion.ts) ──

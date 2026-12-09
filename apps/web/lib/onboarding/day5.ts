@@ -9,7 +9,7 @@ import { sendSteps, TOLD, toWorkshop } from './workshop';
  * DAY 5 【月 → 水星 → 月の工房】 — wip/P03/c03.md D06-S001 → S002 → S003, c04.md D06-S005 → S006 → S007 → S007b →
  * S008 (M-R349, the planet first; the scene ids say D06 but it is day 5).
  *  - the Moon morning, short: OBOLON 「、、、水星へ、遊びに行け。」; the rocket leaves the Moon — the day's 88 minutes
- *    start here ('clock', SYS-S001 ①)
+ *    start here (SYS-S001 ①; counted by the planet clock, not a script step)
  *  - Mercury: the food guess, フリージー, the sea of music ships (D06-S005: a stranger's ship), {bati}「工房に行こう！」
  *  - the Moon workshop through Bluena's gate (the 88 minutes stop there, workshop.ts): OBOLON 「お前は、ついに、曲を、
  *    作れるようになる。」 (TOLD, ⑥); Bluena gains the note shelf; KIMORIN⭐︎'s two songs on 『プリプリ・ボカン』 in his chat
@@ -59,7 +59,6 @@ const DAY5_OLD: Step[] = [
   { t: 'se', sound: 'whoosh' }, // ロケットが、氷の大陸に着陸する
   { t: 'still', image: 's/mercury-ice' },
   { t: 'se', sound: 'arrive' },
-  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket lands on the planet (SYS-S001 ①, M-R359)
   { t: 'bgm', track: 'mercury' },
   { t: 'caption', text: '水星に着いた' },
 

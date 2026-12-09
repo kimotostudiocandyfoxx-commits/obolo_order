@@ -54,7 +54,6 @@ export const liftOff = (sceneId: string): Step[] => [
 ];
 /** back to the Moon from the planet: the day's 88 minutes stop, black */
 export const toMoon: Step[] = [
-  { t: 'clock', on: false },
   { t: 'sprite', image: null },
   { t: 'bgm', track: null, fade: 1 },
   { t: 'black', fade: 1.2 },
@@ -107,7 +106,6 @@ export const DAY4_LIGHT: Step[] = [
   { t: 'se', sound: 'arrive' },
   // 到着カット：緑の縞の雲が切れると、見わたすかぎりの大森林。木漏れ日の中を、光の粒が舞う
   { t: 'arrive', image: 's/arr-jupiter-canopy', caption: '木星に着いた' },
-  { t: 'clock', on: true }, // the day's 88 minutes from the arrival (SYS-S001)
   // client 2026-12-03: no talk on arrival or on each tap — straight to the home, to touch (大根カイザー's welcome and tap
   // lines cut; docs/story-import/cut-2026-12-03.md)
 
@@ -210,7 +208,6 @@ export const DAY5_LIGHT: Step[] = [
   // client 2026-12-03: no talk on arrival or on each tap (KIMORIN's sea joke, フリージー's welcome and tap lines cut)
   { t: 'still', image: 's/mercury-ice' }, // 海の向こうに、白く光る氷の大陸。ロケットが着陸する
   { t: 'se', sound: 'arrive' },
-  { t: 'clock', on: true },
   { t: 'bgm', track: 'mercury' },
   { t: 'caption', text: '水星に着いた' },
 
@@ -324,7 +321,6 @@ export const DAY6_LIGHT: Step[] = [
   { t: 'still', image: 's/arr-mars-city', fade: 1.2 },
   { t: 'cam', move: 'in', focus: '50% 60%' },
   { t: 'se', sound: 'arrive' },
-  { t: 'clock', on: true },
   { t: 'bgm', track: 'mars' },
   { t: 'caption', text: '火星に着いた' },
   { t: 'cam', move: 'out' },

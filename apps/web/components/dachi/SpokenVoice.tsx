@@ -52,7 +52,7 @@ const GLASS = 'rounded-[28px] border border-[rgba(232,205,140,.28)] bg-[linear-g
  * card only if the send fails.
  */
 export function SpokenVoice({ onSpoken, disabled, left, right, idleText, maxLength = DACHI_TEXT_MAX }: { onSpoken: (text: string) => Promise<void>; disabled?: boolean; left?: ReactNode; right?: ReactNode; idleText?: string; maxLength?: number }) {
-  const [plan] = useState(() => (typeof window === 'undefined' ? { engine: 'none' as const, record: false } : liveWordsPlan({ env: currentEnv(), hasRecognizer: !!recognizerClass(), sendsRecording: false, hasStreamTap: false })));
+  const [plan] = useState(() => (typeof window === 'undefined' ? { engine: 'none' as const, record: false } : liveWordsPlan({ env: currentEnv(), hasRecognizer: !!recognizerClass(), sendsRecording: false })));
   const canHear = plan.engine === 'browser';
   const [listening, setListening] = useState(false);
   const [card, setCard] = useState(false);

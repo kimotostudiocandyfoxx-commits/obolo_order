@@ -28,7 +28,7 @@ import { markNames } from '@/lib/finds/marks';
 import { findAll, PLANET_NAME, workMarkRef, type Found } from '@/lib/finds/works';
 import { choiceOf, detectOpen, pickOpen, type OpenAsk } from '@/lib/bluena/find';
 import { EDIT_EVENT, openInBluena, takeEdit } from '@/lib/bluena/edit';
-import { isStorageAsk, isStorageCancel, storageTierOf, STORAGE_LINES, type StorageTierPrice, type StorageView } from '@obolo/shared';
+import { isSettingsAsk, isStorageAsk, isStorageCancel, storageTierOf, STORAGE_LINES, type StorageTierPrice, type StorageView } from '@obolo/shared';
 import { ART_TITLE_LINES, artTitleTalk, songTitleTalk, type ArtTitleTalk } from '@obolo/shared';
 import { LOOK_ANIMAL_KEY, ruleBeats } from '@obolo/shared';
 import { isWordSpell, spellBookGiven, wordSpellWords } from '@obolo/shared';
@@ -1952,6 +1952,12 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     if (!story && p && 'storage' in p && storageAnswer(text, p.storage)) return;
     if (!story && isStorageCancel(text)) return void storageCancel();
     if (!story && isStorageAsk(text)) return void storageExplain(text);
+    // client 2026-12-09: 「設定」「データをうけとる」「アカウントを消して」 → the settings page (your data, the account)
+    if (!story && isSettingsAsk(text)) {
+      say('設定を開くね。');
+      window.setTimeout(() => window.location.assign('/settings'), 700);
+      return;
+    }
     // client 2026-11-27: the member's own voice settings for ダチ voice messages (「声の設定」「声を低くして」 …)
     if (!story && voiceTuneSend(text, !!(p && 'voiceTune' in p), !!(p && ('tweak' in p || 'plan' in p)))) return;
     // R12: {bati}'s compass and spell book (a link, their names, the answers to its questions, the offer)

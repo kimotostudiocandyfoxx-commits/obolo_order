@@ -74,20 +74,19 @@ function world(o: { cap?: number; allowed?: boolean; words?: string | Error; moo
 }
 
 describe('a ダチ voice message made ready (client 2026-11-27, the trial)', () => {
-  it('cleans the recording, keeps the clean voice, hears its words and picks the sound from them', async () => {
+  it('cleans the recording, keeps the clean voice, hears its words — no sound picked (2026-12-09: no LLM call)', async () => {
     const w = world({ words: 'きょうも、おつかれさま', mood: 'otsukare' });
     const d = await w.s.draft(U, 'audio/mp4; codecs=mp4a', audio, 'https://api');
-    expect(d).toEqual({ version: 'asis', mediaId: w.stored[0].id, seconds: 5, text: 'きょうも、おつかれさま', sound: 'otsukare', soft: false });
+    expect(d).toEqual({ version: 'asis', mediaId: w.stored[0].id, seconds: 5, text: 'きょうも、おつかれさま', sound: 'none', soft: false });
     // no URL in it: 〔▶ きいてみる〕 asks for the bytes (preview)
     expect(JSON.stringify(d)).not.toContain('http');
     expect(w.stored[0].data.toString()).toBe('clean:a recording');
-    expect(w.asked).toEqual(['きょうも、おつかれさま']);
+    expect(w.asked).toEqual([]);
   });
 
-  it('words with no mood, or no words at all: the weakest うれしい (never none) — the voice is still a message', async () => {
-    expect(await world({ words: '三時に駅の前で', mood: 'unknown' }).s.draft(U, 'audio/webm', audio, '')).toMatchObject({ sound: 'ureshii', soft: true });
+  it('no words at all: the voice is still a message', async () => {
     const deaf = await world({ words: new Error('stt down') }).s.draft(U, 'audio/webm', audio, '');
-    expect(deaf).toMatchObject({ text: '', sound: 'ureshii', soft: true, seconds: 5 });
+    expect(deaf).toMatchObject({ text: '', sound: 'none', soft: false, seconds: 5 });
   });
 
   it('never under 13 (or without the agreement): refused before anything is read, kept or counted', async () => {
@@ -234,7 +233,7 @@ describe('the two versions: 「そのまま」 and 「きれい」, remembered p
   it('「きれい」: the take is heard as words and gone — no file is kept, nothing is made of the recording', async () => {
     const w = world({ kept: { [VOICE_VERSION_KEY]: 'clean' }, words: 'あした、あそぼう', mood: 'ureshii' });
     const d = await w.s.draft(U, 'audio/webm', audio, '', { cleanOn: true });
-    expect(d).toEqual({ version: 'clean', mediaId: null, seconds: 0, text: 'あした、あそぼう', sound: 'ureshii', soft: false });
+    expect(d).toEqual({ version: 'clean', mediaId: null, seconds: 0, text: 'あした、あそぼう', sound: 'none', soft: false });
     expect(w.heardBy).toEqual(['heard:a recording']);
     expect([w.stored, w.cleaned]).toEqual([[], []]);
   });
@@ -384,43 +383,15 @@ describe('sending it: the caption and the sound ride with the voice', () => {
   });
 });
 
-describe('the live words token (client 2026-12-09: the one big mic)', () => {
-  const live = (o: { key?: string; allowed?: boolean; fails?: boolean; off?: boolean } = {}) => {
-    const s = new DachiVoiceDraftService({} as never, {} as never, new MemoryKv(), { VOICE_MIX_DAILY_CAP: 100, ELEVENLABS_API_KEY: 'key' in o ? o.key : 'sk_test', LIVE_WORDS: o.off ? 'off' : 'ios' }, undefined);
-    const x = s as unknown as Record<string, unknown>;
-    const asked: string[] = [];
-    x.mayRecord = async () => o.allowed ?? true;
-    x.liveTokenOf = async (k: string) => {
-      asked.push(k);
-      if (o.fails) throw new Error('401');
-      return 'tok-1';
-    };
-    return { s, asked };
-  };
-  it('hands a single-use token, the websocket and Japanese named', async () => {
-    const { s, asked } = live();
-    await expect(s.liveToken(U)).resolves.toEqual({ token: 'tok-1', url: 'wss://api.elevenlabs.io/v1/speech-to-text/realtime', model: 'scribe_v2_realtime', language: 'ja' });
-    expect(asked).toEqual(['sk_test']);
-  });
-  it('never for a member who is not recorded (under 13), and nothing asked of ElevenLabs', async () => {
-    const { s, asked } = live({ allowed: false });
-    await expect(s.liveToken(U)).rejects.toSatisfy((e: unknown) => code(e)?.code === 'VOICE_NOT_ALLOWED');
-    expect(asked).toEqual([]);
-  });
-  it('no key, or ElevenLabs refusing: LIVE_OFF (the page waits for the words of the take)', async () => {
-    await expect(live({ key: undefined }).s.liveToken(U)).rejects.toSatisfy((e: unknown) => code(e)?.code === 'LIVE_OFF');
-    await expect(live({ fails: true }).s.liveToken(U)).rejects.toSatisfy((e: unknown) => code(e)?.code === 'LIVE_OFF');
-  });
-  it('turned off (LIVE_WORDS=off): LIVE_OFF, and nothing asked of ElevenLabs', async () => {
-    const { s, asked } = live({ off: true });
-    await expect(s.liveToken(U)).rejects.toSatisfy((e: unknown) => code(e)?.code === 'LIVE_OFF');
-    expect(asked).toEqual([]);
-  });
-  it('a cap a day', async () => {
-    const { s } = live();
-    const day = new Date('2026-12-09T03:00:00Z');
-    for (let i = 0; i < 200; i++) await s.liveToken(U, day);
-    await expect(s.liveToken(U, day)).rejects.toSatisfy((e: unknown) => code(e)?.code === 'LIVE_CAP');
+describe('the live words token (removed 2026-12-09)', () => {
+  it('an old page that still asks gets LIVE_OFF, and nothing is asked of ElevenLabs', () => {
+    const s = new DachiVoiceDraftService({} as never, {} as never, new MemoryKv(), { VOICE_MIX_DAILY_CAP: 100, ELEVENLABS_API_KEY: 'sk_test' }, undefined);
+    expect(() => s.liveToken()).toThrow();
+    try {
+      s.liveToken();
+    } catch (e) {
+      expect(code(e)?.code).toBe('LIVE_OFF');
+    }
   });
 });
 

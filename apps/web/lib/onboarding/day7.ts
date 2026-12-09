@@ -9,7 +9,7 @@ import { sendSteps, TOLD, toWorkshop } from './workshop';
  * DAY 7 【月 → 金星 → 月の工房】 — wip/P04/c01v.md D07V-S001 → S003 → S001b → S002 → S004 (M-R349, the planet
  * first; M-R190: Venus is the radio planet).
  *  - the Moon morning, short: OBOLON 「、、、金星へ、遊びに行け。」; the rocket leaves the Moon — the day's 88 minutes
- *    start here ('clock', SYS-S001 ①)
+ *    start here (SYS-S001 ①; counted by the planet clock, not a script step)
  *  - Venus: the king guess, ボスGたち, the radio cloud (D07V-S003, f_d07v_arrived: a stranger's show), {bati}「工房に行こう！」
  *  - D07V-S001b, the Moon workshop through Bluena's gate (the 88 minutes stop there, workshop.ts): OBOLON 「お前は、ついに、
  *    ラジオを、作れるようになる。」 (TOLD, ⑥); Bluena gains the broadcast shelf; KIMORIN⭐︎'s sample show in his chat
@@ -51,7 +51,6 @@ const DAY7_OLD: Step[] = [
   { t: 'still', image: 's/rocket-venus' },
   { t: 'se', sound: 'whoosh' },
   { t: 'se', sound: 'arrive' },
-  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket lands on the planet (SYS-S001 ①, M-R359)
   { t: 'bgm', track: 'venus' },
   // 到着カット（止め絵＋ゆっくりしたカメラ）：金色にかすむ金星。星ぜんたいが巨大なレコード。金色の雲に、小さなラジオ
   { t: 'arrive', image: 's/venus-stage', caption: '金星に着いた' }, // 〔背景 venus-booth（仮）〕: no booth picture yet

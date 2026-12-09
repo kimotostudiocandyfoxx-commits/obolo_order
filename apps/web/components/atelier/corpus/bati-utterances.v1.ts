@@ -378,7 +378,7 @@ export const CORPUS_V1: CorpusGroup[] = [
   {
     state: 'none',
     area: 'settings:storage',
-    cases: [...c('storage', ['ふくろの魔法', '袋を増やして', 'ブルーナを広げたい']), ...c('storage:cancel', ['ふくろの魔法やめて'])],
+    cases: [...c('storage', ['ふくろの魔法', '袋を増やして', 'ブルーナを広げたい']), ...c('storage:cancel', ['ふくろの魔法やめて']), ...c('settings', ['設定', '設定を開いて', 'アプリの設定見たい', 'データを受け取りたい', 'アカウント消したい', '退会したい'])],
   },
   // ───────────── your own works (Bluena) ─────────────
   {

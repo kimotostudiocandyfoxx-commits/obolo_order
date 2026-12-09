@@ -63,6 +63,7 @@ import { SpellBookService } from './moon/spell-book.service';
 import { BatiTalksPurgeController, RoomsController } from './moon/rooms.controller';
 import { RoomsService } from './moon/rooms.service';
 import { TalksService } from './moon/talks.service';
+import { TalksPurgeService } from './moon/talks-purge.service';
 import { MoonCompassService } from './moon/moon-compass.service';
 import { CraftController } from './craft/craft.controller';
 import { GameService } from './craft/game.service';
@@ -115,6 +116,8 @@ import { MarsRiderService } from './look/mars-rider.service';
 import { MercuryShipService } from './look/mercury-ship.service';
 import { BatiMemoryService } from './look/memory.service';
 import { UsersController } from './users/users.controller';
+import { AccountController } from './users/account.controller';
+import { AccountService } from './users/account.service';
 import { TesterController } from './users/tester.controller';
 import { TesterService } from './users/tester.service';
 import { UsersService } from './users/users.service';
@@ -139,6 +142,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     MicDiagController,
     AuthController,
     UsersController,
+    AccountController,
     TesterController,
     WalletController,
     ManaAdminController,
@@ -272,6 +276,8 @@ import { StorageWorksService } from './storage/storage-works.service';
     SpellBookService,
     RoomsService,
     TalksService,
+    TalksPurgeService,
+    AccountService,
     MoonCompassService,
     NovelService,
     GameService,

@@ -161,30 +161,6 @@ export class HttpApi implements Api {
     const qs = q.toString();
     return this.req<Awaited<ReturnType<Api['dachiVoiceDraft']>>>('POST', `/dachi/voice${qs ? `?${qs}` : ''}`, undefined, blob);
   }
-  /** an MP3 comes back (not JSON) */
-  private async mp3(path: string, body?: unknown) {
-    const headers: Record<string, string> = { 'content-type': 'application/json' };
-    const token = tokenStore.get();
-    if (token) headers.authorization = `Bearer ${token}`;
-    let res: Response;
-    try {
-      res = await fetch(`${this.base}${path}`, { method: 'POST', headers, body: JSON.stringify(body ?? {}) });
-    } catch {
-      throw new ApiError(0, 'NETWORK', 'Network error');
-    }
-    if (!res.ok) {
-      const json = (await res.json().catch(() => null)) as { error?: { code: string; message: string } } | null;
-      if (res.status === 401) tokenStore.lost();
-      throw new ApiError(res.status, json?.error?.code ?? 'ERROR', json?.error?.message ?? res.statusText);
-    }
-    return res.blob();
-  }
-  dachiVoicePreview(body: Parameters<Api['dachiVoicePreview']>[0]) {
-    return this.mp3('/dachi/voice/preview', body);
-  }
-  setDachiVoiceVersion(version: Parameters<Api['setDachiVoiceVersion']>[0]) {
-    return this.req<Awaited<ReturnType<Api['setDachiVoiceVersion']>>>('PUT', '/dachi/voice/version', { version });
-  }
   voiceTune() {
     return this.req<Awaited<ReturnType<Api['voiceTune']>>>('GET', '/dachi/voice/tune');
   }
@@ -193,9 +169,6 @@ export class HttpApi implements Api {
   }
   dachiCuteVoice() {
     return this.req<Awaited<ReturnType<Api['dachiCuteVoice']>>>('GET', '/dachi/voice/cute');
-  }
-  dachiVoiceLive() {
-    return this.req<Awaited<ReturnType<Api['dachiVoiceLive']>>>('POST', '/dachi/voice/live');
   }
   async discardDachiVoice(mediaId: string) {
     await this.req<unknown>('DELETE', `/dachi/voice/${encodeURIComponent(mediaId)}`);
@@ -744,6 +717,12 @@ export class HttpApi implements Api {
   }
   saveDjBooth(p: Parameters<Api['saveDjBooth']>[0]) {
     return this.req<Awaited<ReturnType<Api['saveDjBooth']>>>('PUT', '/me/dj-booth', p);
+  }
+  exportData() {
+    return this.req<Record<string, unknown>>('GET', '/me/export');
+  }
+  deleteAccount(confirm: 'けす') {
+    return this.req<Awaited<ReturnType<Api['deleteAccount']>>>('POST', '/me/delete', { confirm });
   }
   marsBackstage() {
     return this.req<Awaited<ReturnType<Api['marsBackstage']>>>('GET', '/mars/backstage');

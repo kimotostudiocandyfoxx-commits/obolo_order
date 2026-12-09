@@ -94,7 +94,7 @@ const PLANET_WHAT: Record<HomePlanet, string> = {
  * the next / previous work, open the one on screen, more from its maker, the show's sound, and — in the sky — find
  * places. A show says which of these it has (`here.show.can`); anything else is a kind "can't".
  */
-export const SHOW_DOS = ['mood', 'time', 'next', 'prev', 'open', 'maker', 'volume', 'find', 'gag', 'drama', 'profile', 'bluena', 'members', 'invite', 'voice'] as const;
+export const SHOW_DOS = ['mood', 'time', 'next', 'prev', 'open', 'maker', 'volume', 'find', 'gag', 'drama', 'profile', 'bluena', 'members', 'invite', 'voice', 'settings'] as const;
 export type ShowDo = (typeof SHOW_DOS)[number];
 export const SHOW_MOODS = ['up', 'chill'] as const;
 export type ShowMood = (typeof SHOW_MOODS)[number];
@@ -123,7 +123,9 @@ export type ShowCmd =
   | { do: 'members' }
   | { do: 'invite' }
   // client 2026-12-09: the talk's settings sheet (your mini voice, the dials)
-  | { do: 'voice' };
+  | { do: 'voice' }
+  // client 2026-12-09: the app's settings page (your data, deleting the account)
+  | { do: 'settings' };
 
 export const AssistShowIn = z.object({
   kind: z.enum(['watch', 'play', 'sky', 'chat']),
@@ -148,6 +150,8 @@ const SHOW_RULES: ReadonlyArray<[RegExp, (m: RegExpExecArray) => ShowCmd]> = [
   [/招待|しょうたい|(ダチ|だち|友だち|友達)を(誘|さそ|追加|ついか|入れ|いれ)/u, () => ({ do: 'invite' })],
   [/メンバー|めんばー|(だれ|誰)が(いる|いた)/u, () => ({ do: 'members' })],
   [/ミニ声|みにごえ|(自分|じぶん)の声(を)?(かえ|変え|えら|選)|声の(高さ|どうぶつ|動物)/u, () => ({ do: 'voice' })],
+  // the app's settings page — after the talk's own (「ミニ声の設定」 is the talk's sheet)
+  [/(アプリ|あぷり)?の?(設定|せってい)(を)?(ひら|開|見|み)|^(設定|せってい)$|データ(を)?(うけと|受け取|ダウンロード|だうんろーど)|アカウント(を)?(けし|消し|けす|消す|削除|さくじょ)|退会|たいかい/u, () => ({ do: 'settings' })],
   // the sound first (「音あげて」 is the sound, not the mood)
   [/(音|おと|音量|ボリューム).*(消して|けして|オフ|なし|止めて|とめて)|ミュート|消音/u, () => ({ do: 'volume', level: 'off' })],
   [/(音|おと|音量|ボリューム).*(小さく|ちいさく|下げ|さげ|しずか|静か|控えめ)|うるさい/u, () => ({ do: 'volume', level: 'small' })],
@@ -163,6 +167,13 @@ const SHOW_RULES: ReadonlyArray<[RegExp, (m: RegExpExecArray) => ShowCmd]> = [
   [/^(次|つぎ|スキップ|すきっぷ|飛ばして|とばして|ネクスト)(へ|に)?(いこう|行こう|いって|行って|お願い|おねがい|して|で)?$|次の(人|ひと|作品|曲|本|ゲーム|番組|グッズ)|つぎのひと/u, () => ({ do: 'next' })],
   [/(この作品|これ|今の|いまの).*(もっと|ぜんぶ|全部|じっくり|最後まで|ちゃんと|見たい|みたい|聴きたい|ききたい|読みたい|よみたい|遊びたい|あそびたい|開いて|ひらいて)|^(開いて|ひらいて|見る|みる|読む|よむ|遊ぶ|あそぶ|聴く|きく)$/u, () => ({ do: 'open' })],
 ];
+
+/** client 2026-12-09: 「設定」「データをうけとる」「アカウントを消して」 — the app's settings page, from any talk with {bati} */
+export function isSettingsAsk(text: string): boolean {
+  const t = text.normalize('NFKC').trim().replace(/[\s、。！!？?]/g, '');
+  if (/ミニ声|みにごえ|声の|こえの/u.test(t)) return false;
+  return /(アプリ|あぷり)?の?(設定|せってい)(を)?(ひら|開|見|み)|^(設定|せってい)$|データ(を)?(うけと|受け取|ダウンロード|だうんろーど)|アカウント(を)?(けし|消し|けす|消す|削除|さくじょ)|退会|たいかい/u.test(t);
+}
 
 /** a plain request inside a show that our own rules can answer (no model call): only what the show has */
 export function showRuleAct(text: string, show: Pick<AssistShowIn, 'can'> | null | undefined): BatiAct | null {
@@ -217,6 +228,8 @@ export function showLine(cmd: ShowCmd, o: { here?: AssistPlanet | null; nowPlayi
       return '招待するダチをえらんでね！';
     case 'voice':
       return 'ミニ声と演出のせっていを開くね！';
+    case 'settings':
+      return '設定を開くね。';
   }
 }
 

@@ -148,7 +148,6 @@ export const D3_SUSHIMON: Step[] = [
   ...D3_SATURN_MV_PLACEHOLDER,
   // ロケットが、土星の大地に降りる。Bluenaの上の青い光の球が、ふっと明るくなる（星への門が開いた）
   { t: 'se', sound: 'arrive' },
-  { t: 'clock', on: true },
   { t: 'se', sound: 'sparkle' },
   // スシモンの7体の紹介と台詞は、豪華映像の曲の中にある。着いたら、推しの画面
   { t: 'sprite', image: SUSHI_ROW.slice(0, 4) },

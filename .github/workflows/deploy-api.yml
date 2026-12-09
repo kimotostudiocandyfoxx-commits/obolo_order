@@ -316,7 +316,6 @@ jobs:
             BATI_MODEL=${{ vars.BATI_MODEL || 'bytedance:seedream@5.0-flash' }}
             BATI_GEN=${{ vars.BATI_GEN || 'v2' }}
             # client 2026-12-09: the paid live words on iPhone / iPad ('off' turns them off; the take's words come after the stop)
-            LIVE_WORDS=${{ vars.LIVE_WORDS || 'ios' }}
             KORORIN_MODEL=${{ vars.KORORIN_MODEL || 'runware:400@4' }}
             SATURN_CHIBI_MODEL=${{ vars.SATURN_CHIBI_MODEL || 'runware:400@4' }}
             SATURN_BALL_MODEL=${{ vars.SATURN_BALL_MODEL || 'alibaba:qwen-image@2.1-turbo' }}

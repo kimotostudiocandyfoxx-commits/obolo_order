@@ -377,16 +377,11 @@ describe('day 3: Bluena and Saturn (story 2026-10-14)', () => {
     const fly = steps.findIndex((s) => s.t === 'choice' && s.key === 'f_send_scope_d04');
     expect(t.lastIndexOf('atelier')).toBeLessThan(fly);
     expect(steps[fly].t === 'choice' && steps[fly].options.map((o) => o.label)).toEqual(['土星に飛ばす', 'ダチに飛ばす', 'マイレコードに飛ばす']);
-    // M-R349: the 88 minutes start as the rocket leaves the Moon in the morning (SYS-S001 ①), stop in the workshop (⑤)
     const scene = (id: string) => steps.findIndex((s) => s.t === 'scene' && s.id === id);
-    const clocks = steps.flatMap((s, i) => (s.t === 'clock' ? [{ i, on: s.on }] : []));
-    // M-R352: no gate back to the planet — the clock never comes on again that day
-    expect(clocks.map((c) => c.on)).toEqual([true, false]);
-    expect(clocks[0].i).toBeLessThan(scene('D04-S003'));
+    // 2026-12-09: no 'clock' steps any more (M-R419: the 88-minute limit is gone)
+    expect(steps.some((s) => (s as { t: string }).t === 'clock')).toBe(false);
     expect(scene('D04-S003')).toBeLessThan(scene('D04-S005'));
     expect(scene('D04-S005')).toBeLessThan(scene('D04-S002b'));
-    expect(clocks[1].i).toBeGreaterThan(scene('D04-S002b'));
-    expect(clocks[1].i).toBeLessThan(t.indexOf('atelier'));
     // D04-S005c on the workshop's wall (Bluena's screen with Saturn), then the Moon plaza (D04-S007)
     expect(steps.slice(scene('D04-S005c'), scene('D04-S007')).some((s) => s.t === 'screen' && s.open && !!s.image)).toBe(true)
     // M-R419 (client 2026-12-08): the 88-minute limit is gone — no notice of it on day 3 any more
@@ -412,7 +407,7 @@ describe('day 3: Bluena and Saturn (story 2026-10-14)', () => {
     expect(steps[labelIndex(steps, 'card-see') + 1]).toEqual({ t: 'obolocard' });
     expect(labelIndex(steps, 'card-end')).toBeGreaterThan(labelIndex(steps, 'card-see'));
     expect(pick).toBeLessThan(steps.findIndex((s) => s.t === 'caption' && s.text === 'その夜'));
-    expect(t.indexOf('ticket')).toBeGreaterThan(t.indexOf('clock'));
+    expect(t.indexOf('ticket')).toBeGreaterThan(-1);
     // M-R274: no MONBAN transmission at the end of day 3 (no early/later choice, no SYS-S002 from here)
     expect(steps.some((s) => s.t === 'choice' && s.key === 'f_join_early')).toBe(false);
     expect(steps.some((s) => s.t === 'scene' && s.id === 'SYS-S002')).toBe(false);
@@ -434,13 +429,10 @@ describe('days 3–7: the planet first, then made in the Moon workshop, sent wit
       expect(teach).toBeGreaterThan(-1);
       // SYS-S001 ⑥: the kind opens at OBOLON's line
       expect(steps[teach + 1]).toEqual({ t: 'set', key: MAKE_TOLD, value: 'true' });
-      // ① the count starts at the morning's rocket, before the planet; ⑤ it stops in the workshop and goes on after
-      const clocks = steps.flatMap((s, i) => (s.t === 'clock' ? [{ i, on: s.on }] : []));
-      expect(clocks.map((c) => c.on)).toEqual([true, false]);
+      // 2026-12-09: no 'clock' steps any more (M-R419: the 88-minute limit is gone)
+      expect(steps.some((s) => (s as { t: string }).t === 'clock')).toBe(false);
       const go = steps.findIndex((s) => s.t === 'say' && s.who === 'バティ' && s.text === '工房に行こう！');
-      expect(clocks[0].i).toBeLessThan(go);
-      expect(go).toBeLessThan(clocks[1].i);
-      expect(clocks[1].i).toBeLessThan(teach);
+      expect(go).toBeLessThan(teach);
       const made = steps.findIndex((s) => s.t === 'atelier' && s.kind === kind);
       expect(made).toBeGreaterThan(teach);
       const fly = steps.findIndex((s) => s.t === 'choice' && s.key === flag);
