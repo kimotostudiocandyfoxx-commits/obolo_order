@@ -1,24 +1,31 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { JobView } from '@obolo/shared';
 import { BowlFx, type BowlState } from '@/components/atelier/BowlFx';
 import { CastClock, castPalette, clockPlace, type CastEntry } from '@/components/atelier/CastClock';
 import { TEMPLE_PLATE } from '@/components/atelier/temple';
+import { WaitActProps, waitActBody } from '@/components/atelier/WaitActs';
+import { TalkScene, type TalkPerson } from '@/components/talk/TalkScene';
 import { unwatch, watchJob, type Watched } from '@/lib/atelier/jobs';
 import type { AtelierKind } from '@/lib/atelier/unlock';
+import { previewStrength, waitPush, type WaitAct } from '@/lib/atelier/waitShow';
+import { castLook } from '@/lib/talk/demoLooks';
+import { BATI_COLOR, SELF_COLOR } from '@/lib/talk/looks';
 
 /**
- * /lab/cast-clock — operator page (not linked from the app): the R18 long-magic wait as it is in {bati}'s temple talk —
- * the bowl's light and the arcane clock over it (components/atelier/CastClock.tsx + BowlFx.tsx), with no job running.
- * `?kind=art|song|video`, `?phase=start|mid|late|over|done`, `?n=3` (others orbiting as sigils), `?seq=1` plays
- * start → counting → もうすこし… → the done burst for each kind in turn (for recording).
+ * /lab/cast-clock — operator page (not linked from the app): the long-magic wait in {bati}'s temple talk as the app draws
+ * it (TalkScene + BowlFx + CastClock + WaitActs, client 2026-12-09 v2), with no job running.
+ * `?kind=art|song|video`, `?phase=start|mid|late|over|done`, `?act=cast|dance|dumbbell|brush|conduct|crank`, `?n=3`
+ * (others orbiting as sigils), `?push=0` (no camera lean), `?seq=1` plays each kind through its acts, the shape on the
+ * water and the done burst (for recording).
  */
 
 type Phase = 'start' | 'mid' | 'late' | 'over' | 'done';
 const KINDS: AtelierKind[] = ['art', 'song', 'video'];
+const OWN: Record<string, WaitAct> = { art: 'brush', song: 'conduct', video: 'crank' };
 /** how far into the job (of a 6-minute estimate) each phase is */
-const AT: Record<Exclude<Phase, 'done'>, number> = { start: 0.04, mid: 0.5, late: 0.93, over: 1.08 };
+const AT: Record<Exclude<Phase, 'done'>, number> = { start: 0.04, mid: 0.55, late: 0.8, over: 1.08 };
 const TOTAL = 6 * 60_000;
 
 function fakeJob(id: string, phase: Exclude<Phase, 'done'>, total = TOTAL): JobView {
@@ -40,35 +47,35 @@ export default function CastClockLabPage() {
 }
 
 function CastClockLab() {
-  const q = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
+  const q = new URLSearchParams(window.location.search);
   const seq = q.get('seq') === '1';
   const n = Math.max(1, Math.min(4, Number(q.get('n') ?? 1) || 1));
+  const noPush = q.get('push') === '0';
   const [kind, setKind] = useState<AtelierKind>((q.get('kind') as AtelierKind) || 'song');
   const [phase, setPhase] = useState<Phase>((q.get('phase') as Phase) || 'mid');
+  const [act, setAct] = useState<WaitAct>((q.get('act') as WaitAct) || 'cast');
   const [tick, setTick] = useState(0);
-  const box = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ w: 390, h: 844 });
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const on = () => setSize({ w: el.clientWidth, h: el.clientHeight });
-    on();
-    const ro = new ResizeObserver(on);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
-  // the sequence: each kind — start (2.5 s), counting (3 s), もうすこし… (2.5 s), done (2 s)
+  // the sequence: each kind — start + cast (3 s), its own act (3.5 s), dumbbells (3 s), the shape on the water + dance
+  // (3.5 s), もうすこし… (2 s), done (2.6 s)
   useEffect(() => {
     if (!seq) return;
-    const steps: [AtelierKind, Phase, number][] = KINDS.flatMap((k) => [[k, 'start', 2500], [k, 'mid', 3000], [k, 'over', 2500], [k, 'done', 2000]] as [AtelierKind, Phase, number][]);
+    const steps: [AtelierKind, Phase, WaitAct, number][] = KINDS.flatMap((k) => [
+      [k, 'start', 'cast', 3000],
+      [k, 'mid', OWN[k], 3500],
+      [k, 'mid', 'dumbbell', 3000],
+      [k, 'late', 'dance', 3500],
+      [k, 'over', 'cast', 2000],
+      [k, 'done', 'cast', 2600],
+    ] as [AtelierKind, Phase, WaitAct, number][]);
     let i = 0;
     let t: number;
     const next = () => {
-      const [k, p, ms] = steps[i % steps.length];
+      const [k, p, a, ms] = steps[i % steps.length];
       setKind(k);
-      setPhase(p);
-      setTick((x) => x + 1);
+      setPhase((old) => (old === p && p !== 'done' ? old : p));
+      setAct(a);
+      if (p === 'start' || p === 'done') setTick((x) => x + 1);
       i++;
       t = window.setTimeout(next, ms);
     };
@@ -80,35 +87,42 @@ function CastClockLab() {
     const all: AtelierKind[] = [kind, ...KINDS.filter((k) => k !== kind), 'voice' as AtelierKind];
     return all.slice(0, n).map((k, i) => ({ id: `lab-${k}-${tick}-${i}`, kind: k, jobId: `lab-job-${k}-${tick}-${i}`, long: true }));
   }, [kind, n, tick]);
-  // the views before the clock reads them
   useMemo(() => list.forEach((e, i) => register(e, fakeJob(e.jobId, phase === 'done' ? 'late' : i === 0 ? phase : 'start', TOTAL * (1 + i * 0.6)))), [list, phase]);
 
-  // the plate as TalkScene draws it: object-cover, center 30%
-  const { w, h } = size;
-  const pw = Math.max(w, h * TEMPLE_PLATE.aspect);
-  const ph = pw / TEMPLE_PLATE.aspect;
-  const ox = (w - pw) / 2;
-  const oy = (h - ph) * 0.3;
-  const at = (u: number, v: number) => ({ x: ox + u * pw, y: oy + v * ph });
-  const m = { w, h, top: 0, at, scale: pw };
-  const g = clockPlace(m);
   const done = phase === 'done';
   const ending = done ? { key: `end-${tick}`, done: true, list } : null;
   const bowl: BowlState = done ? { rise: { key: `rise-${tick}`, kind } } : 'divine';
+  const fill = done ? 1 : AT[phase];
+  const reduced = false;
+  const people: TalkPerson[] = [
+    { id: 'bati', name: 'バティ', look: castLook('bati'), color: BATI_COLOR },
+    { id: 'me', name: 'ユキ', look: castLook('user'), color: SELF_COLOR, self: true, views: { back: '/talk/user/back.webp' } },
+  ];
+  const w = window.innerWidth;
+  const h = window.innerHeight;
 
   return (
-    <main ref={box} className="relative h-svh w-full overflow-hidden bg-[#070a22]" data-testid="cast-lab" data-phase={phase} data-kind={kind}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={TEMPLE_PLATE.src} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: 'center 30%' }} />
-      <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.55) 0%,rgba(7,11,36,0) 22%,rgba(7,11,36,0) 62%,rgba(7,11,36,.7) 100%)' }} />
-      <div className="absolute inset-0">
-        <BowlFx state={bowl} at={at} scale={pw} reduced={false} tint={castPalette(kind)} />
-      </div>
-      <div className="absolute inset-0">
-        <CastClock key={`${kind}-${tick}-${done ? 'd' : 'c'}`} list={list} ending={ending} reduced={false} hidden={false} cx={g.cx} cy={g.cy} size={g.size} />
-      </div>
+    <main className="relative flex h-svh w-full flex-col overflow-hidden bg-[#070a22]" data-testid="cast-lab" data-phase={phase} data-kind={kind} data-act={act}>
+      <TalkScene
+        people={people}
+        items={[]}
+        framing="ots"
+        log
+        place={TEMPLE_PLATE.src}
+        placeAspect={TEMPLE_PLATE.aspect}
+        placeFx={(m) => <BowlFx state={bowl} at={m.at} scale={m.scale} reduced={reduced} tint={castPalette(kind)} kind={kind} preview={done ? 0 : previewStrength(fill)} />}
+        stage={(m) => {
+          const g = clockPlace(m);
+          return { top: g.top, node: <CastClock key={`${kind}-${tick}-${done ? 'd' : 'c'}`} list={list} ending={ending} reduced={reduced} hidden={false} cx={g.cx} cy={g.cy} size={g.size} /> };
+        }}
+        waitAct={!done ? { who: 'bati', key: act, node: <WaitActProps act={act} color={BATI_COLOR} reduced={reduced} />, body: waitActBody(act, reduced) } : null}
+        placePush={!done && !noPush ? { k: waitPush(w, h, reduced), u: TEMPLE_PLATE.bowl.u, v: TEMPLE_PLATE.bowl.v } : null}
+        otsAt={0.21}
+        otsStand={TEMPLE_PLATE.bati}
+        bar={{ title: 'バティ' }}
+      />
       {!seq && (
-        <div className="absolute inset-x-0 bottom-3 flex flex-wrap justify-center gap-1.5 px-3 text-[12px]">
+        <div className="absolute inset-x-0 bottom-3 z-[40] flex flex-wrap justify-center gap-1.5 px-3 text-[12px]">
           {KINDS.map((k) => (
             <button key={k} onClick={() => (setKind(k), setTick((x) => x + 1))} className={`rounded-full border px-2.5 py-1 ${k === kind ? 'bg-white/80 text-black' : 'border-white/40 text-white'}`}>
               {k}
@@ -117,6 +131,11 @@ function CastClockLab() {
           {(['start', 'mid', 'late', 'over', 'done'] as Phase[]).map((p) => (
             <button key={p} onClick={() => (setPhase(p), setTick((x) => x + 1))} className={`rounded-full border px-2.5 py-1 ${p === phase ? 'bg-amber-200 text-black' : 'border-white/40 text-white'}`}>
               {p}
+            </button>
+          ))}
+          {(['cast', 'dance', 'dumbbell', 'brush', 'conduct', 'crank'] as WaitAct[]).map((a) => (
+            <button key={a} onClick={() => setAct(a)} className={`rounded-full border px-2.5 py-1 ${a === act ? 'bg-sky-200 text-black' : 'border-white/40 text-white'}`}>
+              {a}
             </button>
           ))}
         </div>

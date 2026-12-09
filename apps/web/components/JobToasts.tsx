@@ -7,6 +7,7 @@ import { onJobs, startJobPolling } from '@/lib/atelier/jobs';
 import { useAuth } from '@/lib/auth';
 import { fillLine, MOON_LINES } from '@obolo/shared';
 import { nextLine } from '@/lib/atelier/lineTurn';
+import { kindWord } from '@/lib/atelier/waitShow';
 import { batiLine, batiLineVoiceOf } from '@/lib/onboarding/batiLine';
 import { usePartner } from '@/lib/partner';
 
@@ -33,7 +34,8 @@ export function JobToasts() {
         // M-R253 §6 ⑤: short — 「できたよ！」／「{work}、できた！」 in turn; when the re-tries are over, {bati}'s sorry line
         const work = (e.work?.title || e.w.card.title || '').slice(0, 16);
         const tpl = e.kind === 'done' ? (work ? nextLine('toast', MOON_LINES.toast) : MOON_LINES.toast[0]) : MOON_LINES.stop;
-        const text = fillLine(batiLine(tpl, voice), { work });
+        // client 2026-12-09: the plain 「できたよ！」 says what is done (「曲ができたよ！」)
+        const text = fillLine(batiLine(tpl, voice), { work }).replace(/^できたよ/, e.kind === 'done' && tpl === MOON_LINES.toast[0] ? `${kindWord(e.w.what)}ができたよ` : 'できたよ');
         const t: Toast = { id: `${e.job.id}-${e.kind}`, jobId: e.job.id, text, title: e.kind === 'done' && tpl === MOON_LINES.toast[0] ? e.work?.title : undefined };
         setToasts((xs) => [t, ...xs.filter((x) => x.id !== t.id)].slice(0, 3));
         setTimeout(() => setToasts((xs) => xs.filter((x) => x.id !== t.id)), 7000);

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { clockFace, clockOrder, ringDash, type ClockFace } from '@/lib/atelier/castClock';
 import { jobView, onJobs } from '@/lib/atelier/jobs';
+import { clockSize, kindTouch } from '@/lib/atelier/waitShow';
 import type { AtelierKind } from '@/lib/atelier/unlock';
 import { face, spellLookFor, useSpellFont, type TalismanLook } from './spellLooks';
 import { TEMPLE_PLATE } from './temple';
@@ -108,18 +109,35 @@ export function useCastWait(msgs: Msg[], reduced: boolean) {
     : undefined;
   const lead = entries[0] ?? end?.list[0];
   const rise = end?.done && end.work ? { key: end.key, image: end.work.image ?? end.work.poster ?? end.work.candidates?.[0]?.url, kind: end.work.kind } : null;
-  return { active: entries.length > 0, showing: active, stage, palette: lead ? castPalette(lead.kind) : undefined, rise, hidden };
+  // client 2026-12-09 (v2): how far the leading work is (the shape on the water, {bati}'s acts) — a slow tick, only while
+  // something is being made
+  const [tick, setTick] = useState(() => Date.now());
+  useEffect(() => {
+    if (!entries.length || hidden) return;
+    setTick(Date.now());
+    const t = setInterval(() => setTick(Date.now()), 2000);
+    return () => clearInterval(t);
+  }, [entries.length, hidden]);
+  const leadJob = lead ? jobView(lead.jobId) : undefined;
+  const leadFace = lead ? clockFace(leadJob, tick, lead.long) : null;
+  const since = leadJob ? Date.parse(leadJob.startedAt ?? leadJob.createdAt) : tick;
+  return { active: entries.length > 0, showing: active, stage, palette: lead ? castPalette(lead.kind) : undefined, rise, hidden, lead: lead ? { id: lead.id, kind: lead.kind, fill: leadFace?.fill ?? 0, elapsed: Math.max(0, tick - since) } : null };
 }
 
 /** where the clock floats: over the bowl's far rim, as big as the sky there allows (the talk keeps a few lines above) */
-export function clockPlace(m: { top: number; at: (u: number, v: number) => { x: number; y: number }; scale: number }) {
+export function clockPlace(m: { w?: number; h?: number; top: number; at: (u: number, v: number) => { x: number; y: number }; scale: number }) {
   const b = m.at(TEMPLE_PLATE.bowl.u, TEMPLE_PLATE.bowl.v);
   const bw = TEMPLE_PLATE.bowl.w * m.scale;
-  const rim = b.y - bw * 0.16;
-  const room = rim - (m.top + 150);
-  const size = Math.round(Math.max(112, Math.min(270, bw * 0.86, room - 40)));
-  const cy = rim - 18 - size / 2;
-  return { cx: b.x, cy, size, top: Math.round(cy - size * 0.62 - 6) };
+  // a wide screen crops the temple's foot: the bowl can sit below the screen — the clock then stands over the talk's
+  // floor instead (it is never cut off at the bottom, nor under the big mic)
+  const floor = m.h ? m.h - 150 : Number.POSITIVE_INFINITY;
+  const rim = Math.min(b.y - bw * 0.16, floor);
+  // client 2026-12-09 (v2): larger and nearer — about as wide as the bowl again, low over its rim (the talk keeps a few
+  // lines above it)
+  const room = rim - (m.top + 120);
+  const size = clockSize(Math.min(bw, m.h ? m.h * 0.5 : bw), room, m.w ?? 390);
+  const cy = rim - 8 - size / 2;
+  return { cx: b.x, cy, size, top: Math.round(cy - size * 0.6 - 6) };
 }
 
 const CSS = `
@@ -134,6 +152,8 @@ const CSS = `
 @keyframes cc-flash{0%{opacity:0;transform:scale(.15)}25%{opacity:1}100%{opacity:0;transform:scale(2.1)}}
 @keyframes cc-ray{0%{opacity:0;transform:rotate(var(--a)) scaleY(.1)}30%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) scaleY(1)}}
 @keyframes cc-gone{to{opacity:0;transform:scale(.85)}}
+@keyframes cc-beat{0%,100%{transform:scale(1)}12%{transform:scale(1.035)}30%{transform:scale(1)}}
+@keyframes cc-mote{0%{opacity:0;transform:translate(0,0) scale(1)}12%{opacity:1}100%{opacity:0;transform:translate(var(--mx),var(--my)) scale(.3)}}
 [data-cast-paused] *,[data-cast-paused]{animation-play-state:paused!important}
 `;
 
@@ -204,6 +224,23 @@ function Astrolabe({ f, pal, reduced, look, kind, size }: { f: ClockFace; pal: C
           return <path key={d} d={`M${p.x} ${p.y - 3.4}L${p.x + 2.2} ${p.y}L${p.x} ${p.y + 3.4}L${p.x - 2.2} ${p.y}Z`} fill={pal.ring} transform={`rotate(${d} ${p.x} ${p.y})`} />;
         })}
       </Layer>
+      {/* client 2026-12-09, a video: frames of film orbiting the ring */}
+      {kindTouch(kind) === 'film' && (
+        <Layer reduced={reduced} spin="cc-spin 24s linear infinite">
+          {Array.from({ length: 10 }, (_, i) => {
+            const p = pt(110, i * 36);
+            return (
+              <g key={i} transform={`translate(${p.x} ${p.y}) rotate(${i * 36})`}>
+                <rect x="-8" y="-6" width="16" height="12" rx="1.5" fill={`${g}.18)`} stroke={pal.ring} strokeOpacity=".8" strokeWidth=".8" />
+                <rect x="-5" y="-3.5" width="10" height="7" rx="1" fill={`${g}.35)`} />
+                {[-6, -2, 2, 6].map((x) => (
+                  <rect key={x} x={x - 0.7} y="-7.6" width="1.4" height="1.2" fill={pal.ring} opacity=".8" />
+                ))}
+              </g>
+            );
+          })}
+        </Layer>
+      )}
       {/* the rune ring, turning slowly */}
       <Layer reduced={reduced} spin="cc-spin 140s linear infinite">
         <circle r="84" fill="none" stroke={pal.ring} strokeOpacity=".55" strokeWidth=".7" />
@@ -253,11 +290,11 @@ function Astrolabe({ f, pal, reduced, look, kind, size }: { f: ClockFace; pal: C
             <span
               style={{
                 fontFamily: f.words ? face(look) : `${face(look)}`,
-                fontSize: f.words ? size * (f.overdue ? 0.079 : 0.088) : size * 0.13,
+                fontSize: f.words ? size * (f.overdue ? 0.082 : 0.092) : size * 0.145,
                 fontVariantNumeric: 'tabular-nums',
                 color: pal.num,
                 letterSpacing: f.words ? '.06em' : '.04em',
-                textShadow: `0 0 ${size * 0.03}px ${g}1), 0 0 ${size * 0.08}px ${g}.8)`,
+                textShadow: `0 0 ${size * 0.012}px #fff, 0 0 ${size * 0.035}px ${g}1), 0 0 ${size * 0.09}px ${g}.9), 0 0 ${size * 0.16}px ${g}.55)`,
                 whiteSpace: 'nowrap',
                 animation: f.overdue && !reduced ? 'cc-breathe 2.6s ease-in-out infinite' : undefined,
               }}
@@ -339,7 +376,10 @@ export function CastClock({ list, ending, reduced, hidden, cx, cy, size }: { lis
         className="absolute"
         style={{ left: -size / 2, top: -size / 2, width: size, height: size, animation: ending ? (ending.done && !reduced ? 'cc-collapse .55s cubic-bezier(.6,0,.8,.4) both' : 'cc-gone .8s ease-in both') : reduced ? 'cc-fade .8s ease-out both' : 'cc-in 1.1s cubic-bezier(.2,.8,.2,1) both' }}
       >
-        <Astrolabe f={f} pal={pal} reduced={reduced} look={look} kind={main.kind} size={size} />
+        {/* client 2026-12-09, a song: the rings pulse to a beat */}
+        <div className="absolute inset-0 will-change-transform" style={{ animation: kindTouch(main.kind) === 'notes' && !reduced && !ending ? 'cc-beat .75s ease-out infinite' : undefined }}>
+          <Astrolabe f={f} pal={pal} reduced={reduced} look={look} kind={main.kind} size={size} />
+        </div>
       </div>
       {/* the others, orbiting slowly (each kept upright) */}
       {!!shown.length && !ending && (
@@ -362,9 +402,22 @@ export function CastClock({ list, ending, reduced, hidden, cx, cy, size }: { lis
           ほか{more}つ
         </span>
       )}
-      {/* done: a burst of light where the clock was */}
+      {/* done: a burst of light where the clock was — client 2026-12-09: the clock shatters into motes of light */}
       {ending?.done && (
         <>
+          {!reduced &&
+            Array.from({ length: 22 }, (_, i) => {
+              const a = (i * 137.5 * Math.PI) / 180;
+              const r = size * (0.55 + ((i * 7) % 5) * 0.12);
+              return (
+                <span
+                  key={`mote${i}`}
+                  className="absolute block rounded-full will-change-transform"
+                  data-testid={i === 0 ? 'cast-motes' : undefined}
+                  style={{ left: Math.cos(a) * size * 0.3 - 3, top: Math.sin(a) * size * 0.3 - 3, width: i % 3 ? 5 : 8, height: i % 3 ? 5 : 8, background: i % 2 ? '#fff' : pal.ring, boxShadow: `0 0 10px 3px ${g}.95)`, ['--mx' as string]: `${(Math.cos(a) * r).toFixed(0)}px`, ['--my' as string]: `${(Math.sin(a) * r + size * 0.35).toFixed(0)}px`, animation: `cc-mote ${0.9 + (i % 4) * 0.15}s ${0.12 + (i % 5) * 0.03}s cubic-bezier(.2,.7,.4,1) both`, opacity: 0 }}
+                />
+              );
+            })}
           <span className="absolute block rounded-full will-change-transform" style={{ left: -size * 0.75, top: -size * 0.75, width: size * 1.5, height: size * 1.5, background: `radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,255,255,.85) 12%, ${g}.75) 30%, ${g}.25) 50%, ${g}0) 68%)`, mixBlendMode: 'screen', animation: reduced ? 'cc-gone 1.4s ease-out both' : 'cc-flash 1.15s .22s cubic-bezier(.2,.7,.3,1) both', opacity: reduced ? 1 : 0 }} data-testid="cast-burst" />
           {!reduced &&
             [0, 0.16].map((d, k) => (

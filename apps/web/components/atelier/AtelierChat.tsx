@@ -74,6 +74,8 @@ function meItem(m: { id: string; text: string; file?: ClipFile | null }): TalkIt
 import { useClipSend } from '@/lib/clip/useClip';
 import { BowlFx, TEMPLE_PLATE, type BowlState } from './BowlFx';
 import { useCastWait } from './CastClock';
+import { WaitActProps, waitActBody } from './WaitActs';
+import { actAt, previewStrength, seedOf, waitActs, waitPush } from '@/lib/atelier/waitShow';
 import { looksLikeLookup, SEARCH_DANCE_AFTER_MS, SEARCH_DANCE_LINE } from '@/lib/atelier/searchDance';
 import { canFly, FLIES, faceTo, uid, versionsOf, type Msg, type Work } from './work';
 import { isYes, planOf, spellKindOf, spellReply, type Plan } from './plan';
@@ -282,9 +284,11 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   // ② when to come back — R11 (client): to this talk; {bati} never tempts you elsewhere meanwhile
   const backLine = (kind: AtelierKind, ms: number) => {
     const n = etaMinutes(ms);
-    if (kind === 'video') return sayT(MOON_LINES.backBig, { n });
-    if (kind === 'song') return sayT(nextLine('back-song', [MOON_LINES.backSong, ...MOON_LINES.back]), { n });
-    return sayT(nextLine('back', MOON_LINES.back), { n });
+    if (kind === 'video') sayT(MOON_LINES.backBig, { n });
+    else if (kind === 'song') sayT(nextLine('back-song', [MOON_LINES.backSong, ...MOON_LINES.back]), { n });
+    else sayT(nextLine('back', MOON_LINES.back), { n });
+    // client 2026-12-09: you need not wait here — another talk or a planet meanwhile; the toast tells when it is done
+    if (!story) sayT(MOON_LINES.away);
   };
   /**
    * R11 (client): {bati} casts — it goes to the left and casts into the bowl (which glows) for at least `ms`; it stays
@@ -2674,6 +2678,12 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   const wait = useCastWait(msgs, reducedMotion);
   const bowl: BowlState = rising ? { rise: rising } : castTill > 0 || quickMaking ? 'glow' : slowMaking ? (wait.active ? 'divine' : 'shimmer') : wait.showing ? 'divine' : 'idle';
   const casting = bowl === 'glow' || typeof bowl === 'object';
+  // client 2026-12-09 (the long-magic wait v2): while a slow work is waited for, {bati} stands beside the bowl and keeps
+  // you company with his acts in turn; the camera leans in toward the bowl; the work's shape shimmers on the water
+  const waitOn = wait.active && !!wait.lead && !casting && !story;
+  const waitAct = waitOn && wait.lead ? actAt(waitActs(wait.lead.kind, readFxSettings(null), reducedMotion), wait.lead.elapsed, seedOf(wait.lead.id)) : null;
+  const screenW = typeof window === 'undefined' ? 390 : window.innerWidth;
+  const screenH = typeof window === 'undefined' ? 844 : window.innerHeight;
 
   // a slow card does not keep {bati} 'thinking' (you may go away meanwhile)
   const making = msgs.some((m) => m.who === 'work' && m.work.status === 'making' && !m.work.job?.long);
@@ -2719,7 +2729,9 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
         // song on its day had no bowl and no cast: the story kept its own place then)
         place={TEMPLE_PLATE.src}
         placeAspect={TEMPLE_PLATE.aspect}
-        placeFx={(m) => <BowlFx state={bowl} at={m.at} scale={m.scale} reduced={reducedMotion} tint={wait.palette} paused={wait.hidden} />}
+        placeFx={(m) => <BowlFx state={bowl} at={m.at} scale={m.scale} reduced={reducedMotion} tint={wait.palette} paused={wait.hidden} kind={wait.lead?.kind} preview={waitOn && wait.lead ? previewStrength(wait.lead.fill) : 0} />}
+        waitAct={waitAct && !dance ? { who: 'bati', key: waitAct, node: <WaitActProps act={waitAct} color={BATI_COLOR} reduced={reducedMotion} />, body: waitActBody(waitAct, reducedMotion) } : null}
+        placePush={waitOn && !floating && !tool ? { k: waitPush(screenW, screenH, reducedMotion), u: TEMPLE_PLATE.bowl.u, v: TEMPLE_PLATE.bowl.v } : null}
         // client 2026-11-25: the spell's talismans in the sky over the bowl (the talk ends above them)
         stage={
           floating || tool
@@ -2788,8 +2800,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
         // R10 (client): {bati} in the middle, facing you, a step in front of the bowl (big enough to hide its lower rim);
         // only while it casts (the bowl glows: something is being made or changed) it goes to the left and casts into the
         // bowl behind it, then comes back to the middle
-        otsAt={casting ? 0.21 : 0.5}
-        otsStand={casting ? TEMPLE_PLATE.bati : TEMPLE_PLATE.batiFront}
+        otsAt={casting || waitOn ? 0.21 : 0.5}
+        otsStand={casting || waitOn ? TEMPLE_PLATE.bati : TEMPLE_PLATE.batiFront}
         top={story ? 40 : 0}
         bar={{ title: partner.name, onList, unread, onBack, below: banner, right: !story && me && spellBookGiven(day, spellBookShownToday(me)) ? <SpellBookButton className={GLASS} onClick={() => setPages(true)} /> : undefined }}
         fixedSelfFace={me?.story?.[TALK_FIXED_FACE_KEY] === '1'}
