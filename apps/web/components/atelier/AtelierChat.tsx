@@ -3,6 +3,8 @@
 import { fxApplyEverywhere, fxChangedLine, fxVoiceIntent, readFxSettings } from '@/lib/talk/chatFx';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { TalkComposer } from '@/components/talk/TalkComposer';
+import { SpokenVoice } from '@/components/dachi/SpokenVoice';
+import { BluenaClip } from './BluenaClip';
 import { GLASS, talkMuted, TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/TalkScene';
 import { batiVoiceUrl, speakable } from '@/lib/atelier/batiSpeak';
 import { loadManaPrices, manaPricesNow } from '@/lib/manaPrices';
@@ -208,6 +210,19 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   const [launch, setLaunch] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending>(null);
   const [bar, setBar] = useState(0);
+  /** client 2026-12-09: ⌨ was tapped — the typing composer instead of the big mic (its mic button comes back) */
+  const [typingBati, setTypingBati] = useState(false);
+  // client 2026-12-09: the left of {bati}'s composer, as in a ダチ talk — Bluena, and the 月のスマホ (the phone's own picker)
+  const batiLeft = (
+    <span className="flex items-center gap-1.5" data-testid="bati-composer-pair">
+      {onDevice && (
+        <span className="[&>button]:h-11 [&>button]:w-11 [&>button]:border-[rgba(240,215,150,.35)]">
+          <DeviceButton onClick={onDevice} />
+        </span>
+      )}
+      <BluenaClip mode="bati" phone />
+    </span>
+  );
   const [talkState, setTalkState] = useState({ listening: false, keyboard: false });
   const held = useRef(new Map<string, { blob: Blob; seconds: number }>());
   const lastSong = useRef<string | undefined>(undefined);
@@ -2653,19 +2668,46 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
         fixedSelfFace={me?.story?.[TALK_FIXED_FACE_KEY] === '1'}
         onRing={(it, at) => it.mark && ring.open(it.mark.kind, it.mark.id, at)}
         composer={
-          <TalkComposer
-            key={bar}
-            micPath="atelier"
-            placeholder={`${partner.name}に頼む`}
-            disabled={busy}
-            hint={rest && !story ? BATI_REST_HINT[rest] : undefined}
-            onState={setTalkState}
-            side={onDevice && !story ? <DeviceButton onClick={onDevice} /> : undefined}
-            onSend={(v) => {
-              send(v);
-              setBar((n) => n + 1);
-            }}
-          />
+          // client 2026-12-09 (one chat grammar everywhere): the same bottom as a ダチ talk — the big moon mic with the words
+          // live, Bluena and the 月のスマホ (photos / videos from the phone go to {bati}: a picture is read with the
+          // compass, the rest looked at) at the left, ⌨ at the right. A story day keeps its scripted composer.
+          story || typingBati ? (
+            <TalkComposer
+              key={bar}
+              micPath="atelier"
+              placeholder={`${partner.name}に頼む`}
+              disabled={busy}
+              startTyping={!story}
+              hint={rest && !story ? BATI_REST_HINT[rest] : undefined}
+              onState={setTalkState}
+              lead={!story ? batiLeft : undefined}
+              side={onDevice && !story ? <DeviceButton onClick={onDevice} /> : undefined}
+              onVoice={story ? undefined : () => setTypingBati(false)}
+              onSend={(v) => {
+                send(v);
+                setBar((n) => n + 1);
+              }}
+            />
+          ) : (
+            <div>
+              {rest && <p className="mb-1 text-center text-xs text-[#d9dcf7] [text-shadow:0_1px_4px_#000]">{BATI_REST_HINT[rest]}</p>}
+              <SpokenVoice
+                key={bar}
+                disabled={busy}
+                maxLength={2000}
+                onSpoken={async (v) => {
+                  send(v);
+                  setBar((n) => n + 1);
+                }}
+                left={batiLeft}
+                right={
+                  <button onClick={() => setTypingBati(true)} aria-label="文字で頼む" className="grid h-11 w-11 place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] text-[15px] text-[#f4f1ff] backdrop-blur-[10px]">
+                    ⌨
+                  </button>
+                }
+              />
+            </div>
+          )
         }
       />
       {story && <StoryButton story={story} msgs={msgs} busy={busy} />}

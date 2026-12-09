@@ -10,9 +10,20 @@ import type { Work } from '@/components/atelier/work';
 import { KindMark } from '@/components/atelier/WorkCard';
 import { PlanetMark } from './PlanetMark';
 import { playSfx } from '@/components/dachi/ChatFx';
+import { SpokenVoice } from '@/components/dachi/SpokenVoice';
+import { MicGlyph } from '@/components/dachi/HoldMic';
+import { usePartner } from '@/lib/partner';
 
 const DISPLAY = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif';
 const RUNE: Record<ShelfKind, string> = { all: '✶', song: '♪', art: '◈', video: '▶', book: '❖', game: '◆', photo: '◐' };
+
+/** PROVISIONAL wording (client 2026-12-09: Bluena's search, mic-first) */
+export const BLUENA_ASK_WORDS = {
+  bati: 'なに探してる？',
+  idle: 'タップして、さがしたいものを話してね',
+  placeholder: 'バティにさがしてもらう（例：この前の夜っぽい曲）',
+  label: 'バティにさがしてもらう',
+} as const;
 
 /** a work as the search sees it (its spell's words are its caption; colour / mood words in them become tags) */
 export function indexOf(x: Found & { stars?: number }): BluenaIndexed {
@@ -44,6 +55,9 @@ export function BluenaCarousel({ items, onSend, onView, onClose }: { items: (Fou
   const [rot, setRot] = useState(0);
   const [lift, setLift] = useState<number | null>(null);
   const [ask, setAsk] = useState('');
+  /** client 2026-12-09: ⌨ tapped — the typing line instead of the big mic */
+  const [typingAsk, setTypingAsk] = useState(false);
+  const partner = usePartner();
   const [asked, setAsked] = useState<{ text: string; query: BluenaQuery; by: 'model' | 'rules' | 'thinking' } | null>(null);
   const reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   useEffect(() => playSfx('chime'), []);
@@ -89,8 +103,8 @@ export function BluenaCarousel({ items, onSend, onView, onClose }: { items: (Fou
     if (!d.moved) return;
     settle(rot + d.v * 160);
   };
-  const runAsk = async () => {
-    const text = ask.trim();
+  const runAsk = async (said?: string) => {
+    const text = (said ?? ask).trim();
     if (!text) return;
     setLift(null);
     setRot(0);
@@ -216,22 +230,52 @@ export function BluenaCarousel({ items, onSend, onView, onClose }: { items: (Fou
           </div>
         </div>
       )}
-      {/* ask {bati}: a quiet line at the bottom */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void runAsk();
-        }}
-        className="pb-safe mx-4 mb-3 flex h-12 shrink-0 items-center gap-2 rounded-full border border-[rgba(240,215,150,.28)] bg-[rgba(10,14,44,.62)] px-2 pl-3 backdrop-blur"
-      >
-        <span aria-hidden className="text-[15px] text-[#efd79a]">✦</span>
-        <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="バティにさがしてもらう（例：この前の夜っぽい曲）" aria-label="バティにさがしてもらう" className="min-w-0 flex-1 bg-transparent text-[14px] text-[#f4f1ff] outline-none placeholder:text-[#b9bde6]/55" data-testid="bluena-ask" />
-        {ask.trim() && (
-          <button type="submit" className="h-9 shrink-0 rounded-full bg-[rgba(240,215,150,.9)] px-3 text-[12.5px] font-black text-[#1a1430]">
-            さがす
-          </button>
-        )}
-      </form>
+      {/* ask {bati}: client 2026-12-09 — mic-first, the same composer as every talk (the big moon mic, the words live);
+          a small {bati} beside it asks what you are looking for; ⌨ for typing */}
+      {typingAsk ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void runAsk();
+          }}
+          className="pb-safe mx-4 mb-3 flex h-12 shrink-0 items-center gap-2 rounded-full border border-[rgba(240,215,150,.28)] bg-[rgba(10,14,44,.62)] px-2 pl-3 backdrop-blur"
+        >
+          <span aria-hidden className="text-[15px] text-[#efd79a]">✦</span>
+          <input autoFocus value={ask} onChange={(e) => setAsk(e.target.value)} placeholder={BLUENA_ASK_WORDS.placeholder} aria-label={BLUENA_ASK_WORDS.label} className="min-w-0 flex-1 bg-transparent text-[16px] text-[#f4f1ff] outline-none placeholder:text-[#b9bde6]/55" data-testid="bluena-ask" />
+          {ask.trim() ? (
+            <button type="submit" className="h-9 shrink-0 rounded-full bg-[rgba(240,215,150,.9)] px-3 text-[12.5px] font-black text-[#1a1430]">
+              さがす
+            </button>
+          ) : (
+            <button type="button" onClick={() => setTypingAsk(false)} aria-label="マイクでたのむ" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#efd79a]">
+              <MicGlyph className="h-[18px] w-[18px]" />
+            </button>
+          )}
+        </form>
+      ) : (
+        <div className="shrink-0" data-testid="bluena-ask-mic">
+          <SpokenVoice
+            maxLength={120}
+            idleText={BLUENA_ASK_WORDS.idle}
+            onSpoken={async (t) => {
+              setAsk(t);
+              await runAsk(t);
+            }}
+            left={
+              <span className="flex items-end gap-1.5" aria-hidden>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={partner.face} alt="" className="h-12 w-12 object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,.5)]" />
+                <span className="mb-6 max-w-[96px] rounded-2xl rounded-bl-sm border border-[rgba(240,215,150,.35)] bg-[rgba(16,22,64,.78)] px-2.5 py-1.5 text-[11.5px] font-bold leading-snug text-[#f6eccd] backdrop-blur">{BLUENA_ASK_WORDS.bati}</span>
+              </span>
+            }
+            right={
+              <button onClick={() => setTypingAsk(true)} aria-label="文字でさがす" className="grid h-11 w-11 place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] text-[15px] text-[#f4f1ff] backdrop-blur-[10px]">
+                ⌨
+              </button>
+            }
+          />
+        </div>
+      )}
     </div>
   );
 }
