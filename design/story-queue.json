@@ -1,594 +1,774 @@
 {
-  "items": [
-    {
-      "id": "sample-kimorin-intro-v1",
-      "size": "portrait",
-      "refs": [
-        "design/story/refs/kimorin.jpg"
-      ],
-      "prompt": "The same character as the reference picture (KIMORIN: a small chibi fox-spirit with a white mask with blue markings, red hooded robe, many white-and-black tails), standing on a tiny floating island in outer space, waving hello to the viewer. Soft Japanese anime illustration, warm light, stars and a ringed planet behind. No text."
-    },
-    {
-      "id": "bluena-egg-v1-studio",
-      "size": "square",
-      "prompt": "Product design concept render of 'Bluena', a handheld companion device: a large glossy white egg-shaped object about the size of a hand, smooth ceramic-like surface. On the front of the egg, a round touchscreen display (circular, slightly recessed, glowing softly with a tiny cute UI showing a small moon and orbiting planets). At the narrow top tip of the egg, a small round projector lens (glass, dark with a subtle blue reflection) for projecting a square screen. No text, no letters, no logos, no watermark. Clean studio product photo, three-quarter front view, soft white background, gentle shadow, premium minimal industrial design like a modern Japanese gadget, photorealistic."
-    },
-    {
-      "id": "bluena-egg-v2-projecting",
-      "size": "landscape",
-      "prompt": "Product design concept render of 'Bluena', a handheld companion device: a large glossy white egg-shaped object about the size of a hand, smooth ceramic-like surface. On the front of the egg, a round touchscreen display (circular, slightly recessed, glowing softly with a tiny cute UI showing a small moon and orbiting planets). At the narrow top tip of the egg, a small round projector lens (glass, dark with a subtle blue reflection) for projecting a square screen. No text, no letters, no logos, no watermark. The lens at the top tip is projecting a glowing square screen of light onto the air in front of it, showing a starry space scene. Dark room, cinematic lighting, photorealistic product shot."
-    },
-    {
-      "id": "bluena-egg-v3-in-hand",
-      "size": "portrait",
-      "prompt": "Product design concept render of 'Bluena', a handheld companion device: a large glossy white egg-shaped object about the size of a hand, smooth ceramic-like surface. On the front of the egg, a round touchscreen display (circular, slightly recessed, glowing softly with a tiny cute UI showing a small moon and orbiting planets). At the narrow top tip of the egg, a small round projector lens (glass, dark with a subtle blue reflection) for projecting a square screen. No text, no letters, no logos, no watermark. Held gently in a person's open palm (only the hand is visible), the round screen glowing, a soft moonlit night background with bokeh stars. Photorealistic, warm and magical mood."
-    },
-    {
-      "id": "bluena-egg-v4-anime",
-      "size": "square",
-      "prompt": "Product design concept render of 'Bluena', a handheld companion device: a large glossy white egg-shaped object about the size of a hand, smooth ceramic-like surface. On the front of the egg, a round touchscreen display (circular, slightly recessed, glowing softly with a tiny cute UI showing a small moon and orbiting planets). At the narrow top tip of the egg, a small round projector lens (glass, dark with a subtle blue reflection) for projecting a square screen. No text, no letters, no logos, no watermark. Soft Japanese anime illustration style, cute and mystical, the egg floating in outer space with a small moon and the Earth behind it, pale blue glow around the round screen and the lens, clean line art."
-    },
-    {
-      "id": "bluena-egg-v5-turnaround",
-      "size": "landscape",
-      "prompt": "Product design concept render of 'Bluena', a handheld companion device: a large glossy white egg-shaped object about the size of a hand, smooth ceramic-like surface. On the front of the egg, a round touchscreen display (circular, slightly recessed, glowing softly with a tiny cute UI showing a small moon and orbiting planets). At the narrow top tip of the egg, a small round projector lens (glass, dark with a subtle blue reflection) for projecting a square screen. No text, no letters, no logos, no watermark. Industrial design turnaround sheet: the same egg device shown from front, side, back and top views in a neat row on a light gray background, the top view clearly showing the round projector lens at the tip, consistent proportions, product design presentation, photorealistic render."
-    },
-    {
-      "id": "bluena-egg-v6-pearl",
-      "size": "square",
-      "prompt": "Product design concept render of 'Bluena', a premium handheld companion device shaped like a large egg (fills an adult palm). The projector lens sits exactly at the very top tip of the egg and points straight up toward the sky (a small round glass lens in a thin metal ring, flush with the top). On the front, a detachable round touchscreen disc (a thin puck, slightly raised above the egg surface, held by magnets, with a thin brushed-metal rim) showing a tiny glowing UI of a moon with orbiting planets. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. Body material: pearlescent moonstone white with a soft iridescent sheen that shifts from pale blue to violet depending on the angle, satin finish. Thin champagne-silver metal rims. Studio product photo, three-quarter front view, soft gradient background, premium like high-end Japanese design, photorealistic."
-    },
-    {
-      "id": "bluena-egg-v7-midnight",
-      "size": "square",
-      "prompt": "Product design concept render of 'Bluena', a premium handheld companion device shaped like a large egg (fills an adult palm). The projector lens sits exactly at the very top tip of the egg and points straight up toward the sky (a small round glass lens in a thin metal ring, flush with the top). On the front, a detachable round touchscreen disc (a thin puck, slightly raised above the egg surface, held by magnets, with a thin brushed-metal rim) showing a tiny glowing UI of a moon with orbiting planets. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. Body material: deep midnight navy blue, satin matte with a very subtle fine sparkle like a night sky, silver metal rims. Studio product photo, three-quarter front view, soft dark gradient background, premium, photorealistic."
-    },
-    {
-      "id": "bluena-egg-v8-covers",
-      "size": "landscape",
-      "prompt": "Product design concept render of 'Bluena', a premium handheld companion device shaped like a large egg (fills an adult palm). The projector lens sits exactly at the very top tip of the egg and points straight up toward the sky (a small round glass lens in a thin metal ring, flush with the top). On the front, a detachable round touchscreen disc (a thin puck, slightly raised above the egg surface, held by magnets, with a thin brushed-metal rim) showing a tiny glowing UI of a moon with orbiting planets. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. A lineup of four identical pearl-white Bluena eggs on a light table, three of them wearing different soft silicone covers (pastel lavender, sky blue with tiny stars, black with a crescent moon cutout), the covers leave the round screen and the top lens open. Product photography, clean, cheerful, photorealistic."
-    },
-    {
-      "id": "bluena-egg-v9-detached",
-      "size": "landscape",
-      "prompt": "Product design concept render of 'Bluena', a premium handheld companion device shaped like a large egg (fills an adult palm). The projector lens sits exactly at the very top tip of the egg and points straight up toward the sky (a small round glass lens in a thin metal ring, flush with the top). On the front, a detachable round touchscreen disc (a thin puck, slightly raised above the egg surface, held by magnets, with a thin brushed-metal rim) showing a tiny glowing UI of a moon with orbiting planets. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. Body material: pearlescent white with a blue-to-violet iridescent sheen. The round screen disc has been taken off and floats a few centimeters in front of the egg, showing the magnetic circular seat on the egg (a shallow round recess with a ring of tiny metal contacts). Exploded product view, studio lighting, soft gray background, photorealistic."
-    },
-    {
-      "id": "bluena-egg-v10-final",
-      "size": "square",
-      "prompt": "Product design render of 'Bluena', a premium handheld companion device shaped like a large egg (fills an adult palm). Body: pearlescent white with a clearly visible iridescent sheen shifting from pale blue to violet and soft pink depending on the angle, smooth satin finish. The projector lens sits exactly at the very top tip of the egg and points straight up (small round glass lens in a thin silver ring, flush with the top). On the front, a detachable round touchscreen disc held by magnets, slightly raised above the surface, thin brushed-silver rim, its center placed a little above the middle of the egg (about 58% of the height from the bottom, just above the widest part), diameter about 40% of the egg's width, showing a tiny glowing UI of a moon with orbiting planets. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. Studio product photo, three-quarter front view, soft light gray gradient background, gentle shadow, premium high-end design, photorealistic."
-    },
-    {
-      "id": "bluena-egg-v11-hold-project",
-      "size": "portrait",
-      "prompt": "Product design render of 'Bluena', a premium handheld companion device shaped like a large egg (fills an adult palm). Body: pearlescent white with a clearly visible iridescent sheen shifting from pale blue to violet and soft pink depending on the angle, smooth satin finish. The projector lens sits exactly at the very top tip of the egg and points straight up (small round glass lens in a thin silver ring, flush with the top). On the front, a detachable round touchscreen disc held by magnets, slightly raised above the surface, thin brushed-silver rim, its center placed a little above the middle of the egg (about 58% of the height from the bottom, just above the widest part), diameter about 40% of the egg's width, showing a tiny glowing UI of a moon with orbiting planets. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. A hand holds the egg by its lower wide part (fingers around the bottom, the screen fully visible above the fingers, the thumb resting near the screen), and the top lens projects a glowing square screen of light straight up above the egg showing a starry space scene with a small moon. Dim cozy room, cinematic lighting, photorealistic."
-    },
-    {
-      "id": "bluena-egg-v12-desk-wall",
-      "size": "landscape",
-      "prompt": "Product design render of 'Bluena', a premium companion device shaped like a large egg that stands upright on its wide bottom (fills an adult palm). Body: pearlescent white with a clearly visible iridescent sheen shifting from pale blue to violet and soft pink, smooth satin finish. On the FRONT, a detachable round touchscreen disc held by magnets, slightly raised, thin brushed-silver rim, its center a little above the middle of the egg, showing a tiny glowing UI of a moon with orbiting planets. On the BACK, at the same height as the front screen, a small round projector lens in a thin silver ring, angled slightly upward (about 15 degrees). The top tip of the egg is plain and smooth. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. Scene: the egg stands on a wooden desk facing the viewer (the front round screen glowing toward the viewer), and from the lens on its back a beam of light goes backward and slightly upward, projecting a large glowing rectangular screen on the wall behind and above the egg, showing a starry space scene with a small moon. Cozy dim room at night, the viewer sees both the front screen and the projected image on the wall. Cinematic, photorealistic."
-    },
-    {
-      "id": "bluena-egg-v13-back-view",
-      "size": "square",
-      "prompt": "Product design render of 'Bluena', a premium companion device shaped like a large egg that stands upright on its wide bottom (fills an adult palm). Body: pearlescent white with a clearly visible iridescent sheen shifting from pale blue to violet and soft pink, smooth satin finish. On the FRONT, a detachable round touchscreen disc held by magnets, slightly raised, thin brushed-silver rim, its center a little above the middle of the egg, showing a tiny glowing UI of a moon with orbiting planets. On the BACK, at the same height as the front screen, a small round projector lens in a thin silver ring, angled slightly upward (about 15 degrees). The top tip of the egg is plain and smooth. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. Studio product photo of the BACK of the egg in three-quarter rear view, clearly showing the round projector lens on the back, at the upper-middle height, tilted slightly upward, with the edge of the front screen's silver rim just visible on the side. Soft light gray gradient background, photorealistic."
-    },
-    {
-      "id": "talk-user-base",
-      "size": "portrait",
-      "refs": [
-        "design/story/refs/talk-user.jpg"
-      ],
-      "prompt": "The same character as the reference picture (a slim young man with a black bowl haircut, black rectangular glasses, white T-shirt, long black ribbed cardigan, black slim pants, black shoes, wristwatch, rubber-hose cartoon white gloved hands, black-and-white vintage cartoon style with grain), same art style and colors. Full body, standing relaxed and natural, body turned slightly to his right (toward the left side of the picture) as if standing next to a friend, arms down at his sides, gentle smile, mouth closed, eyes open. Background: one flat solid chroma-key green (#00B140) filling the whole image, no gradient, no floor, no shadow, no other objects. The whole body fits inside the frame with margin on all sides, centered. No text, no letters, no logo on clothes, no watermark."
-    },
-    {
-      "id": "talk-friend-base",
-      "size": "portrait",
-      "refs": [
-        "design/story/refs/talk-friend.jpg"
-      ],
-      "prompt": "The same character as the reference picture (a very muscular young man with curly blond hair, white cloth wrapped around his waist, classical oil painting style like a renaissance statue), same art style and skin tone. Full body, standing relaxed, body turned slightly to his left (toward the right side of the picture) as if standing next to a friend, arms down at his sides, warm smile, mouth closed, eyes open, barefoot. Background: one flat solid chroma-key green (#00B140) filling the whole image, no gradient, no floor, no shadow, no other objects. The whole body fits inside the frame with margin on all sides, centered. No text, no letters, no logo on clothes, no watermark."
-    },
-    {
-      "id": "talk-bati-base",
-      "size": "square",
-      "refs": [
-        "design/story/refs/talk-bati.jpg"
-      ],
-      "prompt": "The same character as the reference picture (a round cute sea-urchin creature with dark purple body, golden-orange spines, uni roe on top of its head, big sparkling eyes, pink cheeks, two small stubby arms), same art style. Full body, floating upright, facing slightly toward the right side of the picture, small arms relaxed, happy smile, mouth open slightly. Background: one flat solid chroma-key green (#00B140) filling the whole image, no gradient, no floor, no shadow, no other objects. The whole body fits inside the frame with margin on all sides, centered. No text, no letters, no logo on clothes, no watermark."
-    },
-    {
-      "id": "talk-user-smile",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-user-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: a big happy smile, eyes curved happily, mouth closed. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-user-surprised",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-user-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: surprised: eyes wide open, eyebrows raised, small round open mouth. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-user-shy",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-user-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: shy and embarrassed: blushing cheeks, eyes looking away, small bashful smile. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-user-blink",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-user-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: eyes gently closed (a blink), neutral calm face, mouth closed. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-user-talk",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-user-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: talking: mouth open in the middle of a word, calm friendly face, eyes open. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-smile",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: a big happy smile, eyes curved happily, mouth closed. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-surprised",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: surprised: eyes wide open, eyebrows raised, small round open mouth. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-thinking",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: thinking: head tilted a little to one side, eyes looking up, mouth slightly pursed, curious. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-sad",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: a little sad: eyebrows down, eyes looking down, small frown. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-shy",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: shy and embarrassed: blushing cheeks, eyes looking away, small bashful smile. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-blink",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: eyes gently closed (a blink), neutral calm face, mouth closed. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-talk",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: talking: mouth open in the middle of a word, calm friendly face, eyes open. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-smile",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: a big happy smile, eyes curved happily, mouth closed. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-surprised",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: surprised: eyes wide open, eyebrows raised, small round open mouth. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-thinking",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: thinking: head tilted a little to one side, eyes looking up, mouth slightly pursed, curious. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-sad",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: a little sad: eyebrows down, eyes looking down, small frown. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-shy",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: shy and embarrassed: blushing cheeks, eyes looking away, small bashful smile. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-blink",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: eyes gently closed (a blink), neutral calm face, mouth closed. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-talk",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Facial expression: talking: mouth open in the middle of a word, calm friendly face, eyes open. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-user-kororin",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-user-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. A tiny chibi mascot version: the whole body squashed into a cute round ball shape (like a round mochi or a gumball), big head, tiny limbs, holding a small blank white paper tag with both hands, simple and adorable, same colors and style cues as the reference. Background: one flat solid chroma-key green (#00B140), no shadow. No text on the tag, no watermark."
-    },
-    {
-      "id": "talk-friend-kororin",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-friend-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. A tiny chibi mascot version: the whole body squashed into a cute round ball shape (like a round mochi or a gumball), big head, tiny limbs, holding a small blank white paper tag with both hands, simple and adorable, same colors and style cues as the reference. Background: one flat solid chroma-key green (#00B140), no shadow. No text on the tag, no watermark."
-    },
-    {
-      "id": "talk-bati-kororin",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. A tiny chibi mascot version: the whole body squashed into a cute round ball shape (like a round mochi or a gumball), big head, tiny limbs, holding a small blank white paper tag with both hands, simple and adorable, same colors and style cues as the reference. Background: one flat solid chroma-key green (#00B140), no shadow. No text on the tag, no watermark."
-    },
-    {
-      "id": "talk-bg-moon",
-      "size": "1152x2048",
-      "prompt": "Background art for a mobile chat screen (portrait): standing on the soft silver-gray surface of the moon at night, gentle craters, the lower third is the moon ground, a big beautiful blue Earth rising in the upper sky, deep navy space with many fine stars and a faint milky way, calm, dreamy, slightly painterly anime background art, no characters, no text, plenty of empty space in the middle for characters and speech bubbles."
-    },
-    {
-      "id": "talk-user-smile-pose",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-user-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. Pose and expression: big happy smile with eyes curved, both arms raised up happily in a cheer. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-user-surprised-pose",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-user-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. Pose and expression: surprised face (eyes wide, small round open mouth), leaning back a little with both hands raised in front of the chest. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-user-shy-pose",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-user-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. Pose and expression: shy blushing face with a bashful smile, one hand scratching the back of the head. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-smile-pose",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. Pose and expression: big happy smile with eyes curved, both arms raised up happily in a cheer. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-surprised-pose",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. Pose and expression: surprised face (eyes wide, small round open mouth), leaning back a little with both hands raised in front of the chest. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-thinking-pose",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. Pose and expression: thinking face (eyes looking up), one hand on the chin, head tilted to one side. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-sad-pose",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. Pose and expression: a little sad face, shoulders dropped, head slightly down, arms hanging. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-shy-pose",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. Pose and expression: shy blushing face with a bashful smile, one hand scratching the back of the head. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-smile-pose",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. Pose and expression: big happy smile, both little arms raised up in a cheer, bouncing. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-surprised-pose",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. Pose and expression: surprised face (eyes wide, round mouth), spines puffed out a little, little arms up. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-thinking-pose",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. Pose and expression: thinking face (eyes looking up), one little arm touching its cheek, body tilted to one side. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-sad-pose",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. Pose and expression: a little sad face, spines drooping down, little arms hanging down. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-shy-pose",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-base-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture. Pose and expression: shy blushing face, both little arms covering its cheeks, looking away. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-sad-pose-talk",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-sad-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-shy-pose-talk",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-shy-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-smile-pose-talk",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-smile-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-smile-pose-blink",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-smile-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Eyes gently closed (a blink), keep the same smile otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-surprised-pose-talk",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-surprised-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-bati-thinking-pose-talk",
-      "size": "square",
-      "refs": [
-        "design/story/out/talk-bati-thinking-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-sad-pose-talk",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-sad-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-shy-pose-talk",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-shy-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-smile-pose-talk",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-smile-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-smile-pose-blink",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-smile-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Eyes gently closed (a blink), keep the same smile otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-surprised-pose-talk",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-surprised-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-friend-thinking-pose-talk",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-friend-thinking-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-user-shy-pose-talk",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-user-shy-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-user-smile-pose-talk",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-user-smile-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-user-smile-pose-blink",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-user-smile-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Eyes gently closed (a blink), keep the same smile otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-user-surprised-pose-talk",
-      "size": "portrait",
-      "refs": [
-        "design/story/out/talk-user-surprised-pose-1.jpg"
-      ],
-      "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
-    },
-    {
-      "id": "talk-guest-base",
-      "size": "portrait",
-      "prompt": "A mysterious guest of a secret society, full body standing figure: a person completely wrapped in a long deep-black hooded cloak, the face hidden in the shadow of the hood, only two small softly glowing pale blue eyes visible inside the darkness of the hood, slender human proportions, standing relaxed, body turned slightly toward the left side of the picture, cloak hem touching the ground, subtle dark navy rim light on the cloak edges, soft Japanese anime illustration style. Background: one flat solid chroma-key green (#00B140) filling the whole image, no shadow, no floor, no other objects. Full body centered with margin. No text, no watermark."
-    },
-    {
-      "id": "cutin-kimorin-thunder-a",
-      "size": "1152x2048",
-      "n": 2,
-      "refs": [
-        "design/story/refs/kimorin.jpg",
-        "apps/web/public/onboarding/kimorin-face.webp"
-      ],
-      "prompt": "Use the attached character (a white fox-masked figure in a dark red hooded robe with small round black sunglasses, blue face markings) exactly as designed. Draw it in a dramatic Japanese battle-manga style: heavy black ink lines, screen-tone shading, rough hatching, high contrast, dynamic. Vertical 9:16 cut-in panel. Absolutely no text, letters, sound-effect lettering or speech bubbles anywhere. Extreme close-up of the face filling the frame, utterly shocked: the small round sunglasses have slipped down crooked to the tip of the snout, eyes wide with tiny pupils, a bead of sweat. Behind: a dark purple storm sky split by huge jagged white-yellow lightning bolts, radial speed lines converging on the face. Thunder-strike atmosphere, comedic over-the-top shock."
-    },
-    {
-      "id": "cutin-kimorin-thunder-b",
-      "size": "1152x2048",
-      "n": 2,
-      "refs": [
-        "design/story/refs/kimorin.jpg",
-        "apps/web/public/onboarding/kimorin-face.webp"
-      ],
-      "prompt": "Use the attached character (a white fox-masked figure in a dark red hooded robe with small round black sunglasses, blue face markings) exactly as designed. Draw it in a dramatic Japanese battle-manga style: heavy black ink lines, screen-tone shading, rough hatching, high contrast, dynamic. Vertical 9:16 cut-in panel. Absolutely no text, letters, sound-effect lettering or speech bubbles anywhere. Extreme close-up of the face, shocked to the bone, sunglasses sliding off one side, mouth agape, sweat drops flying. Background: black and violet with several massive lightning bolts and white radial impact lines, dramatic rim light from the lightning. Over-the-top comedic shock like a battle manga."
-    },
-    {
-      "id": "cutin-kimorin-pin-a",
-      "size": "1152x2048",
-      "n": 2,
-      "refs": [
-        "design/story/refs/kimorin.jpg",
-        "apps/web/public/onboarding/kimorin-face.webp"
-      ],
-      "prompt": "Use the attached character (a white fox-masked figure in a dark red hooded robe with small round black sunglasses, blue face markings) exactly as designed. Draw it in a dramatic Japanese battle-manga style: heavy black ink lines, screen-tone shading, rough hatching, high contrast, dynamic. Vertical 9:16 cut-in panel. Absolutely no text, letters, sound-effect lettering or speech bubbles anywhere. Close-up of the face with a sudden sharp realization: a bright white glint flashing on the round sunglasses, one eyebrow-like mask marking raised, sly suspicious look. Background: cream-white with intense black radial speed lines and a burst of light sparks, like a dramatic 'I see through you' moment in a battle manga."
-    },
-    {
-      "id": "sun-rocket-obolon",
-      "size": "1152x2048",
-      "n": 2,
-      "refs": [
-        "apps/web/public/onboarding/obolon.webp",
-        "apps/web/public/onboarding/md2-landing.jpg"
-      ],
-      "prompt": "A giant rocket shaped exactly like the attached character: a perfectly round glossy pitch-black sphere with a thin glowing white rim and two closed smiling crescent eyes, but enormous, the size of a building, resting on a launch pad like the second reference picture, with a small round door open at the bottom and a short glowing ramp. Small golden thrusters underneath. Night sky, the launch pad lights, dramatic cinematic lighting, vertical composition, soft painterly anime illustration matching the second reference. Absolutely no text, letters or watermark."
-    },
-    {
-      "id": "sun-tree-of-light",
-      "size": "1152x2048",
-      "n": 2,
-      "refs": [
-        "apps/web/public/onboarding/sun-temple.jpg"
-      ],
-      "prompt": "Inside the sun: a boundless warm white-gold world of light with no up or down. The floor is a shimmering water-like mirror of light. A ring of tall white pillars stands hazy in the light (a temple). In the far distance, countless thin lines of light rise from the ground, gather into one enormous trunk, and spread out again high in the sky like the branches of a colossal tree made purely of light, branches fading into stars. Divine, quiet, sacred, awe-inspiring, cinematic, soft painterly anime illustration, vertical composition. Absolutely no text, letters or watermark."
-    },
-    {
-      "id": "sun-tree-eclipse",
-      "size": "1152x2048",
-      "n": 2,
-      "refs": [
-        "apps/web/public/onboarding/sun-temple.jpg",
-        "apps/web/public/onboarding/obolon.webp"
-      ],
-      "prompt": "The same colossal tree made of countless lines of light inside a white-gold world of light, but now at the heart of the tree a perfectly round pitch-black sphere (the attached black round character, eyes closed) covers the brightest core, so only a brilliant golden ring of light remains around it like a total solar eclipse. Golden light particles fall slowly like snow, the tree's light branches spread across the whole sky connecting to eight small distant planets. Divine, sacred, breathtaking, cinematic, soft painterly anime illustration, vertical composition. Absolutely no text, letters or watermark."
-    },
-    {
-      "id": "sun-black-sphere",
-      "size": "1152x2048",
-      "n": 2,
-      "refs": [
-        "apps/web/public/onboarding/md2-landing.jpg"
-      ],
-      "prompt": "A colossal, perfectly round, mysterious pitch-black sphere, the size of a building, floating silently just above a launch pad like the reference picture at night. The sphere is pure deep black like a void, with only a faint thin halo of white-gold light along its rim, and a few tiny light particles drifting around it. Mystical, sacred, eerie and beautiful, starry night sky, cinematic lighting, vertical composition, soft painterly anime illustration matching the reference. No face, no eyes, no mouth, no windows, no engines, no thrusters, no machinery on the sphere. Absolutely no text, letters or watermark."
-    },
-    {
-      "id": "sun-black-sphere-inside",
-      "size": "1152x2048",
-      "n": 2,
-      "prompt": "Inside a colossal mysterious black sphere: a vast quiet darkness like deep space, a floor of faint dark mirror-like glass, countless tiny distant stars all around, and ahead a soft growing white-gold glow of the approaching sun seeping through the darkness. Mystical, calm, sacred, cinematic, vertical composition, soft painterly anime illustration. No people. No face, no eyes, no mouth, no windows, no engines, no thrusters, no machinery on the sphere. Absolutely no text, letters or watermark."
-    }
-  ],
-  "run": 1
+ "items": [
+  {
+   "id": "sample-kimorin-intro-v1",
+   "size": "portrait",
+   "refs": [
+    "design/story/refs/kimorin.jpg"
+   ],
+   "prompt": "The same character as the reference picture (KIMORIN: a small chibi fox-spirit with a white mask with blue markings, red hooded robe, many white-and-black tails), standing on a tiny floating island in outer space, waving hello to the viewer. Soft Japanese anime illustration, warm light, stars and a ringed planet behind. No text."
+  },
+  {
+   "id": "bluena-egg-v1-studio",
+   "size": "square",
+   "prompt": "Product design concept render of 'Bluena', a handheld companion device: a large glossy white egg-shaped object about the size of a hand, smooth ceramic-like surface. On the front of the egg, a round touchscreen display (circular, slightly recessed, glowing softly with a tiny cute UI showing a small moon and orbiting planets). At the narrow top tip of the egg, a small round projector lens (glass, dark with a subtle blue reflection) for projecting a square screen. No text, no letters, no logos, no watermark. Clean studio product photo, three-quarter front view, soft white background, gentle shadow, premium minimal industrial design like a modern Japanese gadget, photorealistic."
+  },
+  {
+   "id": "bluena-egg-v2-projecting",
+   "size": "landscape",
+   "prompt": "Product design concept render of 'Bluena', a handheld companion device: a large glossy white egg-shaped object about the size of a hand, smooth ceramic-like surface. On the front of the egg, a round touchscreen display (circular, slightly recessed, glowing softly with a tiny cute UI showing a small moon and orbiting planets). At the narrow top tip of the egg, a small round projector lens (glass, dark with a subtle blue reflection) for projecting a square screen. No text, no letters, no logos, no watermark. The lens at the top tip is projecting a glowing square screen of light onto the air in front of it, showing a starry space scene. Dark room, cinematic lighting, photorealistic product shot."
+  },
+  {
+   "id": "bluena-egg-v3-in-hand",
+   "size": "portrait",
+   "prompt": "Product design concept render of 'Bluena', a handheld companion device: a large glossy white egg-shaped object about the size of a hand, smooth ceramic-like surface. On the front of the egg, a round touchscreen display (circular, slightly recessed, glowing softly with a tiny cute UI showing a small moon and orbiting planets). At the narrow top tip of the egg, a small round projector lens (glass, dark with a subtle blue reflection) for projecting a square screen. No text, no letters, no logos, no watermark. Held gently in a person's open palm (only the hand is visible), the round screen glowing, a soft moonlit night background with bokeh stars. Photorealistic, warm and magical mood."
+  },
+  {
+   "id": "bluena-egg-v4-anime",
+   "size": "square",
+   "prompt": "Product design concept render of 'Bluena', a handheld companion device: a large glossy white egg-shaped object about the size of a hand, smooth ceramic-like surface. On the front of the egg, a round touchscreen display (circular, slightly recessed, glowing softly with a tiny cute UI showing a small moon and orbiting planets). At the narrow top tip of the egg, a small round projector lens (glass, dark with a subtle blue reflection) for projecting a square screen. No text, no letters, no logos, no watermark. Soft Japanese anime illustration style, cute and mystical, the egg floating in outer space with a small moon and the Earth behind it, pale blue glow around the round screen and the lens, clean line art."
+  },
+  {
+   "id": "bluena-egg-v5-turnaround",
+   "size": "landscape",
+   "prompt": "Product design concept render of 'Bluena', a handheld companion device: a large glossy white egg-shaped object about the size of a hand, smooth ceramic-like surface. On the front of the egg, a round touchscreen display (circular, slightly recessed, glowing softly with a tiny cute UI showing a small moon and orbiting planets). At the narrow top tip of the egg, a small round projector lens (glass, dark with a subtle blue reflection) for projecting a square screen. No text, no letters, no logos, no watermark. Industrial design turnaround sheet: the same egg device shown from front, side, back and top views in a neat row on a light gray background, the top view clearly showing the round projector lens at the tip, consistent proportions, product design presentation, photorealistic render."
+  },
+  {
+   "id": "bluena-egg-v6-pearl",
+   "size": "square",
+   "prompt": "Product design concept render of 'Bluena', a premium handheld companion device shaped like a large egg (fills an adult palm). The projector lens sits exactly at the very top tip of the egg and points straight up toward the sky (a small round glass lens in a thin metal ring, flush with the top). On the front, a detachable round touchscreen disc (a thin puck, slightly raised above the egg surface, held by magnets, with a thin brushed-metal rim) showing a tiny glowing UI of a moon with orbiting planets. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. Body material: pearlescent moonstone white with a soft iridescent sheen that shifts from pale blue to violet depending on the angle, satin finish. Thin champagne-silver metal rims. Studio product photo, three-quarter front view, soft gradient background, premium like high-end Japanese design, photorealistic."
+  },
+  {
+   "id": "bluena-egg-v7-midnight",
+   "size": "square",
+   "prompt": "Product design concept render of 'Bluena', a premium handheld companion device shaped like a large egg (fills an adult palm). The projector lens sits exactly at the very top tip of the egg and points straight up toward the sky (a small round glass lens in a thin metal ring, flush with the top). On the front, a detachable round touchscreen disc (a thin puck, slightly raised above the egg surface, held by magnets, with a thin brushed-metal rim) showing a tiny glowing UI of a moon with orbiting planets. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. Body material: deep midnight navy blue, satin matte with a very subtle fine sparkle like a night sky, silver metal rims. Studio product photo, three-quarter front view, soft dark gradient background, premium, photorealistic."
+  },
+  {
+   "id": "bluena-egg-v8-covers",
+   "size": "landscape",
+   "prompt": "Product design concept render of 'Bluena', a premium handheld companion device shaped like a large egg (fills an adult palm). The projector lens sits exactly at the very top tip of the egg and points straight up toward the sky (a small round glass lens in a thin metal ring, flush with the top). On the front, a detachable round touchscreen disc (a thin puck, slightly raised above the egg surface, held by magnets, with a thin brushed-metal rim) showing a tiny glowing UI of a moon with orbiting planets. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. A lineup of four identical pearl-white Bluena eggs on a light table, three of them wearing different soft silicone covers (pastel lavender, sky blue with tiny stars, black with a crescent moon cutout), the covers leave the round screen and the top lens open. Product photography, clean, cheerful, photorealistic."
+  },
+  {
+   "id": "bluena-egg-v9-detached",
+   "size": "landscape",
+   "prompt": "Product design concept render of 'Bluena', a premium handheld companion device shaped like a large egg (fills an adult palm). The projector lens sits exactly at the very top tip of the egg and points straight up toward the sky (a small round glass lens in a thin metal ring, flush with the top). On the front, a detachable round touchscreen disc (a thin puck, slightly raised above the egg surface, held by magnets, with a thin brushed-metal rim) showing a tiny glowing UI of a moon with orbiting planets. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. Body material: pearlescent white with a blue-to-violet iridescent sheen. The round screen disc has been taken off and floats a few centimeters in front of the egg, showing the magnetic circular seat on the egg (a shallow round recess with a ring of tiny metal contacts). Exploded product view, studio lighting, soft gray background, photorealistic."
+  },
+  {
+   "id": "bluena-egg-v10-final",
+   "size": "square",
+   "prompt": "Product design render of 'Bluena', a premium handheld companion device shaped like a large egg (fills an adult palm). Body: pearlescent white with a clearly visible iridescent sheen shifting from pale blue to violet and soft pink depending on the angle, smooth satin finish. The projector lens sits exactly at the very top tip of the egg and points straight up (small round glass lens in a thin silver ring, flush with the top). On the front, a detachable round touchscreen disc held by magnets, slightly raised above the surface, thin brushed-silver rim, its center placed a little above the middle of the egg (about 58% of the height from the bottom, just above the widest part), diameter about 40% of the egg's width, showing a tiny glowing UI of a moon with orbiting planets. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. Studio product photo, three-quarter front view, soft light gray gradient background, gentle shadow, premium high-end design, photorealistic."
+  },
+  {
+   "id": "bluena-egg-v11-hold-project",
+   "size": "portrait",
+   "prompt": "Product design render of 'Bluena', a premium handheld companion device shaped like a large egg (fills an adult palm). Body: pearlescent white with a clearly visible iridescent sheen shifting from pale blue to violet and soft pink depending on the angle, smooth satin finish. The projector lens sits exactly at the very top tip of the egg and points straight up (small round glass lens in a thin silver ring, flush with the top). On the front, a detachable round touchscreen disc held by magnets, slightly raised above the surface, thin brushed-silver rim, its center placed a little above the middle of the egg (about 58% of the height from the bottom, just above the widest part), diameter about 40% of the egg's width, showing a tiny glowing UI of a moon with orbiting planets. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. A hand holds the egg by its lower wide part (fingers around the bottom, the screen fully visible above the fingers, the thumb resting near the screen), and the top lens projects a glowing square screen of light straight up above the egg showing a starry space scene with a small moon. Dim cozy room, cinematic lighting, photorealistic."
+  },
+  {
+   "id": "bluena-egg-v12-desk-wall",
+   "size": "landscape",
+   "prompt": "Product design render of 'Bluena', a premium companion device shaped like a large egg that stands upright on its wide bottom (fills an adult palm). Body: pearlescent white with a clearly visible iridescent sheen shifting from pale blue to violet and soft pink, smooth satin finish. On the FRONT, a detachable round touchscreen disc held by magnets, slightly raised, thin brushed-silver rim, its center a little above the middle of the egg, showing a tiny glowing UI of a moon with orbiting planets. On the BACK, at the same height as the front screen, a small round projector lens in a thin silver ring, angled slightly upward (about 15 degrees). The top tip of the egg is plain and smooth. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. Scene: the egg stands on a wooden desk facing the viewer (the front round screen glowing toward the viewer), and from the lens on its back a beam of light goes backward and slightly upward, projecting a large glowing rectangular screen on the wall behind and above the egg, showing a starry space scene with a small moon. Cozy dim room at night, the viewer sees both the front screen and the projected image on the wall. Cinematic, photorealistic."
+  },
+  {
+   "id": "bluena-egg-v13-back-view",
+   "size": "square",
+   "prompt": "Product design render of 'Bluena', a premium companion device shaped like a large egg that stands upright on its wide bottom (fills an adult palm). Body: pearlescent white with a clearly visible iridescent sheen shifting from pale blue to violet and soft pink, smooth satin finish. On the FRONT, a detachable round touchscreen disc held by magnets, slightly raised, thin brushed-silver rim, its center a little above the middle of the egg, showing a tiny glowing UI of a moon with orbiting planets. On the BACK, at the same height as the front screen, a small round projector lens in a thin silver ring, angled slightly upward (about 15 degrees). The top tip of the egg is plain and smooth. Minimal, elegant, no buttons, no text, no letters, no logos, no watermark. Studio product photo of the BACK of the egg in three-quarter rear view, clearly showing the round projector lens on the back, at the upper-middle height, tilted slightly upward, with the edge of the front screen's silver rim just visible on the side. Soft light gray gradient background, photorealistic."
+  },
+  {
+   "id": "talk-user-base",
+   "size": "portrait",
+   "refs": [
+    "design/story/refs/talk-user.jpg"
+   ],
+   "prompt": "The same character as the reference picture (a slim young man with a black bowl haircut, black rectangular glasses, white T-shirt, long black ribbed cardigan, black slim pants, black shoes, wristwatch, rubber-hose cartoon white gloved hands, black-and-white vintage cartoon style with grain), same art style and colors. Full body, standing relaxed and natural, body turned slightly to his right (toward the left side of the picture) as if standing next to a friend, arms down at his sides, gentle smile, mouth closed, eyes open. Background: one flat solid chroma-key green (#00B140) filling the whole image, no gradient, no floor, no shadow, no other objects. The whole body fits inside the frame with margin on all sides, centered. No text, no letters, no logo on clothes, no watermark."
+  },
+  {
+   "id": "talk-friend-base",
+   "size": "portrait",
+   "refs": [
+    "design/story/refs/talk-friend.jpg"
+   ],
+   "prompt": "The same character as the reference picture (a very muscular young man with curly blond hair, white cloth wrapped around his waist, classical oil painting style like a renaissance statue), same art style and skin tone. Full body, standing relaxed, body turned slightly to his left (toward the right side of the picture) as if standing next to a friend, arms down at his sides, warm smile, mouth closed, eyes open, barefoot. Background: one flat solid chroma-key green (#00B140) filling the whole image, no gradient, no floor, no shadow, no other objects. The whole body fits inside the frame with margin on all sides, centered. No text, no letters, no logo on clothes, no watermark."
+  },
+  {
+   "id": "talk-bati-base",
+   "size": "square",
+   "refs": [
+    "design/story/refs/talk-bati.jpg"
+   ],
+   "prompt": "The same character as the reference picture (a round cute sea-urchin creature with dark purple body, golden-orange spines, uni roe on top of its head, big sparkling eyes, pink cheeks, two small stubby arms), same art style. Full body, floating upright, facing slightly toward the right side of the picture, small arms relaxed, happy smile, mouth open slightly. Background: one flat solid chroma-key green (#00B140) filling the whole image, no gradient, no floor, no shadow, no other objects. The whole body fits inside the frame with margin on all sides, centered. No text, no letters, no logo on clothes, no watermark."
+  },
+  {
+   "id": "talk-user-smile",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-user-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: a big happy smile, eyes curved happily, mouth closed. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-user-surprised",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-user-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: surprised: eyes wide open, eyebrows raised, small round open mouth. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-user-shy",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-user-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: shy and embarrassed: blushing cheeks, eyes looking away, small bashful smile. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-user-blink",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-user-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: eyes gently closed (a blink), neutral calm face, mouth closed. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-user-talk",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-user-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: talking: mouth open in the middle of a word, calm friendly face, eyes open. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-smile",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: a big happy smile, eyes curved happily, mouth closed. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-surprised",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: surprised: eyes wide open, eyebrows raised, small round open mouth. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-thinking",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: thinking: head tilted a little to one side, eyes looking up, mouth slightly pursed, curious. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-sad",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: a little sad: eyebrows down, eyes looking down, small frown. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-shy",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: shy and embarrassed: blushing cheeks, eyes looking away, small bashful smile. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-blink",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: eyes gently closed (a blink), neutral calm face, mouth closed. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-talk",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: talking: mouth open in the middle of a word, calm friendly face, eyes open. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-smile",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: a big happy smile, eyes curved happily, mouth closed. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-surprised",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: surprised: eyes wide open, eyebrows raised, small round open mouth. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-thinking",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: thinking: head tilted a little to one side, eyes looking up, mouth slightly pursed, curious. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-sad",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: a little sad: eyebrows down, eyes looking down, small frown. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-shy",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: shy and embarrassed: blushing cheeks, eyes looking away, small bashful smile. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-blink",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: eyes gently closed (a blink), neutral calm face, mouth closed. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-talk",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Facial expression: talking: mouth open in the middle of a word, calm friendly face, eyes open. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-user-kororin",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-user-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. A tiny chibi mascot version: the whole body squashed into a cute round ball shape (like a round mochi or a gumball), big head, tiny limbs, holding a small blank white paper tag with both hands, simple and adorable, same colors and style cues as the reference. Background: one flat solid chroma-key green (#00B140), no shadow. No text on the tag, no watermark."
+  },
+  {
+   "id": "talk-friend-kororin",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-friend-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. A tiny chibi mascot version: the whole body squashed into a cute round ball shape (like a round mochi or a gumball), big head, tiny limbs, holding a small blank white paper tag with both hands, simple and adorable, same colors and style cues as the reference. Background: one flat solid chroma-key green (#00B140), no shadow. No text on the tag, no watermark."
+  },
+  {
+   "id": "talk-bati-kororin",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. A tiny chibi mascot version: the whole body squashed into a cute round ball shape (like a round mochi or a gumball), big head, tiny limbs, holding a small blank white paper tag with both hands, simple and adorable, same colors and style cues as the reference. Background: one flat solid chroma-key green (#00B140), no shadow. No text on the tag, no watermark."
+  },
+  {
+   "id": "talk-bg-moon",
+   "size": "1152x2048",
+   "prompt": "Background art for a mobile chat screen (portrait): standing on the soft silver-gray surface of the moon at night, gentle craters, the lower third is the moon ground, a big beautiful blue Earth rising in the upper sky, deep navy space with many fine stars and a faint milky way, calm, dreamy, slightly painterly anime background art, no characters, no text, plenty of empty space in the middle for characters and speech bubbles."
+  },
+  {
+   "id": "talk-user-smile-pose",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-user-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. Pose and expression: big happy smile with eyes curved, both arms raised up happily in a cheer. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-user-surprised-pose",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-user-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. Pose and expression: surprised face (eyes wide, small round open mouth), leaning back a little with both hands raised in front of the chest. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-user-shy-pose",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-user-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. Pose and expression: shy blushing face with a bashful smile, one hand scratching the back of the head. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-smile-pose",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. Pose and expression: big happy smile with eyes curved, both arms raised up happily in a cheer. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-surprised-pose",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. Pose and expression: surprised face (eyes wide, small round open mouth), leaning back a little with both hands raised in front of the chest. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-thinking-pose",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. Pose and expression: thinking face (eyes looking up), one hand on the chin, head tilted to one side. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-sad-pose",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. Pose and expression: a little sad face, shoulders dropped, head slightly down, arms hanging. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-shy-pose",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. Pose and expression: shy blushing face with a bashful smile, one hand scratching the back of the head. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-smile-pose",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. Pose and expression: big happy smile, both little arms raised up in a cheer, bouncing. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-surprised-pose",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. Pose and expression: surprised face (eyes wide, round mouth), spines puffed out a little, little arms up. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-thinking-pose",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. Pose and expression: thinking face (eyes looking up), one little arm touching its cheek, body tilted to one side. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-sad-pose",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. Pose and expression: a little sad face, spines drooping down, little arms hanging down. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-shy-pose",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-base-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture. Pose and expression: shy blushing face, both little arms covering its cheeks, looking away. Same character, same art style, same clothes and colors as the reference, full body, the whole body inside the frame, about the same size in the frame as the reference. Background: one flat solid chroma-key green (#00B140), no shadow, no other objects. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-sad-pose-talk",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-sad-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-shy-pose-talk",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-shy-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-smile-pose-talk",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-smile-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-smile-pose-blink",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-smile-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Eyes gently closed (a blink), keep the same smile otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-surprised-pose-talk",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-surprised-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-bati-thinking-pose-talk",
+   "size": "square",
+   "refs": [
+    "design/story/out/talk-bati-thinking-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-sad-pose-talk",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-sad-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-shy-pose-talk",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-shy-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-smile-pose-talk",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-smile-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-smile-pose-blink",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-smile-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Eyes gently closed (a blink), keep the same smile otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-surprised-pose-talk",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-surprised-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-friend-thinking-pose-talk",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-friend-thinking-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-user-shy-pose-talk",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-user-shy-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-user-smile-pose-talk",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-user-smile-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-user-smile-pose-blink",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-user-smile-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Eyes gently closed (a blink), keep the same smile otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-user-surprised-pose-talk",
+   "size": "portrait",
+   "refs": [
+    "design/story/out/talk-user-surprised-pose-1.jpg"
+   ],
+   "prompt": "The same character as the reference picture, same art style. Mouth open in the middle of a word (talking), keep the same expression otherwise. Keep exactly the same pose, body, clothes, size and position in the frame as the reference; only change the face. Background: one flat solid chroma-key green (#00B140), no shadow. No text, no watermark."
+  },
+  {
+   "id": "talk-guest-base",
+   "size": "portrait",
+   "prompt": "A mysterious guest of a secret society, full body standing figure: a person completely wrapped in a long deep-black hooded cloak, the face hidden in the shadow of the hood, only two small softly glowing pale blue eyes visible inside the darkness of the hood, slender human proportions, standing relaxed, body turned slightly toward the left side of the picture, cloak hem touching the ground, subtle dark navy rim light on the cloak edges, soft Japanese anime illustration style. Background: one flat solid chroma-key green (#00B140) filling the whole image, no shadow, no floor, no other objects. Full body centered with margin. No text, no watermark."
+  },
+  {
+   "id": "cutin-kimorin-thunder-a",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/kimorin.jpg",
+    "apps/web/public/onboarding/kimorin-face.webp"
+   ],
+   "prompt": "Use the attached character (a white fox-masked figure in a dark red hooded robe with small round black sunglasses, blue face markings) exactly as designed. Draw it in a dramatic Japanese battle-manga style: heavy black ink lines, screen-tone shading, rough hatching, high contrast, dynamic. Vertical 9:16 cut-in panel. Absolutely no text, letters, sound-effect lettering or speech bubbles anywhere. Extreme close-up of the face filling the frame, utterly shocked: the small round sunglasses have slipped down crooked to the tip of the snout, eyes wide with tiny pupils, a bead of sweat. Behind: a dark purple storm sky split by huge jagged white-yellow lightning bolts, radial speed lines converging on the face. Thunder-strike atmosphere, comedic over-the-top shock."
+  },
+  {
+   "id": "cutin-kimorin-thunder-b",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/kimorin.jpg",
+    "apps/web/public/onboarding/kimorin-face.webp"
+   ],
+   "prompt": "Use the attached character (a white fox-masked figure in a dark red hooded robe with small round black sunglasses, blue face markings) exactly as designed. Draw it in a dramatic Japanese battle-manga style: heavy black ink lines, screen-tone shading, rough hatching, high contrast, dynamic. Vertical 9:16 cut-in panel. Absolutely no text, letters, sound-effect lettering or speech bubbles anywhere. Extreme close-up of the face, shocked to the bone, sunglasses sliding off one side, mouth agape, sweat drops flying. Background: black and violet with several massive lightning bolts and white radial impact lines, dramatic rim light from the lightning. Over-the-top comedic shock like a battle manga."
+  },
+  {
+   "id": "cutin-kimorin-pin-a",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/kimorin.jpg",
+    "apps/web/public/onboarding/kimorin-face.webp"
+   ],
+   "prompt": "Use the attached character (a white fox-masked figure in a dark red hooded robe with small round black sunglasses, blue face markings) exactly as designed. Draw it in a dramatic Japanese battle-manga style: heavy black ink lines, screen-tone shading, rough hatching, high contrast, dynamic. Vertical 9:16 cut-in panel. Absolutely no text, letters, sound-effect lettering or speech bubbles anywhere. Close-up of the face with a sudden sharp realization: a bright white glint flashing on the round sunglasses, one eyebrow-like mask marking raised, sly suspicious look. Background: cream-white with intense black radial speed lines and a burst of light sparks, like a dramatic 'I see through you' moment in a battle manga."
+  },
+  {
+   "id": "sun-rocket-obolon",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "apps/web/public/onboarding/obolon.webp",
+    "apps/web/public/onboarding/md2-landing.jpg"
+   ],
+   "prompt": "A giant rocket shaped exactly like the attached character: a perfectly round glossy pitch-black sphere with a thin glowing white rim and two closed smiling crescent eyes, but enormous, the size of a building, resting on a launch pad like the second reference picture, with a small round door open at the bottom and a short glowing ramp. Small golden thrusters underneath. Night sky, the launch pad lights, dramatic cinematic lighting, vertical composition, soft painterly anime illustration matching the second reference. Absolutely no text, letters or watermark."
+  },
+  {
+   "id": "sun-tree-of-light",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "apps/web/public/onboarding/sun-temple.jpg"
+   ],
+   "prompt": "Inside the sun: a boundless warm white-gold world of light with no up or down. The floor is a shimmering water-like mirror of light. A ring of tall white pillars stands hazy in the light (a temple). In the far distance, countless thin lines of light rise from the ground, gather into one enormous trunk, and spread out again high in the sky like the branches of a colossal tree made purely of light, branches fading into stars. Divine, quiet, sacred, awe-inspiring, cinematic, soft painterly anime illustration, vertical composition. Absolutely no text, letters or watermark."
+  },
+  {
+   "id": "sun-tree-eclipse",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "apps/web/public/onboarding/sun-temple.jpg",
+    "apps/web/public/onboarding/obolon.webp"
+   ],
+   "prompt": "The same colossal tree made of countless lines of light inside a white-gold world of light, but now at the heart of the tree a perfectly round pitch-black sphere (the attached black round character, eyes closed) covers the brightest core, so only a brilliant golden ring of light remains around it like a total solar eclipse. Golden light particles fall slowly like snow, the tree's light branches spread across the whole sky connecting to eight small distant planets. Divine, sacred, breathtaking, cinematic, soft painterly anime illustration, vertical composition. Absolutely no text, letters or watermark."
+  },
+  {
+   "id": "sun-black-sphere",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "apps/web/public/onboarding/md2-landing.jpg"
+   ],
+   "prompt": "A colossal, perfectly round, mysterious pitch-black sphere, the size of a building, floating silently just above a launch pad like the reference picture at night. The sphere is pure deep black like a void, with only a faint thin halo of white-gold light along its rim, and a few tiny light particles drifting around it. Mystical, sacred, eerie and beautiful, starry night sky, cinematic lighting, vertical composition, soft painterly anime illustration matching the reference. No face, no eyes, no mouth, no windows, no engines, no thrusters, no machinery on the sphere. Absolutely no text, letters or watermark."
+  },
+  {
+   "id": "sun-black-sphere-inside",
+   "size": "1152x2048",
+   "n": 2,
+   "prompt": "Inside a colossal mysterious black sphere: a vast quiet darkness like deep space, a floor of faint dark mirror-like glass, countless tiny distant stars all around, and ahead a soft growing white-gold glow of the approaching sun seeping through the darkness. Mystical, calm, sacred, cinematic, vertical composition, soft painterly anime illustration. No people. No face, no eyes, no mouth, no windows, no engines, no thrusters, no machinery on the sphere. Absolutely no text, letters or watermark."
+  },
+  {
+   "id": "bg-saturn-brother",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/mv-art/out/appsb/saturn-talk-a.jpg"
+   ],
+   "prompt": "Same world and art style as the reference: the pastel dreamy planet Saturn town of music, cotton-candy clouds, soft rainbow-pastel sky with Saturn's rings. A different spot of the town: a street alley of little record shops and jukebox kiosks made of clouds, neon-pastel signs without any letters, speakers stacked on the side, a few small vinyl records leaning against walls. Camera looks along the street at eye level. No giant vinyl disc in the center, no record under the camera. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-saturn-sister",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/mv-art/out/appsb/saturn-talk-a.jpg"
+   ],
+   "prompt": "Same world and art style as the reference: the pastel dreamy planet Saturn town of music, cotton-candy clouds, soft rainbow-pastel sky with Saturn's rings. A different spot: a cozy cloud cafe terrace with pastel parasols, little round tables with milk tea, fairy lights strung overhead, cassette tapes and headphones on a shelf, the sky and rings beyond the railing. Eye-level camera, off-center composition. No giant vinyl disc in the center, nothing round under the camera. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-saturn-sushi",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/mv-art/out/appsb/saturn-talk-a.jpg"
+   ],
+   "prompt": "Same world and art style as the reference: the pastel dreamy planet Saturn town of music, cotton-candy clouds, soft rainbow-pastel sky with Saturn's rings. A different spot: a low camera angle among fluffy marshmallow clouds and pastel candy-colored mushrooms and small stage lights, a tiny food stall with lanterns in the back, sparkles in the air, playful. Only the edge of one small vinyl record visible at a far corner. No giant vinyl disc in the center. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-saturn-kimorin",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/mv-art/out/appsb/saturn-talk-a.jpg"
+   ],
+   "prompt": "Same world and art style as the reference: the pastel dreamy planet Saturn town of music, cotton-candy clouds, soft rainbow-pastel sky with Saturn's rings. A different spot: a viewpoint at the edge of a cloud cliff, looking out over the wide sky, Saturn's rings huge across the sky, distant floating islands with tiny speakers and turntables, a pastel railing on one side. Camera slightly low looking up a little. No giant vinyl disc in the center. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-saturn-eve-a",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/bg/saturn-eve.jpg"
+   ],
+   "prompt": "Same world and evening light as the reference: pastel Saturn music town at sunset, peach and lavender sky, Saturn's rings glowing. A different spot: a quiet street of cloud record shops with warm lit windows (no letters) and fairy lights, eye-level, off-center. No giant vinyl disc in the center. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-saturn-eve-b",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/bg/saturn-eve.jpg"
+   ],
+   "prompt": "Same world and evening light as the reference: pastel Saturn music town at sunset. A different spot: the edge of a cloud cliff with a pastel railing, the sunset sky and glowing rings filling the background, distant floating islands with small lights. No giant vinyl disc in the center. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-moon-a",
+   "size": "1152x2048",
+   "n": 1,
+   "refs": [
+    "design/story/refs/bg/moonhall.jpg"
+   ],
+   "prompt": "Same place and art style as the reference: the grand moon temple hall, marble, night, blue moonlight. A different angle: a closer view toward a side of the hall with tall pillars and arched windows showing stars, a soft glowing water basin edge in the foreground corner. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-moon-b",
+   "size": "1152x2048",
+   "n": 1,
+   "refs": [
+    "design/story/refs/bg/moonhall.jpg"
+   ],
+   "prompt": "Same place and art style as the reference: the grand moon temple hall, marble, night, blue moonlight. A different angle: looking up toward the high dome and a big round window with the blue Earth outside, pillars framing the sides. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-moon-c",
+   "size": "1152x2048",
+   "n": 1,
+   "refs": [
+    "design/story/refs/bg/moonhall.jpg"
+   ],
+   "prompt": "Same place and art style as the reference: the grand moon temple hall, night. A different angle: a corridor between marble pillars leading deeper into the temple, floating soft light orbs, polished floor reflections. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-earth-a",
+   "size": "1152x2048",
+   "n": 1,
+   "refs": [
+    "design/story/refs/bg/earth.jpg"
+   ],
+   "prompt": "Same place and art style as the reference: the Earth temple. A different angle: closer view of an inner wall with old carvings of planets (no letters), stone pillars and soft light from above. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-earth-b",
+   "size": "1152x2048",
+   "n": 1,
+   "refs": [
+    "design/story/refs/bg/earth.jpg"
+   ],
+   "prompt": "Same place and art style as the reference: the Earth temple. A different angle: looking up at a high ceiling with a big celestial sphere / orrery of eight planets, light beams through dust. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-earth-c",
+   "size": "1152x2048",
+   "n": 1,
+   "refs": [
+    "design/story/refs/bg/earth.jpg"
+   ],
+   "prompt": "Same place and art style as the reference: the Earth temple. A different angle: toward the great dark gate of the temple with black mist at its foot, torches with golden flame. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-jupiter-a",
+   "size": "1152x2048",
+   "n": 1,
+   "refs": [
+    "design/story/refs/bg/jupiter.jpg"
+   ],
+   "prompt": "Same world and art style as the reference: Jupiter's home of art. A different angle: a corner of the place with easels, giant paint brushes and colorful paint splashes, eye-level, off-center, no central platform. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-mercury-a",
+   "size": "1152x2048",
+   "n": 1,
+   "refs": [
+    "design/story/refs/bg/mercury.jpg"
+   ],
+   "prompt": "Same world and art style as the reference: Mercury's home. A different angle: closer view of a side of the place, details of the architecture and lights, eye-level, off-center, nothing centered under the camera. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-mars-a",
+   "size": "1152x2048",
+   "n": 1,
+   "refs": [
+    "design/story/refs/bg/mars.jpg"
+   ],
+   "prompt": "Same world and art style as the reference: near-future Mars, red-to-purple sky, crystal spire town, glowing ring stages floating in the sky. A different angle: a street level view between crystal towers with light lines, eye-level, off-center. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-venus-a",
+   "size": "1152x2048",
+   "n": 1,
+   "refs": [
+    "design/story/refs/bg/venus.jpg"
+   ],
+   "prompt": "Same world and art style as the reference: Venus, sky of radio clouds with small broadcast booths on clouds. A different angle: close to one radio cloud booth with antennas and soft lights (no letters), eye-level, off-center. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-uranus-a",
+   "size": "1152x2048",
+   "n": 1,
+   "refs": [
+    "design/story/refs/bg/uranus.jpg"
+   ],
+   "prompt": "Same world and art style as the reference: Uranus home of goods and crafts. A different angle: a market street corner with stalls of handmade goods and balloons, eye-level, off-center. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-stree-a",
+   "size": "1152x2048",
+   "n": 1,
+   "refs": [
+    "design/story/refs/bg/stree.jpg"
+   ],
+   "prompt": "Same place and light as the reference: inside the sun, a colossal tree of golden-white light. A different angle: close to the giant glowing trunk and roots of light, floating golden particles, sacred and calm. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-stree-b",
+   "size": "1152x2048",
+   "n": 1,
+   "refs": [
+    "design/story/refs/bg/stree.jpg"
+   ],
+   "prompt": "Same place and light as the reference: inside the sun, a colossal tree of light. A different angle: looking up through glowing branches of light toward a white-gold brilliance, sacred and calm. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "bg-hqgate-a",
+   "size": "1152x2048",
+   "n": 1,
+   "refs": [
+    "design/story/refs/bg/hqgate.jpg"
+   ],
+   "prompt": "Same place and light as the reference: in front of the great headquarters gate at sunset under clouds. A different angle: a side view along the gate wall and a stone path, warm sunset light. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces. Painterly high-quality anime film background, vertical 9:16, natural camera height, depth with foreground/midground/background, the subject area left open for a character to stand in later. Absolutely no text, letters, logos or watermark."
+  }
+ ],
+ "run": 1
 }
