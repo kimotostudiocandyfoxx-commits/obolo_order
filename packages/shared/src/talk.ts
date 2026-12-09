@@ -132,7 +132,20 @@ export interface TalkBeat {
   shape?: TalkShape;
   /** M-R244: a new bubble starts at this sentence (a long utterance shown as several) */
   br?: boolean;
+  /** client 2026-12-09 (演出ディレクター): the sentence's punch word (the one the staging hits), the camera's intent and a sound hint — from the same beats call */
+  punch?: string;
+  cam?: TalkCam;
+  sfx?: TalkSfx;
 }
+
+/** client 2026-12-09: what the camera wants for a sentence (the director turns it into a shot) */
+export const TALK_CAMS = ['wide', 'push', 'punch', 'tilt', 'whip', 'slow', 'hold'] as const;
+export type TalkCam = (typeof TALK_CAMS)[number];
+/** client 2026-12-09: the sound a sentence calls for (synthesised on the device) */
+export const TALK_SFXS = ['whoosh', 'slam', 'sparkle', 'pop', 'boing', 'thud', 'chime', 'glitch'] as const;
+export type TalkSfx = (typeof TALK_SFXS)[number];
+export const isTalkCam = (s: unknown): s is TalkCam => typeof s === 'string' && (TALK_CAMS as readonly string[]).includes(s);
+export const isTalkSfx = (s: unknown): s is TalkSfx => typeof s === 'string' && (TALK_SFXS as readonly string[]).includes(s);
 
 /** an utterance cut into sentences (the end marks stay with their sentence; 「……」 and 「w」 too) */
 export function talkSentences(marked: string): string[] {
@@ -186,6 +199,12 @@ export function readBeats(raw: unknown, sentences: number): TalkBeat[] | null {
       ...(isTalkIn(inn) && inn !== 'pop' ? { in: inn } : {}),
       ...(isTalkShape(shape) && shape !== 'round' ? { shape } : {}),
       ...(o.br === true ? { br: true } : {}),
+      ...(() => {
+        const p = o.p ?? o.punch;
+        return typeof p === 'string' && p.trim() && [...p.trim()].length <= 12 ? { punch: p.trim() } : {};
+      })(),
+      ...(isTalkCam(o.c ?? o.cam) ? { cam: (o.c ?? o.cam) as TalkCam } : {}),
+      ...(isTalkSfx(o.x ?? o.sfx) ? { sfx: (o.x ?? o.sfx) as TalkSfx } : {}),
     };
   });
   return out;
@@ -401,4 +420,19 @@ export function talkBracketEnd(t: string, from = 0): number {
 export function talkWordsOnly(text: string): string {
   const p = peelTalkLead(text);
   return p.state === 'open' ? '' : p.rest;
+}
+
+/** client 2026-12-09 — the quick reactions in a talk (拍手, 爆笑, びっくり, すき): a small effect on the stage for everyone */
+export const TALK_REACTIONS = ['clap', 'lol', 'wow', 'love'] as const;
+export type TalkReactionKind = (typeof TALK_REACTIONS)[number];
+export const TALK_REACTION_LABEL: Record<TalkReactionKind, string> = { clap: '拍手', lol: '爆笑', wow: 'びっくり', love: 'すき' };
+export const isTalkReaction = (s: unknown): s is TalkReactionKind => typeof s === 'string' && (TALK_REACTIONS as readonly string[]).includes(s);
+export type TalkReaction = { id: string; who: string; r: TalkReactionKind; at: number; /** the line it answers (optional) */ on?: string };
+/** at most this many reactions a minute from one member, and the last this many kept per talk (a day) */
+export const TALK_REACTIONS_PER_MINUTE = 12;
+export const TALK_REACTIONS_KEPT = 30;
+
+/** pure: add one reaction to a talk's kept list (newest last, capped, no duplicate id) */
+export function addTalkReaction(list: readonly TalkReaction[], r: TalkReaction, keep = TALK_REACTIONS_KEPT): TalkReaction[] {
+  return [...list.filter((x) => x.id !== r.id), r].slice(-keep);
 }

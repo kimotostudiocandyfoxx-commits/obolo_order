@@ -174,7 +174,8 @@ Answer with only a JSON array, one object per sentence: [{"e":"smile","m":"hop",
 - in: pop, slam (loud), slow (soft), shake (trembling).  shape: round, burst (a shout), cloud (musing), whisper (quiet).
 - t: the sentence exactly as written; you may wrap at most one spot in **bold**, ^^larger^^ or !!shout!!, and in the whole message at most one special word [[金:…]] / [[赤:…]] / [[かわいい:…]] / [[しんみり:…]] — change nothing else. If the message has no punctuation at all (spoken), cut it into its sentences and add only the punctuation (。！？、).
 - br: true on a sentence that starts a new bubble, for a long message (over about 40 characters): 2–3 sentences (60–80 characters) a bubble, five at most.
-- A question: thinking + tilt. Happy or 「！」「笑」「w」: smile (hop when very happy). Surprised: surprised + lean. 「……」 or worried: sad. Otherwise normal + none.`;
+- A question: thinking + tilt. Happy or 「！」「笑」「w」: smile (hop when very happy). Surprised: surprised + lean. 「……」 or worried: sad. Otherwise normal + none.
+- Staging (optional, leave out when nothing stands out): p = the one punch word of the sentence as written (at most 12 characters; the word the joke or feeling hits); c = the camera: wide, push (a push-in on the punch), punch (a fast hit for a shout), tilt (shock / something off), whip (a sudden turn), slow (moved, sad), hold (a beat of stillness before a punchline); x = a sound: whoosh, slam, sparkle, pop, boing (silly), thud (a fail), chime (sweet), glitch (weird). E.g. {"e":"surprised","m":"lean","in":"slam","shape":"burst","p":"マジ","c":"tilt","x":"slam","t":"え、マジで！？"}.`;
 
 export function batiOneCallRules(locale: 'ja' | 'en', can: BatiAbilities = {}): string {
   const base = `${BATI_ONE_CALL[locale]}\n${BATI_FACE_RULE[locale]}`;

@@ -23,7 +23,7 @@ export async function talkBeatsMarked(llm: LlmProvider | null | undefined, text:
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const raw = await Promise.race([
-      llm.chat({ system: TALK_BEATS_PROMPT, history: [{ role: 'user', text: text.slice(0, 600) }], temperature: 0, maxOutputTokens: 400 }),
+      llm.chat({ system: TALK_BEATS_PROMPT, history: [{ role: 'user', text: text.slice(0, 600) }], temperature: 0, maxOutputTokens: 520 }),
       new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error('slow')), opts.timeoutMs ?? 4000))),
     ]).finally(() => clearTimeout(timer));
     const json = /\[[\s\S]*\]/.exec(raw)?.[0];

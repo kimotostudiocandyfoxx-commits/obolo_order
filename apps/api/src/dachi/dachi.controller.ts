@@ -14,6 +14,7 @@ import { DachiGroupService } from './dachi-group.service';
 import { DachiVoiceDraftService } from './voice-draft.service';
 import { CuteVoiceService } from './cute-voice.service';
 import { AccessService } from '../wallet/access.service';
+import { addReaction, listReactions, reactionKey } from './talk-reactions';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** a thread: a dachi's user id, or a character's ('kimorin' | 'mikie') */
@@ -98,6 +99,43 @@ export class DachiController {
     // R18: KIMORIN⭐︎'s read-aloud falls back to text for a non-member at 0 mana (the words stay free)
     const voiced = !(reply && (await this.access.outOfMana(userId)));
     return this.voice.send(userId, thread, b, { reply, voiced, origin: `${req.protocol}://${req.get('host')}` });
+  }
+
+  // ── client 2026-12-09: the quick reactions (拍手 / 爆笑 / びっくり / すき), a small effect on the stage for everyone ──
+
+  /** who may react in a talk of two: a dachi of the other one (or a story character's talk) */
+  private async reactKeyOfThread(userId: string, id: string): Promise<string> {
+    const thread = checkThread(id);
+    if (isCharacterThread(thread)) return reactionKey('character', userId, thread);
+    if (!(await this.voice.isDachi(userId, thread))) throw new NotFoundException();
+    return reactionKey('pair', userId, thread);
+  }
+
+  @Get('threads/:id/reactions')
+  async threadReactions(@UserId() userId: string, @Param('id') id: string, @Query('since') since?: string) {
+    return listReactions(this.kv, await this.reactKeyOfThread(userId, id), Number(since) || 0);
+  }
+
+  @Post('threads/:id/reactions')
+  async threadReact(@UserId() userId: string, @Param('id') id: string, @Body() body: unknown) {
+    return addReaction(this.kv, await this.reactKeyOfThread(userId, id), userId, body);
+  }
+
+  /** a group's: a member (its messages answer only a member) */
+  private async reactKeyOfGroup(userId: string, id: string): Promise<string> {
+    const group = checkGroup(id);
+    await this.groups.messages(userId, group, { limit: 1 });
+    return reactionKey('group', userId, group);
+  }
+
+  @Get('groups/:id/reactions')
+  async groupReactions(@UserId() userId: string, @Param('id') id: string, @Query('since') since?: string) {
+    return listReactions(this.kv, await this.reactKeyOfGroup(userId, id), Number(since) || 0);
+  }
+
+  @Post('groups/:id/reactions')
+  async groupReact(@UserId() userId: string, @Param('id') id: string, @Body() body: unknown) {
+    return addReaction(this.kv, await this.reactKeyOfGroup(userId, id), userId, body);
   }
 
   /** one more answer from this story character today? (KIMORIN⭐︎'s key kept as it was) */
