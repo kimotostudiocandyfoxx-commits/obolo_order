@@ -16,7 +16,7 @@ import { LOOK_GACHA_MODEL, LOOK_GACHA_SIZE } from '../../packages/shared/src/loo
 import { GACHA_V1PLUS_DESIGNS } from '../../packages/shared/src/lookGachaV1plus';
 
 const D = 'design/cast/look-v1plus';
-const Q = 'design/look-v1plus-queue.json';
+const Q = process.argv[2] === 'more' ? 'design/look-v1plus-more-queue.json' : 'design/look-v1plus-queue.json';
 export const PEOPLE = {
   b: { ja: '16歳・男の子', caption: 'short dark brown messy hair, black rectangular glasses, a slim face' },
   c: { ja: '18歳・女の子', caption: 'a short ash-pink dyed bob, small silver hoop earrings, a heart-shaped face' },
@@ -27,7 +27,17 @@ type P = keyof typeof PEOPLE;
 export const COLOURS: Record<string, Record<P, string>> = {
   saturn: { b: 'red', c: 'pink', e: 'yellow' },
   earth: { b: 'blue', c: 'white', e: 'green' },
+  mercury: { b: 'orange', c: 'sky', e: 'yellow' },
+  venus: { b: 'pink', c: 'purple', e: 'sky' },
+  mars: { b: 'red', c: 'orange', e: 'purple' },
+  jupiter: { b: 'green', c: 'yellow', e: 'orange' },
+  uranus: { b: 'sky', c: 'pink', e: 'purple' },
+  pluto: { b: 'purple', c: 'white', e: 'blue' },
+  neptune: { b: 'blue', c: 'sky', e: 'green' },
 };
+/** client 2026-12-09: the other seven planets after the pilot (`more`): their own queue, budget and round-2 tag */
+const MORE = ['mercury', 'venus', 'mars', 'jupiter', 'uranus', 'pluto', 'neptune'];
+const more = process.argv[2] === 'more';
 const ref = (p: P) => `design/style-samples/human/ref-${p}.jpg`;
 const [W, H] = LOOK_GACHA_SIZE;
 
@@ -44,20 +54,24 @@ function paint(tag: string, designId: string) {
   }
 }
 
-for (const d of GACHA_V1PLUS_DESIGNS) if (Object.keys(COLOURS).some((pl) => d.id.startsWith(`${pl}-p-`))) paint('', d.id);
-if (process.argv[2] === 'round2') for (const id of (process.argv[3] ?? '').split(',').filter(Boolean)) paint('r2-', id);
+const planets = more ? MORE : ['saturn', 'earth'];
+for (const d of GACHA_V1PLUS_DESIGNS) if (planets.some((pl) => d.id.startsWith(`${pl}-p-`))) paint('', d.id);
+const r2 = more ? process.argv[3] === 'round2' : process.argv[2] === 'round2';
+if (r2) for (const id of (process.argv[more ? 4 : 3] ?? '').split(',').filter(Boolean)) paint('r2-', id);
 
 writeFileSync(
   Q,
   JSON.stringify(
     {
-      note: '依頼主 2026-12-09：自分の姿のガチャ v1 をよくする（v1plus）。土星と地球の試し：候補をぜんぶ2人に描いて厳選する。架空の人物（合成）だけ。r2- = 書き直した候補の描き直し。',
+      note: more
+        ? '依頼主 2026-12-09：v1plus の残り7つの星（水星・金星・火星・木星・天王星・冥王星・海王星）。候補をぜんぶ2人に描いて厳選する。架空の人物（合成）だけ。r2- = 書き直した候補の描き直し。'
+        : '依頼主 2026-12-09：自分の姿のガチャ v1 をよくする（v1plus）。土星と地球の試し：候補をぜんぶ2人に描いて厳選する。架空の人物（合成）だけ。r2- = 書き直した候補の描き直し。',
       dir: `../../../${D}`,
       png: false,
       always: '',
       redo: [],
       ledger: `${D}/costs.md`,
-      budgetYen: 400,
+      budgetYen: more ? 1300 : 400,
       expectYen: 3,
       items,
     },

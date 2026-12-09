@@ -20,6 +20,10 @@ on:
         description: 'yen expected per picture: after 3 pictures, an average 30% over it stops the run (empty: the queue''s expectYen)'
         required: false
         default: ''
+      max_pictures:
+        description: 'one queue only: paint at most this many pictures in this run (empty: 40)'
+        required: false
+        default: ''
   push:
     branches: ['claude/**', main]
     paths: ['design/ui-art-queue.json', 'design/story-art-queue.json', 'design/review-art-queue.json', 'design/atelier-art-queue.json', 'design/ui-parts-queue.json', 'design/messenger-art-queue.json', 'design/plaza-art-queue.json', 'design/ui1-art-queue.json']
@@ -57,13 +61,14 @@ jobs:
           ONE_QUEUE: ${{ github.event.inputs.queue }}
           MAX_YEN: ${{ github.event.inputs.max_yen }}
           EXPECT_YEN: ${{ github.event.inputs.expect_yen }}
+          ONE_MAX_PICTURES: ${{ github.event.inputs.max_pictures }}
         run: |
           export SEEDREAM_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           # one queue asked for by hand: paint it and nothing else
           if [ -n "${ONE_QUEUE:-}" ]; then
             case "$ONE_QUEUE" in design/*-queue.json) ;; *) echo "queue must be design/<name>-queue.json"; exit 1 ;; esac
-            node scripts/ui-art/paint.mjs "$ONE_QUEUE"
+            if [ -n "${ONE_MAX_PICTURES:-}" ]; then MAX_PICTURES="$ONE_MAX_PICTURES" node scripts/ui-art/paint.mjs "$ONE_QUEUE"; else node scripts/ui-art/paint.mjs "$ONE_QUEUE"; fi
             exit 0
           fi
           node scripts/ui-art/paint.mjs

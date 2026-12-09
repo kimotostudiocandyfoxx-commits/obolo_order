@@ -1,4 +1,5 @@
 import { gachaColour, gachaKey, gachaV1plusDesign, OMAKASE, type GachaKeyName } from '@obolo/shared';
+import { V1PLUS_COSTUMES_MORE } from './lookGachaV1plusMore';
 
 /**
  * Client 2026-12-09 — the own-look gacha, generation "v1plus" (shared lookGachaV1plus.ts; LOOK_GEN=v1plus). The v1 line
@@ -311,7 +312,7 @@ export interface LookGachaV1plusPromptInput {
 /** the prompt of one v1plus look, and the key it is painted on */
 export function lookGachaPromptV1plus(o: LookGachaV1plusPromptInput): { prompt: string; key: GachaKeyName } {
   const a = gachaV1plusDesign(o.archetype);
-  const c = V1PLUS_COSTUMES[o.archetype];
+  const c = V1PLUS_COSTUMES[o.archetype] ?? V1PLUS_COSTUMES_MORE[o.archetype];
   if (!a || !c) throw new Error(`unknown v1plus design ${o.archetype}`);
   const col = gachaColour(o.colour);
   const key = o.key ?? gachaKey(a, o.colour);
