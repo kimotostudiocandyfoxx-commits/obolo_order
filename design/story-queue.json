@@ -786,6 +786,35 @@
     "design/story/refs/bg/earth.jpg"
    ],
    "prompt": "Exactly the same place, palette and art style as the reference: the Earth temple, a vast dark cosmic hall of black stone and glowing gold lines, starry night sky inside, golden astrolabe and armillary spheres on pedestals, tall dark pillars with golden lamps, a polished black floor reflecting gold circular star-chart patterns. A different angle: looking down the long hall between rows of golden lamps and armillary spheres toward the far end, gold star-chart circles on the floor, the golden Earth with rings glowing far away above. Background plate for an anime dialogue shot: no characters, no people, no creatures, no faces, no black sphere, no orb with eyes. Painterly high-quality anime film background, vertical 9:16, eye-level camera, depth, open space in the middle for a character. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "moon-bluena-light",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/bg/moonhall.jpg",
+    "design/story/refs/bluena-open.jpg"
+   ],
+   "prompt": "In the grand marble moon temple hall at night (same place and style as the first reference), a small glowing crystal orb device (the second reference: the open Bluena orb) floats in the foreground at chest height, opening softly; a beam of soft pale-blue and gold light streams out of it toward a tall marble wall in the back. Floating light particles, moonlight, cinematic anime film still, vertical 9:16. No people. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "moon-wall-light",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/bg/moonhall.jpg"
+   ],
+   "prompt": "In the grand marble moon temple hall at night (same place and style as the reference), a large soft rectangle of pale-blue and gold projected light shines on a tall smooth marble wall between pillars, like a projector screen made of light, light rays coming from the lower foreground, dust and sparkles in the beam, cinematic anime film still, vertical 9:16. No people, no figure in the light yet. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "moon-monban-hologram",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/bg/moonhall.jpg",
+    "design/story/refs/monban.jpg"
+   ],
+   "prompt": "In the grand marble moon temple hall at night (same place and style as the first reference), on a tall marble wall a large glowing projected image of a tall hooded figure in a black robe with fine gold embroidery and a single glowing golden eye under the hood (exactly the character in the second reference), shown from the waist up, semi-transparent like a hologram in pale-blue and gold light with faint scan lines, light beam coming from the lower foreground. Mysterious, calm, cinematic anime film still, vertical 9:16. Absolutely no text, letters, logos or watermark."
   }
  ],
  "run": 1
