@@ -2736,7 +2736,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
         // song on its day had no bowl and no cast: the story kept its own place then)
         place={TEMPLE_PLATE.src}
         placeAspect={TEMPLE_PLATE.aspect}
-        placeFx={(m) => <BowlFx state={bowl} at={m.at} scale={m.scale} reduced={reducedMotion} tint={wait.palette} paused={wait.hidden} kind={wait.lead?.kind} preview={waitOn && wait.lead ? previewStrength(wait.lead.fill) : 0} />}
+        placeFx={(m) => <BowlFx state={bowl} at={m.at} scale={m.scale} reduced={reducedMotion} tint={wait.palette} paused={wait.hidden} kind={wait.lead?.kind} preview={waitOn && wait.lead ? previewStrength(wait.lead.fill) : 0} limitY={screenW > screenH ? screenH - 200 : undefined} />}
         waitAct={waitAct && !dance ? { who: 'bati', key: waitAct, node: <WaitActProps act={waitAct} color={BATI_COLOR} reduced={reducedMotion} />, body: waitActBody(waitAct, reducedMotion) } : null}
         placePush={waitOn && !floating && !tool ? { k: waitPush(screenW, screenH, reducedMotion), u: TEMPLE_PLATE.bowl.u, v: TEMPLE_PLATE.bowl.v } : null}
         // client 2026-11-25: the spell's talismans in the sky over the bowl (the talk ends above them)
@@ -2768,7 +2768,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
                   const sheetW = Math.min(m.w - 28, pad ? 560 : 540);
                   const layout = floatLayout(floating.look, floating.tags, m.w, (sheetW + 10) / sc);
                   // the sheet comes down over the bowl's far rim (the mana words float in its foot)
-                  const sheetBottom = Math.min(b.y + 2, bottom + 40);
+                  // client 2026-12-09: in landscape the bowl is cropped off under the mic — the sheet stops above the mic
+                  const sheetBottom = Math.min(b.y + 2, bottom + 40, m.w > m.h ? m.h - 200 : Infinity);
                   const manaTop = sheetBottom - 30;
                   const sky = sheetBottom - m.top;
                   const styleH = layout.height * sc;

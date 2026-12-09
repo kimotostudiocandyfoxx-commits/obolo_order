@@ -45,7 +45,7 @@ const CSS = `
 @keyframes bowl-halo{0%,100%{opacity:.55;transform:translate(-50%,-62%) scale(1)}50%{opacity:.9;transform:translate(-50%,-62%) scale(1.1)}}
 `;
 
-export function BowlFx({ state, at, scale, reduced, tint, paused, kind, preview = 0 }: { state: BowlState; at: (u: number, v: number) => { x: number; y: number }; scale: number; reduced: boolean; /** R18: the 'divine' light's colours (the work's talisman palette) */ tint?: CastPalette; /** the tab is hidden: nothing moves */ paused?: boolean; /** client 2026-12-09: the kind being made (its small touch on the water) */ kind?: AtelierKind; /** client 2026-12-09: the work's shape shimmering on the water (0..1, from about half time) */ preview?: number }) {
+export function BowlFx({ state, at, scale, reduced, tint, paused, kind, preview = 0, limitY }: { state: BowlState; at: (u: number, v: number) => { x: number; y: number }; scale: number; reduced: boolean; /** R18: the 'divine' light's colours (the work's talisman palette) */ tint?: CastPalette; /** the tab is hidden: nothing moves */ paused?: boolean; /** client 2026-12-09: the kind being made (its small touch on the water) */ kind?: AtelierKind; /** client 2026-12-09: the work's shape shimmering on the water (0..1, from about half time) */ preview?: number; /** landscape: the lowest the shape may stand (the bowl is cropped off below the mic there) */ limitY?: number }) {
   const c = at(TEMPLE_PLATE.bowl.u, TEMPLE_PLATE.bowl.v);
   const bw = TEMPLE_PLATE.bowl.w * scale;
   const lit = state === 'glow' || typeof state === 'object';
@@ -123,7 +123,7 @@ export function BowlFx({ state, at, scale, reduced, tint, paused, kind, preview 
               className="absolute left-0 top-0 block"
               data-testid="bowl-preview"
               data-preview={preview}
-              style={{ width: bw * 0.46, height: bw * 0.36, transform: 'translate(-50%,-108%)', ['--p' as string]: preview, opacity: preview, filter: `drop-shadow(0 0 10px ${ring}) drop-shadow(0 0 3px rgba(10,12,40,.9))`, animation: reduced ? undefined : 'bowl-shape 3.2s ease-in-out infinite' }}
+              style={{ width: bw * 0.46, height: bw * 0.36, top: limitY != null ? Math.min(0, limitY - c.y) : 0, transform: 'translate(-50%,-108%)', ['--p' as string]: preview, opacity: preview, filter: `drop-shadow(0 0 10px ${ring}) drop-shadow(0 0 3px rgba(10,12,40,.9))`, animation: reduced ? undefined : 'bowl-shape 3.2s ease-in-out infinite' }}
             >
               {/* a hologram's scan lines over it, and its light falling back onto the water */}
               <span className="pointer-events-none absolute inset-0 z-[1] block rounded-lg" style={{ background: 'repeating-linear-gradient(to bottom, rgba(255,255,255,.16) 0 2px, rgba(255,255,255,0) 2px 6px)', animation: reduced ? undefined : 'bowl-scan 1.6s linear infinite' }} />

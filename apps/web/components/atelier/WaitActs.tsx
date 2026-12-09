@@ -92,7 +92,7 @@ function Note({ k, color }: { k: number; color: string }) {
   );
 }
 
-/** the props of an act, around his figure */
+/** the props of an act, around his figure (2026-12-09: about 1.45× bigger, readable on a phone) */
 export function WaitActProps({ act, color, reduced }: { act: WaitAct; color: string; reduced: boolean }) {
   const glow = `0 0 10px 3px ${color}`;
   const anim = (a: string) => (reduced ? undefined : a);
@@ -113,17 +113,17 @@ export function WaitActProps({ act, color, reduced }: { act: WaitAct; color: str
         {act === 'dumbbell' && (
           <>
             {/* a pair, one in each hand, going up and down with his effort */}
-            <span style={{ ...at(4, 50, 28), ['--r' as string]: '-12deg', animation: anim('wa-bell 1.5s ease-in-out infinite') }}>
+            <span style={{ ...at(-8, 46, 40), ['--r' as string]: '-12deg', animation: anim('wa-bell 1.5s ease-in-out infinite') }}>
               <Dumbbell color={color} />
             </span>
-            <span style={{ ...at(68, 50, 28), ['--r' as string]: '12deg', animation: anim('wa-bell 1.5s ease-in-out infinite') }}>
+            <span style={{ ...at(66, 46, 40), ['--r' as string]: '12deg', animation: anim('wa-bell 1.5s ease-in-out infinite') }}>
               <Dumbbell color={color} />
             </span>
             {/* a sweat drop by his head, and the effort marks */}
-            <svg viewBox="0 0 10 14" style={{ ...at(70, 16, 4.6), animation: anim('wa-sweat 1.5s ease-in infinite') }} className="overflow-visible">
+            <svg viewBox="0 0 10 14" style={{ ...at(70, 12, 7), animation: anim('wa-sweat 1.5s ease-in infinite') }} className="overflow-visible">
               <path d="M5 0C7 4 10 7 10 9.5A5 4.5 0 0 1 0 9.5C0 7 3 4 5 0Z" fill="#bfe8ff" stroke="#3a7fb5" strokeWidth=".8" />
             </svg>
-            <svg viewBox="0 0 40 30" style={{ ...at(20, 8, 11), animation: anim('wa-effort 1.5s ease-in-out infinite') }} className="overflow-visible">
+            <svg viewBox="0 0 40 30" style={{ ...at(16, 2, 16), animation: anim('wa-effort 1.5s ease-in-out infinite') }} className="overflow-visible">
               {[0, 1, 2].map((k) => (
                 <path key={k} d={`M${6 + k * 12} ${26 - k * 4}L${2 + k * 12} ${6 + k * 2}`} stroke="#fff4c8" strokeWidth="3.4" strokeLinecap="round" />
               ))}
@@ -133,7 +133,7 @@ export function WaitActProps({ act, color, reduced }: { act: WaitAct; color: str
         {act === 'brush' && (
           <>
             {/* a big brush in his right hand, painting strokes of ink in the air */}
-            <span style={{ ...at(70, 6, 13, { transformOrigin: '50% 95%', animation: anim('wa-brush 2.2s ease-in-out infinite') }) }}>
+            <span style={{ ...at(66, -4, 20, { transformOrigin: '50% 95%', animation: anim('wa-brush 2.2s ease-in-out infinite') }) }}>
               <svg viewBox="0 0 20 80" className="block h-auto w-full overflow-visible drop-shadow-[0_2px_3px_rgba(0,0,0,.5)]">
                 <rect x="8" y="22" width="4" height="56" rx="2" fill="#8a5a33" stroke="#3b2414" strokeWidth="1" />
                 <rect x="6.5" y="18" width="7" height="7" rx="1" fill="#d9c27a" />
@@ -150,14 +150,14 @@ export function WaitActProps({ act, color, reduced }: { act: WaitAct; color: str
         {act === 'conduct' && (
           <>
             {/* a conductor's baton, and notes floating up off its tip */}
-            <span style={{ ...at(72, 14, 5, { transformOrigin: '50% 100%', animation: anim('wa-baton 1.2s ease-in-out infinite') }) }}>
+            <span style={{ ...at(70, 4, 8, { transformOrigin: '50% 100%', animation: anim('wa-baton 1.2s ease-in-out infinite') }) }}>
               <svg viewBox="0 0 6 60" className="block h-auto w-full overflow-visible">
                 <rect x="2" y="0" width="2" height="48" rx="1" fill="#fffdf2" style={{ filter: `drop-shadow(0 0 3px ${color})` }} />
                 <rect x="1" y="46" width="4" height="14" rx="2" fill="#3b2b5a" />
               </svg>
             </span>
             {[0, 1, 2, 3].map((k) => (
-              <span key={k} style={{ ...at(62 + (k % 2) * 12, 8, 6), ['--dx' as string]: `${(k % 2 ? 1 : -1) * (60 + k * 30)}%`, ['--rt' as string]: `${(k % 2 ? 1 : -1) * 24}deg`, animation: anim(`wa-note 2.4s ease-out ${k * 0.6}s infinite`), opacity: reduced ? 0.8 : 0 }}>
+              <span key={k} style={{ ...at(60 + (k % 2) * 14, 2, 9), ['--dx' as string]: `${(k % 2 ? 1 : -1) * (60 + k * 30)}%`, ['--rt' as string]: `${(k % 2 ? 1 : -1) * 24}deg`, animation: anim(`wa-note 2.4s ease-out ${k * 0.6}s infinite`), opacity: reduced ? 0.8 : 0 }}>
                 <Note k={k} color={color} />
               </span>
             ))}
@@ -166,7 +166,7 @@ export function WaitActProps({ act, color, reduced }: { act: WaitAct; color: str
         {act === 'crank' && (
           <>
             {/* an old film camera on a stand beside him; he turns its handle, the reels spin */}
-            <span style={at(76, 26, 34)}>
+            <span style={at(70, 18, 46)}>
               <svg viewBox="0 0 100 110" className="block h-auto w-full overflow-visible drop-shadow-[0_3px_4px_rgba(0,0,0,.55)]">
                 <path d="M50 70L30 110M50 70L70 110M50 70V110" stroke="#2a2f4a" strokeWidth="3" />
                 <rect x="20" y="42" width="56" height="30" rx="4" fill="#3b4266" stroke="#1a1e33" strokeWidth="2" />

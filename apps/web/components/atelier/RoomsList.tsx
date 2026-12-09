@@ -14,7 +14,7 @@ export function RoomsSection({ all, current, onOpen }: { all: Talk[]; current?: 
   if (!rooms.length) return null;
   return (
     <section className="shrink-0 pb-2" data-testid="rooms">
-      <p className="px-1 pb-1.5 text-[11px] tracking-[0.24em] text-amber-100/70">{ROOM_LINES.section}</p>
+      <p className="px-1 pb-1.5 text-[12.5px] tracking-[0.22em] text-amber-100/80">{ROOM_LINES.section}</p>
       <ul className="flex max-h-[34vh] flex-col gap-1.5 overflow-y-auto pr-0.5">
         {rooms.map((t) => {
           const r = t.room!;
@@ -43,8 +43,8 @@ export function RoomsSection({ all, current, onOpen }: { all: Talk[]; current?: 
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13px] text-amber-50/95">{roomName(r)}</span>
-                  <span className="block truncate text-[10.5px] text-amber-100/50">{r.doneAt ? `${r.doneAt.slice(5, 10).replace('-', '/')} できた` : 'つくっているところ'}</span>
+                  <span className="block truncate text-[15px] font-bold text-amber-50">{roomName(r)}</span>
+                  <span className="block truncate text-[12px] text-amber-100/65">{r.doneAt ? `${r.doneAt.slice(5, 10).replace('-', '/')} できた` : 'つくっているところ'}</span>
                 </span>
                 {glow && <span className="h-2 w-2 shrink-0 rounded-full bg-amber-200 shadow-[0_0_8px_rgba(255,214,140,.9)]" aria-label="できたよ" />}
               </button>
