@@ -514,6 +514,36 @@
       "id": "talk-guest-base",
       "size": "portrait",
       "prompt": "A mysterious guest of a secret society, full body standing figure: a person completely wrapped in a long deep-black hooded cloak, the face hidden in the shadow of the hood, only two small softly glowing pale blue eyes visible inside the darkness of the hood, slender human proportions, standing relaxed, body turned slightly toward the left side of the picture, cloak hem touching the ground, subtle dark navy rim light on the cloak edges, soft Japanese anime illustration style. Background: one flat solid chroma-key green (#00B140) filling the whole image, no shadow, no floor, no other objects. Full body centered with margin. No text, no watermark."
+    },
+    {
+      "id": "cutin-kimorin-thunder-a",
+      "size": "1152x2048",
+      "n": 2,
+      "refs": [
+        "design/story/refs/kimorin.jpg",
+        "apps/web/public/onboarding/kimorin-face.webp"
+      ],
+      "prompt": "Use the attached character (a white fox-masked figure in a dark red hooded robe with small round black sunglasses, blue face markings) exactly as designed. Draw it in a dramatic Japanese battle-manga style: heavy black ink lines, screen-tone shading, rough hatching, high contrast, dynamic. Vertical 9:16 cut-in panel. Absolutely no text, letters, sound-effect lettering or speech bubbles anywhere. Extreme close-up of the face filling the frame, utterly shocked: the small round sunglasses have slipped down crooked to the tip of the snout, eyes wide with tiny pupils, a bead of sweat. Behind: a dark purple storm sky split by huge jagged white-yellow lightning bolts, radial speed lines converging on the face. Thunder-strike atmosphere, comedic over-the-top shock."
+    },
+    {
+      "id": "cutin-kimorin-thunder-b",
+      "size": "1152x2048",
+      "n": 2,
+      "refs": [
+        "design/story/refs/kimorin.jpg",
+        "apps/web/public/onboarding/kimorin-face.webp"
+      ],
+      "prompt": "Use the attached character (a white fox-masked figure in a dark red hooded robe with small round black sunglasses, blue face markings) exactly as designed. Draw it in a dramatic Japanese battle-manga style: heavy black ink lines, screen-tone shading, rough hatching, high contrast, dynamic. Vertical 9:16 cut-in panel. Absolutely no text, letters, sound-effect lettering or speech bubbles anywhere. Extreme close-up of the face, shocked to the bone, sunglasses sliding off one side, mouth agape, sweat drops flying. Background: black and violet with several massive lightning bolts and white radial impact lines, dramatic rim light from the lightning. Over-the-top comedic shock like a battle manga."
+    },
+    {
+      "id": "cutin-kimorin-pin-a",
+      "size": "1152x2048",
+      "n": 2,
+      "refs": [
+        "design/story/refs/kimorin.jpg",
+        "apps/web/public/onboarding/kimorin-face.webp"
+      ],
+      "prompt": "Use the attached character (a white fox-masked figure in a dark red hooded robe with small round black sunglasses, blue face markings) exactly as designed. Draw it in a dramatic Japanese battle-manga style: heavy black ink lines, screen-tone shading, rough hatching, high contrast, dynamic. Vertical 9:16 cut-in panel. Absolutely no text, letters, sound-effect lettering or speech bubbles anywhere. Close-up of the face with a sudden sharp realization: a bright white glint flashing on the round sunglasses, one eyebrow-like mask marking raised, sly suspicious look. Background: cream-white with intense black radial speed lines and a burst of light sparks, like a dramatic 'I see through you' moment in a battle manga."
     }
   ],
   "run": 1
