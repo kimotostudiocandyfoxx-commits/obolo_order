@@ -341,11 +341,13 @@ const NOT_CONTENT = /^(魔法|まほう|スペル|欲しい|ほしい|ヤッホ�
  * correcting). A collection of them (プロンプト集 / 呪文帳 …) is the スペルブック.
  */
 const SPELL_ALIAS = String.raw`(?:プロンプト|ぷろんぷと|ﾌﾟﾛﾝﾌﾟﾄ|(?<![A-Za-zＡ-Ｚａ-ｚ])(?:prompts?|ｐｒｏｍｐｔ[ｓ]?)(?![A-Za-zＡ-Ｚａ-ｚ])|呪文|じゅもん|ジュモン|ｼﾞｭﾓﾝ|指示文|しじぶん)(?:文|ぶん)?`;
-const SPELL_ALIAS_BOOK = new RegExp(`(?:${SPELL_ALIAS}|スペル)(?:集|しゅう|帳|ちょう|書|ブック|ぶっく|一覧|いちらん|リスト|ノート)`, 'gi');
-const SPELL_ALIAS_ONE = new RegExp(SPELL_ALIAS, 'gi');
+const SPELL_ALIAS_BOOK = new RegExp(`(?:${SPELL_ALIAS}|スペル|すぺる|スペール)(?:集|しゅう|帳|ちょう|書|ブック|ぶっく|ぶく|一覧|いちらん|リスト|ノート|の本|のほん)|(?:魔法|まほう)の(?:本|ほん|書|ブック)|spell ?book`, 'gi');
+const SPELL_ALIAS_ONE = new RegExp(`${SPELL_ALIAS}|すぺる(?!ぶ)|スペール`, 'gi');
+/** client 2026-12-09 (Bati QA): the compass as a phone's recogniser may write it (こんぱす, 羅針盤, 方位磁石) */
+const COMPASS_ALIAS = /こんぱす|羅針盤|らしんばん|方位磁石|方位磁針|compass/gi;
 /** the member's words with プロンプト / 呪文 / 指示文 (and their collections) said as スペル / スペルブック */
 export function spellSaid(text: string): string {
-  return text.replace(SPELL_ALIAS_BOOK, 'スペルブック').replace(SPELL_ALIAS_ONE, 'スペル');
+  return text.replace(SPELL_ALIAS_BOOK, 'スペルブック').replace(SPELL_ALIAS_ONE, 'スペル').replace(COMPASS_ALIAS, 'コンパス');
 }
 /** a word that only names the spell itself (スペル, プロンプト, 呪文 …, このスペル): never a talisman */
 export function isSpellWord(word: string): boolean {

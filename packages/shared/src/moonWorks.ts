@@ -308,6 +308,10 @@ export const MOON_LINES = {
   confirm: 'このスペルで作る？　それとも、どこか変える？',
   /** client 2026-12-09: asked once when the answer was unclear — the next answer that changes nothing casts (PROVISIONAL) */
   confirmOnce: 'このスペルのまま作る？　変えたいところがあったら、そこだけ言ってね。',
+  /** client 2026-12-09 (Bati QA): 「ちょっと待って」「考えさせて」 — the spell waits, nothing is cast (PROVISIONAL) */
+  confirmHold: 'うん、ゆっくり考えてね。決まったら「作って」って言ってね。',
+  /** client 2026-12-09 (Bati QA): 「やっぱやめる」 after {bati}'s 「どんな〇〇にする？」 (PROVISIONAL) */
+  askDropped: 'わかった。また作りたくなったら、いつでも言ってね。',
   tapHint: '外したいなら、「{tag}は外して」って言ってね。',
   start: 'よし、作るね！',
   noMana: 'ごめん、マナが{short}たりないみたい。',

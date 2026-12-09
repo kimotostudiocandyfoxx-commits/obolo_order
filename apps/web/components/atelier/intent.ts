@@ -7,12 +7,12 @@ import type { AtelierKind } from '@/lib/atelier/unlock';
  */
 /** story 2026-11-25: グッズ and its six kinds (トート, Tシャツ, ステッカー, アクスタ, マグカップ, 缶バッジ) */
 const GOODS_WORD = /グッズ|ぐっず|クラフト|トート|Tシャツ|ティーシャツ|ステッカー|シール|アクスタ|アクリルスタンド|マグカップ|マグ(?!ロ)|缶バッ[ジチ]/i;
-const ART_WORD = /アート|絵|イラスト|画像|がぞう|写真|しゃしん|ペイント|お絵かき|おえかき|ピクチャ/;
+const ART_WORD = /アート|絵|イラスト|画像|がぞう|写真|しゃしん|ペイント|お絵かき|おえかき|ピクチャ|draw|picture|image|illustration|painting/i;
 // 「え、かいて」「えかいて」: 絵 in kana (only in front of a drawing / making word)
 const KANA_E = /(^|[^ぁ-ん])え(を|、|,|\s)?(かいて|描いて|つくって|作って|ほしい|欲しい)/;
 const ART = new RegExp(`${ART_WORD.source}|描いて|描きたい|描く|描け|かいて|かきたい|${KANA_E.source}`);
-const MAKE = /作って|つくって|作りたい|つくりたい|作ろ|つくろ|作れ|つくれ|作る|つくる|創って|描いて|描きたい|描く|描け|かいて|かきたい|生成|ほしい|欲しい|魔法で|まほうで|スペル/;
-const SEE = /見せて|みせて|見たい|(?<!て)みたい(?!な)|探して|さがして|探したい|さがしたい|調べて|しらべて|検索|けんさく|ある[？?]|あります[かー]?[？?]?|ない[？?]/;
+const MAKE = /作って|つくって|作りたい|つくりたい|作ろ|つくろ|作れ|つくれ|作る|つくる|創って|描いて|描きたい|描く|描け|かいて|かきたい|生成|ほしい|欲しい|魔法で|まほうで|スペル|\bmake\b|\bcreate\b|\bdraw\b|\bgenerate\b|\bpaint\b/i;
+const SEE = /見せて|みせて|見たい|(?<!て)みたい(?!な)|探して|さがして|探したい|さがしたい|調べて|しらべて|検索|けんさく|ある[？?]|あります[かー]?[？?]?|ない[？?]|(写真|画像|絵|イラスト|しゃしん|がぞう)(って|は|が|とか)?(ある|あります|ない)(か|かな|の)?$|show me|search|look up/i;
 /** client 2026-12-09: a picture that already exists, from the web (never a making) */
 const WEB = /ネットから|ネットで|ネット上|インターネット|ウェブ|web|ググ|引っ張って|ひっぱって|持ってきて|もってきて|拾って|ひろって|見つけて|みつけて|実物|本物の|ほんものの|実際の|じっさいの|写真を見せて|写真見せて/i;
 /** 「作るんじゃなくて」「描かなくていい」: the making said NOT to be wanted (taken out before MAKE is read) */
@@ -27,18 +27,18 @@ const MAKE_ANY = /作って|つくって|作りたい|つくりたい|作れる|
  */
 const WORDS: [AtelierKind, RegExp][] = [
   ['look', /ペルソナ|姿|見た目|プロフィール|アイコン|自分の顔/],
-  ['bati', /着せ?かえ|着替え|変身|コスプレ/],
+  ['bati', /着せ?[替か]え|着替え|きせかえ|きがえ|変身|コスプレ/],
   // R12: seeing / finding a picture needs a clear search word (SEE); 「画像を作って」 is art (detect sorts them)
-  ['image', /画像|がぞう|写真|しゃしん|絵|イラスト|見せて|みせて/],
+  ['image', /画像|がぞう|写真|しゃしん|絵|イラスト|いらすと|見せて|みせて|picture|photo|image/i],
   ['lookup', /調べ|しらべ|教えて|おしえて|ってなに|って何|とは[？?]?$|知りたい|しりたい/],
   ['voice', /コロリン|ころりん|つぶや|メモ/],
   ['art', ART],
-  ['song', /曲|歌|うた|音楽|おんがく|ソング|BGM|ＢＧＭ|メロディ/i],
-  ['video', /映像|えいぞう|MV|ＭＶ|ムービー|動画|どうが|ビデオ/i],
-  ['radio', /ラジオ|番組/],
+  ['song', /曲|きょく(?!せん|げい)|歌|うた|音楽|おんがく|ソング|BGM|ＢＧＭ|メロディ|バラード|ラップ|ボカロ|アニソン|主題歌|ジングル|\bsong\b|\bmusic\b|\btrack\b/i],
+  ['video', /映像|えいぞう|MV|ＭＶ|ムービー|むーびー|動画|どうが|ビデオ|\bvideo\b|\bmovie\b/i],
+  ['radio', /ラジオ|らじお|番組/],
   // client 2026-11-25: a book (a story chapter by chapter) and a small game
-  ['novel', /小説|物語|ものがたり|お話(を|に|が|、|。|！|$)|おはなし(を|に|が|、|。|$)|(?<!日|見|絵)本(を|に|が|、|。|！|$)|ブック/],
-  ['game', /ゲーム/],
+  ['novel', /小説|しょうせつ|物語|ものがたり|お話(を|に|が|、|。|！|$)|おはなし(を|に|が|、|。|$)|(?<!日|見|絵)本(を|に|が|、|。|！|$)|(?<!スペル)ブック/],
+  ['game', /ゲーム|げーむ/],
   // story 2026-11-25: グッズ — a kind of goods with one of your arts on it
   ['goods', GOODS_WORD],
 ];
@@ -109,11 +109,27 @@ export function detectFind(text: string, names?: MarkNames): Extract<Intent, { k
   return { kind: 'find', star, mark, planet: FIND_PLANET.find(([, re]) => re.test(t))?.[0] };
 }
 
+/**
+ * client 2026-12-09 (Bati QA): words ABOUT a kind that ask for nothing — 「絵が下手なんだよね」「歌うの好き」「昨日MV見た」
+ * 「推しの新曲よかった」 started the making ({bati} asked 「どんな絵にする？」). Feelings, past and ongoing doings are talk.
+ */
+const ABOUT_ONLY = /(好き|すき|大好き|嫌い|きらい|苦手|にがて|下手|へた|上手|じょうず|うまい|得意|見た|観た|見てる|観てる|見てた|聞いた|聴いた|きいた|聞いてる|聴いてる|聞いてた|聴いてた|してた|してる|やってた|やってる|読んだ|読んでる|だった|でした|よかった|良かった|おもしろかった|面白かった|楽しかった|たのしかった|ばっかり|ばかり|してるだけ|だけ|なんだよね|だよね|だよな|ってさ)(よ|ね|な|わ|の|ー|[。！!、…]|$)/;
+/** 「画像って何？」「MVってなんの略？」「コロリンってなに」: what a word means is a question, never a making */
+const WHAT_IS = /(って|とは)(なに|何|なん|どういう|どんな)|とは[？?]?$|の略/;
+
 export function detect(text: string, hasCard: boolean, names?: MarkNames): Intent {
   // R13: プロンプト / 呪文 / 指示文 are the spell
   const t = spellSaid(text.trim());
   const found = detectFind(t, names);
   if (found) return found;
+  {
+    const web0 = WEB.test(t);
+    const making0 = MAKE.test(t.replace(NOT_MAKING, '')) && !web0;
+    if (!making0 && WHAT_IS.test(t)) return { kind: 'make', what: 'lookup', content: t };
+    if (!making0 && !SEE.test(t) && !web0 && ABOUT_ONLY.test(t)) return { kind: 'talk', content: t };
+    // 「さっきの絵もっと明るくして」: a change of the work on the table, even when it names its kind
+    if (hasCard && !making0 && REFINE.test(t) && /さっき|いまの|今の|この|その|それ|これ/.test(t)) return { kind: 'refine', content: t };
+  }
   let kinds = WORDS.filter(([, re]) => re.test(t)).map(([k]) => k);
   // R12 (client): a picture to SEE needs a search word and no making word (「絵を見せて」「パンダの写真ある？」); with a
   // making word it is art (「画像を作って欲しい」「イラストほしい」「え、かいて」); with neither, a picture word is art too
@@ -142,7 +158,8 @@ export function detect(text: string, hasCard: boolean, names?: MarkNames): Inten
   if (hasCard && REFINE.test(t)) return { kind: 'refine', content: t };
   if (MAKE_ANY.test(t)) return { kind: 'makeAny', content: contentOf(t) };
   // a question is a lookup; anything else is just talk ({bati} asks what to do with it)
-  if (/[？?]$|なに|なんで|どうして|いつ|どこ/.test(t)) return { kind: 'make', what: 'lookup', content: t };
+  // client 2026-12-09 (Bati QA): a phone drops the 「？」 — question words alone make it a question too
+  if (/[？?]$|なに|なんで|どうして|いつ|どこ|(何|なん)(キロ|メートル|時|日|人|歳|才|個|回|円|色|語|年|分)|どういう意味|どれ(くらい|ぐらい)|どの(くらい|ぐらい)|いくら|いくつ|だれ|誰|どんな(料理|食べ物|意味|味|場所|人)/.test(t)) return { kind: 'make', what: 'lookup', content: t };
   return { kind: 'talk', content: t };
 }
 
@@ -246,10 +263,10 @@ const OTHER_KIND: [AtelierKind, RegExp][] = [
   ['art', /画像|がぞう|絵(?!本)|イラスト|アート|写真|しゃしん|ピクチャ/],
   ['video', /動画|どうが|映像|えいぞう|MV|ＭＶ|ムービー|ビデオ/i],
   ['song', /曲|歌(?!詞|声)|うた(?!う|って|い)|音楽|ソング|BGM|ＢＧＭ/i],
-  ['novel', /小説|物語|ものがたり|お話|おはなし|(?<!日|見|絵)本(?!当|気)|ブック/],
+  ['novel', /小説|しょうせつ|物語|ものがたり|お話|おはなし|(?<!日|見|絵)本(?!当|気)|ブック/],
   ['game', /ゲーム/],
   ['voice', /コロリン|ころりん|つぶやき/],
-  ['radio', /ラジオ|番組/],
+  ['radio', /ラジオ|らじお|番組/],
   ['goods', GOODS_WORD],
 ];
 /** what is said about the making itself (「曲を作るのを」「やっぱり」「これ」): nothing about a talisman */

@@ -49,9 +49,13 @@ export function toolStep(text: string, c: ToolCtx): ToolAction | null {
   const url = youtubeLink(t);
   if (url) return { do: 'compassLink', url };
   if (c.asked && c.asked !== 'compass') {
-    const yes = isYes(t) || (c.asked === 'save' && SAVE_YES.test(t.replace(/[\s、。！!]/g, ''))) || (c.asked === 'drop' && /^(捨てて|すてて|いいよ|うん)/.test(t));
-    if (yes) return { do: 'yes', to: c.asked };
-    if (isNo(t)) return { do: 'no', to: c.asked };
+    // client 2026-12-09 (Bati QA): 「うん、しまっておいて」 was no yes (the yes word in front), and 「まだいい」「別にいい」
+    // were a yes (their いい) — a no is read first, unless the words still say to keep / drop it
+    const flat = t.replace(/[\s、。！!〜ー]/g, '').replace(/^(うん|はい|ええ|いいよ|オッケー|おっけー|ok|じゃあ)+/i, '');
+    const saveYes = c.asked === 'save' && !/しまわない|保存しない|いらない/.test(flat) && SAVE_YES.test(flat);
+    const dropYes = c.asked === 'drop' && !/捨てない|すてない/.test(flat) && /^(捨てて|すてて|捨てちゃって|いいよ|うん)/.test(flat);
+    if (!saveYes && !dropYes && (isNo(t) || /^(まだ|別に|べつに)(いい|大丈夫|だいじょうぶ)/.test(flat))) return { do: 'no', to: c.asked };
+    if (saveYes || dropYes || isYes(t)) return { do: 'yes', to: c.asked };
   }
   const it = spellToolIntent(t, c.bookOpen);
   if (it) {
