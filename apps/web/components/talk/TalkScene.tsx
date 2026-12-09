@@ -889,8 +889,23 @@ export function TalkScene({
   const chest = keyboard;
   // the pair stands low (design/talk/proto.html): at most 46% of the height (420 px), each 40% wide with 6% between;
   // the pictures share one canvas with headroom for raised arms, so the heads are about 16% down into it
-  const stageH = chest ? Math.min(h * 0.26, 220) : Math.min(h * 0.46, 420);
+  // client 2026-12-09: on a wide screen (iPad landscape, a desktop) the pair stood small under a big empty sky — there the
+  // stage takes more of the height (the line still has the sky above the heads)
+  const wide = w > h * 1.15;
+  const stageH = chest ? Math.min(h * 0.26, 220) : wide ? Math.min(h * 0.57, 600) : Math.min(h * 0.46, 420);
   const stageTop = h - dockH - stageH;
+  /**
+   * client 2026-12-09 (iPad landscape): a lyric line never runs edge to edge on a wide screen — at most ~24 full-width
+   * characters a line (ChatLyric's own font size), the box centred over the one speaking (kept inside the screen).
+   * On a phone the line keeps the whole width as before.
+   */
+  const lyricBox = (x: number): React.CSSProperties => {
+    if (!wide) return { width: '100%' };
+    const fontPx = Math.min(46, Math.max(26, w * 0.074));
+    const boxW = Math.min(w * 0.86, fontPx * 24);
+    const left = Math.min(w - boxW - 12, Math.max(12, x * w - boxW / 2));
+    return { width: boxW, marginLeft: left };
+  };
   // a big group (5 or more): at most four full length in the front row, large and low (you at the right end, the one
   // speaking — or who spoke last — steps into it); the rest behind them, smaller, higher, chest up, each between two
   // of the front (staggered by half, not squeezed)
@@ -1561,8 +1576,8 @@ export function TalkScene({
             if (it.lyric && (live || it.id === items[items.length - 1]?.id)) {
               const x = spots.get(it.who)?.x ?? 0.5;
               return (
-                <div className="w-full cursor-pointer" onClick={() => (speech?.id === it.id && (it.mini || it.voice) ? finish() : say(it))} data-testid="log-lyric">
-                  <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center'} faded={!newest} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} />
+                <div className="cursor-pointer" style={lyricBox(x)} onClick={() => (speech?.id === it.id && (it.mini || it.voice) ? finish() : say(it))} data-testid="log-lyric">
+                  <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={wide ? 'center' : isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center'} faded={!newest} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} />
                 </div>
               );
             }
@@ -1603,8 +1618,8 @@ export function TalkScene({
           if (it.lyric && !past) {
             const x = spots.get(it.who)?.x ?? 0.5;
             return (
-              <div key={u.key} className="pointer-events-auto w-full" onClick={() => (speech?.id === it.id && it.mini ? finish() : say(it))}>
-                <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : 'center'} faded={!newest} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} />
+              <div key={u.key} className="pointer-events-auto" style={lyricBox(x)} onClick={() => (speech?.id === it.id && it.mini ? finish() : say(it))}>
+                <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={wide ? 'center' : isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : 'center'} faded={!newest} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} />
               </div>
             );
           }

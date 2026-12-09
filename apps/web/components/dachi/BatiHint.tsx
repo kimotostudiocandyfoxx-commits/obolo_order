@@ -9,6 +9,12 @@ export const FX_QUIET_AFTER = 4;
 /** PROVISIONAL wording (the story chat confirms) */
 export const FX_QUIET_WORDS = 'にぎやかすぎたら、ひかえめにもできるよ';
 
+/**
+ * client 2026-12-09: the hints sit high in the sky, centred under the ダチ / バティ tabs — never over a character (they
+ * stand low on the stage), the lyric words (the middle) or the big mic (the bottom)
+ */
+const HINT_AT = { top: 'calc(env(safe-area-inset-top) + 112px)' } as const;
+
 /** counts one strong moment (a lyric line, a つよめ effect); true once the hint is due (and never again after it) */
 export function countStrongMoment(): boolean {
   try {
@@ -34,8 +40,8 @@ export function FxQuietHint({ onOpen, onDone }: { onOpen: () => void; onDone: ()
   return (
     <button
       onClick={() => (onDone(), onOpen())}
-      className="fixed z-[61] max-w-[15rem] animate-[fadeUp_0.5s_ease-out] rounded-2xl border border-[rgba(240,215,150,.4)] bg-[rgba(14,18,52,.86)] px-3.5 py-2.5 text-left text-[13px] font-bold leading-snug text-[#fff3d6] shadow-[0_6px_24px_rgba(0,0,0,.45),inset_0_0_18px_rgba(240,215,150,.12)] backdrop-blur-md"
-      style={{ right: 'calc(env(safe-area-inset-right) + 86px)', bottom: 'calc(env(safe-area-inset-bottom) + 196px)' }}
+      className="fixed left-1/2 z-[61] w-max max-w-[min(20rem,calc(100vw-32px))] -translate-x-1/2 animate-[fadeUp_0.5s_ease-out] rounded-full border border-[rgba(240,215,150,.4)] bg-[rgba(14,18,52,.86)] px-4 py-2 text-center text-[12.5px] font-bold leading-snug text-[#fff3d6] shadow-[0_6px_24px_rgba(0,0,0,.45),inset_0_0_18px_rgba(240,215,150,.12)] backdrop-blur-md"
+      style={HINT_AT}
       data-testid="fx-quiet-hint"
     >
       {FX_QUIET_WORDS}
@@ -65,8 +71,8 @@ export function BatiHint() {
   return (
     <button
       onClick={() => setOn(false)}
-      className="fixed z-[61] max-w-[15rem] animate-[fadeUp_0.5s_ease-out] rounded-2xl border border-[rgba(240,215,150,.4)] bg-[rgba(14,18,52,.86)] px-3.5 py-2.5 text-left text-[13px] font-bold leading-snug text-[#fff3d6] shadow-[0_6px_24px_rgba(0,0,0,.45),inset_0_0_18px_rgba(240,215,150,.12)] backdrop-blur-md"
-      style={{ right: 'calc(env(safe-area-inset-right) + 86px)', bottom: 'calc(env(safe-area-inset-bottom) + 196px)' }} /* above the one big mic (2026-12-09) */
+      className="fixed left-1/2 z-[61] w-max max-w-[min(20rem,calc(100vw-32px))] -translate-x-1/2 animate-[fadeUp_0.5s_ease-out] rounded-full border border-[rgba(240,215,150,.4)] bg-[rgba(14,18,52,.86)] px-4 py-2 text-center text-[12.5px] font-bold leading-snug text-[#fff3d6] shadow-[0_6px_24px_rgba(0,0,0,.45),inset_0_0_18px_rgba(240,215,150,.12)] backdrop-blur-md"
+      style={HINT_AT}
       data-testid="bati-hint"
     >
       なにかしたいときは、バティにたのんでね

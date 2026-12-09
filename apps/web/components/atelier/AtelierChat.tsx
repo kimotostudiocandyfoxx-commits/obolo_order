@@ -4,6 +4,9 @@ import { fxApplyEverywhere, fxChangedLine, readFxSettings } from '@/lib/talk/cha
 import { fxGate, plainSaid } from './route';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { TalkComposer } from '@/components/talk/TalkComposer';
+import { typingBack } from '@/lib/talk/typingBack';
+import { playMiniVoice } from '@/lib/voice/miniVoice';
+import { miniSpecOf, useMiniPrefs } from '@/lib/voice/miniVoicePrefs';
 import { SpokenVoice } from '@/components/dachi/SpokenVoice';
 import { BluenaClip } from './BluenaClip';
 import { GLASS, talkMuted, TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/TalkScene';
@@ -27,6 +30,7 @@ import { choiceOf, detectOpen, pickOpen, type OpenAsk } from '@/lib/bluena/find'
 import { EDIT_EVENT, openInBluena, takeEdit } from '@/lib/bluena/edit';
 import { isStorageAsk, isStorageCancel, storageTierOf, STORAGE_LINES, type StorageTierPrice, type StorageView } from '@obolo/shared';
 import { ART_TITLE_LINES, artTitleTalk, songTitleTalk, type ArtTitleTalk } from '@obolo/shared';
+import { LOOK_ANIMAL_KEY, ruleBeats } from '@obolo/shared';
 import { isWordSpell, spellBookGiven, wordSpellWords } from '@obolo/shared';
 import { keepSpellQuietly, keepWordSpell } from '@/lib/spellKeep';
 import { sendScopeLabels, WORK_SCOPES, type HomePlanet, type WorkScope } from '@obolo/shared';
@@ -215,6 +219,12 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   const [bar, setBar] = useState(0);
   /** client 2026-12-09: ⌨ was tapped — the typing composer instead of the big mic (its mic button comes back) */
   const [typingBati, setTypingBati] = useState(false);
+  const miniPrefs = useMiniPrefs();
+  // client 2026-12-09 (mic-first): the keyboard closed with nothing typed → the big mic again
+  const leaveTypingBati = useRef(typingBack());
+  useEffect(() => {
+    if (typingBati) leaveTypingBati.current = typingBack();
+  }, [typingBati]);
   // client 2026-12-09: the left of {bati}'s composer, as in a ダチ talk — Bluena, and the 月のスマホ (the phone's own picker)
   const batiLeft = (
     <span className="flex items-center gap-1.5" data-testid="bati-composer-pair">
@@ -2712,7 +2722,10 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
               disabled={busy}
               startTyping={!story}
               hint={rest && !story ? BATI_REST_HINT[rest] : undefined}
-              onState={setTalkState}
+              onState={(st) => {
+                setTalkState(st);
+                if (!story && leaveTypingBati.current(st)) setTypingBati(false);
+              }}
               lead={!story ? batiLeft : undefined}
               side={onDevice && !story ? <DeviceButton onClick={onDevice} /> : undefined}
               onVoice={story ? undefined : () => setTypingBati(false)}
@@ -2729,6 +2742,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
                 disabled={busy}
                 maxLength={2000}
                 onSpoken={async (v) => {
+                  // client 2026-12-09 (one chat grammar): your own spoken line sounds in your mini voice here too, at once
+                  if (!talkMuted()) void playMiniVoice(v, miniSpecOf(me?.id ?? '', miniPrefs, me?.story?.[LOOK_ANIMAL_KEY]), ruleBeats(v, true));
                   send(v);
                   setBar((n) => n + 1);
                 }}

@@ -71,6 +71,7 @@ export function characterLook(kind: string): TalkLook | null {
     return { of: 'kimorin', stand: spriteUrl('kimorin-xs-talk'), faces: { normal: f('talk'), smile: f('joy'), surprised: f('shock'), thinking: f('think'), sad: f('tears'), shy: f('blush') } };
   }
   if (kind === 'mikie') return { of: 'mikie', stand: spriteUrl('mikie') };
+  if (kind === 'misako') return { of: 'misako', stand: spriteUrl('misako') };
   return null;
 }
 

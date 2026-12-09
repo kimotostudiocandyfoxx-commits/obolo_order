@@ -442,21 +442,24 @@ function load(): DemoState {
 function cannedReply(text: string, name: string, memory: string[], locale: Locale): string {
   const has = (...ws: string[]) => ws.some((w) => text.toLowerCase().includes(w));
   const remembered = memory.length ? memory[Math.floor(Math.random() * memory.length)] : null;
+  // client 2026-12-09: the demo's {bati} never repeats the member's words back and never uses emoji (as the real one)
+  const pick = (xs: string[]) => xs[Math.floor(Math.random() * xs.length)];
   if (locale === 'en') {
-    if (has('hello', 'hi', 'hey')) return `Hey hey! ${name} here 🌙 What's on your mind today?`;
-    if (has('tired', 'sleepy')) return `You worked hard today ✨ Want me to play you something chill on Mercury?`;
-    if (has('music', 'song')) return `Music! My favourite topic 🎵 What kind of sound are you into lately?`;
-    if (remembered && Math.random() < 0.5) return `By the way, you told me before: "${remembered}". I remembered! 😊`;
-    return `Ooh, "${text.slice(0, 30)}"! Tell me more ✨`;
+    if (has('hello', 'hi', 'hey')) return `Hey hey! ${name} here. What's on your mind today?`;
+    if (has('tired', 'sleepy')) return `You worked hard today. Want me to play you something chill on Mercury?`;
+    if (has('music', 'song')) return `Music! My favourite topic. What kind of sound are you into lately?`;
+    if (remembered && Math.random() < 0.5) return `By the way, you told me before: "${remembered}". I remembered!`;
+    return pick(['Ooh, tell me more!', 'Really? What happened next?', 'I like that. Go on!']);
   }
-  if (has('こんにちは', 'やっほ', 'おはよ', 'こんばん')) return `やっほー！${name}だよ🌙 今日はどんなことがあった？`;
-  if (has('疲れ', 'つかれ', '眠', 'ねむ')) return `今日もおつかれさま✨ 水星でゆったりした曲でも聴く？`;
-  if (has('音楽', '曲', 'うた', '歌')) return `音楽の話、大好き！🎵 最近どんな曲にハマってる？`;
-  if (remembered && Math.random() < 0.5) return `そういえば前に「${remembered}」って言ってたよね。ちゃんと覚えてるよ😊`;
+  if (has('こんにちは', 'やっほ', 'おはよ', 'こんばん')) return `やっほー！${name}だよ。今日はどんなことがあった？`;
+  if (has('疲れ', 'つかれ', '眠', 'ねむ')) return `今日もおつかれさま。水星でゆったりした曲でも聴く？`;
+  if (has('音楽', '曲', 'うた', '歌')) return `音楽の話、大好き！最近どんな曲にハマってる？`;
+  if (has('ごはん', 'ご飯', '料理', '食べ')) return `ごはんの話、いいね！どこの国のごはんが気になってるの？調べてほしかったら、「調べて」って言ってね。`;
+  if (remembered && Math.random() < 0.5) return `そういえば前に「${remembered}」って言ってたよね。ちゃんと覚えてるよ。`;
   // R12: a pasted link is answered as a link (not read back letter by letter)
   const { words, urls } = wordsAndLinks(text);
-  if (urls.length) return words ? `「${words.slice(0, 20)}」…そのリンク、あとでいっしょに見よう🌙` : 'リンク、うけとったよ🌙 どんなところだろう？';
-  return `「${text.slice(0, 24)}」かぁ！もっと聞かせて✨`;
+  if (urls.length) return words ? 'そのリンク、あとでいっしょに見よう。' : 'リンク、うけとったよ。どんなところだろう？';
+  return pick(['へえ、それで？もっと聞かせて！', 'いいね！それ、どういうこと？', 'なるほど。もうちょっと教えて！']);
 }
 
 export class DemoApi implements Api {

@@ -262,10 +262,11 @@ export function BluenaCarousel({ items, onSend, onView, onClose }: { items: (Fou
               await runAsk(t);
             }}
             left={
-              <span className="flex items-end gap-1.5" aria-hidden>
+              // client 2026-12-09: the small {bati} asks from above its head — the bubble never slips under the big mic
+              <span className="relative block" aria-hidden>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={partner.face} alt="" className="h-12 w-12 object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,.5)]" />
-                <span className="mb-6 max-w-[96px] rounded-2xl rounded-bl-sm border border-[rgba(240,215,150,.35)] bg-[rgba(16,22,64,.78)] px-2.5 py-1.5 text-[11.5px] font-bold leading-snug text-[#f6eccd] backdrop-blur">{BLUENA_ASK_WORDS.bati}</span>
+                <span className="absolute bottom-full left-0 mb-1 whitespace-nowrap rounded-2xl rounded-bl-sm border border-[rgba(240,215,150,.35)] bg-[rgba(16,22,64,.78)] px-2.5 py-1.5 text-[11.5px] font-bold leading-snug text-[#f6eccd] backdrop-blur">{BLUENA_ASK_WORDS.bati}</span>
               </span>
             }
             right={

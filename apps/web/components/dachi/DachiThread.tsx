@@ -38,6 +38,7 @@ import { TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/Tal
 import { useMarkRing } from '@/components/finds/MarkRing';
 import { talkDayOf } from '@/lib/finds/talks';
 import { castLook } from '@/lib/talk/demoLooks';
+import { typingBack } from '@/lib/talk/typingBack';
 import { CHARACTER_CALLS, CHARACTER_MINI, groupPlayOrder, isCharacterThread, ruleBeats, type DachiGroupView } from '@obolo/shared';
 import { playMiniVoice } from '@/lib/voice/miniVoice';
 import { isGroupThread } from '@/lib/dachi/groupThread';
@@ -133,6 +134,11 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const opened = useRef(new Set<string>());
   /** client 2026-11-24: the text field is open (the keyboard beside the mic) */
   const [typing, setTyping] = useState(false);
+  // client 2026-12-09 (mic-first): the keyboard closed with nothing typed → the big mic again
+  const leaveTyping = useRef(typingBack());
+  useEffect(() => {
+    if (typing) leaveTyping.current = typingBack();
+  }, [typing]);
   // client 2026-11-27 (shared/cuteVoice.ts): a member who is not recorded — their words are read by the default cute
   // voice. Whether it is on here and the live price come from the server once; the switch is kept on this device.
   const [note, setNote] = useState<string | null>(null);
@@ -467,7 +473,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const charName = (c: string) => (c === 'kimorin' ? kimorinName(kimorinStarOfMe(me)) : (CHAR_NAME[c] ?? c));
   const name = group ? group.name : (thread?.kind ?? id) === 'kimorin' ? charName('kimorin') : (thread?.name ?? CHAR_NAME[id] ?? '');
   const pic = thread?.pic ?? CHARACTER_AVATAR[thread?.kind ?? id];
-  const kind = thread?.kind ?? (id === 'kimorin' || id === 'mikie' ? id : 'dachi');
+  const kind = thread?.kind ?? (id === 'kimorin' || id === 'mikie' || id === 'misako' ? id : 'dachi');
   // M-R399: between members the bubbles are glowing glass, the line in each one's persona colour (from their picture)
   const glassThem = usePersonaColor(kind === 'dachi' ? (pic ?? thread?.talk?.stand) : null, `them:${id}`);
   const glassMe = usePersonaColor(kind === 'dachi' ? (me?.lookIcon ?? selfLook(me)?.stand) : null, `me:${me?.id ?? ''}`);
@@ -483,7 +489,9 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     ...others.map((m) => (m.character ? { id: m.id, name: charName(m.character), look: characterLook(m.character), color: colorOf(m.character, 3), avatar: CHARACTER_AVATAR[m.character] } : { id: m.id, name: m.name, look: m.talk ?? castLook('friend'), color: DACHI_COLOR, avatar: m.pic ?? undefined })),
     { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon },
   ] : [
-    { id: 'them', name, look: thread?.talk ?? characterLook(kind) ?? (pic ? { of: pic, stand: pic } : null), color: DACHI_COLOR, avatar: kind === 'dachi' ? pic : undefined, ...(glass ? { glass: glassThem } : {}) },
+    // client 2026-12-09: a story character stands in their own story art first (a thread's stored look may be the
+    // talk cast's stand-in — the demo gave MIKIE⭐︎DRILL the dachi stand-in)
+    { id: 'them', name, look: (kind !== 'dachi' ? characterLook(kind) : null) ?? thread?.talk ?? characterLook(kind) ?? (pic ? { of: pic, stand: pic } : null), color: DACHI_COLOR, avatar: kind === 'dachi' ? pic : undefined, ...(glass ? { glass: glassThem } : {}) },
     ...[...new Set((msgs ?? []).filter((m) => m.character && m.character !== kind).map((m) => m.character!))].map((c) => ({ id: c, name: charName(c), look: characterLook(c), color: colorOf(c, 3) })),
     // client 2026-11-24: you stand beside them, side by side, as in the story (no look yet: the talk cast's stand-in)
     { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon, ...(glass ? { glass: glassMe } : {}), ...(me?.lookBack ? { views: { back: me.lookBack } } : {}) },
@@ -711,7 +719,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
                 </span>
               );
               if (typing)
-                return <TalkComposer key={bar} micPath="dachi" startTyping lead={left} stages={{ left: stagesLeft(), onSend: (t, st) => { useStage(); void sendText(t, st); setBar((n) => n + 1); } }} placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} onVoice={() => setTyping(false)} onState={(st) => setKeyboard(st.keyboard)} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />;
+                return <TalkComposer key={bar} micPath="dachi" startTyping lead={left} stages={{ left: stagesLeft(), onSend: (t, st) => { useStage(); void sendText(t, st); setBar((n) => n + 1); } }} placeholder={`${name}に送る`} maxLength={DACHI_TEXT_MAX} onVoice={() => setTyping(false)} onState={(st) => { setKeyboard(st.keyboard); if (leaveTyping.current(st)) setTyping(false); }} onSend={(t) => { void sendText(t); setBar((n) => n + 1); }} />;
               return (me?.mediaOk || !DACHI_VOICE_SENDS_RECORDING) && !wordsOnly ? (
                 <TapVoice
                   onSend={sendVoice}
