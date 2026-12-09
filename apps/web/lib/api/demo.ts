@@ -243,7 +243,7 @@ import { groupIdOf, groupThreadId, isGroupThread } from '@/lib/dachi/groupThread
 import { getBlob, putBlob } from './idb';
 import { demoUnfurl } from './demoUnfurl';
 import { tokenStore } from './token';
-import { ApiError, type Api, type BuddyChatOpts, type Paid } from './types';
+import { ApiError, type Api, type BatiTalkMessage, type BuddyChatOpts, type Paid, type RoomBookmark, type RoomBookmarkSave } from './types';
 import { afterLookStep, backLookStep, canLookStep, canLookStepBack, EMPTY_LOOK_STEPS, gachaArchetypesOf, LOOK_GACHA_MAX_PULLS, foodNameByRules, lookStepView, type LookGachaCandidate, type LookGachaResult, type LookStepResult, type LookStepsInfo, type LookStepState, type LookStepWho } from '@obolo/shared';
 import { BIRTH_YEAR_REQUIRED_WORDS, clampVoiceTune, CUTE_VOICE_RATE, cuteVoiceMana, isDefaultVoiceTune, isVoiceVersion, validBirthYear, VOICE_TUNE_DEFAULT, type VoiceVersion } from '@obolo/shared';
 import { incantNorm, premiumRequest, songVoiceKey, songVoiceQuote, type IncantView, type SongVoiceQuoteView, type SongVoiceUseView, type SongVoiceVersion } from '@obolo/shared';
@@ -1585,6 +1585,41 @@ export class DemoApi implements Api {
     this.bookRow(id);
     this.s.spellBook = (this.s.spellBook ?? []).filter((x) => x.id !== id);
     this.save();
+    return { ok: true as const };
+  }
+  // client 2026-12-09: the demo keeps room bookmarks and talks in memory only (the device copy is the real one there)
+  private demoRooms = new Map<string, RoomBookmark>();
+  private demoTalks = new Map<string, { talkAt: string; msgs: Map<string, BatiTalkMessage> }>();
+  async roomBookmarks() {
+    return [...this.demoRooms.values()];
+  }
+  async saveRoomBookmark(id: string, body: RoomBookmarkSave) {
+    const now = new Date().toISOString();
+    const old = this.demoRooms.get(id);
+    const later = (a?: string | null, b?: string | null) => (!a ? (b ?? null) : !b ? a : a > b ? a : b);
+    const row: RoomBookmark = { id, kind: body.kind, title: body.title ?? old?.title ?? null, workId: body.workId ?? old?.workId ?? null, thumb: body.thumb ?? old?.thumb ?? null, spell: body.spell ?? old?.spell ?? [], summary: body.summary ?? old?.summary ?? null, status: old?.status === 'done' || body.status === 'done' || !!body.doneAt ? 'done' : 'making', doneAt: later(old?.doneAt, body.doneAt), seenAt: later(old?.seenAt, body.seenAt), toldAt: later(old?.toldAt, body.toldAt), createdAt: old?.createdAt ?? body.createdAt ?? now, updatedAt: now };
+    this.demoRooms.set(id, row);
+    return row;
+  }
+  async dropRoomBookmark(id: string) {
+    this.demoRooms.delete(id);
+    this.demoTalks.delete(id);
+    return { ok: true as const };
+  }
+  async batiTalks() {
+    return [...this.demoTalks.entries()].map(([talkId, t]) => ({ talkId, talkAt: t.talkAt, count: t.msgs.size, lastAt: t.talkAt }));
+  }
+  async batiTalkMessages(id: string) {
+    return [...(this.demoTalks.get(id)?.msgs.values() ?? [])].sort((a, b) => a.pos - b.pos);
+  }
+  async pushBatiTalk(id: string, body: { talkAt: string; msgs: BatiTalkMessage[] }) {
+    const t = this.demoTalks.get(id) ?? { talkAt: body.talkAt, msgs: new Map() };
+    for (const m of body.msgs) t.msgs.set(m.id, m);
+    this.demoTalks.set(id, t);
+    return { saved: body.msgs.length };
+  }
+  async dropBatiTalk(id: string) {
+    this.demoTalks.delete(id);
     return { ok: true as const };
   }
 

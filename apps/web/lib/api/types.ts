@@ -105,6 +105,12 @@ export type Paid = { confirm?: MakeConfirm; /** the spell said yes to (its key i
 /** `pictures: false`: no picture in this talk at all (day 2's first talk with the newborn {bati}, client 2026-11-30) */
 export type BuddyChatOpts = { history?: { role: 'user' | 'buddy'; text: string }[]; canMake?: boolean; pictures?: boolean };
 
+/** client 2026-12-09: a magic room's bookmark on the server (apps/api/src/moon/rooms.service.ts) */
+export type RoomBookmark = { id: string; kind: string; title: string | null; workId: string | null; thumb: string | null; spell: string[]; summary: string | null; status: 'making' | 'done'; doneAt: string | null; seenAt: string | null; toldAt: string | null; createdAt: string; updatedAt: string };
+export type RoomBookmarkSave = { kind: string; title?: string | null; workId?: string | null; thumb?: string | null; spell?: string[] | null; summary?: string | null; status?: 'making' | 'done'; doneAt?: string | null; seenAt?: string | null; toldAt?: string | null; createdAt?: string | null };
+export type BatiTalkSummary = { talkId: string; talkAt: string; count: number; lastAt: string };
+export type BatiTalkMessage = { id: string; pos: number; msg: Record<string, unknown> };
+
 export interface Api {
   readonly mode: 'live' | 'demo';
   /** Entry: members and invited people get a 6-digit code; anyone else → NOT_INVITED. */
@@ -211,6 +217,15 @@ export interface Api {
   /** M-R388: ★ a kept spell (on / off) */
   starSpell(id: string, on: boolean): Promise<SavedSpell>;
   dropSpell(id: string): Promise<{ ok: true }>;
+  /** client 2026-12-09 (rooms): the magic rooms' bookmarks on the server (any device of the account) */
+  roomBookmarks(): Promise<RoomBookmark[]>;
+  saveRoomBookmark(id: string, body: RoomBookmarkSave): Promise<RoomBookmark>;
+  dropRoomBookmark(id: string): Promise<{ ok: true }>;
+  /** client 2026-12-09: {bati}'s talks kept 88 days on the server (the same talk on phone and PC) */
+  batiTalks(): Promise<BatiTalkSummary[]>;
+  batiTalkMessages(id: string): Promise<BatiTalkMessage[]>;
+  pushBatiTalk(id: string, body: { talkAt: string; msgs: BatiTalkMessage[] }): Promise<{ saved: number }>;
+  dropBatiTalk(id: string): Promise<{ ok: true }>;
   /** client 2026-11-25 (本): a new book from its spell, or the next chapter from a chapter spell (free; capped a day) */
   novelChapter(body: NovelChapterBody): Promise<BookView>;
   books(): Promise<BookView[]>;

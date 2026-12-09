@@ -2122,6 +2122,13 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
         /* no memory: no explanation */
       }
       if (first) sayT(ROOM_LINES.first);
+      // client 2026-12-09 (talkSync.ts): a room this device has lost the talk of (a new device, the talk older than 88
+      // days): 「前の話のまとめ」 from its bookmark, which also goes to {bati} as the talk so far
+      if (!c && !msgsRef.current.length && (talk.room.summary || talk.room.spell?.length)) {
+        const recap = talk.room.summary || `${roomName(talk.room)}。スペル：${talk.room.spell!.join('・')}。`;
+        setMsgs((m) => [...m, { id: uid(), who: 'bati', text: `${ROOM_LINES.recap}：${recap}` }]);
+        setTimeout(() => sayT(ROOM_LINES.recapGo), 500);
+      }
       if (c) {
         talk.carry = undefined;
         if (c.mats?.length) setMats(c.mats);

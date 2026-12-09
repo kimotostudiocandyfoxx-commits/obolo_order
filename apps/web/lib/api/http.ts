@@ -272,6 +272,27 @@ export class HttpApi implements Api {
   dropSpell(id: string) {
     return this.req<Awaited<ReturnType<Api['dropSpell']>>>('DELETE', `/moon/spellbook/${encodeURIComponent(id)}`);
   }
+  roomBookmarks() {
+    return this.req<Awaited<ReturnType<Api['roomBookmarks']>>>('GET', '/moon/rooms');
+  }
+  saveRoomBookmark(id: string, body: Parameters<Api['saveRoomBookmark']>[1]) {
+    return this.req<Awaited<ReturnType<Api['saveRoomBookmark']>>>('PUT', `/moon/rooms/${encodeURIComponent(id)}`, body);
+  }
+  dropRoomBookmark(id: string) {
+    return this.req<Awaited<ReturnType<Api['dropRoomBookmark']>>>('DELETE', `/moon/rooms/${encodeURIComponent(id)}`);
+  }
+  batiTalks() {
+    return this.req<Awaited<ReturnType<Api['batiTalks']>>>('GET', '/moon/talks');
+  }
+  batiTalkMessages(id: string) {
+    return this.req<Awaited<ReturnType<Api['batiTalkMessages']>>>('GET', `/moon/talks/${encodeURIComponent(id)}`);
+  }
+  pushBatiTalk(id: string, body: Parameters<Api['pushBatiTalk']>[1]) {
+    return this.req<Awaited<ReturnType<Api['pushBatiTalk']>>>('POST', `/moon/talks/${encodeURIComponent(id)}`, body);
+  }
+  dropBatiTalk(id: string) {
+    return this.req<Awaited<ReturnType<Api['dropBatiTalk']>>>('DELETE', `/moon/talks/${encodeURIComponent(id)}`);
+  }
   novelChapter(body: Parameters<Api['novelChapter']>[0]) {
     return this.req<Awaited<ReturnType<Api['novelChapter']>>>('POST', '/moon/novel/chapter', body);
   }

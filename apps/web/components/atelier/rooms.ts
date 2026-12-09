@@ -11,8 +11,8 @@ import type { Talk } from './shelf';
  * days. Opening a room again goes on with that work (「続き」, a variation). A room whose work finished while it was not
  * open glows in the list, and the lobby says 「〇〇ができたよ」 once.
  *
- * Talks are kept on this device (as {bati}'s talks always were): no server thread, no migration — the server already
- * reads only the history it is sent.
+ * Talks are kept on this device and, since 2026-12-09, also on the server for 88 days with a bookmark per room that
+ * stays after (talkSync.ts) — the history sent to the model is still that room's only.
  */
 
 /** the kinds that get a room (a look-up, a web picture stay in the lobby) */
@@ -32,6 +32,9 @@ export type Room = {
   seenAt?: string;
   /** the lobby has said 「〇〇ができたよ」 for this finish */
   toldAt?: string;
+  /** client 2026-12-09 (talkSync.ts): from the server's bookmark — the room's short summary and spell (a device that lost the talk goes on from them) */
+  summary?: string;
+  spell?: string[];
 };
 
 /** PROVISIONAL wording (the story chat may move the first one into the story) */
@@ -41,6 +44,9 @@ export const ROOM_LINES = {
   done: (name: string) => `「${name}」ができたよ`,
   offer: (name: string) => `「${name}」の部屋で、続きができるよ。開く？`,
   section: 'つくってるもの',
+  /** client 2026-12-09: a room whose talk this device no longer has (from the server's bookmark) */
+  recap: '前の話のまとめ',
+  recapGo: 'ここから、続きを作れるよ。どうする？',
 } as const;
 
 /** the words of the chip that opens a room (tapped, it comes back as the member's words) */

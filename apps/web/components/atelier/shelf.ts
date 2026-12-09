@@ -41,6 +41,22 @@ export function dropShelf(id: string) {
  * taken by the room once when it opens (then dropped)
  */
 export type Talk = { id: string; at: string; msgs: Msg[]; room?: import('./rooms').Room; carry?: { kind: AtelierKind; content: string; mats?: Work[] } };
+/** client 2026-12-09 (talkSync.ts): told after the talks change here (not after a sync writes them) */
+let talksListener: (() => void) | null = null;
+export function setTalksListener(fn: (() => void) | null) {
+  talksListener = fn;
+}
+const changed = () => {
+  try {
+    talksListener?.();
+  } catch {
+    /* the sync's trouble is never the talk's */
+  }
+};
+/** the sync's own write (the server's messages and rooms merged in) */
+export function replaceTalks(all: Talk[]) {
+  write(TALKS_KEY, all.slice(0, 80));
+}
 export function talks(): Talk[] {
   return read<Talk[]>(TALKS_KEY, []);
 }
@@ -50,6 +66,7 @@ export function saveTalk(t: Talk) {
   // the room's marks (its title, done / seen / told) may have been written by the job host or the lobby meanwhile
   const room = t.room || old?.room ? { ...old?.room, ...t.room } as Talk['room'] : undefined;
   write(TALKS_KEY, [{ ...t, ...(room ? { room } : {}) }, ...talks().filter((x) => x.id !== t.id)].slice(0, 60));
+  changed();
 }
 
 /** client 2026-12-09: a room's marks (title, newest work, done / seen / told), wherever it is written from */
@@ -57,6 +74,7 @@ export function patchRoom(talkId: string, patch: Partial<import('./rooms').Room>
   const all = talks();
   if (!all.some((x) => x.id === talkId && x.room)) return;
   write(TALKS_KEY, all.map((x) => (x.id === talkId && x.room ? { ...x, room: { ...x.room, ...patch } } : x)));
+  changed();
 }
 
 /** M-R253 §4: a card finished while its talk was not open (the job host) is written into the saved talk */
@@ -67,6 +85,7 @@ export function patchTalkWork(talkId: string | undefined, w: Work) {
   const msgs = t.msgs.some((m) => m.who === 'work' && m.work.id === w.id) ? t.msgs.map((m) => (m.who === 'work' && m.work.id === w.id ? { ...m, work: w } : m)) : [...t.msgs, { id: `m-${w.id}`, who: 'work' as const, work: w }];
   const room = t.room && w.status === 'ready' ? { ...t.room, workId: w.id, ...(w.title ? { title: w.title } : {}), ...(w.image || w.poster ? { thumb: (w.image || w.poster) ?? undefined } : {}), doneAt: t.room.workId === w.id && t.room.doneAt ? t.room.doneAt : new Date().toISOString() } : t.room;
   write(TALKS_KEY, all.map((x) => (x.id === t.id ? { ...x, msgs, ...(room ? { room } : {}) } : x)));
+  changed();
 }
 
 /** the talk a work was made in (by its card, or the job it waits for) */

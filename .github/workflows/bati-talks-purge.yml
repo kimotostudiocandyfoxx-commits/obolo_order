@@ -1,0 +1,41 @@
+name: Bati talks purge
+
+# docs/privacy/room-bookmarks.md: {bati}'s talks are kept 88 days on the server. Every day (04:23 JST) this removes the
+# older messages: POST /admin/bati-talks/purge?limit=5000, again while a full page was removed (at most 40 pages a run).
+# A one-off Cloud Run job with the API's own service account, so the admin token stays in Google Cloud (as mana-fx).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 19 * * *'
+
+env:
+  REGION: asia-northeast1
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+  RUNTIME_SA: ${{ vars.GCP_RUNTIME_SA || format('obolo-api-runtime@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  purge:
+    if: ${{ vars.GCP_PROJECT_ID != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Purge talks older than 88 days
+        run: |
+          API="https://obolo-api-${{ vars.GCP_PROJECT_NUMBER }}.${REGION}.run.app"
+          IMAGE=$(gcloud run services describe obolo-api --region "$REGION" --format='value(spec.template.spec.containers[0].image)')
+          SCRIPT=$(printf '%s' "const h={'x-admin-token':process.env.ADMIN_TOKEN};let total=0;for(let i=0;i<40;i++){const r=await fetch(process.env.API+'/admin/bati-talks/purge?limit=5000',{method:'POST',headers:h});const j=await r.json().catch(()=>null);if(r.status!==200){console.log('PURGE_FAIL '+r.status+' '+JSON.stringify(j));process.exit(1);}total+=j.removed;if(j.removed<5000)break;}console.log('PURGED '+total);" | base64 -w0)
+          gcloud run jobs deploy obolo-bati-talks-purge --region "$REGION" --image "$IMAGE" --service-account "$RUNTIME_SA" \
+            --set-secrets ADMIN_TOKEN=obolo-admin-token:latest \
+            --set-env-vars "^##^API=$API##SCRIPT_B64=$SCRIPT" \
+            --command node --args "^##^--input-type=module##-e##await import('data:text/javascript;base64,' + process.env.SCRIPT_B64)" \
+            --memory 512Mi --task-timeout 600 --max-retries 0 --quiet
+          gcloud run jobs execute obolo-bati-talks-purge --region "$REGION" --wait
