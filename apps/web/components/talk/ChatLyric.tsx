@@ -358,6 +358,8 @@ function Ornament({ kind, lite, align }: { kind: LyricOrnament; lite: boolean; a
 const CHAT_LYRIC_CSS = `
 .clBox { position: relative; isolation: isolate; width: fit-content; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: baseline; line-height: 1.15; font-weight: 900; font-size: calc(clamp(26px, 7.4vw, 46px) * var(--fit, 1)); letter-spacing: .02em; font-feature-settings: "palt" 1; max-width: 86vw; pointer-events: auto; }
 .clFaded { opacity: .5; font-size: calc(clamp(15px, 4vw, 24px) * var(--fit, 1)); transition: opacity .4s, font-size .4s; }
+/* round 4 (映像の質): the lines already said recede behind the focal plane — a touch of lens blur, so the stack reads as depth, not clutter */
+.clFaded:not(.clLite) { filter: blur(.6px); }
 .clName { display: block; font-family: 'M PLUS Rounded 1c', sans-serif; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; margin-bottom: 2px; -webkit-text-stroke: 0; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
 .clTok { position: relative; display: inline-block; margin: -.3em -.06em; padding: .3em .16em; white-space: nowrap; -webkit-text-stroke-width: .09em; paint-order: stroke fill; transform: rotate(var(--r, 0deg)); }
 .clW { display: inline-block; }
