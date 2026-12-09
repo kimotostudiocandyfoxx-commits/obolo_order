@@ -1,4 +1,4 @@
-import { BATI_REPLY_LENGTH, BATI_ROLE_TALK, BUDDY_MAKE_KINDS, type BuddyMakeKind, MEMORY_LINES, isTalkFace, isTalkMotion, readBeats, talkSentences, type BatiRole, type BuddyPersona, type Locale, type TalkBeat, type TalkFace, type TalkMotion } from '@obolo/shared';
+import { BATI_REPLY_LENGTH, BATI_ROLE_TALK, BUDDY_MAKE_KINDS, type BuddyMakeKind, MEMORY_LINES, isTalkFace, isTalkMotion, peelTalkLead, readBeats, talkBracketEnd, talkSentences, talkWordsOnly, type BatiRole, type BuddyPersona, type Locale, type TalkBeat, type TalkFace, type TalkMotion } from '@obolo/shared';
 import { LlmRefusalError } from './claude';
 import { BATI_CHARACTER, BATI_DANGER, BATI_SEARCH, BATI_WORRY, batiOneCallRules, batiPersonaBlock, batiSort, personaToneLines, type BatiAbilities, type BatiSelfView } from './prompts/bati';
 import { MEMORY_SUMMARY_PROMPT } from './prompts/memory';
@@ -169,13 +169,16 @@ async function answerOf(
   ]);
   const { kind } = sorted;
   if (kind === 'normal') {
-    if (sorted.want === 'make' && abilities.make && sorted.make) return { text: tidyAnswer(plain), kind, make: sorted.make };
+    // the reply reads the same system prompt, so it may open with the beats (client 2026-12-09): read, never shown
+    const said = parseTagged(plain);
+    const look = said.faces?.length ? { faces: said.faces, face: said.faces[0].face, ...(said.faces[0].motion ? { motion: said.faces[0].motion } : {}) } : {};
+    if (sorted.want === 'make' && abilities.make && sorted.make) return { text: tidyAnswer(said.body), kind, make: sorted.make, ...look };
     if (sorted.want === 'search' && abilities.search) {
       const found = await searched(llm, ctx, history);
       if (found) return found;
     }
     if (sorted.want === 'draw' && abilities.draw && sorted.draw) return { text: drawLine(ctx.locale), kind, draw: sorted.draw };
-    return { text: tidyAnswer(plain), kind };
+    return { text: tidyAnswer(said.body), kind, ...look };
   }
   const own = [
     (kind === 'worry' ? BATI_WORRY : BATI_DANGER)[ctx.locale].replaceAll('{name}', ctx.buddyName).replaceAll('{self}', selfOf(ctx)),
@@ -307,7 +310,9 @@ async function oneCallAnswer(
     }
     return { text: tidyAnswer(body) || noMoreDrawing(ctx.locale), kind };
   }
-  return { text: tidyAnswer(body, kind) || (kind === 'normal' ? tidyAnswer(raw) : fallbackAnswer(kind, ctx.locale)), kind };
+  // only beats and no words (client 2026-12-09 saw a bubble of JSON alone): a short line rather than nothing
+  const said = tidyAnswer(body, kind) || (kind === 'normal' ? tidyAnswer(raw) : fallbackAnswer(kind, ctx.locale));
+  return { text: said || (ctx.locale === 'en' ? 'Hmm, say that once more?' : 'うーん、うまく言えなかった。もう一回、聞いてみて！'), kind };
 }
 
 function noMoreDrawing(locale: 'ja' | 'en'): string {
@@ -322,9 +327,33 @@ const TAG = /^\s*(?:\[\s*(normal|worry|danger|search|draw)\s*\][ \t]*([^\r\n]*)|
  * "[draw] <what to draw>" for a picture (both ordinary).
  */
 export function parseTagged(input: string): { kind: BuddyAnswerKind; body: string; want?: 'search' | 'draw' | 'make'; draw?: string; make?: BuddyMakeKind; face?: TalkFace; motion?: TalkMotion; faces?: TalkBeat[] } {
-  const { face, motion, faces, rest: raw } = readFaceTag(input);
+  // client 2026-12-09: the beats and the kind come in any order ("[normal][{…}]" too) — every lead is taken off, the
+  // words never start with them
+  let cur = input;
+  let face: TalkFace | undefined;
+  let motion: TalkMotion | undefined;
+  let faces: TalkBeat[] | undefined;
+  let kind: ReturnType<typeof parseKind> | null = null;
+  for (let i = 0; i < 5; i++) {
+    const before = cur;
+    const f = readFaceTag(cur);
+    face ??= f.face;
+    motion ??= f.motion;
+    faces ??= f.faces;
+    cur = f.rest;
+    if (!kind) {
+      const k = parseKind(cur);
+      if (k.tagged) {
+        kind = k;
+        cur = k.body;
+        continue;
+      }
+    }
+    if (cur === before) break;
+  }
+  const { tagged: _tagged, ...k } = kind ?? { kind: 'normal' as BuddyAnswerKind, body: '', tagged: false };
   const look = { ...(face ? { face } : {}), ...(motion ? { motion } : {}), ...(faces ? { faces } : {}) };
-  return { ...parseKind(raw), ...look };
+  return { ...k, body: cur.trim(), ...look };
 }
 
 // M-R234/M-R235: "{smile hop}" before the kind on the first line — the expression, then (optionally) the reaction
@@ -332,19 +361,20 @@ const FACE_TAG = /^\s*\{\s*([a-z]+)(?:[\s,/、]+([a-z]+))?\s*\}[ \t]*/i;
 
 /** "{smile hop}[normal]…" → the face, the motion and the rest (an unknown word is dropped; no tag = nothing) */
 export function readFaceTag(raw: string): { face?: TalkFace; motion?: TalkMotion; faces?: TalkBeat[]; rest: string } {
-  // M-R238: the sentences' beats as a JSON array: [{"e":"smile","m":"hop"},{"e":"sad"}][normal]…
-  const lead = /^\s*\[\s*\{/.exec(raw);
+  // M-R238: the sentences' beats as a JSON array: [{"e":"smile","m":"hop"},{"e":"sad"}][normal]… (client 2026-12-09:
+  // found by its matching bracket, so "} ]" or a line break inside it, or a ```json fence round it, is still taken off)
+  const lead = /^\s*(?:```[a-z]*\s*)?(?=\[\s*\{)/i.exec(raw);
   if (lead) {
-    const end = raw.indexOf('}]');
+    const at = lead[0].length;
+    const end = talkBracketEnd(raw, at);
     if (end > 0) {
-      const json = raw.slice(lead.index, end + 2);
       let beats: TalkBeat[] | null = null;
       try {
-        beats = readBeats(JSON.parse(json), 99);
+        beats = readBeats(JSON.parse(raw.slice(at, end + 1)), 99);
       } catch {
         beats = null;
       }
-      const rest = raw.slice(end + 2).replace(/^[ \t]*/, '');
+      const rest = raw.slice(end + 1).replace(lead[0].includes('`') ? /^\s*(```[ \t]*)?/ : /^[ \t]*/, '');
       if (!beats) return { rest };
       return { face: beats[0].face, ...(beats[0].motion ? { motion: beats[0].motion } : {}), faces: beats, rest };
     }
@@ -361,24 +391,24 @@ export function readFaceTag(raw: string): { face?: TalkFace; motion?: TalkMotion
 // R12: "[make art] …" — a request to make a work (the kind in the tag)
 const MAKE_TAG = /^\s*\[\s*make[\s:：-]*([a-z]+)\s*\][ \t]*([^\r\n]*)(?:\r?\n|$)/i;
 
-function parseKind(raw: string): { kind: BuddyAnswerKind; body: string; want?: 'search' | 'draw' | 'make'; draw?: string; make?: BuddyMakeKind } {
+function parseKind(raw: string): { kind: BuddyAnswerKind; body: string; want?: 'search' | 'draw' | 'make'; draw?: string; make?: BuddyMakeKind; tagged: boolean } {
   const mk = MAKE_TAG.exec(raw);
   if (mk) {
     const make = makeKindOf(mk[1]);
     const body = `${mk[2]}\n${raw.slice(mk[0].length)}`.trim();
-    return make ? { kind: 'normal', body, want: 'make', make } : { kind: 'normal', body };
+    return make ? { kind: 'normal', body, want: 'make', make, tagged: true } : { kind: 'normal', body, tagged: true };
   }
   const m = TAG.exec(raw);
-  if (!m) return { kind: 'normal', body: raw.trim() };
+  if (!m) return { kind: 'normal', body: raw.trim(), tagged: false };
   const tag = (m[1] ?? m[3]).toLowerCase();
   const line = m[2] ?? '';
   const rest = raw.slice(m[0].length);
-  if (tag === 'search') return { kind: 'normal', body: `${line}\n${rest}`.trim(), want: 'search' };
+  if (tag === 'search') return { kind: 'normal', body: `${line}\n${rest}`.trim(), want: 'search', tagged: true };
   if (tag === 'draw') {
     const draw = cleanDraw(line);
-    return draw ? { kind: 'normal', body: rest.trim(), want: 'draw', draw } : { kind: 'normal', body: rest.trim() };
+    return draw ? { kind: 'normal', body: rest.trim(), want: 'draw', draw, tagged: true } : { kind: 'normal', body: rest.trim(), tagged: true };
   }
-  return { kind: tag as BuddyAnswerKind, body: `${line}\n${rest}`.trim() };
+  return { kind: tag as BuddyAnswerKind, body: `${line}\n${rest}`.trim(), tagged: true };
 }
 
 /**
@@ -400,30 +430,20 @@ export class TaggedSplitter {
   push(piece: string) {
     if (this.kind === null) {
       this.head += piece;
-      // the expression tag comes first: wait for its closing brace, then read on without it
-      if (/^\s*\{/.test(this.head)) {
-        if (!this.head.includes('}') && this.head.length < 40) return;
-        const f = readFaceTag(this.head);
-        this.face = f.face;
-        this.motion = f.motion;
-        this.head = f.rest;
-      } else if (/^\s*\[\s*(\{|$)/.test(this.head)) {
-        // the beats' JSON array (M-R238): wait for its end
-        if (!this.head.includes('}]') && this.head.length < 600) return;
-        const f = readFaceTag(this.head);
-        this.face = f.face;
-        this.motion = f.motion;
-        this.faces = f.faces;
-        this.head = f.rest;
-      }
-      const nl = this.head.indexOf('\n');
-      // no tag at all after a few words: it is an ordinary answer ("[draw] …" waits for its whole first line)
-      if (nl < 0 && (this.head.length < 24 || (/^\s*\[?\s*draw/i.test(this.head) && this.head.length < 400))) return;
+      // the expression tag / the beats' JSON array (M-R238) / the kind come first, in any order: wait until each one
+      // that has begun is closed (client 2026-12-09: a half array must never reach the screen)
+      const pe = peelTalkLead(this.head);
+      if (pe.state === 'open' && this.head.length < 1200) return;
+      const after = pe.rest;
+      // no tag at all after a few words: it is an ordinary answer ("[draw] …" / "[make …]" wait for their whole line)
+      if (!pe.kind && !after.includes('\n') && (after.length < 24 || (/^\s*\[?\s*(draw|make)/i.test(after) && after.length < 400))) return;
       const p = parseTagged(this.head);
       this.kind = p.kind;
       this.want = p.want;
-      const m = TAG.exec(this.head);
-      const rest = m ? `${p.want === 'draw' ? '' : (m[2] ?? '')}${this.head.slice(m[0].length)}` : this.head;
+      this.face = p.face;
+      this.motion = p.motion;
+      this.faces = p.faces;
+      const rest = p.body + (/\s*$/.exec(this.head)?.[0] ?? '');
       this.head = '';
       if (this.kind === 'normal' && this.want !== 'search' && this.want !== 'make') this.feed(rest);
       return;
@@ -438,6 +458,14 @@ export class TaggedSplitter {
       return;
     }
     this.held += piece;
+    // a lead that comes after the kind ("[normal]\n[{…}]") is taken off too, once it is whole
+    const pe = peelTalkLead(this.held);
+    if (pe.state === 'open' && this.held.length < 1200) return;
+    if (pe.beats && !this.faces) {
+      const b = readBeats(pe.beats, 99);
+      if (b) (this.faces = b), (this.face ??= b[0].face);
+    }
+    this.held = pe.rest;
     if (this.held.length < 24 && !/[。！？!?]/.test(this.held)) return;
     this.flowing = true;
     const out = tidyAnswer(this.held);
@@ -450,7 +478,8 @@ const EMOJI = /\p{Extended_Pictographic}/gu;
 
 /** the habits the prompt alone did not stop: the research opener, emoji, 薬 in a refusal */
 export function tidyAnswer(text: string, kind: BuddyAnswerKind = 'normal'): string {
-  let t = text.trim().replace(/^(宇宙じゅうの記録を)?(しら|調)べ(て(み|き)た|たら)(よ|ら|けど)?[！!、。]?\s*/, '').replace(/^宇宙じゅうの記録[^。！!]*[。！!]\s*/, '');
+  // client 2026-12-09: whatever path the words came by, a lead of beats / tags never stays at their front
+  let t = talkWordsOnly(text).trim().replace(/^(宇宙じゅうの記録を)?(しら|調)べ(て(み|き)た|たら)(よ|ら|けど)?[！!、。]?\s*/, '').replace(/^宇宙じゅうの記録[^。！!]*[。！!]\s*/, '');
   // no emoji at all (story chat, after generation test 1)
   t = t.replace(EMOJI, '').replace(/\uFE0F/g, '');
   if (kind !== 'normal' && /薬/.test(t)) return '';

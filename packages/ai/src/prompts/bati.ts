@@ -133,8 +133,8 @@ export interface BatiAbilities {
  * (「魔法で作って欲しい」 after asking for a whale picture) is that earlier kind.
  */
 export const BATI_MAKE_RULE = {
-  ja: `- [make 種類]：この画面で作品を作ってほしい頼み。種類は art（絵・画像・イラスト・アートを作って／描いて／ほしい）、song（曲・歌・音楽）、video（映像・動画・MV・ムービー）、novel（本・小説・物語・お話）、game（ゲーム）、voice（コロリン）、radio（ラジオ）のどれか一つ（例：[make art]）。前の会話の頼みの続き（「魔法で作って」「それ作って」「やっぱり作って」）も、前に頼まれた種類で [make …] にする。2行目に、短い一言だけ（作るのは画面の魔法。「作ったよ」「作り始めた」とは言わない）。あるものを見たい・探したいだけ（「〜の絵を見せて」「〜の写真ある？」「〜ってどんな見た目？」）は [make] にしない。[make] は [draw] より先。`,
-  en: `- [make <kind>]: the user asks this screen to MAKE a work. kind is one of art (a picture / image / illustration to make or draw), song (a song, music), video (a video, MV), novel (a book, a story), game, voice (a コロリン), radio (e.g. [make art]). A follow-up that refers back to an earlier request ("make it with magic", "make that") takes the earlier kind. From the second line one short sentence only (the screen makes it; never say it is made or started). Only wanting to SEE an existing picture is not [make]. [make] comes before [draw].`,
+  ja: `- [make 種類]：この画面で作品を作ってほしい頼み。種類は art（絵・画像・イラスト・アートを作って／描いて／ほしい）、song（曲・歌・音楽）、video（映像・動画・MV・ムービー）、novel（本・小説・物語・お話）、game（ゲーム）、voice（コロリン）、radio（ラジオ）のどれか一つ（例：[make art]）。前の会話の頼みの続き（「魔法で作って」「それ作って」「やっぱり作って」）も、前に頼まれた種類で [make …] にする。2行目に、短い一言だけ（作るのは画面の魔法。「作ったよ」「作り始めた」とは言わない）。あるものを見たい・探したいだけ（「〜の絵を見せて」「〜の写真ある？」「〜ってどんな見た目？」「ネットから画像を出して」「画像を作るんじゃなくて、〜の画像を見たい」）は [make] にしない。作ってほしい時（作って・描いて・魔法で・アートにして）だけ [make]。[make] は [draw] より先。`,
+  en: `- [make <kind>]: the user asks this screen to MAKE a work. kind is one of art (a picture / image / illustration to make or draw), song (a song, music), video (a video, MV), novel (a book, a story), game, voice (a コロリン), radio (e.g. [make art]). A follow-up that refers back to an earlier request ("make it with magic", "make that") takes the earlier kind. From the second line one short sentence only (the screen makes it; never say it is made or started). Only wanting to SEE an existing picture ("show me a photo of…", "get pictures from the web", "not make, I want to see…") is not [make]; [make] only when the user wants something MADE (make / draw / with magic / turn it into art). [make] comes before [draw].`,
 } as const;
 
 /**
@@ -188,7 +188,7 @@ export function batiOneCallRules(locale: 'ja' | 'en', can: BatiAbilities = {}): 
     else extra.push('- 今日は、もう調べものはできない。事実の質問も [normal] で、知っていることだけで答え、確かでなければ「よくわからなかった」と言う。');
     if (can.draw)
       extra.push(
-        '- [draw]：「〜の絵を見せて」「〜を描いて」「〜ってどんな見た目？」など、絵を見たい時。1行目に [draw] と、描くものを英語で短く（12語まで、子ども向けで安全な内容）同じ行に書く（例：[draw] a giant panda eating bamboo in a forest）。2行目から、絵をわたす一言を1文で（例：パンダの絵を描いてみたよ！）。',
+        '- [draw]：「〜の絵を見せて」「〜を描いて」「〜ってどんな見た目？」など、絵を見たい時（「ネットから」「本物の写真」「実際の」写真を見たい時は [draw] にしない：[search]）。1行目に [draw] と、描くものを英語で短く（12語まで、子ども向けで安全な内容）同じ行に書く（例：[draw] a giant panda eating bamboo in a forest）。2行目から、絵をわたす一言を1文で（例：パンダの絵を描いてみたよ！）。',
       );
     else if (can.drawOff === 'talk') extra.push('- この話では、絵や写真は出さない（[draw] は使わない）。見た目を聞かれたら [normal] で、言葉でわかりやすく伝える。');
     else if (can.drawOff !== 'unasked') extra.push('- 今日は、もう絵を描けない。絵を頼まれたら [normal] で「今日は、もう絵を描けないんだ。また明日ね」とやさしく答える。');
@@ -225,7 +225,7 @@ export function batiSort(can: BatiAbilities = {}): string {
     extra.push('"draw: <what to draw, short child-safe English>": inside "normal", the child wants to see a picture (〜の絵を見せて / 〜を描いて / 〜ってどんな見た目？), e.g. draw: a giant panda eating bamboo. Never real people, scary or grown-up pictures (those are normal).');
   if (can.make)
     extra.push(
-      '"make <kind>": inside "normal", the child asks this screen to MAKE a work — kind is one of art (a picture / image / illustration to make or draw: 画像を作って, 絵を描いて, イラストほしい), song (曲 / 歌 / 音楽), video (動画 / 映像 / MV), novel (本 / 小説 / 物語), game (ゲーム), voice (コロリン), radio (ラジオ), e.g. make art. A follow-up that refers back to an earlier request in the conversation (魔法で作って欲しい, それ作って) takes the earlier kind. Only wanting to see or find an existing picture (〜の絵を見せて / 〜の写真ある？) is not make. make comes before draw.',
+      '"make <kind>": inside "normal", the child asks this screen to MAKE a work — kind is one of art (a picture / image / illustration to make or draw: 画像を作って, 絵を描いて, イラストほしい), song (曲 / 歌 / 音楽), video (動画 / 映像 / MV), novel (本 / 小説 / 物語), game (ゲーム), voice (コロリン), radio (ラジオ), e.g. make art. A follow-up that refers back to an earlier request in the conversation (魔法で作って欲しい, それ作って) takes the earlier kind. Only wanting to see or find an existing picture (〜の絵を見せて / 〜の写真ある？ / ネットから画像を出して / 画像を作るんじゃなくて〜の画像を見たい) is not make; make only when the child wants something made (作って / 描いて / 魔法で). A real photo from the web (ネットから / 本物の写真) is search, not draw. make comes before draw.',
     );
   if (!extra.length) return BATI_SORT;
   return `${BATI_SORT}\n${extra.join('\n')}\nworry and danger always come before search${can.make ? ', make' : ''} and draw.`;

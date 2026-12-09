@@ -555,7 +555,7 @@ export interface Api {
   /** the small chibi NEO (M-R155/M-R161), drawn once per look */
   lookChibi(): Promise<Me>;
   /** 〔🖼 絵で見る〕 under one of Bati's answers (null = none found) */
-  buddyPicture(question: string, answer?: string): Promise<{ picture: BuddyPicture | null }>;
+  buddyPicture(question: string, answer?: string, max?: number): Promise<{ picture: BuddyPicture | null; pictures?: BuddyPicture[] }>;
   /** 〔🧭 スペルコンパス〕: a picture / a song clip / a YouTube link → spell cards */
   compass(body: { kind: 'art' | 'song'; focus?: string; media?: { mime: string; data: string }; url?: string }): Promise<{ cards: CompassCard[] }>;
   /** 天王星 〔✒️ 書く〕: said → spell cards (free) / cards → a short story (mana) */

@@ -94,9 +94,11 @@ export class BuddyController {
   @Post('picture')
   @HttpCode(200)
   async picture(@UserId() userId: string, @Body() body: unknown) {
-    const { question, answer } = parseBody(BuddyPictureBody, body);
+    const { question, answer, max } = parseBody(BuddyPictureBody, body);
     await rateLimit(this.kv, `buddy-pic:${userId}`, 10, 60);
-    return { picture: await this.pictures.find(userId, question, answer) };
+    // client 2026-12-09: 「〜の画像を見たい」 asks for a row (max 4); 〔🖼 絵で見る〕 still one
+    const pictures = await this.pictures.findMany(userId, question, answer, max ?? 1);
+    return { picture: pictures[0] ?? null, pictures };
   }
 
   /** 〔🧭 スペルコンパス〕: a picture / a song clip / a YouTube link → spell cards (nothing kept, no mana) */

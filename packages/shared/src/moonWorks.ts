@@ -306,6 +306,8 @@ export const MOON_LINES = {
   plan: 'じゃあ、こういうスペルになるね。',
   replan: 'スペルを、こう変えたよ。',
   confirm: 'このスペルで作る？　それとも、どこか変える？',
+  /** client 2026-12-09: asked once when the answer was unclear — the next answer that changes nothing casts (PROVISIONAL) */
+  confirmOnce: 'このスペルのまま作る？　変えたいところがあったら、そこだけ言ってね。',
   tapHint: '外したいなら、「{tag}は外して」って言ってね。',
   start: 'よし、作るね！',
   noMana: 'ごめん、マナが{short}たりないみたい。',
