@@ -95,10 +95,11 @@ export function CineFx({ grade, tier, rays, flare, x, headY, k, reduced }: { gra
 const GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>").replace(/%2523/g, '%23')}")`;
 
 const CINE_CSS = `
-.cineRays { position: absolute; top: -12%; width: 130%; height: 92%; transform: translateX(-50%); mix-blend-mode: screen; pointer-events: none;
-  background: repeating-conic-gradient(from 168deg at 50% 0%, transparent 0deg 3deg, color-mix(in srgb, var(--ray) 90%, transparent) 3.6deg 5deg, transparent 6deg 9deg);
+.cineRays { position: absolute; top: -12%; width: min(130%, 820px); height: 92%; transform: translateX(-50%); mix-blend-mode: screen; pointer-events: none;
+  background: repeating-conic-gradient(from 166deg at 50% 0%, transparent 0deg 4deg, color-mix(in srgb, var(--ray) 75%, transparent) 5deg 6.5deg, transparent 8deg 13deg),
+    repeating-conic-gradient(from 171deg at 46% 0%, transparent 0deg 7deg, color-mix(in srgb, var(--ray) 55%, transparent) 8.5deg 11deg, transparent 13deg 19deg);
   -webkit-mask-image: radial-gradient(ellipse 48% 100% at 50% 0%, #000 0%, rgba(0,0,0,.55) 45%, transparent 82%); mask-image: radial-gradient(ellipse 48% 100% at 50% 0%, #000 0%, rgba(0,0,0,.55) 45%, transparent 82%);
-  filter: blur(2px); animation: cineRaysIn 1.1s ease-out both; }
+  filter: blur(5px); animation: cineRaysIn 1.1s ease-out both; }
 .cineRaysMove { animation: cineRaysIn 1.1s ease-out both, cineRaysSway 7s 1.1s ease-in-out infinite alternate; }
 @keyframes cineRaysIn { from { opacity: 0; } }
 @keyframes cineRaysSway { from { transform: translateX(-50%) rotate(-2.5deg); } to { transform: translateX(-50%) rotate(2.5deg); } }
