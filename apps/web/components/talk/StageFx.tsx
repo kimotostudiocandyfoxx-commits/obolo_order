@@ -1,7 +1,7 @@
 'use client';
 
 import { TALK_REACTION_LABEL, TALK_REACTIONS, type TalkReactionKind } from '@obolo/shared';
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 /**
  * client 2026-12-09 — the stage's small overlays (phase 1 of the chat quality push):
@@ -112,8 +112,26 @@ export function ReactionBurst({ r, k, name, x = 0.5 }: { r: TalkReactionKind; k:
 /** the art pack's manga lettering (ドン / キラーン / ズコー …): slammed in by the speaker, a tilt, gone in ~1.4 s */
 export function LetterSlam({ src, screen, x, k, delay = 0, reduced }: { src: string; screen: boolean; x: number; k: string; delay?: number; reduced?: boolean }) {
   const tilt = (k.length % 2 ? -1 : 1) * (4 + (k.length % 5));
+  // client 2026-12-09 (R73 fixes): the lettering never lands on the words being said — it sits just below the newest
+  // line (over the speakers' upper bodies), or above it when there is no room below
+  const ref = useRef<HTMLDivElement>(null);
+  const [top, setTop] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const host = el?.offsetParent as HTMLElement | null;
+    if (!el || !host) return;
+    const hr = host.getBoundingClientRect();
+    const words = [...document.querySelectorAll<HTMLElement>('[data-lyric-age="0"], [data-testid="chat-lyric"]')]
+      .map((n) => n.getBoundingClientRect())
+      .filter((r) => r.width > 4 && r.height > 4 && r.bottom > hr.top && r.top < hr.bottom);
+    if (!words.length) return;
+    const last = words.reduce((m, r) => (r.bottom > m.bottom ? r : m));
+    const lh = Math.min(hr.width * 0.56, 360) * 0.42;
+    const below = last.bottom - hr.top + 6;
+    setTop(below + lh < hr.height * 0.78 ? below : Math.max(8, last.top - hr.top - lh - 6));
+  }, [k]);
   return (
-    <div key={k} aria-hidden className="pointer-events-none absolute z-[26] -translate-x-1/2" style={{ left: `${Math.min(0.7, Math.max(0.3, x)) * 100}%`, top: '36%', width: 'min(64%, 420px)', mixBlendMode: screen ? 'screen' : 'normal' }} data-testid="letter-slam">
+    <div key={k} ref={ref} aria-hidden className="pointer-events-none absolute z-[26] -translate-x-1/2" style={{ left: `${Math.min(0.7, Math.max(0.3, x)) * 100}%`, top: top == null ? '52%' : top, width: 'min(56%, 360px)', mixBlendMode: screen ? 'screen' : 'normal' }} data-testid="letter-slam">
       <style href="stage-fx" precedence="default">
         {STAGE_FX_CSS}
       </style>

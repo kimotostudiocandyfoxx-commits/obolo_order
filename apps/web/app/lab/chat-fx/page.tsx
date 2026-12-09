@@ -88,7 +88,7 @@ function Lab({ q }: { q: URLSearchParams }) {
   const cut = q.get('cut') as ComicCutKind | null;
   if (cut && (COMIC_CUTS as readonly string[]).includes(cut))
     return (
-      <main className="relative mx-auto min-h-svh max-w-[820px] overflow-hidden bg-[#070a22]" data-testid="chat-fx-lab">
+      <main className="relative min-h-svh overflow-hidden bg-[#070a22]" data-testid="chat-fx-lab">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/talk/bg-moon.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />
         <ChatFxLayer shot={{ kind: 'cut', style: 'comic', comic: cut, key: cut, who: { name: 'ハル', face: null, stand: q.get('face') ?? '/talk/friend/surprised-pose.webp' }, words: q.get('w') ?? 'ずこーーー！', colour: q.get('c') ?? '#ffb547' }} onDone={() => undefined} />

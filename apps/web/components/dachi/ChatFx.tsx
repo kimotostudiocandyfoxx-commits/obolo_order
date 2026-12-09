@@ -219,7 +219,7 @@ export function ChatFxLayer({ shot, onDone }: { shot: FxShot | null; onDone: () 
     <div className="absolute inset-x-0 top-0 z-[30] h-[min(56svh,520px)] motion-reduce:hidden" onClick={onDone} data-testid="chat-fx" data-shot={shot.kind === 'cut' ? `cut-${shot.style}` : 'drama'}>
       <style>{FX_CSS}</style>
       {shot.kind === 'cut' && shot.style === 'anime' && (
-        <AnimeCutIn out={out} name={shot.who.name} face={shot.who.stand ?? shot.who.face} bust band={shot.band} colour={shot.colour} words={shot.words} wordsKey={shot.key} wordsRef={words} style={{ top: '22%', left: 0, right: 0, height: 190, zIndex: 31 }} testId="chat-cutin" />
+        <AnimeCutIn out={out} name={shot.who.name} face={shot.who.stand ?? shot.who.face} bust band={shot.band} colour={shot.colour} words={shot.words} wordsKey={shot.key} wordsRef={words} style={{ top: '22%', left: '50%', width: 'min(100%, 720px)', translate: '-50% 0', height: 190, zIndex: 31 }} testId="chat-cutin" />
       )}
       {shot.kind === 'cut' && shot.style === 'comic' && <ComicCut shot={shot} out={out} />}
       {shot.kind === 'drama' && <DramaShot shot={shot} out={out} />}
@@ -248,11 +248,11 @@ function ComicCut({ shot, out }: { shot: Extract<FxShot, { kind: 'cut' }>; out: 
   const img = (st: React.CSSProperties, anim: string) =>
     face ? (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={face} alt="" className="absolute w-auto max-w-none object-contain" style={{ animation: anim, ...st, ...(bust ? { height: '240%', top: '-8%', bottom: 'auto' } : {}) }} />
+      <img src={face} alt="" className="absolute w-auto max-w-none object-contain" style={{ animation: anim, ...st, ...(bust ? { height: '290%', top: '-11%', bottom: 'auto' } : {}) }} />
     ) : null;
   const frame = 'absolute inset-0 overflow-hidden rounded-[6px] border-[3px] border-[#1a2350]';
   return (
-    <div className="absolute inset-x-3 top-[20%] h-[170px]" style={{ animation: out ? 'cfx-out .35s ease-in both' : 'cfx-in .32s cubic-bezier(.2,1.6,.4,1) both' }} data-testid="chat-cutin-comic" data-comic={kind}>
+    <div className="absolute top-[20%] h-[170px]" style={{ left: '50%', width: 'min(calc(100% - 24px), 560px)', translate: '-50% 0', animation: out ? 'cfx-out .35s ease-in both' : 'cfx-in .32s cubic-bezier(.2,1.6,.4,1) both' }} data-testid="chat-cutin-comic" data-comic={kind}>
       {kind === 'panel' && (
         <div className={frame} style={{ rotate: '-3deg', background: `repeating-conic-gradient(from 0deg at 30% 50%, ${c} 0deg 6deg, #fff8e6 6deg 12deg)`, boxShadow: '6px 6px 0 #1a2350' }}>
           {img({ bottom: 0, left: '6%', height: '118%' }, 'cfx-boing .6s .1s cubic-bezier(.2,1.8,.4,1) both')}

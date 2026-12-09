@@ -61,7 +61,7 @@ import { greetPeople, lastOpened, markOpened, shouldGreet } from '@/lib/talk/gre
 /** this device: '0' = the words of a member who is not recorded go without the cute voice */
 const CUTE_KEY = 'obolo.dachi.cuteVoice';
 const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
-const CHAR_NAME: Record<string, string> = { kimorin: 'KIMORIN⭐︎', mikie: 'MIKIE⭐︎DRILL' };
+const CHAR_NAME: Record<string, string> = { kimorin: 'KIMORIN⭐︎', mikie: 'MIKIE⭐︎DRILL', misako: 'MISAKO⭐︎' };
 const POLL_MS = 15_000;
 
 export type DachiThreadProps = {

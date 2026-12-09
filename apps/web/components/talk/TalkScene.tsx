@@ -1411,6 +1411,9 @@ export function TalkScene({
     }
     const pb = B ? byId.get(B) : undefined;
     if (!sb || !pb || !B) return null;
+    // client 2026-12-09 (R73 fixes): a group of three or more never hides anyone for a two-person cut — the speaker zoom
+    // (forward and centred, the others aside and dimmed) does the work, so nobody vanishes from the stage mid-talk
+    if (row.filter((p) => !p.self).length >= 2) return null;
     const aLeft = sa.x < sb.x;
     for (const p of row) if (p.id !== A && p.id !== B) out[p.id] = { x: spots.get(p.id)!.x, scale: 1, hide: true };
     if (shot === 'side') {
@@ -1482,6 +1485,25 @@ export function TalkScene({
         if (!fixed) Object.assign(f, { s: 1, tx: 0 });
       }
     }
+    // client 2026-12-09 (R73 fixes): in a ダチ group talk nobody is pushed out of the frame by a close-up — the camera
+    // eases back until every member facing you stands fully inside the screen (the speaker zoom does the emphasis)
+    if (isGroup && !backRow.length && f.s > 1) {
+      const outside = (sc: number, tx: number) =>
+        row.some((p) => {
+          if (p.back || p.offstage || !p.look || p.self) return false;
+          const sp = spots.get(p.id);
+          if (!sp) return false;
+          const cx = (sp.x * w - f.ox) * sc + f.ox + tx;
+          const half = sp.h * (p.scale ?? 1) * 0.2 * sc;
+          return cx - half < 0 || cx + half > w;
+        });
+      const towards = (sc: number) => (w / 2 - f.ox) * CAMERA.center * (sc > 1 ? 1 : 0);
+      while (f.s > 1 && outside(f.s, f.tx)) {
+        f.s = Math.max(1, f.s - 0.04);
+        f.tx = towards(f.s);
+      }
+      if (f.s <= 1.001) Object.assign(f, { s: 1, tx: 0 });
+    }
     void C;
     // a new speaker (or the reaction after a question): a cut; else the camera moves
     f.ms = shotChanged && (dir!.cut || phase === 'after') ? 0 : shot === 'push' ? CAMERA.two.ms : C.ms;
@@ -1532,7 +1554,29 @@ export function TalkScene({
     camOrigin.current = { x: f.x, y: f.y };
     const mine = !!byId.get(cam)?.self;
     if (mine && backSelf) return { s: 1.05, tx: (w / 2 - f.x) * 0.15 };
-    return { s: CAMERA.two.scale + 0.04, tx: (w / 2 - f.x) * 0.55 };
+    const s = CAMERA.two.scale + 0.04;
+    let tx = (w / 2 - f.x) * 0.55;
+    // client 2026-12-09 (R73 fixes): in a group the pan toward the speaker never pushes anyone facing you (or your own
+    // back) off the screen — the pan is clamped so every figure stays inside
+    if (isGroup) {
+      const xs = row
+        .filter((p) => !p.back && !p.offstage)
+        .flatMap((p) => {
+          const sp = spots.get(p.id);
+          if (!sp) return [];
+          const half = p.self ? w * 0.06 : sp.h * (p.scale ?? 1) * 0.2;
+          return [{ l: (sp.x * w - half - f.x) * s + f.x, r: (sp.x * w + half - f.x) * s + f.x }];
+        });
+      if (xs.length) {
+        const lo = Math.min(...xs.map((x) => x.l));
+        const hi = Math.max(...xs.map((x) => x.r));
+        const m = w * 0.02;
+        const minTx = w - m - hi;
+        const maxTx = m - lo;
+        tx = minTx > maxTx ? (minTx + maxTx) / 2 : Math.max(minTx, Math.min(maxTx, tx));
+      }
+    }
+    return { s, tx };
   })();
   const camO = camOrigin.current ?? { x: w / 2, y: stageH * 0.4 };
   const placeCam = (() => {
@@ -1611,6 +1655,15 @@ export function TalkScene({
       onPointerUp={onUp}
       onPointerCancel={() => (press.current = null)}
       onWheel={onWheel}
+      // client 2026-12-09 (R73 fixes): the stage never scrolls — a focus or scrollIntoView inside it (an effect, the
+      // lyric log) slid this overflow-hidden box ~300 px left and ~470 px up in landscape, pushing people off the screen
+      onScroll={(e) => {
+        const el = e.currentTarget;
+        if (el.scrollTop || el.scrollLeft) {
+          el.scrollTop = 0;
+          el.scrollLeft = 0;
+        }
+      }}
       // the shot now (review drivers wait for one to photograph it): its name, whom it is on, and whether the angle drew
       data-shot={shot ?? undefined}
       data-shot-on={shotOn ?? undefined}

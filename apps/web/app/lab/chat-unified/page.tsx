@@ -22,7 +22,19 @@ export default function ChatUnifiedLab() {
         }
         await api.befriendInviter().catch(() => null);
         // the demo's MIKIE⭐︎DRILL thread opens with an Obolo Order member (the lab marks this demo member as one)
-        const demo = api as unknown as { s?: { users: Record<string, { orderedAt?: string | null }>; sessions: Record<string, string> }; save?: () => void };
+        const demo = api as unknown as { s?: { users: Record<string, { orderedAt?: string | null }>; sessions: Record<string, string>; reviewDachi?: { id: string; name: string; recent: number; lastAt: string | null }[] }; save?: () => void };
+        // a group of four (the member, KIMORIN⭐︎, MIKIE⭐︎DRILL, MISAKO⭐︎): MIKIE and MISAKO opened to this demo member as ダチ
+        if (demo.s) {
+          const have = new Set((demo.s.reviewDachi ?? []).map((d) => d.id));
+          const add = [
+            { id: 'mikie', name: 'MIKIE⭐︎DRILL', recent: 1, lastAt: null },
+            { id: 'misako', name: 'MISAKO⭐︎', recent: 1, lastAt: null },
+          ].filter((d) => !have.has(d.id));
+          if (add.length) {
+            demo.s.reviewDachi = [...(demo.s.reviewDachi ?? []), ...add];
+            demo.save?.();
+          }
+        }
         const meId = demo.s?.sessions[tokenStore.get() ?? ''];
         if (demo.s && meId && demo.s.users[meId] && !demo.s.users[meId].orderedAt) {
           demo.s.users[meId].orderedAt = new Date().toISOString();
@@ -32,7 +44,7 @@ export default function ChatUnifiedLab() {
         let g = groups.find((x) => x.name === '月の会');
         if (!g) {
           // MIKIE⭐︎DRILL is asked in when her thread is open to this member; KIMORIN⭐︎ always
-          g = await api.createDachiGroup({ name: '月の会', memberIds: ['kimorin', 'mikie'] }).catch(() => api.createDachiGroup({ name: '月の会', memberIds: ['kimorin'] }));
+          g = await api.createDachiGroup({ name: '月の会', memberIds: ['kimorin', 'mikie', 'misako'] }).catch(() => api.createDachiGroup({ name: '月の会', memberIds: ['kimorin', 'mikie'] }));
         }
         const go = new URLSearchParams(window.location.search).get('go');
         const to = go === 'group' ? `/moon?tab=dachi&group=${g.id}` : go === 'kimorin' ? '/moon?tab=dachi&dachi=kimorin' : go === 'dachi' ? '/moon?tab=dachi&dachi=demo-inviter' : go === 'bati' ? '/moon' : null;
