@@ -56,18 +56,57 @@ export function planOf(kind: AtelierKind, v: SpellView): Plan {
   return { kind, tags: v.tags, added: v.added, removed: v.removed, genre, words: (about.length ? spellWords(about) : spellWords(v.tags)).slice(0, 60) };
 }
 
-const YES_WORDS = ['このスペルで作って', 'このスペルで', 'これで作って', 'それで作って', 'おねがいします', 'お願いします', 'おねがい', 'お願い', 'よろしく', 'オッケー', 'おっけー', 'オーケー', 'ok', 'okay', 'おけ', 'いいよ', 'いいね', 'いいです', 'うん', 'はい', 'それで', 'これで', 'そのまま', 'ばっちり', 'だいじょうぶ', '大丈夫', 'gogo', 'go', '作って', 'つくって', 'やって', 'いこう', 'よし'];
 /**
- * the member's yes to the plan in words (「OK」「いいよ」「作って」「うん、お願い！」); anything else is a change to the plan.
- * Only yes-words (and the punctuation between them): 「ロックで作って」 is a change, not a yes.
+ * Client 2026-12-09: 「そのスペルで作るから作ってみて。」 was read as a change, so {bati} asked again — every time. The
+ * member's answer to 「このスペルで作る？」 is read as one of four:
+ *   yes     — yes-words, words that only point at this spell or this kind (その/このスペル, 画像, 曲…), the spell's own
+ *             words, and filler (から, ね, じゃあ…), in any order: 「そのスペルで作るから作ってみて」「それで！」「ナシレマで作って」
+ *   edit    — a change: 足して / 外して / 変えて / もっと / 〜にして / 〜じゃなくて / 明るく… or new content words
+ *   cancel  — やめ / いらない / やっぱりいい / 作らない / キャンセル / ううん …
+ *   unclear — none of these (「うーん」): {bati} asks once; the next answer that is not a change or a no casts.
+ * Voice-heard words come without punctuation and with small slips, so nothing depends on punctuation, and a
+ * leftover of one or two characters next to a yes still counts as a yes.
  */
-export function isYes(text: string): boolean {
-  let t = text.toLowerCase().replace(/[、。,.!！?？〜ー~\s　♪]/g, (c) => (c === 'ー' ? c : ''));
-  if (!t) return false;
-  for (let guard = 0; t && guard < 12; guard++) {
-    const w = YES_WORDS.find((y) => t.startsWith(y));
-    if (!w) return false;
-    t = t.slice(w.length).replace(/^ー+/, '');
+export type SpellReply = 'yes' | 'edit' | 'cancel' | 'unclear';
+
+const norm = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[、。,.!?〜~\s♪・「」『』"'…()（）]/g, '');
+
+const CANCEL = /^(やめ|止め|ストップ|すとっぷ|stop|キャンセル|きゃんせる|cancel|いらない|要らない|いらん|作らない|つくらない|やっぱ(り)?(いい|いらない|やめ|なし)|いいや|またこんど|また今度|ううん|いいえ|いや(?!し)|だめ|ダメ|no$|やだ)/;
+const EDIT = /(変え|かえて|かえる|足し|たして|追加|入れ|いれて|外し|はずし|消し|けして|抜い|ぬいて|減らし|へらし|増やし|ふやし|もっと|もう少し|もうちょっと|にして|に変|を変|じゃなく|ではなく|じゃない|っぽく|みたいに|風に|ふうに|なしで|抜きで|ぬきで|変更|直し|なおし|明るく|暗く|速く|遅く|ゆっくりに|大きく|小さく|強く|弱く|かわいく|可愛く|かっこよく|カッコよく)/;
+/** the words that carry the yes */
+const CORE = /(作|つく|唱|となえ|お願|おねが|ok|おっけ|オッケ|オーケ|おけ|いい|良い|うん|はい|ええ|よし|go|ゴー|頼|たの|よろしく|やって|進め|すすめ|いこう|行こう|ばっちり|完璧|かんぺき|最高|さいこう|大丈夫|だいじょうぶ|了解|りょうかい|決定|けってい|それで|これで|このまま|そのまま|かけて|かけちゃ|はじめ|始め|スタート)/;
+/** what a yes may be wrapped in (longest first when matched) */
+const FILLER = [
+  'このスペル', 'そのスペル', 'あのスペル', 'スペル', 'すぺる', 'じゅもん', '呪文', 'このまま', 'そのまま', 'この感じ', 'その感じ', 'このかんじ', 'そのかんじ',
+  '作っちゃって', '作ってみて', 'つくってみて', '作ってほしい', 'つくってほしい', '作りたい', 'つくりたい', '作ろう', 'つくろう', '作って', 'つくって', '作る', 'つくる', '作り', 'つくり',
+  '唱えて', 'となえて', '唱える', 'となえる', '魔法', 'まほう', 'かけて', 'かけちゃって', 'やってみて', 'やって', '進めて', 'すすめて', 'いこう', '行こう', 'はじめて', '始めて', 'スタート',
+  'お願いします', 'おねがいします', 'お願い', 'おねがい', 'ください', '下さい', 'ちょうだい', '頼む', 'たのむ', 'よろしく',
+  'オッケー', 'おっけー', 'オーケー', 'okay', 'ok', 'おけ', 'gogo', 'go', 'ゴー', 'いいよ', 'いいね', 'いいです', 'いい', '良い', 'うん', 'はい', 'ええ', 'よし', 'じゃあ', 'じゃ', 'では', 'それじゃ',
+  'ばっちり', '完璧', 'かんぺき', '最高', 'さいこう', '大丈夫', 'だいじょうぶ', '了解', 'りょうかい', '決定', 'けってい', 'それで', 'これで', 'あれで', 'これ', 'それ', 'あれ',
+  '画像', '絵', 'イラスト', '曲', '歌', 'うた', '動画', 'ムービー', '小説', '本', 'ゲーム', '声', 'コロリン', '作品', '見た目', 'ラジオ',
+  'から', 'ので', 'です', 'ます', 'しよう', 'しちゃって', 'して', 'みて', 'ね', 'よ', 'な', 'さ', 'わ', 'ー', 'で', 'を', 'が', 'は', 'に', 'も', 'と', 'の',
+].sort((a, b) => b.length - a.length);
+
+/** the answer to 「このスペルで作る？」; `spellWords` are the spell's own words (said again, they are a yes) */
+export function spellReply(text: string, spellWords: string[] = []): SpellReply {
+  const t = norm(text);
+  if (!t) return 'unclear';
+  if ((CANCEL.test(t) && !/^(いいよ|いいね|いいです)/.test(t)) || /(作らなくて(いい|大丈夫)|つくらなくて(いい|大丈夫)|いらない|やめて|やめる|やめよう|キャンセル)/.test(t)) return 'cancel';
+  if (EDIT.test(t)) return 'edit';
+  const own = spellWords.map(norm).filter((w) => w.length >= 2).sort((a, b) => b.length - a.length);
+  let rest = t;
+  for (const w of own) rest = rest.split(w).join('');
+  for (let guard = 0; guard < 40 && rest; guard++) {
+    const w = FILLER.find((f) => rest.includes(f));
+    if (!w) break;
+    rest = rest.split(w).join('');
   }
-  return !t;
+  if (CORE.test(t)) return rest.length <= 2 ? 'yes' : 'edit';
+  if (!rest) return 'unclear';
+  return rest.length <= 6 ? 'unclear' : 'edit';
+}
+
+/** the member's yes in words (「OK」「いいよ」「作って」「うん、お願い！」「そのスペルで作るから作ってみて」) */
+export function isYes(text: string): boolean {
+  return spellReply(text) === 'yes';
 }

@@ -126,7 +126,7 @@ export const BuddyChatBody = z.object({
 });
 export type BuddyChatBody = z.infer<typeof BuddyChatBody>;
 /** 〔🖼 絵で見る〕 under one of Bati's answers */
-export const BuddyPictureBody = z.object({ question: z.string().trim().min(1).max(300), answer: z.string().trim().max(600).optional() });
+export const BuddyPictureBody = z.object({ question: z.string().trim().min(1).max(300), answer: z.string().trim().max(600).optional(), /** client 2026-12-09: a row of pictures (up to 4) for 「〜の画像を見たい」; left out, one */ max: z.number().int().min(1).max(4).optional() });
 export type BuddyPictureBody = z.infer<typeof BuddyPictureBody>;
 
 /** 〔🧭 スペルコンパス〕 (M-R167/M-R168): a picture, a sound clip or a public YouTube link → spell cards (nothing kept) */

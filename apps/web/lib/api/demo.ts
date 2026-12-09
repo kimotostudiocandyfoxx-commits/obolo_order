@@ -3251,8 +3251,8 @@ export class DemoApi implements Api {
     await sleep(1200);
     return this.patchMe((u) => (u.bati?.imageUrl ? { bati: { ...u.bati, faces: Object.fromEntries(BATI_FACES.map((f) => [f, u.bati!.imageUrl!])) } } : {}));
   }
-  async buddyPicture(question: string) {
-    return guestBuddyPicture(question);
+  async buddyPicture(question: string, _answer?: string, max?: number) {
+    return guestBuddyPicture(question, max);
   }
 
   async batiName(name: string) {
@@ -3683,9 +3683,11 @@ export async function guestBuddyChat(text: string, locale: Locale, name = locale
 }
 
 /** 〔🖼 絵で見る〕 with no account: the demo's stand-in picture */
-export async function guestBuddyPicture(question: string): Promise<{ picture: BuddyPicture | null }> {
+export async function guestBuddyPicture(question: string, max = 1): Promise<{ picture: BuddyPicture | null; pictures: BuddyPicture[] }> {
   await sleep(900);
-  return { picture: { url: '/onboarding/s/rocket-space.jpg', title: question.slice(0, 30), source: 'デモの絵（本番は NASA・Wikimedia Commons）', pageUrl: 'https://images.nasa.gov', free: true } };
+  const one = (n: number): BuddyPicture => ({ url: '/onboarding/s/rocket-space.jpg', title: `${question.slice(0, 24)}${n ? ` ${n + 1}` : ''}`, source: 'デモの絵（本番は NASA・Wikimedia Commons）', pageUrl: 'https://images.nasa.gov', free: true });
+  const pictures = Array.from({ length: Math.max(1, Math.min(4, max)) }, (_, n) => one(n));
+  return { picture: pictures[0], pictures };
 }
 
 function demoFace(text: string, reply: string): Pick<BuddyMessageView, 'face' | 'motion' | 'faces'> {

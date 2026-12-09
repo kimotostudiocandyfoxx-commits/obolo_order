@@ -13,6 +13,10 @@ const KANA_E = /(^|[^ぁ-ん])え(を|、|,|\s)?(かいて|描いて|つくっ�
 const ART = new RegExp(`${ART_WORD.source}|描いて|描きたい|描く|描け|かいて|かきたい|${KANA_E.source}`);
 const MAKE = /作って|つくって|作りたい|つくりたい|作ろ|つくろ|作れ|つくれ|作る|つくる|創って|描いて|描きたい|描く|描け|かいて|かきたい|生成|ほしい|欲しい|魔法で|まほうで|スペル/;
 const SEE = /見せて|みせて|見たい|(?<!て)みたい(?!な)|探して|さがして|探したい|さがしたい|調べて|しらべて|検索|けんさく|ある[？?]|あります[かー]?[？?]?|ない[？?]/;
+/** client 2026-12-09: a picture that already exists, from the web (never a making) */
+const WEB = /ネットから|ネットで|ネット上|インターネット|ウェブ|web|ググ|引っ張って|ひっぱって|持ってきて|もってきて|拾って|ひろって|見つけて|みつけて|実物|本物の|ほんものの|実際の|じっさいの|写真を見せて|写真見せて/i;
+/** 「作るんじゃなくて」「描かなくていい」: the making said NOT to be wanted (taken out before MAKE is read) */
+const NOT_MAKING = /(作|つく|描|か)(る|く)?(ん|の)?(じゃ|では|でわ)(なく|ない)(て)?|(作|つく)らなくて(いい|大丈夫)?|(描|か)かなくて(いい|大丈夫)?|生成(じゃ|では)なく(て)?/g;
 /** R12: a request to make with no kind named (「魔法で作って欲しい」): the kind comes from the talk before (carry.ts) */
 const MAKE_ANY = /作って|つくって|作りたい|つくりたい|作れる|つくれる|創って|魔法で|まほうで|生成して/;
 
@@ -113,8 +117,11 @@ export function detect(text: string, hasCard: boolean, names?: MarkNames): Inten
   let kinds = WORDS.filter(([, re]) => re.test(t)).map(([k]) => k);
   // R12 (client): a picture to SEE needs a search word and no making word (「絵を見せて」「パンダの写真ある？」); with a
   // making word it is art (「画像を作って欲しい」「イラストほしい」「え、かいて」); with neither, a picture word is art too
-  const making = MAKE.test(t);
-  const seeing = SEE.test(t) && !making;
+  // client 2026-12-09: 「ネットから画像を引っ張ってきてほしい」「画像を作るんじゃなくて、食べ物の画像を見たい」 started the art
+  // magic every time — a picture from the web, or a making said not to be wanted, is seeing, never making
+  const web = WEB.test(t);
+  const making = MAKE.test(t.replace(NOT_MAKING, '')) && !web;
+  const seeing = (SEE.test(t) || web) && !making;
   if (kinds.includes('image')) {
     if (seeing) kinds = kinds.filter((k) => k !== 'art' && k !== 'lookup');
     else kinds = kinds.filter((k) => k !== 'image');

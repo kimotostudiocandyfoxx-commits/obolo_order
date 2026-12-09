@@ -67,7 +67,7 @@ import { useClipSend } from '@/lib/clip/useClip';
 import { BowlFx, TEMPLE_PLATE, type BowlState } from './BowlFx';
 import { useCastWait } from './CastClock';
 import { canFly, FLIES, faceTo, uid, versionsOf, type Msg, type Work } from './work';
-import { isYes, planOf, spellKindOf, type Plan } from './plan';
+import { isYes, planOf, spellKindOf, spellReply, type Plan } from './plan';
 import { FloatingSpell, floatLayout, MANA_H, SpellRecord, type FloatSpell } from './FloatingSpell';
 import { LyricSheet, LyricsRecord } from './LyricSheet';
 import { spellLookFor } from './spellLooks';
@@ -135,6 +135,8 @@ type PlanAsk = {
   restyle?: string;
   /** R14: the style talismans are out, the lyrics are still being written (a yes meanwhile waits for them) */
   writing?: boolean;
+  /** client 2026-12-09: {bati} already asked once whether to cast as it is — the next answer that is no change casts */
+  asked?: boolean;
 };
 /** client 2026-11-25: {bati}'s questions for a book / a game (`craft`), and a book / a game just made (its next words change it: `after`) */
 /** R18: 君の声にする魔法 asked — {bati} said its mana and waits for the yes (the quote's price and spell key go with the yes) */
@@ -1217,9 +1219,12 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   const showPicture = async (what: string) => {
     setBusy(true);
     try {
-      const pic = (await getApi().buddyPicture(what)).picture;
-      if (pic) setMsgs((m) => [...m, { id: uid(), who: 'bati', text: '', pic: { url: pic.url, title: pic.title, source: pic.source, pageUrl: pic.pageUrl } }]);
-      else say('ぴったりの絵は、見つからなかった……');
+      // client 2026-12-09: a small row (up to 4) from the free-licence libraries, each linked to its page
+      const r = await getApi().buddyPicture(what, undefined, 4);
+      const pics = (r.pictures?.length ? r.pictures : r.picture ? [r.picture] : []).map((p) => ({ url: p.url, title: p.title, source: p.source, pageUrl: p.pageUrl }));
+      if (pics.length > 1) setMsgs((m) => [...m, { id: uid(), who: 'bati', text: '', pic: pics[0], pics }]);
+      else if (pics.length) setMsgs((m) => [...m, { id: uid(), who: 'bati', text: '', pic: pics[0] }]);
+      else say('ぴったりの写真は、見つからなかった……。言い方を変えて、もう一回たのんでみて。');
     } catch {
       say('いまは、絵を見つけられなかった……');
     } finally {
@@ -1885,19 +1890,30 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
           return sayT(MOON_LINES.confirm);
         }
       }
+      // client 2026-12-09: the answer read as yes / change / no / unclear (plan.ts spellReply) — never an endless
+      // 「このスペルで作る？」: an unclear answer is asked about once, and the next one that is no change casts
+      const said = detect(text, false, markNames());
+      // client 2026-12-09: 「ネットから画像を…」「画像を見たい」 while a spell waits: pictures from the web, the spell goes quietly
+      if (said.kind === 'make' && said.what === 'image' && !isBare(said.content)) {
+        markPlan(p.plan.id, 'changed');
+        setFloating((f) => (f ? { ...f, removed: [], leaving: true } : f));
+        setTimeout(() => setFloating((f) => (f?.leaving ? null : f)), 1200);
+        return void showPicture(said.content);
+      }
+      const reply = spellReply(text, p.plan.plan.tags.map((t) => t.ja));
+      // R12: 「魔法で作って欲しい」「画像を作りたい」 (making this, nothing to change) are a yes too
+      const bareYes = (said.kind === 'makeAny' || (said.kind === 'make' && said.what === p.plan.plan.kind)) && isBare(said.content);
+      const yes = reply === 'yes' || (reply !== 'edit' && reply !== 'cancel' && (bareYes || p.plan.asked));
       // R14: a yes while the lyrics are still being written: cast as soon as they come
-      if (p.plan.writing && isYes(text)) {
+      if (yes && p.plan.writing) {
         yesWaiting.current = p.plan.id;
         return setPending(p);
       }
-      if (isYes(text)) return void accept(p.plan);
-      // R12: 「魔法で作って欲しい」 (making, nothing to change) is a yes; 「画像を作りたい」 (the same kind, nothing to change)
-      // changes nothing — {bati} asks again
-      const said = detect(text, false, markNames());
-      if (said.kind === 'makeAny' && isBare(said.content)) return void accept(p.plan);
-      if (said.kind === 'make' && said.what === p.plan.plan.kind && isBare(said.content)) {
-        setPending(p);
-        return sayT(isCraftKind(p.plan.plan.kind) ? craftConfirmLine(p.plan.plan.kind, p.plan.prev) : MOON_LINES.confirm);
+      if (yes) return void accept(p.plan);
+      if (reply === 'cancel') return dropSpell(p.plan.plan.kind, p.plan.id, { cancel: true });
+      if (reply === 'unclear') {
+        setPending({ plan: { ...p.plan, asked: true } });
+        return sayT(MOON_LINES.confirmOnce);
       }
       return void propose(p.plan.plan.kind, text, p.plan.prev, p.plan.opts, p.plan);
     }
@@ -2471,7 +2487,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
             name: m.speaker && story ? story.speaker(m.speaker).name : undefined,
             // client 2026-11-24: a picture right in the talk (where it came from, small under it); R11: the plan's card
             // client 2026-11-25: the spell itself floats over the bowl; the talk keeps a small record of it
-            extra: m.pic ? <PicBubble pic={m.pic} /> : m.plan ? <SpellRecord tags={m.plan.tags} /> : m.lyricsRec ? <LyricsRecord lyrics={m.lyricsRec} /> : undefined,
+            extra: m.pics && m.pics.length > 1 ? <PicRow pics={m.pics} /> : m.pic ? <PicBubble pic={m.pic} /> : m.plan ? <SpellRecord tags={m.plan.tags} /> : m.lyricsRec ? <LyricsRecord lyrics={m.lyricsRec} /> : undefined,
             chips: m.changed
               ? [{ label: m.changed.undone ? '元に戻した' : '元に戻す', onPick: () => undoChange(m.id), disabled: busy || !!m.changed.undone }]
               : m.plan
@@ -2734,6 +2750,21 @@ function PicBubble({ pic }: { pic: NonNullable<Extract<Msg, { who: 'bati' }>['pi
           {[pic.title, pic.source].filter(Boolean).join('・')}
         </a>
       )}
+    </span>
+  );
+}
+
+/** client 2026-12-09: pictures from the web in a small row (swipe on a phone); each opens its own page */
+function PicRow({ pics }: { pics: NonNullable<Extract<Msg, { who: 'bati' }>['pics']> }) {
+  return (
+    <span className="-mx-1 flex max-w-[min(320px,78vw)] snap-x gap-2 overflow-x-auto px-1 pb-1" data-testid="pic-row">
+      {pics.map((p) => (
+        <a key={p.url} href={p.pageUrl} target="_blank" rel="noreferrer" className="block w-[132px] shrink-0 snap-start">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={p.url} alt={p.title ?? ''} loading="lazy" className="block h-[104px] w-[132px] rounded-xl object-cover" />
+          {(p.title || p.source) && <span className="mt-1 block truncate text-[10.5px] text-[#4a3410]/75">{p.title ?? p.source}</span>}
+        </a>
+      ))}
     </span>
   );
 }

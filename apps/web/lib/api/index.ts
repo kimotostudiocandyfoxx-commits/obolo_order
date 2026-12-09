@@ -27,6 +27,6 @@ function reviewStandIns(api: Api): Api {
   const chat = api.buddyChat.bind(api);
   const picture = api.buddyPicture.bind(api);
   api.buddyChat = (text, locale, opts) => (guest() ? guestBuddyChat(text, locale, undefined, opts) : chat(text, locale, opts));
-  api.buddyPicture = (question, answer) => (guest() ? guestBuddyPicture(question) : picture(question, answer));
+  api.buddyPicture = (question, answer, max) => (guest() ? guestBuddyPicture(question, max) : picture(question, answer, max));
   return api;
 }

@@ -1,5 +1,5 @@
 import type { LookGachaCandidate, LookGachaResult, PlanetWorkKind, WorkScope } from '@obolo/shared';
-import { JOURNEY_ANSWER_MAX, liveWordsOf } from '@obolo/shared';
+import { JOURNEY_ANSWER_MAX, liveWordsOf, peelTalkLead, talkWordsOnly } from '@obolo/shared';
 import type { BatiEggKind, InviteGiftPay, BatiRole, Me, MembersDay, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, MvProjectView, StoryResult, TimelinePlanet } from '@obolo/shared';
 import type { Api, BuddyChatOpts, Paid } from './types';
 import { ApiError } from './types';
@@ -85,8 +85,10 @@ export class HttpApi implements Api {
   updateBuddyProfile(body: Parameters<Api['updateBuddyProfile']>[0]) {
     return this.req<Awaited<ReturnType<Api['updateBuddyProfile']>>>('PATCH', '/buddy/profile', body);
   }
-  buddyMessages(cursor?: string) {
-    return this.req<Awaited<ReturnType<Api['buddyMessages']>>>('GET', `/buddy/messages${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`);
+  async buddyMessages(cursor?: string) {
+    const page = await this.req<Awaited<ReturnType<Api['buddyMessages']>>>('GET', `/buddy/messages${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`);
+    // client 2026-12-09: the screen's last guard — a lead of beats saved with an older reply is never shown
+    return { ...page, items: page.items.map((m) => (m.role === 'buddy' ? { ...m, text: talkWordsOnly(m.text) } : m)) };
   }
   buddyQuota() {
     return this.req<Awaited<ReturnType<Api['buddyQuota']>>>('GET', '/buddy/quota');
@@ -94,8 +96,8 @@ export class HttpApi implements Api {
   batiAssist(body: Parameters<Api['batiAssist']>[0]) {
     return this.req<Awaited<ReturnType<Api['batiAssist']>>>('POST', '/buddy/assist', body);
   }
-  buddyChat(text: string, locale: 'ja' | 'en', opts?: BuddyChatOpts) {
-    return this.req<Awaited<ReturnType<Api['buddyChat']>>>('POST', '/buddy/chat', { text, locale, ...(opts?.history ? { history: opts.history } : {}), ...(opts?.canMake ? { canMake: true } : {}), ...(opts?.pictures === false ? { pictures: false } : {}) });
+  async buddyChat(text: string, locale: 'ja' | 'en', opts?: BuddyChatOpts) {
+    return cleanReply(await this.req<Awaited<ReturnType<Api['buddyChat']>>>('POST', '/buddy/chat', { text, locale, ...(opts?.history ? { history: opts.history } : {}), ...(opts?.canMake ? { canMake: true } : {}), ...(opts?.pictures === false ? { pictures: false } : {}) }));
   }
   /** POST /buddy/chat/stream (Server-Sent Events): `text` pieces, then `done` (the saved reply) or `error` */
   async buddyChatStream(text: string, locale: 'ja' | 'en', onText: (piece: string) => void) {
@@ -115,6 +117,17 @@ export class HttpApi implements Api {
     }
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
     let buf = '';
+    // client 2026-12-09: the pieces held until any lead of beats / tags at the front is whole, and never shown
+    let said = '';
+    let shown = 0;
+    const piece = (p: string) => {
+      said += p;
+      const words = peelTalkLead(said);
+      if (words.state === 'open') return;
+      const out = words.rest.slice(shown);
+      shown = words.rest.length;
+      if (out) onText(out);
+    };
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -127,8 +140,8 @@ export class HttpApi implements Api {
         const data = /^data: (.*)$/m.exec(block)?.[1];
         if (!event || data === undefined) continue;
         const json = JSON.parse(data) as { text?: string; code?: string };
-        if (event === 'text' && json.text) onText(json.text);
-        else if (event === 'done') return json as unknown as Awaited<ReturnType<Api['buddyChat']>>;
+        if (event === 'text' && json.text) piece(json.text);
+        else if (event === 'done') return cleanReply(json as unknown as Awaited<ReturnType<Api['buddyChat']>>);
         else if (event === 'error') {
           if (json.code === 'NO_MANA') window.dispatchEvent(new Event('obolo:nomana'));
           throw new ApiError(json.code === 'BUDDY_QUOTA' || json.code === 'BATI_TIRED' ? 429 : json.code === 'BATI_NO_MANA' ? 402 : 503, json.code ?? 'BUDDY_UNAVAILABLE', 'Buddy error');
@@ -952,8 +965,8 @@ export class HttpApi implements Api {
   chooseBatiRestyle(id: string) {
     return this.req<Awaited<ReturnType<Api['chooseBatiRestyle']>>>('POST', '/me/bati/restyle/choose', { id });
   }
-  buddyPicture(question: string, answer?: string) {
-    return this.req<Awaited<ReturnType<Api['buddyPicture']>>>('POST', '/buddy/picture', { question, answer });
+  buddyPicture(question: string, answer?: string, max?: number) {
+    return this.req<Awaited<ReturnType<Api['buddyPicture']>>>('POST', '/buddy/picture', { question, answer, ...(max ? { max } : {}) });
   }
   batiName(name: string) {
     return this.req<Awaited<ReturnType<Api['batiName']>>>('POST', '/me/bati/name', { name });
@@ -1132,4 +1145,9 @@ export class HttpApi implements Api {
   keepInBluena(postId: string, on: boolean) {
     return this.req<{ kept: boolean }>('POST', `/bluena/keep/${postId}`, { on });
   }
+}
+
+/** client 2026-12-09: {bati}'s saved reply without any lead of beats / tags (the server takes them off too) */
+function cleanReply<T extends { reply?: { text: string } }>(r: T): T {
+  return r.reply ? { ...r, reply: { ...r.reply, text: talkWordsOnly(r.reply.text) } } : r;
 }

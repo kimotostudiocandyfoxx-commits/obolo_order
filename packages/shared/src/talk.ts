@@ -319,3 +319,86 @@ export function talkChunks(marked: string, beats?: { br?: boolean }[]): TalkChun
   }
   return out;
 }
+
+/**
+ * Client 2026-12-09: the beats a model writes before {bati}'s words (`[{"e":"smile","m":"hop"}]`, `{smile hop}`,
+ * `[normal]`, in any order, maybe inside a ```json fence) must never be shown as words. `peelTalkLead` takes every
+ * such lead off the front and hands back what it found; `state: 'open'` means a lead has begun but is not closed yet
+ * (a stream waits for more before showing anything).
+ */
+export function peelTalkLead(text: string): { rest: string; beats?: unknown[]; face?: string; kind?: string; state: 'done' | 'open' } {
+  let s = text;
+  let beats: unknown[] | undefined;
+  let face: string | undefined;
+  let kind: string | undefined;
+  const found = () => ({ ...(beats ? { beats } : {}), ...(face ? { face } : {}), ...(kind ? { kind } : {}) });
+  for (let guard = 0; guard < 8; guard++) {
+    const t = s.replace(/^\s+/, '');
+    // nothing yet (open), or nothing after the leads read so far (done: the words may simply come later)
+    if (!t) return { rest: '', state: beats || face || kind ? 'done' : 'open', ...found() };
+    // a code fence around the lead (its opening may still be arriving)
+    if (/^`{1,2}$/.test(t)) return { rest: '', state: 'open', ...found() };
+    const fence = /^```[a-z]*/i.exec(t);
+    if (fence) {
+      if (t.length === fence[0].length && t.length < 10) return { rest: '', state: 'open', ...found() };
+      s = t.slice(fence[0].length);
+      continue;
+    }
+    if (/^\[\s*(\{|$)/.test(t)) {
+      const end = talkBracketEnd(t);
+      if (end < 0) return t.length > 1200 ? { rest: t, state: 'done', ...found() } : { rest: '', state: 'open', ...found() };
+      try {
+        const v = JSON.parse(t.slice(0, end + 1)) as unknown;
+        if (Array.isArray(v)) beats = v;
+      } catch {
+        /* a broken array is still not words */
+      }
+      s = t.slice(end + 1);
+      continue;
+    }
+    const ft = /^\{\s*([a-z]+)(?:[\s,/、]+([a-z]+))?\s*\}/i.exec(t);
+    if (ft) {
+      face = ft[1].toLowerCase();
+      s = t.slice(ft[0].length);
+      continue;
+    }
+    if (/^\{[\sa-z,/、]*$/i.test(t) && t.length < 40) return { rest: '', state: 'open', ...found() };
+    const k = /^\[\s*(normal|worry|danger|search)\s*\]/i.exec(t);
+    if (k) {
+      kind = k[1].toLowerCase();
+      s = t.slice(k[0].length);
+      continue;
+    }
+    if (/^\[\s*[a-z]{0,8}$/i.test(t)) return { rest: '', state: 'open', ...found() };
+    s = t;
+    break;
+  }
+  return { rest: s.replace(/^\s*```\s*/, ''), state: 'done', ...found() };
+}
+
+/** the index of the bracket closing the one at `from` (strings respected); -1 while it is still open */
+export function talkBracketEnd(t: string, from = 0): number {
+  let depth = 0;
+  let str = false;
+  for (let i = from; i < t.length; i++) {
+    const c = t[i];
+    if (str) {
+      if (c === '\\') i++;
+      else if (c === '"') str = false;
+      continue;
+    }
+    if (c === '"') str = true;
+    else if (c === '[' || c === '{') depth++;
+    else if (c === ']' || c === '}') {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/** the words only: any lead of beats / tags taken off (the screen's last guard) */
+export function talkWordsOnly(text: string): string {
+  const p = peelTalkLead(text);
+  return p.state === 'open' ? '' : p.rest;
+}
