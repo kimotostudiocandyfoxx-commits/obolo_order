@@ -327,12 +327,63 @@ def decontaminate(rgb, alpha, bg):
     return np.clip(out, 0, 255), a2
 
 
+CHOKE_KEEP = 0.45
+
+
+def choke_rim(alpha, keep=CHOKE_KEEP):
+    """a 1-px choke (client 2026-12-09, matte.ts chokeRim): the outermost soft ring of the edge (part-covered pixels
+    touching the background or the picture's border) keeps only `keep` of its cover, so no green/grey hair fringe is left
+    after the despill"""
+    a = np.asarray(alpha, np.float32)
+    p = np.pad(a, 1, constant_values=0.0)
+    H, W = a.shape
+    near = np.zeros(a.shape, bool)
+    for dy in (0, 1, 2):
+        for dx in (0, 1, 2):
+            if dy == 1 and dx == 1:
+                continue
+            near |= p[dy:dy + H, dx:dx + W] < 0.05
+    rim = near & (a > 0.02) & (a < 0.98)
+    return np.where(rim, a * keep, a)
+
+
+SHADE_KEYNESS, SHADE_SHARE, SHADE_BAND = 20, 0.6, 0.25
+
+
+def drop_key_shade(rgb, alpha, bg):
+    """client 2026-12-09: a floor shadow painted in a darker shade of the key (a dark-green blot at the feet) that the
+    model kept as figure goes: pixels in the lowest SHADE_BAND of the figure whose hue is the key's (key-ness at least
+    SHADE_KEYNESS and SHADE_SHARE of their brightest channel), reached from the transparent part (matte.ts dropKeyShade)"""
+    a = np.asarray(alpha, np.float32)
+    ch = _channels(bg) if is_chroma(bg) else None
+    if ch is None:
+        return a
+    rgb = np.asarray(rgb, np.float32)
+    ys = np.where((a > 0.5).any(1))[0]
+    if not len(ys):
+        return a
+    top, bot = ys[0], ys[-1]
+    band = np.zeros(a.shape, bool)
+    band[int(bot - SHADE_BAND * (bot - top)):] = True
+    k = _keyness(rgb, ch)
+    cand = band & (a > 0.02) & (k >= SHADE_KEYNESS) & (k >= SHADE_SHARE * rgb.max(-1))
+    if not cand.any():
+        return a
+    opn = np.pad(a < 0.05, 1, constant_values=True)
+    opn = nd.binary_dilation(opn, np.ones((3, 3), bool))[1:-1, 1:-1]
+    lab, n = nd.label(cand, np.ones((3, 3), int))
+    hit = np.unique(lab[cand & opn])
+    gone = np.isin(lab, hit[hit > 0])
+    return np.where(gone, 0, a).astype(np.float32)
+
+
 def cut(rgb, model_alpha, bg=None):
     """the whole cut-out: RGBA uint8 at the painting's size, and its info"""
     rgb = np.asarray(rgb, np.float32)
     bgc = np.asarray(keying.border_colour(rgb, 4) if bg is None else bg, np.float32)
     a, info = refine(rgb, model_alpha, bgc)
     col, a = decontaminate(rgb, a, bgc)
+    a = choke_rim(drop_key_shade(col, a, bgc))
     out = np.dstack([col, a * 255]).round().clip(0, 255).astype(np.uint8)
     out, info['overunmix'] = fix_overunmix(rgb, out, bgc)
     info['fringe'] = fringe_left(out[..., :3].astype(np.float32), out[..., 3].astype(np.float32) / 255.0, bgc)

@@ -3313,6 +3313,246 @@
   {
    "name": "v1p-uranus-p-f-rainbowbow--e-purple",
    "src": "design/cast/look-v1plus/uranus-p-f-rainbowbow--e-purple.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-popup--b-purple",
+   "src": "design/cast/look-v1plus/pluto-p-m-popup--b-purple.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-popup--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-m-popup--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-bookpack--b-purple",
+   "src": "design/cast/look-v1plus/pluto-p-m-bookpack--b-purple.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-bookpack--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-m-bookpack--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-quill--b-purple",
+   "src": "design/cast/look-v1plus/pluto-p-m-quill--b-purple.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-quill--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-m-quill--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-stamp--b-purple",
+   "src": "design/cast/look-v1plus/pluto-p-m-stamp--b-purple.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-stamp--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-m-stamp--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-scarf--b-purple",
+   "src": "design/cast/look-v1plus/pluto-p-m-scarf--b-purple.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-scarf--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-m-scarf--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-layers--b-purple",
+   "src": "design/cast/look-v1plus/pluto-p-m-layers--b-purple.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-layers--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-m-layers--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-iceknight--b-purple",
+   "src": "design/cast/look-v1plus/pluto-p-m-iceknight--b-purple.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-iceknight--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-m-iceknight--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-booknap--b-purple",
+   "src": "design/cast/look-v1plus/pluto-p-m-booknap--b-purple.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-booknap--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-m-booknap--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-f-popup--c-white",
+   "src": "design/cast/look-v1plus/pluto-p-f-popup--c-white.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-f-popup--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-f-popup--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-f-stamp--c-white",
+   "src": "design/cast/look-v1plus/pluto-p-f-stamp--c-white.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-f-stamp--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-f-stamp--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-f-cocoa--c-white",
+   "src": "design/cast/look-v1plus/pluto-p-f-cocoa--c-white.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-f-cocoa--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-f-cocoa--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-f-scarf--c-white",
+   "src": "design/cast/look-v1plus/pluto-p-f-scarf--c-white.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-f-scarf--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-f-scarf--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-f-layers--c-white",
+   "src": "design/cast/look-v1plus/pluto-p-f-layers--c-white.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-f-layers--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-f-layers--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-f-iceknight--c-white",
+   "src": "design/cast/look-v1plus/pluto-p-f-iceknight--c-white.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-f-iceknight--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-f-iceknight--e-blue.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-chest--b-blue",
+   "src": "design/cast/look-v1plus/neptune-p-m-chest--b-blue.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-chest--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-m-chest--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-octopus--b-blue",
+   "src": "design/cast/look-v1plus/neptune-p-m-octopus--b-blue.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-octopus--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-m-octopus--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-dice--b-blue",
+   "src": "design/cast/look-v1plus/neptune-p-m-dice--b-blue.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-dice--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-m-dice--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-divehelmet--b-blue",
+   "src": "design/cast/look-v1plus/neptune-p-m-divehelmet--b-blue.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-divehelmet--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-m-divehelmet--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-jellyhood--b-blue",
+   "src": "design/cast/look-v1plus/neptune-p-m-jellyhood--b-blue.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-jellyhood--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-m-jellyhood--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-subpack--b-blue",
+   "src": "design/cast/look-v1plus/neptune-p-m-subpack--b-blue.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-subpack--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-m-subpack--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-swimring--b-blue",
+   "src": "design/cast/look-v1plus/neptune-p-m-swimring--b-blue.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-swimring--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-m-swimring--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-boot--b-blue",
+   "src": "design/cast/look-v1plus/neptune-p-m-boot--b-blue.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-m-boot--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-m-boot--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-chest--c-sky",
+   "src": "design/cast/look-v1plus/neptune-p-f-chest--c-sky.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-chest--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-f-chest--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-seal--c-sky",
+   "src": "design/cast/look-v1plus/neptune-p-f-seal--c-sky.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-seal--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-f-seal--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-octopus--c-sky",
+   "src": "design/cast/look-v1plus/neptune-p-f-octopus--c-sky.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-octopus--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-f-octopus--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-mermaidbucket--c-sky",
+   "src": "design/cast/look-v1plus/neptune-p-f-mermaidbucket--c-sky.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-mermaidbucket--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-f-mermaidbucket--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-divehelmet--c-sky",
+   "src": "design/cast/look-v1plus/neptune-p-f-divehelmet--c-sky.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-divehelmet--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-f-divehelmet--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-jellyhood--c-sky",
+   "src": "design/cast/look-v1plus/neptune-p-f-jellyhood--c-sky.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-jellyhood--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-f-jellyhood--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-dice--c-sky",
+   "src": "design/cast/look-v1plus/neptune-p-f-dice--c-sky.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-dice--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-f-dice--e-green.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-swimring--c-sky",
+   "src": "design/cast/look-v1plus/neptune-p-f-swimring--c-sky.jpg"
+  },
+  {
+   "name": "v1p-neptune-p-f-swimring--e-green",
+   "src": "design/cast/look-v1plus/neptune-p-f-swimring--e-green.jpg"
   }
  ]
 }

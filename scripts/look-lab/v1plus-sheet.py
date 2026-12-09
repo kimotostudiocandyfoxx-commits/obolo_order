@@ -36,11 +36,11 @@ def font(n):
 
 F_LABEL, F_SMALL, F_HEAD, F_TITLE = font(16), font(13), font(24), font(30)
 review = json.load(open(f"{D}/review.json"))
-queue = json.load(open("design/look-v1plus-queue.json"))
 ja = {}
-for it in queue["items"]:
-    did = it["id"].split("--")[0].removeprefix("r2-")
-    ja[did] = it["ja"].split(" ", 2)[-1]
+for qf in ("design/look-v1plus-queue.json", "design/look-v1plus-more-queue.json"):
+    for it in json.load(open(qf))["items"] if os.path.exists(qf) else []:
+        did = it["id"].split("--")[0].removeprefix("r2-")
+        ja[did] = it["ja"].split(" ", 2)[-1]
 
 
 def latest(did, person):
@@ -63,7 +63,11 @@ def tile(path, caption):
         im.thumbnail((TW - 8, TH - 44))
         t.paste(im, ((TW - im.size[0]) // 2, TH - 40 - im.size[1]), im)
         d.text((TW // 2, TH - 22), f"{r[0]:.1f}頭身" if r else "?", fill=(70, 70, 90), font=F_SMALL, anchor="md")
-    d.text((TW // 2, TH - 4), caption[:12], fill=(30, 30, 50), font=F_SMALL, anchor="md")
+    if len(caption) > 12:  # a reason: two lines
+        d.text((TW // 2, TH - 38), caption[:12], fill=(30, 30, 50), font=F_SMALL, anchor="md")
+        d.text((TW // 2, TH - 4), caption[12:24], fill=(30, 30, 50), font=F_SMALL, anchor="md")
+    else:
+        d.text((TW // 2, TH - 4), caption, fill=(30, 30, 50), font=F_SMALL, anchor="md")
     return t
 
 
@@ -82,16 +86,19 @@ def row(label, tiles, w):
 
 
 OUT = sys.argv[1]
-V1 = sys.argv[2] if len(sys.argv) > 2 else None
+V1 = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] != "-" else None
+# PLANETS=mercury,venus … : a sheet of those planets (default: the pilot's Saturn and Earth)
+PJ = {"mercury": "水星", "venus": "金星", "earth": "地球", "mars": "火星", "jupiter": "木星", "saturn": "土星", "uranus": "天王星", "neptune": "海王星", "pluto": "冥王星"}
+PLANETS = os.environ.get("PLANETS", "saturn,earth").split(",")
 COLS = 8
 W = LABEL + COLS * TW
 PEOPLE = {"cool": ["b", "e"], "cute": ["c", "e"]}
 PJA = {"b": "男の子", "c": "女の子", "e": "中性的"}
-parts = [band("自分の姿のガチャ v1plus 試し（土星・地球）— 上：残したもの／下：落としたもの（理由つき）", W, 56, f=F_TITLE)]
+parts = [band(f"自分の姿のガチャ v1plus（{'・'.join(PJ[p] for p in PLANETS)}）— 上：残したもの／下：落としたもの（理由つき）", W, 56, f=F_TITLE)]
 v1rows = Image.open(V1) if V1 and os.path.exists(V1) else None
-for planet, pja, v1row in (("saturn", "土星", 0), ("earth", "地球", 1)):
+for planet, pja, v1row in ((p, PJ[p], {"saturn": 0, "earth": 1}.get(p)) for p in PLANETS):
     parts.append(band(f"{pja}", W, 48, bg=(20, 20, 40)))
-    if v1rows is not None:
+    if v1rows is not None and v1row is not None:
         h = v1rows.size[1] // 3
         strip = v1rows.crop((0, v1row * h, v1rows.size[0], (v1row + 1) * h))
         strip = strip.resize((W, int(h * W / v1rows.size[0])))

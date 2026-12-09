@@ -194,3 +194,27 @@ class OverUnmix(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_choke_rim_softens_only_the_outer_soft_ring():
+    a = np.zeros((3, 6), np.float32)
+    a[1, 1] = 0.5  # soft, touches the background: choked
+    a[1, 2:5] = 1.0  # solid: kept
+    a[0:3, 5] = 0.6  # soft at the picture's edge: choked
+    out = modelcut.choke_rim(a)
+    assert abs(out[1, 1] - 0.5 * modelcut.CHOKE_KEEP) < 1e-6
+    assert (out[1, 2:5] == 1.0).all()
+    assert abs(out[1, 5] - 0.6 * modelcut.CHOKE_KEEP) < 1e-6
+
+
+def test_drop_key_shade_removes_a_dark_key_floor_shadow():
+    rgb = np.zeros((8, 4, 3), np.float32)
+    a = np.zeros((8, 4), np.float32)
+    rgb[:, 1:3] = (200, 30, 30)
+    a[:, 1:3] = 1
+    rgb[7, [0, 3]] = (0, 40, 2)
+    a[7, [0, 3]] = 1
+    out = modelcut.drop_key_shade(rgb, a, np.array([0, 255, 0], np.float32))
+    assert out[7, 0] == 0 and out[7, 3] == 0
+    assert out[7, 1] == 1 and out[0, 1] == 1
+    assert modelcut.drop_key_shade(rgb, a, np.array([255, 0, 255], np.float32))[7, 0] == 1

@@ -103,7 +103,7 @@ const GACHA_V1PLUS_PILOT: readonly GachaV1plusDesign[] = [
 export const GACHA_V1PLUS_DESIGNS: readonly GachaV1plusDesign[] = [...GACHA_V1PLUS_PILOT, ...GACHA_V1PLUS_MORE];
 
 /** the planets that have curated designs (the rest keep their v1 archetypes for now) */
-export const GACHA_V1PLUS_READY_PLANETS: readonly string[] = ['saturn', 'earth'];
+export const GACHA_V1PLUS_READY_PLANETS: readonly string[] = ['saturn', 'earth', 'mercury', 'venus', 'mars', 'jupiter', 'uranus', 'pluto', 'neptune'];
 
 export const gachaV1plusDesign = (id: string): GachaV1plusDesign | undefined => GACHA_V1PLUS_DESIGNS.find((x) => x.id === id);
 export const isV1plusArchetype = (id: string): boolean => /-p-[mf]-/.test(id);

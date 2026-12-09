@@ -242,3 +242,32 @@ describe('chokeRim (client 2026-12-09: the hair fringe on the Moon chat)', () =>
     expect(out[10]).toBe(1);
   });
 });
+
+describe('dropKeyShade (client 2026-12-09: a dark-green floor shadow kept at the feet)', () => {
+  it('drops dark key-hued pixels at the feet reached from the outside; the figure and other colours stay', async () => {
+    const { dropKeyShade } = await import('./matte');
+    // a 4×8 figure column (x 1–2) in red; at the feet (row 7) a dark-green shadow at x 0 and 3, touching the outside
+    const W = 4;
+    const H = 8;
+    const px = new Uint8Array(W * H * 4);
+    const a = new Float32Array(W * H);
+    for (let y = 0; y < H; y++)
+      for (let x = 1; x <= 2; x++) {
+        const i = y * W + x;
+        px.set([200, 30, 30, 255], i * 4);
+        a[i] = 1;
+      }
+    for (const x of [0, 3]) {
+      const i = 7 * W + x;
+      px.set([0, 40, 2, 255], i * 4);
+      a[i] = 1;
+    }
+    const out = dropKeyShade(px, a, W, H, [0, 255, 0]);
+    expect(out[7 * W]).toBe(0);
+    expect(out[7 * W + 3]).toBe(0);
+    expect(out[7 * W + 1]).toBe(1);
+    expect(out[1]).toBe(1);
+    // on a magenta key the same green pixels are not the key's hue: kept
+    expect(dropKeyShade(px, a, W, H, [255, 0, 255])[7 * W]).toBe(1);
+  });
+});
