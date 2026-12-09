@@ -38,12 +38,13 @@ export const HOT_CUE_COLORS = [NEON.pink, NEON.cyan, NEON.yellow, NEON.violet];
  * A neon button face: dark glass with a tinted rim when off; lit from inside, glowing, when on.
  * Size and shape are added by the caller.
  */
-export function neon(c: string, on: boolean, k: number): CSSProperties {
+export function neon(c: string, on: boolean, k: number, borderPx?: number): CSSProperties {
   return {
     fontFamily: FONT_UI,
     fontWeight: 700,
     letterSpacing: '0.06em',
-    border: `${Math.max(1, 1.4 * k)}px solid ${on ? c : `${c}70`}`,
+    // one `border` shorthand (a separate borderWidth beside it warns on rerender): the width comes in here
+    border: `${borderPx ?? Math.max(1, 1.4 * k)}px solid ${on ? c : `${c}70`}`,
     color: on ? '#fff' : `${c}`,
     textShadow: on ? `0 0 ${4 * k}px #fff, 0 0 ${8 * k}px ${c}` : `0 0 ${4 * k}px ${c}99`,
     background: on ? `radial-gradient(circle at 50% 35%, ${c}cc 0%, ${c}55 55%, ${c}22 100%)` : 'radial-gradient(circle at 50% 28%, #2a2d36 0%, #121318 60%, #07080b 100%)',

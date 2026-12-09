@@ -1,7 +1,7 @@
 'use client';
 
 import { createPortal } from 'react-dom';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { RadioDeckSong } from '@obolo/shared';
 import { getApi } from '@/lib/api';
 import { DjEngine } from '@/lib/dj/engine';
@@ -10,7 +10,8 @@ import { COHOST_LINES, cohostStart, cohostStep, deckOrder, onAirClock, pickLine,
 import { MINI_RATE, miniVoiceOf } from '@/lib/voice/miniVoice';
 import { micFailText } from '@/lib/mic/env';
 import { songCover } from '@/lib/songCover';
-import { DjConsole } from './DjConsole';
+import { alignment, BOOTH_MODE_LABEL, BOOTH_MODES, DEFAULT_PREFS, EXPLAIN, finishLesson, lessonStep, lessonTick, LESSONS, nextLesson, readPrefs, savePrefs, type BoothMode, type BoothPrefs, type BoothSnapshot, type ControlId, type LessonState } from '@/lib/dj/moonBooth';
+import { DjConsole, type MoonConsole } from './DjConsole';
 import type { DjTrack } from './DjController';
 import './fonts';
 import { ART, FONT_NUM, FONT_UI, NEON, neon } from './skin';
@@ -24,9 +25,13 @@ import { ART, FONT_NUM, FONT_UI, NEON, neon } from './skin';
  *   - ON AIR (top-right): records the mix + the mic into the radio work (lib/dj/show.ts; no mic when Me.mediaOk is false)
  *   - {bati} as co-host (top-left, his own figure, mini voice lines: lib/dj/cohost.ts)
  *   - 「放送できたよ」 and 飛ばす / しまう / もう一回 at the end.
- * Not restyled on purpose (the client will look first, improvements after). Like the Venus DJ it plays in landscape; a
- * phone held upright gets the console's own 「横にすると…」.
+ * Client 2026-12-09 (the rework): three modes (かんたん / ふつう / プロ — lib/dj/moonBooth.ts) over the same console, the real
+ * names kept with a long-press explanation, the one LOOP button, the pads' HOT CUE / SAMPLER / FX, a large BPM + beat
+ * meter, {bati}'s lesson (lights the control in use, opens the next mode) and the Moon's navy / gold. The decks come
+ * loaded with the first two songs. Like the Venus DJ it plays in landscape; a phone held upright gets 「横にすると…」.
  */
+
+const MOON_GOLD = '#f2c66d';
 
 /** {bati}'s voice in the booth (fixed, bright) */
 const BATI_SPEC = { animal: 'risu', pitch: 'high', seed: 88 } as const;
@@ -57,6 +62,9 @@ export type MoonDjBoothProps = {
   start?: 'done';
   /** the lab page only: the tracks to use instead of asking the server */
   tracks?: DjTrack[];
+  /** the lab page only: the mode to open in, and lessons counted as done (so {bati} starts none by himself) */
+  labMode?: BoothMode;
+  labNoLesson?: boolean;
 };
 
 export function MoonDjBooth({ open, ...props }: MoonDjBoothProps) {
@@ -71,7 +79,7 @@ export function deckTrack(s: RadioDeckSong): DjTrack {
   return { title: s.title, url: s.url, bpm: s.bpm, coverUrl: s.from === 'sample' ? null : songCover(s.id) };
 }
 
-function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain, start, tracks }: Omit<MoonDjBoothProps, 'open'>) {
+function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain, start, tracks, labMode, labNoLesson }: Omit<MoonDjBoothProps, 'open'>) {
   const [engine, setEngine] = useState<DjEngine | null>(null);
   const show = useRef<EngineShow | null>(null);
   const [starting, setStarting] = useState(false);
@@ -87,6 +95,24 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
   const [hit, setHit] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const host = useRef<CohostState>(cohostStart());
+  // the modes and {bati}'s lessons (kept on this phone per member)
+  const [member, setMember] = useState('');
+  const [prefs, setPrefs] = useState<BoothPrefs>(DEFAULT_PREFS);
+  const [lesson, setLesson] = useState<LessonState>(null);
+  const [menu, setMenu] = useState(false);
+  const [card, setCard] = useState<string | null>(null);
+  /** a lesson's last line, shown in the lesson band for a while after it ends */
+  const [endLine, setEndLine] = useState<string | null>(null);
+  const showEnd = (line: string) => {
+    setEndLine(line);
+    window.setTimeout(() => setEndLine((l) => (l === line ? null : l)), 5200);
+  };
+  const loaded = useRef(false);
+  const lessonNow = useRef<LessonState>(null);
+  const prefsNow = useRef<BoothPrefs>(DEFAULT_PREFS);
+  useEffect(() => void (lessonNow.current = lesson), [lesson]);
+  useEffect(() => void (prefsNow.current = prefs), [prefs]);
+  const lessonRef = useRef<{ bSynced: boolean; lowB: number; hotBase: number; inPhaseFor: number; offered: boolean }>({ bSynced: false, lowB: 0, hotBase: 0, inPhaseFor: 0, offered: false });
 
   useEffect(
     () => () => {
@@ -104,6 +130,11 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
       const me = await api.me().catch(() => null);
       if (!alive) return;
       setMediaOk(me?.mediaOk !== false);
+      setMember(me?.id ?? '');
+      const stored = readPrefs(me?.id ?? '');
+      const p = labMode ? { mode: labMode, done: labNoLesson ? [1, 2] : stored.done } : stored;
+      prefsNow.current = p;
+      setPrefs(p);
       setBatiPic(me?.bati?.imageUrl ?? null);
       if (!tracks) {
         const listed = deckOrder(await api.radioDeck().catch(() => [] as RadioDeckSong[]));
@@ -143,9 +174,11 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
     }
   };
 
-  const say = (line: string, record = true) => {
-    setBubble(line);
-    window.setTimeout(() => setBubble((b) => (b === line ? null : b)), 2600);
+  const say = (line: string, record = true, bubbleToo = true) => {
+    if (bubbleToo) {
+      setBubble(line);
+      window.setTimeout(() => setBubble((b) => (b === line ? null : b)), 2600);
+    }
     const s = show.current;
     if (!s) return;
     const { samples } = miniVoiceOf(line, BATI_SPEC);
@@ -208,6 +241,100 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, engine]);
 
+  // the decks come loaded: the first two songs on A and B (a first timer can press ▶II at once)
+  useEffect(() => {
+    if (!engine || loaded.current || songs.length === 0) return;
+    loaded.current = true;
+    void (async () => {
+      for (const i of [0, 1] as const) {
+        const t = songs[i] ?? songs[0];
+        if (!t || engine.decks[i].buffer) continue;
+        try {
+          const data = await (await fetch(t.url)).arrayBuffer();
+          await engine.load(i, data, { title: t.title, bpm: t.bpm, source: 'song', videoUrl: t.videoUrl ?? null, coverUrl: t.coverUrl ?? null });
+        } catch {
+          /* the member can still pick a song by its name */
+        }
+      }
+      // a first timer: {bati} starts the first lesson
+      if (!lessonRef.current.offered && !prefsNow.current.done.includes(1)) {
+        lessonRef.current.offered = true;
+        startLesson(1);
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, songs]);
+
+  const setMode = (mode: BoothMode) => {
+    const next = { ...prefs, mode };
+    setPrefs(next);
+    savePrefs(member, next);
+  };
+  const startLesson = (id: number) => {
+    const l = LESSONS.find((x) => x.id === id);
+    if (!l || !engine) return;
+    lessonRef.current = { ...lessonRef.current, bSynced: false, lowB: 0, hotBase: engine.decks[0].hotCues.filter((x) => x !== null).length, inPhaseFor: 0 };
+    lessonNow.current = { lesson: id, step: 0 };
+    setLesson(lessonNow.current);
+    setMenu(false);
+    say(l.steps[0].line, false, false);
+  };
+
+  // the lesson: four checks a second against the booth
+  useEffect(() => {
+    if (!lesson || !engine) return;
+    const t = window.setInterval(() => {
+      const [a, b] = engine.decks;
+      const r = lessonRef.current;
+      const al = alignment({ bpm: a.buffer ? a.bpm : null, phase: a.phase() }, { bpm: b.buffer ? b.bpm : null, phase: b.phase() });
+      r.inPhaseFor = a.playing && b.playing && al.inPhase ? r.inPhaseFor + 0.25 : 0;
+      const snap: BoothSnapshot = {
+        aPlaying: a.playing,
+        bPlaying: b.playing,
+        bLoaded: !!b.buffer,
+        bSynced: r.bSynced,
+        lowB: r.lowB,
+        crossfader: engine.crossfader,
+        hotCueSet: a.hotCues.filter((x) => x !== null).length > r.hotBase,
+        loopOn: a.loop !== null,
+        inPhaseFor: r.inPhaseFor,
+      };
+      const st = lessonNow.current;
+      const res = lessonTick(st, snap);
+      if (res.state === st) return;
+      lessonNow.current = res.state;
+      setLesson(res.state);
+      if (res.state) lessonRef.current.bSynced = false;
+      if (res.say) say(res.say, false, false);
+      if (res.finished) showEnd(res.finished.end);
+      if (res.finished) {
+        const next = finishLesson(prefsNow.current, res.finished);
+        prefsNow.current = next;
+        setPrefs(next);
+        savePrefs(member, next);
+      }
+    }, 250);
+    return () => window.clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lesson === null, engine, member]);
+
+  const step = lessonStep(lesson);
+  const explain = (id: ControlId) => {
+    setCard(EXPLAIN[id]);
+    window.setTimeout(() => setCard((c) => (c === EXPLAIN[id] ? null : c)), 3200);
+  };
+  const moon: MoonConsole = {
+    mode: prefs.mode,
+    highlight: step?.control ?? null,
+    highlightDeck: step?.deck ?? null,
+    voicePads: pads.map((p) => ({ id: p.id, label: p.label, fire: () => void firePad(p) })),
+    onUse: (id, deck) => {
+      if (id === 'sync' && deck === 1) lessonRef.current.bSynced = true;
+    },
+    onExplain: explain,
+    onLowB: (db) => void (lessonRef.current.lowB = db),
+  };
+
   const close = () => {
     if (phase === 'onair' || phase === 'saving') return;
     onClose();
@@ -222,7 +349,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
   return (
     <div className="fixed inset-0 z-[300]" role="dialog" aria-label="DJブース" data-testid="moon-dj-booth" data-phase={phase}>
       {engine ? (
-        <DjConsole engine={engine} songs={songs} />
+        <DjConsole engine={engine} songs={songs} moon={moon} />
       ) : (
         // the Venus DJ's start screen, as it was (the work's name in place of VENUS DJ's subtitle)
         <div
@@ -290,16 +417,44 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
                 </span>
               )}
             </div>
-            {pads.length > 0 && (
-              <div className="flex gap-1">
-                {pads.map((p) => (
-                  <button key={p.id} type="button" onPointerDown={() => void firePad(p)} className="h-[30px] max-w-[64px] truncate rounded-md px-1.5 text-[9.5px] font-bold" style={{ ...neon(NEON.blue, hit === p.id, 0.7), background: 'rgba(10,10,18,.75)' }} data-testid="kororin-pad">
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-            )}
+
           </div>
+          {/* bottom-left: the mode (opens the menu: modes, {bati}'s lessons, くわしく) */}
+          <div className="fixed bottom-[calc(8px+env(safe-area-inset-bottom))] left-[calc(8px+env(safe-area-inset-left))] z-[320] portrait:hidden">
+            <button type="button" onClick={() => setMenu((m) => !m)} className="flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold" style={{ ...neon(MOON_GOLD, menu, 0.8), background: menu ? undefined : 'rgba(8,10,30,.85)' }} data-testid="booth-mode">
+              {BOOTH_MODE_LABEL[prefs.mode]} <span aria-hidden>▾</span>
+            </button>
+          </div>
+          {/* bottom-right: {bati}'s lesson (the next one, or stop the one running) */}
+          {(lesson || nextLesson(prefs.done)) && (
+            <div className="fixed bottom-[calc(8px+env(safe-area-inset-bottom))] right-[calc(8px+env(safe-area-inset-right))] z-[320] portrait:hidden">
+              <button
+                type="button"
+                onClick={() => (lesson ? setLesson(null) : startLesson(nextLesson(prefs.done)!.id))}
+                className="rounded-full px-3 py-1.5 text-[11px] font-bold"
+                style={{ ...neon(MOON_GOLD, !lesson, 0.8), background: lesson ? 'rgba(8,10,30,.85)' : undefined, animation: lesson ? undefined : 'mdbPulse 1.6s ease-in-out infinite' }}
+                data-testid="booth-lesson"
+              >
+                {lesson ? 'レッスンをやめる' : `バティのレッスン ${nextLesson(prefs.done)!.id}`}
+              </button>
+            </div>
+          )}
+          {menu && <BoothMenu prefs={prefs} engine={engine} onMode={setMode} onLesson={startLesson} onClose={() => setMenu(false)} />}
+          {/* the lesson band (bottom centre, under the mixer): {bati}'s step stays on screen until it is done */}
+          {(step || endLine) && (
+            <div className="pointer-events-none fixed bottom-[calc(8px+env(safe-area-inset-bottom))] left-1/2 z-[320] flex max-w-[56vw] -translate-x-1/2 items-center gap-2 rounded-full border px-3 py-1 portrait:hidden" style={{ borderColor: 'rgba(242,198,109,.6)', background: 'rgba(8,10,32,.9)', boxShadow: '0 0 16px rgba(242,198,109,.25)' }} data-testid="lesson-band">
+              <span className="shrink-0 text-[9px] font-black tracking-[.18em]" style={{ fontFamily: FONT_NUM, color: MOON_GOLD }}>
+                {step && lesson ? `LESSON ${lesson.lesson} · ${lesson.step + 1}/${LESSONS.find((l) => l.id === lesson.lesson)?.steps.length ?? 0}` : 'CLEAR'}
+              </span>
+              <span className="truncate text-[11.5px] font-bold text-[#fdf4dc]">{step?.line ?? endLine}</span>
+            </div>
+          )}
+          {card && (
+            <div className="pointer-events-none fixed left-1/2 top-[calc(10px+env(safe-area-inset-top))] z-[330] max-w-[62vw] -translate-x-1/2 rounded-2xl border px-3 py-1.5 text-center text-[12px] font-bold leading-snug text-[#fdf4dc]" style={{ borderColor: 'rgba(242,198,109,.55)', background: 'rgba(8,10,32,.92)', boxShadow: '0 0 18px rgba(242,198,109,.25)' }} data-testid="booth-explain">
+              {card}
+            </div>
+          )}
+          <style>{'@keyframes mdbPulse{0%,100%{box-shadow:0 0 6px rgba(242,198,109,.4)}50%{box-shadow:0 0 18px rgba(242,198,109,.9)}}'}</style>
           {err && <p className="fixed bottom-[calc(6px+env(safe-area-inset-bottom))] left-1/2 z-[320] -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-[11px] text-rose-200">{err}</p>}
           <style>{'@keyframes mdbTalk{from{transform:translateY(0) scale(1)}to{transform:translateY(-2px) scale(1.05)}}'}</style>
         </>
@@ -338,5 +493,50 @@ function Done({ title, seconds, onFly, onKeep, onAgain }: { title: string; secon
         {btn('もう一回', onAgain, NEON.violet)}
       </div>
     </div>
+  );
+}
+
+/** the menu: the three modes (always switchable), {bati}'s lessons, くわしく (KEY, clearing hot cues) */
+function BoothMenu({ prefs, engine, onMode, onLesson, onClose }: { prefs: BoothPrefs; engine: DjEngine; onMode: (m: BoothMode) => void; onLesson: (id: number) => void; onClose: () => void }) {
+  const [, force] = useState(0);
+  const row = 'flex flex-wrap items-center gap-1.5';
+  const chip = (on: boolean): CSSProperties => ({ ...neon(MOON_GOLD, on, 0.75), background: on ? undefined : 'rgba(8,10,30,.85)' });
+  return (
+    <>
+      <div className="fixed inset-0 z-[325]" onPointerDown={onClose} />
+      <div className="fixed bottom-[calc(44px+env(safe-area-inset-bottom))] left-[calc(8px+env(safe-area-inset-left))] z-[326] w-[260px] rounded-2xl border p-3 text-[11px] text-white/85" style={{ fontFamily: FONT_UI, borderColor: 'rgba(242,198,109,.45)', background: 'rgba(8,10,32,.96)', boxShadow: '0 10px 30px rgba(0,0,0,.7)' }} data-testid="booth-menu">
+        <p className="mb-1 text-[10px] tracking-[.2em] text-white/50">モード</p>
+        <div className={row}>
+          {BOOTH_MODES.map((m) => (
+            <button key={m} type="button" onClick={() => onMode(m)} className="rounded-full px-3 py-1 font-bold" style={chip(prefs.mode === m)} data-testid={`mode-${m}`}>
+              {BOOTH_MODE_LABEL[m]}
+            </button>
+          ))}
+        </div>
+        <p className="mb-1 mt-2.5 text-[10px] tracking-[.2em] text-white/50">バティのレッスン</p>
+        <div className={row}>
+          {LESSONS.map((l) => (
+            <button key={l.id} type="button" onClick={() => onLesson(l.id)} className="rounded-full px-3 py-1 font-bold" style={chip(false)}>
+              {prefs.done.includes(l.id) ? '✓ ' : ''}
+              {l.id}. {l.title}
+            </button>
+          ))}
+        </div>
+        <p className="mb-1 mt-2.5 text-[10px] tracking-[.2em] text-white/50">くわしく</p>
+        <div className={row}>
+          {([0, 1] as const).map((i) => (
+            <button key={`k${i}`} type="button" onClick={() => (engine.decks[i].setKeylock(!engine.decks[i].keylock), force((n) => n + 1))} className="rounded-full px-3 py-1 font-bold" style={chip(engine.decks[i].keylock)}>
+              KEY {i === 0 ? 'A' : 'B'}
+            </button>
+          ))}
+          {([0, 1] as const).map((i) => (
+            <button key={`c${i}`} type="button" onClick={() => engine.decks[i].hotCues.forEach((_, n) => engine.decks[i].clearHotCue(n))} className="rounded-full px-3 py-1 font-bold" style={chip(false)}>
+              HOT CUEを消す {i === 0 ? 'A' : 'B'}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-[10px] leading-snug text-white/45">ボタンを長押しすると、説明が出るよ</p>
+      </div>
+    </>
   );
 }

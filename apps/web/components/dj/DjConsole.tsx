@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useReducer, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useReducer, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { HOT_CUES, JUMP_SIZES, TEMPO_RANGE, type Deck } from '@/lib/dj/deck';
 import type { DjEngine } from '@/lib/dj/engine';
 import { FX_NAMES, FX_TYPES, type FxType } from '@/lib/dj/fx';
@@ -13,6 +13,7 @@ import type { DjTrack } from './DjController';
 import './fonts';
 import { ART, FONT_NUM, FONT_UI, HOT_CUE_COLORS, NEON, neon } from './skin';
 import { LineIcon } from '@/components/LineIcon';
+import { alignment, EXPLAIN, loopTap, nextPadMode, PAD_MODE_LABEL, padModeIn, padModes, shows, type BoothMode, type ControlId, type PadMode } from '@/lib/dj/moonBooth';
 
 /**
  * The Venus DJ console in the client's shape (reference picture 2026-10-12): three circles side by
@@ -26,6 +27,76 @@ import { LineIcon } from '@/components/LineIcon';
 const ORANGE = '#ff9a3c';
 const BLUE = '#3cc8ff';
 const DECK_COLOR = [BLUE, ORANGE] as const;
+
+/**
+ * The Moon radio booth (client 2026-12-09) runs this same console with `moon`: three modes (lib/dj/moonBooth.ts) that
+ * show or hide controls, the one LOOP button (½ / ×2 / JUMP / ◀◀▶▶ folded into it), the pads with HOT CUE / SAMPLER / FX,
+ * the track name as the song picker (no LOAD), a long press on any control → its Japanese explanation, {bati}'s lesson
+ * lighting the control in use, a large BPM + beat-phase meter over the mixer, and the Moon's navy / gold light. Without
+ * `moon` the console is the Venus DJ, unchanged.
+ */
+export type MoonPad = { id: string; label: string; fire: () => void };
+export type MoonConsole = {
+  mode: BoothMode;
+  /** the lesson's control (lit, and shown even if the mode hides it) */
+  highlight?: ControlId | null;
+  /** the deck the lesson means (null: either / the mixer) */
+  highlightDeck?: 0 | 1 | null;
+  /** the member's kororin voices: the first sampler pads on deck A */
+  voicePads?: MoonPad[];
+  /** a control was touched (the lesson listens) */
+  onUse?: (id: ControlId, deck?: 0 | 1) => void;
+  /** a long press: explain this control */
+  onExplain?: (id: ControlId) => void;
+  /** deck B's LOW moved (the lesson listens) */
+  onLowB?: (db: number) => void;
+};
+const MoonCtx = createContext<MoonConsole | null>(null);
+const useMoon = () => useContext(MoonCtx);
+
+type Pal = { DECK_COLOR: readonly [string, string]; BLUE: string; ORANGE: string; NEON: typeof NEON };
+const VENUS_PAL: Pal = { DECK_COLOR, BLUE, ORANGE, NEON };
+/** the Moon's light: moon blue and gold, a lilac rim, a mint play */
+const MOON_BLUE = '#9cbcff';
+const MOON_GOLD = '#f2c66d';
+const MOON_PAL: Pal = { DECK_COLOR: [MOON_BLUE, MOON_GOLD], BLUE: MOON_BLUE, ORANGE: MOON_GOLD, NEON: { ...NEON, blue: MOON_BLUE, orange: MOON_GOLD, violet: '#cdb8ff', green: '#8ff0cf' } };
+const usePal = (): Pal => (useMoon() ? MOON_PAL : VENUS_PAL);
+
+/**
+ * A control in the Moon booth: a long press (held still) explains it; a touch tells the lesson; lit when the lesson
+ * points at it. Outside the Moon booth it is nothing.
+ */
+function Ex({ id, deck, round = true, children }: { id: ControlId; deck?: 0 | 1; round?: boolean; children: ReactNode }) {
+  const m = useMoon();
+  const t = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null);
+  useEffect(() => () => void (t.current && clearTimeout(t.current.timer)), []);
+  if (!m) return <>{children}</>;
+  const lit = m.highlight === id && (m.highlightDeck == null || deck == null || m.highlightDeck === deck);
+  const stop = () => {
+    if (t.current) clearTimeout(t.current.timer);
+    t.current = null;
+  };
+  return (
+    <div
+      className="relative"
+      data-ctl={id}
+      data-lit={lit ? '1' : undefined}
+      onPointerDownCapture={(e) => {
+        m.onUse?.(id, deck);
+        stop();
+        t.current = { x: e.clientX, y: e.clientY, timer: setTimeout(() => ((t.current = null), m.onExplain?.(id)), 550) };
+      }}
+      onPointerMoveCapture={(e) => {
+        if (t.current && Math.hypot(e.clientX - t.current.x, e.clientY - t.current.y) > 8) stop();
+      }}
+      onPointerUpCapture={stop}
+      onPointerCancelCapture={stop}
+    >
+      {children}
+      {lit && <span aria-hidden className={`pointer-events-none absolute -inset-[7px] ${round ? 'rounded-full' : 'rounded-xl'}`} style={{ boxShadow: `0 0 0 2px ${MOON_GOLD}, 0 0 20px ${MOON_GOLD}`, animation: 'mbLit 1s ease-in-out infinite' }} />}
+    </div>
+  );
+}
 
 function useSize() {
   const [s, set] = useState({ w: 844, h: 390 });
@@ -130,7 +201,16 @@ const polar = (D: number, deg: number, r: number): CSSProperties => {
   return { position: 'absolute', left: D / 2 + Math.cos(a) * r * (D / 2), top: D / 2 + Math.sin(a) * r * (D / 2), transform: 'translate(-50%, -50%)' };
 };
 
-export function DjConsole({ engine, songs, backHref }: { engine: DjEngine; songs: DjTrack[]; backHref?: string }) {
+export function DjConsole({ moon, ...rest }: { engine: DjEngine; songs: DjTrack[]; backHref?: string; moon?: MoonConsole }) {
+  return (
+    <MoonCtx.Provider value={moon ?? null}>
+      <Console {...rest} />
+    </MoonCtx.Provider>
+  );
+}
+
+function Console({ engine, songs, backHref }: { engine: DjEngine; songs: DjTrack[]; backHref?: string }) {
+  const moon = useMoon();
   const { w, h } = useSize();
   // three circles, each overlapping the next by 20% of D
   const OV = 0.2;
@@ -142,8 +222,17 @@ export function DjConsole({ engine, songs, backHref }: { engine: DjEngine; songs
   return (
     <div
       className="fixed inset-0 z-[300] overflow-hidden bg-[#05060a] text-white"
-      style={{ touchAction: 'none', fontFamily: FONT_UI, backgroundImage: `radial-gradient(ellipse at center, rgba(5,6,10,0.35) 0%, rgba(5,6,10,0.85) 70%), url(${ART.club})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+      style={{
+        touchAction: 'none',
+        fontFamily: FONT_UI,
+        backgroundImage: moon
+          ? `radial-gradient(ellipse at 50% 40%, rgba(24,32,78,0.55) 0%, rgba(6,9,30,0.9) 70%), linear-gradient(180deg, rgba(10,14,44,0.6), rgba(4,6,20,0.85)), url(${ART.club})`
+          : `radial-gradient(ellipse at center, rgba(5,6,10,0.35) 0%, rgba(5,6,10,0.85) 70%), url(${ART.club})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }}
     >
+      {moon && <style>{'@keyframes mbLit{0%,100%{opacity:.55}50%{opacity:1}}'}</style>}
       <div className="flex h-full items-center justify-center portrait:hidden">
         <div className="relative" style={{ width: W, height: D }}>
           <Body D={D} step={step} />
@@ -181,6 +270,7 @@ export function DjConsole({ engine, songs, backHref }: { engine: DjEngine; songs
  * orange, deck A to deck B), the decks sunk in dark wells, the mixer's panel in front with a chrome ring.
  */
 function Body({ D, step }: { D: number; step: number }) {
+  const { NEON } = usePal();
   const R = D / 2;
   const cx = [R, R + step, R + 2 * step];
   const W = D + 2 * step;
@@ -238,9 +328,15 @@ function Body({ D, step }: { D: number; step: number }) {
 }
 
 function DeckCircle({ engine, i, D, k, songs }: { engine: DjEngine; i: 0 | 1; D: number; k: number; songs: DjTrack[] }) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { DECK_COLOR, BLUE, ORANGE, NEON } = usePal();
   const deck = engine.decks[i];
   useDeck(deck);
   useDeckVideo(deck);
+  const moon = useMoon();
+  const vis = (id: ControlId) => !moon || shows(moon.mode, id, moon.highlight);
+  const [padPick, setPadPick] = useState<PadMode>('sampler');
+  const padMode = moon ? padModeIn(moon.mode, moon.highlight === 'hotcue' ? 'hotcue' : padPick) : 'hotcue';
   const [pick, setPick] = useState(false);
   const [jumpPick, setJumpPick] = useState(false);
   const [loading, setLoading] = useState('');
@@ -270,32 +366,83 @@ function DeckCircle({ engine, i, D, k, songs }: { engine: DjEngine; i: 0 | 1; D:
   return (
     <div className="absolute inset-0">
       {/* load a song: the button at the top of the ring (the title shows over the waveform) */}
-      <div style={at(L.load, L.r)}>
-        <Pad onDown={() => setPick(!pick)} className="border-0 bg-transparent">
-          <span style={pill(pick, color, 1.5, 8)} className="flex items-center justify-center border">
-            {loading ? '…' : 'LOAD'}
-          </span>
-        </Pad>
-      </div>
+      {moon ? (
+        // the Moon booth: the track's name is the song picker (no LOAD)
+        <div style={at(L.load, L.r - 0.02)}>
+          <Ex id="track" deck={i} round={false}>
+            <Pad onDown={() => setPick(!pick)} className="border-0 bg-transparent">
+              <span style={{ ...pill(pick, color, 2.7, 7.2), letterSpacing: 0, paddingInline: 6 * k }} className="flex items-center justify-center gap-1 truncate border">
+                <span aria-hidden style={{ fontSize: 7 * k }}>♪</span>
+                <span className="truncate">{loading ? '…' : (deck.meta?.title ?? '曲をえらぶ')}</span>
+              </span>
+            </Pad>
+          </Ex>
+        </div>
+      ) : (
+        <div style={at(L.load, L.r)}>
+          <Pad onDown={() => setPick(!pick)} className="border-0 bg-transparent">
+            <span style={pill(pick, color, 1.5, 8)} className="flex items-center justify-center border">
+              {loading ? '…' : 'LOAD'}
+            </span>
+          </Pad>
+        </div>
+      )}
 
       {/* the platter */}
       <div data-jog style={polar(D, 0, 0)}>
+        <Ex id="jog" deck={i}>
         <Jog size={D * 0.6} skin={ART.jog} color={color} led={0.9} angle={angle} onStart={(top) => deck.jogStart(top)} onTurn={(turns, dt) => deck.jogMove(turns * 1.8, dt)} onEnd={() => deck.jogEnd()}>
           <Platter deck={deck} size={D * 0.6} i={i} angle={angle} />
         </Jog>
+        </Ex>
       </div>
 
       {/* hot cues on the upper outer arc */}
-      {Array.from({ length: HOT_CUES }, (_, n) => (
-        <div key={n} style={at(L.cues[n], L.r)}>
-          <Pad onDown={() => deck.hotCue(n)} onLong={() => deck.clearHotCue(n)} className="border-0 bg-transparent">
-            <span style={ring(deck.hotCues[n] !== null, HOT_CUE_COLORS[n])} className="flex items-center justify-center border">{n + 1}</span>
-          </Pad>
+      {!moon &&
+        Array.from({ length: HOT_CUES }, (_, n) => (
+          <div key={n} style={at(L.cues[n], L.r)}>
+            <Pad onDown={() => deck.hotCue(n)} onLong={() => deck.clearHotCue(n)} className="border-0 bg-transparent">
+              <span style={ring(deck.hotCues[n] !== null, HOT_CUE_COLORS[n])} className="flex items-center justify-center border">{n + 1}</span>
+            </Pad>
+          </div>
+        ))}
+      {moon && vis('pads') && <MoonPads engine={engine} i={i} mode={padMode} at={at} ring={ring} k={k} />}
+      {moon && padModes(moon.mode).length > 1 && (
+        <div style={at(L.jump[1], L.pill)}>
+          <Ex id="padMode" deck={i} round={false}>
+            <Pad onDown={() => setPadPick(nextPadMode(moon.mode, padMode))} className="border-0 bg-transparent">
+              <span style={pill(false, PAD_COLOR[padMode], 1.75, 6.2)} className="flex items-center justify-center whitespace-nowrap border">
+                {PAD_MODE_LABEL[padMode]}
+              </span>
+            </Pad>
+          </Ex>
         </div>
-      ))}
+      )}
 
+      {/* the Moon booth: one LOOP button, off → 4 → 8 → 2 → off */}
+      {moon && vis('loop') && (
+        <div style={at(L.loop[1] + (i === 0 ? 6 : -6), L.pill)}>
+          <Ex id="loop" deck={i} round={false}>
+            <Pad
+              onDown={() => {
+                const r = loopTap(deck.loop !== null, deck.loopBeats);
+                if (r.kind === 'on') {
+                  deck.setLoopBeats(r.beats);
+                  deck.toggleLoop();
+                } else if (r.kind === 'size') deck.setLoopBeats(r.beats);
+                else deck.toggleLoop();
+              }}
+              className="border-0 bg-transparent"
+            >
+              <span style={pill(deck.loop !== null, LOOP_COLOR, 1.7, 7)} className="flex items-center justify-center whitespace-nowrap border">
+                LOOP {deck.loop ? beatsLabel(deck.loopBeats) : ''}
+              </span>
+            </Pad>
+          </Ex>
+        </div>
+      )}
       {/* loop (½ · LOOP · ×2) on the upper inner arc; ½ stays on the left on both decks */}
-      {(
+      {!moon && (
         [
           [pair(L.loop[0], L.loop[2]), '½', () => deck.resizeLoop(-1), false],
           [L.loop[1], `LOOP ${beatsLabel(deck.loopBeats)}`, () => deck.toggleLoop(), true],
@@ -311,6 +458,7 @@ function DeckCircle({ engine, i, D, k, songs }: { engine: DjEngine; i: 0 | 1; D:
         </div>
       ))}
       {/* beat jump along the lower arc on the mixer side: ◀◀ JUMP ▶▶ (◀◀ on the left on both decks); tap JUMP to pick the distance */}
+      {!moon && (
       <div style={at(L.jump[1], L.pill)}>
         <Pad onDown={() => setJumpPick(!jumpPick)} className="border-0 bg-transparent">
           <span style={pill(jumpPick, '#f5c66b', 1.6, 6.8)} className="flex items-center justify-center whitespace-nowrap border">
@@ -318,7 +466,8 @@ function DeckCircle({ engine, i, D, k, songs }: { engine: DjEngine; i: 0 | 1; D:
           </span>
         </Pad>
       </div>
-      {(
+      )}
+      {!moon && (
         [
           [-1, '◀◀'],
           [1, '▶▶'],
@@ -336,40 +485,58 @@ function DeckCircle({ engine, i, D, k, songs }: { engine: DjEngine; i: 0 | 1; D:
       {/* tempo on the outer side, KEY (key lock) under it */}
       <div style={{ ...at(180, L.tempo), marginTop: (L.tempoDrop * D) / 2 }}>
         <div className="flex flex-col items-center" style={{ gap: 4 * k }}>
-          <div style={{ width: 34 * k, height: 64 * k }}>
-            <div style={{ width: 34, transform: `scale(${k})`, transformOrigin: 'top left' }}>
-              <Fader color={color} value={(deck.tempo / TEMPO_RANGE + 1) / 2} length={64} center={0.5} onChange={(v) => deck.setTempo((v * 2 - 1) * TEMPO_RANGE)} />
-            </div>
-          </div>
+          {vis('tempo') && (
+            <Ex id="tempo" deck={i} round={false}>
+              <div style={{ width: 34 * k, height: 64 * k }}>
+                <div style={{ width: 34, transform: `scale(${k})`, transformOrigin: 'top left' }}>
+                  <Fader color={color} value={(deck.tempo / TEMPO_RANGE + 1) / 2} length={64} center={0.5} onChange={(v) => deck.setTempo((v * 2 - 1) * TEMPO_RANGE)} />
+                </div>
+              </div>
+            </Ex>
+          )}
           {/* the tempo now, under its fader */}
-          <span className="tabular-nums" style={{ fontFamily: FONT_NUM, fontSize: 7 * k, color, textShadow: `0 0 ${4 * k}px ${color}` }}>
-            {deck.tempo >= 0 ? '+' : ''}
-            {(deck.tempo * 100).toFixed(1)}%
-          </span>
-          <Pad onDown={() => deck.setKeylock(!deck.keylock)} className="border-0 bg-transparent">
-            <span style={ring(deck.keylock, '#f5c66b')} className="flex items-center justify-center border">
-              KEY
+          {vis('tempo') && (
+            <span className="tabular-nums" style={{ fontFamily: FONT_NUM, fontSize: 7 * k, color, textShadow: `0 0 ${4 * k}px ${color}` }}>
+              {deck.tempo >= 0 ? '+' : ''}
+              {(deck.tempo * 100).toFixed(1)}%
             </span>
-          </Pad>
+          )}
+          {/* KEY: the Moon booth keeps it in くわしく */}
+          {!moon && (
+            <Pad onDown={() => deck.setKeylock(!deck.keylock)} className="border-0 bg-transparent">
+              <span style={ring(deck.keylock, '#f5c66b')} className="flex items-center justify-center border">
+                KEY
+              </span>
+            </Pad>
+          )}
         </div>
       </div>
 
       {/* SYNC low on the outer side; CUE and play side by side right under the platter */}
-      <div style={at(L.sync, L.pill)}>
-        <Pad onDown={() => engine.sync(i)} className="border-0 bg-transparent">
-          <span style={pill(false, color, 1.5, 7.5)} className="flex items-center justify-center border">
-            SYNC
-          </span>
-        </Pad>
-      </div>
-      <div style={at(L.cue, L.cueR)}>
-        <Pad onDown={() => deck.cueDown()} onUp={() => deck.cueUp()} className="border-0 bg-transparent">
-          <Pill color={ORANGE} k={k} size={31} lit>
-            CUE
-          </Pill>
-        </Pad>
-      </div>
+      {vis('sync') && (
+        <div style={at(L.sync, L.pill)}>
+          <Ex id="sync" deck={i} round={false}>
+            <Pad onDown={() => engine.sync(i)} className="border-0 bg-transparent">
+              <span style={pill(false, color, 1.5, 7.5)} className="flex items-center justify-center border">
+                SYNC
+              </span>
+            </Pad>
+          </Ex>
+        </div>
+      )}
+      {vis('cue') && (
+        <div style={at(L.cue, L.cueR)}>
+          <Ex id="cue" deck={i}>
+            <Pad onDown={() => deck.cueDown()} onUp={() => deck.cueUp()} className="border-0 bg-transparent">
+              <Pill color={ORANGE} k={k} size={31} lit>
+                CUE
+              </Pill>
+            </Pad>
+          </Ex>
+        </div>
+      )}
       <div style={at(L.play, L.playR)}>
+        <Ex id="play" deck={i}>
         <Pad onDown={() => deck.toggle()} className="border-0 bg-transparent">
           <Pill color={NEON.green} k={k} size={39} lit={deck.playing}>
             {/* play ▶ and pause ❚❚ drawn as one clean mark */}
@@ -380,6 +547,7 @@ function DeckCircle({ engine, i, D, k, songs }: { engine: DjEngine; i: 0 | 1; D:
             </svg>
           </Pill>
         </Pad>
+        </Ex>
       </div>
 
       {jumpPick && (
@@ -438,6 +606,59 @@ function DeckCircle({ engine, i, D, k, songs }: { engine: DjEngine; i: 0 | 1; D:
 }
 
 const LOOP_COLOR = '#3cf0c8';
+/** the Moon booth's four pads, a step further round than the Venus hot cues (the track name sits at the top) */
+const MOON_CUES = [-166, -151, -136, -121];
+/** the Moon booth's pad modes */
+const PAD_COLOR: Record<PadMode, string> = { hotcue: '#ff8fc8', sampler: '#9fe6ff', fx: '#d9a8ff' };
+/** the FX pads (held: the effect on while the finger stays) and the light flash */
+const FX_PADS = ['echo', 'reverb', 'flanger'] as const;
+const FX_PAD_LABEL: Record<(typeof FX_PADS)[number], string> = { echo: 'ECHO', reverb: 'VERB', flanger: 'FLNG' };
+
+/**
+ * The Moon booth's four performance pads on a deck's upper arc (where the Venus hot cues are): HOT CUE (remember a
+ * place / jump to it), SAMPLER (deck A: the member's kororin voices first, then the one-shots; deck B: more one-shots),
+ * FX (held: echo / reverb / flanger; the fourth flashes the VJ screen).
+ */
+function MoonPads({ engine, i, mode, at, ring, k }: { engine: DjEngine; i: 0 | 1; mode: PadMode; at: (deg: number, r: number) => CSSProperties; ring: (on: boolean, c?: string) => CSSProperties; k: number }) {
+  const moon = useMoon();
+  const deck = engine.decks[i];
+  const [hit, setHit] = useState<number | null>(null);
+  const flash = (n: number) => {
+    setHit(n);
+    setTimeout(() => setHit((h) => (h === n ? null : h)), 170);
+  };
+  const voices = i === 0 ? (moon?.voicePads ?? []) : [];
+  const samples = i === 0 ? SAMPLES : SAMPLES.slice(4).concat(SAMPLES.slice(0, 4));
+  const slots: { label: ReactNode; aria: string; down: () => void; up?: () => void; on: boolean; color: string }[] = Array.from({ length: HOT_CUES }, (_, n) => {
+    if (mode === 'hotcue') return { label: n + 1, aria: `ホットキュー${n + 1}`, down: () => deck.hotCue(n), on: deck.hotCues[n] !== null, color: HOT_CUE_COLORS[n] };
+    if (mode === 'fx') {
+      if (n < FX_PADS.length) {
+        const fx = FX_PADS[n];
+        return { label: <span style={{ fontSize: 5.6 * k, letterSpacing: 0 }}>{FX_PAD_LABEL[fx]}</span>, aria: FX_NAMES[fx], down: () => (flash(n), deck.setFx(fx, 0.7)), up: () => deck.setFx(fx, 0), on: hit === n, color: PAD_COLOR.fx };
+      }
+      return { label: <PadIcon id="flash" size={13 * k} />, aria: 'フラッシュ', down: () => (flash(n), engine.visuals.fire('flash')), on: hit === n, color: PAD_COLOR.fx };
+    }
+    const v = voices[n];
+    if (v) return { label: <span style={{ fontSize: 6 * k, letterSpacing: 0 }}>声{n + 1}</span>, aria: v.label, down: () => (flash(n), v.fire()), on: hit === n, color: '#ffd88a' };
+    const sm = samples[n - voices.length] ?? samples[n];
+    return { label: <PadIcon id={sm.id} size={13 * k} />, aria: sm.name, down: () => (flash(n), void engine.sampler.play(sm.id, engine.beat)), on: hit === n, color: PAD_COLOR.sampler };
+  });
+  return (
+    <>
+      {slots.map((x, n) => (
+        <div key={n} style={at(MOON_CUES[n], L.r)}>
+          <Ex id={mode === 'hotcue' ? 'hotcue' : 'pads'} deck={i}>
+            <Pad onDown={x.down} onUp={x.up} className="border-0 bg-transparent">
+              <span style={ring(x.on, x.color)} className="flex items-center justify-center border" aria-label={x.aria}>
+                {x.label}
+              </span>
+            </Pad>
+          </Ex>
+        </div>
+      ))}
+    </>
+  );
+}
 /** sampler pads: picture (left), sound (right) */
 const SAMPLER_COLOR = ['#6ae0ff', '#ff4fa3'] as const;
 /** 0.25 → 1/4, 4 → 4 */
@@ -473,7 +694,7 @@ function Pill({ children, color, k, lit, size = 32 }: { children: ReactNode; col
   return (
     <span
       className="flex items-center justify-center rounded-full"
-      style={{ ...neon(color, !!lit, k), borderWidth: 2 * k, width: size * k, height: size * k, fontSize: 9.5 * k, letterSpacing: '0.08em' }}
+      style={{ ...neon(color, !!lit, k, 2 * k), width: size * k, height: size * k, fontSize: 9.5 * k, letterSpacing: '0.08em' }}
     >
       {children}
     </span>
@@ -485,6 +706,8 @@ const PLATTER_SCREEN = 0.64;
 
 /** The platter's picture: glowing swirls turning with the record, brighter with the sound. */
 function Platter({ deck, size, i, angle }: { deck: Deck; size: number; i: 0 | 1; angle: number }) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { DECK_COLOR, BLUE, ORANGE, NEON } = usePal();
   const ref = useRef<HTMLCanvasElement>(null);
   const data = useRef(new Uint8Array(128));
   const [, redraw] = useReducer((n: number) => n + 1, 0);
@@ -596,6 +819,10 @@ const FX_MODES: FxMode[] = ['filter', ...FX_TYPES];
 const FX_LABEL: Record<FxMode, string> = { filter: 'FILTER', ...FX_NAMES };
 
 function MixerCircle({ engine, D, k }: { engine: DjEngine; D: number; k: number }) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { DECK_COLOR, BLUE, ORANGE, NEON } = usePal();
+  const moon = useMoon();
+  const vis = (id: ControlId) => !moon || shows(moon.mode, id, moon.highlight);
   const [s, setS] = useState(() => [0, 1].map(() => ({ high: 0, mid: 0, low: 0, filter: 0, fader: 0.85 })));
   const [xf, setXf] = useState(0.5);
   // the bottom knob of each column is the FX knob: FILTER or one of the effects, picked from its menu
@@ -612,6 +839,7 @@ function MixerCircle({ engine, D, k }: { engine: DjEngine; D: number; k: number 
     if (key === 'filter') applyFx(i, mode[i], v);
     else if (key === 'fader') d.setFader(v);
     else d.setEq(key, v);
+    if (key === 'low' && i === 1) moon?.onLowB?.(v);
   };
   const pickFx = (i: 0 | 1, m: FxMode) => {
     setMenu(null);
@@ -630,8 +858,16 @@ function MixerCircle({ engine, D, k }: { engine: DjEngine; D: number; k: number 
 
   return (
     <div className="pointer-events-none absolute inset-0">
+      {/* the Moon booth: both BPMs large and the beat-phase meter, over the waveforms */}
+      {moon && (
+        <div style={{ ...box(0, -0.765), width: D * 0.48 }}>
+          <Ex id="phase" round={false}>
+            <PhaseMeter engine={engine} k={k} w={D * 0.48} />
+          </Ex>
+        </div>
+      )}
       {/* the two waveforms across the top: deck A above, deck B below */}
-      <div data-part style={{ ...box(0, -0.5), width: D * 0.58 }} className="flex flex-col gap-0.5">
+      <div data-part style={{ ...box(0, moon ? -0.45 : -0.5), width: D * 0.58 }} className="flex flex-col gap-0.5">
         {([0, 1] as const).map((i) => (
           <WaveTouch key={i} deck={engine.decks[i]}>
             <TrackLine deck={engine.decks[i]} i={i} k={k} />
@@ -642,12 +878,26 @@ function MixerCircle({ engine, D, k }: { engine: DjEngine; D: number; k: number 
       {/* EQ + filter, a column per deck */}
       {([0, 1] as const).map((i) => (
         <div key={i} style={box(i === 0 ? -0.52 : 0.52, 0.2)} className="flex flex-col items-center">
-          <Knob cap={ART.knob} label="HI" size={ks} value={s[i].high} min={-26} max={6} center={0} color={DECK_COLOR[i]} onChange={(v) => set(i, 'high', v)} />
-          <Knob cap={ART.knob} label="MID" size={ks} value={s[i].mid} min={-26} max={6} center={0} color={DECK_COLOR[i]} onChange={(v) => set(i, 'mid', v)} />
-          <Knob cap={ART.knob} label="LOW" size={ks} value={s[i].low} min={-26} max={6} center={0} color={DECK_COLOR[i]} onChange={(v) => set(i, 'low', v)} />
+          {vis('eq') && (
+            <Ex id="eq" deck={i}>
+              <Knob cap={ART.knob} label="HI" size={ks} value={s[i].high} min={-26} max={6} center={0} color={DECK_COLOR[i]} onChange={(v) => set(i, 'high', v)} />
+            </Ex>
+          )}
+          {vis('eq') && (
+            <Ex id="eq" deck={i}>
+              <Knob cap={ART.knob} label="MID" size={ks} value={s[i].mid} min={-26} max={6} center={0} color={DECK_COLOR[i]} onChange={(v) => set(i, 'mid', v)} />
+            </Ex>
+          )}
+          {vis('eq') && (
+            <Ex id="low" deck={i}>
+              <Knob cap={ART.knob} label="LOW" size={ks} value={s[i].low} min={-26} max={6} center={0} color={DECK_COLOR[i]} onChange={(v) => set(i, 'low', v)} />
+            </Ex>
+          )}
+          {vis('filter') && (
+          <Ex id="filter" deck={i}>
           <Knob
             cap={ART.knob}
-            label={`${FX_LABEL[mode[i]]} ▾`}
+            label={vis('fxMenu') ? `${FX_LABEL[mode[i]]} ▾` : FX_LABEL[mode[i]]}
             size={ks}
             value={s[i].filter}
             min={mode[i] === 'filter' ? -1 : 0}
@@ -655,12 +905,14 @@ function MixerCircle({ engine, D, k }: { engine: DjEngine; D: number; k: number 
             center={0}
             color={mode[i] === 'filter' ? '#9be37a' : '#ff6ad5'}
             onChange={(v) => set(i, 'filter', v)}
-            onMenu={() => setMenu(i)}
+            onMenu={vis('fxMenu') ? () => setMenu(i) : undefined}
           />
+          </Ex>
+          )}
         </div>
       ))}
       {/* the samplers: a pad (fires it) and SELECT (picks it) on each side — left = picture, right = sound */}
-      {([0, 1] as const).map((side) => {
+      {!moon && ([0, 1] as const).map((side) => {
         const list = side === 0 ? VISUALS : SAMPLES;
         const sm = list.find((x) => x.id === picked[side])!;
         const col = SAMPLER_COLOR[side];
@@ -678,7 +930,7 @@ function MixerCircle({ engine, D, k }: { engine: DjEngine; D: number; k: number 
                   setTimeout(() => setHit((h) => (h === side ? null : h)), 160);
                 }}
                 className="flex select-none flex-col items-center justify-center rounded-full"
-                style={{ ...neon(col, hit === side, k), borderWidth: 2 * k, width: 36 * k, height: 36 * k, touchAction: 'none', color: '#fff' }}
+                style={{ ...neon(col, hit === side, k, 2 * k), width: 36 * k, height: 36 * k, touchAction: 'none', color: '#fff' }}
               >
                 <span style={{ color: hit === side ? '#fff' : col, lineHeight: 0 }}>
                   <PadIcon id={sm.id} size={14 * k} />
@@ -755,22 +1007,27 @@ function MixerCircle({ engine, D, k }: { engine: DjEngine; D: number; k: number 
         </>
       )}
       {/* channel faders either side of the VJ screen */}
-      {([0, 1] as const).map((i) => (
-        <div key={`f${i}`} style={{ ...box(i === 0 ? -0.2 : 0.2, 0.36) }}>
-          <div style={{ transform: `scale(${k * 0.85})` }}>
-            <Fader color={DECK_COLOR[i]} value={s[i].fader} length={78} onChange={(v) => set(i, 'fader', v)} />
+      {vis('chFader') &&
+        ([0, 1] as const).map((i) => (
+          <div key={`f${i}`} style={{ ...box(i === 0 ? -0.2 : 0.2, 0.36) }}>
+            <Ex id="chFader" deck={i} round={false}>
+              <div style={{ transform: `scale(${k * 0.85})` }}>
+                <Fader color={DECK_COLOR[i]} value={s[i].fader} length={78} onChange={(v) => set(i, 'fader', v)} />
+              </div>
+            </Ex>
           </div>
-        </div>
-      ))}
+        ))}
       {/* the VJ screen: a small round vision in the middle */}
       <div style={box(0, -0.06)}>
         <VjScreen engine={engine} size={D * 0.24} />
       </div>
       {/* crossfader at the bottom */}
       <div style={box(0, 0.74)}>
-        <div style={{ transform: `scale(${k})` }}>
-          <Fader horizontal color={NEON.violet} value={xf} length={120} center={0.5} onChange={(v) => (setXf(v), engine.setCrossfader(v))} />
-        </div>
+        <Ex id="xfader" round={false}>
+          <div style={{ transform: `scale(${k})` }}>
+            <Fader horizontal color={NEON.violet} value={xf} length={120} center={0.5} onChange={(v) => (setXf(v), engine.setCrossfader(v))} />
+          </div>
+        </Ex>
       </div>
     </div>
   );
@@ -781,6 +1038,8 @@ function MixerCircle({ engine, D, k }: { engine: DjEngine; D: number; k: number 
  * sound in the deck's colour — mixed like the sound: crossfader and channel faders.
  */
 function VjScreen({ engine, size }: { engine: DjEngine; size: number }) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { DECK_COLOR, BLUE, ORANGE, NEON } = usePal();
   const ref = useRef<HTMLCanvasElement>(null);
   const buf = useRef([new Uint8Array(128), new Uint8Array(128)]);
   useEffect(() => {
@@ -868,8 +1127,118 @@ function VjScreen({ engine, size }: { engine: DjEngine; size: number }) {
   );
 }
 
+/**
+ * The Moon booth's BPM + beat meter (client 2026-12-09: 「ミキサーの上で見えるけど、もっとおしゃれに大きく」): each deck's BPM
+ * large either side; between them two rows of four beat lights (deck A above, B below) lit on the beat, and a needle
+ * showing how far B's beat is from A's — gold, with a glow, when the two are in phase (lib/dj/moonBooth alignment).
+ */
+function PhaseMeter({ engine, k, w }: { engine: DjEngine; k: number; w: number }) {
+  const { DECK_COLOR } = usePal();
+  const ref = useRef<HTMLCanvasElement>(null);
+  const bpmRef = [useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null)];
+  const driftRef = useRef<HTMLSpanElement>(null);
+  const cw = w * 0.5;
+  const ch = 20 * k;
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const g = c.getContext('2d')!;
+    const W = (c.width = Math.round(cw * devicePixelRatio));
+    const H = (c.height = Math.round(ch * devicePixelRatio));
+    let raf = 0;
+    const beatIn = (d: Deck) => {
+      if (!d.meta?.bpm) return -1;
+      const b = 60 / d.meta.bpm;
+      return Math.floor((d.position() - d.meta.firstBeat) / b);
+    };
+    const draw = () => {
+      const [a, b] = engine.decks;
+      const al = alignment({ bpm: a.buffer ? a.bpm : null, phase: a.phase() }, { bpm: b.buffer ? b.bpm : null, phase: b.phase() });
+      const both = a.playing && b.playing;
+      const lit = both && al.inPhase;
+      g.clearRect(0, 0, W, H);
+      const rowH = H * 0.34;
+      const gap = W * 0.025;
+      const cell = (W - gap * 5) / 4;
+      ([a, b] as const).forEach((d, row) => {
+        const n = beatIn(d);
+        const ph = d.phase();
+        for (let q = 0; q < 4; q++) {
+          const x = gap + q * (cell + gap);
+          const y = row === 0 ? H * 0.04 : H * 0.66;
+          const on = d.playing && n >= 0 && ((n % 4) + 4) % 4 === q;
+          const col = lit ? MOON_GOLD : DECK_COLOR[row];
+          g.globalAlpha = on ? 0.35 + 0.65 * (1 - ph) : 0.16;
+          g.fillStyle = col;
+          g.shadowColor = col;
+          g.shadowBlur = on ? 10 * devicePixelRatio : 0;
+          g.beginPath();
+          g.roundRect(x, y, cell, rowH, rowH / 2);
+          g.fill();
+        }
+      });
+      g.shadowBlur = 0;
+      // the needle track in the middle: centre = in phase; left / right = B behind / ahead
+      const mid = H / 2;
+      g.globalAlpha = 0.35;
+      g.fillStyle = '#fff';
+      g.fillRect(gap, mid - 0.5 * devicePixelRatio, W - gap * 2, 1 * devicePixelRatio);
+      g.globalAlpha = 0.8;
+      g.fillRect(W / 2 - 0.5 * devicePixelRatio, mid - H * 0.12, 1 * devicePixelRatio, H * 0.24);
+      if (al.drift !== null) {
+        const x = W / 2 + al.offset * 2 * (W / 2 - gap);
+        g.globalAlpha = 1;
+        g.fillStyle = lit ? MOON_GOLD : '#ffffff';
+        g.shadowColor = lit ? MOON_GOLD : '#ffffff';
+        g.shadowBlur = (lit ? 14 : 4) * devicePixelRatio;
+        g.beginPath();
+        g.arc(x, mid, H * 0.1, 0, Math.PI * 2);
+        g.fill();
+        g.shadowBlur = 0;
+      }
+      g.globalAlpha = 1;
+      ([a, b] as const).forEach((d, n) => {
+        const el = bpmRef[n].current;
+        if (el) el.textContent = d.bpm ? d.bpm.toFixed(1) : '--.-';
+      });
+      const dr = driftRef.current;
+      if (dr) {
+        dr.textContent = al.drift === null ? '' : lit ? 'IN SYNC' : `${al.drift >= 0 ? '+' : ''}${al.drift.toFixed(1)}`;
+        dr.style.color = lit ? MOON_GOLD : 'rgba(255,255,255,0.6)';
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, cw, ch]);
+  const num = (i: 0 | 1): CSSProperties => ({ fontFamily: FONT_NUM, fontWeight: 800, fontSize: 13 * k, color: DECK_COLOR[i], textShadow: `0 0 ${6 * k}px ${DECK_COLOR[i]}`, lineHeight: 1 });
+  return (
+    <div className="flex items-center justify-between rounded-full border px-2 py-1" style={{ width: w, borderColor: 'rgba(242,198,109,0.35)', background: 'linear-gradient(180deg, rgba(14,18,48,0.85), rgba(6,8,24,0.92))', boxShadow: 'inset 0 0 10px rgba(0,0,0,0.6), 0 0 12px rgba(242,198,109,0.15)' }} data-testid="phase-meter">
+      <span className="flex flex-col items-start">
+        <span ref={bpmRef[0]} className="tabular-nums" style={num(0)}>
+          --.-
+        </span>
+        <span style={{ fontFamily: FONT_NUM, fontSize: 5 * k, letterSpacing: '0.2em', color: 'rgba(255,255,255,0.5)' }}>A · BPM</span>
+      </span>
+      <span className="flex flex-col items-center">
+        <canvas ref={ref} style={{ width: cw, height: ch }} />
+        <span ref={driftRef} className="tabular-nums" style={{ fontFamily: FONT_NUM, fontSize: 5.5 * k, letterSpacing: '0.18em', lineHeight: 1.2 }} />
+      </span>
+      <span className="flex flex-col items-end">
+        <span ref={bpmRef[1]} className="tabular-nums" style={num(1)}>
+          --.-
+        </span>
+        <span style={{ fontFamily: FONT_NUM, fontSize: 5 * k, letterSpacing: '0.2em', color: 'rgba(255,255,255,0.5)' }}>B · BPM</span>
+      </span>
+    </div>
+  );
+}
+
 /** The deck letter, its song and BPM over its waveform. */
 function TrackLine({ deck, i, k }: { deck: Deck; i: 0 | 1; k: number }) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { DECK_COLOR, BLUE, ORANGE, NEON } = usePal();
   useDeck(deck);
   return (
     <div className="flex items-center gap-1 truncate" style={{ fontSize: 8 * k, lineHeight: 1.3 }}>

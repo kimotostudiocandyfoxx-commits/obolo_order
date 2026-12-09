@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { MoonDjBooth } from '@/components/dj/MoonDjBooth';
 import type { DjTrack } from '@/components/dj/DjController';
+import { BOOTH_MODES, type BoothMode } from '@/lib/dj/moonBooth';
 
 /** the Venus DJ's demo songs (the same as /kakunin-…/dj): the lab never asks the server */
 const DEMO: DjTrack[] = [
@@ -12,13 +13,17 @@ const DEMO: DjTrack[] = [
 
 /**
  * /lab/dj-booth — operator page (not linked from the app): the radio magic's Moon DJ booth as the card opens it.
- * `?state=done` shows 「放送できたよ」 with the three actions.
+ * `?state=done` shows 「放送できたよ」 with the three actions; `?mode=easy|normal|pro` opens in that mode with the lessons
+ * counted as done (no lesson starts by itself); no `mode`: as a first timer ({bati} starts lesson 1).
  */
 export default function DjBoothLab() {
-  const [state, setState] = useState<string | null>(null);
+  const [q, setQ] = useState<URLSearchParams | null>(null);
   const [ready, setReady] = useState(false);
-  useEffect(() => setState(new URLSearchParams(location.search).get('state') ?? ''), []);
-  if (state === null) return null;
+  useEffect(() => setQ(new URLSearchParams(location.search)), []);
+  if (q === null) return null;
+  const state = q.get('state') ?? '';
+  const m = q.get('mode');
+  const mode = BOOTH_MODES.includes(m as BoothMode) ? (m as BoothMode) : undefined;
   return (
     <div className="min-h-screen bg-[#05071a]">
       <MoonDjBooth
@@ -31,6 +36,8 @@ export default function DjBoothLab() {
         onFly={() => undefined}
         onAgain={() => setReady(false)}
         tracks={DEMO}
+        labMode={mode}
+        labNoLesson={!!mode}
       />
     </div>
   );

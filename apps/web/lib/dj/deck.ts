@@ -234,6 +234,17 @@ export class Deck {
     this.emit();
   }
 
+  /** the Moon booth's one LOOP button: the size set directly (a loop playing now grows / shrinks from its start) */
+  setLoopBeats(n: number) {
+    let guard = 8;
+    while (this.loopBeats !== n && guard-- > 0) {
+      const i = LOOP_SIZES.indexOf(this.loopBeats);
+      const j = LOOP_SIZES.indexOf(n);
+      if (i < 0 || j < 0) break;
+      this.resizeLoop(j > i ? 1 : -1);
+    }
+  }
+
   setJumpBeats(n: number) {
     this.jumpBeats = n;
     this.emit();
