@@ -1,4 +1,4 @@
 # one Cloud Logging filter per line (comment lines start with #); freshness in FRESHNESS below
 FRESHNESS=1d
-timestamp>="2026-12-09T07:56:28Z" AND resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND severity>=WARNING
-timestamp>="2026-12-09T07:56:28Z" AND resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND httpRequest.status>=500
+timestamp>="2026-12-09T09:29:24Z" AND resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND severity>=WARNING
+timestamp>="2026-12-09T09:29:24Z" AND resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND httpRequest.status>=500
