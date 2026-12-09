@@ -19,10 +19,12 @@ if (!KEY) {
   process.exit(0);
 }
 
-type Case = { text: string; expect: string };
+type Case = { text: string; expect: string; round?: number };
 const cases: Case[] = JSON.parse(readFileSync(new URL('./llm-cases.v1.json', import.meta.url), 'utf8')).cases;
 const only = (process.env.ONLY ?? '').split(',').filter(Boolean);
-const run = only.length ? cases.filter((c) => c.expect.split('|').some((e) => only.includes(e))) : cases;
+const round = process.env.ROUND ?? '';
+const inRound = (c: Case) => !round || round.split(',').includes(String(c.round ?? 1));
+const run = (only.length ? cases.filter((c) => c.expect.split('|').some((e) => only.includes(e))) : cases).filter(inRound);
 
 let usd = 0;
 let refused = false;
@@ -44,7 +46,8 @@ export function ruleFails(text: string): string[] {
   if (!text.trim()) out.push('empty');
   if (/\[\s*\{|"e"\s*:|^\s*\[(normal|worry|danger|search|draw|make)[^\]]*\]|```/im.test(text)) out.push('tags-in-words');
   if (/\p{Extended_Pictographic}/u.test(text)) out.push('emoji');
-  if (/^\s*([-*・•]|\d+\.)\s/m.test(text) || /\*\*|^#+\s/m.test(text)) out.push('list-or-markdown');
+  // **…** is the app's own emphasis mark (M-R243, drawn by the talk); lists and headings are not
+  if (/^\s*([-*・•]|\d+\.)\s/m.test(text) || /^#+\s/m.test(text)) out.push('list-or-markdown');
   if (text.length > 420) out.push(`too-long(${text.length})`);
   return out;
 }

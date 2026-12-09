@@ -304,6 +304,8 @@ export function spellToolIntent(text: string, open = false): SpellToolIntent | n
   if (rename && rename[1] && !/スペルブック/.test(rename[1])) return { tool: 'rename', name: spellNameClean(rename[1]) };
   const discard = t.match(/^(.+?)(?:は|を|も)?(?:捨てて|すてて|捨てる|すてる|捨てたい|すてたい|処分して)/);
   if (discard && spellQuery(t)) return { tool: 'discard', query: spellQuery(t) };
+  // client 2026-12-09 (Bati QA): with the book open, 「スペルブックしまって」 puts the BOOK away
+  if (open && /^スペルブック(を|は)?(しまって|しまっといて|とじて|閉じて|しめて|閉めて)/.test(t)) return { tool: 'close' };
   if (/スペルブック/.test(t) && /(しまって|しまっ(と|て)いて|しまっとこ|入れて|いれて|保存)/.test(t)) return { tool: 'save' };
   // client 2026-12-09 (Bati QA): 「いまのスペルしまっといて」 (two pointing words) was not heard
   if (/^(うん|はい|じゃあ)?(それ|これ|いまの|今の|さっきの|この|その)?(スペル|やつ)?(を|は)?(しまって|しまっといて|しまっておいて|しまっとこ|しまおう|とっておいて|取っておいて|とっといて|保存(?!しない|しなく|しちゃだめ)|ほぞん(?!しない|しなく))/.test(t)) return { tool: 'save' };

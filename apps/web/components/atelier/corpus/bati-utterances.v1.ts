@@ -457,4 +457,49 @@ export const CORPUS_V1: CorpusGroup[] = [
     area: 'hard:voice',
     cases: c('voiceSpell:no', ['うーん高いな', 'やっぱいいや']),
   },
+  // ═════════════ round 4: follow-ups that depend on the state, slips and typos ═════════════
+  {
+    state: 'kind:lookup',
+    area: 'r4:follow',
+    cases: [...c('lookup', ['マレーシアの首都', 'ナシレマのこと', 'もっと詳しく']), ...c('make:art', ['やっぱ絵を描いて'])],
+  },
+  {
+    state: 'kind:image',
+    area: 'r4:follow',
+    cases: [...c('picture', ['パンダ', '夜の東京タワー', 'オーロラ']), ...c('make:art', ['魔法で作って欲しい'])],
+  },
+  {
+    state: 'plan:art',
+    area: 'r4:slips',
+    cases: [
+      ...c('cast', ['つくって', 'つくっえ', 'それでつくってー', 'おk', 'おけ', 'いいよー', 'うんうんそれで', 'お願いしまーす', 'okay', 'それでお願いしまーす']),
+      ...c('switch:song', ['きょくにして', 'やっぱうたがいい']),
+      ...c('spellEdit', ['あかるくして', 'もっとあかるく', 'ねこを犬にして', 'いぬにかえて']),
+    ],
+  },
+  {
+    state: 'plan:song',
+    area: 'r4:slips',
+    cases: [...c('cast', ['それでうたって', 'その曲調でいい', 'いいね最高']), ...c('spellEdit', ['もっとアップテンポで', 'ラップ入れて', 'サビ長くして'])],
+  },
+  {
+    state: 'liked:art',
+    area: 'r4:spellbook',
+    cases: [...c('tool:save', ['スペルブックに入れて', 'スペルブックに保存']), ...c('tool:bookOpen', ['スペルブック出して'])],
+  },
+  {
+    state: 'book',
+    area: 'r4:spellbook',
+    cases: [...c('tool:page', ['つぎ', 'つぎのページ', 'まえのページ']), ...c('tool:bookClose', ['もうとじて', 'スペルブックしまって'])],
+  },
+  {
+    state: 'none',
+    area: 'r4:slips',
+    cases: [
+      ...c('make:art', ['絵かいてて', '画像つくっえ', 'がぞう作ってほしい']),
+      ...c('make:song', ['うたつくって', 'おんがく作って']),
+      ...c('tool:compassOpen', ['コンパスだして', 'こんぱすみせて']),
+      ...c('picture', ['ネコの写真みせて', 'ねこのしゃしんみたい']),
+    ],
+  },
 ];
