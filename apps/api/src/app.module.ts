@@ -60,6 +60,9 @@ import { LyricsService } from './moon/lyrics.service';
 import { ArtTitleService } from './moon/art-title.service';
 import { SpellToolsController } from './moon/spell-tools.controller';
 import { SpellBookService } from './moon/spell-book.service';
+import { BatiTalksPurgeController, RoomsController } from './moon/rooms.controller';
+import { RoomsService } from './moon/rooms.service';
+import { TalksService } from './moon/talks.service';
 import { MoonCompassService } from './moon/moon-compass.service';
 import { CraftController } from './craft/craft.controller';
 import { GameService } from './craft/game.service';
@@ -183,6 +186,8 @@ import { StorageWorksService } from './storage/storage-works.service';
     MoonWorksController,
     SpellController,
     SpellToolsController,
+    RoomsController,
+    BatiTalksPurgeController,
     CraftController,
     StoryFirstController,
     CastChoicesController,
@@ -265,6 +270,8 @@ import { StorageWorksService } from './storage/storage-works.service';
     LyricsService,
     ArtTitleService,
     SpellBookService,
+    RoomsService,
+    TalksService,
     MoonCompassService,
     NovelService,
     GameService,

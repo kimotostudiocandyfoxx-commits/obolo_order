@@ -1458,3 +1458,64 @@ export const continentSeen = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.planet, t.key] })],
 );
+
+/**
+ * Client 2026-12-09 (「ロビーと魔法の部屋」, room bookmarks): a magic room's BOOKMARK — never the talk itself (the talk's
+ * text stays on the member's device). Just enough to list the room on any device and let {bati} go on from it when the
+ * device has lost the talk (a new phone, Safari clearing a site's storage after 7 days unused): the kind, the work's
+ * title / id / picture, the current spell (the talismans' Japanese labels), a short rule-made summary (≤ 600 chars) and
+ * the done / seen / told marks. About 1 KB a room; at most BATI_ROOMS_MAX a member (the oldest go). `id` is the room's
+ * own id from the device. Removed with the room (hard delete) and with the member (cascade). Retention: kept while the
+ * room is; rooms untouched for 400 days are swept (docs/privacy/room-bookmarks.md).
+ */
+export const batiRooms = pgTable(
+  'bati_rooms',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    id: text('id').notNull(),
+    kind: text('kind').notNull(),
+    title: text('title'),
+    workId: text('work_id'),
+    thumb: text('thumb'),
+    spellJson: jsonb('spell_json').$type<string[]>(),
+    summary: text('summary'),
+    /** making | done */
+    status: text('status').notNull().default('making'),
+    doneAt: timestamp('done_at', { withTimezone: true }),
+    seenAt: timestamp('seen_at', { withTimezone: true }),
+    toldAt: timestamp('told_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.id] }), index('bati_rooms_user_updated_idx').on(t.userId, t.updatedAt)],
+);
+
+/**
+ * Client 2026-12-09: the text of {bati}'s talks (the lobby and every magic room), kept 88 days so the same account sees
+ * the same talk on a phone and a PC. One row a message, its id from the device (a save is idempotent: the same id
+ * replaces its body — a work card that finished, a spell that was answered). `body` is the message as the page keeps it,
+ * cut to the small fields (a work is its id / kind / status / title / picture link; files and pictures are links to the
+ * media already stored, never copied; no data: URLs) and at most BATI_MSG_MAX_BYTES. `pos` is its place in the talk.
+ * Older than 88 days → purged daily (POST /admin/bati-talks/purge from the scheduled workflow, and per member on read);
+ * the room bookmark (bati_rooms) stays so a room can still be continued. Gone with the member (cascade) and with the talk.
+ */
+export const batiTalkMessages = pgTable(
+  'bati_talk_messages',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    talkId: text('talk_id').notNull(),
+    id: text('id').notNull(),
+    /** when the talk began (the lobby lists its talks by day) */
+    talkAt: timestamp('talk_at', { withTimezone: true }).notNull(),
+    pos: integer('pos').notNull(),
+    who: text('who').notNull(),
+    body: jsonb('body').$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.talkId, t.id] }), index('bati_talk_messages_user_talk_idx').on(t.userId, t.talkId, t.pos), index('bati_talk_messages_created_idx').on(t.createdAt)],
+);
