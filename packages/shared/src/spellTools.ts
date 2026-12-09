@@ -172,7 +172,9 @@ const norm = (s: string) => kana(s.toLowerCase().replace(/[\s　、。,.!！?？
 export function spellQuery(said: string): string {
   return spellSaid(said)
     .replace(/スペルブック(の|から|に)?/g, '')
-    .replace(/(を|は|の|で|が)?(使って|つかって|使いたい|つかいたい|使おう|使う|つかう|出して|だして|見せて|みせて|開いて|ひらいて|見たい|みたい|にして|で作って|でつくって|もとにして|捨てて|すてて|捨てる|すてる|捨てたい|処分して|消して|けして)(ください|ほしい|くれる|くれ|ね|よ|！|!)*.*$/, '')
+    .replace(/(を|は|の|で|が)?(使って|つかって|使いたい|つかいたい|使おう|使う|つかう|出して|だして|見せて|みせて|開いて|ひらいて|開けて|あけて|見たい|みたい|読んで|よんで|貸して|かして|ちょうだい|お願い|おねがい|にして|で作って|でつくって|もとにして|捨てて|すてて|捨てる|すてる|捨てたい|処分して|消して|けして)(ください|ほしい|くれる|くれ|ね|よ|！|!)*.*$/, '')
+    // client 2026-12-09 (Bati QA): 「スペルブックある？」 asks for the book, it names no spell
+    .replace(/(って|は|が)?(ある|あります|ない|どこ|どこにある)(か|かな|の|だっけ)?[？?]*$/, '')
     .replace(/(の)?(やつ|ヤツ|スペル|の?呪文)$/g, '')
     .replace(/[「」『』]/g, '')
     .replace(/^(あの|その|この|えっと|じゃあ|やっぱり?)/, '')
@@ -283,7 +285,7 @@ export type SpellToolIntent =
   | { tool: 'use'; query: string; named: boolean }
   | { tool: 'discard'; query: string };
 
-const ASK_OUT = /(出して|だして|出てきて|見せて|みせて|ちょうだい|貸して|かして|使いたい|つかいたい|使わせて|使って|つかって|使う|つかう|ある？|お願い|おねがい|開いて|ひらいて|見たい|みたい|読んで|よんで)/;
+const ASK_OUT = /(出して|だして|出てきて|見せて|みせて|ちょうだい|貸して|かして|使いたい|つかいたい|使わせて|使って|つかって|使う|つかう|ある？|ある\?|ある$|あるかな|あります|お願い|おねがい|開いて|ひらいて|見たい|みたい|読んで|よんで|どこ)/;
 /**
  * what the words ask of a tool (null: nothing). `open`: the spell book is open (its page words, 「〇〇使って」 and 「とじて」
  * mean it then)
@@ -294,13 +296,17 @@ export function spellToolIntent(text: string, open = false): SpellToolIntent | n
   if (!t) return null;
   if (/コンパス/.test(t) && (ASK_OUT.test(t) || /^コンパス[!！。？?]*$/.test(t))) return { tool: 'compass' };
   // R13: 「この画像のスペル読んで」「この写真のプロンプト教えて」 — the compass reads it
-  if (/スペル(?!ブック)/.test(t) && /(画像|がぞう|写真|しゃしん|絵|イラスト|動画|リンク|URL|ＵＲＬ|曲|これ|それ)の?スペル/i.test(t) && /(読んで|よんで|読み取って|よみとって|読みとって|読める|よめる|読みたい|よみたい|教えて|おしえて|知りたい|しりたい|調べて|しらべて|出して|だして|見せて|みせて)/.test(t)) return { tool: 'compass' };
+  // client 2026-12-09 (Bati QA): 「この絵のスペルなに？」「この画像なんの呪文？」「このYouTubeのスペル教えて」 too
+  if (/(?:(?:画像|がぞう|写真|しゃしん|絵|イラスト|動画|リンク|URL|ＵＲＬ|曲|YouTube|ユーチューブ|ようつべ)[^。]{0,4}|(?:これ|それ)の)スペル(?!ブック)/i.test(t) && /(読んで|よんで|読み取って|よみとって|読みとって|読める|よめる|読みたい|よみたい|教えて|おしえて|知りたい|しりたい|調べて|しらべて|出して|だして|見せて|みせて|なに|何|なん|どんな)/.test(t)) return { tool: 'compass' };
+  // 「スペルってなに？」 asks what a spell is (a question for {bati}, not the spell now)
+  if (/スペル(ブック)?(って|とは)(なに|何|なん|どういう)/.test(t)) return null;
   const rename = t.match(/(?:名前|なまえ)を?[「『]?(.+?)[」』]?(?:に|って)(?:して|変えて|かえて|する|しよう|しといて|しておいて)/) ?? t.match(/[「『]?(.+?)[」』]?って(?:名前|なまえ)に(?:して|する|しよう)/);
   if (rename && rename[1] && !/スペルブック/.test(rename[1])) return { tool: 'rename', name: spellNameClean(rename[1]) };
   const discard = t.match(/^(.+?)(?:は|を|も)?(?:捨てて|すてて|捨てる|すてる|捨てたい|すてたい|処分して)/);
   if (discard && spellQuery(t)) return { tool: 'discard', query: spellQuery(t) };
   if (/スペルブック/.test(t) && /(しまって|しまっ(と|て)いて|しまっとこ|入れて|いれて|保存)/.test(t)) return { tool: 'save' };
-  if (/^(それ|これ|いまの|今の|このスペル|そのスペル|スペル)?(を|は)?(しまって|しまっといて|しまっておいて|しまっとこ|しまおう|とっておいて|取っておいて|とっといて|保存(?!しない|しなく|しちゃだめ)|ほぞん(?!しない|しなく))/.test(t)) return { tool: 'save' };
+  // client 2026-12-09 (Bati QA): 「いまのスペルしまっといて」 (two pointing words) was not heard
+  if (/^(うん|はい|じゃあ)?(それ|これ|いまの|今の|さっきの|この|その)?(スペル|やつ)?(を|は)?(しまって|しまっといて|しまっておいて|しまっとこ|しまおう|とっておいて|取っておいて|とっといて|保存(?!しない|しなく|しちゃだめ)|ほぞん(?!しない|しなく))/.test(t)) return { tool: 'save' };
   if (open && /(とじて|閉じて|しめて|閉めて|もういい|おしまい)/.test(t)) return { tool: 'close' };
   if (open && /(次|つぎ|めくって|めくる|ページ|先)/.test(t) && !/(前|まえ|もど)/.test(t) && !/(使|つか)/.test(t)) return { tool: 'page', step: 1 };
   if (open && /(前|まえ|もど)/.test(t) && !/(使|つか)/.test(t)) return { tool: 'page', step: -1 };

@@ -73,6 +73,9 @@ export const KORORIN_PIC: Changeable = {
     await store.setKororin(k.pic);
   },
   names: /コロリン/,
+  // client 2026-12-09 (Bati QA): 「コロリンにして」「コロリン作って」 make a kororin from words — the picture is changed only
+  // when the words are about the kororin itself (「コロリンを…」「コロリンの顔」「12番」)
+  about: (t) => /コロリン(を|の)/.test(t) || /顔|かお|番|の子|見た目|姿|キャラ|絵/.test(t),
   preview: 'kororin-pic',
   // 24 is too many chips: a few, spread over the faces
   offer: (cs) => [cs[1], cs[10], cs[11], cs[18], cs[16], cs[6]].filter(Boolean),

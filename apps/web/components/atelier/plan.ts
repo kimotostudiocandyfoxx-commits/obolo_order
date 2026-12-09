@@ -67,16 +67,25 @@ export function planOf(kind: AtelierKind, v: SpellView): Plan {
  * Voice-heard words come without punctuation and with small slips, so nothing depends on punctuation, and a
  * leftover of one or two characters next to a yes still counts as a yes.
  */
-export type SpellReply = 'yes' | 'edit' | 'cancel' | 'unclear';
+/** client 2026-12-09 (Bati QA): hold — 「ちょっと待って」「考えさせて」: the spell waits, nothing is cast (even after the one question) */
+export type SpellReply = 'yes' | 'edit' | 'cancel' | 'unclear' | 'hold';
+const HOLD = /^(ちょっと|ちょい)?(まって|待って|まってて|待ってて|待ち|まち|考えさせて|かんがえさせて|考え中|かんがえちゅう|考えてる|かんがえてる|考える|かんがえる|悩み中)(ね|て|よ|ください)?$/;
 
 const norm = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[、。,.!?〜~\s♪・「」『』"'…()（）]/g, '');
 
 const CANCEL = /^(やめ|止め|ストップ|すとっぷ|stop|キャンセル|きゃんせる|cancel|いらない|要らない|いらん|作らない|つくらない|やっぱ(り)?(いい|いらない|やめ|なし)|いいや|またこんど|また今度|ううん|いいえ|いや(?!し)|だめ|ダメ|no$|やだ)/;
 const EDIT = /(変え|かえて|かえる|足し|たして|追加|入れ|いれて|外し|はずし|消し|けして|抜い|ぬいて|減らし|へらし|増やし|ふやし|もっと|もう少し|もうちょっと|にして|に変|を変|じゃなく|ではなく|じゃない|っぽく|みたいに|風に|ふうに|なしで|抜きで|ぬきで|変更|直し|なおし|明るく|暗く|速く|遅く|ゆっくりに|大きく|小さく|強く|弱く|かわいく|可愛く|かっこよく|カッコよく)/;
 /** the words that carry the yes */
-const CORE = /(作|つく|唱|となえ|お願|おねが|ok|おっけ|オッケ|オーケ|おけ|いい|良い|うん|はい|ええ|よし|go|ゴー|頼|たの|よろしく|やって|進め|すすめ|いこう|行こう|ばっちり|完璧|かんぺき|最高|さいこう|大丈夫|だいじょうぶ|了解|りょうかい|決定|けってい|それで|これで|このまま|そのまま|かけて|かけちゃ|はじめ|始め|スタート)/;
+const CORE = /(作|つく|唱|となえ|お願|おねが|ok|おっけ|オッケ|オーケ|おけ|いい|良い|うん|はい|ええ|よし|go|ゴー|頼|たの|よろしく|やって|進め|すすめ|いこう|行こう|ばっちり|完璧|かんぺき|最高|さいこう|大丈夫|だいじょうぶ|了解|りょうかい|決定|けってい|それで|これで|このまま|そのまま|かけて|かけちゃ|はじめ|始め|スタート|もちろん|ぜひ|是非|そうして|そうしよう|やっちゃ|いっちゃ|いけ|変身|へんしん|着替え|きがえ|着せ|にする|にしよう|うむ|yes|yeah|yep|sure|ahead)/;
+/** client 2026-12-09 (Bati QA): 「今はいいや」「また後で」 call it off too (said anywhere in the words) */
+const CANCEL_ANY = /やっぱ(り)?(いい|いいや|なし|やめ|いらない)|(今|いま)は(いい|いいや|やめ|いらない)|また(あとで|後で|今度|こんど)|(あとで|後で)(いい|にする)|やめた$|やめとこ|やめよっか|やっぱなし/;
+/** client 2026-12-09 (Bati QA): not sure yet (asked once, never a change) */
+const UNSURE = /^(迷う|まよう|迷っ|まよっ|どうしよう|どうしよ|悩む|なやむ|悩ん|なやん|わからない|分からない|わかんない|どっちでも|うーむ|うーん|えー|んー|ん〜|へー|ふーん|そうだなあ?|そうだね)$/;
 /** what a yes may be wrapped in (longest first when matched) */
 const FILLER = [
+  'やっちゃって', 'いっちゃって', '変身させて', '変身して', 'へんしんして', '着替えさせて', '着替えて', 'きがえて', '作って欲しい', '欲しい', 'もちろん', 'ぜひ', '是非', 'そうして', 'そうしよう', 'させて',
+  'と思う', 'とおもう', '思う', 'おもう', '早く', 'はやく', '急いで', 'いそいで', 'さっそく', 'すぐに', 'すぐ',
+  'まあ', 'いっか', 'いいか', 'やつ', 'ヤツ', 'うんうん', 'はいはい', 'いけ', 'おっけー', 'おっけ', 'オッケ', 'にしよう', 'にする', 'いこ', 'うむ', 'yes', 'yeah', 'yep', 'sure', 'ahead', 'please',
   'このスペル', 'そのスペル', 'あのスペル', 'スペル', 'すぺる', 'じゅもん', '呪文', 'このまま', 'そのまま', 'この感じ', 'その感じ', 'このかんじ', 'そのかんじ',
   '作っちゃって', '作ってみて', 'つくってみて', '作ってほしい', 'つくってほしい', '作りたい', 'つくりたい', '作ろう', 'つくろう', '作って', 'つくって', '作る', 'つくる', '作り', 'つくり',
   '唱えて', 'となえて', '唱える', 'となえる', '魔法', 'まほう', 'かけて', 'かけちゃって', 'やってみて', 'やって', '進めて', 'すすめて', 'いこう', '行こう', 'はじめて', '始めて', 'スタート',
@@ -91,9 +100,11 @@ const FILLER = [
 export function spellReply(text: string, spellWords: string[] = []): SpellReply {
   const t = norm(text);
   if (!t) return 'unclear';
-  if ((CANCEL.test(t) && !/^(いいよ|いいね|いいです)/.test(t)) || /(作らなくて(いい|大丈夫)|つくらなくて(いい|大丈夫)|いらない|やめて|やめる|やめよう|キャンセル)/.test(t)) return 'cancel';
+  if ((CANCEL.test(t) && !/^(いいよ|いいね|いいです)/.test(t)) || CANCEL_ANY.test(t) || /(作らなくて(いい|大丈夫)|つくらなくて(いい|大丈夫)|いらない|やめて|やめる|やめよう|キャンセル)/.test(t)) return 'cancel';
+  if (HOLD.test(t)) return 'hold';
   if (EDIT.test(t)) return 'edit';
-  const own = spellWords.map(norm).filter((w) => w.length >= 2).sort((a, b) => b.length - a.length);
+  if (UNSURE.test(t)) return 'unclear';
+  const own = spellWords.map(norm).filter((w) => w.length >= 2 || /[一-龠ァ-ヶ]/.test(w)).sort((a, b) => b.length - a.length);
   let rest = t;
   for (const w of own) rest = rest.split(w).join('');
   for (let guard = 0; guard < 40 && rest; guard++) {
@@ -101,8 +112,14 @@ export function spellReply(text: string, spellWords: string[] = []): SpellReply 
     if (!w) break;
     rest = rest.split(w).join('');
   }
-  if (CORE.test(t)) return rest.length <= 2 ? 'yes' : 'edit';
+  // a yes with a content word left (「猫を犬にする」) is a change; one or two kana left are a voice slip
+  if (CORE.test(t)) return rest.length <= 2 && !/[一-龠ァ-ヶa-z]/.test(rest.replace(/ー/g, '')) ? 'yes' : 'edit';
+  // 「じゃあそれ」「これ！」: only pointing at this spell is a yes
+  if (!rest && /それ|これ|あれ/.test(t)) return 'yes';
   if (!rest) return 'unclear';
+  // client 2026-12-09 (Bati QA): 「やっぱ青」「女性ボーカルで」 name something (a kanji / katakana / latin word left) — a
+  // change; only a short kana leftover (「えー」「どうかな」) is unclear
+  if (/[一-龠ァ-ヶa-z0-9]/.test(rest.replace(/ー/g, ''))) return 'edit';
   return rest.length <= 6 ? 'unclear' : 'edit';
 }
 

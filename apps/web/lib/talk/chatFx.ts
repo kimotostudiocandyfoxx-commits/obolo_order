@@ -287,7 +287,9 @@ export function fxVoiceIntent(text: string, now: FxSettings): Partial<FxSettings
     if (/しっとり/.test(t)) out.show = now.show === 'strong' ? 'normal' : now.show;
   }
   if (!e && /派手に|ド派手|アニメみたいに|かっこよく演出|もっと演出/.test(t)) out.show = step(now.show, -1);
-  if (!e && /地味に|おとなしく|演出(?:を)?(?:へらして|減らして|やめて)|まぶしい/.test(t)) out.show = step(now.show, 1);
+  if (!e && /派手な演出|演出(?:を)?(?:もっと|派手に)/.test(t)) out.show = step(now.show, -1);
+  // client 2026-12-09 (Bati QA): 「演出うるさい」「やりすぎ」「派手すぎ」 — calmer
+  if (!e && /地味に|おとなしく|演出(?:を)?(?:へらして|減らして|やめて)|まぶしい|うるさい|やりすぎ|派手すぎ|はですぎ|多すぎ/.test(t)) out.show = step(now.show, 1);
   const clean = Object.fromEntries(Object.entries(out).filter(([, v]) => v)) as Partial<FxSettings>;
   return Object.keys(clean).length ? clean : null;
 }

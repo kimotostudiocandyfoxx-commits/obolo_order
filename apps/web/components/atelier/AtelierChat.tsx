@@ -1,6 +1,7 @@
 'use client';
 
-import { fxApplyEverywhere, fxChangedLine, fxVoiceIntent, readFxSettings } from '@/lib/talk/chatFx';
+import { fxApplyEverywhere, fxChangedLine, readFxSettings } from '@/lib/talk/chatFx';
+import { fxGate, plainSaid } from './route';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { TalkComposer } from '@/components/talk/TalkComposer';
 import { SpokenVoice } from '@/components/dachi/SpokenVoice';
@@ -1828,10 +1829,14 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day, story, told]);
 
-  const send = (text: string) => {
-    setMsgs((m) => [...m, { id: uid(), who: 'me', text }]);
-    // client 2026-12-08: 「もっとふざけて」「しっとりにして」 — the ダチ talks' ギャグ / 演出 dials, changed by {bati}
-    const fx = story ? null : fxVoiceIntent(text, readFxSettings(null));
+  const send = (said: string) => {
+    setMsgs((m) => [...m, { id: uid(), who: 'me', text: said }]);
+    // client 2026-12-09 (Bati QA, route.ts): read without a call in front (「ねえバティ、」) or a trailing 〜
+    const text = plainSaid(said);
+    // client 2026-12-08: 「もっとふざけて」「しっとりにして」 — the ダチ talks' ギャグ / 演出 dials, changed by {bati}; never
+    // while a spell waits or a work is on the table unless the words name the dials (「派手にして」 is that spell's then)
+    const making = !!(pending && ('plan' in pending || 'kind' in pending || 'craft' in pending || 'tweak' in pending)) || !!lastWork();
+    const fx = story ? null : fxGate(text, readFxSettings(null), making);
     if (fx) {
       fxApplyEverywhere(fx);
       sayT(fxChangedLine(fx));
@@ -1918,7 +1923,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       const reply = spellReply(text, p.plan.plan.tags.map((t) => t.ja));
       // R12: 「魔法で作って欲しい」「画像を作りたい」 (making this, nothing to change) are a yes too
       const bareYes = (said.kind === 'makeAny' || (said.kind === 'make' && said.what === p.plan.plan.kind)) && isBare(said.content);
-      const yes = reply === 'yes' || (reply !== 'edit' && reply !== 'cancel' && (bareYes || p.plan.asked));
+      const yes = reply === 'yes' || (reply !== 'edit' && reply !== 'cancel' && reply !== 'hold' && (bareYes || p.plan.asked));
       // R14: a yes while the lyrics are still being written: cast as soon as they come
       if (yes && p.plan.writing) {
         yesWaiting.current = p.plan.id;
@@ -1926,6 +1931,11 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       }
       if (yes) return void accept(p.plan);
       if (reply === 'cancel') return dropSpell(p.plan.plan.kind, p.plan.id, { cancel: true });
+      // client 2026-12-09 (Bati QA): 「ちょっと待って」 — the spell waits (never cast by the one-question rule)
+      if (reply === 'hold') {
+        setPending(p);
+        return sayT(MOON_LINES.confirmHold);
+      }
       if (reply === 'unclear') {
         setPending({ plan: { ...p.plan, asked: true } });
         return sayT(MOON_LINES.confirmOnce);
@@ -1991,6 +2001,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     const again = p && 'kind' in p ? detect(text, false, markNames()) : null;
     const other = (again?.kind === 'make' && p && 'kind' in p && again.what !== p.kind && again.what !== 'lookup') || (again?.kind === 'makeAny' && p && 'kind' in p && p.kind === 'lookup');
     if (p && 'kind' in p && !other) {
+      // client 2026-12-09 (Bati QA): 「やっぱやめる」 after 「どんな絵にする？」 was made into a picture of those words
+      if (spellReply(text) === 'cancel') return sayT(MOON_LINES.askDropped);
       if (again?.kind === 'makeAny') return makeFrom(p.kind === 'image' ? 'art' : p.kind, text);
       if (again?.kind === 'make' && again.what === p.kind) return ask(p.kind, again.content);
       if (p.kind === 'lookup') return void converse(text);
