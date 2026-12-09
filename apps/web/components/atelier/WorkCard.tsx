@@ -12,6 +12,7 @@ import { getApi } from '@/lib/api';
 import { stopAudio, subscribeAudio, toggleAudio } from '@/lib/audio';
 import { synth } from '@/lib/synth';
 import { BoothMixer } from '@/lib/venus/booth';
+import { MoonDjBooth } from '@/components/dj/MoonDjBooth';
 import { micFailText } from '@/lib/mic/env';
 import type { AtelierKind } from '@/lib/atelier/unlock';
 import { countdown, jobView, onJobs } from '@/lib/atelier/jobs';
@@ -207,7 +208,8 @@ export function WorkCard({
         {showMaking && <Making w={w} />}
         {!showMaking && w.status === 'failed' && <Failed w={shown} />}
 
-        {w.status === 'record' && <RadioRecorder onDone={onRecorded} song={songUrl} />}
+        {w.kind === 'radio' && (w.status === 'record' || w.status === 'ready') && <RadioBooth w={w} onRecorded={onRecorded} song={songUrl} onFly={onFly} onAgain={onAgain} />}
+        {w.kind !== 'radio' && w.status === 'record' && <RadioRecorder onDone={onRecorded} song={songUrl} />}
 
         {!showMaking && w.kind === 'novel' && (w.book ? <BookFace book={w.book} /> : w.ref?.bookId ? <BookById id={w.ref.bookId} load={loadBook} /> : null)}
         {!showMaking && w.kind === 'game' && (w.game ? <GameFace game={w.game} /> : w.ref?.gameId ? <GameById id={w.ref.gameId} own load={loadGame} /> : null)}
@@ -486,6 +488,50 @@ function Phrases({ text, target, onTarget }: { text: string; target: RefineTarge
         );
       })}
     </p>
+  );
+}
+
+/**
+ * client 2026-12-09: the radio magic turns the phone into the Moon DJ booth (components/dj/MoonDjBooth.tsx). It opens by
+ * itself once when the card first asks to be recorded (once per work on this device), and from 〔DJブースをひらく〕;
+ * it stays open while the take is kept, to say 「放送できたよ」 and offer 飛ばす / しまう / もう一回.
+ */
+function RadioBooth({ w, onRecorded, song, onFly, onAgain }: { w: Work; onRecorded: (blob: Blob, seconds: number) => void; song?: { url: string; title: string }; onFly?: (scope: WorkScope) => void; onAgain?: () => void }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (w.status !== 'record') return;
+    const key = `moon-dj-booth:${w.id}`;
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, '1');
+    } catch {
+      /* private mode: just open */
+    }
+    setOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [w.id]);
+  return (
+    <>
+      {w.status === 'record' && (
+        <div className="space-y-1.5 py-1 text-center">
+          <p className="text-[12px] text-white/60">ブルーナの曲とパッドで、番組を録るよ</p>
+          <button type="button" onClick={() => setOpen(true)} className="mx-auto flex items-center gap-2 rounded-full px-5 py-2 text-sm font-black" style={{ background: 'linear-gradient(135deg, #fbe9b7, #d79d45)', color: '#2b1b06' }} data-testid="open-dj-booth">
+            <span className="h-2.5 w-2.5 rounded-full bg-red-600" />
+            DJブースをひらく
+          </button>
+        </div>
+      )}
+      <MoonDjBooth
+        open={open}
+        title={w.title ?? ''}
+        song={song}
+        ready={w.status === 'ready'}
+        onRecorded={onRecorded}
+        onClose={() => setOpen(false)}
+        onFly={onFly ? () => (onFly('planet'), setOpen(false)) : undefined}
+        onAgain={onAgain}
+      />
+    </>
   );
 }
 

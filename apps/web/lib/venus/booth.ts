@@ -1,5 +1,6 @@
 import { EasyDeck } from '@/lib/dj/easy';
 import { openMic as openMicStream, quietMic } from '@/lib/micStream';
+import { Sampler } from '@/lib/dj/sampler';
 
 /**
  * The Venus broadcast booth's sound (docs/工房とブルーナ_設計.md §10): two decks and a crossfader on
@@ -34,6 +35,13 @@ export class BoothMixer {
   private mic: MediaStream | null = null;
   private micNode: MediaStreamAudioSourceNode | null = null;
   private readonly meter: AnalyserNode;
+  /** the one-shots (pads, kororin voices, the co-host's lines): heard and recorded, never ducked */
+  private readonly fx: GainNode;
+  /** the Moon DJ booth's synthesised pads (lib/dj/sampler.ts) — into the fx bus */
+  readonly sampler: Sampler;
+  /** the mix as heard (for the booth's VU bars) */
+  private readonly outMeter: AnalyserNode;
+  private readonly bins = new Uint8Array(32);
   private raf = 0;
   private lastSpeech = 0;
   private rec: MediaRecorder | null = null;
@@ -61,6 +69,14 @@ export class BoothMixer {
     limiter.connect(this.ctx.destination);
     limiter.connect(this.show);
     this.voice.connect(this.show);
+    this.fx = this.ctx.createGain();
+    this.fx.connect(limiter);
+    this.sampler = new Sampler(this.ctx);
+    this.sampler.out.connect(this.fx);
+    this.outMeter = this.ctx.createAnalyser();
+    this.outMeter.fftSize = 64;
+    this.outMeter.smoothingTimeConstant = 0.7;
+    limiter.connect(this.outMeter);
     this.setFader(0);
     this.setMusicLevel(this.musicLevel);
     this.tick();
@@ -109,6 +125,50 @@ export class BoothMixer {
       b.play(b.position() + d * (60 / (b.bpm * b.rate)));
     }
     return true;
+  }
+
+  /** the mix's spectrum, `n` bands of 0–1 (the booth's VU bars) */
+  bands(n: number): number[] {
+    this.outMeter.getByteFrequencyData(this.bins);
+    const per = Math.max(1, Math.floor(this.bins.length / n));
+    return Array.from({ length: n }, (_, i) => {
+      let m = 0;
+      for (let k = i * per; k < (i + 1) * per && k < this.bins.length; k++) m = Math.max(m, this.bins[k]);
+      return m / 255;
+    });
+  }
+
+  /** a decoded sound (a kororin voice, the co-host's line) once, into the show; resolves when it ends */
+  playBuffer(buf: AudioBuffer, volume = 1): Promise<void> {
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const g = this.ctx.createGain();
+    g.gain.value = volume;
+    src.connect(g).connect(this.fx);
+    return new Promise((done) => {
+      src.onended = () => {
+        g.disconnect();
+        done();
+      };
+      src.start();
+    });
+  }
+
+  /** mono samples (the mini voice renderer's) → into the show */
+  playPcm(samples: Float32Array, sampleRate: number, volume = 1): Promise<void> {
+    if (!samples.length) return Promise.resolve();
+    const buf = this.ctx.createBuffer(1, samples.length, sampleRate);
+    buf.getChannelData(0).set(samples);
+    return this.playBuffer(buf, volume);
+  }
+
+  /** a file (a kororin's voice) decoded in this booth's context */
+  async decode(url: string): Promise<AudioBuffer | null> {
+    try {
+      return await this.ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
+    } catch {
+      return null;
+    }
   }
 
   get micOn() {
