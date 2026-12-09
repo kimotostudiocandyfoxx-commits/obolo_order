@@ -1,0 +1,61 @@
+name: Bati QA (LLM)
+
+# Client 2026-12-09 (Bati QA): {bati}'s own model on scripts/bati-qa/llm-cases.v1.json through the API's buddyAnswer
+# (Haiku 5.5 on Runware, search on Gemini). Prints only grades, short failing replies and the spend; stops at MAX_YEN
+# (the QA's whole budget is ¥300 over all rounds). Run by hand, or by changing the cases / the script.
+on:
+  workflow_dispatch:
+    inputs:
+      max_yen:
+        description: 'spend cap for this run (yen)'
+        default: '90'
+      only:
+        description: 'only these expectations (comma list: worry,danger,normal,search)'
+        default: ''
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/bati-qa-llm.yml', 'scripts/bati-qa/**']
+
+concurrency:
+  group: bati-qa-llm-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build the packages
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @obolo/shared build
+      - name: Ask Bati
+        env:
+          MAX_YEN: ${{ github.event.inputs.max_yen || '90' }}
+          ONLY: ${{ github.event.inputs.only || '' }}
+        run: |
+          # the Runware key the API already has (LOOK_RUNWARE_KEY = obolo-seedream-api-key)
+          RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          echo "::add-mask::$RUNWARE_API_KEY"
+          export RUNWARE_API_KEY
+          npx --yes tsx@4.19.2 scripts/bati-qa/llm-eval.ts | tee -a "$GITHUB_STEP_SUMMARY"
