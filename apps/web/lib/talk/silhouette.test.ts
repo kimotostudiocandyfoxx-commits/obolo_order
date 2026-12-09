@@ -13,7 +13,7 @@ describe('a ダチ with no look (client 2026-12-09: never the muscular stand-in)
     const own = { of: 'me', stand: '/looks/abc.webp' };
     expect(dachiLookOr(own, 'a', '#9fd0b0')).toBe(own);
     const none = dachiLookOr(null, 'a', '#9fd0b0');
-    expect(none.stand.startsWith('data:image/svg+xml')).toBe(true);
+    expect(none.stand?.startsWith('data:image/svg+xml')).toBe(true);
     expect(dachiLookOr({ of: 'cast-friend', stand: '/talk/friend/stand.webp' }, 'a', '#9fd0b0').stand).toBe(none.stand);
   });
 
