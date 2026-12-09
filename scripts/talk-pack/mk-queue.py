@@ -116,6 +116,9 @@ POSE_STYLE = (
 )
 
 items = []
+REDO = []
+# pictures painted but whose Runware cut failed: cut again only (no painting), as <id>-c
+CUT_AGAIN = ['poses/kimorin/laugh']
 sfx = SFX[:4] if PILOT else SFX
 for sid, t in sfx:
     items.append({'id': f'sfx/ink-{sid}', 'model': 'bytedance:seedream@5.0-flash', 'w': 1536, 'h': 1024, 'size': [1152, 768],
@@ -137,12 +140,14 @@ for cid, c in POSES.items():
                       'always': False, 'cut': True, 'refs': [c['ref']],
                       'prompt': f"{c['who']}. Pose: {c['poses'][pid]}. " + POSE_STYLE})
 
+for cid in CUT_AGAIN:
+    items.append({'id': f'{cid}-c', 'cutFrom': f'design/cast/talk-pack/{cid}.jpg', 'size': [1, 1]})
+
 queue = {
     'note': '依頼主 2026-12-09：チャットの演出 第3弾の素材（手書きの効果音文字・ストーリーキャラの追加ポーズ）。描き直しは redo に id を足す。',
     'dir': '../../../design/cast/talk-pack',
     'always': '',
-    # the pilot's three drew 「」 around the word
-    'redo': ['sfx/ink-dodon', 'sfx/magic-dodon', 'sfx/magic-don'],
+    'redo': REDO,
     'ledger': 'design/cast/talk-pack/costs.md',
     'budgetYen': 900,
     'expectYen': 6,

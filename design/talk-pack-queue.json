@@ -2,11 +2,7 @@
  "note": "依頼主 2026-12-09：チャットの演出 第3弾の素材（手書きの効果音文字・ストーリーキャラの追加ポーズ）。描き直しは redo に id を足す。",
  "dir": "../../../design/cast/talk-pack",
  "always": "",
- "redo": [
-  "sfx/ink-dodon",
-  "sfx/magic-dodon",
-  "sfx/magic-don"
- ],
+ "redo": [],
  "ledger": "design/cast/talk-pack/costs.md",
  "budgetYen": 900,
  "expectYen": 6,
@@ -923,6 +919,14 @@
     "apps/web/public/onboarding/misako.webp"
    ],
    "prompt": "the same character as the reference image: a slim elegant elderly woman with black hair in a bun, black sunglasses, a long burgundy wool coat, a black top and trousers, long pearl necklaces, a small gold brooch and black shoes. Pose: a dramatic point at the viewer with one arm extended, coat swirling, very theatrical. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+  },
+  {
+   "id": "poses/kimorin/laugh-c",
+   "cutFrom": "design/cast/talk-pack/poses/kimorin/laugh.jpg",
+   "size": [
+    1,
+    1
+   ]
   }
  ]
 }
