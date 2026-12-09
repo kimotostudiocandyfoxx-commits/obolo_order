@@ -105,7 +105,6 @@ import {
   SEALS,
   type StampId,
   TicketCard,
-  TimeUpOverlay,
   unlockSfx,
   MicAllowed,
 } from './StoryExtras';
@@ -158,14 +157,6 @@ interface Props {
   lessonApi?: LessonApi;
   /** The ticket's stamps from earlier days. */
   stamps?: StampId[];
-  /** 'clock' steps: the day's 88 minutes run (on) or pause (off) — M-R22. */
-  onClock?: (on: boolean) => void;
-  /**
-   * The day's space time is over (88 minutes, SYS-S001): at the next calm moment {bati} says goodbye for the day (M-R360) —
-   * back to the Moon temple — then `onTimeUp`. Never during drawing, saving or paying.
-   */
-  timeUp?: boolean;
-  onTimeUp?: () => void;
   /** 'pause' step: the day stops here (progress already points at the question to come back to). */
   onPause?: () => void;
   onEnd: (answers: Record<string, string>) => void;
@@ -308,7 +299,7 @@ const STILL_LOOK: Record<string, string> = {
   's/d2-moon-bed-nowing': 'kimorin-sun',
 };
 
-export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, lookApi, onEgg, onLookFixed, onHatch, onBatiName, orderApi, ordered, onNeoName, lessonApi, seals, stamps, onClock, timeUp, onTimeUp, onPause, onEnd, onScene, textOnly = false, autoStart = false, plainStart = false, showGate = false, replayFilms = false, atelierTest = false }: Props) {
+export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, lookApi, onEgg, onLookFixed, onHatch, onBatiName, orderApi, ordered, onNeoName, lessonApi, seals, stamps, onPause, onEnd, onScene, textOnly = false, autoStart = false, plainStart = false, showGate = false, replayFilms = false, atelierTest = false }: Props) {
   const seenFilm = (id: string) => !replayFilms && filmWatched(id);
   const videoA = useRef<HTMLVideoElement>(null);
   const videoB = useRef<HTMLVideoElement>(null);
@@ -513,7 +504,6 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const [screenImage, setScreenImage] = useState<string | undefined>(undefined);
   const [bookOpen, setBookOpen] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [timeUpShown, setTimeUpShown] = useState(false);
   const mutedRef = useRef(false);
   // the stage (production UI 3–5): camera, expressions, cut-ins, smoke, motes, voices, the mixer
   const [cam, setCam] = useState<{ move: 'in' | 'out' | 'shake'; focus?: string } | null>(null);
@@ -790,9 +780,6 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           setTimeout(() => setCountdown((c) => (c ? { ...c, corner: true } : c)), 2600);
           setTimeout(() => runRef.current(after), 3900);
           return;
-        } else if (s.t === 'clock') {
-          onClock?.(s.on);
-          n++;
         } else if (s.t === 'pause') {
           // the day ends here; the saved progress points at the question to come back to
           bgm.current?.fadeOut();
@@ -954,7 +941,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         }
       }
     },
-    [steps, playMedia, setI, onEnd, clearCaptions, onPause, onClock, addLine, setInvite, leaveInvite, leaveTicket, clearLog],
+    [steps, playMedia, setI, onEnd, clearCaptions, onPause, addLine, setInvite, leaveInvite, leaveTicket, clearLog],
   );
   runRef.current = run;
 
@@ -1405,8 +1392,6 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       setScreen(lastScreen.open);
       setScreenImage(lastScreen.open ? lastScreen.image : undefined);
     }
-    const lastClock = before.find((s) => s.t === 'clock');
-    if (lastClock?.t === 'clock') onClock?.(lastClock.on);
     // M-R366: past the countdown, it is at the top right again
     const lastCount = before.find((s) => s.t === 'countdown');
     if (lastCount?.t === 'countdown') {
@@ -1463,7 +1448,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     // a foreground over the motion behind (a 'fore' step since the last still or black)
     const lastFore = before.find((s) => s.t === 'fore' || s.t === 'still' || s.t === 'black' || s.t === 'arrive');
     setFore(lastFore?.t === 'fore' ? lastFore.layers : null);
-    if (['video', 'bgvideo', 'black', 'bgm', 'loop', 'label', 'scene', 'set', 'magic', 'goto', 'still', 'sprite', 'fore', 'whiteout', 'wait', 'vanish', 'se', 'spark', 'fx', 'screen', 'pause', 'clock', 'branch', 'invitation', 'mv', 'mvend', 'homestage', 'chatroom'].includes(cur.t) || (cur.t === 'spellbook' && 'intro' in cur)) {
+    if (['video', 'bgvideo', 'black', 'bgm', 'loop', 'label', 'scene', 'set', 'magic', 'goto', 'still', 'sprite', 'fore', 'whiteout', 'wait', 'vanish', 'se', 'spark', 'fx', 'screen', 'pause', 'branch', 'invitation', 'mv', 'mvend', 'homestage', 'chatroom'].includes(cur.t) || (cur.t === 'spellbook' && 'intro' in cur)) {
       run(i);
       return;
     }
@@ -1622,8 +1607,6 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   };
 
   const interactiveTap = step && (step.t === 'caption' || step.t === 'say' || step.t === 'letter' || step.t === 'notice' || step.t === 'arrive');
-  // SYS-S001: only at a calm moment (a line, a button) — never while drawing, saving or paying
-  const calm = step && ['caption', 'say', 'letter', 'notice', 'action', 'choice'].includes(step.t);
   const chatOn = !!(started && log.length > 0 && step && (chatLine(step, '') || ['action', 'choice', 'name', 'batiname', 'neoname', 'eggvoice'].includes(step.t) || (step.t === 'wait' && step.keepChat)));
   const chatEntries = log.map((e): ChatEntry => (e.kind === 'them' ? { ...e, name: speakerName(e.who, v), text: sayText(e.who, e.text, v), avatar: e.who === 'バティ' && v.batiImage ? { src: v.batiImage } : (e.who === 'KIMORIN' && kimorinAvatar) || AVATARS[e.who] } : { ...e, text: fill(e.text, v) }));
   if (chatOn && step) lastChat.current = { entries: chatEntries, bottom: chatBottom(step) };
@@ -1637,9 +1620,6 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     chatWas.current = chatOn;
     if (chatOn) setChatLeaving(false);
   }, [chatOn]);
-  useEffect(() => {
-    if (timeUp && calm && started && !paused) setTimeUpShown(true);
-  }, [timeUp, calm, started, paused]);
   // --- the side-by-side talk (会話の画面, client M-R251: every conversation in this form) ---
   const spriteNames = (Array.isArray(sprite) ? sprite : sprite ? [sprite] : []).filter((x): x is string => !!x);
   const charsOnStage = spriteNames.filter((n) => speakerOfSprite(n));
@@ -2728,16 +2708,6 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       {started && knownSeals.length > 0 && step?.t !== 'seal' && step?.t !== 'riddles' && step?.t !== 'video' && step?.t !== 'whiteout' && <BookButton onClick={() => setBookOpen(true)} />}
       {bookOpen && <RiddleBook known={knownSeals} solved={solvedSeals} onClose={() => setBookOpen(false)} />}
       {paused && <PauseScreen />}
-      {timeUpShown && (
-        <TimeUpOverlay
-          muted={muted}
-          speaker={speakerName('KIMORIN', v)}
-          onDone={() => {
-            setScreen(false);
-            onTimeUp?.();
-          }}
-        />
-      )}
 
       {started && step?.t !== 'video' && step?.t !== 'whiteout' && (
         <div className="pt-safe absolute right-3 top-3 z-40 flex gap-2">

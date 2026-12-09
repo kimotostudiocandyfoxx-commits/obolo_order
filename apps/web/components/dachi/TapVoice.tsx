@@ -3,8 +3,7 @@
 import { cleanTake } from '@/lib/dachi/cleanTake';
 import { useLiveCaption } from '@/lib/mic/liveCaption';
 import { currentEnv, recognizerClass } from '@/lib/mic/env';
-import { liveWordsOff, liveWordsPlan, markLiveWordsOff, type LivePlan } from '@/lib/mic/liveWords';
-import { pickCaption, useScribeLive } from '@/lib/mic/scribeLive';
+import { liveWordsPlan, pickCaption, type LivePlan } from '@/lib/mic/liveWords';
 import { CUTE_VOICE_RATE, DACHI_PAID_REVOICE, DACHI_TEXT_MAX, DACHI_VOICE_MAX_SECONDS, liveWordsOf, type DachiVoiceDraft } from '@obolo/shared';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { MicNotice } from '@/components/mic/MicCheck';
@@ -24,8 +23,8 @@ import { SpokenVoice } from './SpokenVoice';
  *  - tap the big mic (components/dachi/MoonMic.tsx, the Moon temple's moonstone in its engraved gold ring): it
  *    records; tap again: it stops. While it records the words appear, fast, in the glass panel above. Where they come
  *    from is lib/mic/liveWords.ts (client 2026-12-09: free wherever possible): the phone's own recogniser on Android /
- *    the desktop; ElevenLabs Scribe v2 Realtime (lib/mic/scribeLive.ts) only on iPhone / iPad, and it can be turned off
- *    on the server. The words go WITH the take, so the server does not hear it a second time.
+ *    the desktop (iPhone / iPad: none live — the take's words fill the panel after the stop). The words go WITH the
+ *    take, so the server does not hear it a second time.
  *  - stopped: the same panel keeps the words, ready to fix — the caret is already at the end and 〔けす〕 takes one
  *    character away (held: it keeps going); a tap on the words moves the caret (components/mic/VoiceText.tsx).
  *  - the big mic then says it again AT the caret (words only: the voice stays the take — 「言い直す」). One meaning per
@@ -34,7 +33,7 @@ import { SpokenVoice } from './SpokenVoice';
  *    おと chips, 〔▶きいてみる〕 and the version button are gone with the 2026-12-09 direction).
  *
  * The take's own words (the server hears the whole cleaned take after the stop) only replace the live words when those
- * are empty or clearly cut short (scribeLive.ts pickCaption), and never once the member has touched the words.
+ * are empty or clearly cut short (liveWords.ts pickCaption), and never once the member has touched the words.
  * A server that cannot make it ready (an older API, ffmpeg failing): the take is sent as it is. Past the day's cap the
  * server's calm line is shown. Not shown to a member whose voice may not be recorded (the talk gives them the
  * dictating mic instead).
@@ -76,19 +75,7 @@ const MIC = MOON_MIC;
 /** this composer sends the recording: the plan of the phone it runs on (the mini voice would pass false) */
 function planHere(): LivePlan {
   if (typeof window === 'undefined') return { engine: 'none', record: true };
-  const hasStreamTap = typeof WebSocket !== 'undefined' && !!(window.AudioContext ?? (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext);
-  return liveWordsPlan({ env: currentEnv(), hasRecognizer: !!recognizerClass(), sendsRecording: true, hasStreamTap });
-}
-
-/** the token for the paid live words; LIVE_OFF (no key, turned off) is remembered for the visit */
-async function liveToken() {
-  if (liveWordsOff()) throw new Error('LIVE_OFF');
-  try {
-    return await getApi().dachiVoiceLive();
-  } catch (e) {
-    if (e instanceof ApiError && (e.code === 'LIVE_OFF' || e.code === 'VOICE_NOT_ALLOWED')) markLiveWordsOff();
-    throw e;
-  }
+  return liveWordsPlan({ env: currentEnv(), hasRecognizer: !!recognizerClass(), sendsRecording: true });
 }
 
 /**
@@ -129,16 +116,15 @@ function RecordedVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceToS
     [setCaption],
   );
 
-  // the live words (lib/mic/liveWords.ts): the phone's free recogniser, or the paid one on iPhone / iPad only
+  // the live words (lib/mic/liveWords.ts): the phone's free recogniser where it does not fight the recorder
   const [plan] = useState(planHere);
   const browser = useLiveCaption(rec.recording, plan.engine === 'browser');
-  const scribe = useScribeLive(rec.stream, liveToken, plan.engine === 'scribe');
-  const live = plan.engine === 'browser' ? browser.text : plan.engine === 'scribe' ? scribe.text : '';
+  const live = plan.engine === 'browser' ? browser.text : '';
   const liveNow = useRef('');
   useEffect(() => {
     if (live) liveNow.current = live;
   }, [live]);
-  /** the last live words, asked for at the stop (Scribe sends its last committed words a moment later) */
+  /** the last live words, taken at the stop */
   const finishing = useRef<Promise<string> | null>(null);
 
   // the take, once the recorder hands it over → the card opens with the live words → cleaned → made ready
@@ -204,8 +190,7 @@ function RecordedVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceToS
 
   const toggle = () => {
     if (rec.recording) {
-      // the live session finishes first (its last words), then the recorder lets the stream go
-      finishing.current = plan.engine === 'scribe' ? scribe.finish() : Promise.resolve(liveNow.current);
+      finishing.current = Promise.resolve(liveNow.current);
       return rec.stop();
     }
     setErr(null);

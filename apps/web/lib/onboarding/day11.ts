@@ -47,13 +47,11 @@ export const DAY11: Step[] = [
   { t: 'sprite', image: null },
   { t: 'se', sound: 'whoosh' }, // ロケットが、月から飛び立つ
   { t: 'still', image: 's/rocket-space' },
-  { t: 'clock', on: true },
   { t: 'bgm', track: 'space' },
   { t: 'still', image: 's/rocket-earth' }, // 窓の外で、青い地球が、だんだん大きくなる
 
   // D08-S002 OBOLONの「おかえり」と、KIMORINの質問
   { t: 'scene', id: 'D08-S002' },
-  { t: 'clock', on: false },
   { t: 'video', motion: 12 },
   { t: 'bgm', track: 'obolon' },
   { t: 'loop', motion: 13 }, // 天球儀の大広間。光の柱の中に、黒い球のOBOLON

@@ -2580,18 +2580,6 @@ export class DemoApi implements Api {
     const { id } = await this.uploadVoice(blob);
     return { version, mediaId: id, seconds: Math.round(seconds * 10) / 10, text: words?.trim() || '（デモ）こんにちは', sound: 'ureshii' as const, soft: true, clean };
   }
-  // 〔▶ きいてみる〕 in the demo: the take as it is (no server to mix a sound into it)
-  async dachiVoicePreview(body: Parameters<Api['dachiVoicePreview']>[0]) {
-    await sleep(300);
-    const b = await getBlob(body.mediaId);
-    if (!b) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'not found');
-    return b;
-  }
-  async setDachiVoiceVersion(version: VoiceVersion) {
-    (this.s as { voiceVersion?: unknown }).voiceVersion = version;
-    this.save();
-    return { version, clean: { on: true, own: false, rate: CUTE_VOICE_RATE } };
-  }
   // demo: the voice settings are kept in this browser
   async voiceTune() {
     const tune = clampVoiceTune((this.s as { voiceTune?: unknown }).voiceTune);
@@ -2607,10 +2595,6 @@ export class DemoApi implements Api {
   // demo: there is no voice service — the words of a member who is not recorded go as words (no switch, no price)
   async dachiCuteVoice() {
     return { on: false, rate: CUTE_VOICE_RATE };
-  }
-  /** the demo has no ElevenLabs: no live words (the take's own words fill the card after the stop) */
-  async dachiVoiceLive(): Promise<never> {
-    throw new ApiError(503, 'LIVE_OFF', 'Live words are off in the demo');
   }
   async discardDachiVoice() {
     /* demo: the take stays on the device */

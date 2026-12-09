@@ -111,28 +111,6 @@ export async function elevenStt(key: string, o: { audio: Buffer; mime: string; l
   return (j.text ?? '').trim();
 }
 
-/** Scribe v2 Realtime (client 2026-12-09: the words appear while a ダチ voice message is spoken) */
-export const ELEVEN_LIVE_MODEL = 'scribe_v2_realtime';
-/** its list price, USD per hour of audio (elevenlabs.io/pricing/api, 2026-11: $0.22) — the meter's estimate */
-export const ELEVEN_LIVE_USD_PER_HOUR = 0.22;
-/** the browser's websocket (the token goes in `token`; shared live-words parameters in apps/web lib/mic/scribeLive.ts) */
-export const ELEVEN_LIVE_WS = 'wss://api.elevenlabs.io/v1/speech-to-text/realtime';
-
-/**
- * A single-use token for one realtime Scribe session, opened by the browser itself (the key never leaves the server).
- * POST /v1/single-use-token/realtime_scribe → { token } — consumed on use, expires after 15 minutes.
- */
-export async function elevenLiveToken(key: string, f: typeof fetch = fetch, timeoutMs = 8_000): Promise<string> {
-  const res = await f(`${ELEVEN_BASE}/v1/single-use-token/realtime_scribe`, { method: 'POST', headers: { 'xi-api-key': key }, signal: AbortSignal.timeout(timeoutMs) });
-  if (!res.ok) {
-    const body = (await res.text().catch(() => '')).slice(0, 200);
-    throw new ElevenError(res.status, `ElevenLabs live token ${res.status}: ${body}`);
-  }
-  const j = (await res.json()) as { token?: string };
-  if (!j.token) throw new ElevenError(502, 'ElevenLabs live token: no token in the answer');
-  return j.token;
-}
-
 function reportScribe(model: string, seconds: number) {
   reportCost({ provider: 'elevenlabs', model, usd: (seconds / 3600) * ELEVEN_STT_USD_PER_HOUR, units: { seconds: Math.round(seconds * 10) / 10 }, exact: false });
 }

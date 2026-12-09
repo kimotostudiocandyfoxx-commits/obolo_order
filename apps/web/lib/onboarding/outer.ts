@@ -88,7 +88,6 @@ function rocket(arrive: string, image: string): Step[] {
     { t: 'se', sound: 'arrive' },
     // 到着カット（止め絵＋ゆっくりしたカメラ） + 〔テロップ：〇〇に着いた〕
     { t: 'arrive', image, caption: arrive },
-    { t: 'clock', on: true }, // M-R359: counted from the rocket's arrival on the planet
 
     { t: 'cam', move: 'in' },
   ];

@@ -13,7 +13,7 @@ import { projection, screenGone, sendSteps, TOLD, toWorkshop, unlessMine } from 
  *    Orderじゃない」 and Obolo Neo (the only place the name is said), the kororin as 「魔法の、しゃべる玉」, Bluena in a word
  *    (f_d04_bluena; its use is told in D04-S002b), 〔ロケットに乗る〕 → the Saturn rocket's MV where the seven Sushimon
  *    join (newHomeScenes.ts D3_SUSHIMON: a placeholder until its cuts exist) → the landing: the day's 88 minutes start
- *    here ('clock', SYS-S001 ①, M-R359) → the Sushimon's oshi screen. No MONBAN on Bluena's screen any more
+ *    here (SYS-S001 ①, M-R359; counted by the planet clock, not a script step) → the Sushimon's oshi screen. No MONBAN on Bluena's screen any more
  *  - D04-S003: the 88 minutes' screen on the first landing; the siblings greet 「土星へ、ようこそ。」 (no Neo talk)
  *  - D04-S005: the first stranger's kororin → 〔Bluenaにしまう〕, {bati}'s hint once (f_d04_bluena_save = save / none)
  *  - Saturn (M-R257 / M-R259): the land of records, the takoyaki siblings' flashy record — touch its rolling kororins
@@ -458,7 +458,6 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'scene', id: 'D04-S003' },
   // 豪華映像がブラックアウト → フェードインすると、土星のホーム。見わたすかぎりの巨大なレコードの上。コロリンは、まだ1個も
   // いない
-  { t: 'clock', on: true },
   { t: 'bgm', track: 'saturn' },
   { t: 'still', image: 's/saturn-records' }, // the land of records, under the home while its picture comes
   { t: 'homestage', stage: 'empty' },
@@ -541,7 +540,6 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'say', who: 'たこ焼きシスター', text: 'そうよ。月で作って、土星に飛ばすのよ。' },
   { t: 'say', who: 'KIMORIN', text: 'そうですか、わかりました。では、{name}さん、月に戻りましょう。' },
   // ブラックフェードアウト
-  { t: 'clock', on: false },
   { t: 'sprite', image: null },
   { t: 'bgm', track: null, fade: 1 },
   { t: 'black', fade: 1.2 },

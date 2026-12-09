@@ -286,12 +286,6 @@ const Env = z.object({
    * in Secret Manager — deploy-api.yml "ElevenLabs key").
    */
   ELEVENLABS_API_KEY: secret(),
-  /**
-   * Client 2026-12-09: the paid live words (ElevenLabs Scribe v2 Realtime, about ¥0.6 a minute) — only where the free
-   * recogniser cannot run beside the recorder (iPhone / iPad; the page asks only there). 'off': POST /dachi/voice/live
-   * answers LIVE_OFF and iPhone / iPad wait for the take's words after the stop.
-   */
-  LIVE_WORDS: z.preprocess((v) => (v === '' ? undefined : v), z.enum(['ios', 'off']).default('ios')),
   /** 'elevenlabs' (default): kororin lines on ElevenLabs when the key is set; 'fish': the old path only */
   KORORIN_VOICE: z.enum(['elevenlabs', 'fish']).default('elevenlabs'),
   /** the ElevenLabs model for kororins */

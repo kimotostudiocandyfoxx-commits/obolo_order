@@ -120,8 +120,6 @@ export function DemoDay({
   start = 0,
   vars,
   live = false,
-  timeUp = false,
-  onTimeUp = () => undefined,
   onEnd,
   onScene,
   onName,
@@ -137,8 +135,6 @@ export function DemoDay({
   start?: number;
   vars: StoryVars;
   live?: boolean;
-  timeUp?: boolean;
-  onTimeUp?: () => void;
   onEnd: (answers: Record<string, string>) => void;
   /** the review screen: the script scene now playing */
   onScene?: (id: string) => void;
@@ -177,8 +173,6 @@ export function DemoDay({
         solved: solvedSealsOn(day),
       }}
       stamps={stampsOn(day)}
-      timeUp={timeUp}
-      onTimeUp={onTimeUp}
       onNeoName={async (n) => onNeoName?.(n)}
       initial={start > 0 ? { i: start, name: typeof vars.name === 'string' ? vars.name : '', answers: {} } : null}
       onProgress={() => {}}

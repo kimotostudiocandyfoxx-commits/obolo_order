@@ -11,7 +11,7 @@ import { voiceKey } from './voice';
 export const NAME_VOICE_WAIT_MS = 5000;
 
 /** steps the player runs through without stopping (nothing said, nothing asked) */
-const PASS = new Set<Step['t']>(['label', 'set', 'scene', 'bgm', 'se', 'cam', 'face', 'fore', 'sprite', 'cutin', 'motes', 'enter', 'fx', 'screen', 'clock']);
+const PASS = new Set<Step['t']>(['label', 'set', 'scene', 'bgm', 'se', 'cam', 'face', 'fore', 'sprite', 'cutin', 'motes', 'enter', 'fx', 'screen']);
 
 export interface NameLineAhead {
   index: number;

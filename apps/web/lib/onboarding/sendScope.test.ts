@@ -34,7 +34,6 @@ describe('M-R352: days 3–10 end on the Moon after the send', () => {
         }
         const send = steps.findIndex((s) => (bowl ? s.t === 'bowl' : auto ? s.t === 'atelier' : s.t === 'choice' && s.key === key));
         expect(steps.slice(send).some((s) => s.t === 'se' && s.sound === 'rocket')).toBe(false);
-        expect(steps.slice(send).some((s) => s.t === 'clock' && s.on)).toBe(false);
         expect(steps[steps.length - 1]).toEqual({ t: 'end' });
       });
     }

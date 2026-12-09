@@ -73,14 +73,8 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(says(d)).not.toContain('それじゃあ、コロリンを、作りに行こう！');
     expect(sets(d)).toEqual(expect.arrayContaining(['f_d04_touched=true', 'f_d04_cypher=true', 'f_d04_sky=true', 'f_d04_oshi=true']));
     expect(at(d, (s) => s.t === 'set' && s.key === 'f_d04_oshi')).toBeGreaterThan(bond);
-    // the 88 minutes: from the landing on Saturn until the black fade to the Moon
-    const on = at(d, (s) => s.t === 'clock' && s.on);
-    const off = at(d, (s) => s.t === 'clock' && !s.on);
-    expect(on).toBeGreaterThan(at(d, (s) => s.t === 'mvend'));
-    expect(on).toBeGreaterThan(scene);
-    expect(on).toBeLessThan(st('empty'));
-    expect(off).toBeGreaterThan(st('land'));
-    expect(off).toBeLessThan(at(d, (s) => s.t === 'scene' && s.id === 'D04-S004'));
+    // 2026-12-09: no 'clock' steps any more (M-R419: the 88-minute limit is gone)
+    expect(d.some((s) => (s as { t: string }).t === 'clock')).toBe(false);
   });
   it('M-R395 D04-S004: from black into {bati}\'s chat — straight to the ボイス魔法 (client 2026-12-03: no {bati} line first), the kororin made in the chat', () => {
     const scene = at(d, (s) => s.t === 'scene' && s.id === 'D04-S004');
