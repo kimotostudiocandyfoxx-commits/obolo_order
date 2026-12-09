@@ -544,6 +544,35 @@
         "apps/web/public/onboarding/kimorin-face.webp"
       ],
       "prompt": "Use the attached character (a white fox-masked figure in a dark red hooded robe with small round black sunglasses, blue face markings) exactly as designed. Draw it in a dramatic Japanese battle-manga style: heavy black ink lines, screen-tone shading, rough hatching, high contrast, dynamic. Vertical 9:16 cut-in panel. Absolutely no text, letters, sound-effect lettering or speech bubbles anywhere. Close-up of the face with a sudden sharp realization: a bright white glint flashing on the round sunglasses, one eyebrow-like mask marking raised, sly suspicious look. Background: cream-white with intense black radial speed lines and a burst of light sparks, like a dramatic 'I see through you' moment in a battle manga."
+    },
+    {
+      "id": "sun-rocket-obolon",
+      "size": "1152x2048",
+      "n": 2,
+      "refs": [
+        "apps/web/public/onboarding/obolon.webp",
+        "apps/web/public/onboarding/md2-landing.jpg"
+      ],
+      "prompt": "A giant rocket shaped exactly like the attached character: a perfectly round glossy pitch-black sphere with a thin glowing white rim and two closed smiling crescent eyes, but enormous, the size of a building, resting on a launch pad like the second reference picture, with a small round door open at the bottom and a short glowing ramp. Small golden thrusters underneath. Night sky, the launch pad lights, dramatic cinematic lighting, vertical composition, soft painterly anime illustration matching the second reference. Absolutely no text, letters or watermark."
+    },
+    {
+      "id": "sun-tree-of-light",
+      "size": "1152x2048",
+      "n": 2,
+      "refs": [
+        "apps/web/public/onboarding/sun-temple.jpg"
+      ],
+      "prompt": "Inside the sun: a boundless warm white-gold world of light with no up or down. The floor is a shimmering water-like mirror of light. A ring of tall white pillars stands hazy in the light (a temple). In the far distance, countless thin lines of light rise from the ground, gather into one enormous trunk, and spread out again high in the sky like the branches of a colossal tree made purely of light, branches fading into stars. Divine, quiet, sacred, awe-inspiring, cinematic, soft painterly anime illustration, vertical composition. Absolutely no text, letters or watermark."
+    },
+    {
+      "id": "sun-tree-eclipse",
+      "size": "1152x2048",
+      "n": 2,
+      "refs": [
+        "apps/web/public/onboarding/sun-temple.jpg",
+        "apps/web/public/onboarding/obolon.webp"
+      ],
+      "prompt": "The same colossal tree made of countless lines of light inside a white-gold world of light, but now at the heart of the tree a perfectly round pitch-black sphere (the attached black round character, eyes closed) covers the brightest core, so only a brilliant golden ring of light remains around it like a total solar eclipse. Golden light particles fall slowly like snow, the tree's light branches spread across the whole sky connecting to eight small distant planets. Divine, sacred, breathtaking, cinematic, soft painterly anime illustration, vertical composition. Absolutely no text, letters or watermark."
     }
   ],
   "run": 1
