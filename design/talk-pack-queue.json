@@ -2,7 +2,12 @@
  "note": "依頼主 2026-12-09：チャットの演出 第3弾の素材（手書きの効果音文字・ストーリーキャラの追加ポーズ）。描き直しは redo に id を足す。",
  "dir": "../../../design/cast/talk-pack",
  "always": "",
- "redo": [],
+ "redo": [
+  "sfx/ink-hyuu",
+  "marks/heart-pop",
+  "poses/mikie/shock",
+  "poses/mikie/point"
+ ],
  "ledger": "design/cast/talk-pack/costs.md",
  "budgetYen": 900,
  "expectYen": 6,
@@ -591,7 +596,7 @@
    ],
    "always": false,
    "cut": false,
-   "prompt": "A manga heart-pop mark: two small glossy pink hearts popping with three little white sparkle stars and a curved motion line, thick clean black ink outline, cute and stylish; isolated on a flat light grey (#d4d4d4) background. No text, no letters, no numbers, no characters, no watermark, no frame. Original design."
+   "prompt": "A manga heart-pop mark: two small glossy pink hearts popping with three little white sparkle stars and a curved motion line, thick clean black ink outline, cute and stylish; no face, no eyes, no mouth; isolated on a flat light grey (#d4d4d4) background. No text, no letters, no numbers, no characters, no watermark, no frame. Original design."
   },
   {
    "id": "marks/exclaim",
@@ -742,7 +747,7 @@
    "refs": [
     "apps/web/public/onboarding/mikie.webp"
    ],
-   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly). Pose: laughing hard, mouth wide open, leaning back, the hook raised. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly; she has NO human hands at all — never draw a hand or fingers). Pose: laughing hard, mouth wide open, leaning back, the hook raised. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
   },
   {
    "id": "poses/mikie/shock",
@@ -758,7 +763,7 @@
    "refs": [
     "apps/web/public/onboarding/mikie.webp"
    ],
-   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly). Pose: shocked and jumping back, both arms up, mouth open. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly; she has NO human hands at all — never draw a hand or fingers). Pose: shocked and jumping back, the hook and the spice gatling both thrown up, mouth open. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
   },
   {
    "id": "poses/mikie/facepalm",
@@ -774,7 +779,7 @@
    "refs": [
     "apps/web/public/onboarding/mikie.webp"
    ],
-   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly). Pose: facepalm: the back of her hook against her forehead, exasperated. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly; she has NO human hands at all — never draw a hand or fingers). Pose: facepalm: the back of her hook against her forehead, exasperated. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
   },
   {
    "id": "poses/mikie/thumbsup",
@@ -790,7 +795,7 @@
    "refs": [
     "apps/web/public/onboarding/mikie.webp"
    ],
-   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly). Pose: proudly raising the shining hook high like a thumbs-up, big grin. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly; she has NO human hands at all — never draw a hand or fingers). Pose: proudly raising the shining hook high like a thumbs-up, big grin. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
   },
   {
    "id": "poses/mikie/shy",
@@ -806,7 +811,7 @@
    "refs": [
     "apps/web/public/onboarding/mikie.webp"
    ],
-   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly). Pose: shy: shoulders up, head tilted, a light blush, a small smile. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly; she has NO human hands at all — never draw a hand or fingers). Pose: shy: shoulders up, head tilted, a light blush, a small smile. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
   },
   {
    "id": "poses/mikie/point",
@@ -822,7 +827,7 @@
    "refs": [
     "apps/web/public/onboarding/mikie.webp"
    ],
-   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly). Pose: a dramatic point at the viewer with the hook, the gatling arm swung back, very theatrical. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
+   "prompt": "the same character as the reference image: a small elderly woman with a black bob and fringe, big round black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly; she has NO human hands at all — never draw a hand or fingers). Pose: a dramatic point at the viewer with the tip of the hook (no hand, no finger), the gatling arm swung back, very theatrical. Keep EXACTLY the reference character's design, face, colours, outfit, proportions and painting style (the same semi-realistic illustrated look and line quality) — only the pose and expression change. ONE character, full body from the top of the head to the feet, feet flat on the ground at the bottom, facing the viewer, the whole figure inside the frame with margin. Isolated on a perfectly flat, plain light grey background (#d4d4d4), no floor, no shadow on the background, no other objects. No text, no letters, no watermark."
   },
   {
    "id": "poses/misako/laugh",
@@ -923,6 +928,14 @@
   {
    "id": "poses/kimorin/laugh-c",
    "cutFrom": "design/cast/talk-pack/poses/kimorin/laugh.jpg",
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "id": "poses/misako/point-c",
+   "cutFrom": "design/cast/talk-pack/poses/misako/point.jpg",
    "size": [
     1,
     1

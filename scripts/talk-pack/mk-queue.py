@@ -48,7 +48,7 @@ MARKS = [
      'drawn with ink, the centre clean and empty, the lines tapering, filling a square; isolated on a flat light grey '
      '(#d4d4d4) background around the outer edge.'),
     ('heart-pop', 'A manga heart-pop mark: two small glossy pink hearts popping with three little white sparkle stars and '
-     'a curved motion line, thick clean black ink outline, cute and stylish; isolated on a flat light grey (#d4d4d4) background.'),
+     'a curved motion line, thick clean black ink outline, cute and stylish; no face, no eyes, no mouth; isolated on a flat light grey (#d4d4d4) background.'),
     ('exclaim', 'A manga surprise mark: one bold slanted exclamation mark with three small impact lines around it, thick '
      'black ink with a white outline; isolated on a flat light grey (#d4d4d4) background.'),
     ('question', 'A manga puzzled mark: one bold tilted question mark with two small swirl lines, thick black ink with a '
@@ -79,15 +79,15 @@ POSES = {
         'ref': 'apps/web/public/onboarding/mikie.webp',
         'who': 'the same character as the reference image: a small elderly woman with a black bob and fringe, big round '
                'black sunglasses, a hot-pink loose blouse, a colourful floral skirt and pale flat shoes; her right hand '
-               'is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly)',
+               'is a silver hook and her left arm is a silver multi-barrel spice-shaker gatling (keep both exactly; she has NO human hands at all — never draw a hand or fingers)',
         'size': [690, 1020],
         'poses': {
             'laugh': 'laughing hard, mouth wide open, leaning back, the hook raised',
-            'shock': 'shocked and jumping back, both arms up, mouth open',
+            'shock': 'shocked and jumping back, the hook and the spice gatling both thrown up, mouth open',
             'facepalm': 'facepalm: the back of her hook against her forehead, exasperated',
             'thumbsup': 'proudly raising the shining hook high like a thumbs-up, big grin',
             'shy': 'shy: shoulders up, head tilted, a light blush, a small smile',
-            'point': 'a dramatic point at the viewer with the hook, the gatling arm swung back, very theatrical',
+            'point': 'a dramatic point at the viewer with the tip of the hook (no hand, no finger), the gatling arm swung back, very theatrical',
         },
     },
     'misako': {
@@ -116,9 +116,10 @@ POSE_STYLE = (
 )
 
 items = []
-REDO = []
+# round 2 curation: ビュー drawn for ヒュー; a heart-pop that looked like a face; MIKIE drawn with a human hand
+REDO = ['sfx/ink-hyuu', 'marks/heart-pop', 'poses/mikie/shock', 'poses/mikie/point']
 # pictures painted but whose Runware cut failed: cut again only (no painting), as <id>-c
-CUT_AGAIN = ['poses/kimorin/laugh']
+CUT_AGAIN = ['poses/kimorin/laugh', 'poses/misako/point']
 sfx = SFX[:4] if PILOT else SFX
 for sid, t in sfx:
     items.append({'id': f'sfx/ink-{sid}', 'model': 'bytedance:seedream@5.0-flash', 'w': 1536, 'h': 1024, 'size': [1152, 768],

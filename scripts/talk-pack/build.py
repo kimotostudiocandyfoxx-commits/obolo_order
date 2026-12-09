@@ -33,11 +33,10 @@ def key_grey(path: str) -> Image.Image:
     border = np.concatenate([im[0], im[-1], im[:, 0], im[:, -1]])
     bg = np.median(border, axis=0)
     d = np.sqrt(((im - bg) ** 2).sum(axis=2))
+    # every pixel of the background grey goes (also the pockets between letters and speed strokes and inside counters):
+    # the letters are black ink with a white outline, both far from the grey, so nothing of them is near it
     near = d < 26
-    # only the background connected to the frame's edge (the white outline / counters inside letters stay)
-    lab, _ = ndimage.label(near)
-    edge_labels = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
-    outside = np.isin(lab, list(edge_labels))
+    outside = ndimage.binary_opening(near, iterations=1) | (near & ndimage.binary_erosion(near, iterations=1))
     alpha = np.where(outside, 0.0, 1.0)
     # a soft 1–2px edge where the colour is between background and ink
     soft = np.clip((d - 10) / 30, 0, 1)
@@ -93,8 +92,15 @@ def main() -> None:
         src = os.path.join(SRC, 'marks', f'{mid}.jpg')
         if not os.path.exists(src):
             continue
-        im = trim(key_grey(src))
-        im.thumbnail((480, 480))
+        if mid == 'focus-burst':
+            # the burst's lines as black ink, everything light see-through (the centre stays open over the scene)
+            g = np.asarray(Image.open(src).convert('L')).astype(np.float32)
+            a = np.clip((200 - g) / 160, 0, 1) * 255
+            im = Image.fromarray(np.dstack([np.zeros_like(g), np.zeros_like(g), np.zeros_like(g), a]).astype(np.uint8), 'RGBA')
+            im = im.resize((720, 720), Image.LANCZOS)
+        else:
+            im = trim(key_grey(src))
+            im.thumbnail((480, 480))
         dst = os.path.join(OUT, 'sfx', f'mark-{mid}.webp')
         im.save(dst, 'WEBP', quality=88, method=6)
         entries.append({'id': f'marks/{mid}', 'kind': 'mark', 'file': f'/talk/sfx/mark-{mid}.webp', 'size': list(im.size), 'anchor': [0.5, 0.5], 'blend': 'normal'})
