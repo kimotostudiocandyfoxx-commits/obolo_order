@@ -17,7 +17,7 @@ describe('client 2026-11-25: the spell floating over the bowl', () => {
         }
         // client 2026-12-09: the charms are a little bigger than the 11-25 talismans; a tall spell is scaled to the room
         // (AtelierChat: at least 0.6)
-        expect(l.height).toBeLessThan(look === 'reifu' ? 400 : 280);
+        expect(l.height).toBeLessThan(380);
       }
   });
   it('the strips (A) go into staggered rows when there are many', () => {

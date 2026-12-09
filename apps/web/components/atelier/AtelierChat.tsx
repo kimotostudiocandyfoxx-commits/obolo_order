@@ -2803,10 +2803,13 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
                     ),
                   };
                 }
-                const layout = floatLayout(floating.look, floating.tags, m.w);
+                // client 2026-12-09 (v2): wide screens (landscape, iPad) draw the charms larger — laid out for the width
+                // they will have once scaled up
+                const big = m.w >= 700 ? 1.4 : 1;
+                const layout = floatLayout(floating.look, floating.tags, m.w / big);
                 const need = layout.height + (floating.price > 0 ? MANA_H : 0);
                 // room for at least a short line of the talk above them
-                const scale = Math.max(0.6, Math.min(m.w >= 700 ? 1.25 : 1, (bottom - (m.top + 110)) / need));
+                const scale = Math.max(0.6, Math.min(big, (bottom - (m.top + 110)) / need));
                 const from = floating.from === 'compass' ? { x: cp.x, y: cp.y } : floating.from === 'book' ? { x: bb.x, y: bk.top + bk.h / 2 } : undefined;
                 return {
                   top: Math.min(bottom - need * scale, tool?.kind === 'book' ? bk.top : bottom),
