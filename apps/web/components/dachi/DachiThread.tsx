@@ -39,7 +39,7 @@ import { useMarkRing } from '@/components/finds/MarkRing';
 import { talkDayOf } from '@/lib/finds/talks';
 import { castLook } from '@/lib/talk/demoLooks';
 import { typingBack } from '@/lib/talk/typingBack';
-import { CHARACTER_CALLS, CHARACTER_MINI, groupPlayOrder, isCharacterThread, ruleBeats, type DachiGroupView } from '@obolo/shared';
+import { CHARACTER_CALLS, CHARACTER_MINI, groupPlayOrder, isCharacterThread, ruleBeats, type DachiGroupView, type MiniVoiceSpec } from '@obolo/shared';
 import { playMiniVoice } from '@/lib/voice/miniVoice';
 import { isGroupThread } from '@/lib/dachi/groupThread';
 import { miniSpecOf, useMiniPrefs } from '@/lib/voice/miniVoicePrefs';
@@ -49,7 +49,9 @@ import { moodShape } from '@/lib/talk/mangaType';
 import { moodOf, strongOf } from '@/lib/talk/chatFx';
 import { GroupSheet, type GroupFriend } from './GroupSheets';
 import { usePersonaColor } from '@/lib/talk/personaColor';
-import { characterLook, colorOf, DACHI_COLOR, PLACE_BG, SELF_COLOR, selfLook, selfTone } from '@/lib/talk/looks';
+import { characterLook, colorOf, DACHI_COLOR, PLACE_BG, SELF_COLOR, selfLook, selfTone, toneOf } from '@/lib/talk/looks';
+import { dachiLookOr } from '@/lib/talk/silhouette';
+import { greetPeople, lastOpened, markOpened, shouldGreet } from '@/lib/talk/greet';
 
 
 /** this device: '0' = the words of a member who is not recorded go without the cute voice */
@@ -482,16 +484,26 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   // client 2026-12-08: a group — everyone else in it stands on the stage (the speaker is spotlighted), you at the right
   const others = (group?.members ?? []).filter((m) => !m.me);
   const memberIds = new Set(others.map((m) => m.id));
+  // client 2026-12-09: opening a group for the first time here, or after a while — everyone there says 「やぁ」 in turn
+  // (decided once, as the lines arrive, so the unread lines wait for it; lib/talk/greet.ts)
+  const greetRef = useRef<{ key: string; people: { id: string; spec: MiniVoiceSpec }[] } | null | undefined>(undefined);
+  if (greetRef.current === undefined && isGroup && group && msgs !== null && !day) {
+    const ppl = shouldGreet(lastOpened(group.id), Date.now()) ? greetPeople(group.members, msgs) : [];
+    greetRef.current = ppl.length ? { key: `${group.id}:${Date.now()}`, people: ppl } : null;
+  }
+  useEffect(() => {
+    if (isGroup && group && msgs !== null && !day) markOpened(group.id);
+  }, [isGroup, group?.id, msgs === null, day]);
   /** who said a group line: a member by their id, a story character by its name */
   const groupWho = (m: DachiMessageView) => (m.senderId && memberIds.has(m.senderId) ? m.senderId : m.character && memberIds.has(m.character) ? m.character : null);
   const people: TalkPerson[] = isGroup ? [
     // client 2026-12-09: the story characters in the group stand in their story art, in their own colour
-    ...others.map((m) => (m.character ? { id: m.id, name: charName(m.character), look: characterLook(m.character), color: colorOf(m.character, 3), avatar: CHARACTER_AVATAR[m.character] } : { id: m.id, name: m.name, look: m.talk ?? castLook('friend'), color: DACHI_COLOR, avatar: m.pic ?? undefined })),
+    ...others.map((m) => (m.character ? { id: m.id, name: charName(m.character), look: characterLook(m.character), color: colorOf(m.character, 3), avatar: CHARACTER_AVATAR[m.character] } : { id: m.id, name: m.name, look: dachiLookOr(m.talk, m.id, toneOf(m.id).line), color: DACHI_COLOR, avatar: m.pic ?? undefined })),
     { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon },
   ] : [
     // client 2026-12-09: a story character stands in their own story art first (a thread's stored look may be the
     // talk cast's stand-in — the demo gave MIKIE⭐︎DRILL the dachi stand-in)
-    { id: 'them', name, look: (kind !== 'dachi' ? characterLook(kind) : null) ?? thread?.talk ?? characterLook(kind) ?? (pic ? { of: pic, stand: pic } : null), color: DACHI_COLOR, avatar: kind === 'dachi' ? pic : undefined, ...(glass ? { glass: glassThem } : {}) },
+    { id: 'them', name, look: (kind !== 'dachi' ? characterLook(kind) : null) ?? (kind === 'dachi' ? dachiLookOr(thread?.talk ?? (pic ? { of: pic, stand: pic } : null), name, toneOf(name).line) : thread?.talk ?? characterLook(kind) ?? (pic ? { of: pic, stand: pic } : null)), color: DACHI_COLOR, avatar: kind === 'dachi' ? pic : undefined, ...(glass ? { glass: glassThem } : {}) },
     ...[...new Set((msgs ?? []).filter((m) => m.character && m.character !== kind).map((m) => m.character!))].map((c) => ({ id: c, name: charName(c), look: characterLook(c), color: colorOf(c, 3) })),
     // client 2026-11-24: you stand beside them, side by side, as in the story (no look yet: the talk cast's stand-in)
     { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon, ...(glass ? { glass: glassMe } : {}), ...(me?.lookBack ? { views: { back: me.lookBack } } : {}) },
@@ -661,6 +673,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         people={people}
         items={items}
         thinking={waiting ? (waitWho ?? 'them') : null}
+        greet={greetRef.current ?? null}
         // client 2026-12-09: the one speaking zooms in, the others step aside; the figures lit like the Moon
         zoomSpeaker={!day}
         moonLight

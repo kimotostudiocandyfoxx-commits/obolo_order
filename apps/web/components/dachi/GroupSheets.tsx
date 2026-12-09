@@ -4,7 +4,8 @@ import { GROUP_MAX_MEMBERS, GROUP_NAME_MAX, groupFaces, groupRoom, type DachiGro
 import { useState, type ReactNode } from 'react';
 import { ApiError, getApi } from '@/lib/api';
 import { groupsChanged } from '@/lib/dachi/useDachiGroups';
-import { castLook } from '@/lib/talk/demoLooks';
+import { toneOf } from '@/lib/talk/looks';
+import { dachiLookOr } from '@/lib/talk/silhouette';
 import { useHead } from '@/lib/talk/figureBox';
 
 /**
@@ -19,7 +20,7 @@ const GOLD = 'rgba(240,215,150,.38)';
 /** a ダチ who can be asked into a group */
 export type GroupFriend = { id: string; name: string; stand?: string | null; avatar?: string | null; /** client 2026-12-09: a story character (KIMORIN⭐︎ / MIKIE⭐︎DRILL / MISAKO⭐︎) */ character?: boolean };
 
-const faceSrc = (m: { talk?: { stand?: string | null } | null; pic?: string | null; stand?: string | null; avatar?: string | null }) => m.pic ?? m.avatar ?? m.talk?.stand ?? m.stand ?? castLook('friend').stand ?? '';
+const faceSrc = (m: { talk?: { stand?: string | null } | null; pic?: string | null; stand?: string | null; avatar?: string | null }) => m.pic ?? m.avatar ?? m.talk?.stand ?? m.stand ?? '';
 
 /** one round mini: the head of their figure, found where it is in the picture (lib/talk/figureBox) */
 export function MiniFace({ src, name, size = 34, ring = GOLD }: { src: string; name: string; size?: number; ring?: string }) {
@@ -375,7 +376,7 @@ function PersonPeek({ m, admin, busy, note, onReport, onBlock, onAdmin, onRemove
     <div data-testid="group-person">
       <div className="mb-3 flex justify-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={m.talk?.stand ?? m.pic ?? castLook('friend').stand ?? ''} alt="" className="h-36 object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,.5)]" />
+        <img src={dachiLookOr(m.talk ?? (m.pic ? { of: m.pic, stand: m.pic } : null), m.id, toneOf(m.id).line).stand ?? ''} alt="" className="h-36 object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,.5)]" />
       </div>
       {m.character ? (
         // client 2026-12-09: a story character — nothing to report or block; a 管理者 can take them out

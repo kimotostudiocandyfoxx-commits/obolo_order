@@ -2415,7 +2415,7 @@ export class DemoApi implements Api {
     const view = (id: string, kind: DachiThreadView['kind'], name: string): DachiThreadView => {
       const mine = list.filter((m) => m.thread === id);
       // M-R232: the inviter stands in the talk in a drawn stand-in look (nothing is generated in the demo)
-      return { id, kind, name, pic: null, unread: mine.some((m) => !m.fromMe && !m.read), lastAt: mine.at(-1)?.createdAt ?? null, ...(kind === 'dachi' ? { talk: castLook('friend') } : {}) };
+      return { id, kind, name, pic: null, unread: mine.some((m) => !m.fromMe && !m.read), lastAt: mine.at(-1)?.createdAt ?? null };
     };
     const out: DachiThreadView[] = [];
     if (this.s.dachiInviter && me?.invitedByName) out.push(view('demo-inviter', 'dachi', me.invitedByName));
@@ -2584,7 +2584,7 @@ export class DemoApi implements Api {
   private demoPeople(): { id: string; name: string; stand?: string }[] {
     const me = this.s.users[this.uid()];
     const out: { id: string; name: string; stand?: string }[] = [];
-    if (this.s.dachiInviter && me?.invitedByName) out.push({ id: 'demo-inviter', name: me.invitedByName, stand: castLook('friend').stand });
+    if (this.s.dachiInviter && me?.invitedByName) out.push({ id: 'demo-inviter', name: me.invitedByName });
     for (const d of this.s.reviewDachi ?? []) out.push({ id: d.id, name: d.name, stand: d.stand });
     // client 2026-12-09: the story characters are ダチ too (KIMORIN⭐︎ always; MIKIE⭐︎DRILL / MISAKO⭐︎ once their thread shows)
     for (const t of ['kimorin', 'mikie', 'misako'] as const) if (t === 'kimorin' || this.dachiThreadShown(t)) out.push({ id: t, name: DACHI_CHARACTER_NAMES[t] });

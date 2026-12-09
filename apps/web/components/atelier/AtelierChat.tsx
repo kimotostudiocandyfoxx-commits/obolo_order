@@ -73,6 +73,7 @@ function meItem(m: { id: string; text: string; file?: ClipFile | null }): TalkIt
 import { useClipSend } from '@/lib/clip/useClip';
 import { BowlFx, TEMPLE_PLATE, type BowlState } from './BowlFx';
 import { useCastWait } from './CastClock';
+import { looksLikeLookup, SEARCH_DANCE_AFTER_MS, SEARCH_DANCE_LINE } from '@/lib/atelier/searchDance';
 import { canFly, FLIES, faceTo, uid, versionsOf, type Msg, type Work } from './work';
 import { isYes, planOf, spellKindOf, spellReply, type Plan } from './plan';
 import { FloatingSpell, floatLayout, MANA_H, SpellRecord, type FloatSpell } from './FloatingSpell';
@@ -197,6 +198,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   const [msgs, setMsgs] = useState<Msg[]>(() => (story ? (story.works ?? []).map((work) => ({ id: uid(), who: 'work' as const, work })) : freshMsgs(talk.id, talk.msgs)));
   const lines = cues(story?.lines);
   const [busy, setBusy] = useState(false);
+  /** client 2026-12-09: {bati}'s search-magic dance while a lookup is under way */
+  const [dance, setDance] = useState(false);
   /** R18: {bati} rests (a non-member out of mana / a member's long day): the composer shows a calm hint */
   const [rest, setRest] = useState<BatiRest | null>(null);
   useEffect(() => {
@@ -1201,6 +1204,9 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   const converse = async (text: string) => {
     setBusy(true);
     let handoff: AtelierKind | null = null;
+    // client 2026-12-09: a lookup → his search-magic dance at once; any other long wait turns into it (lib/atelier/searchDance)
+    if (looksLikeLookup(text)) setDance(true);
+    const danceLater = window.setTimeout(() => setDance(true), SEARCH_DANCE_AFTER_MS);
     try {
       // R12 (client: "it forgets the message from two turns ago"): the talk itself goes with the message — the last 20
       // turns, the app's own lines and the cards made included — and the same call says when it is a making request
@@ -1230,6 +1236,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       if (e instanceof ApiError && (e.code === 'BATI_NO_MANA' || e.code === 'BATI_TIRED')) setRest(e.code === 'BATI_NO_MANA' ? 'noMana' : 'tired');
       else say('むむ…いまは、うまく答えられなかった。もう一回言ってみて');
     } finally {
+      window.clearTimeout(danceLater);
+      setDance(false);
       setBusy(false);
     }
     // R12: the reply's own classification found a making request the words missed → the making flow (no search)
@@ -2624,7 +2632,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       <TalkScene
         people={people}
         items={items}
-        thinking={!casting && (busy || making || voiceHeld.current.size > 0) ? 'bati' : null}
+        thinking={!casting && !dance && (busy || making || voiceHeld.current.size > 0) ? 'bati' : null}
+        dancing={dance && busy && !casting ? { who: 'bati', line: SEARCH_DANCE_LINE } : null}
         castBy={casting ? 'bati' : null}
         voice={speaking ?? undefined}
         log

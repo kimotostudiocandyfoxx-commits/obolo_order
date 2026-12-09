@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { castLook } from '@/lib/talk/demoLooks';
 import { HALL_ROWS, MOON_ZONES, MOON_ZONES_EYE, strollSlots } from '@/lib/talk/zones';
 import { placeLabels, type LabelFig, type LabelSpot, type Rect } from '@/lib/talk/labels';
 import { SelfBack, selfBackRects } from '@/components/talk/SelfBack';
@@ -9,7 +8,8 @@ import { dachiZones } from '@obolo/shared';
 import { OboloCardPanel } from '@/components/dachi/OboloCardPanel';
 import { GLASS } from '@/components/talk/TalkScene';
 import { useAuth } from '@/lib/auth';
-import { characterLook, PLACE_BG } from '@/lib/talk/looks';
+import { characterLook, PLACE_BG, toneOf } from '@/lib/talk/looks';
+import { isFriendStandIn, silhouetteLook } from '@/lib/talk/silhouette';
 import { MoonShelf } from './Drawers';
 import type { ViewItem } from './BluenaView';
 import { filterShelf, kindsPresent, madeWhen, rowActions, SHELF_WORD, type ShelfKind } from '@/lib/bluena/find';
@@ -71,7 +71,7 @@ export function MoonTabs({ tab, bati, unread, onTab }: { tab: MoonTab; bati: str
 }
 
 /** the small bar of a tab that is not a talk: ← back, the title, and the tabs under it (the same place as the talk's) */
-function TabBar({ title, onBack, banner, right, onList }: { title: string; onBack?: () => void; banner: React.ReactNode; right?: React.ReactNode; /** R10: ≡ the conversations (as the Bati tab's) */ onList?: () => void }) {
+function TabBar({ title, onBack, banner, right, onList, listNew }: { title: string; onBack?: () => void; banner: React.ReactNode; right?: React.ReactNode; /** R10: ≡ the conversations (as the Bati tab's) */ onList?: () => void; /** client 2026-12-09: new lines in some talk since you last looked (a glow on ≡, never a read mark to anyone) */ listNew?: boolean }) {
   return (
     <div className="relative z-[20] shrink-0">
       <header className="flex items-center gap-2.5 px-3.5 py-2.5">
@@ -85,10 +85,11 @@ function TabBar({ title, onBack, banner, right, onList }: { title: string; onBac
           <span className="w-[42px]" />
         )}
         {onList && (
-          <button onClick={onList} aria-label="会話の一覧を開く" className={GLASS} data-testid="dachi-history-button">
+          <button onClick={onList} aria-label={listNew ? '会話の一覧を開く（新しい便りあり）' : '会話の一覧を開く'} className={`${GLASS} relative`} data-testid="dachi-history-button">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
               <path d="M4 7h16M4 12h11M4 17h7" />
             </svg>
+            {listNew && <span aria-hidden data-testid="history-new" className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-amber-200 shadow-[0_0_10px_rgba(255,214,140,.95)] motion-safe:animate-pulse" />}
           </button>
         )}
         <b className="min-w-0 flex-1 truncate text-center text-[15px] font-black tracking-[0.04em] [text-shadow:0_1px_8px_rgba(0,0,0,.5)]">{title}</b>
@@ -167,7 +168,7 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
   return (
     <div ref={host} className="relative flex min-h-0 flex-1 flex-col overflow-hidden" data-testid="dachi-tab">
       <div className="absolute inset-x-0 top-0 z-[20]">
-        <TabBar title="ダチ" onBack={onBack} banner={banner} onList={() => setHistory(true)} />
+        <TabBar title="ダチ" onBack={onBack} banner={banner} onList={() => setHistory(true)} listNew={threads.some((t) => !!t.unread) || groups.some((g) => g.unread > 0)} />
       </div>
       {/* R9 (client): the temple's great hall (the ダチ you talk with most, at most 8), and below its front stairs the
           plain (everyone else) — a scroll / swipe down is a smooth camera move between them */}
@@ -501,7 +502,7 @@ export function frontLetters(hall: ThreadInfo[], outside: ThreadInfo[]): { hall:
 }
 
 /** a ダチ's full figure (their look's standing picture; KIMORIN⭐︎'s sprite; else the talk cast's friend) */
-const standOf = (t: ThreadInfo) => t.stand || (t.id === 'kimorin' ? characterLook('kimorin')?.stand : t.id === 'mikie' ? characterLook('mikie')?.stand : undefined) || castLook('friend').stand;
+const standOf = (t: ThreadInfo) => (t.stand && !isFriendStandIn(t) ? t.stand : null) || (t.id === 'kimorin' ? characterLook('kimorin')?.stand : t.id === 'mikie' ? characterLook('mikie')?.stand : undefined) || silhouetteLook(t.id, toneOf(t.id).line).stand;
 
 /**
  * R9 (client): the ダチ stroll on the Moon — each in a stretch of ground of its own (so they never stand on each other),

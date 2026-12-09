@@ -242,6 +242,11 @@ const STORY_ME: TalkTone = { id: 'story-me', name: 'story-me', a: '#fbe9b7', b: 
 export const TALK_FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic',system-ui,sans-serif";
 const LONG = 70;
 
+/** client 2026-12-09: the group's 「やぁ」 timing (the first after the stage settles, then one by one) */
+const GREET_FIRST_MS = 650;
+const GREET_STEP_MS = 720;
+/** how long the 「やぁ」s take (unread lines start after them) */
+export const greetMs = (g: { people: unknown[] } | null | undefined) => (g?.people.length ? GREET_FIRST_MS + g.people.length * GREET_STEP_MS : 0);
 const reducedQuery = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 /**
  * client 2026-12-09 (scratchpad look-on-moon-4): a member's figure lit like the Moon — a thin cool rim from above-left, a
@@ -253,6 +258,8 @@ export function TalkScene({
   people,
   items,
   thinking,
+  greet,
+  dancing,
   castBy,
   listening = false,
   place,
@@ -340,6 +347,13 @@ export function TalkScene({
   items: TalkItem[];
   /** who is making a reply (the 'thinking' face and a slow sway) */
   thinking?: string | null;
+  /**
+   * client 2026-12-09: joining a group (or opening it after a while) — each one there says 「やぁ」 in turn with a little
+   * hop and their mini voice; `key` changes to play it again. Before any unread lines are played.
+   */
+  greet?: { key: string; people: { id: string; spec: MiniVoiceSpec }[] } | null;
+  /** client 2026-12-09: {bati} looking something up — his search-magic dance (a looping move) and one small line */
+  dancing?: { who: string; line: string } | null;
   /**
    * R11 (client): who is casting (the Moon temple's {bati} starting a making): it sways into the cast and a stream of
    * light flies from it toward the middle of the place (the bowl behind); its move to its cast spot takes half a second
@@ -611,8 +625,8 @@ export function TalkScene({
       if (unreadFrom != null && unreadFrom >= 0 && unreadFrom < items.length) {
         const from = Math.max(0, unreadFrom - 1);
         setCursor(from);
-        // once (the effect runs again on every new list of people; this must not be cleared by it)
-        setTimeout(() => alive.current && playFrom(from), 500);
+        // once (the effect runs again on every new list of people; this must not be cleared by it); after the 「やぁ」s
+        setTimeout(() => alive.current && playFrom(from), 500 + greetMs(greet));
       }
       return;
     }
@@ -625,6 +639,25 @@ export function TalkScene({
     say(last, undefined, streamedIds.current.has(last.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, byId, loading]);
+  // client 2026-12-09: the group's 「やぁ」 — one after another, a small hop and the mini voice, a 「やぁ」 by their head
+  const [greetNow, setGreetNow] = useState<string | null>(null);
+  useEffect(() => {
+    if (!greet?.people.length) return;
+    const timers: number[] = [];
+    greet.people.forEach((g, k) => {
+      timers.push(
+        window.setTimeout(() => {
+          if (!alive.current) return;
+          setGreetNow(g.id);
+          if (!reduced) setReact((r) => ({ ...r, [g.id]: { motion: 'hop', key: (r[g.id]?.key ?? 0) + 1 } }));
+          if (!mutedRef.current) playMiniVoice('やぁ', g.spec, [{ face: 'smile', motion: 'hop' }], 'normal', { volume: 0.7 });
+        }, GREET_FIRST_MS + k * GREET_STEP_MS),
+      );
+    });
+    timers.push(window.setTimeout(() => alive.current && setGreetNow(null), GREET_FIRST_MS + greet.people.length * GREET_STEP_MS + 300));
+    return () => timers.forEach((t) => window.clearTimeout(t));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [greet?.key]);
   // R14 (client 2026-11-25): barge-in — the member pressed the mic / started typing: the voice fades out, the line being
   // said shows whole, the lines queued after it stay in the talk as words (not said)
   const skipRef = useRef<() => void>(() => undefined);
@@ -1465,6 +1498,29 @@ export function TalkScene({
               {/* client 2026-12-09: a soft shadow where they stand (the Moon's light from above) */}
               {moonLight && !s.chest && !(ots && p.self) && <span aria-hidden className="pointer-events-none absolute bottom-[-1.5%] left-1/2 h-[5%] w-[56%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(closest-side,rgba(2,4,18,.55),rgba(2,4,18,0))' }} />}
               {arriving && p.self && <ArrivalMotes />}
+              {greetNow === p.id && !g && (
+                // client 2026-12-09: the group's 「やぁ」 by their head
+                <span key={`hello-${greet?.key}`} aria-hidden data-testid="talk-hello" className="pointer-events-none absolute left-1/2 top-[1%] z-[3] whitespace-nowrap rounded-full border px-3.5 py-1 text-[16px] font-black tracking-[0.08em] text-[#fff8e6] [text-shadow:0_1px_6px_rgba(0,0,0,.55)]" style={{ borderColor: p.color, background: 'rgba(14,18,52,.62)', boxShadow: `0 0 16px ${p.color}`, backdropFilter: 'blur(8px)', animation: reduced ? undefined : `talk-hello ${GREET_STEP_MS + 260}ms ease-out both`, transform: reduced ? 'translateX(-50%)' : undefined }}>
+                  やぁ
+                </span>
+              )}
+              {dancing?.who === p.id && !g && !past && (
+                <>
+                  {/* client 2026-12-09: the search-magic dance — a sparkle trail around him and his one line */}
+                  {!reduced &&
+                    [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
+                      <span
+                        key={k}
+                        aria-hidden
+                        className="pointer-events-none absolute left-1/2 top-1/2 z-[2] block h-2 w-2 rounded-full bg-white"
+                        style={{ ['--a' as string]: `${k * 45}deg`, ['--r' as string]: `${30 + (k % 3) * 10}%`, boxShadow: `0 0 10px 3px ${p.color}`, animation: `talk-sparkle-trail 1.8s ${k * 0.22}s ease-out infinite` }}
+                      />
+                    ))}
+                  <span data-testid="search-dance-line" className="pointer-events-none absolute left-1/2 top-[-2%] z-[3] -translate-x-1/2 whitespace-nowrap rounded-full border px-3.5 py-1 text-[14px] font-black tracking-[0.06em] text-[#fff3cf] [text-shadow:0_1px_6px_rgba(0,0,0,.6)]" style={{ borderColor: 'rgba(255,214,140,.7)', background: 'rgba(20,16,48,.66)', boxShadow: '0 0 18px rgba(255,214,140,.55)', backdropFilter: 'blur(8px)' }}>
+                    {dancing.line}
+                  </span>
+                </>
+              )}
               {casting && !reduced && (
                 // the cast: light from its hands toward the middle of the place (where the bowl is)
                 <span className="pointer-events-none absolute inset-0 z-[2]" aria-hidden>
@@ -1477,7 +1533,7 @@ export function TalkScene({
                   ))}
                 </span>
               )}
-              <div className="flex h-full w-full items-end justify-center origin-bottom" style={casting && !reduced ? { animation: 'talk-cast 1.2s ease-in-out infinite' } : undefined}>
+              <div className="flex h-full w-full items-end justify-center origin-bottom" style={casting && !reduced ? { animation: 'talk-cast 1.2s ease-in-out infinite' } : dancing?.who === p.id && !g && !past && !reduced ? { animation: 'talk-dance 1.9s ease-in-out infinite', transformOrigin: '50% 85%' } : undefined}>
               <div className="flex h-full items-end justify-center" style={mv?.mirror || ag?.mirror || ag?.turn ? { transform: `${mv?.mirror !== !!ag?.mirror && (mv?.mirror || ag?.mirror) ? 'scaleX(-1) ' : ''}${ag?.turn ? `perspective(700px) rotateY(${ag.turn}deg)` : ''}`.trim() } : undefined}>
               <Figure
                 look={ag?.look ?? (ots && p.self ? (viewLook(p.id, p.views?.back) ?? p.look) : p.look)}
