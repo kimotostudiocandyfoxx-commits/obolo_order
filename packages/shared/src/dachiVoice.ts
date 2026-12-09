@@ -39,6 +39,15 @@ export const DACHI_SEND_PER_DAY = 1000;
 export const DACHI_CHARACTERS = ['kimorin', 'mikie', 'misako'] as const;
 export type DachiCharacter = (typeof DACHI_CHARACTERS)[number];
 export const DACHI_CHARACTER_NAMES: Record<DachiCharacter, string> = { kimorin: 'KIMORIN⭐︎', mikie: 'MIKIE⭐︎DRILL', misako: 'MISAKO⭐︎' };
+/**
+ * client 2026-12-09: each story character's mini voice — how their typed answers sound when no real voice is made
+ * (MIKIE⭐︎DRILL and MISAKO⭐︎ have none yet; KIMORIN⭐︎ when his Fish voice is not made: no mana, the voice failing)
+ */
+export const CHARACTER_MINI: Record<DachiCharacter, MiniVoiceSpec> = {
+  kimorin: { animal: 'kitsune', pitch: 'mid', seed: 2_024_111 },
+  mikie: { animal: 'neko', pitch: 'low', seed: 3_031_337 },
+  misako: { animal: 'usagi', pitch: 'high', seed: 4_041_777 },
+};
 
 /** A line a character says in a thread. `voice` = the generated voice file under the web app (null until made). */
 export interface DachiLine {
@@ -295,6 +304,11 @@ export interface DachiMessageView {
   createdAt: string;
   /** R9: KIMORIN⭐︎'s answer to the message just sent (POST to the KIMORIN thread only) */
   reply?: DachiMessageView | null;
+  /**
+   * client 2026-12-09: the story characters' answers in a group (POST to a group with KIMORIN⭐︎ / MIKIE⭐︎DRILL /
+   * MISAKO⭐︎ in it), in the order they speak — each shown `delayMs` after the one before (a short natural pause)
+   */
+  replies?: (DachiMessageView & { delayMs: number })[];
   /**
    * client 2026-11-27 (cuteVoice.ts; only on the answer to the send): the words were asked for in the cute voice —
    * `mana` taken for it, or `miss` why they went as words only (a calm line, never an error)

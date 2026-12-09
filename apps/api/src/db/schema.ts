@@ -1180,6 +1180,8 @@ export const dachiGroups = pgTable('dachi_groups', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   /** the last one left (the talk is gone for everyone) */
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
+  /** client 2026-12-09: the story characters in it (kimorin | mikie | misako — no account, so not dachi_group_members) */
+  characters: jsonb('characters').$type<string[]>().notNull().default(sql`'[]'::jsonb`),
 });
 
 /** who is in a group now (left_at = gone; asked in again = the same row back), and up to when they have heard it */

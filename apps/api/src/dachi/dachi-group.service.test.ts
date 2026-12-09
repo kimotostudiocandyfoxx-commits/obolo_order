@@ -162,3 +162,70 @@ describe('group talks (client 2026-12-08)', () => {
     expect(groupPreview({ kind: 'voice', workJson: null, senderId: A }, A, new Map())?.text).toBe('🎤 声のメッセージ');
   });
 });
+
+describe('story characters in a group (client 2026-12-09)', () => {
+  /** the world, with KIMORIN / MIKIE as ダチ of A (not of D) and their answers made from the lines they were given */
+  function withCharacters() {
+    const w = world();
+    const x = w.s as unknown as Record<string, unknown>;
+    const asked: { character: string; history: { role: string; text: string }[]; group?: { members: string[] } }[] = [];
+    const voice = (x as { voice: Record<string, unknown> }).voice;
+    voice.mayReach = async (u: string, c: string) => {
+      if (u === D || c === 'misako') throw Object.assign(new Error('no'), { getResponse: () => ({ error: { code: 'NOT_DACHI' } }) });
+    };
+    voice.characterLine = async (_u: string, character: string, history: { role: string; text: string }[], o: { groupId: string; group?: { members: string[] } }) => {
+      asked.push({ character, history, group: o.group });
+      return (x.insertLine as (r: unknown) => Promise<unknown>)({ senderId: null, recipientId: null, character, groupId: o.groupId, kind: 'text', workJson: { text: `${character}です` } });
+    };
+    voice.toView = (userId: string, r: { id: string; senderId: string | null; character: string | null; workJson: { text: string }; createdAt: Date }) => ({ id: r.id, fromMe: r.senderId === userId, character: r.senderId ? null : r.character, kind: 'text', audioUrl: null, seconds: null, text: r.workJson.text, work: null, read: true, createdAt: r.createdAt.toISOString() });
+    return { w, asked };
+  }
+
+  it('a member with no friends makes a group with KIMORIN and MIKIE; they stand in it as members', async () => {
+    const { w } = withCharacters();
+    const g = await w.s.create(A, { name: '月の会', memberIds: ['kimorin', 'mikie'] });
+    expect(g.members.map((m) => [m.id, m.character ?? null, m.me])).toEqual([
+      [A, null, true],
+      ['kimorin', 'kimorin', false],
+      ['mikie', 'mikie', false],
+    ]);
+    expect(w.pushes).toEqual([]);
+    await expect(w.s.create(A, { name: 'x', memberIds: ['misako'] })).rejects.toSatisfy((e) => code(e) === 'NOT_DACHI');
+  });
+
+  it('the one called by name answers, with the room in its words; nobody is told by push', async () => {
+    const { w, asked } = withCharacters();
+    const g = await w.s.create(A, { name: '月の会', memberIds: ['kimorin', 'mikie'] });
+    const sent = await w.s.send(A, g.id, { text: 'ミキエ、今なにしてる？' } as never, { rand: () => 0.5 });
+    expect(sent.replies?.map((r) => [r.character, r.text])).toEqual([['mikie', 'mikieです']]);
+    expect(sent.replies?.[0].delayMs).toBeGreaterThan(1000);
+    expect(asked[0].history.at(-1)).toEqual({ role: 'user', text: 'n1: ミキエ、今なにしてる？' });
+    expect(asked[0].group?.members).toEqual(['n1', 'KIMORIN⭐︎', 'MIKIE⭐︎DRILL']);
+    expect(w.pushes).toEqual([]);
+    // the next line follows the talk: MIKIE spoke last, so she answers again; her own line is her turn
+    const next = await w.s.send(A, g.id, { text: 'へえ' } as never, { rand: () => 0.1 });
+    expect(next.replies?.map((r) => r.character)).toEqual(['mikie']);
+    expect(asked[1].history.some((t) => t.role === 'assistant' && t.text === 'mikieです')).toBe(true);
+  });
+
+  it('past their daily limit they stay quiet; sometimes nobody answers at all', async () => {
+    const { w } = withCharacters();
+    const g = await w.s.create(A, { name: '月の会', memberIds: ['kimorin'] });
+    const none = await w.s.send(A, g.id, { text: 'キモリン' } as never, { replyBudget: async () => false });
+    expect(none.replies).toBeUndefined();
+    // nobody answered, so the plain chance decides (0.99 ≥ 0.85: nobody this time)
+    const quiet = await w.s.send(A, g.id, { text: 'やっほー' } as never, { rand: () => 0.99, replyBudget: async () => true });
+    expect(quiet.replies).toBeUndefined();
+  });
+
+  it('a 管理者 takes a character out; another member asks one in', async () => {
+    const { w } = withCharacters();
+    w.friends([A, B]);
+    const g = await w.s.create(A, { name: 'g', memberIds: [B, 'kimorin'] });
+    await expect(w.s.remove(B, g.id, 'kimorin')).rejects.toSatisfy((e) => code(e) === 'NOT_ADMIN');
+    await w.s.remove(A, g.id, 'kimorin');
+    expect((await w.s.get(A, g.id)).members.some((m) => m.character)).toBe(false);
+    const again = await w.s.invite(B, g.id, { userIds: ['mikie'] });
+    expect(again.members.map((m) => m.id)).toContain('mikie');
+  });
+});

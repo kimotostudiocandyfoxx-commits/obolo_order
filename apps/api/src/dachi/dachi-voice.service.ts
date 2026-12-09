@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { kimorinReply, moderateText, talkBeats, type ChatTurn, type LlmProvider } from '@obolo/ai';
+import { characterReply, moderateText, talkBeats, type ChatTurn, type LlmProvider } from '@obolo/ai';
 import { CONFIG, type AppConfig } from '../config';
 import { textToSpeech } from '../voice/fish.client';
 import { toMp3 } from '../voice/audio';
@@ -23,6 +23,7 @@ import {
   KIMORIN_VOICE,
   speakText,
   type DachiCharacter,
+  CHARACTER_MINI,
   type DachiMessageView,
   type DachiThreadView,
   type DachiWorkCard,
@@ -340,6 +341,11 @@ export class DachiVoiceService {
     return new Map(res.rows.filter((r) => r.thread).map((r) => [r.thread, Number(r.n)]));
   }
 
+  /** client 2026-12-09: the same check for a group (a story character asked into it must be your ダチ) */
+  mayReach(userId: string, thread: string): Promise<void> {
+    return this.mustReach(userId, thread);
+  }
+
   /** May `userId` use this thread? A character's: once dachi. A person's: only while you are dachi. */
   private async mustReach(userId: string, thread: string) {
     if (isCharacterThread(thread)) {
@@ -417,8 +423,9 @@ export class DachiVoiceService {
     }
     const view: DachiMessageView = { ...this.toView(userId, m), ...(cute ? { cute } : {}) };
     // R9: KIMORIN⭐︎ answers (within the day's limit, decided by the caller); the message stands even when it cannot
-    if (character === 'kimorin' && opts.reply) {
-      const reply = await this.kimorinAnswer(userId, body, m, opts.origin ?? '', opts.voiced ?? true).catch((e: unknown) => (this.log.warn(`kimorin reply: ${String(e)}`), null));
+    // client 2026-12-09: MIKIE⭐︎DRILL and MISAKO⭐︎ answer too (full ダチ), in their own persona
+    if (character && opts.reply) {
+      const reply = await this.characterAnswer(userId, character, body, m, opts.origin ?? '', opts.voiced ?? true).catch((e: unknown) => (this.log.warn(`${character} reply: ${String(e)}`), null));
       return { ...view, reply };
     }
     return view;
@@ -518,29 +525,53 @@ export class DachiVoiceService {
     return text ? { role: 'assistant', text } : null;
   }
 
-  private async kimorinAnswer(userId: string, body: SendDachiMessageBody, sent: Row, origin: string, voiced = true): Promise<DachiMessageView | null> {
-    if (!this.llm) return null;
+  /** the words a sent message gives a character to answer ('' = nothing to answer) */
+  private async wordsToAnswer(userId: string, body: SendDachiMessageBody, sent: Row): Promise<string> {
     let words = '';
     if ('text' in body) words = body.text;
     else if ('mediaId' in body) {
       // the caption is the voice's words already (client 2026-11-27); else the voice itself is heard (the clean one)
       const heard = soundOf(sent.workJson)?.plainUrl ?? sent.audioUrl;
       words = body.caption?.trim() || (heard ? await this.transcribeVoice(userId, heard).catch(() => '') : '');
-      if (words && (await moderateText(words, this.llm)).flagged) return null;
+      if (words && (await moderateText(words, this.llm)).flagged) return '';
     } else if ('fileId' in body) words = `（${fileWords(fileOf(sent.workJson))}を送りました）`;
     else if ('work' in body) words = `（作品「${body.work.title || '作品'}」を送りました）`;
-    if (!words) return null;
-    const past = (await this.rows(this.where(userId, 'kimorin'), 12)).filter((r) => r.id !== sent.id).map((r) => this.turnOf(r)).filter((t): t is ChatTurn => !!t?.text);
+    return words;
+  }
+
+  /**
+   * A story character's line made and kept: the words in their persona; KIMORIN⭐︎ in his own voice (when `voiced`),
+   * the others — and KIMORIN⭐︎ without his voice — in their mini voice (shared CHARACTER_MINI), so they always speak.
+   */
+  async characterLine(userId: string, character: DachiCharacter, history: ChatTurn[], o: { origin: string; voiced: boolean; groupId?: string; group?: { name: string; members: string[] } }): Promise<Row | null> {
+    if (!this.llm) return null;
     const me = await this.journey(userId);
     const name = me?.displayName ?? '';
-    const text = await kimorinReply(this.llm, { userName: name, history: [...past, { role: 'user', text: words }] });
+    const text = await characterReply(this.llm, character, { userName: name, history, ...(o.group ? { group: o.group } : {}) });
     if (!text) return null;
     // M-R350: the member's name with kanji is read aloud by its reading (the words shown stay as written)
     const spoken = readNamesAloud(text, [{ name, reading: me?.nameReading }]);
     // R18: text only (no read-aloud) for a non-member at 0 mana
-    const url = !voiced ? null : await this.kimorinVoice(userId, spoken, origin).catch((e: unknown) => (this.log.warn(`kimorin voice: ${String(e)}`), null));
-    const row = await this.insertMessage({ senderId: null, recipientId: userId, character: 'kimorin', kind: url ? 'voice' : 'text', audioUrl: url, workJson: { text } });
-    return this.toView(userId, row);
+    const url = character !== 'kimorin' || !o.voiced ? null : await this.kimorinVoice(userId, spoken, o.origin).catch((e: unknown) => (this.log.warn(`kimorin voice: ${String(e)}`), null));
+    const faces = await talkBeats(this.llm, text, { timeoutMs: 2500 }).catch(() => null);
+    return this.insertMessage({
+      senderId: null,
+      recipientId: o.groupId ? null : userId,
+      character,
+      ...(o.groupId ? { groupId: o.groupId } : {}),
+      kind: url ? 'voice' : 'text',
+      audioUrl: url,
+      workJson: { text, ...(url ? {} : { mini: CHARACTER_MINI[character] }), ...(faces?.length ? { faces } : {}) },
+    });
+  }
+
+  private async characterAnswer(userId: string, character: DachiCharacter, body: SendDachiMessageBody, sent: Row, origin: string, voiced = true): Promise<DachiMessageView | null> {
+    if (!this.llm) return null;
+    const words = await this.wordsToAnswer(userId, body, sent);
+    if (!words) return null;
+    const past = (await this.rows(this.where(userId, character), 12)).filter((r) => r.id !== sent.id).map((r) => this.turnOf(r)).filter((t): t is ChatTurn => !!t?.text);
+    const row = await this.characterLine(userId, character, [...past, { role: 'user', text: words }], { origin, voiced });
+    return row ? this.toView(userId, row) : null;
   }
 
   async markRead(userId: string, thread: string) {

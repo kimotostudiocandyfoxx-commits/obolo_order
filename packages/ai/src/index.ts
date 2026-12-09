@@ -23,6 +23,7 @@ export * from './songEdit';
 export * from './batiPersona';
 export * from './talkBeats';
 export * from './kimorin';
+export * from './characters';
 export * from './task';
 export * from './meter';
 export * from './prompts/planetFigures';

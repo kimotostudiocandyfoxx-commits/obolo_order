@@ -1,8 +1,12 @@
 import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { moderateText, type LlmProvider } from '@obolo/ai';
+import { moderateText, type ChatTurn, type LlmProvider } from '@obolo/ai';
 import {
   CLIP_WORD,
+  DACHI_CHARACTER_NAMES,
   DACHI_PAGE,
+  isGroupCharacter,
+  pickGroupRepliers,
+  type DachiCharacter,
   GROUP_MAX_MEMBERS,
   nextAdmin,
   type CreateGroupBody,
@@ -25,16 +29,18 @@ import { DachiVoiceService, type KeptRef } from './dachi-voice.service';
 
 type Msg = typeof dachiMessages.$inferSelect;
 export type GroupMemberRow = { userId: string; admin: boolean; muted: boolean; joinedAt: Date; readAt: Date | null };
-type GroupRow = { id: string; name: string; createdBy: string; createdAt: Date; deletedAt: Date | null };
+type GroupRow = { id: string; name: string; createdBy: string; createdAt: Date; deletedAt: Date | null; characters?: string[] | null };
+/** the story characters in a group row (kimorin | mikie | misako; anything else in the column is ignored) */
+const charactersOf = (g: Pick<GroupRow, 'characters'>): DachiCharacter[] => (Array.isArray(g.characters) ? g.characters.filter(isGroupCharacter) : []);
 type Person = { id: string; name: string; pic: string | null; talk: DachiGroupMember['talk'] };
 
 const notFound = () => apiError(HttpStatus.NOT_FOUND, 'GROUP_NOT_FOUND', 'Not found');
 const textOf = (j: unknown): string | null => (j && typeof j === 'object' && typeof (j as { text?: unknown }).text === 'string' ? (j as { text: string }).text : null);
 
 /** the last line's few words for the list (no read marks anywhere: client 2026-12-08) */
-export function groupPreview(r: Pick<Msg, 'kind' | 'workJson' | 'senderId'> | undefined, me: string, names: Map<string, string>): DachiGroupView['preview'] {
+export function groupPreview(r: (Pick<Msg, 'kind' | 'workJson' | 'senderId'> & { character?: string | null }) | undefined, me: string, names: Map<string, string>): DachiGroupView['preview'] {
   if (!r) return null;
-  const who = (r.senderId && names.get(r.senderId)) || 'ダチ';
+  const who = (r.senderId ? names.get(r.senderId) : r.character ? names.get(r.character) : undefined) || 'ダチ';
   const card = r.workJson && typeof r.workJson === 'object' ? (r.workJson as { title?: string; file?: { kind?: keyof typeof CLIP_WORD } }) : {};
   const text = r.kind === 'work' ? `✦ ${card.title || '作品'}` : r.kind === 'file' ? `📎 ${CLIP_WORD[card.file?.kind ?? 'file'] ?? 'ファイル'}` : (textOf(r.workJson) ?? (r.kind === 'voice' ? '🎤 声のメッセージ' : ''));
   return { text, fromMe: r.senderId === me, who };
@@ -74,7 +80,7 @@ export class DachiGroupService {
 
   protected async groupsOf(userId: string): Promise<GroupRow[]> {
     return this.db.read
-      .select({ id: dachiGroups.id, name: dachiGroups.name, createdBy: dachiGroups.createdBy, createdAt: dachiGroups.createdAt, deletedAt: dachiGroups.deletedAt })
+      .select({ id: dachiGroups.id, name: dachiGroups.name, createdBy: dachiGroups.createdBy, createdAt: dachiGroups.createdAt, deletedAt: dachiGroups.deletedAt, characters: dachiGroups.characters })
       .from(dachiGroupMembers)
       .innerJoin(dachiGroups, eq(dachiGroups.id, dachiGroupMembers.groupId))
       .where(and(eq(dachiGroupMembers.userId, userId), isNull(dachiGroupMembers.leftAt), isNull(dachiGroups.deletedAt)));
@@ -116,7 +122,7 @@ export class DachiGroupService {
     await this.db.write.update(dachiGroupMembers).set(set).where(and(eq(dachiGroupMembers.groupId, groupId), eq(dachiGroupMembers.userId, userId)));
   }
 
-  protected async setGroup(groupId: string, set: Partial<{ name: string; deletedAt: Date }>) {
+  protected async setGroup(groupId: string, set: Partial<{ name: string; deletedAt: Date; characters: string[] }>) {
     await this.db.write.update(dachiGroups).set(set).where(eq(dachiGroups.id, groupId));
   }
 
@@ -129,8 +135,9 @@ export class DachiGroupService {
 
   /** lines after `after` that others said (blocked people left out) */
   protected async unreadCount(groupId: string, userId: string, after: Date, hide: string[]): Promise<number> {
-    const conds = [eq(dachiMessages.groupId, groupId), isNull(dachiMessages.deletedAt), gt(dachiMessages.createdAt, after), ne(dachiMessages.senderId, userId)];
-    if (hide.length) conds.push(sql`${dachiMessages.senderId} NOT IN (${sql.join(hide.map((h) => sql`${h}`), sql`, `)})`);
+    // client 2026-12-09: a story character's line (no sender) is someone else's too
+    const conds = [eq(dachiMessages.groupId, groupId), isNull(dachiMessages.deletedAt), gt(dachiMessages.createdAt, after), or(isNull(dachiMessages.senderId), ne(dachiMessages.senderId, userId))!];
+    if (hide.length) conds.push(sql`(${dachiMessages.senderId} IS NULL OR ${dachiMessages.senderId} NOT IN (${sql.join(hide.map((h) => sql`${h}`), sql`, `)}))`);
     const [r] = await this.db.read.select({ n: sql<string>`count(*)` }).from(dachiMessages).where(and(...conds));
     return Number(r?.n ?? 0);
   }
@@ -156,13 +163,24 @@ export class DachiGroupService {
     if ((await moderateText(name, this.llm)).flagged) throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'CONTENT_FLAGGED', 'This name cannot be used');
   }
 
-  /** only your own ダチ can be asked in, never someone already in, never past GROUP_MAX_MEMBERS */
-  private async checkInvitees(userId: string, ids: string[], present: string[]) {
+  /**
+   * only your own ダチ can be asked in, never someone already in, never past GROUP_MAX_MEMBERS. client 2026-12-09: a
+   * story character who is your ダチ (KIMORIN⭐︎ / MIKIE⭐︎DRILL / MISAKO⭐︎) can be asked in too — `present` counts them.
+   */
+  private async checkInvitees(userId: string, ids: string[], present: string[]): Promise<{ users: string[]; characters: DachiCharacter[] }> {
     const fresh = [...new Set(ids.map((i) => i.toLowerCase()))].filter((i) => i !== userId && !present.includes(i));
     if (!fresh.length) throw apiError(HttpStatus.BAD_REQUEST, 'NOTHING_TO_ADD', 'Everyone is in already');
     if (present.length + fresh.length > GROUP_MAX_MEMBERS) throw apiError(HttpStatus.BAD_REQUEST, 'GROUP_FULL', `A group is ${GROUP_MAX_MEMBERS} people at most`);
-    for (const id of fresh) if (!(await this.isDachi(userId, id))) throw apiError(HttpStatus.FORBIDDEN, 'NOT_DACHI', 'Only your ダチ can be asked in');
-    return fresh;
+    const characters = fresh.filter(isGroupCharacter);
+    const people = fresh.filter((i) => !isGroupCharacter(i));
+    for (const c of characters) await this.reachCharacter(userId, c);
+    for (const id of people) if (!(await this.isDachi(userId, id))) throw apiError(HttpStatus.FORBIDDEN, 'NOT_DACHI', 'Only your ダチ can be asked in');
+    return { users: people, characters };
+  }
+
+  /** a story character may be asked in only by someone they are a ダチ of (stubbed in tests) */
+  protected async reachCharacter(userId: string, c: DachiCharacter): Promise<void> {
+    await this.voice.mayReach(userId, c);
   }
 
   async view(userId: string, g: GroupRow, all: GroupMemberRow[], hide?: Set<string>): Promise<DachiGroupView> {
@@ -178,6 +196,8 @@ export class DachiGroupService {
         const p = people.get(m.userId);
         return { id: m.userId, name: p?.name ?? 'ダチ', pic: p?.pic ?? null, ...(p?.talk ? { talk: p.talk } : {}), admin: m.admin, me: m.userId === userId, dachi: dachi.has(m.userId) };
       });
+    // client 2026-12-09: the story characters in it, after the people (their look is the talk's own character art)
+    for (const c of charactersOf(g)) members.push({ id: c, name: DACHI_CHARACTER_NAMES[c], pic: null, admin: false, me: false, dachi: true, character: c });
     const last = (await this.lines(g.id, { since: me.joinedAt, limit: 12 })).filter((r) => !r.senderId || !blocked.has(r.senderId)).at(-1);
     const names = new Map(members.map((m) => [m.id, m.name]));
     return {
@@ -213,9 +233,13 @@ export class DachiGroupService {
     const fresh = await this.checkInvitees(userId, body.memberIds, [userId]);
     const g = await this.insertGroup(body.name, userId);
     await this.addMember(g.id, userId, { admin: true, invitedBy: null });
-    for (const id of fresh) await this.addMember(g.id, id, { admin: false, invitedBy: userId });
+    for (const id of fresh.users) await this.addMember(g.id, id, { admin: false, invitedBy: userId });
+    if (fresh.characters.length) {
+      await this.setGroup(g.id, { characters: fresh.characters });
+      g.characters = fresh.characters;
+    }
     const name = await this.nameOf(userId);
-    for (const id of fresh) this.notify(id, g.id, { title: `🏮 ${name}が、グループ「${body.name}」にさそったよ`, body: 'ひらいて話してみよう' });
+    for (const id of fresh.users) this.notify(id, g.id, { title: `🏮 ${name}が、グループ「${body.name}」にさそったよ`, body: 'ひらいて話してみよう' });
     return this.view(userId, g, await this.members(g.id));
   }
 
@@ -238,17 +262,29 @@ export class DachiGroupService {
 
   async invite(userId: string, groupId: string, body: InviteGroupBody): Promise<DachiGroupView> {
     const { g, all } = await this.mine(userId, groupId);
-    const fresh = await this.checkInvitees(userId, body.userIds, all.map((m) => m.userId));
-    for (const id of fresh) await this.addMember(groupId, id, { admin: false, invitedBy: userId });
+    const fresh = await this.checkInvitees(userId, body.userIds, [...all.map((m) => m.userId), ...charactersOf(g)]);
+    for (const id of fresh.users) await this.addMember(groupId, id, { admin: false, invitedBy: userId });
+    if (fresh.characters.length) {
+      const next = [...charactersOf(g), ...fresh.characters];
+      await this.setGroup(groupId, { characters: next });
+      g.characters = next;
+    }
     const name = await this.nameOf(userId);
-    for (const id of fresh) this.notify(id, groupId, { title: `🏮 ${name}が、グループ「${g.name}」にさそったよ`, body: 'ひらいて話してみよう' });
+    for (const id of fresh.users) this.notify(id, groupId, { title: `🏮 ${name}が、グループ「${g.name}」にさそったよ`, body: 'ひらいて話してみよう' });
     return this.view(userId, g, await this.members(groupId));
   }
 
   /** leave (yourself), or — a 管理者 — take someone out. The last one out closes the group. */
   async remove(userId: string, groupId: string, target: string): Promise<{ ok: true; left: boolean }> {
-    const { all, me } = await this.mine(userId, groupId);
+    const { g, all, me } = await this.mine(userId, groupId);
     const t = target.toLowerCase();
+    // client 2026-12-09: a story character taken out (管理者 only; the talk goes on)
+    if (isGroupCharacter(t)) {
+      if (!me.admin) throw apiError(HttpStatus.FORBIDDEN, 'NOT_ADMIN', 'Only a 管理者 can do this');
+      if (!charactersOf(g).includes(t)) throw notFound();
+      await this.setGroup(groupId, { characters: charactersOf(g).filter((c) => c !== t) });
+      return { ok: true, left: false };
+    }
     if (t !== userId) {
       if (!me.admin) throw apiError(HttpStatus.FORBIDDEN, 'NOT_ADMIN', 'Only a 管理者 can do this');
       if (!all.some((m) => m.userId === t)) throw notFound();
@@ -279,7 +315,7 @@ export class DachiGroupService {
     return rows.filter((r) => !r.senderId || !blocked.has(r.senderId)).map((r) => this.toView(userId, r, heard));
   }
 
-  async send(userId: string, groupId: string, body: SendDachiMessageBody, opts: { origin?: string } = {}): Promise<DachiMessageView> {
+  async send(userId: string, groupId: string, body: SendDachiMessageBody, opts: { origin?: string; voiced?: boolean; replyBudget?: (c: DachiCharacter) => Promise<boolean>; rand?: () => number } = {}): Promise<DachiMessageView> {
     const { g, all } = await this.mine(userId, groupId);
     const others = all.filter((m) => m.userId !== userId);
     // a kept work goes only when everyone else in the group may see it
@@ -301,7 +337,48 @@ export class DachiGroupService {
       if (o.muted || blocked.has(o.userId)) continue;
       this.notify(o.userId, groupId, { title: `🏮 ${g.name}｜${name}`, body: words ? (words.length > 40 ? `${words.slice(0, 40)}…` : words) : row.kind === 'voice' ? '🎤 声のメッセージ' : row.kind === 'work' ? '✦ 作品' : '📎 ファイル' });
     }
-    return { ...this.toView(userId, m, m.createdAt), ...(cute ? { cute } : {}) };
+    const view: DachiMessageView = { ...this.toView(userId, m, m.createdAt), ...(cute ? { cute } : {}) };
+    // client 2026-12-09: the story characters in it answer (who, and after what pause: shared pickGroupRepliers)
+    const characters = charactersOf(g);
+    if (!characters.length || !words) return view;
+    const replies = await this.characterReplies(userId, g, all, characters, m, words, opts).catch((e: unknown) => (this.log.warn(`group replies: ${String(e)}`), []));
+    return replies.length ? { ...view, replies } : view;
+  }
+
+  /**
+   * The characters' answers to a member's line, one after another (the second hears the first). Each within its daily
+   * limit; a character who cannot answer is skipped. Their lines are the group's like anyone's (no push for them).
+   */
+  private async characterReplies(
+    userId: string,
+    g: GroupRow,
+    all: GroupMemberRow[],
+    characters: DachiCharacter[],
+    sent: Msg,
+    words: string,
+    opts: { origin?: string; voiced?: boolean; replyBudget?: (c: DachiCharacter) => Promise<boolean>; rand?: () => number },
+  ): Promise<(DachiMessageView & { delayMs: number })[]> {
+    const before = (await this.lines(g.id, { since: new Date(0), limit: 14 })).filter((r) => r.id !== sent.id);
+    const lastSpeaker = before.at(-1)?.character ?? null;
+    const picked = pickGroupRepliers(words, characters, { lastSpeaker, rand: opts.rand });
+    if (!picked.length) return [];
+    const people = new Map((await this.people(all.map((m) => m.userId))).map((p) => [p.id, p.name]));
+    const nameOfLine = (r: Msg) => (r.senderId ? (people.get(r.senderId) ?? 'ダチ') : r.character && isGroupCharacter(r.character) ? DACHI_CHARACTER_NAMES[r.character] : 'ダチ');
+    const lineText = (r: Msg) => textOf(r.workJson) ?? (r.kind === 'voice' ? '（声のメッセージ）' : r.kind === 'work' ? '（作品）' : r.kind === 'file' ? '（ファイル）' : '');
+    const said: { who: string; text: string; character?: string | null }[] = [...before.map((r) => ({ who: nameOfLine(r), text: lineText(r), character: r.character })), { who: people.get(userId) ?? 'ダチ', text: words }];
+    const room = { name: g.name, members: [...all.map((m) => people.get(m.userId) ?? 'ダチ'), ...characters.map((c) => DACHI_CHARACTER_NAMES[c])] };
+    const out: (DachiMessageView & { delayMs: number })[] = [];
+    for (const { character, delayMs } of picked) {
+      if (opts.replyBudget && !(await opts.replyBudget(character))) continue;
+      // this character's own past lines are its turns; everyone else's are "名前: 言葉"
+      const history: ChatTurn[] = said.filter((x) => x.text).map((x) => (x.character === character ? { role: 'assistant' as const, text: x.text } : { role: 'user' as const, text: `${x.who}: ${x.text}` }));
+      const row = await this.voice.characterLine(userId, character, history, { origin: opts.origin ?? '', voiced: opts.voiced ?? true, groupId: g.id, group: room }).catch((e: unknown) => (this.log.warn(`${character} group line: ${String(e)}`), null));
+      if (!row) continue;
+      said.push({ who: DACHI_CHARACTER_NAMES[character], text: textOf(row.workJson) ?? '', character });
+      out.push({ ...this.toView(userId, row, row.createdAt), delayMs });
+    }
+    if (out.length) await this.setMember(g.id, userId, { readAt: new Date() });
+    return out;
   }
 
   /** your own unread count goes to 0 (nobody else is told) */
