@@ -38,7 +38,8 @@ import { TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/Tal
 import { useMarkRing } from '@/components/finds/MarkRing';
 import { talkDayOf } from '@/lib/finds/talks';
 import { castLook } from '@/lib/talk/demoLooks';
-import { CHARACTER_CALLS, groupPlayOrder, isCharacterThread, ruleBeats, type DachiGroupView } from '@obolo/shared';
+import { CHARACTER_CALLS, CHARACTER_MINI, groupPlayOrder, isCharacterThread, ruleBeats, type DachiGroupView } from '@obolo/shared';
+import { playMiniVoice } from '@/lib/voice/miniVoice';
 import { isGroupThread } from '@/lib/dachi/groupThread';
 import { miniSpecOf, useMiniPrefs } from '@/lib/voice/miniVoicePrefs';
 import { DACHI_VOICE_SENDS_RECORDING, LOOK_ANIMAL_KEY } from '@obolo/shared';
@@ -325,6 +326,17 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       setWaitWho(null);
     })();
   };
+
+  // client 2026-12-09: the one about to answer hums a little 「ん〜？」 in their mini voice if the answer takes a moment
+  // (after your own line's voice has had its time — one voice plays at a time)
+  useEffect(() => {
+    if (!waiting || !waitWho) return;
+    const c = waitWho === 'them' ? (isCharacterThread(id) ? id : null) : isCharacterThread(waitWho) ? waitWho : null;
+    if (!c) return;
+    const t = setTimeout(() => void playMiniVoice('ん〜？', CHARACTER_MINI[c as keyof typeof CHARACTER_MINI], [{ face: 'thinking', motion: 'tilt' }], chatFx.settings.show === 'calm' ? 'calm' : 'normal', { volume: 0.45 }), 2600);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, waitWho]);
 
   /** the story characters standing in this group (they answer its lines) */
   const groupCharacters = (group?.members ?? []).filter((x) => x.character).map((x) => x.character!);
@@ -641,6 +653,9 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         people={people}
         items={items}
         thinking={waiting ? (waitWho ?? 'them') : null}
+        // client 2026-12-09: the one speaking zooms in, the others step aside; the figures lit like the Moon
+        zoomSpeaker={!day}
+        moonLight
         place={place ? PLACE_BG[place] : undefined}
         fixedSelfFace={me?.story?.[TALK_FIXED_FACE_KEY] === '1'}
         top={0}

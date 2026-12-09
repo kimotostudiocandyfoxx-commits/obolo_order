@@ -102,6 +102,10 @@ let liteKnown: boolean | null = null;
 export function setLyricLite(v: boolean | null) {
   liteKnown = v;
 }
+/** the same measure for the talk's stage (client 2026-12-09: the figures' moon light is left out on a slow phone) */
+export function useTalkLite(): boolean {
+  return useLite();
+}
 function useLite(): boolean {
   const [lite, setLite] = useState(liteKnown ?? false);
   useEffect(() => {
