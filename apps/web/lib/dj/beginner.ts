@@ -168,7 +168,7 @@ export type Challenge = { id: string; title: string; goal: string; seconds: numb
 /** PROVISIONAL wording */
 export const CHALLENGES: Challenge[] = [
   { id: 'mix2', title: '2曲をつなごう', goal: '2曲をかけて、クロスフェーダーで反対の曲へ。〔つなぐ〕を使ってもOK', seconds: 60, done: (s) => s.mixed },
-  { id: 'beat', title: '拍を手でそろえよう', goal: 'SYNC を使わずに、テンポのつまみで拍の光を3秒そろえる', seconds: 60, done: (s) => !s.usedSync && s.inPhaseFor >= 3 },
+  { id: 'beat', title: '拍を手でそろえよう', goal: 'SYNC を使わずに、テンポのつまみで拍を3秒そろえる（BPMが金色に光る）', seconds: 60, done: (s) => !s.usedSync && s.inPhaseFor >= 3 },
   { id: 'now', title: '「今！」でつなごう', goal: 'クロスフェーダーが光った「今！」で、反対の曲へつなぐ', seconds: 60, done: (s) => s.mixedOnNow },
   { id: 'hype', title: 'パッドで盛り上げよう', goal: '拍に合わせてパッドを鳴らして、盛り上がりメーターを満タン近くまで', seconds: 45, done: (s) => s.hype >= 0.85 },
 ];

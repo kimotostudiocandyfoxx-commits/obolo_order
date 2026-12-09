@@ -117,7 +117,7 @@ export const EXPLAIN: Record<ControlId, string> = {
   play: '▶II：曲をかける・とめる',
   cue: 'CUE：曲の始まりの位置を決める。押しているあいだだけ、そこから鳴る',
   sync: 'SYNC：もう片方の曲と、テンポと拍をそろえる',
-  tempo: 'テンポ：曲の速さを変える。拍の光をそろえるのに使う',
+  tempo: 'テンポ：曲の速さを変える。2つの曲の拍をそろえるのに使う',
   jog: 'ジョグ：回すと曲が進む・もどる。ふちを回すと少しだけずらせる',
   track: '曲名：タップすると、かける曲をえらべる',
   pads: 'パッド：押すと音や効果が鳴る。上のボタンで種類を切り替え',
@@ -131,7 +131,7 @@ export const EXPLAIN: Record<ControlId, string> = {
   fxMenu: 'FX：エコーなどの効果をえらぶ（長押しでメニュー）',
   chFader: 'チャンネルフェーダー：それぞれの曲の大きさ',
   xfader: 'クロスフェーダー：左右の曲を切り替える・まぜる',
-  phase: '拍のメーター：2つの曲の拍がそろうと、金色に光る',
+  phase: '曲名とBPM：2つの曲の拍がそろうと、BPMが金色に光る',
   scratch: 'スクラッチ：押すと「キュキュッ」。いつも拍に合わせて鳴る',
   auto: 'つなぐ：押すだけで、8小節かけて反対の曲へ、プロみたいにつなぐ',
 };
@@ -180,7 +180,7 @@ export const LESSONS: Lesson[] = [
     steps: [
       { id: 'hotcue', control: 'hotcue', deck: 0, line: 'HOT CUE を押すと、その位置を覚えるよ。押してみて', done: (s) => s.hotCueSet },
       { id: 'loop', control: 'loop', deck: 0, line: 'LOOP で同じところをくり返そう', done: (s) => s.loopOn },
-      { id: 'beat', control: 'phase', line: 'テンポのつまみで、拍の光を金色にそろえてみよう', done: (s) => s.inPhaseFor >= 2 },
+      { id: 'beat', control: 'phase', line: 'テンポのつまみで2曲の拍をそろえよう。そろうとBPMが金色に光るよ', done: (s) => s.inPhaseFor >= 2 },
     ],
   },
 ];
