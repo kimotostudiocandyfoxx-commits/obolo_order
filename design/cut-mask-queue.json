@@ -3121,6 +3121,198 @@
   {
    "name": "v1p-jupiter-p-m-bonodori--e-orange",
    "src": "design/cast/look-v1plus/jupiter-p-m-bonodori--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-candyapple--c-yellow",
+   "src": "design/cast/look-v1plus/jupiter-p-f-candyapple--c-yellow.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-candyapple--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-f-candyapple--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-lantern--c-yellow",
+   "src": "design/cast/look-v1plus/jupiter-p-f-lantern--c-yellow.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-lantern--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-f-lantern--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-prizebear--c-yellow",
+   "src": "design/cast/look-v1plus/jupiter-p-f-prizebear--c-yellow.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-prizebear--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-f-prizebear--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-butterflycape--c-yellow",
+   "src": "design/cast/look-v1plus/jupiter-p-f-butterflycape--c-yellow.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-butterflycape--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-f-butterflycape--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-beetlehead--c-yellow",
+   "src": "design/cast/look-v1plus/jupiter-p-f-beetlehead--c-yellow.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-beetlehead--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-f-beetlehead--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-goldfishbag--c-yellow",
+   "src": "design/cast/look-v1plus/jupiter-p-f-goldfishbag--c-yellow.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-goldfishbag--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-f-goldfishbag--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-yatai--c-yellow",
+   "src": "design/cast/look-v1plus/jupiter-p-f-yatai--c-yellow.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-yatai--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-f-yatai--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-foxmask--c-yellow",
+   "src": "design/cast/look-v1plus/jupiter-p-f-foxmask--c-yellow.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-f-foxmask--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-f-foxmask--e-orange.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-halfrainbow--b-sky",
+   "src": "design/cast/look-v1plus/uranus-p-m-halfrainbow--b-sky.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-halfrainbow--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-m-halfrainbow--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-paintbucket--b-sky",
+   "src": "design/cast/look-v1plus/uranus-p-m-paintbucket--b-sky.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-paintbucket--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-m-paintbucket--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-cottonhair--b-sky",
+   "src": "design/cast/look-v1plus/uranus-p-m-cottonhair--b-sky.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-cottonhair--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-m-cottonhair--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-bigbrush--b-sky",
+   "src": "design/cast/look-v1plus/uranus-p-m-bigbrush--b-sky.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-bigbrush--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-m-bigbrush--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-balloondog--b-sky",
+   "src": "design/cast/look-v1plus/uranus-p-m-balloondog--b-sky.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-balloondog--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-m-balloondog--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-candyjar--b-sky",
+   "src": "design/cast/look-v1plus/uranus-p-m-candyjar--b-sky.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-candyjar--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-m-candyjar--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-selfportrait--b-sky",
+   "src": "design/cast/look-v1plus/uranus-p-m-selfportrait--b-sky.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-selfportrait--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-m-selfportrait--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-painter--b-sky",
+   "src": "design/cast/look-v1plus/uranus-p-m-painter--b-sky.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-m-painter--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-m-painter--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-balloondog--c-pink",
+   "src": "design/cast/look-v1plus/uranus-p-f-balloondog--c-pink.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-balloondog--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-f-balloondog--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-cottonhair--c-pink",
+   "src": "design/cast/look-v1plus/uranus-p-f-cottonhair--c-pink.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-cottonhair--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-f-cottonhair--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-crayon--c-pink",
+   "src": "design/cast/look-v1plus/uranus-p-f-crayon--c-pink.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-crayon--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-f-crayon--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-candyjar--c-pink",
+   "src": "design/cast/look-v1plus/uranus-p-f-candyjar--c-pink.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-candyjar--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-f-candyjar--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-paintbucket--c-pink",
+   "src": "design/cast/look-v1plus/uranus-p-f-paintbucket--c-pink.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-paintbucket--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-f-paintbucket--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-cloudcandy--c-pink",
+   "src": "design/cast/look-v1plus/uranus-p-f-cloudcandy--c-pink.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-cloudcandy--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-f-cloudcandy--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-lollipop--c-pink",
+   "src": "design/cast/look-v1plus/uranus-p-f-lollipop--c-pink.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-lollipop--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-f-lollipop--e-purple.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-rainbowbow--c-pink",
+   "src": "design/cast/look-v1plus/uranus-p-f-rainbowbow--c-pink.jpg"
+  },
+  {
+   "name": "v1p-uranus-p-f-rainbowbow--e-purple",
+   "src": "design/cast/look-v1plus/uranus-p-f-rainbowbow--e-purple.jpg"
   }
  ]
 }
