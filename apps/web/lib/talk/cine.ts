@@ -66,11 +66,11 @@ const NEUTRAL: Omit<Grade, 'strength'> = { id: 'moon', top: 'rgba(120,140,255,.1
 
 const GRADES: Record<string, Omit<Grade, 'strength'>> = {
   // warm golden hour (joy, praise, celebration): warm light on the figures and the ground, the night sky stays blue
-  golden: { id: 'golden', top: 'rgba(255,206,130,.12)', bottom: 'rgba(255,150,80,.30)', lift: 'rgba(255,214,150,.30)', vignette: 0.26 },
+  golden: { id: 'golden', top: 'rgba(255,206,130,.10)', bottom: 'rgba(255,160,90,.20)', lift: 'rgba(255,214,150,.30)', vignette: 0.26 },
   // cool teal (sad, lonely): the frame pulled toward teal, a heavier vignette
   teal: { id: 'teal', top: 'rgba(70,180,210,.20)', bottom: 'rgba(14,34,80,.36)', lift: 'rgba(160,226,255,.08)', vignette: 0.5, wash: 'rgba(60,150,175,.30)' },
   // magenta haze (love, shy): a pink bloom over the speaker, a light magenta wash
-  haze: { id: 'haze', top: 'rgba(255,130,205,.18)', bottom: 'rgba(160,70,180,.16)', lift: 'rgba(255,190,232,.30)', vignette: 0.3, wash: 'rgba(235,110,200,.16)' },
+  haze: { id: 'haze', top: 'rgba(255,130,205,.13)', bottom: 'rgba(160,70,180,.16)', lift: 'rgba(255,190,232,.30)', vignette: 0.3, wash: 'rgba(235,110,200,.11)' },
   // high contrast, cold (shock, surprise)
   shock: { id: 'shock', top: 'rgba(150,205,255,.22)', bottom: 'rgba(0,0,20,.44)', lift: 'rgba(255,255,255,.18)', vignette: 0.62, crush: 0.34 },
   // ember (anger, a shout)
@@ -129,7 +129,7 @@ function gradeIdOf(o: { family?: string | null; mood?: ChatMood | null; tone?: C
 export function gradeFor(o: { family?: string | null; mood?: ChatMood | null; tone?: CineTone | null; peak?: boolean; level: FxDial }): Grade {
   const id = gradeIdOf(o);
   const g = id ? GRADES[id] : NEUTRAL;
-  const base = o.level === 'strong' ? 0.9 : o.level === 'normal' ? 0.62 : 0.32;
+  const base = o.level === 'strong' ? 0.74 : o.level === 'normal' ? 0.52 : 0.28; // round 2: つよめ is the default — 0.9 was a filter, not a grade
   const strength = id ? Math.min(1, base * (o.peak ? 1.12 : 1)) : base * 0.6;
   return { ...g, strength: Math.round(strength * 100) / 100 };
 }
@@ -224,5 +224,5 @@ export function nextCineTier(s: { fxTier: number; ups: number; floor: number }, 
 export function particleSpread(n: number, seed: number): { x: number; dx: number; dy: number; s: number; d: number }[] {
   let h = seed >>> 0 || 1;
   const r = () => ((h = (h * 1664525 + 1013904223) >>> 0) / 4294967296);
-  return Array.from({ length: n }, () => ({ x: Math.round(r() * 100), dx: Math.round((r() - 0.5) * 60), dy: Math.round(-20 - r() * 50), s: Math.round((0.5 + r() * 0.8) * 100) / 100, d: Math.round(r() * 260) }));
+  return Array.from({ length: n }, () => ({ x: Math.round(r() * 100), dx: Math.round((r() - 0.5) * 60), dy: Math.round(-24 - r() * 66), s: Math.round((0.5 + r() * 0.8) * 100) / 100, d: Math.round(r() * 700) }));
 }

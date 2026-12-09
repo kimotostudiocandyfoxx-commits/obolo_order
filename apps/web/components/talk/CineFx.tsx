@@ -68,8 +68,8 @@ export function CineFx({ grade, tier, rays, flare, x, headY, k, reduced }: { gra
       {/* the grade: the colour of the moment, soft over the whole stage */}
       <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${grade.top}, ${grade.bottom})`, mixBlendMode: 'soft-light', opacity: Math.min(1, s * 1.15), transition: fade }} />
       {/* the wash pulls the frame toward one hue (teal, magenta); the crush hardens the shock cut */}
-      {/* (masked off the speaker: a film grade keeps the faces and the costume's own colours, it pulls the world around them) */}
-      <div className="absolute inset-0" style={{ background: grade.wash ?? 'transparent', mixBlendMode: 'color', opacity: grade.wash ? s * 0.55 : 0, transition: fade, WebkitMaskImage: `radial-gradient(ellipse 34% 40% at ${px} 58%, rgba(0,0,0,.18), #000 100%)`, maskImage: `radial-gradient(ellipse 34% 40% at ${px} 58%, rgba(0,0,0,.18), #000 100%)` }} />
+      {/* (weighted to the sky and masked off the speaker: a film grade keeps the faces, the costumes and the ground's light, it pulls the world around them) */}
+      <div className="absolute inset-0" style={{ background: grade.wash ? `linear-gradient(180deg, ${grade.wash} 0%, ${grade.wash} 40%, transparent 92%)` : 'transparent', mixBlendMode: 'color', opacity: grade.wash ? s * 0.6 : 0, transition: fade, WebkitMaskImage: `radial-gradient(ellipse 34% 40% at ${px} 58%, rgba(0,0,0,.18), #000 100%)`, maskImage: `radial-gradient(ellipse 34% 40% at ${px} 58%, rgba(0,0,0,.18), #000 100%)` }} />
       <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 90% 80% at 50% 45%, rgba(0,0,0,.35), #000)', mixBlendMode: 'overlay', opacity: (grade.crush ?? 0) * s, transition: fade }} />
       <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse 70% 55% at ${px} 38%, ${grade.lift}, transparent 70%)`, mixBlendMode: 'screen', opacity: s, transition: fade }} />
       {rays && tier.rays && (

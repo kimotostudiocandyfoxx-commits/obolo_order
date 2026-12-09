@@ -337,7 +337,13 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       // the line shown at once (optimistic): the server's copy takes its place, keeping its place on the stage
       alias.current.set(mine.id, tmp);
       fxSeen.current?.add(mine.id);
-      setMsgs((l) => (l ?? []).map((x) => (x.id === tmp ? { ...mine, ...(x.mini && !mine.mini ? { mini: x.mini } : {}) } : x)));
+      // (a poll can bring the server's copy in before this answer: then the shown line just steps aside — two copies
+      // would show the line twice under one stage key)
+      setMsgs((l) =>
+        (l ?? []).some((x) => x.id === mine.id)
+          ? (l ?? []).filter((x) => x.id !== tmp)
+          : (l ?? []).map((x) => (x.id === tmp ? { ...mine, ...(x.mini && !mine.mini ? { mini: x.mini } : {}) } : x)),
+      );
     } else setMsgs((l) => [...(l ?? []), mine]);
     onSent?.(mine);
     const answers = reply ? [{ ...reply, delayMs: 0 }] : (replies ?? []);
@@ -355,7 +361,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         if (a.character) setWaitWho(isGroup ? a.character : 'them');
         await Promise.all([readyClip(a.audioUrl), new Promise((r) => setTimeout(r, k === 0 ? 0 : Math.min(3500, a.delayMs)))]);
         const { delayMs: _d, ...line } = a;
-        setMsgs((l) => [...(l ?? []), line]);
+        setMsgs((l) => ((l ?? []).some((x) => x.id === line.id) ? l : [...(l ?? []), line]));
       }
       setWaiting(false);
       setWaitWho(null);

@@ -411,9 +411,9 @@ const CHAT_LYRIC_CSS = `
 
 /* client 2026-12-09 (映像の質をもう一段上げる): fine particles as the words land, bloom + a glowing trail on the hit words, eased leading for long lines */
 .clParts { position: absolute; left: 0; right: 0; bottom: .1em; height: 0; z-index: 1; pointer-events: none; }
-.clPart { position: absolute; bottom: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--pc); box-shadow: 0 0 6px 1px var(--pc); opacity: 0; animation: clPart 1.3s ease-out both; }
+.clPart { position: absolute; bottom: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--pc); box-shadow: 0 0 6px 1px var(--pc); opacity: 0; animation: clPart 2s cubic-bezier(.2,.7,.3,1) both; }
 .clPart-sparkle .clPart { width: 6px; height: 6px; border-radius: 0; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
-.clPart-petal .clPart { width: 7px; height: 5px; border-radius: 70% 0 70% 0; box-shadow: none; animation-duration: 1.8s; }
+.clPart-petal .clPart { width: 7px; height: 5px; border-radius: 70% 0 70% 0; box-shadow: none; animation-duration: 2.4s; }
 .clPart-drop .clPart { width: 3px; height: 8px; border-radius: 3px; animation-name: clPartFall; }
 .clPart-ember .clPart { width: 4px; height: 4px; background: radial-gradient(circle, #fff3c8, var(--pc)); }
 .clPart-ink .clPart { width: 9px; height: 2px; border-radius: 2px; box-shadow: none; }
