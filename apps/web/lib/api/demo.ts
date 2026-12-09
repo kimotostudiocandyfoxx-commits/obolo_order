@@ -222,7 +222,14 @@ import {
 import { findOrderPass, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import type { WorkScope } from '@obolo/shared';
-import { MINI_ANIMALS, MINI_PITCHES, miniSeedOf } from '@obolo/shared';
+import { CHARACTER_MINI, DACHI_CHARACTER_NAMES, isGroupCharacter, MINI_ANIMALS, MINI_PITCHES, miniSeedOf, pickGroupRepliers, type DachiCharacter } from '@obolo/shared';
+
+/** client 2026-12-09: the demo's story characters answer with set lines of their own (the server uses their persona) */
+const DEMO_CHARACTER_LINES: Record<DachiCharacter, string[]> = {
+  kimorin: ['……なるほど。それは、研究の価値がありますね。', 'ふむ。私も、ちょうど同じことを考えていました。', '……それ、本当ですか？少し、疑わしいですね。', 'いいですね。では、私も発明で応えましょう。'],
+  mikie: ['……そう。', '……悪くない。', '……それ、もう少し、聞かせて。', '……私も、見てた。'],
+  misako: ['あら、いいノリじゃない。', 'それよ、それ。大事なのはノリ。', 'ふふ、あんた、わかってるわね。', '悪くないわね。続けなさい。'],
+};
 import type { LookGen } from '@obolo/shared';
 import type { DachiGroupView } from '@obolo/shared';
 import { ruleBluenaQuery } from '@obolo/shared';
@@ -2474,9 +2481,27 @@ export class DemoApi implements Api {
     const group = isGroupThread(thread) ? this.demoGroup(groupIdOf(thread)) : null;
     if (group) kept.senderId = this.uid();
     (this.s.dachiMsgs ??= []).push({ ...kept, thread });
+    // client 2026-12-09: the story characters in a demo group answer like the server's (who: pickGroupRepliers), each in
+    // their mini voice with a set line of their own
+    let replies: (DachiMessageView & { delayMs: number })[] | undefined;
+    if (group && 'text' in body) {
+      const chars = group.members.filter(isGroupCharacter);
+      const last = (this.s.dachiMsgs ?? []).filter((x) => x.thread === thread && !x.fromMe).at(-1);
+      const picked = pickGroupRepliers(body.text, chars, { lastSpeaker: last?.character ?? null });
+      if (picked.length) {
+        await sleep(700);
+        replies = picked.map(({ character, delayMs }, k) => {
+          const set = DEMO_CHARACTER_LINES[character];
+          const text = set[((this.s.dachiMsgs?.length ?? 0) + k) % set.length];
+          const line: DachiMessageView = { id: uid(), fromMe: false, senderId: null, character, kind: 'text', audioUrl: null, seconds: null, text, work: null, createdAt: now(), read: true, mini: CHARACTER_MINI[character], faces: ruleBeats(text) };
+          (this.s.dachiMsgs ??= []).push({ ...line, thread });
+          return { ...line, delayMs };
+        });
+      }
+    }
     // a group in the demo: one of the others answers a little later (the stage's spotlight moves to them)
     if (group) {
-      const others = group.members.filter((x) => x !== this.uid());
+      const others = group.members.filter((x) => x !== this.uid() && !isGroupCharacter(x));
       const who = others[(this.s.dachiMsgs.length * 7) % Math.max(1, others.length)];
       if (who) {
         const lines = ['わかる〜！それめっちゃいい', 'え、まって、すごくない？', 'こんど一緒にやろうよ', 'それな…！', 'ふふ、きいたよ'];
@@ -2490,15 +2515,18 @@ export class DemoApi implements Api {
         }, 1800);
       }
     }
-    // R9 in the demo: KIMORIN⭐︎ answers with a set line (the server answers through the chat provider)
+    // R9 in the demo: KIMORIN⭐︎ answers with a set line (the server answers through the chat provider); client
+    // 2026-12-09: MIKIE⭐︎DRILL and MISAKO⭐︎ too, in their mini voice
     let reply: DachiMessageView | null = null;
-    if (thread === 'kimorin') {
-      await sleep(600);
-      reply = { id: uid(), fromMe: false, character: 'kimorin', kind: 'text', audioUrl: null, seconds: null, text: '……こんにちは。私は、新しい発明の途中です。あなたは、どうですか？', work: null, createdAt: now(), read: true };
+    if (isGroupCharacter(thread)) {
+      await sleep(900);
+      const set = DEMO_CHARACTER_LINES[thread];
+      const text = set[(this.s.dachiMsgs?.length ?? 0) % set.length];
+      reply = { id: uid(), fromMe: false, character: thread, kind: 'text', audioUrl: null, seconds: null, text, work: null, createdAt: now(), read: true, mini: CHARACTER_MINI[thread], faces: ruleBeats(text) };
       this.s.dachiMsgs.push({ ...reply, thread });
     }
     this.save();
-    return reply ? { ...m, reply } : m;
+    return reply ? { ...m, reply } : replies ? { ...m, replies } : m;
   }
   // demo: no server to clean, hear or mix — the take itself, a stand-in line, the weakest sound; the chips, the caption
   // and the version button can be walked through (「きれい」 keeps nothing of the take, as on the server)
@@ -2555,7 +2583,18 @@ export class DemoApi implements Api {
     const out: { id: string; name: string; stand?: string }[] = [];
     if (this.s.dachiInviter && me?.invitedByName) out.push({ id: 'demo-inviter', name: me.invitedByName, stand: castLook('friend').stand });
     for (const d of this.s.reviewDachi ?? []) out.push({ id: d.id, name: d.name, stand: d.stand });
+    // client 2026-12-09: the story characters are ダチ too (KIMORIN⭐︎ always; MIKIE⭐︎DRILL / MISAKO⭐︎ once their thread shows)
+    for (const t of ['kimorin', 'mikie', 'misako'] as const) if (t === 'kimorin' || this.dachiThreadShown(t)) out.push({ id: t, name: DACHI_CHARACTER_NAMES[t] });
     return out;
+  }
+  /** a story character's thread is open to this demo member */
+  private dachiThreadShown(t: string): boolean {
+    try {
+      this.dachiThreadOk(t);
+      return true;
+    } catch {
+      return false;
+    }
   }
   private demoGroup(id: string) {
     return (this.s.dachiGroups ?? []).find((g) => g.id === id && g.members.includes(this.uid())) ?? null;
@@ -2574,11 +2613,11 @@ export class DemoApi implements Api {
         .sort((a, b) => Number(g.admins.includes(b)) - Number(g.admins.includes(a)))
         .map((id) => {
           const p = people.get(id);
-          return { id, name: nameOf(id), pic: null, ...(p?.stand ? { talk: { of: id, stand: p.stand } } : {}), admin: g.admins.includes(id), me: id === me, dachi: id !== me };
+          return { id, name: nameOf(id), pic: null, ...(p?.stand ? { talk: { of: id, stand: p.stand } } : {}), admin: g.admins.includes(id), me: id === me, dachi: id !== me, ...(isGroupCharacter(id) ? { character: id } : {}) };
         }),
       unread: msgs.filter((m) => !m.fromMe && !m.read).length,
       lastAt: last?.createdAt ?? g.createdAt,
-      preview: last ? { text: last.kind === 'voice' ? '🎤 声のメッセージ' : last.kind === 'work' ? `✦ ${last.work?.title || '作品'}` : (last.text ?? ''), fromMe: last.fromMe, who: last.fromMe ? nameOf(me) : nameOf(last.senderId ?? '') } : null,
+      preview: last ? { text: last.kind === 'voice' ? '🎤 声のメッセージ' : last.kind === 'work' ? `✦ ${last.work?.title || '作品'}` : (last.text ?? ''), fromMe: last.fromMe, who: last.fromMe ? nameOf(me) : nameOf(last.senderId ?? last.character ?? '') } : null,
       muted: !!g.muted,
       admin: g.admins.includes(me),
       createdAt: g.createdAt,

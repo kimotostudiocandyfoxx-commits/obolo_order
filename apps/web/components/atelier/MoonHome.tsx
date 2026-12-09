@@ -1,7 +1,8 @@
 'use client';
 
 import { DachiThread } from '@/components/dachi/DachiThread';
-import { useDachiThreads } from '@/lib/dachi/useDachiThreads';
+import { CHARACTER_AVATAR, useDachiThreads } from '@/lib/dachi/useDachiThreads';
+import { characterLook } from '@/lib/talk/looks';
 import { useDachiGroups } from '@/lib/dachi/useDachiGroups';
 import { groupThreadId, isGroupThread } from '@/lib/dachi/groupThread';
 import type { GroupFriend } from '@/components/dachi/GroupSheets';
@@ -15,8 +16,12 @@ import { MoonAtelier } from './MoonAtelier';
 export function MoonHome() {
   const { threads, list, reload, markRead } = useDachiThreads();
   const { groups, reload: reloadGroups, markRead: markGroupRead } = useDachiGroups();
-  // client 2026-12-08: the ダチ who can be asked into a group (people only — the story's characters are not members)
-  const friends: GroupFriend[] = list.filter((t) => t.kind === 'dachi').map((t) => ({ id: t.id, name: t.name, stand: t.talk?.stand ?? null, avatar: t.pic }));
+  // client 2026-12-08: the ダチ who can be asked into a group. client 2026-12-09: the story characters who are your ダチ
+  // too (KIMORIN⭐︎ / MIKIE⭐︎DRILL / MISAKO⭐︎ answer in the group) — so a member with no friends yet can try a group
+  const friends: GroupFriend[] = [
+    ...list.filter((t) => t.kind === 'dachi').map((t) => ({ id: t.id, name: t.name, stand: t.talk?.stand ?? null, avatar: t.pic })),
+    ...list.filter((t) => t.kind !== 'dachi').map((t) => ({ id: t.kind, name: t.name, stand: characterLook(t.kind)?.stand ?? null, avatar: t.pic ?? CHARACTER_AVATAR[t.kind] ?? null, character: true })),
+  ];
   return (
     <>
     {/* client 2026-12-08: no corner {bati} button on the Moon — {bati} stands at the centre of the temple and you talk to it

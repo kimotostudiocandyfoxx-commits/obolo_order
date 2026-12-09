@@ -17,7 +17,7 @@ const DISPLAY = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif';
 const GOLD = 'rgba(240,215,150,.38)';
 
 /** a ダチ who can be asked into a group */
-export type GroupFriend = { id: string; name: string; stand?: string | null; avatar?: string | null };
+export type GroupFriend = { id: string; name: string; stand?: string | null; avatar?: string | null; /** client 2026-12-09: a story character (KIMORIN⭐︎ / MIKIE⭐︎DRILL / MISAKO⭐︎) */ character?: boolean };
 
 const faceSrc = (m: { talk?: { stand?: string | null } | null; pic?: string | null; stand?: string | null; avatar?: string | null }) => m.pic ?? m.avatar ?? m.talk?.stand ?? m.stand ?? castLook('friend').stand ?? '';
 
@@ -159,7 +159,10 @@ function PickFriends({ friends, picked, onPick, max }: { friends: GroupFriend[];
             className={`flex min-h-[52px] w-full items-center gap-3 rounded-2xl border px-3 text-left transition disabled:opacity-35 ${on ? 'border-[rgba(240,215,150,.7)] bg-[rgba(240,215,150,.1)]' : 'border-white/10 bg-white/[.03]'}`}
           >
             <MiniFace src={faceSrc(f)} name={f.name} size={36} />
-            <span className="min-w-0 flex-1 truncate text-[15px] text-[#f4f1ff]">{f.name}</span>
+            <span className="min-w-0 flex-1 truncate text-[15px] text-[#f4f1ff]">
+              {f.name}
+              {f.character && <span className="ml-1.5 text-[11px] tracking-[0.08em] text-[#efd79a]/75">ストーリーのダチ</span>}
+            </span>
             <span className={`grid h-6 w-6 place-items-center rounded-full border text-[13px] ${on ? 'border-transparent bg-[#efd79a] text-[#1a1430]' : 'border-white/25 text-transparent'}`}>✓</span>
           </button>
         );
@@ -374,7 +377,16 @@ function PersonPeek({ m, admin, busy, note, onReport, onBlock, onAdmin, onRemove
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={m.talk?.stand ?? m.pic ?? castLook('friend').stand ?? ''} alt="" className="h-36 object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,.5)]" />
       </div>
-      {note ? (
+      {m.character ? (
+        // client 2026-12-09: a story character — nothing to report or block; a 管理者 can take them out
+        admin ? (
+          <button disabled={busy} onClick={onRemove} className={`${btn} border-white/15 text-[#dfe4ff]`} data-testid="group-character-out">
+            グループから外す
+          </button>
+        ) : (
+          <p className="py-2 text-center text-[13px] text-[#dfe4ff]/70">ストーリーのダチ。グループでも話せるよ</p>
+        )
+      ) : note ? (
         <p className="py-2 text-center text-[13px] text-[#dfe4ff]/80">{note}</p>
       ) : sub === 'report' ? (
         <ReportReasons busy={busy} onPick={onReport} />
