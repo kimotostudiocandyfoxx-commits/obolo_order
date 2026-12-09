@@ -16,6 +16,8 @@ import { BATI_COLOR, colorOf, SELF_COLOR } from '@/lib/talk/looks';
 import { discard, fly, type Ctx } from './makers';
 import { shelf, talks, type Talk } from './shelf';
 import { threadsInDrawer } from './threads';
+import { lobbyTalks } from './rooms';
+import { RoomsSection } from './RoomsList';
 import { KindMark, usePlay } from './WorkCard';
 import { FLIES, type Work } from './work';
 
@@ -206,6 +208,8 @@ function Item({ w, onFly, onDiscard, onRing, markRef, tries, onOrigin, onDragOut
  */
 export function ThreadsDrawer({
   bati,
+  talkId,
+  onTalk,
   onThread,
   onNew,
   onDay,
@@ -230,7 +234,8 @@ export function ThreadsDrawer({
   useMarks();
   const key = JSON.stringify(filter);
   useEffect(() => {
-    setDays(batiTalkDays(talks(), { star: filter.star, mark: filter.mark, q: filter.q }));
+    // client 2026-12-09: the days are the lobby's; the magic rooms are listed apart (「つくってるもの」)
+    setDays(batiTalkDays(lobbyTalks(talks()), { star: filter.star, mark: filter.mark, q: filter.q }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   const colorFor = (who: string) => (who === 'me' ? SELF_COLOR : who === 'bati' ? BATI_COLOR : colorOf(who));
@@ -257,6 +262,7 @@ export function ThreadsDrawer({
           話す
         </button>
       </div>
+      {onTalk && <RoomsSection all={talks()} current={talkId} onOpen={onTalk} />}
       <SpiralList rows={rows} filter={filter} onFilter={setFilter} onRow={(r) => onDay(pick.id, r.id)} empty={filter.star || filter.mark || filter.q ? '見つからなかった' : 'まだ、話していない'} search="さがす" noSpiral />
     </Drawer>
   );

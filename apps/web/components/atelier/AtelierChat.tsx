@@ -46,7 +46,8 @@ import { ASK, DONE, detect, greetingOf, isBare, KIND_NOUN, KIND_WORD, spellPendi
 import { dropTry, fly, failLine, keep, keepFace, keepShow, make, wear, type MakeOpts } from './makers';
 import { asMaterial, fromMaterial, PROPOSAL_ASK, proposalFor, usesOf } from './material';
 import { dragLine } from './proposal';
-import { saveTalk, talks, type Talk } from './shelf';
+import { patchRoom, saveTalk, talks, type Talk } from './shelf';
+import { chipRoom, continueAsk, newRoom, opensRoom, roomChip, roomName, roomsToTell, ROOM_LINES } from './rooms';
 import { jobSaid, markJobSaid, msLeft, onJobs, watchJob } from '@/lib/atelier/jobs';
 import { failedCard, freshMsgs, refreshWork, stale } from './refresh';
 import { dayOf } from '@/lib/finds/spiral';
@@ -99,6 +100,8 @@ const failedLine = (kind: AtelierKind) => (kind === 'video' ? VIDEO_LINES.failed
 const HELLO = 'なにをする？ ことばで頼んでね';
 /** this visit has greeted already (the first new talk of a visit, after earlier talks, is 「おかえり！」) */
 const VISIT_KEY = 'obolo.atelier.visit';
+/** client 2026-12-09: the rooms were explained once (rooms.ts ROOM_LINES.first) */
+const ROOM_TAUGHT_KEY = 'obolo.atelier.roomTaught';
 const USE = '使う';
 const NEW_TODAY = '今日は新しく';
 const PROPOSED_KEY = 'obolo.atelier.proposed';
@@ -185,7 +188,7 @@ function yesId(): string {
  * (Shell.tsx: left = the conversations, right = Bluena from day 3). Opened from a story step it plays the day's script
  * lines at their moments and hands what was made back to the story (`story`, story.ts).
  */
-export function AtelierChat({ first, talk, story, onList, unread, onBack, welcome, banner, onDevice }: { first: AtelierKind | null; talk: Talk; story?: StoryMode; /** R10: the Bluena device (bottom left, beside the mic) */ onDevice?: () => void; /** the Moon chat's tabs, just under the bar (MoonTabs) */ banner?: React.ReactNode; /** M-R253 §6 ⑤: opened from the toast / the push — {bati}'s word for coming back */ welcome?: boolean; /** the shell's drawers, from the talk's top bar */ onList?: () => void; unread?: boolean; onBack?: () => void }) {
+export function AtelierChat({ first, talk, story, onList, unread, onBack, welcome, banner, onDevice, onRoom }: { first: AtelierKind | null; talk: Talk; story?: StoryMode; /** client 2026-12-09 (rooms.ts): open a magic room (a new one, or a saved one) */ onRoom?: (t: Talk) => void; /** R10: the Bluena device (bottom left, beside the mic) */ onDevice?: () => void; /** the Moon chat's tabs, just under the bar (MoonTabs) */ banner?: React.ReactNode; /** M-R253 §6 ⑤: opened from the toast / the push — {bati}'s word for coming back */ welcome?: boolean; /** the shell's drawers, from the talk's top bar */ onList?: () => void; unread?: boolean; onBack?: () => void }) {
   const { me, setMe } = useAuth();
   const own = usePartner();
   // in a story step the story's {bati} talks (the review page has no account: its {bati} is the story's)
@@ -254,7 +257,15 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   useEffect(() => {
     if (story?.mode === 'fly') return;
     // a card waiting for its job is kept (it is finished later, wherever you are: M-R253 §4)
-    saveTalk({ id: talkId, at: new Date().toISOString(), msgs: msgs.filter((m) => m.who !== 'work' || m.work.status !== 'making' || !!m.work.job) });
+    saveTalk({ id: talkId, at: new Date().toISOString(), msgs: msgs.filter((m) => m.who !== 'work' || m.work.status !== 'making' || !!m.work.job), ...(talk.room ? { room: talk.room } : {}) });
+    // client 2026-12-09: a room is named after its newest finished work (and is seen: it is open now)
+    if (talk.room) {
+      const done = [...msgs].reverse().find((m): m is Extract<Msg, { who: 'work' }> => m.who === 'work' && m.work.status === 'ready');
+      const now = new Date().toISOString();
+      if (done) patchRoom(talkId, { workId: done.work.id, ...(done.work.title ? { title: done.work.title } : {}), ...(done.work.image || done.work.poster ? { thumb: (done.work.image || done.work.poster) ?? undefined } : {}), seenAt: now });
+      else patchRoom(talkId, { seenAt: now });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [msgs, talkId]);
 
   // {bati}'s own lines in its personality's manner (M-R216); KIMORIN (no {bati} yet) as written
@@ -1119,6 +1130,18 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       const r = recentRequest(msgsRef.current);
       if (r && r.what === kind && r.content) content = r.content;
     }
+    // client 2026-12-09 (rooms.ts): in the lobby a making opens its own magic room, the request (and the material) in it
+    if (opensRoom({ story: !!story, inRoom: !!talk.room, kind, canOpen: !!onRoom })) {
+      const lastMe = [...msgsRef.current].reverse().find((m): m is Extract<Msg, { who: 'me' }> => m.who === 'me');
+      const room = newRoom(kind, lastMe?.text ?? '', content);
+      // the member's words go in as said, with a file from the phone if one came with them
+      if (lastMe) room.msgs = [{ ...lastMe, id: `${room.id}-me` }];
+      if (mats.length) room.carry = { ...room.carry!, mats };
+      sayT(ROOM_LINES.open);
+      setMats([]);
+      setTimeout(() => onRoom?.(room), 650);
+      return;
+    }
     // client 2026-11-25: a book / a game starts with {bati}'s 2–4 short questions
     if (kind === 'video' && !story) return void videoStart(content);
     // R17: a member's first game starts from one of our templates (cheap): {bati} names them in a sentence, words answer
@@ -1847,6 +1870,20 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day, story, told]);
 
+  const roomTurn = (text: string, p: Pending): boolean => {
+    const all = talks();
+    const chipped = chipRoom(text, all);
+    if (chipped) {
+      onRoom?.(chipped);
+      return true;
+    }
+    if (talk.room || p) return false;
+    const back = continueAsk(text, all);
+    if (!back) return false;
+    const name = roomName(back.room.room!);
+    setMsgs((m) => [...m, { id: uid(), who: 'bati', text: tline(ROOM_LINES.offer(name)), chips: [roomChip(name)] }]);
+    return true;
+  };
   const send = (said: string) => {
     setMsgs((m) => [...m, { id: uid(), who: 'me', text: said }]);
     // client 2026-12-09 (Bati QA, route.ts): read without a call in front (「ねえバティ、」) or a trailing 〜
@@ -1889,6 +1926,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   const sendOn = (text: string, p: Pending) => {
     // R16: the answer to 「どれかな？」 (which of the works found to open)
     if (!story && openChoices.current && openChosen(text)) return;
+    // client 2026-12-09 (rooms.ts): a room's chip opens it; in the lobby 「さっきの歌の続き」 offers that work's room
+    if (!story && onRoom && roomTurn(text, p)) return;
     // R18: ふくろの魔法 — the size / the yes while it waits; 「ふくろの魔法をやめて」; 「ふくろの魔法」「袋をふやして」
     if (!story && p && 'storage' in p && storageAnswer(text, p.storage)) return;
     if (!story && isStorageCancel(text)) return void storageCancel();
@@ -2063,9 +2102,45 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     return void converse(text);
   };
 
+  // client 2026-12-09 (rooms.ts): a room just opened takes the request it was opened with (once), and explains rooms the
+  // first time; the lobby says 「〇〇ができたよ」 for rooms finished while they were not open (once each)
+  const roomStart = useRef(false);
+  useEffect(() => {
+    if (roomStart.current || story) return;
+    roomStart.current = true;
+    if (talk.room) {
+      const c = talk.carry;
+      let first = false;
+      try {
+        first = !localStorage.getItem(ROOM_TAUGHT_KEY);
+        localStorage.setItem(ROOM_TAUGHT_KEY, '1');
+      } catch {
+        /* no memory: no explanation */
+      }
+      if (first) sayT(ROOM_LINES.first);
+      if (c) {
+        talk.carry = undefined;
+        if (c.mats?.length) setMats(c.mats);
+        setTimeout(() => ask(c.kind, c.content), first ? 900 : 300);
+      }
+      return;
+    }
+    const tell = roomsToTell(talks()).slice(0, 2);
+    if (!tell.length) return;
+    const now = new Date().toISOString();
+    for (const t of tell) {
+      const name = roomName(t.room!);
+      setMsgs((m) => [...m, { id: uid(), who: 'bati', text: tline(ROOM_LINES.done(name)), chips: [roomChip(name)] }]);
+      patchRoom(t.id, { toldAt: now });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const chip = (label: string, from?: string) => {
     // R18: 「声の登録」 — the voice registration (the member's own recording)
     if (label === VOICE_REGISTER) return void (window.location.href = '/voice');
+    // client 2026-12-09: 「〇〇」の部屋へ
+    const roomTo = !story && onRoom ? chipRoom(label, talks()) : null;
+    if (roomTo) return void onRoom?.(roomTo);
     const k = (Object.keys(KIND_WORD) as AtelierKind[]).find((x) => KIND_WORD[x] === label);
     setMsgs((m) => [...m, { id: uid(), who: 'me', text: label }]);
     // R16: which of the works found to open

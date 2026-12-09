@@ -12,6 +12,7 @@ import { ThreadsDrawer } from './Drawers';
 import { talkWith, type Talk } from './shelf';
 import type { StoryMode } from './story';
 import { BATI_THREAD } from './threads';
+import { RoomPortal } from './RoomsList';
 import { EDIT_EVENT } from '@/lib/bluena/edit';
 
 /**
@@ -59,6 +60,15 @@ export function Shell({ first, story, onBack, open, banner, onDevice }: { first:
     window.addEventListener(EDIT_EVENT, go);
     return () => window.removeEventListener(EDIT_EVENT, go);
   }, []);
+  // client 2026-12-09 (rooms.ts): into a magic room (a new one from the lobby, or a saved one) through the door of light
+  const [portal, setPortal] = useState<string | null>(null);
+  const openRoom = (t: Talk) => {
+    setPast(null);
+    setDrawer(null);
+    setPortal(t.id);
+    setTimeout(() => setTalk(t), 380);
+    setTimeout(() => setPortal((x) => (x === t.id ? null : x)), 1100);
+  };
   const closePast = () => {
     setPast(null);
     setDrawer('left');
@@ -76,8 +86,10 @@ export function Shell({ first, story, onBack, open, banner, onDevice }: { first:
       {past ? (
         <BatiDay key={`${past.day}-${past.at ?? ''}`} day={past.day} at={past.at} onBack={closePast} />
       ) : (
-        <AtelierChat key={talk.id} first={talk.id === firstTalk && !open?.job ? first : null} talk={talk} story={talk.id === firstTalk ? story : undefined} onList={() => setDrawer('left')} onBack={onBack} welcome={welcomeTalk === talk.id} banner={banner} onDevice={onDevice} />
+        <AtelierChat key={talk.id} first={talk.id === firstTalk && !open?.job ? first : null} talk={talk} story={talk.id === firstTalk ? story : undefined} onList={() => setDrawer('left')} onBack={onBack} welcome={welcomeTalk === talk.id} banner={banner} onDevice={onDevice} onRoom={openRoom} />
       )}
+      {/* client 2026-12-09: the door into a magic room (a ring of light opens, then the room's talk) */}
+      {portal && <RoomPortal key={`portal-${portal}`} />}
 
       {drawer === 'left' && (
         <ThreadsDrawer
@@ -91,12 +103,10 @@ export function Shell({ first, story, onBack, open, banner, onDevice }: { first:
           onThread={() => {
             setPast(null);
             setDrawer(null);
+            // client 2026-12-09: 〔話す〕 from a magic room goes back to the lobby
+            if (talk.room) setTalk(newTalk(me, partner.isBati));
           }}
-          onTalk={(t) => {
-            setPast(null);
-            setTalk(t);
-            setDrawer(null);
-          }}
+          onTalk={(t) => (t.room ? openRoom(t) : (setPast(null), setTalk(t), setDrawer(null)))}
           onNew={() => {
             setPast(null);
             setTalk(newTalk(me, partner.isBati));

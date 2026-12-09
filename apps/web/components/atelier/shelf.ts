@@ -36,13 +36,27 @@ export function dropShelf(id: string) {
   write(SHELF_KEY, shelf().filter((x) => x.id !== id));
 }
 
-export type Talk = { id: string; at: string; msgs: Msg[] };
+/**
+ * client 2026-12-09 (rooms.ts): `room` — a magic room (one work's own talk); `carry` — the request it was opened with,
+ * taken by the room once when it opens (then dropped)
+ */
+export type Talk = { id: string; at: string; msgs: Msg[]; room?: import('./rooms').Room; carry?: { kind: AtelierKind; content: string; mats?: Work[] } };
 export function talks(): Talk[] {
   return read<Talk[]>(TALKS_KEY, []);
 }
 export function saveTalk(t: Talk) {
-  if (!t.msgs.some((m) => m.who === 'me')) return;
-  write(TALKS_KEY, [t, ...talks().filter((x) => x.id !== t.id)].slice(0, 40));
+  if (!t.room && !t.msgs.some((m) => m.who === 'me')) return;
+  const old = talks().find((x) => x.id === t.id);
+  // the room's marks (its title, done / seen / told) may have been written by the job host or the lobby meanwhile
+  const room = t.room || old?.room ? { ...old?.room, ...t.room } as Talk['room'] : undefined;
+  write(TALKS_KEY, [{ ...t, ...(room ? { room } : {}) }, ...talks().filter((x) => x.id !== t.id)].slice(0, 60));
+}
+
+/** client 2026-12-09: a room's marks (title, newest work, done / seen / told), wherever it is written from */
+export function patchRoom(talkId: string, patch: Partial<import('./rooms').Room>) {
+  const all = talks();
+  if (!all.some((x) => x.id === talkId && x.room)) return;
+  write(TALKS_KEY, all.map((x) => (x.id === talkId && x.room ? { ...x, room: { ...x.room, ...patch } } : x)));
 }
 
 /** M-R253 §4: a card finished while its talk was not open (the job host) is written into the saved talk */
@@ -51,7 +65,8 @@ export function patchTalkWork(talkId: string | undefined, w: Work) {
   const t = all.find((x) => x.id === talkId) ?? all.find((x) => x.msgs.some((m) => m.who === 'work' && m.work.id === w.id));
   if (!t) return;
   const msgs = t.msgs.some((m) => m.who === 'work' && m.work.id === w.id) ? t.msgs.map((m) => (m.who === 'work' && m.work.id === w.id ? { ...m, work: w } : m)) : [...t.msgs, { id: `m-${w.id}`, who: 'work' as const, work: w }];
-  write(TALKS_KEY, all.map((x) => (x.id === t.id ? { ...x, msgs } : x)));
+  const room = t.room && w.status === 'ready' ? { ...t.room, workId: w.id, ...(w.title ? { title: w.title } : {}), ...(w.image || w.poster ? { thumb: (w.image || w.poster) ?? undefined } : {}), doneAt: t.room.workId === w.id && t.room.doneAt ? t.room.doneAt : new Date().toISOString() } : t.room;
+  write(TALKS_KEY, all.map((x) => (x.id === t.id ? { ...x, msgs, ...(room ? { room } : {}) } : x)));
 }
 
 /** the talk a work was made in (by its card, or the job it waits for) */

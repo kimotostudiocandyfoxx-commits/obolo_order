@@ -6,6 +6,8 @@ import { detect, isBare, spellPendingTurn } from './intent';
 import { isYes, spellReply } from './plan';
 import { voiceSpellAnswer } from './songTurn';
 import { toolStep, type ToolAsk } from './tools';
+import { chipRoom, continueAsk, opensRoom } from './rooms';
+import type { Talk } from './shelf';
 
 /**
  * Client 2026-12-09 (Bati QA): what one member line does in the Moon chat with {bati}, as a pure function of the words
@@ -38,6 +40,9 @@ export type RouteState = {
   fx?: FxSettings;
   /** the member may record their voice (the voice settings answer) */
   mediaOk?: boolean;
+  /** client 2026-12-09 (rooms.ts): the saved talks (the magic rooms among them) and whether this talk is a room */
+  talks?: Talk[];
+  inRoom?: boolean;
 };
 
 export type Route =
@@ -65,6 +70,8 @@ export type Route =
   | { to: 'lookup' }
   | { to: 'refine' }
   | { to: 'which'; options: AtelierKind[] }
+  | { to: 'room'; id: string }
+  | { to: 'roomOffer'; id: string }
   | { to: 'talk' };
 
 const FX_DEFAULT: FxSettings = { gag: 'strong', show: 'strong' } as FxSettings;
@@ -154,6 +161,13 @@ export function routeOf(raw: string, s: RouteState = {}): Route {
     const it = detect(text, false);
     if (!(it.kind === 'make' && it.what !== p.craft && it.what !== 'lookup') && it.kind !== 'find') return { to: 'craftAnswer' };
   }
+  // client 2026-12-09: a room's chip; in the lobby 「さっきの歌の続き」 → that work's room is offered
+  const chipped = chipRoom(text, s.talks ?? []);
+  if (chipped) return { to: 'room', id: chipped.id };
+  if (!s.inRoom && !p) {
+    const back = continueAsk(text, s.talks ?? []);
+    if (back) return { to: 'roomOffer', id: back.room.id };
+  }
   const op = detectOpen(text);
   if (op?.strong) return { to: 'open', strong: true };
   if (songTitleTalk(text) || (artTitleTalk(text) && s.last === 'art')) return { to: 'title' };
@@ -177,6 +191,12 @@ export function routeOf(raw: string, s: RouteState = {}): Route {
   if (it.kind === 'refine' && s.last) return { to: 'refine' };
   if (it.kind === 'ask') return { to: 'which', options: it.options };
   return { to: 'talk' };
+}
+
+/** client 2026-12-09 (rooms.ts): in the lobby a making goes to a new magic room (never in a story step, never in a room) */
+export function makeOpensRoom(r: Route, s: RouteState & { story?: boolean }): boolean {
+  if (r.to !== 'make' && r.to !== 'answer') return false;
+  return opensRoom({ story: !!s.story, inRoom: !!s.inRoom, kind: r.kind, canOpen: true });
 }
 
 /** a route as one short label (the corpus' expectations) */
