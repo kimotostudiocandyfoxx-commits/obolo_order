@@ -486,6 +486,8 @@ export function TalkScene({
   // mouth moves, and each sentence's face and motion come in as the words reach it. Lines can be played in a row (a
   // thread opened with unread lines); a tap goes on to the next line, a long press to the end.
   const [speech, setSpeech] = useState<Speech | null>(null);
+  const speechRef = useRef<Speech | null>(null);
+  speechRef.current = speech;
   const [hold, setHold] = useState<Record<string, { face: TalkFace; until: number }>>({});
   // the named pose each speaker shows (a story line's painted gesture), until their next line
   const [poseHold, setPoseHold] = useState<Record<string, string | undefined>>({});
@@ -571,15 +573,16 @@ export function TalkScene({
     }, 2200);
   };
   const finish = () => {
-    setSpeech((cur) => {
-      if (cur) {
-        const last = cur.beats[cur.beats.length - 1];
-        if (last) setHold((h) => ({ ...h, [cur.who]: { face: last.face, until: Date.now() + 2200 } }));
-        dropPose(cur.who, itemsRef.current.find((x) => x.id === cur.id)?.pose);
-        cur.clip?.stop();
-      }
-      return null;
-    });
+    // client 2026-12-09: the side effects outside the state updater (a clip stopping inside it set the mini player's
+    // state while React rendered this scene — "Cannot update a component while rendering a different component")
+    const cur = speechRef.current;
+    if (cur) {
+      const last = cur.beats[cur.beats.length - 1];
+      if (last) setHold((h) => ({ ...h, [cur.who]: { face: last.face, until: Date.now() + 2200 } }));
+      dropPose(cur.who, itemsRef.current.find((x) => x.id === cur.id)?.pose);
+      cur.clip?.stop();
+    }
+    setSpeech(null);
     onPlayingChange?.(false);
     const then = after.current;
     after.current = null;
@@ -988,8 +991,11 @@ export function TalkScene({
   }
   // client 2026-12-09: the speaker zooms in, the others step aside (lib/talk/speakerZoom.ts) — the one about to answer
   // (thinking) already takes the camera; with the keyboard up (chest shots) or the story's rows, nothing moves
-  const zoomOn = zoomSpeaker && !ots && !backRow.length && !chest ? (talkingId ?? thinking ?? null) : null;
-  if (zoomOn) for (const [id, s] of zoomSpots(spots, zoomOn, stageH, { calm: reduced })) spots.set(id, s);
+  // (a group with nobody speaking keeps the last speaker a little forward, half as far — three figures side by side
+  // overlapped at rest)
+  const zoomActive = talkingId ?? thinking ?? null;
+  const zoomOn = zoomSpeaker && !ots && !backRow.length ? (zoomActive ?? (n >= 3 ? lead : null)) : null;
+  if (zoomOn) for (const [id, s] of zoomSpots(spots, zoomOn, stageH, { calm: reduced || !zoomActive })) spots.set(id, s);
   // with the keyboard up the bubbles sit over the canvas's top edge, clear of the two faces
   // the tallest in the row sets where the bubbles start (a small one alone lets them come down to its head)
   // (the story's back row: their heads by where they stand — lower and smaller than the front)
@@ -1549,6 +1555,17 @@ export function TalkScene({
             const who = byId.get(it.who);
             const live = speech?.id === it.id && outNow != null;
             const view: TalkItem = { ...it, text: u.text, ...(u.first ? {} : { name: undefined }), ...(u.last ? {} : { card: undefined, chips: undefined, extra: undefined, mark: undefined, voice: undefined, relics: undefined }) };
+            // client 2026-12-09 (the iPad test: the ダチ talk still showed bubbles at 演出つよめ): the log talks (the Moon's
+            // ダチ talk, groups) now land the line being said — and the newest one — as lyric words too; the older lines
+            // above stay plain bubbles to read back
+            if (it.lyric && (live || it.id === items[items.length - 1]?.id)) {
+              const x = spots.get(it.who)?.x ?? 0.5;
+              return (
+                <div className="w-full cursor-pointer" onClick={() => (speech?.id === it.id && (it.mini || it.voice) ? finish() : say(it))} data-testid="log-lyric">
+                  <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center'} faded={!newest} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} />
+                </div>
+              );
+            }
             return (
               <Bubble
                 item={view}
