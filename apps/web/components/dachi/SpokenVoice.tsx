@@ -12,6 +12,7 @@ import { liveWordsPlan } from '@/lib/mic/liveWords';
 import { useDictation } from '@/lib/useDictation';
 import { bargeIn } from '@/lib/voice/barge';
 import { playMiniVoice } from '@/lib/voice/miniVoice';
+import { primeAudio } from '@/lib/onboarding/audio';
 import { miniSpecOf, useMiniPrefs } from '@/lib/voice/miniVoicePrefs';
 import { LOOK_ANIMAL_KEY } from '@obolo/shared';
 import { MicGlyph, SendGlyph } from './HoldMic';
@@ -46,7 +47,13 @@ export const SPOKEN_WORDS = {
 
 const GLASS = 'rounded-[28px] border border-[rgba(232,205,140,.28)] bg-[linear-gradient(180deg,rgba(18,24,70,.84),rgba(8,12,44,.9))] shadow-[0_18px_44px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,236,190,.12)] backdrop-blur-xl';
 
-export function SpokenVoice({ onSpoken, disabled, left, right }: { onSpoken: (text: string) => Promise<void>; disabled?: boolean; left?: ReactNode; right?: ReactNode }) {
+/**
+ * client 2026-12-09 (one chat grammar everywhere): the same composer for ダチ, the story characters, {bati}'s talk and
+ * Bluena's search. `idleText` replaces 「タップして、話してね」 (Bluena: 「なに探してる？」), `maxLength` the talk's limit.
+ * 〔送る〕 never waits: the words go at once (the talk shows them and their mini voice straight away) and come back to the
+ * card only if the send fails.
+ */
+export function SpokenVoice({ onSpoken, disabled, left, right, idleText, maxLength = DACHI_TEXT_MAX }: { onSpoken: (text: string) => Promise<void>; disabled?: boolean; left?: ReactNode; right?: ReactNode; idleText?: string; maxLength?: number }) {
   const [plan] = useState(() => (typeof window === 'undefined' ? { engine: 'none' as const, record: false } : liveWordsPlan({ env: currentEnv(), hasRecognizer: !!recognizerClass(), sendsRecording: false, hasStreamTap: false })));
   const canHear = plan.engine === 'browser';
   const [listening, setListening] = useState(false);
@@ -80,6 +87,8 @@ export function SpokenVoice({ onSpoken, disabled, left, right }: { onSpoken: (te
     setErr(null);
     liveNow.current = '';
     bargeIn({ mic: true });
+    // the tap opens the sound too (iOS): the answer's voice must not wait for another tap
+    primeAudio();
     setListening(true);
   };
   const drop = () => {
@@ -91,20 +100,23 @@ export function SpokenVoice({ onSpoken, disabled, left, right }: { onSpoken: (te
   const send = async () => {
     const t = caption.trim();
     if (!t) return;
-    setBusy(true);
+    // client 2026-12-09 (「待たされてる感じ」): no spinner — the card closes at once, the talk shows the line and plays its
+    // mini voice while the server takes it; a failure brings the words back here with one calm line
+    primeAudio();
     setErr(null);
+    setCard(false);
+    setCaption('');
+    if (!canHear) setTyping(true);
     try {
       await onSpoken(t);
-      setCard(false);
-      setCaption('');
     } catch (e) {
+      setCaption(t);
+      setCard(true);
       setErr(e instanceof ApiError && e.code === 'CONTENT_FLAGGED' ? SPOKEN_WORDS.flagged : e instanceof ApiError && e.code === 'DACHI_DAILY_CAP' ? e.message : SPOKEN_WORDS.failed);
-    } finally {
-      setBusy(false);
     }
   };
 
-  if (card || !canHear) return <SpokenCard caption={caption} onCaption={setCaption} typing={typing} onTyping={setTyping} canHear={canHear} busy={busy} err={err} onDrop={drop} onSend={() => void send()} left={card ? undefined : left} />;
+  if (card || !canHear) return <SpokenCard caption={caption} onCaption={setCaption} typing={typing} onTyping={setTyping} canHear={canHear} busy={busy} err={err} onDrop={drop} onSend={() => void send()} left={card ? undefined : left} maxLength={maxLength} />;
 
   return (
     <div className="pb-safe px-3">
@@ -129,7 +141,7 @@ export function SpokenVoice({ onSpoken, disabled, left, right }: { onSpoken: (te
           </MoonMic>
         </div>
         <p className={`mt-2 min-h-[18px] px-2 text-center text-[12.5px] tracking-[0.06em] [text-shadow:0_1px_4px_#000] ${err ? 'text-rose-300' : 'text-[#d9dcf7]'}`} data-testid="tapvoice-note" role="status">
-          {err ?? (listening ? SPOKEN_WORDS.speaking : SPOKEN_WORDS.idle)}
+          {err ?? (listening ? SPOKEN_WORDS.speaking : (idleText ?? SPOKEN_WORDS.idle))}
         </p>
       </div>
     </div>
@@ -148,6 +160,7 @@ function SpokenCard({
   onDrop,
   onSend,
   left,
+  maxLength = DACHI_TEXT_MAX,
 }: {
   caption: string;
   onCaption: (v: string) => void;
@@ -159,6 +172,7 @@ function SpokenCard({
   onDrop: () => void;
   onSend: () => void;
   left?: ReactNode;
+  maxLength?: number;
 }) {
   const field = useRef<HTMLInputElement>(null);
   const edit = useVoiceEdit(caption, onCaption);
@@ -168,7 +182,7 @@ function SpokenCard({
     placed.current = true;
     edit.setSel({ a: caption.length, b: caption.length });
   }, [caption, edit]);
-  const mic = useDictation({ field, value: caption, onChange: onCaption, maxLength: DACHI_TEXT_MAX, path: 'dachi', caret: typing ? undefined : edit });
+  const mic = useDictation({ field, value: caption, onChange: onCaption, maxLength, path: 'dachi', caret: typing ? undefined : edit });
   const { me } = useAuth();
   const prefs = useMiniPrefs();
   const spec = miniSpecOf(me?.id ?? '', prefs, me?.story?.[LOOK_ANIMAL_KEY]);
@@ -179,7 +193,7 @@ function SpokenCard({
       <div className="mx-auto mb-3 max-w-md">
         <div className={`${GLASS} relative px-5 pb-3 pt-4`}>
           {typing ? (
-            <input ref={field} autoFocus value={caption} maxLength={DACHI_TEXT_MAX} placeholder={SPOKEN_WORDS.typeHere} onChange={(e) => onCaption(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && sendable && onSend()} className="w-full bg-transparent pr-10 text-[18px] font-bold text-[#fbf6e9] outline-none placeholder:text-[#cfd3f7]/50" aria-label={SPOKEN_WORDS.type} data-testid="spoken-type" />
+            <input ref={field} autoFocus value={caption} maxLength={maxLength} placeholder={SPOKEN_WORDS.typeHere} onChange={(e) => onCaption(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && sendable && onSend()} className="w-full bg-transparent pr-10 text-[18px] font-bold text-[#fbf6e9] outline-none placeholder:text-[#cfd3f7]/50" aria-label={SPOKEN_WORDS.type} data-testid="spoken-type" />
           ) : caption || mic.interim ? (
             <div className="pr-9">
               <VoiceText value={caption} edit={edit} interim={mic.interim} locked={mic.listening} hint={false} className="text-[19px] font-bold leading-relaxed text-[#fbf6e9] [text-shadow:0_1px_8px_rgba(0,0,0,.5)]" toolClass="mt-2" testId="voice-caption" />

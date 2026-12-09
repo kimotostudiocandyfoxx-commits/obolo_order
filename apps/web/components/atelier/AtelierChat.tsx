@@ -4,6 +4,8 @@ import { fxApplyEverywhere, fxChangedLine, readFxSettings } from '@/lib/talk/cha
 import { fxGate, plainSaid } from './route';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { TalkComposer } from '@/components/talk/TalkComposer';
+import { SpokenVoice } from '@/components/dachi/SpokenVoice';
+import { BluenaClip } from './BluenaClip';
 import { GLASS, talkMuted, TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/TalkScene';
 import { batiVoiceUrl, speakable } from '@/lib/atelier/batiSpeak';
 import { loadManaPrices, manaPricesNow } from '@/lib/manaPrices';
@@ -211,6 +213,19 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   const [launch, setLaunch] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending>(null);
   const [bar, setBar] = useState(0);
+  /** client 2026-12-09: ⌨ was tapped — the typing composer instead of the big mic (its mic button comes back) */
+  const [typingBati, setTypingBati] = useState(false);
+  // client 2026-12-09: the left of {bati}'s composer, as in a ダチ talk — Bluena, and the 月のスマホ (the phone's own picker)
+  const batiLeft = (
+    <span className="flex items-center gap-1.5" data-testid="bati-composer-pair">
+      {onDevice && (
+        <span className="[&>button]:h-11 [&>button]:w-11 [&>button]:border-[rgba(240,215,150,.35)]">
+          <DeviceButton onClick={onDevice} />
+        </span>
+      )}
+      <BluenaClip mode="bati" phone />
+    </span>
+  );
   const [talkState, setTalkState] = useState({ listening: false, keyboard: false });
   const held = useRef(new Map<string, { blob: Blob; seconds: number }>());
   const lastSong = useRef<string | undefined>(undefined);
@@ -2527,13 +2542,18 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
           },
   );
   // R12: files handed over together float as one cluster (the run of your relic-only lines)
-  const items = itemsRaw.reduce<TalkItem[]>((out, it) => {
+  const clustered = itemsRaw.reduce<TalkItem[]>((out, it) => {
     const prev = out[out.length - 1];
     const only = (x: TalkItem) => x.who === 'me' && !x.text && !!x.relics?.length;
     if (prev && only(prev) && only(it) && prev.relics!.length < CLUSTER_MAX) out[out.length - 1] = { ...prev, relics: [...prev.relics!, ...it.relics!], relicLabel: `${prev.relicLabel?.replace(/ほか\d+つ$/, '')}ほか${prev.relics!.length}つ`, relicFan: prev.relicFan && it.relicFan };
     else out.push(it);
     return out;
   }, []);
+  // client 2026-12-09 (one chat grammar): at 演出つよめ {bati}'s plain lines and yours land as lyric words like a ダチ
+  // talk; a line with a card, a picture, a spell record or choices keeps its bubble (they live in it). Not on a story day.
+  const fxNow = story ? null : readFxSettings(null);
+  const calmMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const items = fxNow?.show === 'strong' && !calmMotion ? clustered.map((it) => (it.text && !it.card && !it.extra && !it.chips?.length && !it.relics?.length ? { ...it, lyric: true, lyricGag: fxNow.gag !== 'calm' } : it)) : clustered;
   // R9 (client): making something — the bowl's water glows while it is made; when it is done, the work rises out of it
   const [rising, setRising] = useState<{ key: string; image?: string | null; kind: AtelierKind } | null>(null);
   const workState = useRef(new Map<string, string>());
@@ -2681,19 +2701,46 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
         fixedSelfFace={me?.story?.[TALK_FIXED_FACE_KEY] === '1'}
         onRing={(it, at) => it.mark && ring.open(it.mark.kind, it.mark.id, at)}
         composer={
-          <TalkComposer
-            key={bar}
-            micPath="atelier"
-            placeholder={`${partner.name}に頼む`}
-            disabled={busy}
-            hint={rest && !story ? BATI_REST_HINT[rest] : undefined}
-            onState={setTalkState}
-            side={onDevice && !story ? <DeviceButton onClick={onDevice} /> : undefined}
-            onSend={(v) => {
-              send(v);
-              setBar((n) => n + 1);
-            }}
-          />
+          // client 2026-12-09 (one chat grammar everywhere): the same bottom as a ダチ talk — the big moon mic with the words
+          // live, Bluena and the 月のスマホ (photos / videos from the phone go to {bati}: a picture is read with the
+          // compass, the rest looked at) at the left, ⌨ at the right. A story day keeps its scripted composer.
+          story || typingBati ? (
+            <TalkComposer
+              key={bar}
+              micPath="atelier"
+              placeholder={`${partner.name}に頼む`}
+              disabled={busy}
+              startTyping={!story}
+              hint={rest && !story ? BATI_REST_HINT[rest] : undefined}
+              onState={setTalkState}
+              lead={!story ? batiLeft : undefined}
+              side={onDevice && !story ? <DeviceButton onClick={onDevice} /> : undefined}
+              onVoice={story ? undefined : () => setTypingBati(false)}
+              onSend={(v) => {
+                send(v);
+                setBar((n) => n + 1);
+              }}
+            />
+          ) : (
+            <div>
+              {rest && <p className="mb-1 text-center text-xs text-[#d9dcf7] [text-shadow:0_1px_4px_#000]">{BATI_REST_HINT[rest]}</p>}
+              <SpokenVoice
+                key={bar}
+                disabled={busy}
+                maxLength={2000}
+                onSpoken={async (v) => {
+                  send(v);
+                  setBar((n) => n + 1);
+                }}
+                left={batiLeft}
+                right={
+                  <button onClick={() => setTypingBati(true)} aria-label="文字で頼む" className="grid h-11 w-11 place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] text-[15px] text-[#f4f1ff] backdrop-blur-[10px]">
+                    ⌨
+                  </button>
+                }
+              />
+            </div>
+          )
         }
       />
       {story && <StoryButton story={story} msgs={msgs} busy={busy} />}

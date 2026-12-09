@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Header, Headers, HttpCode, HttpStatus, Inject, NotFoundException, Param, Post, Put, Query, Req, StreamableFile, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
-import { DACHI_SEND_PER_DAY, DACHI_SEND_PER_HOUR, KIMORIN_REPLIES_PER_DAY, DELIVERY_KINDS, CreateGroupBody, DeliverBody, InviteGroupBody, isCharacterThread, MuteGroupBody, UpdateGroupBody, isVoiceVersion, SendDachiMessageBody, VoicePreviewBody, VoiceTuneBody, VoiceVersionBody, type DachiLiveToken, type DachiVoiceDraft, type VoiceVersionView } from '@obolo/shared';
+import { DACHI_SEND_PER_DAY, DACHI_SEND_PER_HOUR, KIMORIN_REPLIES_PER_DAY, DELIVERY_KINDS, CreateGroupBody, DeliverBody, InviteGroupBody, isCharacterThread, isGroupCharacter, MuteGroupBody, UpdateGroupBody, isVoiceVersion, SendDachiMessageBody, VoicePreviewBody, VoiceTuneBody, VoiceVersionBody, type DachiLiveToken, type DachiVoiceDraft, type VoiceVersionView } from '@obolo/shared';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { apiError } from '../common/errors';
 import { rateLimit } from '../common/rate-limit';
@@ -93,10 +93,16 @@ export class DachiController {
     // R18: free for everyone, even at 0 mana (its costs are absorbed as marketing); a non-member's soft daily cap
     await this.access.dachiSend(userId);
     // R9: KIMORIN⭐︎ answers, up to KIMORIN_REPLIES_PER_DAY a day (past it the message stands, unanswered)
-    const reply = thread === 'kimorin' && (await this.kv.incr(`kimorin-day:${userId}:${Math.floor(Date.now() / 86_400_000)}`, 86_400)) <= KIMORIN_REPLIES_PER_DAY;
+    // client 2026-12-09: MIKIE⭐︎DRILL and MISAKO⭐︎ too, each with the same daily limit of their own
+    const reply = isCharacterThread(thread) && (await this.characterBudget(userId, thread));
     // R18: KIMORIN⭐︎'s read-aloud falls back to text for a non-member at 0 mana (the words stay free)
     const voiced = !(reply && (await this.access.outOfMana(userId)));
     return this.voice.send(userId, thread, b, { reply, voiced, origin: `${req.protocol}://${req.get('host')}` });
+  }
+
+  /** one more answer from this story character today? (KIMORIN⭐︎'s key kept as it was) */
+  private async characterBudget(userId: string, character: string): Promise<boolean> {
+    return (await this.kv.incr(`${character}-day:${userId}:${Math.floor(Date.now() / 86_400_000)}`, 86_400)) <= KIMORIN_REPLIES_PER_DAY;
   }
 
   // ── client 2026-12-08: グループの会話 (shared/dachiGroup.ts) — no read marks, no typing ──
@@ -138,7 +144,8 @@ export class DachiController {
   /** your own id: leave; someone else's (管理者): take them out */
   @Delete('groups/:id/members/:user')
   groupRemove(@UserId() userId: string, @Param('id') id: string, @Param('user') user: string) {
-    return this.groups.remove(userId, checkGroup(id), checkGroup(user));
+    // client 2026-12-09: a story character in the group is taken out by its name
+    return this.groups.remove(userId, checkGroup(id), isGroupCharacter(user) ? user : checkGroup(user));
   }
 
   @Put('groups/:id/mute')
@@ -158,7 +165,9 @@ export class DachiController {
     await rateLimit(this.kv, `dachi-voice:${userId}`, DACHI_SEND_PER_HOUR, 3600);
     await rateLimit(this.kv, `dachi-voice-day:${userId}`, DACHI_SEND_PER_DAY, 86400);
     await this.access.dachiSend(userId);
-    return this.groups.send(userId, checkGroup(id), b, { origin: `${req.protocol}://${req.get('host')}` });
+    // client 2026-12-09: the story characters in it answer within their daily limits (KIMORIN⭐︎'s voice as in a talk of two)
+    const voiced = !(await this.access.outOfMana(userId));
+    return this.groups.send(userId, checkGroup(id), b, { origin: `${req.protocol}://${req.get('host')}`, voiced, replyBudget: (c) => this.characterBudget(userId, c) });
   }
 
   @Post('groups/:id/read')

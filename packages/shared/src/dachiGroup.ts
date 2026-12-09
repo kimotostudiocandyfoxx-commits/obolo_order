@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { TalkLook } from './talk';
+import { DACHI_CHARACTERS, type DachiCharacter } from './dachiVoice';
 
 /**
  * client 2026-12-08 — グループの会話: a talk among ダチ (up to GROUP_MAX_MEMBERS people, the maker included). Its messages
@@ -14,12 +15,17 @@ export const GROUP_NAME_MAX = 20;
 export const GROUP_PLAY_MAX = 6;
 
 const Uuid = z.string().uuid();
+/**
+ * client 2026-12-09: someone asked into a group — one of your ダチ (their user id) or a story character who is your ダチ
+ * (KIMORIN⭐︎ / MIKIE⭐︎DRILL / MISAKO⭐︎: they answer in the group in their own persona)
+ */
+const MemberId = z.union([Uuid, z.enum(DACHI_CHARACTERS)]);
 const Name = z.string().trim().min(1).max(GROUP_NAME_MAX);
 
 /** POST /dachi/groups: the name and the ダチ asked in (you are in it already) */
 export const CreateGroupBody = z.object({
   name: Name,
-  memberIds: z.array(Uuid).min(1).max(GROUP_MAX_MEMBERS - 1),
+  memberIds: z.array(MemberId).min(1).max(GROUP_MAX_MEMBERS - 1),
 });
 export type CreateGroupBody = z.infer<typeof CreateGroupBody>;
 
@@ -33,7 +39,7 @@ export const UpdateGroupBody = z
 export type UpdateGroupBody = z.infer<typeof UpdateGroupBody>;
 
 /** POST /dachi/groups/:id/members — any member asks in their own ダチ */
-export const InviteGroupBody = z.object({ userIds: z.array(Uuid).min(1).max(GROUP_MAX_MEMBERS - 1) });
+export const InviteGroupBody = z.object({ userIds: z.array(MemberId).min(1).max(GROUP_MAX_MEMBERS - 1) });
 export type InviteGroupBody = z.infer<typeof InviteGroupBody>;
 
 /** PUT /dachi/groups/:id/mute — this group's notifications off for you (the talk itself stays) */
@@ -51,6 +57,8 @@ export interface DachiGroupMember {
   me: boolean;
   /** one of your ダチ (only they can be shown a profile peek with 〔ダチになる〕 left out); others are a friend's friend */
   dachi: boolean;
+  /** client 2026-12-09: a story character in the group (no account; `id` is the character) */
+  character?: DachiCharacter;
 }
 
 export interface DachiGroupView {
@@ -91,3 +99,48 @@ export function groupPlayOrder<T extends { id: string; fromMe: boolean; read?: b
 
 /** the group's mark when it has no picture: the first members' minis around a lantern (at most 5 faces) */
 export const groupFaces = <T extends { me: boolean }>(members: readonly T[], n = 5): T[] => [...members.filter((m) => !m.me), ...members.filter((m) => m.me)].slice(0, n);
+
+/** client 2026-12-09: is this group member id a story character? */
+export const isGroupCharacter = (id: string): id is DachiCharacter => (DACHI_CHARACTERS as readonly string[]).includes(id);
+
+/** what calls each story character in a line (their names as members write them) */
+export const CHARACTER_CALLS: Record<DachiCharacter, RegExp> = {
+  kimorin: /kimorin|キモリン|きもりん|キモりん|木森/i,
+  mikie: /mikie|ミキエ|みきえ/i,
+  misako: /misako|ミサコ|みさこ/i,
+};
+
+/**
+ * client 2026-12-09 — who of the story characters in a group answers a member's line, and after what pause. Never all of
+ * them on every line, never a storm:
+ *  - a character called by name answers (in the order called), at most two;
+ *  - else, when the last line before was a character's (a reply to them), that one answers;
+ *  - else one of them answers most of the time (`chance`), and a second one sometimes joins in (a group of 2+ characters);
+ *  - the first pause is short (1.2–2.6 s), a second voice comes 1.6–3.4 s after the first.
+ * `rand` is injectable for tests.
+ */
+export function pickGroupRepliers(
+  text: string,
+  characters: readonly DachiCharacter[],
+  o: { lastSpeaker?: string | null; rand?: () => number; chance?: number; second?: number } = {},
+): { character: DachiCharacter; delayMs: number }[] {
+  if (!characters.length) return [];
+  const rand = o.rand ?? Math.random;
+  const pause = (lo: number, hi: number) => Math.round(lo + (hi - lo) * rand());
+  const called = characters
+    .map((c) => ({ c, at: text.search(CHARACTER_CALLS[c]) }))
+    .filter((x) => x.at >= 0)
+    .sort((a, b) => a.at - b.at)
+    .map((x) => x.c);
+  let who: DachiCharacter[];
+  if (called.length) who = called.slice(0, 2);
+  else if (o.lastSpeaker && isGroupCharacter(o.lastSpeaker) && characters.includes(o.lastSpeaker)) who = [o.lastSpeaker];
+  else {
+    if (rand() >= (o.chance ?? 0.85)) return [];
+    const pool = [...characters];
+    const first = pool.splice(Math.floor(rand() * pool.length) % pool.length, 1)[0];
+    who = [first];
+    if (pool.length && rand() < (o.second ?? 0.3)) who.push(pool[Math.floor(rand() * pool.length) % pool.length]);
+  }
+  return who.map((character, k) => ({ character, delayMs: k === 0 ? pause(1200, 2600) : pause(1600, 3400) }));
+}

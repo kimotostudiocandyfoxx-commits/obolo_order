@@ -18,7 +18,8 @@ import type { HaloSpec } from '@/components/story/Halo';
 import { unlockAudio } from '@/lib/onboarding/audio';
 import { playClip, stopClip, type Clip } from '@/lib/voice/webVoice';
 import { miniVoiceOf, playMiniVoice } from '@/lib/voice/miniVoice';
-import { ChatLyric } from './ChatLyric';
+import { zoomSpots } from '@/lib/talk/speakerZoom';
+import { ChatLyric, useTalkLite } from './ChatLyric';
 import { crowdMotionOf } from '@/lib/talk/crowd';
 import { BARGE_FADE_MS, onBargeIn } from '@/lib/voice/barge';
 import { setSoundOff, SOUND_PREF_WORDS, useSoundOff, voiceUrlFor } from '@/lib/voice/soundPref';
@@ -242,6 +243,11 @@ export const TALK_FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Goth
 const LONG = 70;
 
 const reducedQuery = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/**
+ * client 2026-12-09 (scratchpad look-on-moon-4): a member's figure lit like the Moon — a thin cool rim from above-left, a
+ * soft blue spill and a slight grade, so the clean cel lines sit IN the painted temple instead of over it
+ */
+const MOON_LIGHT = 'drop-shadow(-1.5px -1.5px 0 rgba(200,214,255,.5)) drop-shadow(0 0 7px rgba(140,165,255,.22)) saturate(.93) contrast(.97)';
 
 export function TalkScene({
   people,
@@ -284,7 +290,16 @@ export function TalkScene({
   placeFx,
   stage,
   onReachTop,
+  zoomSpeaker = false,
+  moonLight = false,
 }: {
+  /** client 2026-12-09: the one speaking comes forward, larger; the others step aside, smaller and dimmer (ダチ talks) */
+  zoomSpeaker?: boolean;
+  /**
+   * client 2026-12-09: the members' figures lit like the Moon around them — a soft cool rim, a slight grade and a soft
+   * shadow under the feet (left out on a slow phone)
+   */
+  moonLight?: boolean;
   /** R10: the log scrolled to its top — older lines are asked for (they come in above, where you are reading stays) */
   onReachTop?: () => void;
   /** R9: where the partner stands in the over-the-shoulder framing (0..1 of the width) */
@@ -428,6 +443,8 @@ export function TalkScene({
     };
   }, []);
   const [reduced, setReduced] = useState(false);
+  // client 2026-12-09: a slow phone gets the figures without their moon light (filters cost on every frame)
+  const talkLite = useTalkLite();
   useEffect(() => setReduced(reducedQuery()), []);
 
   const byId = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
@@ -469,6 +486,8 @@ export function TalkScene({
   // mouth moves, and each sentence's face and motion come in as the words reach it. Lines can be played in a row (a
   // thread opened with unread lines); a tap goes on to the next line, a long press to the end.
   const [speech, setSpeech] = useState<Speech | null>(null);
+  const speechRef = useRef<Speech | null>(null);
+  speechRef.current = speech;
   const [hold, setHold] = useState<Record<string, { face: TalkFace; until: number }>>({});
   // the named pose each speaker shows (a story line's painted gesture), until their next line
   const [poseHold, setPoseHold] = useState<Record<string, string | undefined>>({});
@@ -554,15 +573,16 @@ export function TalkScene({
     }, 2200);
   };
   const finish = () => {
-    setSpeech((cur) => {
-      if (cur) {
-        const last = cur.beats[cur.beats.length - 1];
-        if (last) setHold((h) => ({ ...h, [cur.who]: { face: last.face, until: Date.now() + 2200 } }));
-        dropPose(cur.who, itemsRef.current.find((x) => x.id === cur.id)?.pose);
-        cur.clip?.stop();
-      }
-      return null;
-    });
+    // client 2026-12-09: the side effects outside the state updater (a clip stopping inside it set the mini player's
+    // state while React rendered this scene — "Cannot update a component while rendering a different component")
+    const cur = speechRef.current;
+    if (cur) {
+      const last = cur.beats[cur.beats.length - 1];
+      if (last) setHold((h) => ({ ...h, [cur.who]: { face: last.face, until: Date.now() + 2200 } }));
+      dropPose(cur.who, itemsRef.current.find((x) => x.id === cur.id)?.pose);
+      cur.clip?.stop();
+    }
+    setSpeech(null);
     onPlayingChange?.(false);
     const then = after.current;
     after.current = null;
@@ -969,6 +989,13 @@ export function TalkScene({
     if (sp.x - half < m && sp.x + half <= 1 - m) sp.x = Math.min(0.5, m + half);
     else if (sp.x + half > 1 - m && sp.x - half >= m) sp.x = Math.max(0.5, 1 - m - half);
   }
+  // client 2026-12-09: the speaker zooms in, the others step aside (lib/talk/speakerZoom.ts) — the one about to answer
+  // (thinking) already takes the camera; with the keyboard up (chest shots) or the story's rows, nothing moves
+  // (a group with nobody speaking keeps the last speaker a little forward, half as far — three figures side by side
+  // overlapped at rest)
+  const zoomActive = talkingId ?? thinking ?? null;
+  const zoomOn = zoomSpeaker && !ots && !backRow.length ? (zoomActive ?? (n >= 3 ? (lead ?? row.find((p) => !p.self)?.id ?? null) : null)) : null;
+  if (zoomOn) for (const [id, s] of zoomSpots(spots, zoomOn, stageH, { calm: reduced || !zoomActive })) spots.set(id, s);
   // with the keyboard up the bubbles sit over the canvas's top edge, clear of the two faces
   // the tallest in the row sets where the bubbles start (a small one alone lets them come down to its head)
   // (the story's back row: their heads by where they stand — lower and smaller than the front)
@@ -1419,7 +1446,9 @@ export function TalkScene({
           const motion = { animation: g ? `talk-exit .6s ease-in forwards` : enter && !reduced ? `talk-enter .7s cubic-bezier(.2,.8,.25,1) both` : arriving && p.self ? 'talk-arrive 1.1s ease-out both' : undefined, ['--ex' as string]: `${(g ? g.side : enter) === 'l' ? -w * 0.6 : w * 0.6}px` };
           const casting = castBy === p.id && !past && !g;
           return (
-            <div key={p.id} data-talk-person={p.id} data-casting={casting ? '1' : undefined} className={`absolute flex -translate-x-1/2 items-end justify-center transition-[bottom,left,height,filter] ${arriving || (wasFirst.current && !firstPerson) ? 'duration-[900ms] ease-out' : 'duration-300'}`} style={{ ...(ots && !p.self && !arriving ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), left: `${s.x * 100}%`, bottom: s.bottom, width: `${s.w * 100}%`, height: s.h, zIndex: speaking ? 5 : s.z, filter: [s.dim ? 'brightness(.68) saturate(.85)' : '', ag?.blur ? `blur(${ag.blur}px)` : ots && p.self ? OTS_BACK.filter : ''].join(' ').trim() || undefined, opacity: ag?.hide ? 0 : undefined, transitionDuration: angle || lastAngled.current ? (shotChanged ? '0ms' : undefined) : undefined, ...(ots && !p.self && !angle ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...motion }}>
+            <div key={p.id} data-talk-person={p.id} data-zoom={zoomOn ? (zoomOn === p.id ? 'on' : 'aside') : undefined} data-casting={casting ? '1' : undefined} className={`absolute flex -translate-x-1/2 items-end justify-center transition-[bottom,left,height,filter] ${arriving || (wasFirst.current && !firstPerson) ? 'duration-[900ms] ease-out' : 'duration-300'}`} style={{ ...(ots && !p.self && !arriving ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...(zoomSpeaker && !arriving && !enter ? { transitionDuration: '560ms', transitionTimingFunction: 'cubic-bezier(.22,.9,.3,1)' } : {}), left: `${s.x * 100}%`, bottom: s.bottom, width: `${s.w * 100}%`, height: s.h, zIndex: speaking || zoomOn === p.id ? 5 : s.z, filter: [s.dim ? (zoomSpeaker ? 'brightness(.74) saturate(.86)' : 'brightness(.68) saturate(.85)') : '', ag?.blur ? `blur(${ag.blur}px)` : ots && p.self ? OTS_BACK.filter : '', moonLight && !talkLite && !ag?.blur && !(ots && p.self) ? MOON_LIGHT : ''].join(' ').trim() || undefined, opacity: ag?.hide ? 0 : undefined, transitionDuration: angle || lastAngled.current ? (shotChanged ? '0ms' : undefined) : undefined, ...(ots && !p.self && !angle ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...motion }}>
+              {/* client 2026-12-09: a soft shadow where they stand (the Moon's light from above) */}
+              {moonLight && !s.chest && !(ots && p.self) && <span aria-hidden className="pointer-events-none absolute bottom-[-1.5%] left-1/2 h-[5%] w-[56%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(closest-side,rgba(2,4,18,.55),rgba(2,4,18,0))' }} />}
               {arriving && p.self && <ArrivalMotes />}
               {casting && !reduced && (
                 // the cast: light from its hands toward the middle of the place (where the bowl is)
@@ -1526,6 +1555,17 @@ export function TalkScene({
             const who = byId.get(it.who);
             const live = speech?.id === it.id && outNow != null;
             const view: TalkItem = { ...it, text: u.text, ...(u.first ? {} : { name: undefined }), ...(u.last ? {} : { card: undefined, chips: undefined, extra: undefined, mark: undefined, voice: undefined, relics: undefined }) };
+            // client 2026-12-09 (the iPad test: the ダチ talk still showed bubbles at 演出つよめ): the log talks (the Moon's
+            // ダチ talk, groups) now land the line being said — and the newest one — as lyric words too; the older lines
+            // above stay plain bubbles to read back
+            if (it.lyric && (live || it.id === items[items.length - 1]?.id)) {
+              const x = spots.get(it.who)?.x ?? 0.5;
+              return (
+                <div className="w-full cursor-pointer" onClick={() => (speech?.id === it.id && (it.mini || it.voice) ? finish() : say(it))} data-testid="log-lyric">
+                  <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center'} faded={!newest} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} />
+                </div>
+              );
+            }
             return (
               <Bubble
                 item={view}

@@ -1,0 +1,1 @@
+ALTER TABLE "dachi_groups" ADD COLUMN "characters" jsonb DEFAULT '[]'::jsonb NOT NULL;

@@ -38,7 +38,8 @@ import { TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/Tal
 import { useMarkRing } from '@/components/finds/MarkRing';
 import { talkDayOf } from '@/lib/finds/talks';
 import { castLook } from '@/lib/talk/demoLooks';
-import { groupPlayOrder, type DachiGroupView } from '@obolo/shared';
+import { CHARACTER_CALLS, CHARACTER_MINI, groupPlayOrder, isCharacterThread, ruleBeats, type DachiGroupView } from '@obolo/shared';
+import { playMiniVoice } from '@/lib/voice/miniVoice';
 import { isGroupThread } from '@/lib/dachi/groupThread';
 import { miniSpecOf, useMiniPrefs } from '@/lib/voice/miniVoicePrefs';
 import { DACHI_VOICE_SENDS_RECORDING, LOOK_ANIMAL_KEY } from '@obolo/shared';
@@ -173,6 +174,14 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   // client 2026-12-08: no "typing" anywhere (no fidget while you write, nobody shown listening) — a kind app, no pressure
   /** R9: KIMORIN⭐︎'s answer is on its way (thinking … until its voice is ready) */
   const [waiting, setWaiting] = useState(false);
+  /**
+   * client 2026-12-09: who visibly thinks while an answer is on its way — the story character of a talk of two, or in a
+   * group the character called by name (else the one who spoke last, else the first one there)
+   */
+  const [waitWho, setWaitWho] = useState<string | null>(null);
+  /** client 2026-12-09: a line sent and shown at once keeps its first id on the stage after the server's id comes back */
+  const alias = useRef(new Map<string, string>());
+  const dispId = (m: { id: string }) => alias.current.get(m.id) ?? m.id;
   const readCb = useRef(onRead);
   readCb.current = onRead;
   const person = !isGroup && (thread?.kind ?? (id === 'kimorin' || id === 'mikie' ? id : 'dachi')) === 'dachi';
@@ -207,7 +216,12 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         }
       }
       // the older pages already loaded stay above the newest one
-      setMsgs((prev) => (day || !prev?.length || !list.length ? list : [...prev.filter((m) => m.createdAt < list[0].createdAt), ...list]));
+      // client 2026-12-09: a line shown at once that the server has not answered for yet stays at the end
+      setMsgs((prev) => {
+        const pending = (prev ?? []).filter((m) => m.id.startsWith('tmp-'));
+        const merged = day || !prev?.length || !list.length ? list : [...prev.filter((m) => m.createdAt < list[0].createdAt && !m.id.startsWith('tmp-')), ...list];
+        return [...merged, ...pending.filter((t) => !merged.some((m) => alias.current.get(m.id) === t.id))];
+      });
       setErr(null);
       if (list.some((m) => !m.fromMe)) {
         void getApi()
@@ -280,19 +294,74 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     return () => clearInterval(t);
   }, [load]);
 
-  const sent = (m: DachiMessageView) => {
+  const sent = (m: DachiMessageView, tmp?: string) => {
     // R9: KIMORIN⭐︎'s answer comes back with the message (said in the talk like any line)
-    const { reply, ...mine } = m;
-    setMsgs((l) => [...(l ?? []), mine]);
+    // client 2026-12-09: a group's story characters answer too (`replies`, each after its short pause)
+    const { reply, replies, ...mine } = m;
+    if (tmp) {
+      // the line shown at once (optimistic): the server's copy takes its place, keeping its place on the stage
+      alias.current.set(mine.id, tmp);
+      fxSeen.current?.add(mine.id);
+      setMsgs((l) => (l ?? []).map((x) => (x.id === tmp ? { ...mine, ...(x.mini && !mine.mini ? { mini: x.mini } : {}) } : x)));
+    } else setMsgs((l) => [...(l ?? []), mine]);
     onSent?.(mine);
-    if (!reply) return setWaiting(false);
-    // R9: KIMORIN⭐︎'s words and voice together — the voice decoded first (≤ 2.5 s), the bubble at the moment it plays
-    setWaiting(true);
-    void readyClip(reply.audioUrl).finally(() => {
+    const answers = reply ? [{ ...reply, delayMs: 0 }] : (replies ?? []);
+    if (!answers.length) {
       setWaiting(false);
-      setMsgs((l) => [...(l ?? []), reply]);
-    });
+      setWaitWho(null);
+      return;
+    }
+    // R9: a character's words and voice together — the voice decoded first (≤ 2.5 s), the line at the moment it plays;
+    // client 2026-12-09: each speaker thinks visibly before their line, a second one after a short natural pause
+    setWaiting(true);
+    void (async () => {
+      for (let k = 0; k < answers.length; k++) {
+        const a = answers[k];
+        if (a.character) setWaitWho(isGroup ? a.character : 'them');
+        await Promise.all([readyClip(a.audioUrl), new Promise((r) => setTimeout(r, k === 0 ? 0 : Math.min(3500, a.delayMs)))]);
+        const { delayMs: _d, ...line } = a;
+        setMsgs((l) => [...(l ?? []), line]);
+      }
+      setWaiting(false);
+      setWaitWho(null);
+    })();
   };
+
+  // client 2026-12-09: the one about to answer hums a little 「ん〜？」 in their mini voice if the answer takes a moment
+  // (after your own line's voice has had its time — one voice plays at a time)
+  useEffect(() => {
+    if (!waiting || !waitWho) return;
+    const c = waitWho === 'them' ? (isCharacterThread(id) ? id : null) : isCharacterThread(waitWho) ? waitWho : null;
+    if (!c) return;
+    const t = setTimeout(() => void playMiniVoice('ん〜？', CHARACTER_MINI[c as keyof typeof CHARACTER_MINI], [{ face: 'thinking', motion: 'tilt' }], chatFx.settings.show === 'calm' ? 'calm' : 'normal', { volume: 0.45 }), 2600);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, waitWho]);
+
+  /** the story characters standing in this group (they answer its lines) */
+  const groupCharacters = (group?.members ?? []).filter((x) => x.character).map((x) => x.character!);
+  /** an answer may come: the one who will visibly think at once (before the server even has the line) */
+  const expectAnswer = (text: string) => {
+    if (isCharacterThread(id)) {
+      setWaiting(true);
+      setWaitWho('them');
+      return;
+    }
+    if (!isGroup || !groupCharacters.length) return;
+    const called = groupCharacters.find((c) => CHARACTER_CALLS[c].test(text));
+    const lastChar = [...(msgs ?? [])].reverse().find((x) => !x.fromMe)?.character ?? null;
+    const guess = called ?? (lastChar && groupCharacters.includes(lastChar) ? lastChar : groupCharacters[0]);
+    setWaiting(true);
+    setWaitWho(guess);
+  };
+  /** client 2026-12-09: your own line on the stage at once — its words, faces and mini voice — while the server takes it */
+  const showNow = (text: string, mini?: DachiMessageView['mini']): string => {
+    const tmp = `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const line: DachiMessageView = { id: tmp, fromMe: true, character: null, kind: 'text', audioUrl: null, seconds: null, text, work: null, read: true, createdAt: new Date().toISOString(), faces: ruleBeats(text, true), ...(mini ? { mini } : {}) };
+    setMsgs((l) => [...(l ?? []), line]);
+    return tmp;
+  };
+  const dropNow = (tmp: string) => setMsgs((l) => (l ?? []).filter((x) => x.id !== tmp));
 
   /**
    * client 2026-11-27: the voice made ready (components/dachi/TapVoice.tsx): its caption and its sound go with it — the
@@ -301,7 +370,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
    */
   const sendVoice = async (v: VoiceToSend) => {
     setNote(null);
-    if (id === 'kimorin') setWaiting(true);
+    if (isCharacterThread(id)) setWaiting(true);
     try {
       const { cute: c, ...m } = await getApi().sendDachiMessage(id, voiceSendBody(v));
       if (c && 'miss' in c) setNote(cuteVoiceMissWords(c.miss));
@@ -316,15 +385,19 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const sendText = async (text: string, stage?: 'gag' | 'drama') => {
     setErr(null);
     setNote(null);
-    if (id === 'kimorin') setWaiting(true);
+    // client 2026-12-09: on the stage at once; who will answer thinks at once
+    const tmp = stage ? undefined : showNow(text);
+    expectAnswer(text);
     try {
       // client 2026-11-27: a member who is not recorded — the words are read by the default cute voice (the switch on);
       // with no mana, or when it cannot be made, they go as words and one calm line says so (never an error)
       const { cute: c, ...m } = await getApi().sendDachiMessage(id, { text, ...(cuteOn ? { spoken: true } : {}), ...(stage ? { stage } : {}) });
       if (c && 'miss' in c) setNote(cuteVoiceMissWords(c.miss));
-      sent(m);
+      sent(m, tmp);
     } catch (e) {
+      if (tmp) dropNow(tmp);
       setWaiting(false);
+      setWaitWho(null);
       setErr(e instanceof ApiError && e.code === 'CONTENT_FLAGGED' ? 'その言葉は、送れないみたい' : e instanceof ApiError ? e.message : String(e));
     }
   };
@@ -335,11 +408,16 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
    */
   const sendSpoken = async (text: string) => {
     setNote(null);
-    if (id === 'kimorin') setWaiting(true);
+    const mini = miniSpecOf(me?.id ?? '', miniPrefs, me?.story?.[LOOK_ANIMAL_KEY]);
+    // client 2026-12-09 (「待たされてる感じ」): your line and its mini voice at once; who will answer thinks at once
+    const tmp = showNow(text, mini);
+    expectAnswer(text);
     try {
-      sent(await getApi().sendDachiMessage(id, { text, mini: miniSpecOf(me?.id ?? '', miniPrefs, me?.story?.[LOOK_ANIMAL_KEY]) }));
+      sent(await getApi().sendDachiMessage(id, { text, mini }), tmp);
     } catch (e) {
+      dropNow(tmp);
       setWaiting(false);
+      setWaitWho(null);
       throw e;
     }
   };
@@ -351,7 +429,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   /** a work card or a 📎 file (KIMORIN⭐︎ answers these too) */
   const sendBody = async (body: { work: DachiWorkCard } | { fileId: string }) => {
     setErr(null);
-    if (id === 'kimorin') setWaiting(true);
+    if (isCharacterThread(id)) setWaiting(true);
     try {
       sent(await getApi().sendDachiMessage(id, body));
       return true;
@@ -398,8 +476,11 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   // client 2026-12-08: a group — everyone else in it stands on the stage (the speaker is spotlighted), you at the right
   const others = (group?.members ?? []).filter((m) => !m.me);
   const memberIds = new Set(others.map((m) => m.id));
+  /** who said a group line: a member by their id, a story character by its name */
+  const groupWho = (m: DachiMessageView) => (m.senderId && memberIds.has(m.senderId) ? m.senderId : m.character && memberIds.has(m.character) ? m.character : null);
   const people: TalkPerson[] = isGroup ? [
-    ...others.map((m) => ({ id: m.id, name: m.name, look: m.talk ?? castLook('friend'), color: DACHI_COLOR, avatar: m.pic ?? undefined })),
+    // client 2026-12-09: the story characters in the group stand in their story art, in their own colour
+    ...others.map((m) => (m.character ? { id: m.id, name: charName(m.character), look: characterLook(m.character), color: colorOf(m.character, 3), avatar: CHARACTER_AVATAR[m.character] } : { id: m.id, name: m.name, look: m.talk ?? castLook('friend'), color: DACHI_COLOR, avatar: m.pic ?? undefined })),
     { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon },
   ] : [
     { id: 'them', name, look: thread?.talk ?? characterLook(kind) ?? (pic ? { of: pic, stand: pic } : null), color: DACHI_COLOR, avatar: kind === 'dachi' ? pic : undefined, ...(glass ? { glass: glassThem } : {}) },
@@ -417,7 +498,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     stage: m.stage ?? null,
   });
   const fxWho = (m: DachiMessageView) => {
-    const themP = (isGroup && m.senderId ? people.find((p) => p.id === m.senderId) : null) ?? people[0];
+    const themP = (isGroup ? people.find((p) => p.id === (m.senderId ?? m.character)) : null) ?? people[0];
     const meP = people[people.length - 1];
     const sp = m.fromMe ? meP : themP;
     return {
@@ -428,7 +509,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const replayStage = (m: DachiMessageView) => {
     const { who, listener } = fxWho(m);
     const plan = chatFx.replay(fxMsgOf(m), who, listener);
-    setFxOf((o) => ({ ...o, [m.id]: { ...(plan.textFx ? { fx: plan.textFx } : {}), ...(plan.gag ? { gag: plan.gag } : {}) } }));
+    setFxOf((o) => ({ ...o, [dispId(m)]: { ...(plan.textFx ? { fx: plan.textFx } : {}), ...(plan.gag ? { gag: plan.gag } : {}) } }));
   };
   // a new line (sent or received, never the history): what the viewer's dials allow plays once
   useEffect(() => {
@@ -437,7 +518,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       fxSeen.current = new Set(msgs.map((m) => m.id));
       return;
     }
-    const fresh = msgs.filter((m) => !fxSeen.current!.has(m.id) && !m.id.startsWith('tmp'));
+    const fresh = msgs.filter((m) => !fxSeen.current!.has(m.id));
     if (!fresh.length) return;
     const add: Record<string, { fx?: ChatTextFx; gag?: GagFx; badge?: boolean }> = {};
     for (const m of fresh) {
@@ -447,11 +528,11 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       // the escalation ladder: L3 rides the cut-in (the strongest version), L2 a strong feeling or a trigger word on the
       // stage, L1 a small reaction (lib/talk/beatRecipe.ts)
       if (m.text) {
-        const sayer = m.fromMe ? 'me' : isGroup ? (m.senderId && memberIds.has(m.senderId) ? m.senderId : others[0]?.id) : 'them';
+        const sayer = m.fromMe ? 'me' : isGroup ? (groupWho(m) ?? others[0]?.id) : 'them';
         const ladder = plan.cutIn ? 'L3' : strongOf(m.text, moodOf(m.text)) ? 'L2' : 'L1';
         if (sayer) beat.fire({ text: m.text, who: sayer, level: chatFx.settings, ladder });
       }
-      if (plan.textFx || plan.gag || plan.badge) add[m.id] = { ...(plan.textFx ? { fx: plan.textFx } : {}), ...(plan.gag ? { gag: plan.gag } : {}), ...(plan.badge ? { badge: true } : {}) };
+      if (plan.textFx || plan.gag || plan.badge) add[dispId(m)] = { ...(plan.textFx ? { fx: plan.textFx } : {}), ...(plan.gag ? { gag: plan.gag } : {}), ...(plan.badge ? { badge: true } : {}) };
     }
     if (Object.keys(add).length) setFxOf((o) => ({ ...o, ...add }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -462,7 +543,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   }, [id]);
   const list = msgs ?? [];
   const parts = list.map((m) => {
-    const who = m.fromMe ? 'me' : isGroup ? (m.senderId && memberIds.has(m.senderId) ? m.senderId : (others[0]?.id ?? 'them')) : m.character && m.character !== kind ? m.character : 'them';
+    const who = m.fromMe ? 'me' : isGroup ? (groupWho(m) ?? others[0]?.id ?? 'them') : m.character && m.character !== kind ? m.character : 'them';
     const links = m.kind === 'text' && m.text ? wordsAndLinks(m.text) : { words: m.text ?? '', urls: [] };
     const relics: React.ReactNode[] =
       m.kind === 'file' && m.file
@@ -495,27 +576,28 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     const { m, who, words, label } = parts[g[0]];
     const relics = g.flatMap((i) => parts[i].relics);
     return {
-      id: m.id,
+      id: dispId(m),
       who,
       text: words,
       // M-R238: from the words (a character's line), else the sender's own face with it, else the rules
       face: m.faces ? undefined : (m.face ?? undefined),
       faces: m.faces,
-      // a voice bubble plays for both sides, the sender too (lib/dachi/voiceSend.ts)
+      // a voice bubble plays for both sides, the sender too (lib/dachi/voiceSend.ts). client 2026-12-09: a line with words
+      // at 演出つよめ plays its voice by itself in time with the lyric words — no ▶ / waveform for a character's line
       ...voicePartOf(m),
       // client 2026-12-09: spoken words sound in the sender's mini voice, made on this phone (this viewer's 演出)
       ...(m.mini ? { mini: { spec: m.mini, dial: chatFx.settings.show } } : {}),
       // client 2026-12-09: 演出つよめ — words only (no voice file, no relic): no bubble, they land like lyrics; reduced
       // motion keeps the bubble
-      ...(!day && chatFx.settings.show === 'strong' && !reduced && words && m.kind !== 'voice' && !relics.length ? { lyric: true, lyricGag: chatFx.settings.gag !== 'calm' } : {}),
+      ...(!day && chatFx.settings.show === 'strong' && !reduced && words && (m.kind !== 'voice' || !!m.character || !m.fromMe) && !relics.length ? { lyric: true, lyricGag: chatFx.settings.gag !== 'calm' } : {}),
       mark: { kind: 'dachi_message' as const, id: m.id },
       ...(directions.get(m.id) ? { direction: directions.get(m.id) } : {}),
       // client 2026-12-08: 演出 typography and the mood's bubble shape (つよめ manga, ふつう milder, ひかえめ none)
       ...(typeLevel && words ? { type: typeLevel, ...(moodShape(moodOf(words), typeLevel) ? { moodShape: moodShape(moodOf(words), typeLevel)! } : {}) } : {}),
-      ...(fxOf[m.id]?.fx ? { fx: fxOf[m.id].fx } : {}),
-      ...(fxOf[m.id]?.gag ? { gag: fxOf[m.id].gag } : {}),
+      ...(fxOf[dispId(m)]?.fx ? { fx: fxOf[dispId(m)].fx } : {}),
+      ...(fxOf[dispId(m)]?.gag ? { gag: fxOf[dispId(m)].gag } : {}),
       // 「見せ場」 above this viewer's setting: a small ✨ to watch it whole (their choice)
-      ...(fxOf[m.id]?.badge
+      ...(fxOf[dispId(m)]?.badge
         ? {
             extra: (
               <button onClick={() => replayStage(m)} className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-amber-200/40 bg-amber-100/10 px-2.5 text-[12px] font-bold text-amber-100" data-testid="stage-badge">
@@ -570,7 +652,13 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         key={id}
         people={people}
         items={items}
-        thinking={waiting ? 'them' : null}
+        thinking={waiting ? (waitWho ?? 'them') : null}
+        // client 2026-12-09: the one speaking zooms in, the others step aside; the figures lit like the Moon
+        zoomSpeaker={!day}
+        moonLight
+        // client 2026-12-09: the big moon mic (with its ring and its line under it) is taller than the old composer — the
+        // stage stands above it instead of behind it
+        dock={day || typing ? undefined : 150}
         place={place ? PLACE_BG[place] : undefined}
         fixedSelfFace={me?.story?.[TALK_FIXED_FACE_KEY] === '1'}
         top={0}

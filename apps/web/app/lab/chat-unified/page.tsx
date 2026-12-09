@@ -1,0 +1,66 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { getApi, tokenStore } from '@/lib/api';
+import { DEMO_INVITE_CODE } from '@/lib/api/demo';
+
+/**
+ * /lab/chat-unified — operator page (not linked from the app, demo mode only): makes a demo member who has KIMORIN⭐︎ and
+ * MIKIE⭐︎DRILL as ダチ and a group 「月の会」 with them, then links to the real Moon screens — the KIMORIN talk, the group,
+ * {bati}'s talk — so the one chat grammar (the big mic, lyric words, speaker zoom, characters answering in a group) can be
+ * tried with no friends at all. `?go=group|kimorin|bati` goes straight there.
+ */
+export default function ChatUnifiedLab() {
+  const [state, setState] = useState<{ group?: string; err?: string } | null>(null);
+  useEffect(() => {
+    void (async () => {
+      const api = getApi();
+      try {
+        if (!tokenStore.get()) {
+          const r = await api.acceptInvite(DEMO_INVITE_CODE, 'ユキ', 2006);
+          tokenStore.set(r.token);
+        }
+        await api.befriendInviter().catch(() => null);
+        // the demo's MIKIE⭐︎DRILL thread opens with an Obolo Order member (the lab marks this demo member as one)
+        const demo = api as unknown as { s?: { users: Record<string, { orderedAt?: string | null }>; sessions: Record<string, string> }; save?: () => void };
+        const meId = demo.s?.sessions[tokenStore.get() ?? ''];
+        if (demo.s && meId && demo.s.users[meId] && !demo.s.users[meId].orderedAt) {
+          demo.s.users[meId].orderedAt = new Date().toISOString();
+          demo.save?.();
+        }
+        const groups = await api.dachiGroups();
+        let g = groups.find((x) => x.name === '月の会');
+        if (!g) {
+          // MIKIE⭐︎DRILL is asked in when her thread is open to this member; KIMORIN⭐︎ always
+          g = await api.createDachiGroup({ name: '月の会', memberIds: ['kimorin', 'mikie'] }).catch(() => api.createDachiGroup({ name: '月の会', memberIds: ['kimorin'] }));
+        }
+        const go = new URLSearchParams(window.location.search).get('go');
+        const to = go === 'group' ? `/moon?tab=dachi&group=${g.id}` : go === 'kimorin' ? '/moon?tab=dachi&dachi=kimorin' : go === 'dachi' ? '/moon?tab=dachi&dachi=demo-inviter' : go === 'bati' ? '/moon' : null;
+        if (to) return void (window.location.href = to);
+        setState({ group: g.id });
+      } catch (e) {
+        setState({ err: String(e) });
+      }
+    })();
+  }, []);
+  return (
+    <main className="min-h-svh bg-[#070a22] p-6 text-[#f4f1ff]">
+      <h1 className="mb-4 text-lg font-bold">chat-unified lab</h1>
+      {!state && <p>準備中…</p>}
+      {state?.err && <p className="text-rose-300">{state.err}</p>}
+      {state?.group && (
+        <ul className="space-y-2 underline">
+          <li>
+            <a href={`/moon?tab=dachi&group=${state.group}`}>グループ「月の会」（KIMORIN⭐︎・MIKIE⭐︎DRILL）</a>
+          </li>
+          <li>
+            <a href="/moon?tab=dachi&dachi=kimorin">KIMORIN⭐︎との会話</a>
+          </li>
+          <li>
+            <a href="/moon">バティとの会話</a>
+          </li>
+        </ul>
+      )}
+    </main>
+  );
+}

@@ -119,6 +119,14 @@ function unlockOnce() {
   if (c.state === 'running') disarm();
   else void c.resume().then(() => c.state === 'running' && disarm(), () => undefined);
 }
+/**
+ * client 2026-12-09: open the shared context inside a tap the member makes anyway (the mic, 〔送る〕) — iOS's recogniser
+ * may have interrupted it, and the mini voice of the line just sent must sound at once
+ */
+export function primeAudio() {
+  if (typeof window === 'undefined') return;
+  unlockOnce();
+}
 function disarm() {
   if (!armed) return;
   armed = false;
@@ -152,8 +160,27 @@ export function armAudioUnlock(): () => void {
   };
   arm();
   document.addEventListener('visibilitychange', back);
+  // client 2026-12-09 (iPad: the mini voices came late or not at all): iOS interrupts the shared context when the speech
+  // recogniser takes the microphone (the audio session switches to recording) — it then sits 'interrupted' /
+  // 'suspended' with the listener already gone. Watch the context: whenever it stops running, arm the next tap again
+  // (the 〔送る〕 tap itself then opens it) and try to resume at once.
+  let watched: AudioContext | null = null;
+  const onState = () => {
+    if (!watched || watched.state === 'running' || document.visibilityState === 'hidden') return;
+    arm();
+    void watched.resume().catch(() => undefined);
+  };
+  const watch = setInterval(() => {
+    if (ctx && ctx !== watched) {
+      watched?.removeEventListener('statechange', onState);
+      watched = ctx;
+      watched.addEventListener('statechange', onState);
+    }
+  }, 1000);
   return () => {
     disarm();
+    clearInterval(watch);
+    watched?.removeEventListener('statechange', onState);
     document.removeEventListener('visibilitychange', back);
   };
 }

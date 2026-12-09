@@ -512,6 +512,13 @@
       "when": 1796734798551,
       "tag": "0072_dachi_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1796780767666,
+      "tag": "0073_group_characters",
+      "breakpoints": true
     }
   ]
 }

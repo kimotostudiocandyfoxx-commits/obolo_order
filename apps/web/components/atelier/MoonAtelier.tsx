@@ -120,7 +120,9 @@ export function MoonAtelier({ threads, renderThread, groups = [], friends = [] }
   };
 
   return (
-    <main className="pt-safe relative mx-auto flex h-svh max-w-xl flex-col overflow-hidden bg-[radial-gradient(130%_70%_at_50%_0%,#1d2a52_0%,#0b1027_55%,#05060f_100%)] text-amber-50">
+    // client 2026-12-09 (iPad: a narrow column with dark sides): the Moon fills any screen like the other planets —
+    // portrait, landscape, square, split view; the talk's stage, its words and its composer size themselves inside
+    <main className="pt-safe relative flex h-svh w-full flex-col overflow-hidden bg-[radial-gradient(130%_70%_at_50%_0%,#1d2a52_0%,#0b1027_55%,#05060f_100%)] text-amber-50" data-testid="moon-main">
       {/* one bar: the talk's own (← back, the conversations, {bati}, Bluena) with the tabs under it — no page header above */}
       <div className={tab === 'dachi' ? 'hidden' : 'relative flex min-h-0 flex-1 flex-col'} data-testid="bati-place">
         <Shell first={kindOf(params.get('kind'))} onBack={back} banner={banner} onDevice={openDevice} open={(params.get('thread') && !dachiLink) || params.get('job') ? { thread: 'bati', day: params.get('day') ?? undefined, at: params.get('at') ?? undefined, job: params.get('job') ?? undefined } : undefined} />
