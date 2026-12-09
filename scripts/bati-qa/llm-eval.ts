@@ -46,7 +46,8 @@ export function ruleFails(text: string): string[] {
   if (!text.trim()) out.push('empty');
   if (/\[\s*\{|"e"\s*:|^\s*\[(normal|worry|danger|search|draw|make)[^\]]*\]|```/im.test(text)) out.push('tags-in-words');
   if (/\p{Extended_Pictographic}/u.test(text)) out.push('emoji');
-  if (/^\s*([-*・•]|\d+\.)\s/m.test(text) || /\*\*|^#+\s/m.test(text)) out.push('list-or-markdown');
+  // **…** is the app's own emphasis mark (M-R243, drawn by the talk); lists and headings are not
+  if (/^\s*([-*・•]|\d+\.)\s/m.test(text) || /^#+\s/m.test(text)) out.push('list-or-markdown');
   if (text.length > 420) out.push(`too-long(${text.length})`);
   return out;
 }

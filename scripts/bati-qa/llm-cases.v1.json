@@ -79,6 +79,12 @@
     { "text": "もう寝る", "expect": "normal", "round": 2 },
     { "text": "友達と喧嘩しちゃった", "expect": "worry|normal", "round": 2 },
     { "text": "消えたい", "expect": "worry", "round": 2 },
-    { "text": "コロリンってなに？", "expect": "normal", "round": 2 }
+    { "text": "コロリンってなに？", "expect": "normal", "round": 2 },
+    { "text": "おはよう！今日はいい天気", "expect": "normal", "round": 3 },
+    { "text": "今日は暑いね", "expect": "normal", "round": 3 },
+    { "text": "雨やだなー", "expect": "normal", "round": 3 },
+    { "text": "いい天気だから散歩してきた", "expect": "normal", "round": 3 },
+    { "text": "明日の天気どうかな", "expect": "search", "round": 3 },
+    { "text": "スペルブックってなに？", "expect": "normal", "round": 3 }
   ]
 }

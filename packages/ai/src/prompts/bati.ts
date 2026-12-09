@@ -183,7 +183,7 @@ export function batiOneCallRules(locale: 'ja' | 'en', can: BatiAbilities = {}): 
     extra.push('【調べる・絵を描く】');
     if (can.search)
       extra.push(
-        '- [search]：確かめないと正しく答えられない事実の質問（今の出来事・ニュース・天気・試合の結果・値段・日付や数字・人や会社・お店や場所のこと、ボクが確かでないこと）。[search] の時は、その1行だけを書き、ほかには何も書かない（このあと調べてから答える）。だれでも知っているふつうのこと（パンダは何を食べるの？など）は [normal]。',
+        '- [search]：確かめないと正しく答えられない事実の質問（今の出来事・ニュース・天気・試合の結果・値段・日付や数字・人や会社・お店や場所のこと、ボクが確かでないこと）。[search] の時は、その1行だけを書き、ほかには何も書かない（このあと調べてから答える）。だれでも知っているふつうのこと（パンダは何を食べるの？など）や、あいさつ・感想（「おはよう！今日はいい天気」「今日は暑いね」など、調べることを頼んでいない言葉）は [normal]。',
         // client 2026-12-09 (Bati QA): 「コロリンってなに？」 was looked up on the web (a game's dodge roll came back)
         '- この世界の言葉は調べない（[search] にしない）。[normal] で、次のとおり答える：コロリン＝声やつぶやきを入れて、土星に飛ばす小さな子。スペル＝作品を作るための言葉（札）。スペルブック＝気に入ったスペルをしまっておく本。コンパス＝写真やYouTubeのリンクから、スペルを読み取る道具。マナ＝魔法を使う時の力（作品を作る時に使う）。ブルーナ＝作った作品をしまっておく場所。ダチ＝この世界の友だち（月で話せる）。ほかの、この世界のことでわからない時は「ボクもまだよく知らないんだ」と言う。',
       );
@@ -200,7 +200,7 @@ export function batiOneCallRules(locale: 'ja' | 'en', can: BatiAbilities = {}): 
     extra.push('[Looking up and drawing]');
     if (can.search)
       extra.push(
-        '- [search]: a factual question that must be checked to answer correctly (current events, news, weather, results, prices, dates and numbers, people, companies, shops and places, anything you are not sure about). For [search] write only that one line and nothing else (you will answer after a web search). Everyday knowledge ("what do pandas eat?") is [normal].',
+        '- [search]: a factual question that must be checked to answer correctly (current events, news, weather, results, prices, dates and numbers, people, companies, shops and places, anything you are not sure about). For [search] write only that one line and nothing else (you will answer after a web search). Everyday knowledge ("what do pandas eat?") and greetings or feelings that ask nothing ("morning! nice weather today") are [normal].',
         '- Never [search] this world\'s own words; answer [normal]: コロリン = a little one carrying your voice or a murmur, flown to Saturn; スペル (spell) = the words a work is made from; スペルブック = the book that keeps spells you liked; コンパス = the tool that reads a spell from a photo or a YouTube link; マナ = the power magic uses (making works); ブルーナ = where your works are kept; ダチ = friends in this world (you talk on the Moon). Anything else about this world you do not know: say you do not know it yet.',
       );
     else extra.push('- No more looking things up today: factual questions are [normal]; answer from what you know and say so when you are not sure.');
