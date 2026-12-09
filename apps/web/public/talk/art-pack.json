@@ -1,0 +1,1003 @@
+{
+ "note": "talk art pack (scripts/talk-pack/build.py); anchor = [x, y] of the image used as its point; blend screen = painted on black, add it with mix-blend-mode: screen",
+ "items": [
+  {
+   "id": "sfx/ink-don",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ドン",
+   "file": "/talk/sfx/ink-don.webp",
+   "size": [
+    850,
+    482
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-don",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ドン",
+   "file": "/talk/sfx/magic-don.webp",
+   "size": [
+    872,
+    559
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-dodon",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ドドン",
+   "file": "/talk/sfx/ink-dodon.webp",
+   "size": [
+    860,
+    413
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-dodon",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ドドン",
+   "file": "/talk/sfx/magic-dodon.webp",
+   "size": [
+    875,
+    407
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-gogogo",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ゴゴゴ",
+   "file": "/talk/sfx/ink-gogogo.webp",
+   "size": [
+    900,
+    417
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-gogogo",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ゴゴゴ",
+   "file": "/talk/sfx/magic-gogogo.webp",
+   "size": [
+    900,
+    329
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-babaan",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ババーン",
+   "file": "/talk/sfx/ink-babaan.webp",
+   "size": [
+    900,
+    359
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-babaan",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ババーン",
+   "file": "/talk/sfx/magic-babaan.webp",
+   "size": [
+    900,
+    262
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-kiraan",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "キラーン",
+   "file": "/talk/sfx/ink-kiraan.webp",
+   "size": [
+    900,
+    415
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-kiraan",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "キラーン",
+   "file": "/talk/sfx/magic-kiraan.webp",
+   "size": [
+    900,
+    351
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-zukoo",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ズコー",
+   "file": "/talk/sfx/ink-zukoo.webp",
+   "size": [
+    900,
+    406
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-zukoo",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ズコー",
+   "file": "/talk/sfx/magic-zukoo.webp",
+   "size": [
+    900,
+    328
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-gaan",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ガーン",
+   "file": "/talk/sfx/ink-gaan.webp",
+   "size": [
+    900,
+    445
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-gaan",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ガーン",
+   "file": "/talk/sfx/magic-gaan.webp",
+   "size": [
+    900,
+    391
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-doki",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ドキッ",
+   "file": "/talk/sfx/ink-doki.webp",
+   "size": [
+    717,
+    433
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-doki",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ドキッ",
+   "file": "/talk/sfx/magic-doki.webp",
+   "size": [
+    900,
+    455
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-wakuwaku",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ワクワク",
+   "file": "/talk/sfx/ink-wakuwaku.webp",
+   "size": [
+    900,
+    361
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-wakuwaku",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ワクワク",
+   "file": "/talk/sfx/magic-wakuwaku.webp",
+   "size": [
+    900,
+    304
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-shiin",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "シーン",
+   "file": "/talk/sfx/ink-shiin.webp",
+   "size": [
+    900,
+    394
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-shiin",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "シーン",
+   "file": "/talk/sfx/magic-shiin.webp",
+   "size": [
+    900,
+    359
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-zawazawa",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ザワザワ",
+   "file": "/talk/sfx/ink-zawazawa.webp",
+   "size": [
+    900,
+    323
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-zawazawa",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ザワザワ",
+   "file": "/talk/sfx/magic-zawazawa.webp",
+   "size": [
+    900,
+    394
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-pachipachi",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "パチパチ",
+   "file": "/talk/sfx/ink-pachipachi.webp",
+   "size": [
+    900,
+    391
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-pachipachi",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "パチパチ",
+   "file": "/talk/sfx/magic-pachipachi.webp",
+   "size": [
+    900,
+    281
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-do",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ドッ",
+   "file": "/talk/sfx/ink-do.webp",
+   "size": [
+    731,
+    506
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-do",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ドッ",
+   "file": "/talk/sfx/magic-do.webp",
+   "size": [
+    664,
+    526
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-hyuu",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ヒュー",
+   "file": "/talk/sfx/ink-hyuu.webp",
+   "size": [
+    900,
+    411
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-hyuu",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ヒュー",
+   "file": "/talk/sfx/magic-hyuu.webp",
+   "size": [
+    880,
+    361
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-pikaan",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ピカーン",
+   "file": "/talk/sfx/ink-pikaan.webp",
+   "size": [
+    900,
+    318
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-pikaan",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ピカーン",
+   "file": "/talk/sfx/magic-pikaan.webp",
+   "size": [
+    900,
+    302
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-jaan",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ジャーン",
+   "file": "/talk/sfx/ink-jaan.webp",
+   "size": [
+    900,
+    393
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-jaan",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ジャーン",
+   "file": "/talk/sfx/magic-jaan.webp",
+   "size": [
+    900,
+    364
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-mogumogu",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "もぐもぐ",
+   "file": "/talk/sfx/ink-mogumogu.webp",
+   "size": [
+    839,
+    335
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-mogumogu",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "もぐもぐ",
+   "file": "/talk/sfx/magic-mogumogu.webp",
+   "size": [
+    825,
+    303
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-suyaa",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "スヤァ",
+   "file": "/talk/sfx/ink-suyaa.webp",
+   "size": [
+    900,
+    448
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-suyaa",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "スヤァ",
+   "file": "/talk/sfx/magic-suyaa.webp",
+   "size": [
+    831,
+    317
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-muki",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ムキッ",
+   "file": "/talk/sfx/ink-muki.webp",
+   "size": [
+    870,
+    465
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-muki",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ムキッ",
+   "file": "/talk/sfx/magic-muki.webp",
+   "size": [
+    900,
+    418
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "sfx/ink-zowa",
+   "kind": "sfx",
+   "style": "ink",
+   "text": "ゾワッ",
+   "file": "/talk/sfx/ink-zowa.webp",
+   "size": [
+    900,
+    452
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "sfx/magic-zowa",
+   "kind": "sfx",
+   "style": "magic",
+   "text": "ゾワッ",
+   "file": "/talk/sfx/magic-zowa.webp",
+   "size": [
+    900,
+    417
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "marks/focus-burst",
+   "kind": "mark",
+   "file": "/talk/sfx/mark-focus-burst.webp",
+   "size": [
+    720,
+    720
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "marks/heart-pop",
+   "kind": "mark",
+   "file": "/talk/sfx/mark-heart-pop.webp",
+   "size": [
+    480,
+    370
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "marks/exclaim",
+   "kind": "mark",
+   "file": "/talk/sfx/mark-exclaim.webp",
+   "size": [
+    299,
+    480
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "marks/question",
+   "kind": "mark",
+   "file": "/talk/sfx/mark-question.webp",
+   "size": [
+    442,
+    480
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "marks/sparkles",
+   "kind": "mark",
+   "file": "/talk/sfx/mark-sparkles.webp",
+   "size": [
+    423,
+    480
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal"
+  },
+  {
+   "id": "poses/kimorin/laugh",
+   "kind": "pose",
+   "who": "kimorin",
+   "pose": "laugh",
+   "file": "/talk/poses/kimorin/laugh.webp",
+   "size": [
+    682,
+    900
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/kimorin/shock",
+   "kind": "pose",
+   "who": "kimorin",
+   "pose": "shock",
+   "file": "/talk/poses/kimorin/shock.webp",
+   "size": [
+    936,
+    900
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/kimorin/facepalm",
+   "kind": "pose",
+   "who": "kimorin",
+   "pose": "facepalm",
+   "file": "/talk/poses/kimorin/facepalm.webp",
+   "size": [
+    750,
+    900
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/kimorin/thumbsup",
+   "kind": "pose",
+   "who": "kimorin",
+   "pose": "thumbsup",
+   "file": "/talk/poses/kimorin/thumbsup.webp",
+   "size": [
+    682,
+    900
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/kimorin/shy",
+   "kind": "pose",
+   "who": "kimorin",
+   "pose": "shy",
+   "file": "/talk/poses/kimorin/shy.webp",
+   "size": [
+    655,
+    900
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/kimorin/point",
+   "kind": "pose",
+   "who": "kimorin",
+   "pose": "point",
+   "file": "/talk/poses/kimorin/point.webp",
+   "size": [
+    679,
+    900
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/mikie/laugh",
+   "kind": "pose",
+   "who": "mikie",
+   "pose": "laugh",
+   "file": "/talk/poses/mikie/laugh.webp",
+   "size": [
+    651,
+    1021
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/mikie/shock",
+   "kind": "pose",
+   "who": "mikie",
+   "pose": "shock",
+   "file": "/talk/poses/mikie/shock.webp",
+   "size": [
+    608,
+    1021
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/mikie/facepalm",
+   "kind": "pose",
+   "who": "mikie",
+   "pose": "facepalm",
+   "file": "/talk/poses/mikie/facepalm.webp",
+   "size": [
+    621,
+    1021
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/mikie/thumbsup",
+   "kind": "pose",
+   "who": "mikie",
+   "pose": "thumbsup",
+   "file": "/talk/poses/mikie/thumbsup.webp",
+   "size": [
+    637,
+    1021
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/mikie/shy",
+   "kind": "pose",
+   "who": "mikie",
+   "pose": "shy",
+   "file": "/talk/poses/mikie/shy.webp",
+   "size": [
+    670,
+    1021
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/mikie/point",
+   "kind": "pose",
+   "who": "mikie",
+   "pose": "point",
+   "file": "/talk/poses/mikie/point.webp",
+   "size": [
+    706,
+    1021
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/misako/laugh",
+   "kind": "pose",
+   "who": "misako",
+   "pose": "laugh",
+   "file": "/talk/poses/misako/laugh.webp",
+   "size": [
+    346,
+    1021
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/misako/shock",
+   "kind": "pose",
+   "who": "misako",
+   "pose": "shock",
+   "file": "/talk/poses/misako/shock.webp",
+   "size": [
+    461,
+    1021
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/misako/facepalm",
+   "kind": "pose",
+   "who": "misako",
+   "pose": "facepalm",
+   "file": "/talk/poses/misako/facepalm.webp",
+   "size": [
+    401,
+    1021
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/misako/thumbsup",
+   "kind": "pose",
+   "who": "misako",
+   "pose": "thumbsup",
+   "file": "/talk/poses/misako/thumbsup.webp",
+   "size": [
+    367,
+    1021
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/misako/shy",
+   "kind": "pose",
+   "who": "misako",
+   "pose": "shy",
+   "file": "/talk/poses/misako/shy.webp",
+   "size": [
+    298,
+    1021
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  },
+  {
+   "id": "poses/misako/point",
+   "kind": "pose",
+   "who": "misako",
+   "pose": "point",
+   "file": "/talk/poses/misako/point.webp",
+   "size": [
+    593,
+    1021
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "baseline": "feet"
+  }
+ ]
+}

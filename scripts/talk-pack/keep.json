@@ -3,5 +3,9 @@
  "sfx": ["don", "dodon", "gogogo", "babaan", "kiraan", "zukoo", "gaan", "doki", "wakuwaku", "shiin", "zawazawa", "pachipachi", "do", "hyuu", "pikaan", "jaan", "mogumogu", "suyaa", "muki", "zowa"],
  "drop": [],
  "marks": ["focus-burst", "heart-pop", "exclaim", "question", "sparkles"],
- "poses": {}
+ "poses": {
+  "kimorin": ["laugh", "shock", "facepalm", "thumbsup", "shy", "point"],
+  "mikie": ["laugh", "shock", "facepalm", "thumbsup", "shy", "point"],
+  "misako": ["laugh", "shock", "facepalm", "thumbsup", "shy", "point"]
+ }
 }

@@ -107,6 +107,9 @@ def main() -> None:
     for who, poses in KEEP.get('poses', {}).items():
         for pid in poses:
             src = os.path.join(SRC, 'poses', who, f'{pid}.png')
+            again = os.path.join(SRC, 'poses', who, f'{pid}-c.png')
+            if os.path.exists(again):
+                src = again
             if not os.path.exists(src):
                 print('missing cut', src, file=sys.stderr)
                 continue
