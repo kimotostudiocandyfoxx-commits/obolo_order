@@ -2673,6 +2673,454 @@
   {
    "name": "v1p-r2-saturn-p-m-sequin--e-yellow",
    "src": "design/cast/look-v1plus/r2-saturn-p-m-sequin--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-flamingo--b-orange",
+   "src": "design/cast/look-v1plus/mercury-p-m-flamingo--b-orange.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-flamingo--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-m-flamingo--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-boombox--b-orange",
+   "src": "design/cast/look-v1plus/mercury-p-m-boombox--b-orange.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-boombox--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-m-boombox--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-floatuke--b-orange",
+   "src": "design/cast/look-v1plus/mercury-p-m-floatuke--b-orange.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-floatuke--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-m-floatuke--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-megaphone--b-orange",
+   "src": "design/cast/look-v1plus/mercury-p-m-megaphone--b-orange.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-megaphone--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-m-megaphone--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-okamochi--b-orange",
+   "src": "design/cast/look-v1plus/mercury-p-m-okamochi--b-orange.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-okamochi--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-m-okamochi--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-watermelon--b-orange",
+   "src": "design/cast/look-v1plus/mercury-p-m-watermelon--b-orange.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-watermelon--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-m-watermelon--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-brainfreeze--b-orange",
+   "src": "design/cast/look-v1plus/mercury-p-m-brainfreeze--b-orange.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-brainfreeze--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-m-brainfreeze--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-seasick--b-orange",
+   "src": "design/cast/look-v1plus/mercury-p-m-seasick--b-orange.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-m-seasick--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-m-seasick--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-bighat--c-sky",
+   "src": "design/cast/look-v1plus/mercury-p-f-bighat--c-sky.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-bighat--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-f-bighat--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-donutring--c-sky",
+   "src": "design/cast/look-v1plus/mercury-p-f-donutring--c-sky.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-donutring--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-f-donutring--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-crabclaw--c-sky",
+   "src": "design/cast/look-v1plus/mercury-p-f-crabclaw--c-sky.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-crabclaw--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-f-crabclaw--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-conch--c-sky",
+   "src": "design/cast/look-v1plus/mercury-p-f-conch--c-sky.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-conch--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-f-conch--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-brainfreeze--c-sky",
+   "src": "design/cast/look-v1plus/mercury-p-f-brainfreeze--c-sky.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-brainfreeze--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-f-brainfreeze--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-seasick--c-sky",
+   "src": "design/cast/look-v1plus/mercury-p-f-seasick--c-sky.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-seasick--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-f-seasick--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-ukulele--c-sky",
+   "src": "design/cast/look-v1plus/mercury-p-f-ukulele--c-sky.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-ukulele--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-f-ukulele--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-sunscreen--c-sky",
+   "src": "design/cast/look-v1plus/mercury-p-f-sunscreen--c-sky.jpg"
+  },
+  {
+   "name": "v1p-mercury-p-f-sunscreen--e-yellow",
+   "src": "design/cast/look-v1plus/mercury-p-f-sunscreen--e-yellow.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-antenna--b-pink",
+   "src": "design/cast/look-v1plus/venus-p-m-antenna--b-pink.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-antenna--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-m-antenna--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-bouquet--b-pink",
+   "src": "design/cast/look-v1plus/venus-p-m-bouquet--b-pink.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-bouquet--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-m-bouquet--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-noaddress--b-pink",
+   "src": "design/cast/look-v1plus/venus-p-m-noaddress--b-pink.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-noaddress--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-m-noaddress--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-heartcushion--b-pink",
+   "src": "design/cast/look-v1plus/venus-p-m-heartcushion--b-pink.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-heartcushion--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-m-heartcushion--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-radiodance--b-pink",
+   "src": "design/cast/look-v1plus/venus-p-m-radiodance--b-pink.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-radiodance--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-m-radiodance--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-postcards--b-pink",
+   "src": "design/cast/look-v1plus/venus-p-m-postcards--b-pink.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-postcards--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-m-postcards--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-longpoem--b-pink",
+   "src": "design/cast/look-v1plus/venus-p-m-longpoem--b-pink.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-longpoem--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-m-longpoem--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-voicecrack--b-pink",
+   "src": "design/cast/look-v1plus/venus-p-m-voicecrack--b-pink.jpg"
+  },
+  {
+   "name": "v1p-venus-p-m-voicecrack--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-m-voicecrack--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-antenna--c-purple",
+   "src": "design/cast/look-v1plus/venus-p-f-antenna--c-purple.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-antenna--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-f-antenna--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-bigletter--c-purple",
+   "src": "design/cast/look-v1plus/venus-p-f-bigletter--c-purple.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-bigletter--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-f-bigletter--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-teddy--c-purple",
+   "src": "design/cast/look-v1plus/venus-p-f-teddy--c-purple.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-teddy--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-f-teddy--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-voicecrack--c-purple",
+   "src": "design/cast/look-v1plus/venus-p-f-voicecrack--c-purple.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-voicecrack--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-f-voicecrack--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-postcards--c-purple",
+   "src": "design/cast/look-v1plus/venus-p-f-postcards--c-purple.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-postcards--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-f-postcards--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-cloudcushion--c-purple",
+   "src": "design/cast/look-v1plus/venus-p-f-cloudcushion--c-purple.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-cloudcushion--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-f-cloudcushion--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-heartbag--c-purple",
+   "src": "design/cast/look-v1plus/venus-p-f-heartbag--c-purple.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-heartbag--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-f-heartbag--e-sky.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-retroradio--c-purple",
+   "src": "design/cast/look-v1plus/venus-p-f-retroradio--c-purple.jpg"
+  },
+  {
+   "name": "v1p-venus-p-f-retroradio--e-sky",
+   "src": "design/cast/look-v1plus/venus-p-f-retroradio--e-sky.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-camel--b-red",
+   "src": "design/cast/look-v1plus/mars-p-m-camel--b-red.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-camel--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-m-camel--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-clapper--b-red",
+   "src": "design/cast/look-v1plus/mars-p-m-clapper--b-red.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-clapper--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-m-clapper--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-director--b-red",
+   "src": "design/cast/look-v1plus/mars-p-m-director--b-red.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-director--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-m-director--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-filmreel--b-red",
+   "src": "design/cast/look-v1plus/mars-p-m-filmreel--b-red.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-filmreel--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-m-filmreel--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-horror--b-red",
+   "src": "design/cast/look-v1plus/mars-p-m-horror--b-red.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-horror--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-m-horror--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-trophy--b-red",
+   "src": "design/cast/look-v1plus/mars-p-m-trophy--b-red.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-trophy--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-m-trophy--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-villain--b-red",
+   "src": "design/cast/look-v1plus/mars-p-m-villain--b-red.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-villain--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-m-villain--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-hotdogs--b-red",
+   "src": "design/cast/look-v1plus/mars-p-m-hotdogs--b-red.jpg"
+  },
+  {
+   "name": "v1p-mars-p-m-hotdogs--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-m-hotdogs--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-kaijuhood--c-orange",
+   "src": "design/cast/look-v1plus/mars-p-f-kaijuhood--c-orange.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-kaijuhood--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-f-kaijuhood--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-camelplush--c-orange",
+   "src": "design/cast/look-v1plus/mars-p-f-camelplush--c-orange.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-camelplush--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-f-camelplush--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-director--c-orange",
+   "src": "design/cast/look-v1plus/mars-p-f-director--c-orange.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-director--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-f-director--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-glasses3d--c-orange",
+   "src": "design/cast/look-v1plus/mars-p-f-glasses3d--c-orange.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-glasses3d--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-f-glasses3d--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-horror--c-orange",
+   "src": "design/cast/look-v1plus/mars-p-f-horror--c-orange.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-horror--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-f-horror--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-redcarpet--c-orange",
+   "src": "design/cast/look-v1plus/mars-p-f-redcarpet--c-orange.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-redcarpet--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-f-redcarpet--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-snacktray--c-orange",
+   "src": "design/cast/look-v1plus/mars-p-f-snacktray--c-orange.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-snacktray--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-f-snacktray--e-purple.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-trophy--c-orange",
+   "src": "design/cast/look-v1plus/mars-p-f-trophy--c-orange.jpg"
+  },
+  {
+   "name": "v1p-mars-p-f-trophy--e-purple",
+   "src": "design/cast/look-v1plus/mars-p-f-trophy--e-purple.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-butterflycape--b-green",
+   "src": "design/cast/look-v1plus/jupiter-p-m-butterflycape--b-green.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-butterflycape--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-m-butterflycape--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-candyapple--b-green",
+   "src": "design/cast/look-v1plus/jupiter-p-m-candyapple--b-green.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-candyapple--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-m-candyapple--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-goldfish--b-green",
+   "src": "design/cast/look-v1plus/jupiter-p-m-goldfish--b-green.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-goldfish--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-m-goldfish--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-lantern--b-green",
+   "src": "design/cast/look-v1plus/jupiter-p-m-lantern--b-green.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-lantern--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-m-lantern--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-taiko--b-green",
+   "src": "design/cast/look-v1plus/jupiter-p-m-taiko--b-green.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-taiko--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-m-taiko--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-yatai--b-green",
+   "src": "design/cast/look-v1plus/jupiter-p-m-yatai--b-green.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-yatai--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-m-yatai--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-foxmask--b-green",
+   "src": "design/cast/look-v1plus/jupiter-p-m-foxmask--b-green.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-foxmask--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-m-foxmask--e-orange.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-bonodori--b-green",
+   "src": "design/cast/look-v1plus/jupiter-p-m-bonodori--b-green.jpg"
+  },
+  {
+   "name": "v1p-jupiter-p-m-bonodori--e-orange",
+   "src": "design/cast/look-v1plus/jupiter-p-m-bonodori--e-orange.jpg"
   }
  ]
 }
