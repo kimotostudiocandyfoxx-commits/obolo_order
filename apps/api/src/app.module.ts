@@ -63,6 +63,7 @@ import { SpellBookService } from './moon/spell-book.service';
 import { BatiTalksPurgeController, RoomsController } from './moon/rooms.controller';
 import { RoomsService } from './moon/rooms.service';
 import { TalksService } from './moon/talks.service';
+import { TalksPurgeService } from './moon/talks-purge.service';
 import { MoonCompassService } from './moon/moon-compass.service';
 import { CraftController } from './craft/craft.controller';
 import { GameService } from './craft/game.service';
@@ -272,6 +273,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     SpellBookService,
     RoomsService,
     TalksService,
+    TalksPurgeService,
     MoonCompassService,
     NovelService,
     GameService,
