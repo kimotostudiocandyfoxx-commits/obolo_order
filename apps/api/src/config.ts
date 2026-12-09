@@ -111,8 +111,9 @@ const Env = z.object({
   /** client 2026-12-08: the own-look gacha's generation — v2 (shared lookGachaV2.ts) is the default since the client approved it (Seedream 5.0 Flash); LOOK_GEN=v1 goes back to the 2026-12-01 archetypes */
   // client 2026-12-08: v3 (shared lookGachaV3.ts) — the member's animal in every look, looks only (no roles, nothing in
   // the hands), crisp cel shading, a real 4.5-head figure; on trial behind LOOK_GEN=v3 until the client approves it
-  // client 2026-12-09: v1plus — the v1 line made great (shared lookGachaV1plus.ts), on trial until approved
-  LOOK_GEN: z.preprocess((v) => (v === '' ? undefined : v), z.enum(['v1', 'v2', 'v3', 'v1plus']).default('v2')),
+  // client 2026-12-09: v1plus — the v1 line made great (shared lookGachaV1plus.ts); the default since the client
+  // approved it (all 9 planets curated, 8 looks × 2 leans each); LOOK_GEN=v2 goes back to the hood/v2 line
+  LOOK_GEN: z.preprocess((v) => (v === '' ? undefined : v), z.enum(['v1', 'v2', 'v3', 'v1plus']).default('v1plus')),
   /** where its face detector (YuNet 2023mar ONNX, 230 KB) is fetched from once per instance; a local path works too */
   LOOK_SKIN_MODEL_URL: z.string().optional(),
   PLANET_CHIBI_MODEL: z.string().default('alibaba:qwen-image@2.1-turbo'),
