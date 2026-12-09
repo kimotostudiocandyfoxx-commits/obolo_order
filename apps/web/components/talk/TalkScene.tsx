@@ -3,7 +3,7 @@
 import { BubbleFx, BUBBLE_FX_ANIM } from './BubbleFx';
 import type { ChatTextFx, GagFx } from '@/lib/talk/chatFx';
 import { ruleBeats, talkChunks, talkPlain, talkRuns, talkSentences, type TalkMark, type TalkIn, type TalkShape, type MarkedKind, type TalkBeat, type TalkFace, type TalkLook, type TalkMotion, type MiniDial, type MiniVoiceSpec } from '@obolo/shared';
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Figure, TALK_CSS, type FigureState } from './Figure';
 import { AppThreads, HereThreads, type TalkThread } from './TalkThreads';
 import { mangaRuns, type MoodShape, type TypeLevel } from '@/lib/talk/mangaType';
@@ -260,6 +260,8 @@ export function TalkScene({
   thinking,
   greet,
   dancing,
+  waitAct,
+  placePush,
   castBy,
   listening = false,
   place,
@@ -354,6 +356,17 @@ export function TalkScene({
   greet?: { key: string; people: { id: string; spec: MiniVoiceSpec }[] } | null;
   /** client 2026-12-09: {bati} looking something up — his search-magic dance (a looping move) and one small line */
   dancing?: { who: string; line: string } | null;
+  /**
+   * client 2026-12-09 (the long-magic wait v2): one keeping you company while a work is made — `node` drawn around their
+   * figure (props: dumbbells, a baton, a film camera …), `body` the motion of their whole figure (components/atelier/WaitActs)
+   */
+  waitAct?: { who: string; key: string; node: ReactNode; body?: CSSProperties } | null;
+  /**
+   * client 2026-12-09: the camera leans in toward a point of the place (the bowl, while a work is waited for): the place
+   * and its effects grow `k` times around (u, v) of the place picture; the figures and the talk stay; `stage` is laid out
+   * in the leaned-in place
+   */
+  placePush?: { k: number; u: number; v: number } | null;
   /**
    * R11 (client): who is casting (the Moon temple's {bati} starting a making): it sways into the cast and a stream of
    * light flies from it toward the middle of the place (the bowl behind); its move to its cast spot takes half a second
@@ -1057,7 +1070,22 @@ export function TalkScene({
   const heads = ots ? stageTop + stageH * 0.1 : chest ? stageTop - 6 : stageTop + stageH * (row.length ? headAt : 0.16) * (rows.length > 1 && !backRow.length ? 0.5 : 1);
   // the bubbles stack from just above the heads; each at most half the free room tall (a long one scrolls inside)
   const room = Math.max(120, heads - (barH + top + 56) - 48);
-  const staged = stage && cover ? stage({ w, h, top: barH + top, at: (u, v) => ({ x: cover.ox + u * cover.dw - w * 0.04, y: cover.oy + v * cover.dh - h * 0.04 }), scale: cover.dw }) : null;
+  const pushK = placePush && cover ? placePush.k : 1;
+  const pushO = placePush && cover ? { x: cover.ox + placePush.u * cover.dw - w * 0.04, y: cover.oy + placePush.v * cover.dh - h * 0.04 } : { x: 0, y: 0 };
+  const staged =
+    stage && cover
+      ? stage({
+          w,
+          h,
+          top: barH + top,
+          at: (u, v) => {
+            const x = cover.ox + u * cover.dw - w * 0.04;
+            const y = cover.oy + v * cover.dh - h * 0.04;
+            return pushK === 1 ? { x, y } : { x: pushO.x + (x - pushO.x) * pushK, y: pushO.y + (y - pushO.y) * pushK };
+          },
+          scale: cover.dw * pushK,
+        })
+      : null;
   const bubbleBottom = Math.max(h - heads + 8, staged ? h - staged.top + 6 : 0);
   // the camera's side: the one speaking (a group pushes toward them the same way)
   /** R10: a partner standing in the middle of the over-the-shoulder ({bati} before the bowl): its bubbles sit over it */
@@ -1347,6 +1375,8 @@ export function TalkScene({
       {place && (
         <div className="pointer-events-none absolute inset-0" style={{ transformOrigin: `${camO.x}px ${placeCam.oy}px`, transform: liveCam.s !== 1 ? `translateX(${placeCam.tx.toFixed(1)}px) scale(${placeCam.s.toFixed(3)})` : undefined, transition: `transform 1.1s ${ease}` }}>
           <div className="absolute inset-[-4%_-4%_0]" style={{ animation: reduced ? undefined : 'talk-drift 60s ease-in-out infinite alternate' }}>
+            {/* client 2026-12-09: the camera leaning in toward the bowl while a work is waited for (placePush) */}
+            <div className="absolute inset-0" data-place-push={pushK !== 1 ? pushK : undefined} style={{ transformOrigin: cover && placePush ? `${(cover.ox + placePush.u * cover.dw).toFixed(1)}px ${(cover.oy + placePush.v * cover.dh).toFixed(1)}px` : undefined, transform: pushK !== 1 ? `scale(${pushK})` : undefined, transition: `transform 1.6s cubic-bezier(.4,0,.2,1)` }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={place} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: 'center 30%' }} />
             <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.55) 0%,rgba(7,11,36,0) 22%,rgba(7,11,36,0) 62%,rgba(7,11,36,.7) 100%)' }} />
@@ -1355,6 +1385,7 @@ export function TalkScene({
               const { ox, oy, dw, dh } = cover!;
               return placeFx({ at: (u, v) => ({ x: ox + u * dw, y: oy + v * dh }), scale: dw });
             })()}
+            </div>
           </div>
         </div>
       )}
@@ -1533,7 +1564,8 @@ export function TalkScene({
                   ))}
                 </span>
               )}
-              <div className="flex h-full w-full items-end justify-center origin-bottom" style={casting && !reduced ? { animation: 'talk-cast 1.2s ease-in-out infinite' } : dancing?.who === p.id && !g && !past && !reduced ? { animation: 'talk-dance 1.9s ease-in-out infinite', transformOrigin: '50% 85%' } : undefined}>
+              {waitAct?.who === p.id && !g && !past && !casting && dancing?.who !== p.id && <span key={`wait-${waitAct.key}`} className="contents">{waitAct.node}</span>}
+              <div className="flex h-full w-full items-end justify-center origin-bottom" style={casting && !reduced ? { animation: 'talk-cast 1.2s ease-in-out infinite' } : dancing?.who === p.id && !g && !past && !reduced ? { animation: 'talk-dance 1.9s ease-in-out infinite', transformOrigin: '50% 85%' } : waitAct?.who === p.id && !g && !past ? waitAct.body : undefined}>
               <div className="flex h-full items-end justify-center" style={mv?.mirror || ag?.mirror || ag?.turn ? { transform: `${mv?.mirror !== !!ag?.mirror && (mv?.mirror || ag?.mirror) ? 'scaleX(-1) ' : ''}${ag?.turn ? `perspective(700px) rotateY(${ag.turn}deg)` : ''}`.trim() } : undefined}>
               <Figure
                 look={ag?.look ?? (ots && p.self ? (viewLook(p.id, p.views?.back) ?? p.look) : p.look)}

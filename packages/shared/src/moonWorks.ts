@@ -289,6 +289,11 @@ export const MOON_LINES = {
   back: ['よし、作り始めた！　だいたい{n}分。できたころに、このトークに戻ってきてね。', '{n}分くらい、かかりそう。できたら、このトークで見せるね。'],
   backBig: 'これは、ちょっと大物。だいたい{n}分。できたころに、このトークに戻ってきてね。',
   /**
+   * client 2026-12-09 (PROVISIONAL wording): said after the line above — you need not wait in this talk; another talk or
+   * a planet meanwhile, the toast tells when it is done (this replaces R11's "never tempts you elsewhere" for this one line)
+   */
+  away: 'できるまで、ほかのチャットや星に遊びに行っててもいいよ。できたら、ここに知らせるね。',
+  /**
    * R11 (client): before anything that spends mana — a vague ask gets one question (a few ideas inside the sentence, no
    * chips), a clear one a spell; only a yes in words starts it ({short} = the mana missing)
    */
