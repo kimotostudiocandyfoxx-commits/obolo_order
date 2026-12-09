@@ -3569,6 +3569,22 @@
   {
    "name": "v1p-r2-pluto-p-f-earmuffs--e-blue",
    "src": "design/cast/look-v1plus/r2-pluto-p-f-earmuffs--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-protagonist--b-purple",
+   "src": "design/cast/look-v1plus/pluto-p-m-protagonist--b-purple.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-m-protagonist--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-m-protagonist--e-blue.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-f-bookmarks--c-white",
+   "src": "design/cast/look-v1plus/pluto-p-f-bookmarks--c-white.jpg"
+  },
+  {
+   "name": "v1p-pluto-p-f-bookmarks--e-blue",
+   "src": "design/cast/look-v1plus/pluto-p-f-bookmarks--e-blue.jpg"
   }
  ]
 }
