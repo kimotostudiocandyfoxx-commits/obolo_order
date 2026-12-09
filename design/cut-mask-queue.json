@@ -3553,6 +3553,22 @@
   {
    "name": "v1p-neptune-p-f-swimring--e-green",
    "src": "design/cast/look-v1plus/neptune-p-f-swimring--e-green.jpg"
+  },
+  {
+   "name": "v1p-r2-pluto-p-f-heartbook--c-white",
+   "src": "design/cast/look-v1plus/r2-pluto-p-f-heartbook--c-white.jpg"
+  },
+  {
+   "name": "v1p-r2-pluto-p-f-heartbook--e-blue",
+   "src": "design/cast/look-v1plus/r2-pluto-p-f-heartbook--e-blue.jpg"
+  },
+  {
+   "name": "v1p-r2-pluto-p-f-earmuffs--c-white",
+   "src": "design/cast/look-v1plus/r2-pluto-p-f-earmuffs--c-white.jpg"
+  },
+  {
+   "name": "v1p-r2-pluto-p-f-earmuffs--e-blue",
+   "src": "design/cast/look-v1plus/r2-pluto-p-f-earmuffs--e-blue.jpg"
   }
  ]
 }

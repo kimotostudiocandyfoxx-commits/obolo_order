@@ -62,9 +62,10 @@ def tile(path, caption):
             im = im.crop(bbox)
         im.thumbnail((TW - 8, TH - 44))
         t.paste(im, ((TW - im.size[0]) // 2, TH - 40 - im.size[1]), im)
-        d.text((TW // 2, TH - 22), f"{r[0]:.1f}頭身" if r else "?", fill=(70, 70, 90), font=F_SMALL, anchor="md")
-    if len(caption) > 12:  # a reason: two lines
-        d.text((TW // 2, TH - 38), caption[:12], fill=(30, 30, 50), font=F_SMALL, anchor="md")
+        if len(caption) <= 12:
+            d.text((TW // 2, TH - 22), f"{r[0]:.1f}頭身" if r else "?", fill=(70, 70, 90), font=F_SMALL, anchor="md")
+    if len(caption) > 12:  # a reason: two lines (in place of the head ratio)
+        d.text((TW // 2, TH - 22), caption[:12], fill=(30, 30, 50), font=F_SMALL, anchor="md")
         d.text((TW // 2, TH - 4), caption[12:24], fill=(30, 30, 50), font=F_SMALL, anchor="md")
     else:
         d.text((TW // 2, TH - 4), caption, fill=(30, 30, 50), font=F_SMALL, anchor="md")
