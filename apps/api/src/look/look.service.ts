@@ -17,7 +17,7 @@ import { alreadyStarted } from '../wallet/confirmed';
 import { buddyProfiles, users } from '../db/schema';
 import type { KvStore } from '../infra/kv';
 import type { JobQueue } from '../infra/queue';
-import { BATI_BIRTH_IMAGES, BATI_IMAGES, BUDDY_LLM, CUTOUT_MODEL, IMAGES, KORORIN_IMAGES, KV, LLM, LOOK_IMAGES, QUEUE } from '../infra/tokens';
+import { BATI_BIRTH_IMAGES, BATI_IMAGES, BUDDY_LLM, CUTOUT_MODEL, IMAGES, KORORIN_IMAGES, KV, LLM, LOOK_GACHA_IMAGES, LOOK_IMAGES, QUEUE } from '../infra/tokens';
 import { CONFIG, type AppConfig } from '../config';
 import { activeBati, batiList, columnsOf, keepLook, lookHistory, type BatiRecord } from './batis';
 import { countTry, keepSet, keptOf, keptSet, keptUses, mayPaintSet, pruneKept, restoreSlots, seedFromSlots, SET_TRIES, urlsOf, type LookSet } from './kept';
@@ -208,6 +208,11 @@ export class LookService {
     @Optional() private readonly ships?: MercuryShipService,
     /** client 2026-12-06 (火星を GPT で): the member's Mars rider, painted once for the look confirmed on day 2 */
     @Optional() private readonly riders?: MarsRiderService,
+    /**
+     * client 2026-12-10: the back of a full-body gacha look (Seedream 5.0 Flash, ≈¥2.9 once per look): the 4B model of the
+     * Neo backs dropped the long coats and capes (2 of 3 in design/cast/back-check); the Neo portraits keep LOOK_MODEL
+     */
+    @Optional() @Inject(LOOK_GACHA_IMAGES) private readonly gachaPainter?: ImageProvider,
   ) {
     this.queue.register('bati.lines', ({ userId, batiId }) => this.writeLines(userId, batiId));
     this.queue.register('bati.paint', ({ userId, origin }) => this.paintBati(userId, origin).then(() => undefined));
@@ -1485,7 +1490,8 @@ export class LookService {
     await this.tagLookJob(u, u.avatarUrl);
     const key = await chooseKey(png);
     // client 2026-12-10: the back of a full-body look (the gacha's) keeps its exact outfit, not the Neo hood and cloak
-    const img = await this.looks.generate((await isFullBodyFigure(png)) ? BACK_FULL_PROMPT(key) : BACK_PROMPT(key), 21, [await onKey(png, key)]);
+    const full = await isFullBodyFigure(png);
+    const img = await (full ? (this.gachaPainter ?? this.looks) : this.looks).generate(full ? BACK_FULL_PROMPT(key) : BACK_PROMPT(key), 21, [await onKey(png, key)]);
     // client 2026-11-27: the shared cut-out, checked and retried; a back no try cut cleanly is not kept — the back of
     // before stays for its own look only, the app shows the talk cast's back (Me.lookBack is null), and it is recorded
     const cut = await this.cutOrNothing(img, 1024, key, `back view of ${userId}`);
