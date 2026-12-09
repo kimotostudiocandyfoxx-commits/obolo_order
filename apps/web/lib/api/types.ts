@@ -515,6 +515,10 @@ export interface Api {
   /** client 2026-12-09: the Moon DJ booth's mode and finished lessons, kept per member */
   djBooth(): Promise<DjBoothPrefsWire>;
   saveDjBooth(p: DjBoothPrefsWire): Promise<DjBoothPrefsWire>;
+  /** client 2026-12-09: 〔データをうけとる〕 — the member's own data as JSON (GET /me/export) */
+  exportData(): Promise<Record<string, unknown>>;
+  /** client 2026-12-09: 〔アカウントをけす〕 — the second step sends the word 「けす」 (POST /me/delete) */
+  deleteAccount(confirm: 'けす'): Promise<{ deleted: true; subscriptionCancelled: boolean }>;
   /** after POST /media/video */
   keepMarsVideo(body: MarsBackstageBody): Promise<MarsBackstageVideo>;
   removeMarsVideo(id: string): Promise<void>;

@@ -236,6 +236,32 @@ export class MediaService {
     await Promise.all(holdersOf(this.backends, m.storage, m.moveState).map((b) => b.delete(m.key).catch(() => undefined)));
   }
 
+  /**
+   * client 2026-12-09 (アカウントをけす): every file the member owns — the rows marked deleted (bytes dropped) and the
+   * stored objects removed from R2 / Bunny, in pages. Returns how many files went.
+   */
+  async removeAllOf(userId: string, page = 200): Promise<number> {
+    let total = 0;
+    for (;;) {
+      const rows = await this.db.write
+        .select({ id: mediaObjects.id })
+        .from(mediaObjects)
+        .where(and(eq(mediaObjects.userId, userId), isNull(mediaObjects.deletedAt)))
+        .limit(page);
+      if (!rows.length) break;
+      const gone = await this.db.write
+        .update(mediaObjects)
+        .set({ deletedAt: new Date(), data: null })
+        .where(inArray(mediaObjects.id, rows.map((r) => r.id)))
+        .returning({ key: mediaObjects.key, storage: mediaObjects.storage, moveState: mediaObjects.moveState });
+      await Promise.all(gone.flatMap((m) => holdersOf(this.backends, m.storage, m.moveState).map((b) => b.delete(m.key).catch(() => undefined))));
+      total += gone.length;
+      if (rows.length < page) break;
+    }
+    await this.db.write.update(users).set({ storageUsageBytes: 0 }).where(eq(users.id, userId));
+    return total;
+  }
+
   /** The bytes of one of the user's own generated audio files, found by its URL (e.g. an instrumental to sing over). */
   async audioByUrl(userId: string, url: string): Promise<Buffer | null> {
     const [m] = await this.db.write

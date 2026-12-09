@@ -1,4 +1,4 @@
-import { changeRequest, isStorageAsk, isStorageCancel, songTitleTalk, artTitleTalk, voiceTuneTalk, VOICE_TUNE_DEFAULT, SPELL_TOOL_MEMORY_EMPTY, type SpellToolMemory } from '@obolo/shared';
+import { changeRequest, isSettingsAsk, isStorageAsk, isStorageCancel, songTitleTalk, artTitleTalk, voiceTuneTalk, VOICE_TUNE_DEFAULT, SPELL_TOOL_MEMORY_EMPTY, type SpellToolMemory } from '@obolo/shared';
 import { detectOpen } from '@/lib/bluena/find';
 import { fxVoiceIntent, type FxSettings } from '@/lib/talk/chatFx';
 import type { AtelierKind } from '@/lib/atelier/unlock';
@@ -48,6 +48,7 @@ export type RouteState = {
 export type Route =
   | { to: 'fx'; change: Partial<FxSettings> }
   | { to: 'storage'; cancel?: boolean }
+  | { to: 'settings' }
   | { to: 'voiceTune' }
   | { to: 'tool'; do: string }
   | { to: 'dropSpell'; switchTo?: AtelierKind }
@@ -120,6 +121,7 @@ export function routeOf(raw: string, s: RouteState = {}): Route {
   // sendOn
   if (isStorageCancel(text)) return { to: 'storage', cancel: true };
   if (isStorageAsk(text)) return { to: 'storage' };
+  if (isSettingsAsk(text)) return { to: 'settings' };
   const inTune = !!(p && 'voiceTune' in p);
   const songOnTable = !!(p && 'plan' in p) || s.last === 'song';
   if (voiceTuneTalk(text, VOICE_TUNE_DEFAULT, inTune) || voiceTuneTalk(text, { key: 0, speed: 1.4, tune: 0.4, cut: false }, inTune)) {

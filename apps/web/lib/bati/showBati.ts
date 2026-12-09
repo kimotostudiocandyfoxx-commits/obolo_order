@@ -117,6 +117,7 @@ export function canOf(r: ShowReg): ShowDo[] {
     if (r.chat?.members) can.push('members');
     if (r.chat?.invite) can.push('invite');
     if (r.chat?.voice) can.push('voice');
+    can.push('settings');
     return can;
   }
   const can: ShowDo[] = ['mood', 'time', 'volume'];
@@ -273,6 +274,9 @@ export function runShowCmd(cmd: ShowCmd): boolean {
     case 'invite':
     case 'voice':
       return false;
+    case 'settings':
+      if (typeof window !== 'undefined') window.location.assign('/settings');
+      return true;
   }
 }
 
@@ -299,6 +303,9 @@ function runChatCmd(r: ShowReg, cmd: ShowCmd): boolean {
       return c.invite ? (c.invite(), true) : false;
     case 'voice':
       return c.voice ? (c.voice(), true) : false;
+    case 'settings':
+      if (typeof window !== 'undefined') window.location.assign('/settings');
+      return true;
     default:
       return false;
   }

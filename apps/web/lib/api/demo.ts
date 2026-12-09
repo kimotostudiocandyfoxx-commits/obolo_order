@@ -3035,6 +3035,13 @@ export class DemoApi implements Api {
 
   /** client 2026-12-09: the Moon DJ booth's prefs (the demo keeps them in memory: lessons may start fresh each visit) */
   private djPrefs: DjBoothPrefsWire | null = null;
+  /** client 2026-12-09: the demo's own data (nothing on a server) and a pretend deletion */
+  async exportData(): Promise<Record<string, unknown>> {
+    return { format: 'obolo-export-1', exportedAt: new Date().toISOString(), profile: { displayName: 'デモ' }, note: 'デモでは、サーバーにデータはありません' };
+  }
+  async deleteAccount(_confirm: 'けす') {
+    return { deleted: true as const, subscriptionCancelled: false };
+  }
   async djBooth(): Promise<DjBoothPrefsWire> {
     return this.djPrefs ?? { mode: 'easy' as const, done: [] };
   }

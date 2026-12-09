@@ -745,6 +745,12 @@ export class HttpApi implements Api {
   saveDjBooth(p: Parameters<Api['saveDjBooth']>[0]) {
     return this.req<Awaited<ReturnType<Api['saveDjBooth']>>>('PUT', '/me/dj-booth', p);
   }
+  exportData() {
+    return this.req<Record<string, unknown>>('GET', '/me/export');
+  }
+  deleteAccount(confirm: 'けす') {
+    return this.req<Awaited<ReturnType<Api['deleteAccount']>>>('POST', '/me/delete', { confirm });
+  }
   marsBackstage() {
     return this.req<Awaited<ReturnType<Api['marsBackstage']>>>('GET', '/mars/backstage');
   }
