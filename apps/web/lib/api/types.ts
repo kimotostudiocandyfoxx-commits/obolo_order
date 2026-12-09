@@ -1,4 +1,4 @@
-import type { WorkScope } from '@obolo/shared';
+import type { TalkReaction, TalkReactionKind, WorkScope } from '@obolo/shared';
 import type { CreateGroupBody, DachiGroupView, UpdateGroupBody } from '@obolo/shared';
 import type { BatiAssistBody, BatiAssistResponse } from '@obolo/shared';
 import type { LinkPreview } from '@obolo/shared';
@@ -408,6 +408,9 @@ export interface Api {
   dachiThreads(): Promise<DachiThreadView[]>;
   /** R10: a page at a time — the newest, or the ones before `before` (oldest first) */
   dachiMessages(thread: string, page?: { before?: string; limit?: number }): Promise<DachiMessageView[]>;
+  /** client 2026-12-09: a talk's quick reactions (拍手 / 爆笑 / びっくり / すき) since a time, and sending one */
+  talkReactions(thread: string, since?: number): Promise<TalkReaction[]>;
+  talkReact(thread: string, r: TalkReactionKind, on?: string): Promise<TalkReaction>;
   /** R10: every ダチ talk, newest first, with its last message */
   dachiHistory(cursor?: string | null): Promise<DachiHistoryPage>;
   /** a voice message (mediaId from uploadVoice, ≤ 60 s) or a Bluena work card; only between dachi */

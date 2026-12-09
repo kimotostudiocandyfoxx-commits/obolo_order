@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { tint } from '@/components/player/controls';
 import { lyricTokens } from '@/lib/player/cypher/stage';
 import { activeQualities } from '@/lib/player/adaptiveQuality';
+import type { Cut } from '@/lib/talk/director';
 import { forcedLyricWay, hashOf, lineStyleFor, lyricSkinOf, lyricWayOf, lyricWaysCss, pickLineStyle, seeded, type LineStyle, type LyricOrnament } from '@/lib/talk/lyricWays';
 
 /**
@@ -138,6 +139,7 @@ export function ChatLyric({
   lineKey,
   gag = true,
   forceStyle,
+  cut,
   testId = 'chat-lyric',
 }: {
   text: string;
@@ -151,12 +153,19 @@ export function ChatLyric({
   /** the line's id (its look is kept; the next lines avoid repeating it) */ lineKey?: string;
   /** ギャグ at つよめ: the SFX word and the comic ornaments */ gag?: boolean;
   /** a fixed look (the lab's catalogue) */ forceStyle?: LineStyle;
+  /** client 2026-12-09: the 演出ディレクター's cut for this line — its typeface, the words' physics, a lit extrusion on the peak words, a reflection in water, the punch word */
+  cut?: Pick<Cut, 'font' | 'physics' | 'extrude' | 'reflect' | 'punch'>;
   testId?: string;
 }) {
   const plain = useMemo(() => talkRuns(text).map((r) => r.t).join(''), [text]);
   const shoutLine = useMemo(() => talkRuns(text).some((r) => r.c === 'shout'), [text]);
   const style = useMemo(() => forceStyle ?? (lineKey ? lineStyleFor(lineKey, { text: plain, beats, shout: shoutLine, speaker, gag }) : pickLineStyle({ text: plain, beats, shout: shoutLine, speaker, gag, rand: seeded(hashOf(plain + (speaker ?? ''))) })), [forceStyle, lineKey, plain, beats, shoutLine, speaker, gag]);
-  const toks = useMemo(() => chatLyricTokens(text, beats, style), [text, beats, style]);
+  const toks = useMemo(() => {
+    const t = chatLyricTokens(text, beats, style);
+    // the director's punch word is a hit too (it gets the line's strong entrance and the extrusion)
+    const p = cut?.punch;
+    return p ? t.map((x) => (!x.hit && (x.text.includes(p) || (p.includes(x.text) && [...x.text].length >= 2)) ? { ...x, hit: true } : x)) : t;
+  }, [text, beats, style, cut?.punch]);
   const lite = useLite();
   if (!toks.length) return null;
   const skin = lyricSkinOf(style.skin);
@@ -185,8 +194,8 @@ export function ChatLyric({
         {CHAT_LYRIC_CSS + lyricWaysCss()}
       </style>
       <div
-        className={`clBox clAlign-${align} cs-${style.skin} clFam-${style.family} ${faded ? 'clFaded' : ''} ${lite ? 'clLite' : ''} ${fx}`}
-        style={{ fontFamily: skin.font, ['--fit' as string]: String(fitOf([...plain].length)), ['--mood' as string]: FAMILY_ACCENT[style.family] ?? tint(colour, 0.9), textAlign: align, justifyContent: align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center', ...(name ? edge : {}) } as CSSProperties}
+        className={`clBox clAlign-${align} cs-${style.skin} clFam-${style.family} ${faded ? 'clFaded' : ''} ${lite ? 'clLite' : ''} ${fx} ${cut && cut.physics !== 'none' && !faded && !lite ? `clPhys-${cut.physics}` : ''} ${cut?.reflect && !faded ? 'clReflect' : ''}`}
+        style={{ fontFamily: cut?.font ?? skin.font, ['--fit' as string]: String(fitOf([...plain].length)), ['--mood' as string]: FAMILY_ACCENT[style.family] ?? tint(colour, 0.9), textAlign: align, justifyContent: align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center', ...(name ? edge : {}) } as CSSProperties}
         data-testid={testId}
         data-pieces={toks.length}
         data-skin={style.skin}
@@ -199,6 +208,7 @@ export function ChatLyric({
             {name}
           </span>
         )}
+        {!faded && <span aria-hidden className="clFloor" />}
         {orn && <Ornament kind={orn} lite={lite} align={align} />}
         {sfxOn && <Sfx word={style.sfx!} colour={SFX_COLOUR[style.family] ?? C} peak={peakAt} align={align} />}
         {toks.map((t, i) => {
@@ -212,8 +222,8 @@ export function ChatLyric({
               key={i}
               aria-hidden
               data-way={t.way}
-              className={`clTok ${cls} ${t.hit ? 'clHit' : ''} ${hold}`}
-              style={{ fontSize: `${t.size}em`, ['--r' as string]: `${t.rot}deg`, color: inkOf(t.loud), WebkitTextStrokeColor: strokeC, textShadow: glow } as CSSProperties}
+              className={`clTok ${cls} ${t.hit ? 'clHit' : ''} ${hold} ${t.hit && cut?.extrude && !faded && !lite ? 'clExtrude' : ''}`}
+              style={{ fontSize: `${t.size}em`, ['--r' as string]: `${t.rot}deg`, ['--pi' as string]: String(i), color: inkOf(t.loud), WebkitTextStrokeColor: strokeC, textShadow: glow } as CSSProperties}
             >
               <span className="clW">
                 {perChar
@@ -371,5 +381,15 @@ const CHAT_LYRIC_CSS = `
 .clGloom { position: absolute; left: 14%; right: 14%; top: -.7em; height: .8em; z-index: -1; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(150,170,255,0) 0 .55em, rgba(150,170,255,.22) .55em .59em); -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent); animation: clGloom 1.2s ease-out both; }
 @keyframes clGloom { from { opacity: 0; transform: translateY(-.4em); } to { opacity: 1; transform: none; } }
 .clLite .clTok { -webkit-text-stroke-width: .08em; }
+/* client 2026-12-09 (演出ディレクター): the words' physics after they land, a soft floor shadow, a reflection in water, a lit extrusion on peak words */
+.clPhys-bounce .clTok:not(.clWait):not([class*="clHold-"]) .clW { animation: clPhysBounce .62s calc(var(--pi, 0) * 45ms + .16s) cubic-bezier(.3,1.8,.5,1) both; }
+.clPhys-squash .clTok:not(.clWait):not([class*="clHold-"]) .clW { animation: clPhysSquash .5s calc(var(--pi, 0) * 40ms + .12s) ease-out both; transform-origin: 50% 100%; }
+.clPhys-wobble .clTok:not(.clWait):not([class*="clHold-"]) .clW { animation: clPhysWobble .9s calc(var(--pi, 0) * 50ms + .2s) ease-in-out both; }
+@keyframes clPhysBounce { 0% { transform: translateY(0); } 30% { transform: translateY(-.22em) scale(1.04, .97); } 55% { transform: translateY(0) scale(.96, 1.05); } 75% { transform: translateY(-.06em); } 100% { transform: none; } }
+@keyframes clPhysSquash { 0% { transform: scale(1.18, .78); } 40% { transform: scale(.94, 1.08); } 70% { transform: scale(1.03, .98); } 100% { transform: none; } }
+@keyframes clPhysWobble { 0%, 100% { transform: none; } 20% { transform: rotate(-5deg) skewX(4deg); } 45% { transform: rotate(4deg) skewX(-3deg); } 70% { transform: rotate(-2deg); } }
+.clFloor { position: absolute; left: 12%; right: 12%; bottom: -.55em; height: .38em; z-index: -2; border-radius: 50%; background: radial-gradient(closest-side, rgba(2,4,20,.45), rgba(2,4,20,0)); filter: blur(3px); pointer-events: none; }
+.clReflect { -webkit-box-reflect: below -.2em linear-gradient(transparent 52%, rgba(255,255,255,.2)); }
+.clExtrude .clG { text-shadow: 0 1px 0 color-mix(in srgb, var(--mood) 70%, #000), 0 2px 0 color-mix(in srgb, var(--mood) 60%, #000), 0 3px 0 color-mix(in srgb, var(--mood) 50%, #000), 0 4px 0 color-mix(in srgb, var(--mood) 40%, #000), 0 5px 0 color-mix(in srgb, var(--mood) 30%, #000), 0 7px 10px rgba(0,0,0,.55), 0 -1px 0 rgba(255,255,255,.55) !important; }
 @media (prefers-reduced-motion: reduce) { .clTok, .clTok *, .clBox, .clOrn, .clSfx { animation: none !important; transform: none; } }
 `;

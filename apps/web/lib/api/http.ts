@@ -1,4 +1,4 @@
-import type { LookGachaCandidate, LookGachaResult, PlanetWorkKind, WorkScope } from '@obolo/shared';
+import type { LookGachaCandidate, LookGachaResult, PlanetWorkKind, TalkReaction, TalkReactionKind, WorkScope } from '@obolo/shared';
 import { JOURNEY_ANSWER_MAX, liveWordsOf, peelTalkLead, talkWordsOnly } from '@obolo/shared';
 import type { BatiEggKind, InviteGiftPay, BatiRole, Me, MembersDay, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, MvProjectView, StoryResult, TimelinePlanet } from '@obolo/shared';
 import type { Api, BuddyChatOpts, Paid } from './types';
@@ -796,6 +796,12 @@ export class HttpApi implements Api {
     if (page.limit) q.set('limit', String(page.limit));
     const qs = q.toString();
     return this.req<Awaited<ReturnType<Api['dachiMessages']>>>('GET', `${talkPath(thread)}/messages${qs ? `?${qs}` : ''}`);
+  }
+  talkReactions(thread: string, since = 0) {
+    return this.req<TalkReaction[]>('GET', `${talkPath(thread)}/reactions${since ? `?since=${since}` : ''}`);
+  }
+  talkReact(thread: string, r: TalkReactionKind, on?: string) {
+    return this.req<TalkReaction>('POST', `${talkPath(thread)}/reactions`, { r, ...(on ? { on } : {}) });
   }
   dachiHistory(cursor?: string | null) {
     return this.req<Awaited<ReturnType<Api['dachiHistory']>>>('GET', `/dachi/history${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`);

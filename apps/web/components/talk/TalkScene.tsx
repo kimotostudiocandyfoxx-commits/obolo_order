@@ -27,6 +27,11 @@ import { voiceUrlFor } from '@/lib/voice/soundPref';
 import { OTS_BACK } from './SelfBack';
 import { setTalkPlaying, TALK_SOUND_EVENT } from '@/lib/talk/talkSound';
 import { RelicCluster, RelicHost } from '@/components/relic/Relic';
+import type { Cut } from '@/lib/talk/director';
+import { duckStage, playSfx, playStinger, startAmbience } from '@/lib/talk/stageSound';
+import { SkyFx } from './SkyFx';
+import { ReactionBurst, SparkBurst, SplitCut } from './StageFx';
+import type { TalkReaction } from '@obolo/shared';
 
 const MUTE_KEY = 'obolo.talk.muted';
 /** the talk's own sound button is off (its choice is kept on this device) */
@@ -138,6 +143,8 @@ export type TalkItem = {
   pose?: string;
   /** client 2026-12-08: the ダチ talk's text effect by mood (lib/talk/chatFx.ts), played once when it is the newest */
   fx?: ChatTextFx;
+  /** client 2026-12-09: the 演出ディレクター's cut for this line (lib/talk/director.ts): the camera's extra move, the text's face and physics, a sky event, a sound, the listeners' acting */
+  cut?: Cut;
   /** client 2026-12-08: the 演出 typography (つよめ manga, ふつう mild; none at ひかえめ — lib/talk/mangaType.ts) */
   type?: TypeLevel;
   /** client 2026-12-08: the bubble's shape by the mood when the words gave none (nervous wobbly, gentle soft…) */
@@ -303,7 +310,13 @@ export function TalkScene({
   onReachTop,
   zoomSpeaker = false,
   moonLight = false,
+  reactions,
+  stageAmbience = false,
 }: {
+  /** client 2026-12-09: the talk's quick reactions (拍手 / 爆笑 / びっくり / すき): the new ones bloom over the stage */
+  reactions?: readonly TalkReaction[];
+  /** client 2026-12-09: the Moon's soft ambience under the talk (ダチ / group / {bati}) */
+  stageAmbience?: boolean;
   /** client 2026-12-09: the one speaking comes forward, larger; the others step aside, smaller and dimmer (ダチ talks) */
   zoomSpeaker?: boolean;
   /**
@@ -722,6 +735,130 @@ export function TalkScene({
   // a new sentence: its motion, once, and its face
   const lastBeat = useRef<string>('');
   const [quake, setQuake] = useState(0);
+  // ── client 2026-12-09: the 演出ディレクター — each line's cut plays when it starts (sound, sky, the listeners, a split) ──
+  const [boost, setBoost] = useState<{ id: string; key: number } | null>(null);
+  const cutOf = (it: TalkItem | undefined): Cut | undefined => {
+    const c = it?.cut;
+    if (!c || !it) return c;
+    // 〔もう一回、大げさに〕: the same line at full staging
+    if (boost?.id === it.id) return { ...c, cam: c.cam === 'none' || c.cam === 'slow' ? 'punch' : c.cam, rack: true, physics: c.physics === 'none' ? 'bounce' : c.physics, extrude: true, sky: c.sky ?? 'sparkle', stinger: true, act: c.act ?? 'startle', peak: true };
+    return c;
+  };
+  const speechCut = speech ? cutOf(items.find((i) => i.id === speech.id)) : undefined;
+  // the camera's extra moves restart on every line (two sets of keyframes, alternated)
+  const cutAlt = speech && items.findIndex((i) => i.id === speech.id) % 2 ? 'B' : 'A';
+  const [sky, setSky] = useState<{ kind: NonNullable<Cut['sky']>; key: string } | null>(null);
+  const [split, setSplit] = useState<{ a: string; b: string; key: string } | null>(null);
+  const lastCut = useRef('');
+  useEffect(() => {
+    if (!speech) return;
+    const key = `${speech.id}:${speech.start}`;
+    if (key === lastCut.current) return;
+    lastCut.current = key;
+    const it = items.find((i) => i.id === speech.id);
+    const c = cutOf(it);
+    if (!c || past) return;
+    if (c.sfx) playSfx(c.sfx, c.holdMs);
+    if (c.stinger) playStinger(c.holdMs + 120);
+    if (c.sky) setSky({ kind: c.sky, key });
+    if (c.split && it) {
+      const k = items.findIndex((i) => i.id === it.id);
+      const prev = k > 0 ? items[k - 1] : null;
+      if (prev && prev.who !== it.who) setSplit({ a: prev.who, b: it.who, key });
+    }
+    if (c.act && !reduced) {
+      const motion: TalkMotion = c.act === 'laugh' ? 'hop' : c.act === 'startle' ? 'lean' : c.act === 'lean' ? 'tilt' : c.act === 'sway' ? 'sway' : 'nod';
+      let n = 0;
+      for (const p of people) {
+        if (p.id === speech.who) continue;
+        const id = p.id;
+        window.setTimeout(() => setReact((r) => ({ ...r, [id]: { motion, key: (r[id]?.key ?? 0) + 1 } })), c.holdMs + 260 + 120 * n++);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speech?.id, speech?.start]);
+  useEffect(() => {
+    if (!split) return;
+    const t = window.setTimeout(() => setSplit(null), 1700);
+    return () => window.clearTimeout(t);
+  }, [split]);
+  // 〔大げさに〕 lasts for that one telling
+  useEffect(() => {
+    if (boost && speech && speech.id !== boost.id) setBoost(null);
+    if (boost && !speech && Date.now() - boost.key > 1500) setBoost(null);
+  }, [speech, boost]);
+  // the Moon's ambience under the talk, and the stage sounds dip under a voice
+  useEffect(() => {
+    if (!stageAmbience) return;
+    let stop: (() => void) | null = null;
+    const begin = () => {
+      if (!stop) stop = startAmbience();
+    };
+    begin();
+    window.addEventListener('pointerdown', begin, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', begin);
+      stop?.();
+    };
+  }, [stageAmbience]);
+  // the quick reactions: the ones that arrive after the talk opened bloom once
+  const seenReact = useRef<Set<string> | null>(null);
+  const [blooms, setBlooms] = useState<TalkReaction[]>([]);
+  useEffect(() => {
+    if (!reactions) return;
+    if (!seenReact.current) {
+      seenReact.current = new Set(reactions.map((r) => r.id));
+      return;
+    }
+    const fresh = reactions.filter((r) => !seenReact.current!.has(r.id));
+    if (!fresh.length) return;
+    fresh.forEach((r) => seenReact.current!.add(r.id));
+    setBlooms((b) => [...b, ...fresh].slice(-4));
+    if (fresh.some((r) => r.r === 'clap' || r.r === 'lol')) playSfx(fresh[0].r === 'lol' ? 'boing' : 'pop');
+    else playSfx(fresh[0].r === 'love' ? 'chime' : 'glitch');
+    const ids = fresh.map((r) => r.id);
+    window.setTimeout(() => setBlooms((b) => b.filter((x) => !ids.includes(x.id))), 1800);
+  }, [reactions]);
+  // a double-tap on a line: sparks where the finger was
+  const [sparks, setSparks] = useState<{ x: number; y: number; key: number; colour?: string }[]>([]);
+  const sparkAt = (x: number, y: number, colour?: string) => {
+    const key = Date.now();
+    setSparks((s) => [...s, { x, y, key, colour }].slice(-3));
+    playSfx('sparkle');
+    window.setTimeout(() => setSparks((s) => s.filter((p) => p.key !== key)), 700);
+  };
+  /** a line's touch: a tap replays it, a long press replays it 〔大げさに〕, a double tap sparks */
+  const pressRef = useRef<{ t: number; id: string; timer: number | null; boosted: boolean; lastTap: number } | null>(null);
+  const linePress = (it: TalkItem, onTap: () => void) => ({
+    onPointerDown: () => {
+      const prev = pressRef.current;
+      const timer = window.setTimeout(() => {
+        if (!pressRef.current || pressRef.current.id !== it.id) return;
+        pressRef.current.boosted = true;
+        setBoost({ id: it.id, key: Date.now() });
+        say(it);
+      }, 560);
+      pressRef.current = { t: Date.now(), id: it.id, timer, boosted: false, lastTap: prev?.id === it.id ? prev.lastTap : 0 };
+    },
+    onPointerUp: (e: React.PointerEvent) => {
+      const p = pressRef.current;
+      if (!p) return;
+      if (p.timer) window.clearTimeout(p.timer);
+      if (p.boosted) return;
+      const now2 = Date.now();
+      if (now2 - p.lastTap < 320) {
+        p.lastTap = 0;
+        sparkAt(e.clientX, e.clientY, people.find((x) => x.id === it.who)?.color);
+        return;
+      }
+      p.lastTap = now2;
+      onTap();
+    },
+    onPointerLeave: () => {
+      const p = pressRef.current;
+      if (p?.timer) window.clearTimeout(p.timer);
+    },
+  });
   /** the bubble's shape and entrance: the sentence being said now, else its last sentence's */
   const bubbleBeat = (it: TalkItem): { shape?: TalkShape; in?: TalkIn; key: number } => {
     if (speech?.id === it.id && beatNow) return { shape: beatNow.beat?.shape, in: beatNow.beat?.in, key: beatNow.k };
@@ -761,6 +898,8 @@ export function TalkScene({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speech, at]);
   const talkingId = liveWho ?? (voice?.who ? voice.who : speech && at < 1 && speech.mouth ? speech.who : null);
+  const voicing = !!voice?.who || !!(speech && at < 1 && speech.mouth);
+  useEffect(() => duckStage(voicing), [voicing]);
   const faces = hold;
   const playing = cursor != null || !!speech;
 
@@ -1560,6 +1699,26 @@ export function TalkScene({
         </div>
       )}
 
+      {/* client 2026-12-09: the Moon's sky — the viewer's time of day and the 演出ディレクター's events, behind the people */}
+      {items.some((i) => i.cut) && (
+        <div className="pointer-events-none absolute inset-x-0 z-[2]" style={{ bottom: dockH, height: stageH }}>
+          <SkyFx event={sky} reduced={reduced} lite={talkLite} />
+        </div>
+      )}
+      {split && !reduced && (() => {
+        const pa = people.find((x) => x.id === split.a);
+        const pb = people.find((x) => x.id === split.b);
+        if (!pa || !pb) return null;
+        const face = (q: TalkPerson) => <SmallFace who={q} size={Math.round(Math.min(w * 0.3, stageH * 0.3))} />;
+        return <SplitCut k={split.key} left={face(pa)} right={face(pb)} colours={[pa.color ?? '#9fb2ff', pb.color ?? '#ffb0c8']} />;
+      })()}
+      {blooms.map((r, k) => (
+        <ReactionBurst key={r.id} k={r.id} r={r.r} name={people.find((x) => x.id === r.who)?.name} x={0.3 + ((k * 0.22) % 0.45)} />
+      ))}
+      {sparks.map((p) => (
+        <SparkBurst key={p.key} k={p.key} x={p.x} y={p.y} colour={p.colour} />
+      ))}
+
       {/* the people, side by side (you at the right), standing low; the camera moves in toward the one speaking (the
           directed scene: the line's shot — framed on a face, cut or moved — and a slow drift inside it) */}
       <div
@@ -1586,9 +1745,26 @@ export function TalkScene({
               ? {
                   transformOrigin: `${frame.ox}px ${frame.oy}px`,
                   ['--cd' as string]: frame.push !== 1 ? frame.push : CAMERA.drift.scale,
-                  animation: frame.shake ? 'talk-camshake .36s .1s ease-in-out, talk-camdrift 7s .5s ease-out forwards' : frame.push !== 1 ? `talk-camdrift ${CAMERA.push.ms}ms ease-out forwards` : `talk-camdrift ${CAMERA.drift.ms}ms ease-out forwards`,
+                  animation: [
+                    frame.shake || speechCut?.cam === 'punch' || speechCut?.cam === 'shake' ? `talk-camshake .36s ${((speechCut?.holdMs ?? 0) / 1000 + 0.1).toFixed(2)}s ease-in-out` : null,
+                    speechCut?.whip ? `talk-whip${speechCut.whip > 0 ? 'R' : 'L'}${cutAlt} .42s cubic-bezier(.3,.8,.3,1)` : null,
+                    frame.push !== 1 ? `talk-camdrift ${CAMERA.push.ms}ms ease-out forwards` : speechCut?.cam === 'slow' ? `talk-camdrift 5200ms ease-out forwards` : `talk-camdrift ${CAMERA.drift.ms}ms ease-out forwards`,
+                  ]
+                    .filter(Boolean)
+                    .join(', '),
+                  ['--cd' as string]: speechCut?.cam === 'slow' && frame.push === 1 ? 1.09 : frame.push !== 1 ? frame.push : CAMERA.drift.scale,
+                  rotate: speechCut?.tilt ? `${speechCut.tilt}deg` : '0deg',
+                  transition: 'rotate .45s cubic-bezier(.2,.9,.3,1)',
                 }
-              : undefined
+              : speechCut && !reduced
+                ? {
+                    transformOrigin: '50% 60%',
+                    animation: [speechCut.whip ? `talk-whip${speechCut.whip > 0 ? 'R' : 'L'}${cutAlt} .42s cubic-bezier(.3,.8,.3,1)` : null, speechCut.cam === 'punch' || speechCut.cam === 'shake' ? `talk-dirshake${cutAlt} .36s ${((speechCut.holdMs ?? 0) / 1000 + 0.1).toFixed(2)}s ease-in-out` : null].filter(Boolean).join(', ') || undefined,
+                    rotate: speechCut.tilt ? `${speechCut.tilt}deg` : '0deg',
+                    scale: speechCut.cam === 'slow' ? '1.05' : speechCut.cam === 'punch' ? '1.08' : '1',
+                    transition: `rotate .45s cubic-bezier(.2,.9,.3,1), scale ${speechCut.cam === 'slow' ? '4s' : '.35s'} cubic-bezier(.2,.9,.3,1) ${speechCut.cam === 'punch' ? `${speechCut.holdMs ?? 0}ms` : '0ms'}`,
+                  }
+                : undefined
           }
         >
         {[...row, ...gone.filter((g) => !row.some((p) => p.id === g.p.id)).map((g) => g.p)].map((p, k) => {
@@ -1603,7 +1779,7 @@ export function TalkScene({
           const motion = { animation: g ? `talk-exit .6s ease-in forwards` : enter && !reduced ? `talk-enter .7s cubic-bezier(.2,.8,.25,1) both` : arriving && p.self ? 'talk-arrive 1.1s ease-out both' : undefined, ['--ex' as string]: `${(g ? g.side : enter) === 'l' ? -w * 0.6 : w * 0.6}px` };
           const casting = castBy === p.id && !past && !g;
           return (
-            <div key={p.id} data-talk-person={p.id} data-zoom={zoomOn ? (zoomOn === p.id ? 'on' : 'aside') : undefined} data-casting={casting ? '1' : undefined} className={`absolute flex -translate-x-1/2 items-end justify-center transition-[bottom,left,height,filter] ${arriving || (wasFirst.current && !firstPerson) ? 'duration-[900ms] ease-out' : 'duration-300'}`} style={{ ...(ots && !p.self && !arriving ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...(zoomSpeaker && !arriving && !enter ? { transitionDuration: '560ms', transitionTimingFunction: 'cubic-bezier(.22,.9,.3,1)' } : {}), left: `${s.x * 100}%`, bottom: s.bottom, width: `${s.w * 100}%`, height: s.h, zIndex: speaking || zoomOn === p.id ? 5 : s.z, filter: [s.dim ? (zoomSpeaker ? 'brightness(.74) saturate(.86)' : 'brightness(.68) saturate(.85)') : '', ag?.blur ? `blur(${ag.blur}px)` : backSelf && p.self ? OTS_BACK.filter : '', moonLight && !talkLite && !ag?.blur && !(backSelf && p.self) ? MOON_LIGHT : ''].join(' ').trim() || undefined, opacity: ag?.hide ? 0 : undefined, transitionDuration: angle || lastAngled.current ? (shotChanged ? '0ms' : undefined) : undefined, ...(ots && !p.self && !angle ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...motion }}>
+            <div key={p.id} data-talk-person={p.id} data-rack={speechCut?.rack && !past && !g && speech && speech.who !== p.id && !(backSelf && p.self) ? '1' : undefined} data-step={speechCut?.step && !past && !g && speech?.who === p.id ? String(speechCut.step) : undefined} data-zoom={zoomOn ? (zoomOn === p.id ? 'on' : 'aside') : undefined} data-casting={casting ? '1' : undefined} className={`absolute flex -translate-x-1/2 items-end justify-center transition-[bottom,left,height,filter] ${arriving || (wasFirst.current && !firstPerson) ? 'duration-[900ms] ease-out' : 'duration-300'}`} style={{ ...(ots && !p.self && !arriving ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...(zoomSpeaker && !arriving && !enter ? { transitionDuration: '560ms', transitionTimingFunction: 'cubic-bezier(.22,.9,.3,1)' } : {}), left: `${s.x * 100}%`, bottom: s.bottom, width: `${s.w * 100}%`, height: s.h, zIndex: speaking || zoomOn === p.id ? 5 : s.z, filter: [s.dim ? (zoomSpeaker ? 'brightness(.74) saturate(.86)' : 'brightness(.68) saturate(.85)') : '', ag?.blur ? `blur(${ag.blur}px)` : backSelf && p.self ? OTS_BACK.filter : '', moonLight && !talkLite && !ag?.blur && !(backSelf && p.self) ? MOON_LIGHT : ''].join(' ').trim() || undefined, opacity: ag?.hide ? 0 : undefined, transitionDuration: angle || lastAngled.current ? (shotChanged ? '0ms' : undefined) : undefined, ...(ots && !p.self && !angle ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...motion }}>
               {/* client 2026-12-09: a soft shadow where they stand (the Moon's light from above) */}
               {moonLight && !s.chest && !(backSelf && p.self) && <span aria-hidden className="pointer-events-none absolute bottom-[-1.5%] left-1/2 h-[5%] w-[56%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(closest-side,rgba(2,4,18,.55),rgba(2,4,18,0))' }} />}
               {arriving && p.self && <ArrivalMotes />}
@@ -1746,8 +1922,8 @@ export function TalkScene({
               const x = spots.get(it.who)?.x ?? 0.5;
               const a = live ? 0 : (age ?? 0);
               return (
-                <div className="cursor-pointer" style={{ ...lyricBox(x), ...(a > 0 ? { transform: `scale(${(1 - 0.09 * a).toFixed(2)})`, transformOrigin: x < 0.4 ? '0 100%' : x > 0.6 ? '100% 100%' : '50% 100%', opacity: 1 - 0.17 * a } : {}) }} data-lyric-age={a} onClick={() => (speech?.id === it.id && (it.mini || it.voice) ? finish() : say(it))} data-testid="log-lyric">
-                  <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={wide ? 'center' : isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center'} faded={a > 0 || (!newest && !live)} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} />
+                <div className="cursor-pointer select-none" style={{ ...lyricBox(x), ...(a > 0 ? { transform: `scale(${(1 - 0.09 * a).toFixed(2)})`, transformOrigin: x < 0.4 ? '0 100%' : x > 0.6 ? '100% 100%' : '50% 100%', opacity: 1 - 0.17 * a } : {}) }} data-lyric-age={a} {...linePress(it, () => (speech?.id === it.id && (it.mini || it.voice) ? finish() : say(it)))} data-testid="log-lyric">
+                  <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={wide ? 'center' : isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center'} faded={a > 0 || (!newest && !live)} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} cut={cutOf(it)} />
                 </div>
               );
             }
@@ -1788,8 +1964,8 @@ export function TalkScene({
           if (it.lyric && !past) {
             const x = spots.get(it.who)?.x ?? 0.5;
             return (
-              <div key={u.key} className="pointer-events-auto" style={lyricBox(x)} onClick={() => (speech?.id === it.id && it.mini ? finish() : say(it))}>
-                <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={wide ? 'center' : isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : 'center'} faded={!newest} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} />
+              <div key={u.key} className="pointer-events-auto select-none" style={lyricBox(x)} {...linePress(it, () => (speech?.id === it.id && it.mini ? finish() : say(it)))}>
+                <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={wide ? 'center' : isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : 'center'} faded={!newest} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} cut={cutOf(it)} />
               </div>
             );
           }

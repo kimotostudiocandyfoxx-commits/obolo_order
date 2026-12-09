@@ -1,5 +1,7 @@
 'use client';
 
+import { planTalk } from '@/lib/talk/director';
+import { hashOf, seeded } from '@/lib/talk/lyricWays';
 import { fxApplyEverywhere, fxChangedLine, readFxSettings } from '@/lib/talk/chatFx';
 import { fxGate, plainSaid } from './route';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -2673,7 +2675,15 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   // talk; a line with a card, a picture, a spell record or choices keeps its bubble (they live in it). Not on a story day.
   const fxNow = story ? null : readFxSettings(null);
   const calmMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const items = fxNow?.show === 'strong' && !calmMotion ? clustered.map((it) => (it.text && !it.card && !it.extra && !it.chips?.length && !it.relics?.length ? { ...it, lyric: true, lyricGag: fxNow.gag !== 'calm' } : it)) : clustered;
+  const items0 = fxNow?.show === 'strong' && !calmMotion ? clustered.map((it) => (it.text && !it.card && !it.extra && !it.chips?.length && !it.relics?.length ? { ...it, lyric: true, lyricGag: fxNow.gag !== 'calm' } : it)) : clustered;
+  // client 2026-12-09: the 演出ディレクター in {bati}'s hall too — each line one cut; the words reflect in the bowl's water
+  const cutsNow = fxNow
+    ? planTalk(
+        items0.filter((it) => !!it.text).map((it, k) => ({ id: it.id, who: it.who, text: it.text, beats: it.faces, at: k * 4000, side: it.who === 'me' ? (1 as const) : (-1 as const), level: fxNow.show, gag: fxNow.gag !== 'calm', reduced: calmMotion, water: true, self: it.who === 'me' })),
+        (lid) => seeded(hashOf(lid)),
+      )
+    : null;
+  const items = cutsNow ? items0.map((it) => (cutsNow.get(it.id) ? { ...it, cut: cutsNow.get(it.id) } : it)) : items0;
   // R9 (client): making something — the bowl's water glows while it is made; when it is done, the work rises out of it
   const [rising, setRising] = useState<{ key: string; image?: string | null; kind: AtelierKind } | null>(null);
   const workState = useRef(new Map<string, string>());
@@ -2740,6 +2750,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       <TalkScene
         people={people}
         items={items}
+        stageAmbience={!!fxNow}
         thinking={!casting && !dance && (busy || making || voiceHeld.current.size > 0) ? 'bati' : null}
         dancing={dance && busy && !casting ? { who: 'bati', line: SEARCH_DANCE_LINE } : null}
         castBy={casting ? 'bati' : null}

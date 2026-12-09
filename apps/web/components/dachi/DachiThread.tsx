@@ -45,6 +45,10 @@ import { isGroupThread } from '@/lib/dachi/groupThread';
 import { miniSpecOf, useMiniPrefs } from '@/lib/voice/miniVoicePrefs';
 import { DACHI_VOICE_SENDS_RECORDING, LOOK_ANIMAL_KEY } from '@obolo/shared';
 import { chatDirections } from '@/lib/talk/chatCamera';
+import { planTalk } from '@/lib/talk/director';
+import { hashOf, seeded } from '@/lib/talk/lyricWays';
+import { ReactionBar } from '@/components/talk/StageFx';
+import type { TalkReaction, TalkReactionKind } from '@obolo/shared';
 import { moodShape } from '@/lib/talk/mangaType';
 import { moodOf, strongOf } from '@/lib/talk/chatFx';
 import { GroupSheet, type GroupFriend } from './GroupSheets';
@@ -301,6 +305,29 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     const t = setInterval(() => document.visibilityState === 'visible' && void load(), POLL_MS);
     return () => clearInterval(t);
   }, [load]);
+
+  // client 2026-12-09: the quick reactions (拍手 / 爆笑 / びっくり / すき) — polled with the talk, the new ones bloom on the stage
+  const [reactions, setReactions] = useState<TalkReaction[]>([]);
+  useEffect(() => {
+    if (day) return;
+    let alive = true;
+    const pull = () =>
+      void getApi()
+        .talkReactions(id)
+        .then((r) => alive && setReactions(r))
+        .catch(() => undefined);
+    pull();
+    const t = setInterval(() => document.visibilityState === 'visible' && pull(), 4000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, [id, day]);
+  const react = (r: TalkReactionKind) =>
+    void getApi()
+      .talkReact(id, r)
+      .then((x) => setReactions((list) => [...list.filter((y) => y.id !== x.id), x]))
+      .catch(() => undefined);
 
   const sent = (m: DachiMessageView, tmp?: string) => {
     // R9: KIMORIN⭐︎'s answer comes back with the message (said in the talk like any line)
@@ -593,6 +620,16 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         }),
         { level: chatFx.settings.show, backs: new Set(me?.lookBack ? ['me'] : []), group: isGroup },
       );
+  // client 2026-12-09: the 演出ディレクター — each line one cut (camera move, typeface and physics, sky, sound, the others' acting)
+  const cuts = day
+    ? new Map()
+    : planTalk(
+        groups.map((g) => {
+          const { m, who, words } = parts[g[0]];
+          return { id: m.id, who, text: words, beats: m.faces, at: Date.parse(m.createdAt) || 0, side: m.fromMe ? (1 as const) : (-1 as const), level: chatFx.settings.show, gag: chatFx.settings.gag !== 'calm', reduced, group: isGroup, self: m.fromMe };
+        }),
+        (lid) => seeded(hashOf(lid)),
+      );
   const typeLevel = day ? undefined : chatFx.settings.show === 'strong' ? ('manga' as const) : chatFx.settings.show === 'normal' ? ('mild' as const) : undefined;
   const items: TalkItem[] = groups.map((g) => {
     const { m, who, words, label } = parts[g[0]];
@@ -614,6 +651,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       ...(!day && chatFx.settings.show === 'strong' && !reduced && words && (m.kind !== 'voice' || !!m.character || !m.fromMe) && !relics.length ? { lyric: true, lyricGag: chatFx.settings.gag !== 'calm' } : {}),
       mark: { kind: 'dachi_message' as const, id: m.id },
       ...(directions.get(m.id) ? { direction: directions.get(m.id) } : {}),
+      ...(cuts.get(m.id) ? { cut: cuts.get(m.id) } : {}),
       // client 2026-12-08: 演出 typography and the mood's bubble shape (つよめ manga, ふつう milder, ひかえめ none)
       ...(typeLevel && words ? { type: typeLevel, ...(moodShape(moodOf(words), typeLevel) ? { moodShape: moodShape(moodOf(words), typeLevel)! } : {}) } : {}),
       ...(fxOf[dispId(m)]?.fx ? { fx: fxOf[dispId(m)].fx } : {}),
@@ -669,6 +707,11 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   );
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
+      {!day && !typing && (
+        <div className="absolute right-2.5 z-[40]" style={{ bottom: 172 }}>
+          <ReactionBar onReact={react} vertical />
+        </div>
+      )}
       {/* M-R232: the same side-by-side talk — you at the right, the dachi in the look they made at the left */}
       <TalkScene
         key={id}
@@ -679,6 +722,9 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         // client 2026-12-09: the one speaking zooms in, the others step aside; the figures lit like the Moon
         zoomSpeaker={!day}
         moonLight
+        // client 2026-12-09: the quick reactions bloom over the stage; the Moon's soft ambience under the talk
+        reactions={day ? undefined : reactions.map((r) => ({ ...r, who: r.who === me?.id ? 'me' : isGroup ? r.who : 'them' }))}
+        stageAmbience={!day}
         // client 2026-12-09: the big moon mic (with its ring and its line under it) is taller than the old composer — the
         // stage stands above it instead of behind it
         dock={day || typing ? undefined : 150}

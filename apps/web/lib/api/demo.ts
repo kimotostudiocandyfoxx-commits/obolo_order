@@ -221,7 +221,7 @@ import {
 } from '@obolo/shared';
 import { findOrderPass, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
-import type { WorkScope } from '@obolo/shared';
+import { addTalkReaction, isCharacterThread, type TalkReaction, type TalkReactionKind, type WorkScope } from '@obolo/shared';
 import { CHARACTER_MINI, DACHI_CHARACTER_NAMES, isGroupCharacter, MINI_ANIMALS, MINI_PITCHES, miniSeedOf, pickGroupRepliers, type DachiCharacter } from '@obolo/shared';
 
 /** client 2026-12-09: the demo's story characters answer with set lines of their own (the server uses their persona) */
@@ -2473,6 +2473,22 @@ export class DemoApi implements Api {
     }
     const ok = thread === 'kimorin' || !!this.s.reviewDachi?.some((d) => d.id === thread) || (!!this.s.dachiAt && ((thread === 'mikie' && this.mikieShown(this.s.dachiMsgs ?? [])) || (thread === 'demo-inviter' && !!this.s.dachiInviter)));
     if (!ok) throw new ApiError(403, 'NOT_DACHI', 'Voice messages go only between ダチ');
+  }
+  // client 2026-12-09: the quick reactions (in memory, this visit); a story character sometimes answers yours with one
+  private reactionsOf = new Map<string, TalkReaction[]>();
+  async talkReactions(thread: string, since = 0) {
+    return (this.reactionsOf.get(thread) ?? []).filter((r) => r.at > since);
+  }
+  async talkReact(thread: string, r: TalkReactionKind, on?: string) {
+    const me = (await this.me()).id;
+    const x: TalkReaction = { id: `r-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, who: me, r, at: Date.now(), ...(on ? { on } : {}) };
+    this.reactionsOf.set(thread, addTalkReaction(this.reactionsOf.get(thread) ?? [], x));
+    if (isCharacterThread(thread) && Math.random() < 0.6)
+      setTimeout(() => {
+        const back: TalkReaction = { id: `r-${Date.now()}-c`, who: thread, r: r === 'love' ? 'love' : r === 'lol' ? 'lol' : 'clap', at: Date.now() };
+        this.reactionsOf.set(thread, addTalkReaction(this.reactionsOf.get(thread) ?? [], back));
+      }, 1400);
+    return x;
   }
   async dachiMessages(thread: string, page: { before?: string; limit?: number } = {}) {
     this.dachiThreadOk(thread);
