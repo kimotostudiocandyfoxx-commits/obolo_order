@@ -2514,13 +2514,18 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
           },
   );
   // R12: files handed over together float as one cluster (the run of your relic-only lines)
-  const items = itemsRaw.reduce<TalkItem[]>((out, it) => {
+  const clustered = itemsRaw.reduce<TalkItem[]>((out, it) => {
     const prev = out[out.length - 1];
     const only = (x: TalkItem) => x.who === 'me' && !x.text && !!x.relics?.length;
     if (prev && only(prev) && only(it) && prev.relics!.length < CLUSTER_MAX) out[out.length - 1] = { ...prev, relics: [...prev.relics!, ...it.relics!], relicLabel: `${prev.relicLabel?.replace(/ほか\d+つ$/, '')}ほか${prev.relics!.length}つ`, relicFan: prev.relicFan && it.relicFan };
     else out.push(it);
     return out;
   }, []);
+  // client 2026-12-09 (one chat grammar): at 演出つよめ {bati}'s plain lines and yours land as lyric words like a ダチ
+  // talk; a line with a card, a picture, a spell record or choices keeps its bubble (they live in it). Not on a story day.
+  const fxNow = story ? null : readFxSettings(null);
+  const calmMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const items = fxNow?.show === 'strong' && !calmMotion ? clustered.map((it) => (it.text && !it.card && !it.extra && !it.chips?.length && !it.relics?.length ? { ...it, lyric: true, lyricGag: fxNow.gag !== 'calm' } : it)) : clustered;
   // R9 (client): making something — the bowl's water glows while it is made; when it is done, the work rises out of it
   const [rising, setRising] = useState<{ key: string; image?: string | null; kind: AtelierKind } | null>(null);
   const workState = useRef(new Map<string, string>());

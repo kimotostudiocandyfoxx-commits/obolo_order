@@ -35,7 +35,7 @@ export default function ChatUnifiedLab() {
           g = await api.createDachiGroup({ name: '月の会', memberIds: ['kimorin', 'mikie'] }).catch(() => api.createDachiGroup({ name: '月の会', memberIds: ['kimorin'] }));
         }
         const go = new URLSearchParams(window.location.search).get('go');
-        const to = go === 'group' ? `/moon?tab=dachi&group=${g.id}` : go === 'kimorin' ? '/moon?tab=dachi&dachi=kimorin' : go === 'bati' ? '/moon' : null;
+        const to = go === 'group' ? `/moon?tab=dachi&group=${g.id}` : go === 'kimorin' ? '/moon?tab=dachi&dachi=kimorin' : go === 'dachi' ? '/moon?tab=dachi&dachi=demo-inviter' : go === 'bati' ? '/moon' : null;
         if (to) return void (window.location.href = to);
         setState({ group: g.id });
       } catch (e) {

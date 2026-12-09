@@ -656,6 +656,9 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         // client 2026-12-09: the one speaking zooms in, the others step aside; the figures lit like the Moon
         zoomSpeaker={!day}
         moonLight
+        // client 2026-12-09: the big moon mic (with its ring and its line under it) is taller than the old composer — the
+        // stage stands above it instead of behind it
+        dock={day || typing ? undefined : 150}
         place={place ? PLACE_BG[place] : undefined}
         fixedSelfFace={me?.story?.[TALK_FIXED_FACE_KEY] === '1'}
         top={0}

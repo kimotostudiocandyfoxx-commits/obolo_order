@@ -994,7 +994,7 @@ export function TalkScene({
   // (a group with nobody speaking keeps the last speaker a little forward, half as far — three figures side by side
   // overlapped at rest)
   const zoomActive = talkingId ?? thinking ?? null;
-  const zoomOn = zoomSpeaker && !ots && !backRow.length ? (zoomActive ?? (n >= 3 ? lead : null)) : null;
+  const zoomOn = zoomSpeaker && !ots && !backRow.length ? (zoomActive ?? (n >= 3 ? (lead ?? row.find((p) => !p.self)?.id ?? null) : null)) : null;
   if (zoomOn) for (const [id, s] of zoomSpots(spots, zoomOn, stageH, { calm: reduced || !zoomActive })) spots.set(id, s);
   // with the keyboard up the bubbles sit over the canvas's top edge, clear of the two faces
   // the tallest in the row sets where the bubbles start (a small one alone lets them come down to its head)
