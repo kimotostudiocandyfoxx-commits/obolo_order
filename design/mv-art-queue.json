@@ -70493,7 +70493,7 @@
         "design/mv-art/ref/app/cabin-s25-awe.jpg",
         "design/mv-art/ref/app/planet-mercury.jpg"
       ],
-      "prompt": "Keep the first reference image's rocket cabin EXACTLY: the same luxurious futuristic neon interior design, the same cyan and magenta neon light strips, dark polished metal and black marble, the same conveyor-belt sushi counter details, the same cinematic lighting and the same detailed realistic CG art style. Show the long glowing window along the left wall of the neon cabin corridor, the conveyor-belt sushi counter running beside it. Through the window, the destination planet is close and large: MERCURY: a small silver-grey planet glowing pale, matching the second reference picture. The rest of space is deep and starry. Remove every person and character: the cabin is empty, no fox, no people, no creatures. Vertical 9:16 phone composition. No text, no letters, no numbers, no logos, no watermark, no frame."
+      "prompt": "Keep the first reference image's rocket cabin EXACTLY: the same luxurious futuristic neon interior design, the same cyan and magenta neon light strips, dark polished metal and black marble, the same conveyor-belt sushi counter details, the same cinematic lighting and the same detailed realistic CG art style. Show the long glowing window along the left wall of the neon cabin corridor, the conveyor-belt sushi counter running beside it. Through the window, the destination planet is close and large: MERCURY: a small silver-grey planet glowing pale, matching the second reference picture. The rest of space is deep and starry. Remove every person and character: the cabin is empty, no fox, no people, no creatures. The planet is LARGE and close in the nearest window, filling most of that window, clearly the main subject. Vertical 9:16 phone composition. No text, no letters, no numbers, no logos, no watermark, no frame."
     },
     {
       "id": "appsb/rocket-mars",
@@ -70540,7 +70540,7 @@
       "refs": [
         "design/mv-art/ref/app/cabin-s25-awe.jpg"
       ],
-      "prompt": "Keep the first reference image's rocket cabin EXACTLY: the same luxurious futuristic neon interior design, the same cyan and magenta neon light strips, dark polished metal and black marble, the same conveyor-belt sushi counter details, the same cinematic lighting and the same detailed realistic CG art style. Show the long glowing window along the left wall of the neon cabin corridor, the conveyor-belt sushi counter running beside it. Through the window, the destination planet is close and large: PLUTO: a small icy dwarf planet, pale beige and soft blue, with a bright pale heart-shaped plain. The rest of space is deep and starry. Remove every person and character: the cabin is empty, no fox, no people, no creatures. Vertical 9:16 phone composition. No text, no letters, no numbers, no logos, no watermark, no frame."
+      "prompt": "Keep the first reference image's rocket cabin EXACTLY: the same luxurious futuristic neon interior design, the same cyan and magenta neon light strips, dark polished metal and black marble, the same conveyor-belt sushi counter details, the same cinematic lighting and the same detailed realistic CG art style. Show the long glowing window along the left wall of the neon cabin corridor, the conveyor-belt sushi counter running beside it. Through the window, the destination planet is close and large: PLUTO: a small icy dwarf planet, pale beige and soft blue, with a bright pale heart-shaped plain. The rest of space is deep and starry. Remove every person and character: the cabin is empty, no fox, no people, no creatures. The planet is LARGE and close in the nearest window, filling most of that window, clearly the main subject. Pluto is pale cream and icy, with a big smooth bright heart-shaped white plain on its face, no swirls, no rings. Vertical 9:16 phone composition. No text, no letters, no numbers, no logos, no watermark, no frame."
     },
     {
       "id": "appsb/rocket-neptune",
@@ -70570,7 +70570,7 @@
       "refs": [
         "design/mv-art/ref/app/cabin-s30-window.jpg"
       ],
-      "prompt": "Keep the first reference image's rocket cabin EXACTLY: the same luxurious futuristic neon interior design, the same cyan and magenta neon light strips, dark polished metal and black marble, the same conveyor-belt sushi counter details, the same cinematic lighting and the same detailed realistic CG art style. Show the big curved panoramic window at the far end of the cabin, seen from inside, filling the centre of the frame. Through the window, the destination planet is close and large: URANUS: a pale cyan-turquoise planet with thin vertical rings, gently tilted on its side. The rest of space is deep and starry. Remove every person and character: the cabin is empty, no fox, no people, no creatures. Vertical 9:16 phone composition. No text, no letters, no numbers, no logos, no watermark, no frame."
+      "prompt": "Keep the first reference image's rocket cabin EXACTLY: the same luxurious futuristic neon interior design, the same cyan and magenta neon light strips, dark polished metal and black marble, the same conveyor-belt sushi counter details, the same cinematic lighting and the same detailed realistic CG art style. Show the big curved panoramic window at the far end of the cabin, seen from inside, filling the centre of the frame. Through the window, the destination planet is close and large: URANUS: a pale cyan-turquoise planet with thin vertical rings, gently tilted on its side. The rest of space is deep and starry. Remove every person and character: the cabin is empty, no fox, no people, no creatures. Its rings stand VERTICAL (up and down), because Uranus is tipped on its side. Vertical 9:16 phone composition. No text, no letters, no numbers, no logos, no watermark, no frame."
     },
     {
       "id": "appsb/rocket-earth",
@@ -70586,7 +70586,7 @@
         "design/mv-art/ref/app/cabin-s25-awe.jpg",
         "design/mv-art/ref/app/planet-earth.jpg"
       ],
-      "prompt": "Keep the first reference image's rocket cabin EXACTLY: the same luxurious futuristic neon interior design, the same cyan and magenta neon light strips, dark polished metal and black marble, the same conveyor-belt sushi counter details, the same cinematic lighting and the same detailed realistic CG art style. Show the long glowing window along the left wall of the neon cabin corridor, the conveyor-belt sushi counter running beside it. Through the window, the destination planet is close and large: the EARTH: a blue planet with white clouds and green-brown continents, matching the second reference picture. The rest of space is deep and starry. Remove every person and character: the cabin is empty, no fox, no people, no creatures. Vertical 9:16 phone composition. No text, no letters, no numbers, no logos, no watermark, no frame."
+      "prompt": "Keep the first reference image's rocket cabin EXACTLY: the same luxurious futuristic neon interior design, the same cyan and magenta neon light strips, dark polished metal and black marble, the same conveyor-belt sushi counter details, the same cinematic lighting and the same detailed realistic CG art style. Show the long glowing window along the left wall of the neon cabin corridor, the conveyor-belt sushi counter running beside it. Through the window, the destination planet is close and large: the EARTH: a blue planet with white clouds and green-brown continents, matching the second reference picture. The rest of space is deep and starry. Remove every person and character: the cabin is empty, no fox, no people, no creatures. The planet is LARGE and close in the nearest window, filling most of that window, clearly the main subject. Vertical 9:16 phone composition. No text, no letters, no numbers, no logos, no watermark, no frame."
     },
     {
       "id": "appsb/rocket-sun",
@@ -70605,7 +70605,12 @@
       "prompt": "Keep the first reference image's rocket cabin EXACTLY: the same luxurious futuristic neon interior design, the same cyan and magenta neon light strips, dark polished metal and black marble, the same conveyor-belt sushi counter details, the same cinematic lighting and the same detailed realistic CG art style. Show the window beyond the neon conveyor-belt sushi counter in the foreground. Through the window, the destination planet is close and large: the SUN: a blazing white-gold star with curling flames filling the window with brilliant light, matching the second reference picture. The rest of space is deep and starry. Remove every person and character: the cabin is empty, no fox, no people, no creatures. Vertical 9:16 phone composition. No text, no letters, no numbers, no logos, no watermark, no frame."
     }
   ],
-  "redo": [],
+  "redo": [
+    "appsb/rocket-mercury",
+    "appsb/rocket-pluto",
+    "appsb/rocket-earth",
+    "appsb/rocket-uranus"
+  ],
   "only": [
     "appsb/rocket-"
   ]
