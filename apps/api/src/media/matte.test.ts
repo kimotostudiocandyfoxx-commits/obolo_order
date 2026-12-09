@@ -227,3 +227,18 @@ describe('4. pale fabric the model left see-through (fixOverUnmix)', () => {
     expect(d[0]).toBeCloseTo(Math.hypot(3, 2), 6);
   });
 });
+
+describe('chokeRim (client 2026-12-09: the hair fringe on the Moon chat)', () => {
+  it('fades only the half-transparent rim next to the transparent part; solid and inner pixels stay', async () => {
+    const { chokeRim, MATTE } = await import('./matte');
+    // 6×3, middle row: transparent, rim (0.6), solid, a half pixel among solids, solid, solid; rows above/below solid
+    // except the transparent column 0
+    const a = new Float32Array([0, 1, 1, 1, 1, 1, 0, 0.6, 1, 0.6, 1, 1, 0, 1, 1, 1, 1, 1]);
+    const out = chokeRim(a, 6, 3);
+    expect(out[6]).toBe(0);
+    expect(out[7]).toBeCloseTo(0.6 * MATTE.CHOKE_KEEP);
+    expect(out[8]).toBe(1);
+    expect(out[9]).toBeCloseTo(0.6);
+    expect(out[10]).toBe(1);
+  });
+});
