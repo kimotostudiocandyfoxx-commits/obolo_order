@@ -1,7 +1,7 @@
 {
  "model": "runware:109@1",
- "calls": 891,
- "usd": 0.5374,
+ "calls": 895,
+ "usd": 0.5398,
  "note": "the first run (2026-11-30) stopped before writing its costs: its calls are counted at $0.0006 each (the price Runware reported for runware:109@1)",
  "items": {
   "chibi-bossg": 0.0006,
@@ -891,6 +891,10 @@
   "v1p-neptune-p-f-dice--c-sky": 0.0006,
   "v1p-neptune-p-f-dice--e-green": 0.0006,
   "v1p-neptune-p-f-swimring--c-sky": 0.0006,
-  "v1p-neptune-p-f-swimring--e-green": 0.0006
+  "v1p-neptune-p-f-swimring--e-green": 0.0006,
+  "v1p-r2-pluto-p-f-heartbook--c-white": 0.0006,
+  "v1p-r2-pluto-p-f-heartbook--e-blue": 0.0006,
+  "v1p-r2-pluto-p-f-earmuffs--c-white": 0.0006,
+  "v1p-r2-pluto-p-f-earmuffs--e-blue": 0.0006
  }
 }
