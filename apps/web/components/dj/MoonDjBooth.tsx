@@ -10,7 +10,8 @@ import { COHOST_LINES, cohostStart, cohostStep, deckOrder, onAirClock, pickLine,
 import { MINI_RATE, miniVoiceOf } from '@/lib/voice/miniVoice';
 import { micFailText } from '@/lib/mic/env';
 import { songCover } from '@/lib/songCover';
-import { alignment, BOOTH_MODE_LABEL, BOOTH_MODES, DEFAULT_PREFS, EXPLAIN, finishLesson, lessonStep, lessonTick, LESSONS, mergePrefs, nextLesson, readLocalPrefs, samePrefs, savePrefs, type BoothMode, type BoothPrefs, type BoothSnapshot, type ControlId, type LessonState } from '@/lib/dj/moonBooth';
+import { alignment, BOOTH_MODE_LABEL, BOOTH_MODES, DEFAULT_PREFS, EXPLAIN, finishLesson, lessonStep, lessonTick, LESSONS, mergePrefs, nextLesson, parsePrefs, readLocalPrefs, samePrefs, savePrefs, type BoothMode, type BoothPrefs, type BoothSnapshot, type ControlId, type LessonState } from '@/lib/dj/moonBooth';
+import { autoMixAt, autoMixFrom, autoMixSeconds, beatsAt, challengeTick, CHALLENGES, crowdMood, dayOf, hypeAdd, hypeDecay, keepStars, LOW_CUT, PAD_UNLOCKS, phraseAt, shouldOffer, todaysChallenge, totalStars, unlockedPads, waitToGrid, type Challenge, type HypeEvent } from '@/lib/dj/beginner';
 import { DjConsole, type MoonConsole } from './DjConsole';
 import type { DjTrack } from './DjController';
 import './fonts';
@@ -65,6 +66,8 @@ export type MoonDjBoothProps = {
   /** the lab page only: the mode to open in, and lessons counted as done (so {bati} starts none by himself) */
   labMode?: BoothMode;
   labNoLesson?: boolean;
+  /** the lab page only: {bati}'s once-a-day challenge offer at once */
+  labOffer?: boolean;
 };
 
 export function MoonDjBooth({ open, ...props }: MoonDjBoothProps) {
@@ -79,7 +82,7 @@ export function deckTrack(s: RadioDeckSong): DjTrack {
   return { title: s.title, url: s.url, bpm: s.bpm, coverUrl: s.from === 'sample' ? null : songCover(s.id) };
 }
 
-function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain, start, tracks, labMode, labNoLesson }: Omit<MoonDjBoothProps, 'open'>) {
+function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain, start, tracks, labMode, labNoLesson, labOffer }: Omit<MoonDjBoothProps, 'open'>) {
   const [engine, setEngine] = useState<DjEngine | null>(null);
   const show = useRef<EngineShow | null>(null);
   const [starting, setStarting] = useState(false);
@@ -113,6 +116,32 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
   useEffect(() => void (lessonNow.current = lesson), [lesson]);
   useEffect(() => void (prefsNow.current = prefs), [prefs]);
   const lessonRef = useRef<{ bSynced: boolean; lowB: number; hotBase: number; inPhaseFor: number; offered: boolean }>({ bSynced: false, lowB: 0, hotBase: 0, inPhaseFor: 0, offered: false });
+  // client 2026-12-09 (for first timers, lib/dj/beginner.ts): 〔つなぐ〕, 「今！」, the crowd and its 盛り上がりメーター, challenges
+  const [autoProg, setAutoProg] = useState<number | null>(null);
+  const autoProgRef = useRef<number | null>(null);
+  const autoRun = useRef(0);
+  const [nowCue, setNowCue] = useState(false);
+  const nowRef = useRef(false);
+  const [hype, setHype] = useState(0);
+  const hypeRef = useRef(0);
+  const [cheer, setCheer] = useState<string | null>(null);
+  const [beatSec, setBeatSec] = useState(0.5);
+  const [crowd, setCrowd] = useState<{ id: string; pic: string; name: string }[]>([]);
+  const [quantize, setQuantize] = useState(true);
+  const [chal, setChal] = useState<{ c: Challenge; start: number; left: number } | null>(null);
+  const [chalResult, setChalResult] = useState<{ c: Challenge; stars: number; unlocked: string | null } | null>(null);
+  const [offer, setOffer] = useState<Challenge | null>(null);
+  /** what the challenges and the crowd watch, besides the decks */
+  const watch = useRef({ side: 0 as 0 | 1, mixed: false, mixedOnNow: false, usedSync: false, usedAuto: false, inPhaseFor: 0, wasInPhase: false, recording: false });
+  const cheerUp = (e: HypeEvent) => {
+    hypeRef.current = hypeAdd(hypeRef.current, e);
+    setHype(hypeRef.current);
+    if (e === 'mix' || e === 'mixNow' || e === 'inSync') {
+      const line = e === 'mixNow' ? 'ナイスタイミング！' : e === 'inSync' ? 'そろった！' : 'わーっ！';
+      setCheer(line);
+      window.setTimeout(() => setCheer((c) => (c === line ? null : c)), 1600);
+    }
+  };
 
   useEffect(
     () => () => {
@@ -133,14 +162,14 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
       setMember(me?.id ?? '');
       // this device's copy merged with the server's (another device's lessons count here too); the merged result goes back up
       const local = readLocalPrefs(me?.id ?? '');
-      const remote = me?.id ? await api.djBooth().catch(() => null) : null;
+      const remote = me?.id ? await api.djBooth().then(parsePrefs).catch(() => null) : null;
       if (!alive) return;
       const stored = mergePrefs(local, remote);
       if (me?.id) {
         savePrefs(me.id, stored);
         if (!remote || !samePrefs(remote, stored)) void api.saveDjBooth(stored).catch(() => undefined);
       }
-      const p = labMode ? { mode: labMode, done: labNoLesson ? [1, 2] : stored.done } : stored;
+      const p: BoothPrefs = labMode ? { ...stored, mode: labMode, done: labNoLesson ? [1, 2] : stored.done } : stored;
       prefsNow.current = p;
       setPrefs(p);
       setBatiPic(me?.bati?.imageUrl ?? null);
@@ -150,6 +179,9 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
         if (!alive) return;
         setSongs(given ? [{ title: given.title, url: given.url, bpm: null }, ...deck] : deck);
       }
+      const friends = await api.dachiThreads().catch(() => []);
+      if (!alive) return;
+      setCrowd(friends.flatMap((f) => (f.pic ? [{ id: f.id, pic: f.pic, name: f.name }] : [])).slice(0, 4));
       const voices = me?.id ? await api.saturnUserPosts(me.id).then((p) => p.items.filter((x) => x.voiceUrl).slice(0, 3)).catch(() => []) : [];
       if (!alive) return;
       setPads(voices.map((v, i) => ({ id: `v${i}`, label: (v.text || 'コロリン').slice(0, 6), url: v.voiceUrl as string })));
@@ -173,6 +205,8 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
     try {
       const e = await DjEngine.create();
       show.current = new EngineShow(e);
+      // the lab page (its own tracks) exposes the engine for its capture scripts
+      if (tracks) (window as unknown as { __dj?: DjEngine }).__dj = e;
       setEngine(e);
       setPhase((p) => (p === 'cold' ? 'ready' : p));
     } catch (e) {
@@ -332,6 +366,212 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson === null, engine, member]);
 
+  /**
+   * 〔つなぐ〕: from the deck the crossfader leans to into the other — SYNC, the incoming deck started on the next bar with
+   * its bass cut, then 8 bars: the crossfader on an equal-power curve and the basses swapped halfway (autoMixAt).
+   */
+  const runAutoMix = async () => {
+    if (!engine || autoProgRef.current !== null) return;
+    const from = autoMixFrom(engine.crossfader);
+    const to = (1 - from) as 0 | 1;
+    const out = engine.decks[from];
+    const inc = engine.decks[to];
+    if (!inc.buffer) return say('反対のデッキに、曲を入れてね', false);
+    const run = ++autoRun.current;
+    watch.current.usedAuto = true;
+    const startedOnNow = nowRef.current;
+    const setProg = (v: number | null) => {
+      autoProgRef.current = v;
+      setAutoProg(v);
+    };
+    setProg(0);
+    if (!out.playing || !out.meta?.bpm) {
+      // nothing to mix out of: just start the other deck and slide over
+      if (!inc.playing) inc.play();
+    } else {
+      engine.sync(to);
+      engine.moveEq(to, 'low', LOW_CUT);
+      if (!inc.playing) {
+        const wait = waitToGrid(beatsAt(out.position(), out.meta.firstBeat, out.meta.bpm), 4, out.bpm ?? out.meta.bpm);
+        await new Promise((r) => window.setTimeout(r, wait * 1000));
+        if (run !== autoRun.current) return;
+        inc.play();
+        // both play now: SYNC lines the beats up too
+        window.setTimeout(() => run === autoRun.current && engine.sync(to), 60);
+      }
+    }
+    const seconds = autoMixSeconds(out.playing ? out.bpm : inc.bpm);
+    const t0 = performance.now();
+    await new Promise<void>((done) => {
+      const frame = () => {
+        if (run !== autoRun.current) return done();
+        const t = Math.min(1, (performance.now() - t0) / 1000 / seconds);
+        const m = autoMixAt(t, from);
+        engine.moveCrossfader(m.xf);
+        if (out.playing) engine.moveEq(from, 'low', m.lowOut);
+        engine.moveEq(to, 'low', m.lowIn);
+        setProg(t);
+        if (t < 1) requestAnimationFrame(frame);
+        else done();
+      };
+      requestAnimationFrame(frame);
+    });
+    if (run !== autoRun.current) return;
+    // the old song rests, its bass back where it was for next time
+    out.pause();
+    engine.moveEq(from, 'low', 0);
+    watch.current.side = to;
+    setProg(null);
+    const onNow = startedOnNow || nowRef.current;
+    cheerUp(onNow ? 'mixNow' : 'mix');
+    watch.current.mixed = true;
+    if (onNow) watch.current.mixedOnNow = true;
+  };
+
+  // the beat's pulse: 「今！」 near a phrase boundary, the crowd's tempo, the meter settling, a hand-made mix noticed
+  useEffect(() => {
+    if (!engine) return;
+    const t = window.setInterval(() => {
+      const [a, b] = engine.decks;
+      const playing = engine.decks.filter((d) => d.playing && d.buffer);
+      const lead = playing.sort((x, y) => y.faderValue - x.faderValue)[0] ?? null;
+      let now = false;
+      if (lead?.meta?.bpm) {
+        now = phraseAt(beatsAt(lead.position(), lead.meta.firstBeat, lead.meta.bpm)).now && !!(a.buffer && b.buffer);
+        setBeatSec(lead.beat);
+      }
+      if (now !== nowRef.current) {
+        nowRef.current = now;
+        setNowCue(now);
+      }
+      hypeRef.current = hypeDecay(hypeRef.current, 0.15, !!lead);
+      setHype(hypeRef.current);
+      const w = watch.current;
+      // a mix by hand: the crossfader from one side to the other while both play (〔つなぐ〕 counts itself)
+      const xf = engine.crossfader;
+      const side: 0 | 1 | null = xf <= 0.15 ? 0 : xf >= 0.85 ? 1 : null;
+      if (side !== null && side !== w.side) {
+        if (a.playing && b.playing && autoProgRef.current === null) {
+          w.mixed = true;
+          if (now) w.mixedOnNow = true;
+          cheerUp(now ? 'mixNow' : 'mix');
+        }
+        w.side = side;
+      }
+      // the beats lined up by hand
+      const al = alignment({ bpm: a.buffer ? a.bpm : null, phase: a.phase() }, { bpm: b.buffer ? b.bpm : null, phase: b.phase() });
+      const inPhase = a.playing && b.playing && al.inPhase;
+      w.inPhaseFor = inPhase ? w.inPhaseFor + 0.15 : 0;
+      const held = inPhase && w.inPhaseFor >= 1;
+      if (held && !w.wasInPhase && !w.usedSync) cheerUp('inSync');
+      w.wasInPhase = held;
+    }, 150);
+    return () => window.clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine]);
+
+  /** a challenge's take: the mix is recorded quietly (no mic) so a good one can be kept as the radio work */
+  const chalTake = useRef<Blob | null>(null);
+  const chalSeconds = useRef(0);
+  const stopChallengeTake = async (keep: boolean) => {
+    const s = show.current;
+    if (!s || !watch.current.recording) return;
+    watch.current.recording = false;
+    const { blob, seconds } = await s.stopRecording();
+    chalTake.current = keep && seconds >= 1 ? blob : null;
+    chalSeconds.current = seconds;
+  };
+
+  // a challenge running: checked four times a second
+  useEffect(() => {
+    if (!chal || !engine) return;
+    const t = window.setInterval(() => {
+      const [a, b] = engine.decks;
+      const w = watch.current;
+      const r = challengeTick(chal.c, {
+        t: (performance.now() - chal.start) / 1000,
+        aPlaying: a.playing,
+        bPlaying: b.playing,
+        crossfader: engine.crossfader,
+        mixed: w.mixed,
+        mixedOnNow: w.mixedOnNow,
+        inPhaseFor: w.inPhaseFor,
+        usedSync: w.usedSync,
+        usedAuto: w.usedAuto,
+        hype: hypeRef.current,
+      });
+      if (r.kind === 'going') return setChal((c) => (c && c.left !== r.left ? { ...c, left: r.left } : c));
+      window.clearInterval(t);
+      setChal(null);
+      if (r.kind === 'timeout') {
+        void stopChallengeTake(false);
+        setChalResult({ c: chal.c, stars: 0, unlocked: null });
+        say('おしい！ もう一回やってみよう', false);
+        return;
+      }
+      void stopChallengeTake(true);
+      const before = unlockedPads(prefsNow.current.stars).length;
+      const next = { ...prefsNow.current, stars: keepStars(prefsNow.current.stars, chal.c.id, r.stars) };
+      prefsNow.current = next;
+      setPrefs(next);
+      keepPrefs(next);
+      const opened = unlockedPads(next.stars);
+      setChalResult({ c: chal.c, stars: r.stars, unlocked: opened.length > before ? opened[opened.length - 1].label : null });
+      cheerUp('mixNow');
+      say(`クリア！ ${'★'.repeat(r.stars)}`, false);
+    }, 250);
+    return () => window.clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chal?.c.id, chal?.start, engine]);
+
+  const startChallenge = (c: Challenge) => {
+    if (!engine || phase === 'onair' || phase === 'saving') return;
+    setMenu(false);
+    setOffer(null);
+    setChalResult(null);
+    setLesson(null);
+    watch.current = { ...watch.current, mixed: false, mixedOnNow: false, usedSync: false, usedAuto: false, inPhaseFor: 0, wasInPhase: false, side: engine.crossfader <= 0.5 ? 0 : 1 };
+    hypeRef.current = 0;
+    setHype(0);
+    chalTake.current = null;
+    const s = show.current;
+    if (s && !s.recording) {
+      s.startRecording();
+      watch.current.recording = true;
+    }
+    setChal({ c, start: performance.now(), left: c.seconds });
+    say(`チャレンジ「${c.title}」スタート！`, false);
+  };
+  /** a cleared challenge's mix becomes the radio work (then 飛ばす / しまう, and from Bluena it can go to a ダチ) */
+  const keepChallengeMix = () => {
+    const blob = chalTake.current;
+    if (!blob) return;
+    setChalResult(null);
+    setTaken(chalSeconds.current);
+    setPhase('saving');
+    engine?.decks.forEach((d) => d.pause());
+    onRecorded(blob, chalSeconds.current);
+  };
+
+  // {bati} offers today's challenge at most once a day — after the first lesson, never over a lesson, a challenge or ON AIR
+  useEffect(() => {
+    if (labOffer && engine && !chal && !lesson) return void setOffer((o) => o ?? CHALLENGES[0]);
+    if (!engine || lesson || chal || phase !== 'ready' || !prefs.done.includes(1) || labMode) return;
+    const today = dayOf(new Date());
+    const c = todaysChallenge(prefs.stars, today);
+    if (!c || !shouldOffer(prefs.asked, today, true)) return;
+    const t = window.setTimeout(() => {
+      setOffer(c);
+      say('今日のチャレンジ、やってみる？', false, false);
+      const next = { ...prefsNow.current, asked: today };
+      prefsNow.current = next;
+      setPrefs(next);
+      keepPrefs(next);
+    }, 6000);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, lesson, chal, phase, prefs.done.join(), prefs.asked]);
+
   const step = lessonStep(lesson);
   const explain = (id: ControlId) => {
     setCard(EXPLAIN[id]);
@@ -344,9 +584,15 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
     voicePads: pads.map((p) => ({ id: p.id, label: p.label, fire: () => void firePad(p) })),
     onUse: (id, deck) => {
       if (id === 'sync' && deck === 1) lessonRef.current.bSynced = true;
+      if (id === 'sync') watch.current.usedSync = true;
     },
     onExplain: explain,
     onLowB: (db) => void (lessonRef.current.lowB = db),
+    quantize,
+    autoMix: { run: () => void runAutoMix(), progress: autoProg },
+    nowCue,
+    onHype: cheerUp,
+    extraPads: unlockedPads(prefs.stars),
   };
 
   const close = () => {
@@ -431,7 +677,10 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
                 </span>
               )}
             </div>
-
+          </div>
+          {/* the crowd: the member's ダチ dancing to the beat, and the 盛り上がりメーター (bottom-left, above the mode) */}
+          <div className="pointer-events-none fixed bottom-[calc(40px+env(safe-area-inset-bottom))] left-[calc(8px+env(safe-area-inset-left))] z-[319] portrait:hidden">
+            <Crowd crowd={crowd} hype={hype} beat={beatSec} cheer={cheer} />
           </div>
           {/* bottom-left: the mode (opens the menu: modes, {bati}'s lessons, くわしく) */}
           <div className="fixed bottom-[calc(8px+env(safe-area-inset-bottom))] left-[calc(8px+env(safe-area-inset-left))] z-[320] portrait:hidden">
@@ -453,14 +702,65 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
               </button>
             </div>
           )}
-          {menu && <BoothMenu prefs={prefs} engine={engine} onMode={setMode} onLesson={startLesson} onClose={() => setMenu(false)} />}
+          {menu && <BoothMenu prefs={prefs} engine={engine} onMode={setMode} onLesson={startLesson} onChallenge={startChallenge} quantize={quantize} onQuantize={setQuantize} onClose={() => setMenu(false)} />}
           {/* the lesson band (bottom centre, under the mixer): {bati}'s step stays on screen until it is done */}
-          {(step || endLine) && (
+          {(step || endLine) && !chal && (
             <div className="pointer-events-none fixed bottom-[calc(8px+env(safe-area-inset-bottom))] left-1/2 z-[320] flex max-w-[56vw] -translate-x-1/2 items-center gap-2 rounded-full border px-3 py-1 portrait:hidden" style={{ borderColor: 'rgba(242,198,109,.6)', background: 'rgba(8,10,32,.9)', boxShadow: '0 0 16px rgba(242,198,109,.25)' }} data-testid="lesson-band">
               <span className="shrink-0 text-[9px] font-black tracking-[.18em]" style={{ fontFamily: FONT_NUM, color: MOON_GOLD }}>
                 {step && lesson ? `LESSON ${lesson.lesson} · ${lesson.step + 1}/${LESSONS.find((l) => l.id === lesson.lesson)?.steps.length ?? 0}` : 'CLEAR'}
               </span>
               <span className="truncate text-[11.5px] font-bold text-[#fdf4dc]">{step?.line ?? endLine}</span>
+            </div>
+          )}
+          {/* a challenge running: its name, goal and the seconds left (top centre) */}
+          {chal && (
+            <div className="pointer-events-none fixed bottom-[calc(8px+env(safe-area-inset-bottom))] left-1/2 z-[321] flex max-w-[56vw] -translate-x-1/2 items-center gap-2 rounded-2xl border px-3 py-1 portrait:hidden" style={{ borderColor: 'rgba(255,170,220,.6)', background: 'rgba(16,8,32,.92)', boxShadow: '0 0 16px rgba(255,140,210,.3)' }} data-testid="challenge-hud">
+              <span className="shrink-0 text-[9px] font-black tracking-[.16em] text-[#ffb3e0]" style={{ fontFamily: FONT_NUM }}>
+                CHALLENGE
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[11.5px] font-bold text-white">{chal.c.title}</span>
+                <span className="block truncate text-[9.5px] text-white/65">{chal.c.goal}</span>
+              </span>
+              <span className="shrink-0 text-[15px] font-black tabular-nums" style={{ fontFamily: FONT_NUM, color: chal.left <= 10 ? '#ff8a9a' : MOON_GOLD }}>
+                {chal.left}
+              </span>
+            </div>
+          )}
+          {/* the result: stars, a pad sound opened, keep the mix */}
+          {chalResult && (
+            <div className="fixed left-1/2 top-1/2 z-[331] w-[min(320px,80vw)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border p-4 text-center portrait:hidden" style={{ fontFamily: FONT_UI, borderColor: 'rgba(242,198,109,.6)', background: 'rgba(8,10,32,.96)', boxShadow: '0 0 40px rgba(242,198,109,.3)' }} data-testid="challenge-result">
+              <p className="text-[11px] tracking-[.18em] text-white/55">{chalResult.c.title}</p>
+              <p className="mt-1 text-[30px] leading-none" style={{ color: MOON_GOLD, textShadow: '0 0 14px rgba(242,198,109,.8)' }} aria-label={`${chalResult.stars}つぼし`}>
+                {chalResult.stars > 0 ? '★'.repeat(chalResult.stars) + '☆'.repeat(3 - chalResult.stars) : '☆☆☆'}
+              </p>
+              <p className="mt-2 text-[14px] font-bold text-white">{chalResult.stars > 0 ? 'クリア！' : 'おしい！ もう一回'}</p>
+              {chalResult.unlocked && <p className="mt-1 text-[12px] font-bold text-[#ffe08a]">新しいパッドの音「{chalResult.unlocked}」がひらいたよ</p>}
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                {chalResult.stars > 0 && (
+                  <button type="button" onClick={keepChallengeMix} className="rounded-full px-4 py-1.5 text-[12px] font-bold" style={neon(MOON_GOLD, true, 0.9)} data-testid="challenge-keep">
+                    このミックスをのこす
+                  </button>
+                )}
+                <button type="button" onClick={() => startChallenge(chalResult.c)} className="rounded-full px-4 py-1.5 text-[12px] font-bold" style={{ ...neon(NEON.violet, false, 0.9), background: 'rgba(8,10,30,.85)' }}>
+                  もう一回
+                </button>
+                <button type="button" onClick={() => setChalResult(null)} className="rounded-full px-4 py-1.5 text-[12px] font-bold text-white/70" style={{ background: 'rgba(255,255,255,.06)' }}>
+                  とじる
+                </button>
+              </div>
+            </div>
+          )}
+          {/* {bati}'s offer, once a day */}
+          {offer && !chal && !lesson && (
+            <div className="fixed left-1/2 top-[calc(8px+env(safe-area-inset-top))] z-[322] flex max-w-[64vw] -translate-x-1/2 items-center gap-2 rounded-full border px-3 py-1.5 portrait:hidden" style={{ borderColor: 'rgba(242,198,109,.6)', background: 'rgba(8,10,32,.95)', boxShadow: '0 0 18px rgba(242,198,109,.3)' }} data-testid="challenge-offer">
+              <span className="text-[11.5px] font-bold text-[#fdf4dc]">今日のチャレンジ「{offer.title}」、やってみる？</span>
+              <button type="button" onClick={() => startChallenge(offer)} className="rounded-full px-3 py-0.5 text-[11px] font-bold" style={neon(MOON_GOLD, true, 0.8)}>
+                やる
+              </button>
+              <button type="button" onClick={() => setOffer(null)} className="rounded-full px-2 py-0.5 text-[11px] text-white/60">
+                あとで
+              </button>
             </div>
           )}
           {card && (
@@ -511,14 +811,14 @@ function Done({ title, seconds, onFly, onKeep, onAgain }: { title: string; secon
 }
 
 /** the menu: the three modes (always switchable), {bati}'s lessons, くわしく (KEY, clearing hot cues) */
-function BoothMenu({ prefs, engine, onMode, onLesson, onClose }: { prefs: BoothPrefs; engine: DjEngine; onMode: (m: BoothMode) => void; onLesson: (id: number) => void; onClose: () => void }) {
+function BoothMenu({ prefs, engine, onMode, onLesson, onChallenge, quantize, onQuantize, onClose }: { prefs: BoothPrefs; engine: DjEngine; onMode: (m: BoothMode) => void; onLesson: (id: number) => void; onChallenge: (c: Challenge) => void; quantize: boolean; onQuantize: (on: boolean) => void; onClose: () => void }) {
   const [, force] = useState(0);
   const row = 'flex flex-wrap items-center gap-1.5';
   const chip = (on: boolean): CSSProperties => ({ ...neon(MOON_GOLD, on, 0.75), background: on ? undefined : 'rgba(8,10,30,.85)' });
   return (
     <>
       <div className="fixed inset-0 z-[325]" onPointerDown={onClose} />
-      <div className="fixed bottom-[calc(44px+env(safe-area-inset-bottom))] left-[calc(8px+env(safe-area-inset-left))] z-[326] w-[260px] rounded-2xl border p-3 text-[11px] text-white/85" style={{ fontFamily: FONT_UI, borderColor: 'rgba(242,198,109,.45)', background: 'rgba(8,10,32,.96)', boxShadow: '0 10px 30px rgba(0,0,0,.7)' }} data-testid="booth-menu">
+      <div className="fixed bottom-[calc(44px+env(safe-area-inset-bottom))] left-[calc(8px+env(safe-area-inset-left))] z-[326] max-h-[calc(100dvh-60px)] w-[260px] overflow-y-auto rounded-2xl border p-3 text-[11px] text-white/85" style={{ fontFamily: FONT_UI, borderColor: 'rgba(242,198,109,.45)', background: 'rgba(8,10,32,.96)', boxShadow: '0 10px 30px rgba(0,0,0,.7)' }} data-testid="booth-menu">
         <p className="mb-1 text-[10px] tracking-[.2em] text-white/50">モード</p>
         <div className={row}>
           {BOOTH_MODES.map((m) => (
@@ -536,6 +836,21 @@ function BoothMenu({ prefs, engine, onMode, onLesson, onClose }: { prefs: BoothP
             </button>
           ))}
         </div>
+        <p className="mb-1 mt-2.5 text-[10px] tracking-[.2em] text-white/50">
+          チャレンジ <span className="tracking-normal text-[#f2c66d]">★{totalStars(prefs.stars)}</span>
+        </p>
+        <div className="flex flex-col gap-1">
+          {CHALLENGES.map((c) => (
+            <button key={c.id} type="button" onClick={() => onChallenge(c)} className="flex items-center justify-between rounded-full px-3 py-1 text-left font-bold" style={chip(false)} data-testid={`challenge-${c.id}`}>
+              <span className="truncate">{c.title}</span>
+              <span className="ml-2 shrink-0 text-[#f2c66d]">{'★'.repeat(prefs.stars[c.id] ?? 0) + '☆'.repeat(3 - (prefs.stars[c.id] ?? 0))}</span>
+            </button>
+          ))}
+        </div>
+        {(() => {
+          const next = PAD_UNLOCKS.find((u) => totalStars(prefs.stars) < u.stars);
+          return next ? <p className="mt-1 text-[10px] text-white/45">あと★{next.stars - totalStars(prefs.stars)}で、新しいパッドの音「{next.label}」</p> : null;
+        })()}
         <p className="mb-1 mt-2.5 text-[10px] tracking-[.2em] text-white/50">くわしく</p>
         <div className={row}>
           {([0, 1] as const).map((i) => (
@@ -549,8 +864,59 @@ function BoothMenu({ prefs, engine, onMode, onLesson, onClose }: { prefs: BoothP
             </button>
           ))}
         </div>
+        {prefs.mode === 'pro' && (
+          <div className={`${row} mt-1.5`}>
+            <button type="button" onClick={() => onQuantize(!quantize)} className="rounded-full px-3 py-1 font-bold" style={chip(quantize)} data-testid="quantize">
+              拍に合わせる（QUANTIZE）{quantize ? 'ON' : 'OFF'}
+            </button>
+          </div>
+        )}
         <p className="mt-2 text-[10px] leading-snug text-white/45">ボタンを長押しすると、説明が出るよ</p>
       </div>
     </>
+  );
+}
+
+/**
+ * The crowd in the booth's corner (client 2026-12-09): the member's ダチ (their faces) bouncing to the beat — calm, then
+ * swaying, jumping, wild as the 盛り上がりメーター fills — and a cheer word on a good mix. No ダチ yet: little moon spirits.
+ */
+function Crowd({ crowd, hype, beat, cheer }: { crowd: { id: string; pic: string; name: string }[]; hype: number; beat: number; cheer: string | null }) {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const f = () => setWide(window.innerWidth >= 900 && window.innerHeight >= 600);
+    f();
+    window.addEventListener('resize', f);
+    return () => window.removeEventListener('resize', f);
+  }, []);
+  const face = wide ? 30 : 18;
+  const mood = crowdMood(hype);
+  const amp = mood === 'wild' ? 7 : mood === 'jump' ? 5 : mood === 'sway' ? 2.5 : 1;
+  const period = Math.max(0.3, Math.min(1.2, beat || 0.5));
+  const people = crowd.length ? crowd : [{ id: 's1', pic: '', name: '' }, { id: 's2', pic: '', name: '' }, { id: 's3', pic: '', name: '' }];
+  return (
+    <div className="relative mt-1 flex flex-col gap-1" data-testid="crowd" data-mood={mood}>
+      <div className="flex items-end gap-1">
+        {people.map((p, n) => (
+          <span key={p.id} className="block overflow-hidden rounded-full border border-white/25 bg-[#1a1f4a]" style={{ width: face, height: face, animation: `mdbHop ${period}s ease-in-out ${(n * period) / 4}s infinite alternate`, ['--hop' as string]: `-${amp}px` }} aria-label={p.name || undefined}>
+            {p.pic ? <img src={p.pic} alt="" className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-[10px] text-[#cfe0ff]">✦</span>}
+          </span>
+        ))}
+      </div>
+      <div className="flex items-center gap-1.5" aria-label="盛り上がりメーター">
+        <span className="text-[8px] font-black tracking-[.12em] text-white/55" style={{ fontFamily: FONT_NUM }}>
+          HYPE
+        </span>
+        <span className="relative block h-[6px] overflow-hidden rounded-full bg-white/10" style={{ width: wide ? 120 : 66 }}>
+          <span className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-300" style={{ width: `${Math.round(hype * 100)}%`, background: 'linear-gradient(90deg,#7fb2ff,#f2c66d 60%,#ff6fae)', boxShadow: hype > 0.7 ? '0 0 10px rgba(255,150,190,.8)' : undefined }} />
+        </span>
+      </div>
+      {cheer && (
+        <span className="pointer-events-none absolute -top-6 left-0 whitespace-nowrap text-[13px] font-black text-[#ffe08a]" style={{ textShadow: '0 0 10px rgba(255,200,120,.9)', animation: 'mdbCheer 1.6s ease-out forwards' }} data-testid="crowd-cheer">
+          {cheer}
+        </span>
+      )}
+      <style>{'@keyframes mdbHop{from{transform:translateY(0)}to{transform:translateY(var(--hop))}}@keyframes mdbCheer{0%{opacity:0;transform:translateY(6px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-14px) scale(1)}}@media (prefers-reduced-motion: reduce){[data-testid=crowd] span{animation:none!important}}'}</style>
+    </div>
   );
 }

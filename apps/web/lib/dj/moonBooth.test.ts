@@ -78,28 +78,34 @@ describe("{bati}'s lessons", () => {
   });
   it('finishing moves the mode up (never down) and remembers the lesson', () => {
     const p = finishLesson(DEFAULT_PREFS, LESSONS[0]);
-    expect(p).toEqual({ mode: 'normal', done: [1] });
-    expect(finishLesson({ mode: 'pro', done: [] }, LESSONS[0]).mode).toBe('pro');
+    expect(p).toEqual({ mode: 'normal', done: [1], stars: {}, asked: null });
+    expect(finishLesson({ ...DEFAULT_PREFS, mode: 'pro' }, LESSONS[0]).mode).toBe('pro');
     expect(unlockedBy([1, 2])).toBe('pro');
     expect(nextLesson([1])?.id).toBe(2);
     expect(nextLesson([1, 2])).toBeNull();
   });
   it('reads stored prefs safely', () => {
     expect(parsePrefs(null)).toEqual(DEFAULT_PREFS);
-    expect(parsePrefs({ mode: 'pro', done: [2, 1, 1, 9] })).toEqual({ mode: 'pro', done: [1, 2] });
+    expect(parsePrefs({ mode: 'pro', done: [2, 1, 1, 9] })).toEqual({ mode: 'pro', done: [1, 2], stars: {}, asked: null });
     expect(parsePrefs({ mode: 'wizard' }).mode).toBe('easy');
   });
 });
 
 describe('prefs kept on the server too (client 2026-12-09)', () => {
   it('a new device takes the server copy', () => {
-    expect(mergePrefs(null, { mode: 'normal', done: [1] })).toEqual({ mode: 'normal', done: [1] });
+    expect(mergePrefs(null, { mode: 'normal', done: [1], stars: {}, asked: null })).toEqual({ mode: 'normal', done: [1], stars: {}, asked: null });
   });
   it('finished lessons from both; this device chose the mode', () => {
-    expect(mergePrefs({ mode: 'easy', done: [2] }, { mode: 'pro', done: [1] })).toEqual({ mode: 'easy', done: [1, 2] });
+    expect(mergePrefs({ mode: 'easy', done: [2], stars: {}, asked: null }, { mode: 'pro', done: [1], stars: {}, asked: null })).toEqual({ mode: 'easy', done: [1, 2], stars: {}, asked: null });
   });
   it('nothing anywhere is the start', () => {
-    expect(mergePrefs(null, null)).toEqual({ mode: 'easy', done: [] });
-    expect(samePrefs({ mode: 'easy', done: [1] }, { mode: 'easy', done: [1] })).toBe(true);
+    expect(mergePrefs(null, null)).toEqual(DEFAULT_PREFS);
+    expect(samePrefs({ mode: 'easy', done: [1], stars: {}, asked: null }, { mode: 'easy', done: [1], stars: {}, asked: null })).toBe(true);
+  });
+  it('challenge stars: the best per challenge from both; the latest day {bati} asked', () => {
+    const m = mergePrefs({ mode: 'easy', done: [], stars: { mix2: 1, beat: 3 }, asked: '2026-12-08' }, { mode: 'easy', done: [], stars: { mix2: 2 }, asked: '2026-12-09' });
+    expect(m.stars).toEqual({ mix2: 2, beat: 3 });
+    expect(m.asked).toBe('2026-12-09');
+    expect(parsePrefs({ stars: { ok: 2, bad: 7, 'x y': 1 } }).stars).toEqual({ ok: 2 });
   });
 });

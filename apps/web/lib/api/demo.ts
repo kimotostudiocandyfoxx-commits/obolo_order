@@ -243,7 +243,7 @@ import { groupIdOf, groupThreadId, isGroupThread } from '@/lib/dachi/groupThread
 import { getBlob, putBlob } from './idb';
 import { demoUnfurl } from './demoUnfurl';
 import { tokenStore } from './token';
-import { ApiError, type Api, type BatiTalkMessage, type BuddyChatOpts, type Paid, type RoomBookmark, type RoomBookmarkSave } from './types';
+import { ApiError, type Api, type BatiTalkMessage, type BuddyChatOpts, type DjBoothPrefsWire, type Paid, type RoomBookmark, type RoomBookmarkSave } from './types';
 import { afterLookStep, backLookStep, canLookStep, canLookStepBack, EMPTY_LOOK_STEPS, gachaArchetypesOf, LOOK_GACHA_MAX_PULLS, foodNameByRules, lookStepView, type LookGachaCandidate, type LookGachaResult, type LookStepResult, type LookStepsInfo, type LookStepState, type LookStepWho } from '@obolo/shared';
 import { BIRTH_YEAR_REQUIRED_WORDS, clampVoiceTune, CUTE_VOICE_RATE, cuteVoiceMana, isDefaultVoiceTune, isVoiceVersion, validBirthYear, VOICE_TUNE_DEFAULT, type VoiceVersion } from '@obolo/shared';
 import { incantNorm, premiumRequest, songVoiceKey, songVoiceQuote, type IncantView, type SongVoiceQuoteView, type SongVoiceUseView, type SongVoiceVersion } from '@obolo/shared';
@@ -3034,13 +3034,15 @@ export class DemoApi implements Api {
   }
 
   /** client 2026-12-09: the Moon DJ booth's prefs (the demo keeps them in memory: lessons may start fresh each visit) */
-  private djPrefs: { mode: 'easy' | 'normal' | 'pro'; done: number[] } | null = null;
-  async djBooth() {
+  private djPrefs: DjBoothPrefsWire | null = null;
+  async djBooth(): Promise<DjBoothPrefsWire> {
     return this.djPrefs ?? { mode: 'easy' as const, done: [] };
   }
-  async saveDjBooth(p: { mode: 'easy' | 'normal' | 'pro'; done: number[] }) {
+  async saveDjBooth(p: DjBoothPrefsWire) {
     const done = [...new Set([...(this.djPrefs?.done ?? []), ...p.done])].sort((a, b) => a - b);
-    this.djPrefs = { mode: p.mode, done };
+    const stars = { ...(this.djPrefs?.stars ?? {}) };
+    for (const [k, v] of Object.entries(p.stars ?? {})) stars[k] = Math.max(stars[k] ?? 0, v);
+    this.djPrefs = { mode: p.mode, done, stars, asked: p.asked ?? this.djPrefs?.asked ?? null };
     return this.djPrefs;
   }
 

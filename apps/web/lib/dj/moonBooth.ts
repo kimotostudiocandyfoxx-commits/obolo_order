@@ -29,7 +29,9 @@ export type ControlId =
   | 'fxMenu'
   | 'chFader'
   | 'xfader'
-  | 'phase';
+  | 'phase'
+  | 'scratch'
+  | 'auto';
 
 /** the first mode each control appears in */
 const FIRST: Record<ControlId, BoothMode> = {
@@ -40,6 +42,8 @@ const FIRST: Record<ControlId, BoothMode> = {
   pads: 'easy',
   xfader: 'easy',
   phase: 'easy',
+  scratch: 'easy',
+  auto: 'easy',
   cue: 'normal',
   padMode: 'normal',
   hotcue: 'normal',
@@ -128,6 +132,8 @@ export const EXPLAIN: Record<ControlId, string> = {
   chFader: 'チャンネルフェーダー：それぞれの曲の大きさ',
   xfader: 'クロスフェーダー：左右の曲を切り替える・まぜる',
   phase: '拍のメーター：2つの曲の拍がそろうと、金色に光る',
+  scratch: 'スクラッチ：押すと「キュキュッ」。いつも拍に合わせて鳴る',
+  auto: 'つなぐ：押すだけで、8小節かけて反対の曲へ、プロみたいにつなぐ',
 };
 
 // --- {bati}'s lessons --------------------------------------------------------------------------------------------------
@@ -204,8 +210,12 @@ export function lessonTick(st: LessonState, snap: BoothSnapshot): { state: Lesso
 
 // --- what is kept per member ---------------------------------------------------------------------------------------------
 
-export type BoothPrefs = { mode: BoothMode; done: number[] };
-export const DEFAULT_PREFS: BoothPrefs = { mode: 'easy', done: [] };
+/**
+ * `stars`: the best stars per challenge (client 2026-12-09, lib/dj/beginner.ts); `asked`: the day {bati} last offered
+ * one (at most once a day)
+ */
+export type BoothPrefs = { mode: BoothMode; done: number[]; stars: Record<string, number>; asked: string | null };
+export const DEFAULT_PREFS: BoothPrefs = { mode: 'easy', done: [], stars: {}, asked: null };
 
 /** the modes this member may pick freely — every mode stays switchable (the lessons open them as a suggestion) */
 export function unlockedBy(done: readonly number[]): BoothMode {
@@ -218,15 +228,27 @@ export const nextLesson = (done: readonly number[]): Lesson | null => LESSONS.fi
 export function finishLesson(p: BoothPrefs, lesson: Lesson): BoothPrefs {
   const done = p.done.includes(lesson.id) ? p.done : [...p.done, lesson.id].sort();
   const mode = RANK[lesson.unlocks] > RANK[p.mode] ? lesson.unlocks : p.mode;
-  return { mode, done };
+  return { ...p, mode, done };
 }
 
 export function parsePrefs(raw: unknown): BoothPrefs {
   const o = (raw && typeof raw === 'object' ? raw : {}) as Partial<BoothPrefs>;
   const mode = BOOTH_MODES.includes(o.mode as BoothMode) ? (o.mode as BoothMode) : 'easy';
   const done = Array.isArray(o.done) ? [...new Set(o.done.filter((n): n is number => LESSONS.some((l) => l.id === n)))].sort() : [];
-  return { mode, done };
+  return { mode, done, stars: parseStars(o.stars), asked: typeof o.asked === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.asked) ? o.asked : null };
 }
+/** the stars kept per challenge: short ids, 1–3 each */
+export function parseStars(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>).slice(0, 24)) if (/^[a-z0-9]{1,16}$/i.test(k) && Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 3) out[k] = v as number;
+  return out;
+}
+const mergeStars = (a: Record<string, number>, b: Record<string, number>) => {
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b)) out[k] = Math.max(out[k] ?? 0, v);
+  return out;
+};
 
 const KEY = (member: string) => `obolo.djBooth.${member || 'me'}`;
 export function readPrefs(member: string): BoothPrefs {
@@ -249,9 +271,12 @@ export function readLocalPrefs(member: string): BoothPrefs | null {
 export function mergePrefs(local: BoothPrefs | null, remote: BoothPrefs | null): BoothPrefs {
   if (!local && !remote) return DEFAULT_PREFS;
   const done = [...new Set([...(local?.done ?? []), ...(remote?.done ?? [])])].sort((a, b) => a - b);
-  return parsePrefs({ mode: (local ?? remote)!.mode, done });
+  const stars = mergeStars(local?.stars ?? {}, remote?.stars ?? {});
+  const asked = [local?.asked, remote?.asked].filter((x): x is string => !!x).sort().pop() ?? null;
+  return parsePrefs({ mode: (local ?? remote)!.mode, done, stars, asked });
 }
-export const samePrefs = (a: BoothPrefs, b: BoothPrefs) => a.mode === b.mode && a.done.join() === b.done.join();
+const starsKey = (s: Record<string, number>) => Object.keys(s).sort().map((k) => `${k}${s[k]}`).join();
+export const samePrefs = (a: BoothPrefs, b: BoothPrefs) => a.mode === b.mode && a.done.join() === b.done.join() && starsKey(a.stars) === starsKey(b.stars) && a.asked === b.asked;
 export function savePrefs(member: string, p: BoothPrefs) {
   try {
     localStorage.setItem(KEY(member), JSON.stringify(p));

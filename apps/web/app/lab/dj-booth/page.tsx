@@ -14,7 +14,8 @@ const DEMO: DjTrack[] = [
 /**
  * /lab/dj-booth — operator page (not linked from the app): the radio magic's Moon DJ booth as the card opens it.
  * `?state=done` shows 「放送できたよ」 with the three actions; `?mode=easy|normal|pro` opens in that mode with the lessons
- * counted as done (no lesson starts by itself); no `mode`: as a first timer ({bati} starts lesson 1).
+ * counted as done (no lesson starts by itself); no `mode`: as a first timer ({bati} starts lesson 1). `?offer=1`: {bati}'s
+ * daily challenge offer at once.
  */
 export default function DjBoothLab() {
   const [q, setQ] = useState<URLSearchParams | null>(null);
@@ -38,6 +39,7 @@ export default function DjBoothLab() {
         tracks={DEMO}
         labMode={mode}
         labNoLesson={!!mode}
+        labOffer={q.get('offer') === '1'}
       />
     </div>
   );

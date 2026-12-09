@@ -316,10 +316,13 @@ export class UsersService {
     return readDjBooth(u.onboardingJson?.dj_booth);
   }
 
-  async saveDjBooth(userId: string, body: DjBoothPrefs): Promise<DjBoothPrefs> {
+  async saveDjBooth(userId: string, body: { mode: DjBoothPrefs['mode']; done: number[]; stars?: Record<string, number>; asked?: string | null }): Promise<DjBoothPrefs> {
     const u = await this.load(userId);
     const kept = readDjBooth(u.onboardingJson?.dj_booth);
-    const next: DjBoothPrefs = { mode: body.mode, done: [...new Set([...kept.done, ...body.done])].sort((a, b) => a - b) };
+    const stars = { ...kept.stars };
+    for (const [k, v] of Object.entries(body.stars ?? {})) stars[k] = Math.max(stars[k] ?? 0, v);
+    const asked = [kept.asked, body.asked ?? null].filter((x): x is string => !!x).sort().pop() ?? null;
+    const next: DjBoothPrefs = { mode: body.mode, done: [...new Set([...kept.done, ...body.done])].sort((a, b) => a - b), stars: readStars(stars), asked };
     const json = { ...(u.onboardingJson ?? {}), dj_booth: JSON.stringify(next) };
     await this.db.write.update(users).set({ onboardingJson: json, updatedAt: new Date() }).where(eq(users.id, userId));
     return next;
@@ -559,7 +562,14 @@ export class UsersService {
   }
 }
 
-export type DjBoothPrefs = { mode: 'easy' | 'normal' | 'pro'; done: number[] };
+/** client 2026-12-09: + the best stars per challenge (1–3) and the day {bati} last offered one ('YYYY-MM-DD') */
+export type DjBoothPrefs = { mode: 'easy' | 'normal' | 'pro'; done: number[]; stars: Record<string, number>; asked: string | null };
+function readStars(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>).slice(0, 24)) if (/^[a-z0-9]{1,16}$/i.test(k) && Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 3) out[k] = v as number;
+  return out;
+}
 const DJ_MODES = ['easy', 'normal', 'pro'] as const;
 /** the stored DJ booth prefs (a JSON string), anything odd read as the starting state */
 export function readDjBooth(raw: string | undefined): DjBoothPrefs {
@@ -567,8 +577,9 @@ export function readDjBooth(raw: string | undefined): DjBoothPrefs {
     const o = JSON.parse(raw ?? 'null') as Partial<DjBoothPrefs> | null;
     const mode = DJ_MODES.includes(o?.mode as DjBoothPrefs['mode']) ? (o!.mode as DjBoothPrefs['mode']) : 'easy';
     const done = Array.isArray(o?.done) ? [...new Set(o!.done.filter((n): n is number => Number.isInteger(n) && n >= 1 && n <= 9))].sort((a, b) => a - b) : [];
-    return { mode, done };
+    const asked = typeof o?.asked === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.asked) ? o.asked : null;
+    return { mode, done, stars: readStars(o?.stars), asked };
   } catch {
-    return { mode: 'easy', done: [] };
+    return { mode: 'easy', done: [], stars: {}, asked: null };
   }
 }

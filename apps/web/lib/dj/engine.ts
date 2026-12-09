@@ -9,6 +9,8 @@ import { VisualSampler } from './visuals';
  * iOS Safari notes: the context is resumed inside the tap; `navigator.audioSession.type = 'playback'`
  * (Safari 17+) keeps the sound on when the phone's silent switch is on.
  */
+export type MixChange = { kind: 'xf'; value: number } | { kind: 'eq'; deck: 0 | 1; band: 'low' | 'mid' | 'high'; value: number };
+
 export class DjEngine {
   readonly decks: [Deck, Deck];
   readonly sampler: Sampler;
@@ -65,6 +67,23 @@ export class DjEngine {
   /** the crossfader as set (0 = A … 1 = B), for the VJ mix */
   get crossfader() {
     return this.crossfade;
+  }
+
+  /** client 2026-12-09 (the Moon booth's 〔つなぐ〕): something besides the member's finger moved the mix — the screen follows */
+  private mixListeners = new Set<(e: MixChange) => void>();
+  onMix(fn: (e: MixChange) => void) {
+    this.mixListeners.add(fn);
+    return () => void this.mixListeners.delete(fn);
+  }
+  /** the crossfader moved by the booth itself (the screen's fader follows) */
+  moveCrossfader(x: number) {
+    this.setCrossfader(x);
+    for (const fn of this.mixListeners) fn({ kind: 'xf', value: this.crossfade });
+  }
+  /** an EQ knob turned by the booth itself (the screen's knob follows) */
+  moveEq(i: 0 | 1, band: 'low' | 'mid' | 'high', db: number) {
+    this.decks[i].setEq(band, db);
+    for (const fn of this.mixListeners) fn({ kind: 'eq', deck: i, band, value: db });
   }
 
   setCrossfader(x: number) {

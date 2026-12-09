@@ -31,15 +31,21 @@ export class Sampler {
     this.out.gain.value = 0.9;
   }
 
-  /** Fire a sound (again and again: each tap is a new voice). `beat` = seconds per beat (riser, echoes). */
-  async play(id: SampleId, beat = 0.5) {
+  /**
+   * Fire a sound (again and again: each tap is a new voice). `beat` = seconds per beat (riser, echoes). `delay`: seconds
+   * from now (the Moon booth's quantize waits for the next beat); `rate`: a variation (the pad sounds stars open).
+   */
+  async play(id: SampleId, beat = 0.5, delay = 0, rate = 1) {
+    const asked = this.ctx.currentTime;
     // the riser is two bars long, so it is made for the tempo playing now; the rest are kept
     let p = id === 'riser' ? render(id, beat) : this.made.get(id);
     if (!p) this.made.set(id, (p = render(id, beat)));
     const src = this.ctx.createBufferSource();
     src.buffer = await p;
+    src.playbackRate.value = rate;
     src.connect(this.out);
-    src.start();
+    // the wait counts from the tap (rendering the sound first must not push it off the beat)
+    src.start(Math.max(this.ctx.currentTime, asked + delay));
   }
 
   /** Make the sounds ahead of time (the first tap then fires at once). */

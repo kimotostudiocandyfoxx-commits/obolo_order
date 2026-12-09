@@ -513,8 +513,8 @@ export interface Api {
   atelier(): Promise<AtelierLayout>;
   saveAtelier(layout: AtelierLayout): Promise<AtelierLayout>;
   /** client 2026-12-09: the Moon DJ booth's mode and finished lessons, kept per member */
-  djBooth(): Promise<{ mode: 'easy' | 'normal' | 'pro'; done: number[] }>;
-  saveDjBooth(p: { mode: 'easy' | 'normal' | 'pro'; done: number[] }): Promise<{ mode: 'easy' | 'normal' | 'pro'; done: number[] }>;
+  djBooth(): Promise<DjBoothPrefsWire>;
+  saveDjBooth(p: DjBoothPrefsWire): Promise<DjBoothPrefsWire>;
   /** after POST /media/video */
   keepMarsVideo(body: MarsBackstageBody): Promise<MarsBackstageVideo>;
   removeMarsVideo(id: string): Promise<void>;
@@ -678,3 +678,6 @@ export interface Api {
   /** Bluena 〔しまった作品〕: your kept works (links) */
   bluenaKept(): Promise<BluenaKeptView[]>;
 }
+
+/** the Moon DJ booth's prefs on the wire: the mode, finished lessons, best stars per challenge, the day {bati} last offered one */
+export type DjBoothPrefsWire = { mode: 'easy' | 'normal' | 'pro'; done: number[]; stars?: Record<string, number>; asked?: string | null };
