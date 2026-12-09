@@ -109,6 +109,20 @@ export function ReactionBurst({ r, k, name, x = 0.5 }: { r: TalkReactionKind; k:
   );
 }
 
+/** the art pack's manga lettering (ドン / キラーン / ズコー …): slammed in by the speaker, a tilt, gone in ~1.4 s */
+export function LetterSlam({ src, screen, x, k, delay = 0, reduced }: { src: string; screen: boolean; x: number; k: string; delay?: number; reduced?: boolean }) {
+  const tilt = (k.length % 2 ? -1 : 1) * (4 + (k.length % 5));
+  return (
+    <div key={k} aria-hidden className="pointer-events-none absolute z-[26] -translate-x-1/2" style={{ left: `${Math.min(0.7, Math.max(0.3, x)) * 100}%`, top: '36%', width: 'min(64%, 420px)', mixBlendMode: screen ? 'screen' : 'normal' }} data-testid="letter-slam">
+      <style href="stage-fx" precedence="default">
+        {STAGE_FX_CSS}
+      </style>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" className="block w-full" style={{ rotate: `${tilt}deg`, animation: `${reduced ? 'sfLetterFade' : 'sfLetter'} 1.4s ${delay}ms cubic-bezier(.2,1.3,.4,1) both`, filter: screen ? undefined : 'drop-shadow(0 6px 10px rgba(0,0,0,.45))' }} />
+    </div>
+  );
+}
+
 export function ReactionBar({ onReact, disabled, vertical = false }: { onReact: (r: TalkReactionKind) => void; disabled?: boolean; vertical?: boolean }) {
   return (
     <div className={`flex items-center gap-1.5 ${vertical ? 'flex-col' : ''}`} data-testid="reaction-bar">
@@ -143,5 +157,7 @@ const STAGE_FX_CSS = `
 .sfReactWord { font-family: 'Dela Gothic One', sans-serif; font-size: 26px; letter-spacing: .04em; paint-order: stroke fill; color: currentColor; }
 .sfHeart { position: absolute; top: 40px; font-size: 18px; animation: sfHeart 1.4s ease-out both; }
 @keyframes sfHeart { 0% { opacity: 0; transform: translateY(0) scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-90px) scale(1); } }
+@keyframes sfLetter { 0% { opacity: 0; transform: scale(1.9); } 14% { opacity: 1; transform: scale(.94); } 24% { transform: scale(1.03); } 32%, 78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.06) translateY(-8px); } }
+@keyframes sfLetterFade { 0%, 100% { opacity: 0; } 18%, 78% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .sfSpark, .sfRing, .sfHeart { display: none; } .sfReact { animation: sfFade 1.2s both; } @keyframes sfFade { 0%,100% { opacity: 0; } 20%,80% { opacity: 1; } } }
 `;

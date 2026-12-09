@@ -154,7 +154,7 @@ export function ChatLyric({
   /** ギャグ at つよめ: the SFX word and the comic ornaments */ gag?: boolean;
   /** a fixed look (the lab's catalogue) */ forceStyle?: LineStyle;
   /** client 2026-12-09: the 演出ディレクター's cut for this line — its typeface, the words' physics, a lit extrusion on the peak words, a reflection in water, the punch word */
-  cut?: Pick<Cut, 'font' | 'physics' | 'extrude' | 'reflect' | 'punch'>;
+  cut?: Pick<Cut, 'font' | 'physics' | 'extrude' | 'reflect' | 'punch' | 'letter'>;
   testId?: string;
 }) {
   const plain = useMemo(() => talkRuns(text).map((r) => r.t).join(''), [text]);
@@ -183,7 +183,7 @@ export function ChatLyric({
     return toks.length - 1;
   })();
   const done = shown == null || toks.every(out);
-  const sfxOn = !!style.sfx && gag && !faded && (done || (allHits > 0 && visibleHits === allHits));
+  const sfxOn = !!style.sfx && !cut?.letter && gag && !faded && (done || (allHits > 0 && visibleHits === allHits));
   const live = !faded && shown != null && !done;
   const fx = !faded && visibleHits > 0 && style.hitFx !== 'none' && !lite ? `clFx-${style.hitFx}${visibleHits % 2 ? 'A' : 'B'}` : '';
   const orn = !faded && (visibleHits > 0 || done) && style.ornament && (gag || !GAG_ORNAMENTS.has(style.ornament)) ? style.ornament : null;

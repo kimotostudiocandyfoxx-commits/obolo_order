@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { freshMemory, planCut, planTalk, punchOf, skyTimeOf, type LineIn } from './director';
+import { freshMemory, packPoseFile, planCut, planTalk, punchOf, skyTimeOf, type LineIn } from './director';
 
 const base = (text: string, extra: Partial<LineIn> = {}): LineIn => ({ text, who: 'a', at: 0, level: 'strong', gag: true, ...extra });
 const zero = () => 0;
@@ -99,5 +99,30 @@ describe('演出ディレクター (client 2026-12-09)', () => {
     expect(skyTimeOf(new Date(2026, 0, 1, 5))).toBe('dawn');
     expect(skyTimeOf(new Date(2026, 0, 1, 2))).toBe('midnight');
     expect(skyTimeOf(new Date(2026, 0, 1, 21))).toBe('night');
+  });
+
+  it('the art pack: lettering on a peak or a word that calls it, by the dials, never the same twice within four', () => {
+    const peak = planCut(base('うおおお最高すぎる！！'), freshMemory(), zero).cut;
+    expect(peak.letter?.id).toBeTruthy();
+    expect(planCut(base('うおおお最高すぎる！！', { level: 'calm' }), freshMemory(), zero).cut.letter).toBeNull();
+    expect(planCut(base('拍手！'), freshMemory(), zero).cut.letter?.id).toBe('pachipachi');
+    expect(planCut(base('ズコーってなった', { gag: false }), freshMemory(), zero).cut.letter).toBeNull();
+    expect(planCut(base('うおおお最高すぎる！！', { water: true }), freshMemory(), zero).cut.letter?.style).toBe('magic');
+    let mem = freshMemory();
+    const seen: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      const r = planCut(base(i % 2 ? 'そうだね' : 'ドキドキする！！'), mem, zero);
+      mem = r.mem;
+      if (r.cut.letter) seen.push(r.cut.letter.id);
+    }
+    expect(seen.filter((x) => x === 'doki').length).toBeLessThanOrEqual(3);
+  });
+
+  it('the art pack: painted poses for the story characters on matching beats', () => {
+    expect(planCut(base('www ウケる'), freshMemory(), zero).cut.pose).toBe('laugh');
+    expect(planCut(base('え、マジで！？'), freshMemory(), zero).cut.listenPose).toBe('shock');
+    expect(planCut(base('え、マジで！？', { self: true }), freshMemory(), zero).cut.pose).toBeNull();
+    expect(packPoseFile({ of: 'kimorin', stand: '/x.webp' }, 'laugh')).toBe('/talk/poses/kimorin/laugh.webp');
+    expect(packPoseFile({ of: 'cast-user', stand: '/u/me/stand.webp' }, 'laugh')).toBeNull();
   });
 });

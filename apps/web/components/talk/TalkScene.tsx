@@ -27,10 +27,10 @@ import { voiceUrlFor } from '@/lib/voice/soundPref';
 import { OTS_BACK } from './SelfBack';
 import { setTalkPlaying, TALK_SOUND_EVENT } from '@/lib/talk/talkSound';
 import { RelicCluster, RelicHost } from '@/components/relic/Relic';
-import type { Cut } from '@/lib/talk/director';
+import { packPoseFile, type Cut } from '@/lib/talk/director';
 import { duckStage, playSfx, playStinger, startAmbience } from '@/lib/talk/stageSound';
 import { SkyFx } from './SkyFx';
-import { ReactionBurst, SparkBurst, SplitCut } from './StageFx';
+import { LetterSlam, ReactionBurst, SparkBurst, SplitCut } from './StageFx';
 import type { TalkReaction } from '@obolo/shared';
 
 const MUTE_KEY = 'obolo.talk.muted';
@@ -748,6 +748,14 @@ export function TalkScene({
   // the camera's extra moves restart on every line (two sets of keyframes, alternated)
   const cutAlt = speech && items.findIndex((i) => i.id === speech.id) % 2 ? 'B' : 'A';
   const [sky, setSky] = useState<{ kind: NonNullable<Cut['sky']>; key: string } | null>(null);
+  /** the art pack: a manga letter slammed in by the speaker, and the story characters' painted poses for a beat */
+  const [letter, setLetter] = useState<{ cut: NonNullable<Cut['letter']>; key: string; x: number; delay: number } | null>(null);
+  const [packPose, setPackPose] = useState<Record<string, { url: string; key: string }>>({});
+  const poseFor = (id: string, url: string | null, key: string, delay: number, ms: number) => {
+    if (!url) return;
+    window.setTimeout(() => setPackPose((m) => ({ ...m, [id]: { url, key } })), delay);
+    window.setTimeout(() => setPackPose((m) => (m[id]?.key === key ? Object.fromEntries(Object.entries(m).filter(([k]) => k !== id)) : m)), delay + ms);
+  };
   const [split, setSplit] = useState<{ a: string; b: string; key: string } | null>(null);
   const lastCut = useRef('');
   useEffect(() => {
@@ -767,6 +775,18 @@ export function TalkScene({
       // two replies landing together — both faces for a moment (never you + a reply: that's just a conversation)
       const self = (w: string) => !!people.find((x) => x.id === w)?.self;
       if (prev && prev.who !== it.who && !self(prev.who) && !self(it.who)) setSplit({ a: prev.who, b: it.who, key });
+    }
+    if (c.letter) {
+      setLetter({ cut: c.letter, key, x: bloomX(speech.who, 0), delay: c.holdMs });
+      window.setTimeout(() => setLetter((l) => (l?.key === key ? null : l)), c.holdMs + 1500);
+    }
+    if (!reduced) {
+      const sp = people.find((x) => x.id === speech.who);
+      if (c.pose && sp && !sp.self) poseFor(sp.id, packPoseFile(sp.look, c.pose), key, c.holdMs, 1500);
+      if (c.listenPose) {
+        let n = 0;
+        for (const p of people) if (p.id !== speech.who && !p.self) poseFor(p.id, packPoseFile(p.look, c.listenPose), key, c.holdMs + 300 + 140 * n++, 1600);
+      }
     }
     if (c.act && !reduced) {
       const motion: TalkMotion = c.act === 'laugh' ? 'hop' : c.act === 'startle' ? 'lean' : c.act === 'lean' ? 'tilt' : c.act === 'sway' ? 'sway' : 'nod';
@@ -1727,6 +1747,7 @@ export function TalkScene({
         );
         return <SplitCut k={split.key} left={face(pa)} right={face(pb)} colours={[pa.color ?? '#9fb2ff', pb.color ?? '#ffb0c8']} />;
       })()}
+      {letter && <LetterSlam k={letter.key} src={`/talk/sfx/${letter.cut.style}-${letter.cut.id}.webp`} screen={letter.cut.style === 'magic'} x={letter.x} delay={letter.delay} reduced={reduced} />}
       {blooms.map((r, k) => (
         <ReactionBurst key={r.id} k={r.id} r={r.r} name={people.find((x) => x.id === r.who)?.name} x={bloomX(r.who, k)} />
       ))}
@@ -1840,7 +1861,7 @@ export function TalkScene({
                 look={ag?.look ?? (backSelf && p.self ? (viewLook(p.id, p.views?.back) ?? p.look) : p.look)}
                 face={faceOf(p)}
                 // a view of its own (the back in an over-the-shoulder, a 3/4 or side view): never a front pose over it
-                named={ag?.look || (backSelf && p.self) ? null : poseOf(p)}
+                named={ag?.look || (backSelf && p.self) ? null : (poseOf(p) ?? (packPose[p.id] && !past ? { kind: 'image' as const, url: packPose[p.id].url } : null))}
                 state={g ? 'idle' : stateOf(p)}
                 motion={past ? undefined : (mv?.motion ?? react[p.id]?.motion)}
                 motionKey={past ? 0 : mv ? dirKey : (react[p.id]?.key ?? 0)}

@@ -1,5 +1,6 @@
 import type { TalkBeat, TalkCam, TalkSfx } from '@obolo/shared';
 import { familyOf, peakOf } from './lyricWays';
+import { moodOf, type ChatMood } from './chatFx';
 
 /**
  * client 2026-12-09 — the 演出ディレクター (phase 1 of the chat quality push): every line of a ダチ / group / {bati}
@@ -17,6 +18,55 @@ export type CamExtra = 'none' | 'tilt' | 'whip' | 'slow' | 'shake' | 'punch';
 export type SkyEvent = 'shooting' | 'aurora' | 'drizzle' | 'confetti' | 'sparkle';
 export type Physics = 'none' | 'bounce' | 'squash' | 'wobble';
 export type ListenerAct = 'nod' | 'laugh' | 'startle' | 'lean' | 'sway';
+/** the art pack's manga lettering (apps/web/public/talk/sfx/{ink|magic}-<id>.webp; art-pack.json) */
+export const LETTERS = ['don', 'dodon', 'gogogo', 'babaan', 'kiraan', 'zukoo', 'gaan', 'doki', 'wakuwaku', 'shiin', 'zawazawa', 'pachipachi', 'do', 'hyuu', 'pikaan', 'jaan', 'mogumogu', 'suyaa', 'muki', 'zowa'] as const;
+export type Letter = (typeof LETTERS)[number];
+export type LetterStyle = 'ink' | 'magic';
+/** the art pack's poses for the story's own characters (apps/web/public/talk/poses/<who>/<pose>.webp) */
+export const PACK_POSES = ['laugh', 'shock', 'facepalm', 'thumbsup', 'shy', 'point'] as const;
+export type PackPose = (typeof PACK_POSES)[number];
+/** the gag letters (the ギャグ dial off: none of these) */
+const GAG_LETTERS: readonly Letter[] = ['zukoo', 'do', 'muki', 'babaan'];
+/** words that call a letter of their own, whatever the line's family */
+const LETTER_WORDS: readonly [RegExp, Letter][] = [
+  [/拍手|パチパチ|ぱちぱち|おめでと/, 'pachipachi'],
+  [/ズコー|ずこー|ずっこけ/, 'zukoo'],
+  [/もぐもぐ|食べ|うまっ|おいし/, 'mogumogu'],
+  [/眠い|ねむい|寝る|おやすみ|スヤ/, 'suyaa'],
+  [/筋肉|プロテイン|ムキ|筋トレ/, 'muki'],
+  [/ゾッ|ぞっ|こわい|怖い|ゾワ/, 'zowa'],
+  [/ドキ|どきっ|ドキドキ/, 'doki'],
+  [/ワクワク|わくわく|楽しみ/, 'wakuwaku'],
+  [/ガーン|がーん|ショック/, 'gaan'],
+  [/ジャーン|じゃーん/, 'jaan'],
+];
+const LETTER_OF_FAMILY: Record<string, readonly Letter[]> = {
+  comic: ['zukoo', 'do', 'babaan'],
+  bright: ['kiraan', 'jaan', 'pikaan'],
+  punch: ['don', 'dodon'],
+  angry: ['gogogo', 'dodon'],
+  electric: ['gaan', 'zawazawa'],
+  tender: ['doki'],
+  blue: ['hyuu', 'shiin'],
+  mystic: ['pikaan', 'kiraan'],
+};
+/** the mood's own letter first (a fail is ズコー, a laugh ドッ, a shock ガーン — never the other way) */
+const LETTER_OF_MOOD: Partial<Record<ChatMood, readonly Letter[]>> = {
+  fail: ['zukoo'],
+  laugh: ['do'],
+  shock: ['gaan'],
+  surprise: ['babaan', 'doki'],
+  celebrate: ['jaan', 'pachipachi'],
+  praise: ['kiraan', 'pikaan'],
+  angry: ['gogogo'],
+  moved: ['doki'],
+};
+export const letterFile = (l: Letter, style: LetterStyle) => `/talk/sfx/${style}-${l}.webp`;
+/** a story character's pose picture (null: not one of the pack's characters) */
+export function packPoseFile(look: { of?: string; stand?: string | null } | null | undefined, pose: PackPose): string | null {
+  const who = /^(kimorin|mikie|misako)$/.test(look?.of ?? '') ? look!.of : /\/talk\/(kimorin|mikie|misako)\//.exec(look?.stand ?? '')?.[1];
+  return who ? `/talk/poses/${who}/${pose}.webp` : null;
+}
 
 export interface Cut {
   /** an extra move over the shot the stage already takes (lib/talk/chatCamera.ts) */
@@ -50,6 +100,12 @@ export interface Cut {
   punch: string | null;
   /** a peak line (the big moments feel earned) */
   peak: boolean;
+  /** the art pack's manga lettering slammed over the stage (a peak, or a word that calls one) */
+  letter: { id: Letter; style: LetterStyle } | null;
+  /** the speaker's painted pose for the beat (story characters only — the stage checks) */
+  pose: PackPose | null;
+  /** the listeners' pose (a laugh, a shock) */
+  listenPose: PackPose | null;
 }
 
 export interface DirectorMemory {
@@ -64,9 +120,13 @@ export interface DirectorMemory {
   lastPeak: boolean;
   /** the fonts used lately (no same face three times running) */
   fonts: string[];
+  /** the lettering used lately (none twice within four) and lines since the last */
+  letters: Letter[];
+  sinceLetter: number;
+  poses: (PackPose | null)[];
 }
 
-export const freshMemory = (): DirectorMemory => ({ cams: [], skies: [], sfx: [], sinceStinger: 99, sinceSky: 99, lastPeak: false, fonts: [] });
+export const freshMemory = (): DirectorMemory => ({ cams: [], skies: [], sfx: [], sinceStinger: 99, sinceSky: 99, lastPeak: false, fonts: [], letters: [], sinceLetter: 99, poses: [] });
 
 export interface LineIn {
   text: string;
@@ -216,7 +276,35 @@ export function planCut(l: LineIn, mem: DirectorMemory, rand: () => number = Mat
   }
   const step: -1 | 0 | 1 = quiet || l.self ? 0 : fam.id === 'tender' ? 1 : fam.id === 'angry' || fam.id === 'electric' ? -1 : 0;
 
-  const cut: Cut = { cam, tilt, whip, rack, holdMs, split, font, physics, extrude, reflect, sky, sfx, stinger, act, step, punch: punchOf(text, beats), peak };
+  // --- the lettering (the art pack) -----------------------------------------------------------------------------------
+  let letter: Cut['letter'] = null;
+  if (l.level !== 'calm') {
+    const word = LETTER_WORDS.find(([re]) => re.test(text))?.[1];
+    const loud = /[!！]{2,}/.test(text) || !!l.shout;
+    const wants = word ? mem.sinceLetter >= (strong ? 1 : 2) : peak && (strong ? mem.sinceLetter >= 2 : loud && mem.sinceLetter >= 3);
+    if (wants) {
+      const pool = (word ? [word] : (LETTER_OF_MOOD[moodOf(text)] ?? LETTER_OF_FAMILY[fam.id] ?? [])).filter((x) => (l.gag || !GAG_LETTERS.includes(x)) && !mem.letters.slice(-4).includes(x));
+      if (pool.length) {
+        const id = pool[Math.floor(rand() * pool.length) % pool.length];
+        const style: LetterStyle = l.water || fam.id === 'tender' || fam.id === 'mystic' || (fam.id === 'bright' && rand() < 0.5) ? 'magic' : 'ink';
+        letter = { id, style };
+      }
+    }
+  }
+  // --- the painted poses (story characters) --------------------------------------------------------------------------
+  let pose: PackPose | null = null;
+  let listenPose: PackPose | null = null;
+  if (!quiet && !l.self) {
+    if (/ほら|見て|あれ|これ見|そこ/.test(text)) pose = 'point';
+    else if (fam.id === 'comic') pose = l.gag && /ズコー|やれやれ|はぁ|なんで/.test(text) ? 'facepalm' : 'laugh';
+    else if (fam.id === 'electric') pose = 'shock';
+    else if (fam.id === 'tender') pose = 'shy';
+    else if (fam.id === 'bright' && peak) pose = 'thumbsup';
+    if (pose && lastIs(mem.poses, pose, 2)) pose = null;
+  }
+  if (!quiet) listenPose = act === 'laugh' ? 'laugh' : act === 'startle' ? 'shock' : null;
+
+  const cut: Cut = { cam, tilt, whip, rack, holdMs, split, font, physics, extrude, reflect, sky, sfx, stinger, act, step, punch: punchOf(text, beats), peak, letter, pose, listenPose };
   const next: DirectorMemory = {
     cams: [...mem.cams, cam].slice(-6),
     skies: [...mem.skies, sky].slice(-6),
@@ -225,6 +313,9 @@ export function planCut(l: LineIn, mem: DirectorMemory, rand: () => number = Mat
     sinceSky: sky ? 0 : mem.sinceSky + 1,
     lastPeak: peak,
     fonts: face ? [...mem.fonts, face].slice(-4) : mem.fonts,
+    letters: letter ? [...mem.letters, letter.id].slice(-6) : mem.letters,
+    sinceLetter: letter ? 0 : mem.sinceLetter + 1,
+    poses: [...mem.poses, pose].slice(-4),
   };
   return { cut, mem: next };
 }
