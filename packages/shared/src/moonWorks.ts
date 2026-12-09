@@ -317,7 +317,7 @@ export const MOON_LINES = {
   confirmHold: 'うん、ゆっくり考えてね。決まったら「作って」って言ってね。',
   /** client 2026-12-09 (Bati QA): 「やっぱやめる」 after {bati}'s 「どんな〇〇にする？」 (PROVISIONAL) */
   askDropped: 'わかった。また作りたくなったら、いつでも言ってね。',
-  tapHint: '外したいなら、「{tag}は外して」って言ってね。',
+  tapHint: '外したいなら、右上の×か、「{tag}は外して」って言ってね。',
   start: 'よし、作るね！',
   noMana: 'ごめん、マナが{short}たりないみたい。',
   /** ③ late; the second time its own line */
