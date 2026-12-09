@@ -15,7 +15,9 @@ describe('client 2026-11-25: the spell floating over the bowl', () => {
         for (const p of l.at.values()) {
           expect(Math.abs(p.x) + p.w / 2, `${look} ${n}`).toBeLessThanOrEqual(195 - 8);
         }
-        expect(l.height).toBeLessThan(look === 'reifu' ? 300 : 230);
+        // client 2026-12-09: the charms are a little bigger than the 11-25 talismans; a tall spell is scaled to the room
+        // (AtelierChat: at least 0.6)
+        expect(l.height).toBeLessThan(look === 'reifu' ? 400 : 280);
       }
   });
   it('the strips (A) go into staggered rows when there are many', () => {

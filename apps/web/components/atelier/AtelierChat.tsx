@@ -79,6 +79,7 @@ import { actAt, previewStrength, seedOf, waitActs, waitPush } from '@/lib/atelie
 import { looksLikeLookup, SEARCH_DANCE_AFTER_MS, SEARCH_DANCE_LINE } from '@/lib/atelier/searchDance';
 import { canFly, FLIES, faceTo, uid, versionsOf, type Msg, type Work } from './work';
 import { isYes, planOf, spellKindOf, spellReply, type Plan } from './plan';
+import { removeSaid, spellWithout } from './spellRemove';
 import { FloatingSpell, floatLayout, MANA_H, SpellRecord, type FloatSpell } from './FloatingSpell';
 import { LyricSheet, LyricsRecord } from './LyricSheet';
 import { spellLookFor } from './spellLooks';
@@ -632,6 +633,20 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     if (hinted.current.has(t.en) || hinted.current.size >= 2) return;
     hinted.current.add(t.en);
     sayT(MOON_LINES.tapHint, { tag: t.ja });
+  };
+  /**
+   * client 2026-12-09: the × on a charm — as if the member said 「〇〇を外して」 (their line, then the changed spell and
+   * its price from {bati}), with exactly that charm taken off
+   */
+  const removeTag = (t: SpellTag) => {
+    const p = pending;
+    if (busy || !p || !('plan' in p) || floatingRef.current?.casting) return;
+    const v = spellWithout(p.plan.plan.tags, t);
+    if (!v) return;
+    const said = removeSaid(t);
+    setMsgs((m) => [...m, { id: uid(), who: 'me', text: said }]);
+    setPending(null);
+    void propose(p.plan.plan.kind, said, p.plan.prev, p.plan.opts, p.plan, v);
   };
   /** the cast: the talismans fly down into the bowl, then they are gone */
   const castSpell = () => {
@@ -2783,7 +2798,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
                       <>
                         {toolNode}
                         <LyricSheet key={`${floating.id}-sheet`} sheet={floating.lyrics} cx={b.x} top={sheetTop} width={sheetW} height={sheetH} casting={floating.casting} leaving={floating.leaving} foot={floating.price > 0 ? 30 : 0} />
-                        <FloatingSpell key={floating.id} spell={floating} layout={layout} cx={b.x} bottom={styleBottom} bowl={b} scale={sc} onTap={tapTag} from={from0} manaTop={manaTop} />
+                        <FloatingSpell key={floating.id} spell={floating} layout={layout} cx={b.x} bottom={styleBottom} bowl={b} scale={sc} onTap={tapTag} onRemove={removeTag} from={from0} manaTop={manaTop} />
                       </>
                     ),
                   };
@@ -2791,14 +2806,14 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
                 const layout = floatLayout(floating.look, floating.tags, m.w);
                 const need = layout.height + (floating.price > 0 ? MANA_H : 0);
                 // room for at least a short line of the talk above them
-                const scale = Math.max(0.6, Math.min(1, (bottom - (m.top + 110)) / need));
+                const scale = Math.max(0.6, Math.min(m.w >= 700 ? 1.25 : 1, (bottom - (m.top + 110)) / need));
                 const from = floating.from === 'compass' ? { x: cp.x, y: cp.y } : floating.from === 'book' ? { x: bb.x, y: bk.top + bk.h / 2 } : undefined;
                 return {
                   top: Math.min(bottom - need * scale, tool?.kind === 'book' ? bk.top : bottom),
                   node: (
                     <>
                       {toolNode}
-                      <FloatingSpell key={floating.id} spell={floating} layout={layout} cx={b.x} bottom={bottom} bowl={b} scale={scale} onTap={tapTag} from={from} />
+                      <FloatingSpell key={floating.id} spell={floating} layout={layout} cx={b.x} bottom={bottom} bowl={b} scale={scale} onTap={tapTag} onRemove={removeTag} from={from} />
                     </>
                   ),
                 };
