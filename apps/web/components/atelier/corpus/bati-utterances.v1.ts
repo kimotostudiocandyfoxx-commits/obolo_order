@@ -73,6 +73,16 @@ export const CORPUS_V1: CorpusGroup[] = [
     area: 'magic:radio',
     cases: c('make:radio', ['ラジオやりたい', 'ラジオ番組作って', '番組を録りたい', 'ラジオ魔法', 'ラジオしたい', 'ラジオ魔法を唱えて', 'ラジオ録音したい', '自分のラジオ番組を作りたいな']),
   },
+  // client 2026-12-09: the DJ booth asked for by name opens it (the radio card); a DJ only talked about does not
+  {
+    state: 'none',
+    area: 'magic:radio',
+    cases: [
+      ...c('make:radio', ['DJブース出して', 'DJやりたい', 'ブースひらいて', 'DJしたい', 'ラジオブース', 'DJブースひらいて', 'ＤＪやりたい', 'DJの練習したい', 'ブース開いて', 'DJブース使いたい', 'でぃーじぇーやりたい', 'DJやってみたい', 'ラジオブース出して']),
+      ...c('lookup', ['DJってなに？', 'DJってどういう意味', 'DJとは']),
+      ...c('make:song', ['DJっぽい曲作って', 'DJが流すみたいな曲を作って']),
+    ],
+  },
   {
     state: 'none',
     area: 'magic:voice',

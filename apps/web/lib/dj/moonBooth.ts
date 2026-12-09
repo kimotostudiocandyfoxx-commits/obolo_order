@@ -164,7 +164,7 @@ export const LESSONS: Lesson[] = [
     id: 1,
     title: 'DJのきほん',
     unlocks: 'normal',
-    end: 'できた！ これでDJのきほんはバッチリ。「ふつう」モードがひらいたよ',
+    end: 'できた！ これでDJのきほんはバッチリ。次は「ふつうのわざ」もやってみよう',
     steps: [
       { id: 'playA', control: 'play', deck: 0, line: 'まずは左の曲をかけよう。▶II をタップ！', done: (s) => s.aPlaying },
       { id: 'syncB', control: 'sync', deck: 1, line: '右の曲もかけて、SYNC でテンポをそろえよう', done: (s) => s.bPlaying && s.bSynced },
@@ -176,7 +176,7 @@ export const LESSONS: Lesson[] = [
     id: 2,
     title: 'ふつうのわざ',
     unlocks: 'pro',
-    end: 'すごい！ 本物のDJの動きだよ。「プロ」モードもひらいたよ',
+    end: 'すごい！ 本物のDJの動きだよ。チャレンジにも挑戦してみてね',
     steps: [
       { id: 'hotcue', control: 'hotcue', deck: 0, line: 'HOT CUE を押すと、その位置を覚えるよ。押してみて', done: (s) => s.hotCueSet },
       { id: 'loop', control: 'loop', deck: 0, line: 'LOOP で同じところをくり返そう', done: (s) => s.loopOn },
@@ -283,4 +283,50 @@ export function savePrefs(member: string, p: BoothPrefs) {
   } catch {
     /* private mode: this visit only */
   }
+}
+
+// --- client 2026-12-09 (after R71): the booth opens free, the radio flow is short, the lessons open with Order ---------
+
+/**
+ * The booth opens as a plain booth: every control shown (no かんたん / ふつう / プロ hiding anything). The stored mode is
+ * kept for older pages and otherwise ignored.
+ */
+export const FREE_MODE: BoothMode = 'pro';
+
+/** {bati}'s lessons and the challenges open once the member is Obolo Order (`member`: isActiveMember of Me) */
+export const lessonsOpen = (member: boolean): boolean => member;
+export const LESSON_LOCKED_NOTE = 'オーダーになると、ひらくよ';
+
+/**
+ * The radio magic's guide (big text, {bati} pointing): ① talk about your song (ON AIR) → ② play it → ③ ON AIR again to
+ * end. That alone is the radio magic. A member whose voice is not recorded (under 13 …) skips the talking: {bati} says
+ * the intro and the song plays.
+ */
+export type RadioGuideStep = 'intro' | 'talk' | 'song' | 'finish';
+export type RadioGuideState = { phase: 'cold' | 'ready' | 'onair' | 'saving' | 'done'; songStarted: boolean; mediaOk: boolean; dismissed: boolean; busy: boolean };
+export function radioGuideStep(s: RadioGuideState): RadioGuideStep | null {
+  if (s.dismissed || s.busy) return null;
+  if (s.phase === 'ready') return 'intro';
+  if (s.phase !== 'onair') return null;
+  if (s.songStarted) return 'finish';
+  return s.mediaOk ? 'talk' : 'song';
+}
+/** PROVISIONAL lines: the big line, the small line under it, and the control {bati} points at */
+export const RADIO_GUIDE: Record<RadioGuideStep, { line: string; sub: string; point: 'onair' | 'play' }> = {
+  intro: { line: 'まず、曲の紹介をしゃべってみよう', sub: '〔ON AIR〕を押して、「こんな曲を作りました」って話してね', point: 'onair' },
+  talk: { line: '話しおわったら、曲をかけよう！', sub: '〔▶ 曲をかける〕を押すと、きみの曲がながれるよ', point: 'play' },
+  song: { line: 'じゃあ、曲をかけよう！', sub: '〔▶ 曲をかける〕を押すと、きみの曲がながれるよ', point: 'play' },
+  finish: { line: 'いい感じ！', sub: '曲がながれたら、もう一度〔ON AIR〕を押して放送おわり', point: 'onair' },
+};
+/** {bati}'s intro for a member who does not talk (said into the show) */
+export const radioIntroLine = (title: string) => (title ? `今日の一曲、「${title.slice(0, 24)}」。聴いてね！` : '今日の一曲、聴いてね！');
+
+/** 〔つぎへ〕 in a lesson: the step counted as done (the same result as lessonTick when the step is done) */
+export function lessonSkip(st: LessonState): { state: LessonState; say?: string; finished?: Lesson } {
+  if (!st) return { state: null };
+  const lesson = LESSONS.find((l) => l.id === st.lesson);
+  if (!lesson) return { state: null };
+  const next = st.step + 1;
+  if (next >= lesson.steps.length) return { state: null, say: lesson.end, finished: lesson };
+  return { state: { lesson: st.lesson, step: next }, say: lesson.steps[next].line };
 }

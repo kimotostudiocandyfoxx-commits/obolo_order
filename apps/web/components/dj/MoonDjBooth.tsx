@@ -2,7 +2,7 @@
 
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import type { RadioDeckSong } from '@obolo/shared';
+import { isActiveMember, type RadioDeckSong } from '@obolo/shared';
 import { getApi } from '@/lib/api';
 import { DjEngine } from '@/lib/dj/engine';
 import { EngineShow } from '@/lib/dj/show';
@@ -10,7 +10,7 @@ import { COHOST_LINES, cohostStart, cohostStep, deckOrder, onAirClock, pickLine,
 import { MINI_RATE, miniVoiceOf } from '@/lib/voice/miniVoice';
 import { micFailText } from '@/lib/mic/env';
 import { songCover } from '@/lib/songCover';
-import { alignment, BOOTH_MODE_LABEL, BOOTH_MODES, DEFAULT_PREFS, EXPLAIN, finishLesson, lessonStep, lessonTick, LESSONS, mergePrefs, nextLesson, parsePrefs, readLocalPrefs, samePrefs, savePrefs, type BoothMode, type BoothPrefs, type BoothSnapshot, type ControlId, type LessonState } from '@/lib/dj/moonBooth';
+import { alignment, DEFAULT_PREFS, EXPLAIN, finishLesson, lessonStep, lessonTick, LESSONS, mergePrefs, nextLesson, parsePrefs, readLocalPrefs, samePrefs, savePrefs, type BoothMode, type BoothPrefs, type BoothSnapshot, type ControlId, type LessonState, FREE_MODE, lessonsOpen, LESSON_LOCKED_NOTE, radioGuideStep, RADIO_GUIDE, radioIntroLine, type RadioGuideStep, lessonSkip } from '@/lib/dj/moonBooth';
 import { autoMixAt, autoMixFrom, autoMixSeconds, beatsAt, challengeTick, CHALLENGES, crowdMood, dayOf, hypeAdd, hypeDecay, keepStars, LOW_CUT, PAD_UNLOCKS, phraseAt, shouldOffer, todaysChallenge, totalStars, unlockedPads, waitToGrid, type Challenge, type HypeEvent } from '@/lib/dj/beginner';
 import { DjConsole, type MoonConsole } from './DjConsole';
 import type { DjTrack } from './DjController';
@@ -68,6 +68,8 @@ export type MoonDjBoothProps = {
   labNoLesson?: boolean;
   /** the lab page only: {bati}'s once-a-day challenge offer at once */
   labOffer?: boolean;
+  /** the lab page only: the member is (true) / is not (false) Obolo Order (lessons and challenges open with Order) */
+  labMember?: boolean;
 };
 
 export function MoonDjBooth({ open, ...props }: MoonDjBoothProps) {
@@ -82,7 +84,7 @@ export function deckTrack(s: RadioDeckSong): DjTrack {
   return { title: s.title, url: s.url, bpm: s.bpm, coverUrl: s.from === 'sample' ? null : songCover(s.id) };
 }
 
-function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain, start, tracks, labMode, labNoLesson, labOffer }: Omit<MoonDjBoothProps, 'open'>) {
+function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain, start, tracks, labMode, labNoLesson, labOffer, labMember }: Omit<MoonDjBoothProps, 'open'>) {
   const [engine, setEngine] = useState<DjEngine | null>(null);
   const show = useRef<EngineShow | null>(null);
   const [starting, setStarting] = useState(false);
@@ -90,6 +92,13 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
   const [songs, setSongs] = useState<DjTrack[]>(tracks ?? []);
   const [pads, setPads] = useState<VoicePad[]>([]);
   const [mediaOk, setMediaOk] = useState(true);
+  // client 2026-12-09: {bati}'s lessons and the challenges open once the member is Obolo Order
+  const [orderMember, setOrderMember] = useState(labMember ?? false);
+  const open = lessonsOpen(orderMember);
+  // the radio flow's guide: ① talk (ON AIR) → ② play the song → ③ ON AIR again
+  const [songStarted, setSongStarted] = useState(false);
+  const [guideOff, setGuideOff] = useState(false);
+  const [lockNote, setLockNote] = useState(false);
   const [batiPic, setBatiPic] = useState<string | null>(null);
   const [bubble, setBubble] = useState<string | null>(null);
   const [sec, setSec] = useState(0);
@@ -159,6 +168,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
       const me = await api.me().catch(() => null);
       if (!alive) return;
       setMediaOk(me?.mediaOk !== false);
+      if (labMember === undefined) setOrderMember(!!me && isActiveMember(me));
       setMember(me?.id ?? '');
       // this device's copy merged with the server's (another device's lessons count here too); the merged result goes back up
       const local = readLocalPrefs(me?.id ?? '');
@@ -263,8 +273,23 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
     s.startRecording();
     host.current = cohostStart();
     setSec(0);
+    playingAtAir.current = engine.decks.map((d) => d.playing);
+    setSongStarted(false);
     setPhase('onair');
     window.setTimeout(() => say(pickLine(COHOST_LINES.start, Date.now() / 1000).line), 420);
+    // a member whose voice is not recorded: {bati} introduces the song (into the show)
+    if (!mediaOk) window.setTimeout(() => say(radioIntroLine(title)), 2600);
+  };
+
+  /** the guide's 〔▶ 曲をかける〕: the member's song (deck A — the one brought in comes first) from its start, all the way up */
+  const playingAtAir = useRef<boolean[]>([false, false]);
+  const playSong = () => {
+    if (!engine) return;
+    const a = engine.decks[0];
+    if (!a.buffer) return;
+    engine.moveCrossfader(0);
+    if (!a.playing) a.play();
+    setSongStarted(true);
   };
 
   // ON AIR: the clock, the voice meter, the co-host
@@ -275,6 +300,8 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
       if (!s || !engine) return;
       setSec(s.elapsed());
       setLevel(s.micLevel);
+      // a song started after ON AIR (by the guide or by hand) moves the guide on
+      if (engine.decks.some((d, i) => d.playing && !playingAtAir.current[i])) setSongStarted(true);
       const r = cohostStep(host.current, 0.25, s.speaking, engine.crossfader, Math.floor(Math.random() * 997));
       host.current = r.state;
       if (r.say) say(r.say);
@@ -298,11 +325,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
           /* the member can still pick a song by its name */
         }
       }
-      // a first timer: {bati} starts the first lesson
-      if (!lessonRef.current.offered && !prefsNow.current.done.includes(1)) {
-        lessonRef.current.offered = true;
-        startLesson(1);
-      }
+      // client 2026-12-09: the booth opens free — no lesson starts by itself (〔DJレッスン〕 starts one, with Order)
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, songs]);
@@ -311,12 +334,6 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
   const keepPrefs = (p: BoothPrefs) => {
     savePrefs(member, p);
     if (member && !labMode) void getApi().saveDjBooth(p).catch(() => undefined);
-  };
-  const setMode = (mode: BoothMode) => {
-    const next = { ...prefs, mode };
-    prefsNow.current = next;
-    setPrefs(next);
-    keepPrefs(next);
   };
   const startLesson = (id: number) => {
     const l = LESSONS.find((x) => x.id === id);
@@ -556,7 +573,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
   // {bati} offers today's challenge at most once a day — after the first lesson, never over a lesson, a challenge or ON AIR
   useEffect(() => {
     if (labOffer && engine && !chal && !lesson) return void setOffer((o) => o ?? CHALLENGES[0]);
-    if (!engine || lesson || chal || phase !== 'ready' || !prefs.done.includes(1) || labMode) return;
+    if (!engine || !open || lesson || chal || phase !== 'ready' || !prefs.done.includes(1) || labMode) return;
     const today = dayOf(new Date());
     const c = todaysChallenge(prefs.stars, today);
     if (!c || !shouldOffer(prefs.asked, today, true)) return;
@@ -570,15 +587,30 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
     }, 6000);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [engine, lesson, chal, phase, prefs.done.join(), prefs.asked]);
+  }, [engine, open, lesson, chal, phase, prefs.done.join(), prefs.asked]);
 
   const step = lessonStep(lesson);
+  const guide: RadioGuideStep | null = engine ? radioGuideStep({ phase, songStarted, mediaOk, dismissed: guideOff, busy: !!lesson || !!chal }) : null;
+  /** 〔つぎへ〕: the step counted as done */
+  const skipStep = () => {
+    const res = lessonSkip(lessonNow.current);
+    lessonNow.current = res.state;
+    setLesson(res.state);
+    if (res.say) say(res.say, false, false);
+    if (res.finished) {
+      showEnd(res.finished.end);
+      const next = finishLesson(prefsNow.current, res.finished);
+      prefsNow.current = next;
+      setPrefs(next);
+      keepPrefs(next);
+    }
+  };
   const explain = (id: ControlId) => {
     setCard(EXPLAIN[id]);
     window.setTimeout(() => setCard((c) => (c === EXPLAIN[id] ? null : c)), 3200);
   };
   const moon: MoonConsole = {
-    mode: prefs.mode,
+    mode: FREE_MODE,
     highlight: step?.control ?? null,
     highlightDeck: step?.deck ?? null,
     voicePads: pads.map((p) => ({ id: p.id, label: p.label, fire: () => void firePad(p) })),
@@ -657,6 +689,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
               disabled={phase === 'saving'}
               aria-label={onAirNow ? '放送をおわる' : 'オンエア'}
               aria-pressed={onAirNow}
+              data-ctl="onair"
               data-testid="onair-button"
               className="grid h-[54px] w-[54px] place-items-center rounded-full transition-transform active:scale-95 disabled:opacity-50"
               style={{ ...neon(onAirNow ? '#ff3355' : NEON.orange, onAirNow, 1 + level * 0.6), background: onAirNow ? 'radial-gradient(circle at 40% 32%, #ff8b9a, #d9203a 60%, #6d0a17)' : 'rgba(10,10,18,.75)' }}
@@ -685,32 +718,85 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
           {/* bottom-left: the mode (opens the menu: modes, {bati}'s lessons, くわしく) */}
           <div className="fixed bottom-[calc(8px+env(safe-area-inset-bottom))] left-[calc(8px+env(safe-area-inset-left))] z-[320] portrait:hidden">
             <button type="button" onClick={() => setMenu((m) => !m)} className="flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold" style={{ ...neon(MOON_GOLD, menu, 0.8), background: menu ? undefined : 'rgba(8,10,30,.85)' }} data-testid="booth-mode">
-              {BOOTH_MODE_LABEL[prefs.mode]} <span aria-hidden>▾</span>
+              メニュー <span aria-hidden>▾</span>
             </button>
           </div>
-          {/* bottom-right: {bati}'s lesson (the next one, or stop the one running) */}
-          {(lesson || nextLesson(prefs.done)) && (
-            <div className="fixed bottom-[calc(8px+env(safe-area-inset-bottom))] right-[calc(8px+env(safe-area-inset-right))] z-[320] portrait:hidden">
-              <button
-                type="button"
-                onClick={() => (lesson ? setLesson(null) : startLesson(nextLesson(prefs.done)!.id))}
-                className="rounded-full px-3 py-1.5 text-[11px] font-bold"
-                style={{ ...neon(MOON_GOLD, !lesson, 0.8), background: lesson ? 'rgba(8,10,30,.85)' : undefined, animation: lesson ? undefined : 'mdbPulse 1.6s ease-in-out infinite' }}
-                data-testid="booth-lesson"
-              >
-                {lesson ? 'レッスンをやめる' : `バティのレッスン ${nextLesson(prefs.done)!.id}`}
-              </button>
-            </div>
-          )}
-          {menu && <BoothMenu prefs={prefs} engine={engine} onMode={setMode} onLesson={startLesson} onChallenge={startChallenge} quantize={quantize} onQuantize={setQuantize} onClose={() => setMenu(false)} />}
-          {/* the lesson band (bottom centre, under the mixer): {bati}'s step stays on screen until it is done */}
-          {(step || endLine) && !chal && (
-            <div className="pointer-events-none fixed bottom-[calc(8px+env(safe-area-inset-bottom))] left-1/2 z-[320] flex max-w-[56vw] -translate-x-1/2 items-center gap-2 rounded-full border px-3 py-1 portrait:hidden" style={{ borderColor: 'rgba(242,198,109,.6)', background: 'rgba(8,10,32,.9)', boxShadow: '0 0 16px rgba(242,198,109,.25)' }} data-testid="lesson-band">
-              <span className="shrink-0 text-[9px] font-black tracking-[.18em]" style={{ fontFamily: FONT_NUM, color: MOON_GOLD }}>
-                {step && lesson ? `LESSON ${lesson.lesson} · ${lesson.step + 1}/${LESSONS.find((l) => l.id === lesson.lesson)?.steps.length ?? 0}` : 'CLEAR'}
+          {/* bottom-right: 〔DJレッスン〕 — open with Obolo Order (before that: locked, with a short note) */}
+          <div className="fixed bottom-[calc(8px+env(safe-area-inset-bottom))] right-[calc(8px+env(safe-area-inset-right))] z-[324] flex flex-col items-end gap-1 portrait:hidden">
+            {lockNote && !open && (
+              <span className="whitespace-nowrap rounded-xl px-2.5 py-1 text-[12px] font-bold text-[#fdf4dc]" style={{ background: "rgba(8,10,32,.95)", border: "1px solid rgba(242,198,109,.5)" }} data-testid="lesson-locked-note">
+                {LESSON_LOCKED_NOTE}
               </span>
-              <span className="truncate text-[11.5px] font-bold text-[#fdf4dc]">{step?.line ?? endLine}</span>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (!open) {
+                  setLockNote(true);
+                  window.setTimeout(() => setLockNote(false), 2600);
+                  return;
+                }
+                if (lesson) return setLesson(null);
+                startLesson((nextLesson(prefs.done) ?? LESSONS[0]).id);
+              }}
+              className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold"
+              style={{ ...neon(MOON_GOLD, open && !lesson, 0.8), background: open && !lesson ? undefined : 'rgba(8,10,30,.85)', opacity: open ? 1 : 0.75 }}
+              data-testid="booth-lesson"
+              data-locked={open ? undefined : '1'}
+            >
+              {!open && <LockIcon />}
+              {lesson ? 'レッスンをやめる' : 'DJレッスン'}
+            </button>
+          </div>
+          {menu && <BoothMenu prefs={prefs} engine={engine} open={open} onLesson={startLesson} onChallenge={startChallenge} quantize={quantize} onQuantize={setQuantize} onClose={() => setMenu(false)} />}
+          {/* {bati}'s lesson: a big card, his hand pointing at the control, the rest of the booth dimmed */}
+          {step && lesson && !chal && (
+            <>
+              <Spotlight selector={ctlSelector(step.control, step.deck)} />
+              <GuideCard
+                pic={batiPic}
+                tag={`LESSON ${lesson.lesson} · ${lesson.step + 1}/${LESSONS.find((l) => l.id === lesson.lesson)?.steps.length ?? 0}`}
+                line={step.line}
+                testId="lesson-card"
+                actions={
+                  <>
+                    <button type="button" onClick={skipStep} className="rounded-full px-3 py-1 text-[12px] font-bold" style={{ ...neon(MOON_GOLD, false, 0.7), background: 'rgba(8,10,30,.85)' }} data-testid="lesson-skip">
+                      つぎへ
+                    </button>
+                    <button type="button" onClick={() => setLesson(null)} className="rounded-full px-3 py-1 text-[12px] text-white/70" style={{ background: 'rgba(255,255,255,.08)' }}>
+                      おわる
+                    </button>
+                  </>
+                }
+              />
+            </>
+          )}
+          {endLine && !step && !chal && <GuideCard pic={batiPic} tag="CLEAR" line={endLine} testId="lesson-clear" />}
+          {/* the radio magic's guide: talk → play the song → ON AIR to end (big text, {bati} pointing) */}
+          {guide && !lesson && !chal && !chalResult && !endLine && (
+            <>
+              <Spotlight selector={RADIO_GUIDE[guide].point === 'onair' ? '[data-ctl="onair"]' : ctlSelector('play', 0)} soft />
+              <GuideCard
+                pic={batiPic}
+                tag={guide === 'intro' ? 'STEP 1' : guide === 'finish' ? 'STEP 3' : 'STEP 2'}
+                line={RADIO_GUIDE[guide].line}
+                sub={RADIO_GUIDE[guide].sub}
+                testId="radio-guide"
+                step={guide}
+                actions={
+                  <>
+                    {(guide === 'talk' || guide === 'song') && (
+                      <button type="button" onClick={playSong} className="flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[14px] font-black" style={{ ...neon(MOON_GOLD, true, 1), color: '#1a1206' }} data-testid="guide-play">
+                        ▶ 曲をかける
+                      </button>
+                    )}
+                    <button type="button" onClick={() => setGuideOff(true)} className="rounded-full px-3 py-1 text-[12px] text-white/65" style={{ background: 'rgba(255,255,255,.08)' }} data-testid="guide-off">
+                      自由にさわる
+                    </button>
+                  </>
+                }
+              />
+            </>
           )}
           {/* a challenge running: its name, goal and the seconds left (top centre) */}
           {chal && (
@@ -811,7 +897,7 @@ function Done({ title, seconds, onFly, onKeep, onAgain }: { title: string; secon
 }
 
 /** the menu: the three modes (always switchable), {bati}'s lessons, くわしく (KEY, clearing hot cues) */
-function BoothMenu({ prefs, engine, onMode, onLesson, onChallenge, quantize, onQuantize, onClose }: { prefs: BoothPrefs; engine: DjEngine; onMode: (m: BoothMode) => void; onLesson: (id: number) => void; onChallenge: (c: Challenge) => void; quantize: boolean; onQuantize: (on: boolean) => void; onClose: () => void }) {
+function BoothMenu({ prefs, engine, open, onLesson, onChallenge, quantize, onQuantize, onClose }: { prefs: BoothPrefs; engine: DjEngine; open: boolean; onLesson: (id: number) => void; onChallenge: (c: Challenge) => void; quantize: boolean; onQuantize: (on: boolean) => void; onClose: () => void }) {
   const [, force] = useState(0);
   const row = 'flex flex-wrap items-center gap-1.5';
   const chip = (on: boolean): CSSProperties => ({ ...neon(MOON_GOLD, on, 0.75), background: on ? undefined : 'rgba(8,10,30,.85)' });
@@ -819,27 +905,30 @@ function BoothMenu({ prefs, engine, onMode, onLesson, onChallenge, quantize, onQ
     <>
       <div className="fixed inset-0 z-[325]" onPointerDown={onClose} />
       <div className="fixed bottom-[calc(44px+env(safe-area-inset-bottom))] left-[calc(8px+env(safe-area-inset-left))] z-[326] max-h-[calc(100dvh-60px)] w-[260px] overflow-y-auto rounded-2xl border p-3 text-[11px] text-white/85" style={{ fontFamily: FONT_UI, borderColor: 'rgba(242,198,109,.45)', background: 'rgba(8,10,32,.96)', boxShadow: '0 10px 30px rgba(0,0,0,.7)' }} data-testid="booth-menu">
-        <p className="mb-1 text-[10px] tracking-[.2em] text-white/50">モード</p>
-        <div className={row}>
-          {BOOTH_MODES.map((m) => (
-            <button key={m} type="button" onClick={() => onMode(m)} className="rounded-full px-3 py-1 font-bold" style={chip(prefs.mode === m)} data-testid={`mode-${m}`}>
-              {BOOTH_MODE_LABEL[m]}
-            </button>
-          ))}
-        </div>
-        <p className="mb-1 mt-2.5 text-[10px] tracking-[.2em] text-white/50">バティのレッスン</p>
-        <div className={row}>
-          {LESSONS.map((l) => (
-            <button key={l.id} type="button" onClick={() => onLesson(l.id)} className="rounded-full px-3 py-1 font-bold" style={chip(false)}>
-              {prefs.done.includes(l.id) ? '✓ ' : ''}
-              {l.id}. {l.title}
-            </button>
-          ))}
-        </div>
+        <p className="mb-1 text-[10px] tracking-[.2em] text-white/50">DJレッスン</p>
+        {open ? (
+          <div className={row}>
+            {LESSONS.map((l) => (
+              <button key={l.id} type="button" onClick={() => onLesson(l.id)} className="rounded-full px-3 py-1 font-bold" style={chip(false)}>
+                {prefs.done.includes(l.id) ? '✓ ' : ''}
+                {l.id}. {l.title}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="flex items-center gap-1.5 text-[11px] text-white/60" data-testid="menu-lesson-locked">
+            <LockIcon /> {LESSON_LOCKED_NOTE}
+          </p>
+        )}
         <p className="mb-1 mt-2.5 text-[10px] tracking-[.2em] text-white/50">
           チャレンジ <span className="tracking-normal text-[#f2c66d]">★{totalStars(prefs.stars)}</span>
         </p>
-        <div className="flex flex-col gap-1">
+        {!open && (
+          <p className="flex items-center gap-1.5 text-[11px] text-white/60">
+            <LockIcon /> {LESSON_LOCKED_NOTE}
+          </p>
+        )}
+        <div className={`flex flex-col gap-1 ${open ? '' : 'hidden'}`}>
           {CHALLENGES.map((c) => (
             <button key={c.id} type="button" onClick={() => onChallenge(c)} className="flex items-center justify-between rounded-full px-3 py-1 text-left font-bold" style={chip(false)} data-testid={`challenge-${c.id}`}>
               <span className="truncate">{c.title}</span>
@@ -864,7 +953,7 @@ function BoothMenu({ prefs, engine, onMode, onLesson, onChallenge, quantize, onQ
             </button>
           ))}
         </div>
-        {prefs.mode === 'pro' && (
+        {(
           <div className={`${row} mt-1.5`}>
             <button type="button" onClick={() => onQuantize(!quantize)} className="rounded-full px-3 py-1 font-bold" style={chip(quantize)} data-testid="quantize">
               拍に合わせる（QUANTIZE）{quantize ? 'ON' : 'OFF'}
@@ -918,5 +1007,108 @@ function Crowd({ crowd, hype, beat, cheer }: { crowd: { id: string; pic: string;
       )}
       <style>{'@keyframes mdbHop{from{transform:translateY(0)}to{transform:translateY(var(--hop))}}@keyframes mdbCheer{0%{opacity:0;transform:translateY(6px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-14px) scale(1)}}@media (prefers-reduced-motion: reduce){[data-testid=crowd] span{animation:none!important}}'}</style>
     </div>
+  );
+}
+
+/** the control a lesson / the guide points at (a deck's own when it has one) */
+export const ctlSelector = (id: ControlId, deck?: 0 | 1 | null): string => (deck == null ? `[data-ctl="${id}"]` : `[data-ctl="${id}"][data-deck="${deck}"], [data-ctl="${id}"]:not([data-deck])`);
+
+/** where an element is on screen, followed while it moves (the console scales and the decks turn) */
+function useRect(selector: string | null): DOMRect | null {
+  const [r, setR] = useState<DOMRect | null>(null);
+  useEffect(() => {
+    if (!selector) return void setR(null);
+    let last = '';
+    const read = () => {
+      const el = document.querySelector(selector);
+      const b = el?.getBoundingClientRect() ?? null;
+      const key = b ? `${Math.round(b.x)},${Math.round(b.y)},${Math.round(b.width)},${Math.round(b.height)}` : '';
+      if (key !== last) {
+        last = key;
+        setR(b && b.width > 0 ? b : null);
+      }
+    };
+    read();
+    const t = window.setInterval(read, 250);
+    window.addEventListener('resize', read);
+    return () => {
+      window.clearInterval(t);
+      window.removeEventListener('resize', read);
+    };
+  }, [selector]);
+  return r;
+}
+
+/**
+ * Client 2026-12-09: {bati} points — the rest of the booth dims, a big gold ring around the control, a hand bobbing at it.
+ * Touches pass through (the member presses the real control).
+ */
+function Spotlight({ selector, soft = false }: { selector: string; soft?: boolean }) {
+  const r = useRect(selector);
+  if (!r) return null;
+  const pad = 10;
+  const x = r.left - pad;
+  const y = r.top - pad;
+  const w = r.width + pad * 2;
+  const h = r.height + pad * 2;
+  const round = Math.abs(r.width - r.height) < 12;
+  const below = r.top + r.height / 2 < window.innerHeight / 2;
+  const handX = r.left + r.width / 2 - 22;
+  const handY = below ? r.bottom + pad + 4 : r.top - pad - 48;
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[321] portrait:hidden" data-testid="spotlight" aria-hidden>
+      <div
+        className="absolute transition-all duration-300"
+        style={{ left: x, top: y, width: w, height: h, borderRadius: round ? 9999 : 16, boxShadow: `0 0 0 200vmax rgba(3,4,16,${soft ? 0.5 : 0.64}), 0 0 0 3px ${MOON_GOLD}, 0 0 26px 6px rgba(242,198,109,.75)`, animation: 'mdbRing 1.1s ease-in-out infinite' }}
+      />
+      <svg
+        className="absolute"
+        style={{ left: handX, top: handY, width: 44, height: 44, transform: below ? 'rotate(180deg)' : undefined, animation: 'mdbPoint .8s ease-in-out infinite alternate', filter: 'drop-shadow(0 0 8px rgba(242,198,109,.9))' }}
+        viewBox="0 0 24 24"
+        fill={MOON_GOLD}
+        stroke="#2b1b06"
+        strokeWidth="0.8"
+      >
+        <path d="M10 2.5c.83 0 1.5.67 1.5 1.5v7.1l.6-.1V7.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v3.7l.5-.05V9c0-.83.67-1.5 1.5-1.5S19 8.17 19 9v6.2c0 3.7-2.6 6.3-6.2 6.3h-.9c-2 0-3.5-.9-4.6-2.6l-2.6-4c-.45-.7-.25-1.6.45-2.05.66-.42 1.52-.27 2 .33l1.35 1.7V4c0-.83.67-1.5 1.5-1.5z" />
+      </svg>
+      <style>{'@keyframes mdbRing{0%,100%{opacity:1}50%{opacity:.75}}@keyframes mdbPoint{from{translate:0 0}to{translate:0 8px}}@media (prefers-reduced-motion: reduce){[data-testid=spotlight] *{animation:none!important}}'}</style>
+    </div>
+  );
+}
+
+/** {bati}'s big instruction card (large type), placed away from what he points at */
+function GuideCard({ pic, tag, line, sub, actions, testId, step }: { pic: string | null; tag: string; line: string; sub?: string; actions?: ReactNode; testId: string; step?: RadioGuideStep }) {
+  const target = useRect(step ? (RADIO_GUIDE[step].point === 'onair' ? '[data-ctl="onair"]' : ctlSelector('play', 0)) : '[data-lit="1"]');
+  const top = !!target && target.top + target.height / 2 > (typeof window === 'undefined' ? 400 : window.innerHeight) * 0.5;
+  return (
+    <div
+      className={`fixed left-1/2 z-[322] flex w-[min(520px,56vw)] -translate-x-1/2 items-start gap-3 rounded-3xl border px-4 py-3 portrait:hidden ${top ? 'top-[calc(8px+env(safe-area-inset-top))]' : 'bottom-[calc(44px+env(safe-area-inset-bottom))]'}`}
+      style={{ fontFamily: FONT_UI, borderColor: 'rgba(242,198,109,.7)', background: 'rgba(8,10,32,.94)', boxShadow: '0 0 28px rgba(242,198,109,.35)' }}
+      data-testid={testId}
+      data-step={step}
+      role="status"
+    >
+      <span className="grid h-[52px] w-[52px] shrink-0 place-items-center overflow-hidden rounded-full" style={{ background: 'rgba(30,34,80,.9)', boxShadow: `0 0 0 2px ${MOON_GOLD}`, animation: 'mdbTalk .32s ease-in-out infinite alternate' }}>
+        {pic ? <img src={pic} alt="バティ" className="h-[48px] w-[48px] object-contain" /> : <span className="text-[11px] text-white/80">バティ</span>}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[10px] font-black tracking-[.2em]" style={{ fontFamily: FONT_NUM, color: MOON_GOLD }}>
+          {tag}
+        </span>
+        <span className="mt-0.5 block text-[19px] font-black leading-snug text-[#fdf4dc]">{line}</span>
+        {sub && <span className="mt-1 block text-[13px] font-bold leading-snug text-white/75">{sub}</span>}
+        {actions && <span className="mt-2 flex flex-wrap items-center gap-2">{actions}</span>}
+      </span>
+    </div>
+  );
+}
+
+/** a small padlock (the lessons before Order) */
+function LockIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="3" y="7" width="10" height="7" rx="1.6" />
+      <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+    </svg>
   );
 }

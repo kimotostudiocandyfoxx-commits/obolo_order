@@ -1179,7 +1179,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     if (suggestFromBook(kind, content)) return;
     // R11: one that spends mana: {bati}'s question or plan first (run)
     if (atelierMakeCost(kind, day, false, manaPricesNow())) return void run(kind, content);
-    if (isBare(content)) {
+    // client 2026-12-09: the radio asks nothing first — its booth opens at once (the show's name defaults to 〇〇のラジオ)
+    if (isBare(content) && kind !== 'radio') {
       setPending({ kind });
       return say(ASK[kind]);
     }

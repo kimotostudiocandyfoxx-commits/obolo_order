@@ -512,12 +512,27 @@ function RadioBooth({ w, onRecorded, song, onFly, onAgain }: { w: Work; onRecord
   }, [w.id]);
   return (
     <>
+      {/* client 2026-12-09: a clear way in — the booth by its name, what you do there, a turntable mark */}
       {w.status === 'record' && (
-        <div className="space-y-1.5 py-1 text-center">
-          <p className="text-[12px] text-white/60">ブルーナの曲とパッドで、番組を録るよ</p>
-          <button type="button" onClick={() => setOpen(true)} className="mx-auto flex items-center gap-2 rounded-full px-5 py-2 text-sm font-black" style={{ background: 'linear-gradient(135deg, #fbe9b7, #d79d45)', color: '#2b1b06' }} data-testid="open-dj-booth">
-            <span className="h-2.5 w-2.5 rounded-full bg-red-600" />
-            DJブースをひらく
+        <div className="py-1.5 text-center">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="mx-auto flex items-center gap-3 rounded-2xl px-5 py-2.5 text-left transition active:scale-[.97]"
+            style={{ background: 'linear-gradient(135deg, #fbe9b7, #d79d45)', color: '#2b1b06', boxShadow: '0 0 0 1px rgba(255,236,190,.7), 0 0 22px rgba(242,198,109,.55)' }}
+            data-testid="open-dj-booth"
+          >
+            <svg aria-hidden viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <circle cx="14" cy="17" r="10" />
+              <circle cx="14" cy="17" r="3.2" />
+              <circle cx="14" cy="17" r="6.6" strokeOpacity=".45" />
+              <path d="M26 4v12l-5 3" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="26" cy="4" r="1.6" fill="currentColor" />
+            </svg>
+            <span>
+              <span className="block text-[15px] font-black leading-tight">ラジオブースをひらく</span>
+              <span className="block text-[11px] font-bold leading-tight opacity-75">曲を紹介して、ながそう</span>
+            </span>
           </button>
         </div>
       )}

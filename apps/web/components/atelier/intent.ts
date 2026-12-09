@@ -20,6 +20,9 @@ const NOT_MAKING = /(作|つく|描|か)(る|く)?(ん|の)?(じゃ|では|で�
 /** R12: a request to make with no kind named (「魔法で作って欲しい」): the kind comes from the talk before (carry.ts) */
 const MAKE_ANY = /作って|つくって|作りたい|つくりたい|作れる|つくれる|創って|魔法で|まほうで|生成して/;
 
+/** client 2026-12-09: asking for the DJ booth itself (the radio magic's booth) */
+export const BOOTH = /((DJ|ＤＪ|dj|ディージェー|でぃーじぇー)(ブース)?(を|が|の)?(やりたい|したい|する|やる|やろう|やらせて|出して|だして|ひらいて|開いて|ひらく|開く|使いたい|つかいたい|やってみたい|してみたい|練習|れんしゅう))|((DJ|ＤＪ|dj|ラジオ)?ブース(を|が)?(出して|だして|ひらいて|開いて|ひらく|開く|使いたい|つかいたい|どこ|ある))|ラジオブース|DJブース|ＤＪブース/i;
+
 /**
  * What a request in the Moon atelier's chat asks for (M-R210): plain keyword matching, no model. More than one kind,
  * or none at all, is ambiguous — {bati} asks back. Words that only change the last thing made ("もっと明るく",
@@ -36,6 +39,9 @@ const WORDS: [AtelierKind, RegExp][] = [
   ['song', /曲|きょく(?!せん|げい)|歌|うた|音楽|おんがく|ソング|BGM|ＢＧＭ|メロディ|バラード|ラップ|ボカロ|アニソン|主題歌|ジングル|\bsong\b|\bmusic\b|\btrack\b/i],
   ['video', /映像|えいぞう|MV|ＭＶ|ムービー|むーびー|動画|どうが|ビデオ|\bvideo\b|\bmovie\b/i],
   ['radio', /ラジオ|らじお|番組/],
+  // client 2026-12-09: 「DJブース出して」「DJやりたい」「ブースひらいて」 open the radio booth (the radio magic's card opens it);
+  // a DJ talked about (「DJってなに？」「DJっぽい曲」) is not
+  ['radio', BOOTH],
   // client 2026-11-25: a book (a story chapter by chapter) and a small game
   ['novel', /小説|しょうせつ|物語|ものがたり|お話(を|に|が|、|。|！|$)|おはなし(を|に|が|、|。|$)|(?<!日|見|絵)本(を|に|が|、|。|！|$)|(?<!スペル)ブック/],
   ['game', /ゲーム|げーむ/],
@@ -130,7 +136,7 @@ export function detect(text: string, hasCard: boolean, names?: MarkNames): Inten
     // 「さっきの絵もっと明るくして」: a change of the work on the table, even when it names its kind
     if (hasCard && !making0 && REFINE.test(t) && /さっき|いまの|今の|この|その|それ|これ/.test(t)) return { kind: 'refine', content: t };
   }
-  let kinds = WORDS.filter(([, re]) => re.test(t)).map(([k]) => k);
+  let kinds = [...new Set(WORDS.filter(([, re]) => re.test(t)).map(([k]) => k))];
   // R12 (client): a picture to SEE needs a search word and no making word (「絵を見せて」「パンダの写真ある？」); with a
   // making word it is art (「画像を作って欲しい」「イラストほしい」「え、かいて」); with neither, a picture word is art too
   // client 2026-12-09: 「ネットから画像を引っ張ってきてほしい」「画像を作るんじゃなくて、食べ物の画像を見たい」 started the art
@@ -217,7 +223,7 @@ export const DONE: Record<AtelierKind, string> = {
   art: 'できたよ。ブルーナにしまったよ。「もっと明るく」みたいに言えば、描き直すね',
   song: 'できたよ。聴いてみて。ブルーナにしまったよ',
   video: 'できたよ。ブルーナにしまったよ',
-  radio: '準備できたよ。〔録る〕を押して、話してね',
+  radio: 'ラジオブースができたよ。〔ラジオブースをひらく〕から、きみの曲を紹介して流そう',
   // (books and games say CRAFT_LINES after they are made)
   novel: '',
   game: '',

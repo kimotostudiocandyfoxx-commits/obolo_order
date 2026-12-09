@@ -112,6 +112,7 @@ function Ex({ id, deck, round = true, children }: { id: ControlId; deck?: 0 | 1;
     <div
       className="relative"
       data-ctl={id}
+      data-deck={deck ?? undefined}
       data-lit={lit ? '1' : undefined}
       onPointerDownCapture={(e) => {
         m.onUse?.(id, deck);
