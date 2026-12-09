@@ -2,6 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { MoonDjBooth } from '@/components/dj/MoonDjBooth';
+import type { DjTrack } from '@/components/dj/DjController';
+
+/** the Venus DJ's demo songs (the same as /kakunin-…/dj): the lab never asks the server */
+const DEMO: DjTrack[] = [
+  { title: 'デモ：釜山（写真MV）', url: '/dj-demo/busan-photo.mp3', bpm: 128, videoUrl: '/dj-demo/busan-photo.mp4' },
+  { title: 'デモ：水星ポップ（MVなし）', url: '/dj-demo/mercury-pop.mp3', bpm: 115, coverUrl: '/art/cover-candy.jpg' },
+];
 
 /**
  * /lab/dj-booth — operator page (not linked from the app): the radio magic's Moon DJ booth as the card opens it.
@@ -23,6 +30,7 @@ export default function DjBoothLab() {
         onClose={() => undefined}
         onFly={() => undefined}
         onAgain={() => setReady(false)}
+        tracks={DEMO}
       />
     </div>
   );

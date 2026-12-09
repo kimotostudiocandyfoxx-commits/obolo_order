@@ -184,6 +184,20 @@ const seedOf = (s: string) => [...s].reduce((x, c) => (x * 31 + c.charCodeAt(0))
 
 export type CharmMode = 'drop' | 'fall' | 'still';
 
+/**
+ * client 2026-12-09 (v2): a size per word — the words that say WHAT it is (theme, genre, subject, purpose…) larger, the
+ * details (light, camera, tempo…) smaller; `mini` when the spell is long and the details must make room
+ */
+export type CharmSize = 'key' | 'detail' | 'mini';
+const KEY_GROUPS: ReadonlySet<SpellGroup> = new Set(['theme', 'genre', 'hero', 'world', 'purpose', 'goal', 'source', 'event']);
+export const charmTier = (g: SpellGroup): Exclude<CharmSize, 'mini'> => (KEY_GROUPS.has(g) ? 'key' : 'detail');
+/** each tier's measures: the plate's height, the word's size, the sigil ring, the paddings */
+export const TIER: Record<CharmSize, { h: number; font: number; ring: number; icon: number; pl: number; pr: number; gap: number; notch: number }> = {
+  key: { h: 36, font: 17, ring: 20, icon: 13, pl: 12, pr: 17, gap: 8, notch: 7.5 },
+  detail: { h: 29, font: 13.5, ring: 16, icon: 10.5, pl: 10, pr: 14, gap: 6, notch: 6.2 },
+  mini: { h: 25, font: 12, ring: 14, icon: 9, pl: 9, pr: 12, gap: 5, notch: 5.4 },
+};
+
 /** the × medallion at the top-right (a 30 px touch area around a 17 px coin) */
 function RemoveX({ skin, ja, onRemove, delay }: { skin: Skin; ja: string; onRemove: () => void; delay: number }) {
   return (
@@ -229,8 +243,9 @@ function Motes({ color, delay, n = 5 }: { color: string; delay: number; n?: numb
  * one charm. `tilt` the steady hang, `onRemove` shows the × (absent: no ×), `mode` drop (dealt in) / fall (burns away) /
  * still (no entrance)
  */
-export function SpellCharm({ look, tag, mode, delay, tilt, gold, onRemove }: { look: TalismanLook; tag: SpellTag; mode: CharmMode; delay: number; tilt: number; gold?: boolean; onRemove?: () => void }) {
-  if (look === 'reifu') return <TallCharm tag={tag} mode={mode} delay={delay} tilt={tilt} onRemove={onRemove} />;
+export function SpellCharm({ look, tag, mode, delay, tilt, gold, onRemove, size }: { look: TalismanLook; tag: SpellTag; mode: CharmMode; delay: number; tilt: number; gold?: boolean; onRemove?: () => void; /** v2: the word's tier (default from its group) */ size?: CharmSize }) {
+  const sz = TIER[size ?? charmTier(tag.group)];
+  if (look === 'reifu') return <PaperCharm tag={tag} mode={mode} delay={delay} tilt={tilt} onRemove={onRemove} sz={sz} />;
   const skin = CHARM_SKIN[gold ? 'gold' : look];
   const seed = seedOf(tag.ja);
   const t = (tilt * 0.35).toFixed(1);
@@ -245,12 +260,12 @@ export function SpellCharm({ look, tag, mode, delay, tilt, gold, onRemove }: { l
     <span className="relative inline-block px-[3px] py-[5px]" style={{ ['--tilt' as string]: `${t}deg`, transform: `rotate(${t}deg)`, animation: anim, filter: skin.glow }} data-charm={look} data-fuda={mode} aria-label={tag.ja}>
       <span className="relative block" style={mode === 'fall' ? burnMask : undefined}>
         {/* the foil frame: a ribbon with notched ends */}
-        <span className="relative block p-[1.2px]" style={{ clipPath: ribbon(7), background: skin.foil }}>
+        <span className="relative block p-[1.2px]" style={{ clipPath: ribbon(sz.notch + 0.6), background: skin.foil }}>
           {/* the frame's own sheen */}
           <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(115deg, transparent 38%, rgba(255,255,255,.9) 50%, transparent 62%)', backgroundSize: '260% 100%', mixBlendMode: 'overlay', animation: `cs-sheen ${6.5 + (seed % 5) * 0.6}s ease-in-out ${delay + 500 + (seed % 7) * 220}ms infinite` }} />
           <span
-            className="relative flex h-[30px] items-center gap-[7px] pl-[11px] pr-[15px]"
-            style={{ clipPath: ribbon(6.4), background: skin.field, ...(skin.blur ? { backdropFilter: 'blur(2px)', WebkitBackdropFilter: 'blur(2px)' } : {}) }}
+            className="relative flex items-center"
+            style={{ height: sz.h - 2.4, gap: sz.gap, paddingLeft: sz.pl, paddingRight: sz.pr, clipPath: ribbon(sz.notch), background: skin.field, ...(skin.blur ? { backdropFilter: 'blur(2px)', WebkitBackdropFilter: 'blur(2px)' } : {}) }}
           >
             {/* two engraved rules along the top and the bottom, dotted between the ends */}
             <span aria-hidden className="pointer-events-none absolute left-[9px] right-[9px] top-[3px] block h-[2.4px]" style={{ borderTop: `.7px solid ${skin.line}`, borderBottom: `.5px dotted ${skin.line}` }} />
@@ -258,14 +273,15 @@ export function SpellCharm({ look, tag, mode, delay, tilt, gold, onRemove }: { l
             {/* the inner light, breathing */}
             <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse 60% 90% at 50% 50%, ${skin.line.replace(/[\d.]+\)$/, '0.16)')}, transparent 75%)`, animation: `cs-breathe ${3.4 + (seed % 5) * 0.4}s ease-in-out ${(seed % 7) * -400}ms infinite` }} />
             {/* the sigil in a small foil ring */}
-            <span className="relative grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full" style={{ boxShadow: `inset 0 0 0 .8px ${skin.line}, 0 0 6px ${skin.line.replace(/[\d.]+\)$/, '0.25)')}` }}>
-              <svg viewBox="0 0 12 12" className="h-[11px] w-[11px]" fill="none" stroke={skin.sigil} strokeWidth="1.05" strokeLinecap="round" strokeLinejoin="round" style={{ filter: skin.sigilGlow }} aria-hidden data-charm-sigil={tag.group}>
+            <span className="relative grid shrink-0 place-items-center rounded-full" style={{ width: sz.ring, height: sz.ring, boxShadow: `inset 0 0 0 .8px ${skin.line}, 0 0 6px ${skin.line.replace(/[\d.]+\)$/, '0.25)')}` }}>
+              <svg viewBox="0 0 12 12" style={{ width: sz.icon, height: sz.icon, filter: skin.sigilGlow }} fill="none" stroke={skin.sigil} strokeWidth="1.05" strokeLinecap="round" strokeLinejoin="round" aria-hidden data-charm-sigil={tag.group}>
                 {sigil}
               </svg>
             </span>
             <span
-              className="relative whitespace-nowrap pt-[1px] text-[14.5px] leading-none tracking-[.08em]"
+              className="relative whitespace-nowrap pt-[1px] leading-none tracking-[.08em]"
               style={{
+                fontSize: sz.font,
                 fontFamily: face(look),
                 fontWeight: look === 'jufu' ? 700 : 400,
                 ...(skin.ink.image ? { backgroundImage: skin.ink.image, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', WebkitTextFillColor: 'transparent' } : { color: skin.ink.color }),
@@ -283,33 +299,35 @@ export function SpellCharm({ look, tag, mode, delay, tilt, gold, onRemove }: { l
   );
 }
 
-/** A 霊符 (books): the tall paper kept, refined — a gold foil frame, 勅令 at the head, the word down the middle, the 月 seal */
-function TallCharm({ tag, mode, delay, tilt, onRemove }: { tag: SpellTag; mode: CharmMode; delay: number; tilt: number; onRemove?: () => void }) {
+/**
+ * A 霊符 (books), v2: the paper talisman laid flat (client 2026-12-09: every spell horizontal — translations do not read
+ * downwards): a gold-foil frame, 勅令 small at the head (left), the word in red ink, the 月 seal at the tail (right)
+ */
+function PaperCharm({ tag, mode, delay, tilt, onRemove, sz }: { tag: SpellTag; mode: CharmMode; delay: number; tilt: number; onRemove?: () => void; sz: (typeof TIER)[CharmSize] }) {
   const skin = CHARM_SKIN.reifu;
   const seed = seedOf(tag.ja);
-  const t = (tilt * 0.45).toFixed(1);
+  const t = (tilt * 0.35).toFixed(1);
   const anim =
     mode === 'drop'
       ? `cs-deal .9s cubic-bezier(.22,.9,.3,1) ${delay}ms both`
       : mode === 'fall'
         ? `cs-away 1.1s ease-in ${delay}ms forwards, cs-burn 1s cubic-bezier(.45,.1,.6,.9) ${delay}ms forwards, cs-gone ${1100 + delay}ms linear forwards`
         : undefined;
-  const n = Math.min([...tag.ja].length, 6);
   return (
-    <span className="relative inline-block px-[4px] pb-[4px] pt-[7px]" style={{ ['--tilt' as string]: `${t}deg`, transform: `rotate(${t}deg)`, transformOrigin: '50% 0', animation: anim, filter: skin.glow }} data-charm="reifu" data-fuda={mode} aria-label={tag.ja}>
-      <span className="relative block" style={mode === 'fall' ? { ...burnMask, WebkitMaskImage: 'linear-gradient(0deg, transparent var(--cb), #000 calc(var(--cb) + 9%))', maskImage: 'linear-gradient(0deg, transparent var(--cb), #000 calc(var(--cb) + 9%))' } : undefined}>
-        <span className="relative block p-[1.3px]" style={{ clipPath: facet(5), background: skin.foil }}>
-          <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(170deg, transparent 38%, rgba(255,255,255,.9) 50%, transparent 62%)', backgroundSize: '100% 260%', mixBlendMode: 'overlay', animation: `cs-sheen ${7 + (seed % 5) * 0.5}s ease-in-out ${delay + 600}ms infinite` }} />
-          <span className="relative flex w-[30px] flex-col items-center px-[2px] pb-[5px] pt-[6px]" style={{ clipPath: facet(4), background: skin.field }}>
-            <span aria-hidden className="pointer-events-none absolute inset-[2.4px]" style={{ clipPath: facet(3), boxShadow: `inset 0 0 0 .8px ${skin.line}` }} />
-            <span className="block whitespace-nowrap text-[7px] leading-none" style={{ writingMode: 'vertical-rl', minHeight: '2.05em', fontFamily: face('reifu'), color: skin.ink.color, opacity: 0.9 }}>
+    <span className="relative inline-block px-[3px] py-[5px]" style={{ ['--tilt' as string]: `${t}deg`, transform: `rotate(${t}deg)`, animation: anim, filter: skin.glow }} data-charm="reifu" data-fuda={mode} aria-label={tag.ja}>
+      <span className="relative block" style={mode === 'fall' ? burnMask : undefined}>
+        <span className="relative block p-[1.3px]" style={{ clipPath: facet(4), background: skin.foil }}>
+          <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(115deg, transparent 38%, rgba(255,255,255,.9) 50%, transparent 62%)', backgroundSize: '260% 100%', mixBlendMode: 'overlay', animation: `cs-sheen ${7 + (seed % 5) * 0.5}s ease-in-out ${delay + 600}ms infinite` }} />
+          <span className="relative flex items-center" style={{ height: sz.h - 2.6, gap: sz.gap - 1, paddingLeft: sz.pl - 2, paddingRight: sz.pl - 2, clipPath: facet(3), background: skin.field }}>
+            <span aria-hidden className="pointer-events-none absolute inset-[2.4px]" style={{ clipPath: facet(2), boxShadow: `inset 0 0 0 .8px ${skin.line}` }} />
+            <span className="relative block whitespace-nowrap leading-none" style={{ fontSize: Math.max(7, sz.font * 0.46), fontFamily: face('reifu'), color: skin.ink.color, opacity: 0.85 }}>
               勅令
             </span>
-            <span className="my-[3px] block h-[2px] w-[16px] rounded-[2px_40%_1px_60%]" style={{ background: skin.ink.color, opacity: 0.85 }} />
-            <span className="block py-[1px] text-[14.5px] leading-[1.06]" style={{ writingMode: 'vertical-rl', lineBreak: 'anywhere', height: `${n + 0.15}em`, fontFamily: face('reifu'), color: skin.ink.color, filter: skin.ink.shadow }}>
+            <span aria-hidden className="relative block w-[1.4px] self-stretch" style={{ margin: '5px 0', background: skin.ink.color, opacity: 0.6 }} />
+            <span className="relative whitespace-nowrap pt-[1px] leading-none tracking-[.06em]" style={{ fontSize: sz.font, fontFamily: face('reifu'), color: skin.ink.color, filter: skin.ink.shadow }}>
               {tag.ja}
             </span>
-            <span className="mt-[4px] grid h-[12px] w-[12px] place-items-center text-[8px] leading-none text-[#fbe6a4]" style={{ background: '#c21d10', rotate: `${(seed % 7) - 3}deg`, fontFamily: face('reifu'), opacity: 0.92 }}>
+            <span className="relative grid shrink-0 place-items-center leading-none text-[#fbe6a4]" style={{ width: sz.ring * 0.72, height: sz.ring * 0.72, fontSize: sz.ring * 0.46, background: '#c21d10', rotate: `${(seed % 7) - 3}deg`, fontFamily: face('reifu'), opacity: 0.92 }}>
               月
             </span>
           </span>
@@ -322,8 +340,11 @@ function TallCharm({ tag, mode, delay, tilt, onRemove }: { tag: SpellTag; mode: 
 }
 
 /** each charm's size (layout), from its word: measured at 390 with the paddings above */
-export function charmSize(look: TalismanLook, ja: string): { w: number; h: number } {
+export function charmSize(look: TalismanLook, ja: string, size: CharmSize = 'detail'): { w: number; h: number } {
   const n = [...ja].length;
-  if (look === 'reifu') return { w: 40, h: 70 + Math.min(n, 6) * 15.4 };
-  return { w: 58 + 16 * n, h: 42 };
+  const z = TIER[size];
+  // a wide letter (kanji/kana) is about 1.08 em with the tracking; Latin letters (a translation) about .62 em
+  const em = [...ja].reduce((a, c) => a + (/[\u3000-\u9fff\uff00-\uffef]/.test(c) ? 1.08 : 0.62), 0) || n;
+  if (look === 'reifu') return { w: Math.round(z.pl * 2 + z.font * em + z.font * 0.46 * 2.1 + z.ring * 0.72 + z.gap * 3 + 12), h: z.h + 10 };
+  return { w: Math.round(z.pl + z.pr + z.ring + z.gap + z.font * em + 9), h: z.h + 10 };
 }

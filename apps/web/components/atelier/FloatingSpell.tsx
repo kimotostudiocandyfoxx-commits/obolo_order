@@ -4,7 +4,7 @@ import { useRef, useState, type CSSProperties } from 'react';
 import { formatMana, type SpellTag } from '@obolo/shared';
 import { face, LOOK_CSS, Talisman, useSpellFont, type TalismanLook } from './spellLooks';
 import type { FloatLyrics } from './LyricSheet';
-import { CHARM_CSS, charmSize, SpellCharm } from './spellCharm';
+import { CHARM_CSS, charmSize, charmTier, SpellCharm, type CharmSize } from './spellCharm';
 import { canRemoveTag } from './spellRemove';
 
 /**
@@ -24,8 +24,8 @@ const seedOf = (s: string) => [...s].reduce((x, c) => (x * 31 + c.charCodeAt(0))
 const tiltOf = (s: string) => ((seedOf(s) % 9) - 4) * 0.9;
 
 /** each look's talisman size, from its word (the talismans' own paddings; measured at 390) */
-function sizeOf(look: TalismanLook, ja: string, old?: boolean): { w: number; h: number } {
-  if (!old) return charmSize(look, ja);
+function sizeOf(look: TalismanLook, ja: string, old?: boolean, size?: CharmSize): { w: number; h: number } {
+  if (!old) return charmSize(look, ja, size);
   const n = [...ja].length;
   switch (look) {
     case 'reifu':
@@ -53,18 +53,15 @@ const GLOW: Record<TalismanLook, { aura: string; ink: string; shadow: string; nu
 /** R17: the secret spell's light */
 const GOLD_GLOW = { aura: 'rgba(255,200,80,.36)', ink: '#fff3d0', shadow: '0 0 6px rgba(255,200,80,.9), 0 0 14px rgba(255,160,30,.55)', num: '#ffe08a' };
 
-export type FloatLayout = { at: Map<string, { x: number; y: number; w: number; h: number; row: number }>; width: number; height: number };
-/**
- * where each talisman floats: rows (centred, every other row a little to the side), a small steady jitter each; strips
- * (A) in rows of tall papers, a staggered height each
- */
-export function floatLayout(look: TalismanLook, tags: SpellTag[], width: number, /** R13: a wider row (the compact talismans over a song's lyric sheet) */ rowW?: number, /** the lab's comparison: the 2026-11-25 talismans */ old?: boolean): FloatLayout {
-  const maxW = rowW ?? Math.min(width - 36, look === 'reifu' ? 330 : 370);
-  const gx = look === 'reifu' ? 9 : 14;
-  const gy = look === 'reifu' ? 14 : 12;
+export type FloatLayout = { at: Map<string, { x: number; y: number; w: number; h: number; row: number; size?: CharmSize; rot?: number }>; width: number; height: number; /** v2: the circle's centre (layout px), the sway's pivot */ pivot?: { x: number; y: number } };
+
+/** the row layout (the compact charms over a song's lyric sheet, and the lab's old talismans) */
+function rowLayout(look: TalismanLook, tags: SpellTag[], maxW: number, old?: boolean, size?: (t: SpellTag) => CharmSize | undefined): FloatLayout {
+  const gx = old && look === 'reifu' ? 9 : 12;
+  const gy = old && look === 'reifu' ? 14 : 8;
   const rows: { tags: { t: SpellTag; w: number; h: number }[]; w: number; h: number }[] = [];
   for (const t of tags) {
-    const s = sizeOf(look, t.ja, old);
+    const s = sizeOf(look, t.ja, old, size?.(t));
     const r = rows[rows.length - 1];
     if (r && r.w + gx + s.w <= maxW) {
       r.tags.push({ t, ...s });
@@ -79,13 +76,113 @@ export function floatLayout(look: TalismanLook, tags: SpellTag[], width: number,
     r.tags.forEach((c, ci) => {
       const sd = seedOf(c.t.ja);
       const jx = ((sd % 7) - 3) * 1.2;
-      const jy = look === 'reifu' ? (ci % 2 ? 9 : 0) + (sd % 5) - 2 : ((sd >> 3) % 9) - 4;
-      at.set(c.t.en, { x: x + c.w / 2 + jx, y: y + jy, w: c.w, h: c.h, row: ri });
+      const jy = old && look === 'reifu' ? (ci % 2 ? 9 : 0) + (sd % 5) - 2 : ((sd >> 3) % 5) - 2;
+      const sz = size?.(c.t);
+      at.set(c.t.en, { x: x + c.w / 2 + jx, y: y + jy, w: c.w, h: c.h, row: ri, ...(sz ? { size: sz } : {}) });
       x += c.w + gx;
     });
-    y += r.h + gy + (look === 'reifu' ? 9 : 0);
+    y += r.h + gy + (old && look === 'reifu' ? 9 : 0);
   });
   return { at, width: Math.max(0, ...rows.map((r) => r.w)), height: Math.max(0, y - gy) + 10 };
+}
+
+/**
+ * Client 2026-12-09 (v2): the charms stand on the magic circle over the bowl — rings of an arch around its centre, the
+ * words that say what it is (key) on the inner ring at the top, the details on the rings around them; each charm leans a
+ * little along its ring. A long spell: a wider arch, then the details made `mini`, then everything `mini` — never
+ * overlapping. Returns the arch in layout px (y down, 0 = its top; `pivot` = the circle's centre).
+ */
+export function arcLayout(look: TalismanLook, tags: SpellTag[], width: number): FloatLayout {
+  const maxHalf = Math.max(120, width / 2 - 14);
+  const order = [...tags].sort((a, b) => (charmTier(a.group) === charmTier(b.group) ? 0 : charmTier(a.group) === 'key' ? -1 : 1));
+  const attempt = (tierOf: (t: SpellTag) => CharmSize, spanDeg: number, maxRings: number): FloatLayout | null => {
+    const items = order.map((t) => ({ t, size: tierOf(t), ...charmSize(look, t.ja, tierOf(t)) }));
+    const gap = 6;
+    const span = (spanDeg * Math.PI) / 180;
+    const rings: { r: number; items: typeof items; len: number; h: number }[] = [];
+    let r = 92;
+    let k = 0;
+    while (k < items.length) {
+      const ring: (typeof rings)[number] = { r, items: [], len: 0, h: 0 };
+      while (k < items.length) {
+        const it = items[k];
+        const add = (ring.items.length ? gap : 0) + it.w;
+        // the ring holds it while it stays within its span and both its end charms stay inside the screen
+        const L = ring.len + add;
+        const endFits = (w: number) => {
+          const a = (L / 2 - w / 2) / r;
+          return a < Math.PI / 2 && r * Math.sin(a) + w / 2 + 8 <= maxHalf;
+        };
+        if (ring.items.length && (L > span * r || !endFits(it.w) || !endFits(ring.items[0].w))) break;
+        ring.items.push(it);
+        ring.len += add;
+        ring.h = Math.max(ring.h, it.h);
+        k++;
+      }
+      rings.push(ring);
+      if (rings.length > maxRings) return null;
+      // the next ring stands clear of this one even at its ends (where the rings run side by side, not stacked)
+      r += ring.h * 1.18 + 2;
+    }
+    const at: FloatLayout['at'] = new Map();
+    let minX = 0;
+    let maxX = 0;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    rings.forEach((ring, ri) => {
+      let cum = -ring.len / 2;
+      ring.items.forEach((it) => {
+        const a = -Math.PI / 2 + (cum + it.w / 2) / ring.r;
+        cum += it.w + gap;
+        const x = ring.r * Math.cos(a);
+        const y = ring.r * Math.sin(a);
+        const rot = Math.max(-12, Math.min(12, (((a + Math.PI / 2) * 180) / Math.PI) * 0.3));
+        at.set(it.t.en, { x, y, w: it.w, h: it.h, row: ri, size: it.size, rot });
+        // a leaning charm's corners reach a little further
+        const ex = Math.abs(Math.sin((rot * Math.PI) / 180)) * it.h * 0.5;
+        minX = Math.min(minX, x - it.w / 2 - ex);
+        maxX = Math.max(maxX, x + it.w / 2 + ex);
+        minY = Math.min(minY, y - it.h / 2);
+        maxY = Math.max(maxY, y + it.h / 2);
+      });
+    });
+    if (Math.max(-minX, maxX) > maxHalf) return null;
+    // never two plates over each other (each box keeps ~5px of glow top and bottom, 3px a side)
+    const ps = [...at.values()];
+    for (let i = 0; i < ps.length; i++)
+      for (let j = i + 1; j < ps.length; j++) {
+        const a = ps[i];
+        const b = ps[j];
+        if (Math.abs(a.x - b.x) < (a.w + b.w) / 2 - 6 && Math.abs(a.y - b.y) < (a.h + b.h) / 2 - 10) return null;
+      }
+    // y: 0 at the arch's top (an entry's y is its top edge, as the rows have it)
+    for (const [key, p] of at) at.set(key, { ...p, y: p.y - p.h / 2 - minY });
+    return { at, width: maxX - minX, height: maxY - minY + 8, pivot: { x: 0, y: -minY } };
+  };
+  const key = (t: SpellTag) => charmTier(t.group);
+  const plans: [(t: SpellTag) => CharmSize, number, number][] = [
+    [key, 110, 3],
+    [key, 140, 4],
+    [(t) => (key(t) === 'key' ? 'key' : 'mini'), 150, 4],
+    [(t) => (key(t) === 'key' ? 'detail' : 'mini'), 160, 5],
+    [() => 'mini', 170, 6],
+  ];
+  for (const [tier, span, rings] of plans) {
+    const l = attempt(tier, span, rings);
+    if (l) return l;
+  }
+  // the last resort: rows of minis (the caller shrinks it to fit)
+  return rowLayout(look, tags, width - 28, false, () => 'mini');
+}
+
+/**
+ * where each talisman floats. v2: the arch on the magic circle (arcLayout); with `rowW` (the compact charms over a
+ * song's lyric sheet) or `old` (the lab's 2026-11-25 talismans), rows
+ */
+export function floatLayout(look: TalismanLook, tags: SpellTag[], width: number, /** R13: a wider row (the compact talismans over a song's lyric sheet) */ rowW?: number, /** the lab's comparison: the 2026-11-25 talismans */ old?: boolean): FloatLayout {
+  if (old) return rowLayout(look, tags, Math.min(width - 36, look === 'reifu' ? 330 : 370), true);
+  if (rowW != null) return rowLayout(look, tags, rowW, false, (t) => (charmTier(t.group) === 'key' ? 'detail' : 'mini'));
+  return arcLayout(look, tags, width);
 }
 
 export const MANA_H = 30;
@@ -99,6 +196,8 @@ const CSS = `
 @keyframes fs-emerge{0%{opacity:0;transform:translate(var(--fx),var(--fy)) scale(.12);filter:brightness(2.6) blur(2px)}30%{opacity:1}100%{opacity:1;transform:none;filter:none}}
 @keyframes fs-mana{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
 @keyframes fs-price{0%{transform:scale(1.35);filter:brightness(2.2) drop-shadow(0 0 8px currentColor)}100%{transform:none;filter:none}}
+@keyframes fs-sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+@keyframes fs-flash{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
 @media (prefers-reduced-motion: reduce){[data-floating-spell] *{animation-iteration-count:1!important}}
 `;
 
@@ -115,7 +214,7 @@ export function FloatingSpell({ spell, layout, cx, bottom, bowl, scale, onTap, o
   const top = bottom - (layout.height + (manaTop != null ? 0 : manaH)) * scale;
   // each talisman keeps the motion it came with (a change does not replay the others): its order of coming in
   const born = useRef(new Map<string, { delay: number; spell: string; first?: boolean }>());
-  const last = useRef(new Map<string, { x: number; y: number; w: number; h: number }>());
+  const last = useRef(new Map<string, { x: number; y: number; w: number; h: number; size?: CharmSize; rot?: number }>());
   let k = 0;
   // (keyed by the spell, so a new spell starts afresh: all of them come in one by one; a change, only the new ones)
   const fresh = born.current.size === 0;
@@ -189,7 +288,7 @@ export function FloatingSpell({ spell, layout, cx, bottom, bowl, scale, onTap, o
               {old ? (
                 <Talisman look={look} tilt={tiltOf(t.ja)} tag={t} mode={gone ? 'fall' : 'drop'} delay={gone ? i * 120 : b.delay} gold={spell.gold} />
               ) : (
-                <SpellCharm look={look} tilt={tiltOf(t.ja)} tag={t} mode={gone ? 'fall' : 'drop'} delay={gone ? i * 120 : b.delay} gold={spell.gold} onRemove={onRemove && !gone && !spell.casting && !spell.leaving && canRemoveTag(spell.tags) ? () => onRemove(t) : undefined} />
+                <SpellCharm look={look} tilt={p.rot != null ? p.rot / 0.35 : tiltOf(t.ja)} size={p.size} tag={t} mode={gone ? 'fall' : 'drop'} delay={gone ? i * 120 : b.delay} gold={spell.gold} onRemove={onRemove && !gone && !spell.casting && !spell.leaving && canRemoveTag(spell.tags) ? () => onRemove(t) : undefined} />
               )}
             </span>
           </div>
@@ -214,8 +313,24 @@ export function FloatingSpell({ spell, layout, cx, bottom, bowl, scale, onTap, o
         className="absolute block rounded-[50%]"
         style={{ left: cx, top: top - 18, width: Math.min(layout.width * scale + 120, 520), height: (layout.height + manaH) * scale + 40, background: `radial-gradient(ellipse at center, ${g.aura.replace(/[\d.]+\)$/, '0.16)')}, transparent 70%)`, animation: 'fs-mist 7s ease-in-out infinite', opacity: spell.casting ? 0 : undefined, transition: 'opacity .8s ease-in .6s' }}
       />
-      {spell.tags.map((t, i) => one(t, i, false))}
-      {spell.removed.map((t, i) => one(t, i, true))}
+      {/* v2: the arch sways a little around the circle's centre, as if it slowly turned (never while casting) */}
+      <div
+        className="absolute inset-0"
+        style={layout.pivot && !spell.casting ? { transformOrigin: `${cx}px ${top + layout.pivot.y * scale}px`, animation: 'fs-sway 17s ease-in-out infinite' } : undefined}
+      >
+        {spell.tags.map((t, i) => one(t, i, false))}
+        {spell.removed.map((t, i) => one(t, i, true))}
+      </div>
+      {/* v2: cast — each charm, drawn into the bowl, turns to light there (one flash each, in turn) */}
+      {spell.casting &&
+        spell.tags.map((t, i) => (
+          <span
+            key={`light-${t.en}`}
+            aria-hidden
+            className="pointer-events-none absolute block rounded-full"
+            style={{ left: bowl.x, top: bowl.y, width: 70, height: 70, marginLeft: -35, marginTop: -35, background: `radial-gradient(circle, rgba(255,255,255,.95) 0%, ${g.aura.replace(/[\d.]+\)$/, '0.85)')} 30%, transparent 70%)`, mixBlendMode: 'screen', animation: `fs-flash .7s ease-out ${760 + i * 85}ms both` }}
+          />
+        ))}
       {manaH > 0 && (
         <div
           className="absolute flex -translate-x-1/2 items-baseline gap-4 whitespace-nowrap"

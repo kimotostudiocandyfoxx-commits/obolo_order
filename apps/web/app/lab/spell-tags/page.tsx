@@ -24,6 +24,14 @@ const SAID: Record<string, string> = {
   novel: '魔法学校 主人公は猫 短編',
 };
 
+/** words to pad a spell with (?n=), one of each kind of word */
+const EXTRA: SpellTag[] = [
+  ['夜', 'night', 'theme'], ['きらきら', 'sparkly', 'mood'], ['ゆったり', 'slow', 'tempo'], ['シンセ', 'synth', 'instrument'], ['ささやき声', 'whisper', 'voice'],
+  ['水彩', 'watercolor', 'style'], ['群青', 'ultramarine', 'color'], ['月明かり', 'moonlight', 'light'], ['見上げる構図', 'low angle', 'composition'], ['ドリー', 'dolly', 'camera'],
+  ['星空', 'starry sky', 'world'], ['旅人', 'traveler', 'hero'], ['短め', 'short', 'length'], ['流れ星', 'shooting star', 'event'], ['8場面', '8 scenes', 'scenes'],
+  ['ふわっと切りかえ', 'soft cut', 'transition'], ['歌詞を出す', 'captions', 'caption'], ['ネオン', 'neon', 'color'], ['シティポップ', 'city pop', 'genre'], ['かわいい', 'cute', 'mood'],
+].map(([ja, en, group]) => ({ ja, en, group }) as SpellTag);
+
 export default function SpellTagsLabPage() {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -35,7 +43,21 @@ function SpellTagsLab() {
   const kind = (q.get('kind') || 'art') as SpellKind;
   const old = q.get('old') === '1';
   const gold = q.get('gold') === '1';
-  const [spell, setSpell] = useState<FloatSpell>(() => ({ id: `lab-${kind}-${old ? 'o' : 'n'}`, kind, look: spellLookFor(kind), tags: spellFrom(kind, SAID[kind] ?? 'おまかせ'), removed: [], price: kind === 'novel' ? 0 : kind === 'video' ? 6 : 0.7, have: 136, ...(gold ? { gold: true } : {}) }));
+  const n = Number(q.get('n') || 0);
+  const [spell, setSpell] = useState<FloatSpell>(() => {
+    const base = spellFrom(kind, SAID[kind] ?? 'おまかせ');
+    // ?n=4|9|16: the spell cut or padded to that many words (a long spell's layout)
+    const tags = n ? [...base, ...EXTRA.filter((x) => !base.some((b) => b.ja === x.ja))].slice(0, n) : base;
+    return { id: `lab-${kind}-${old ? 'o' : 'n'}-${n}`, kind, look: spellLookFor(kind), tags, removed: [], price: kind === 'novel' ? 0 : kind === 'video' ? 6 : 0.7, have: 136, ...(gold ? { gold: true } : {}) };
+  });
+  // ?cast=<ms>: cast after that long (the charms drawn into the bowl)
+  useEffect(() => {
+    const ms = Number(q.get('cast') || 0);
+    if (!ms) return;
+    const id = setTimeout(() => setSpell((s) => ({ ...s, casting: true })), ms);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const remove = (t: SpellTag) => {
     const v = spellWithout(spell.tags, t);
     if (v) setSpell((s) => ({ ...s, tags: v.tags, removed: v.removed }));
@@ -59,9 +81,10 @@ function SpellTagsLab() {
         stage={(m) => {
           const b = m.at(TEMPLE_PLATE.bowl.u, TEMPLE_PLATE.bowl.v);
           const bottom = Math.min(b.y - TEMPLE_PLATE.bowl.w * m.scale * 0.13, m.w > m.h ? m.h - 190 : Infinity);
-          const layout = floatLayout(spell.look, spell.tags, m.w, undefined, old);
+          const big = m.w >= 700 ? 1.4 : 1;
+          const layout = floatLayout(spell.look, spell.tags, m.w / big, undefined, old);
           const need = layout.height + (spell.price > 0 ? MANA_H : 0);
-          const scale = Math.max(0.6, Math.min(m.w >= 700 ? 1.25 : 1, (bottom - (m.top + 110)) / need));
+          const scale = Math.max(0.6, Math.min(big, (bottom - (m.top + 110)) / need));
           return { top: bottom - need * scale, node: <FloatingSpell key={spell.id} spell={spell} layout={layout} cx={b.x} bottom={bottom} bowl={b} scale={scale} onRemove={remove} old={old} /> };
         }}
       />

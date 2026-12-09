@@ -15,6 +15,8 @@ export class DjEngine {
   /** the picture sampler (one-shots on the VJ screen) */
   readonly visuals = new VisualSampler();
   private readonly master: GainNode;
+  /** client 2026-12-09: the mix as heard (after the limiter) — the Moon radio's show recorder listens here */
+  readonly post: GainNode;
   private crossfade = 0.5;
 
   private constructor(
@@ -36,7 +38,8 @@ export class DjEngine {
     this.sampler = new Sampler(ctx);
     this.sampler.out.connect(this.master);
     this.sampler.warm();
-    this.master.connect(limiter).connect(ctx.destination);
+    this.post = ctx.createGain();
+    this.master.connect(limiter).connect(this.post).connect(ctx.destination);
     this.setCrossfader(0.5);
   }
 
