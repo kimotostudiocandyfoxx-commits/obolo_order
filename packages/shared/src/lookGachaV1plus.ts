@@ -1,6 +1,7 @@
 import type { GachaArchetype, GachaPlanet } from './lookGacha';
 import { GACHA_PLANETS } from './lookGachaData';
 import type { LookLean } from './lookGachaV2';
+import { GACHA_V1PLUS_MORE } from './lookGachaV1plusMore';
 
 /**
  * Client 2026-12-09 — the own-look planet gacha, generation "v1plus" (LOOK_GEN=v1plus; v2 stays the default until
@@ -43,7 +44,7 @@ const d = (planet: string, lean: V1plusLean, slug: string, ja: string, desc: str
  * club and cypher planet (vinyl, rings, headphones, the dance floor at dawn). Earth: the secret society's gold-and-black
  * temple, where everything begins (rituals, keys, robes — and very ordinary life sneaking in).
  */
-export const GACHA_V1PLUS_DESIGNS: readonly GachaV1plusDesign[] = [
+const GACHA_V1PLUS_PILOT: readonly GachaV1plusDesign[] = [
   // --- Saturn, cool ---
   d('saturn', 'cool', 'vinylcoat', 'レコード裏地のロングコート', 'コートの裏は、ぜんぶレコードの溝。', true),
   d('saturn', 'cool', 'bigphones', '巨大ヘッドホン', 'ヘッドホンが、頭より大きい。', false),
@@ -97,6 +98,9 @@ export const GACHA_V1PLUS_DESIGNS: readonly GachaV1plusDesign[] = [
   d('earth', 'cute', 'goldcone', '金箔ソフトクリーム', 'ソフトクリームが、たれそう。', true),
   d('earth', 'cute', 'bigkey', '黄金の鍵', '大きな鍵をかついで、どや顔。', true),
 ];
+
+/** every candidate: the pilot (Saturn, Earth) and the other seven planets (lookGachaV1plusMore.ts) */
+export const GACHA_V1PLUS_DESIGNS: readonly GachaV1plusDesign[] = [...GACHA_V1PLUS_PILOT, ...GACHA_V1PLUS_MORE];
 
 /** the planets that have curated designs (the rest keep their v1 archetypes for now) */
 export const GACHA_V1PLUS_READY_PLANETS: readonly string[] = ['saturn', 'earth'];
