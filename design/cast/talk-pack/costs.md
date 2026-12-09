@@ -66,3 +66,8 @@
 | 2026-12-09T11:52 | poses/misako/thumbsup | 約7.3円 |
 | 2026-12-09T11:52 | poses/misako/facepalm | 約7.3円 |
 | 2026-12-09T11:52 | poses/kimorin/laugh-c | 約0.1円 |
+| 2026-12-09T12:05 | marks/heart-pop | 約2.9円 |
+| 2026-12-09T12:05 | sfx/ink-hyuu | 約2.9円 |
+| 2026-12-09T12:05 | poses/misako/point-c | 約0.1円 |
+| 2026-12-09T12:05 | poses/mikie/shock | 約7.3円 |
+| 2026-12-09T12:05 | poses/mikie/point | 約7.3円 |
