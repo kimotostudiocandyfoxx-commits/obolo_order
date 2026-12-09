@@ -26,7 +26,7 @@ export function useRecorder(maxSec = VOICE_MAX_SECONDS, path: MicPath = 'other',
   const [duration, setDuration] = useState(0);
   const [fault, setFault] = useState<MicFault | null>(null);
   const [level, setLevel] = useState(0);
-  // client 2026-12-09: the stream of the take, while it records (the live words tap it: one capture — lib/mic/scribeLive.ts)
+  // client 2026-12-09: the stream of the take, while it records (kept for callers that tap the take while it records)
   const [live, setLive] = useState<MediaStream | null>(null);
   const recRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);

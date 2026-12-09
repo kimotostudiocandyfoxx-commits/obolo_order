@@ -1,0 +1,11 @@
+{
+ "text": {"don": "ドン", "dodon": "ドドン", "gogogo": "ゴゴゴ", "babaan": "ババーン", "kiraan": "キラーン", "zukoo": "ズコー", "gaan": "ガーン", "doki": "ドキッ", "wakuwaku": "ワクワク", "shiin": "シーン", "zawazawa": "ザワザワ", "pachipachi": "パチパチ", "do": "ドッ", "hyuu": "ヒュー", "pikaan": "ピカーン", "jaan": "ジャーン", "mogumogu": "もぐもぐ", "suyaa": "スヤァ", "muki": "ムキッ", "zowa": "ゾワッ"},
+ "sfx": ["don", "dodon", "gogogo", "babaan", "kiraan", "zukoo", "gaan", "doki", "wakuwaku", "shiin", "zawazawa", "pachipachi", "do", "hyuu", "pikaan", "jaan", "mogumogu", "suyaa", "muki", "zowa"],
+ "drop": [],
+ "marks": ["focus-burst", "heart-pop", "exclaim", "question", "sparkles"],
+ "poses": {
+  "kimorin": ["laugh", "shock", "facepalm", "thumbsup", "shy", "point"],
+  "mikie": ["laugh", "shock", "facepalm", "thumbsup", "shy", "point"],
+  "misako": ["laugh", "shock", "facepalm", "thumbsup", "shy", "point"]
+ }
+}

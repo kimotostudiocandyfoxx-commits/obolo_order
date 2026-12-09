@@ -26,12 +26,13 @@ describe('M-R401 (client 2026-12-03): days 4–6 — Jupiter, Mercury, Mars as o
       for (const t of targets(light)) expect(ls).toContain(t);
       expect(light[light.length - 1]).toEqual({ t: 'end' });
     });
-    it(`day ${day}: the ${planet} home behind the lines, the oshi told by its bond telop, one atelier in {bati}'s chat, the clock`, () => {
+    it(`day ${day}: the ${planet} home behind the lines, the oshi told by its bond telop, one atelier in {bati}'s chat`, () => {
       expect(light.some((s) => s.t === 'homestage' && s.planet === planet && s.stage === 'oshi')).toBe(true);
       expect(caps(light)).toContain(bond);
       expect(light.filter((s) => s.t === 'chatroom')).toHaveLength(1);
       expect(light.filter((s) => s.t === 'atelier')).toHaveLength(1);
-      expect(light.some((s) => s.t === 'clock' && s.on)).toBe(true);
+      // 2026-12-09: no 'clock' steps any more (the 88-minute limit is gone, M-R419)
+      expect(light.some((s) => (s as { t: string }).t === 'clock')).toBe(false);
       expect(sets(light)).toContain(`f_d0${day + 1}_done`);
     });
   }

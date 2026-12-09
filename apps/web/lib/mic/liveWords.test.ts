@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { sessionText } from './liveCaption';
-import { liveWordsPlan } from './liveWords';
+import { liveWordsPlan, pickCaption } from './liveWords';
 
-const plan = (os: 'ios' | 'android' | 'other', o: { inApp?: boolean; rec?: boolean; sends?: boolean; tap?: boolean } = {}) =>
-  liveWordsPlan({ env: { os, inApp: !!o.inApp }, hasRecognizer: o.rec ?? true, sendsRecording: o.sends ?? true, hasStreamTap: o.tap ?? true });
+const plan = (os: 'ios' | 'android' | 'other', o: { inApp?: boolean; rec?: boolean; sends?: boolean } = {}) =>
+  liveWordsPlan({ env: { os, inApp: !!o.inApp }, hasRecognizer: o.rec ?? true, sendsRecording: o.sends ?? true });
 
 describe('where the live words come from (client 2026-12-09: the free recogniser wherever it can be)', () => {
   it('Android and the desktop: the free recogniser, never the paid live words', () => {
@@ -14,10 +14,15 @@ describe('where the live words come from (client 2026-12-09: the free recogniser
     expect(plan('android', { inApp: true })).toEqual({ engine: 'none', record: true });
     expect(plan('other', { rec: false })).toEqual({ engine: 'none', record: true });
   });
-  it('iPhone / iPad while the recording is sent: the paid live words (the free one would silence the take)', () => {
-    expect(plan('ios')).toEqual({ engine: 'scribe', record: true });
-    expect(plan('ios', { inApp: true })).toEqual({ engine: 'scribe', record: true });
-    expect(plan('ios', { tap: false })).toEqual({ engine: 'none', record: true });
+  it('iPhone / iPad while the recording is sent: nothing live (the free one would silence the take; the paid one is gone)', () => {
+    expect(plan('ios')).toEqual({ engine: 'none', record: true });
+    expect(plan('ios', { inApp: true })).toEqual({ engine: 'none', record: true });
+  });
+  it('the words the card keeps: the live words unless empty or clearly cut short', () => {
+    expect(pickCaption('', 'やっほー')).toBe('やっほー');
+    expect(pickCaption('やっほー', '')).toBe('やっほー');
+    expect(pickCaption('やっほー元気', 'やっほー、元気？')).toBe('やっほー元気');
+    expect(pickCaption('やっ', 'やっほー、元気？今日ひま？')).toBe('やっほー、元気？今日ひま？');
   });
   it('the mini voice seam (no recording sent): the free recogniser alone everywhere, no recorder', () => {
     expect(plan('ios', { sends: false })).toEqual({ engine: 'browser', record: false });

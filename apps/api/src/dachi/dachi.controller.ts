@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Header, Headers, HttpCode, HttpStatus, Inject, NotFoundException, Param, Post, Put, Query, Req, StreamableFile, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
-import { DACHI_SEND_PER_DAY, DACHI_SEND_PER_HOUR, KIMORIN_REPLIES_PER_DAY, DELIVERY_KINDS, CreateGroupBody, DeliverBody, InviteGroupBody, isCharacterThread, isGroupCharacter, MuteGroupBody, UpdateGroupBody, isVoiceVersion, SendDachiMessageBody, VoicePreviewBody, VoiceTuneBody, VoiceVersionBody, type DachiLiveToken, type DachiVoiceDraft, type VoiceVersionView } from '@obolo/shared';
+import { DACHI_SEND_PER_DAY, DACHI_SEND_PER_HOUR, KIMORIN_REPLIES_PER_DAY, DELIVERY_KINDS, CreateGroupBody, DeliverBody, InviteGroupBody, isCharacterThread, isGroupCharacter, MuteGroupBody, UpdateGroupBody, isVoiceVersion, SendDachiMessageBody, VoicePreviewBody, VoiceTuneBody, VoiceVersionBody, type DachiVoiceDraft, type VoiceVersionView } from '@obolo/shared';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { apiError } from '../common/errors';
 import { rateLimit } from '../common/rate-limit';
@@ -231,12 +231,11 @@ export class DachiController {
     return { ...draft, clean };
   }
 
-  /** client 2026-12-09: a single-use token for the words shown while a take is spoken (voice-draft.service liveToken) */
+  /** client 2026-12-09: the paid live words are gone; an old page that still asks gets 503 LIVE_OFF (no token) */
   @Post('voice/live')
   @HttpCode(200)
-  async voiceLive(@UserId() userId: string): Promise<DachiLiveToken> {
-    await rateLimit(this.kv, `dachi-voice-live:${userId}`, 60, 3600);
-    return this.drafts.liveToken(userId);
+  voiceLive(): never {
+    return this.drafts.liveToken();
   }
 
   /** the one button on the draft card: 「そのまま」 or 「きれい」, remembered for the next takes (shared voiceVersion.ts) */

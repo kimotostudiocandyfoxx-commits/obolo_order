@@ -9,7 +9,7 @@ import { sendSteps, TOLD, toWorkshop } from './workshop';
  * DAY 4 【月 → 木星 → 月の工房】 — wip/P03/c01.md D05-S001 → S002, c02.md D05-S005 → S006 → S007 → S008b → S009
  * (M-R349, the planet first; the scene ids say D05 but it is day 4).
  *  - the Moon morning, short: KIMORIN⭐︎, OBOLON 「、、、木星へ、遊びに行け。」; the rocket leaves the Moon — the day's 88
- *    minutes start here ('clock', SYS-S001 ①)
+ *    minutes start here (SYS-S001 ①; counted by the planet clock, not a script step)
  *  - Jupiter: KIMORIN⭐︎'s たこ焼き guess, 大根カイザー, the butterfly forest (D05-S005: a stranger's butterfly), {bati}
  *    「工房に行こう！」
  *  - the Moon workshop through Bluena's gate (the 88 minutes stop there, workshop.ts): OBOLON 「お前は、ついに、アートを、
@@ -68,7 +68,6 @@ const DAY4_OLD: Step[] = [
   { t: 'se', sound: 'arrive' },
   // 到着カット（止め絵＋ゆっくりしたカメラ）：緑の縞もようの雲が切れると、見わたすかぎりの大森林
   { t: 'arrive', image: 's/arr-jupiter-canopy', caption: '木星に着いた' },
-  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket lands on the planet (SYS-S001 ①, M-R359)
   { t: 'cam', move: 'in' },
   { t: 'still', image: 's/jupiter-forest' },
   { t: 'sprite', image: 'kimorin-sun' },

@@ -13,6 +13,8 @@ export interface AuthedRequest extends Request {
 export const sessionKey = (token: string) => `sess:${token}`;
 /** Set while the team has suspended an account (a report review): every request is refused. */
 export const suspendedKey = (userId: string) => `susp:${userId}`;
+/** client 2026-12-09 (アカウントをけす): set when a member deletes their account — their old sessions are refused */
+export const deletedKey = (userId: string) => `deleted:${userId}`;
 
 /** Bearer-token sessions stored in Redis (stateless API; works from PWA and future native shells). */
 @Injectable()
@@ -26,6 +28,7 @@ export class AuthGuard implements CanActivate {
     const userId = await this.kv.get(sessionKey(token));
     if (!userId) throw apiError(HttpStatus.UNAUTHORIZED, 'UNAUTHENTICATED', 'Session expired');
     if (await this.kv.get(suspendedKey(userId))) throw apiError(HttpStatus.FORBIDDEN, 'ACCOUNT_SUSPENDED', 'This account is suspended');
+    if (await this.kv.get(deletedKey(userId))) throw apiError(HttpStatus.UNAUTHORIZED, 'ACCOUNT_DELETED', 'This account was deleted');
     // the payment providers' reviewer (auth/reviewer.ts): read-only apart from agreeing, paying and logging out
     if (isReviewerToken(token) && !reviewerMay(req.method, req.path ?? req.url ?? '')) throw apiError(HttpStatus.FORBIDDEN, 'REVIEWER_READ_ONLY', 'The review account can only view and pay');
     req.userId = userId;

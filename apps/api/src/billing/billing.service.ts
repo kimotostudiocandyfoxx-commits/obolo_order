@@ -53,6 +53,22 @@ export class BillingService {
     return this.stripe;
   }
 
+  /**
+   * client 2026-12-09 (アカウントをけす): the member's monthly subscription ends now, before the account goes — no
+   * further charges. Prepaid passes simply lapse. Demo mode / no subscription: nothing to do. A Stripe failure stops
+   * the deletion (the member is told to try again) rather than leaving a charging subscription behind.
+   */
+  async cancelForDeletion(userId: string): Promise<{ cancelled: boolean }> {
+    const u = await this.load(userId);
+    if (!u.stripeSubscriptionId || !this.stripe) return { cancelled: false };
+    const stripe = this.stripe;
+    const sub = await this.stripeErrors(() => stripe.subscriptions.retrieve(u.stripeSubscriptionId!));
+    if (sub.status === 'canceled' || sub.status === 'incomplete_expired') return { cancelled: false };
+    await this.stripeErrors(() => stripe.subscriptions.cancel(u.stripeSubscriptionId!, { prorate: false }));
+    this.log.log(`subscription cancelled for account deletion (user ${userId.slice(0, 8)}…)`);
+    return { cancelled: true };
+  }
+
   private async load(userId: string) {
     const [u] = await this.db.write.select().from(users).where(eq(users.id, userId));
     if (!u) throw apiError(HttpStatus.UNAUTHORIZED, 'UNAUTHENTICATED', 'User not found');

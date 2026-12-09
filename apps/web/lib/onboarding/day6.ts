@@ -10,7 +10,7 @@ import { sendSteps, TOLD, toWorkshop } from './workshop';
  * first; S003 and S006 are cut; the scene ids say D07 but it is day 6).
  *  - the Moon morning, short: OBOLON 「、、、火星へ、遊びに行け。」; at the rocket MIKIE⭐︎DRILL (M-R351) — she names
  *    him KIMORIN⭐︎ (the caption sets the flag: lib/story/kimorinStar.ts) and rides along; the rocket leaves the Moon —
- *    the day's 88 minutes start here ('clock', SYS-S001 ①)
+ *    the day's 88 minutes start here (SYS-S001 ①; counted by the planet clock, not a script step)
  *  - Mars: ヒポキン and the city of screens with the light discs (D07-S002: a stranger's light disc); after his oshi screen her new MV
  *    on the towers and she stays on Mars as an oshi (D6_MIKIE_MARS); {bati}「工房に行こう！」
  *  - the Moon workshop through Bluena's gate (the 88 minutes stop there, workshop.ts): OBOLON 「お前は、ついに、映像を、
@@ -59,7 +59,6 @@ const DAY6_OLD: Step[] = [
   { t: 'still', image: 's/arr-mars-city', fade: 1.2 },
   { t: 'cam', move: 'in', focus: '50% 60%' },
   { t: 'se', sound: 'arrive' },
-  { t: 'clock', on: true }, // the day's 88 minutes start as the rocket lands on the planet (SYS-S001 ①, M-R359)
   { t: 'bgm', track: 'mars' },
   { t: 'caption', text: '火星に着いた' },
   { t: 'cam', move: 'out' },

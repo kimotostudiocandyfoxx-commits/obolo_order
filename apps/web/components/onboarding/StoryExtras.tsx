@@ -842,63 +842,6 @@ export function PauseScreen() {
   );
 }
 
-/** SYS-S001 (M-R401 review, client 2026-12-03): KIMORIN's line when the day's 88 minutes are over ({bati} talks only in its chat) */
-export const TIME_UP_LINE = '……門の時間ですね。今日は、ここまでです。';
-/**
- * SYS-S001's 〔画面〕 after the 88 minutes (the script's words, 31e9f357): the day's time is over, tomorrow goes on from
- * this scene; the Moon workshop and Bluena stay open — but the day's new kind of work waits until tomorrow (⑥, M-R349)
- */
-// M-R401 review: no word of the workshop or Bluena here any more
-export const TIME_UP_WORDS = ['今日の星への門の時間は終わりです', '次の日は、この場面の続きから'] as const;
-export function TimeUpWords() {
-  return (
-    <>
-      <p className="text-lg tracking-[0.2em] text-amber-100">{TIME_UP_WORDS[0]}</p>
-      <p className="text-sm text-white/60">{TIME_UP_WORDS[1]}</p>
-    </>
-  );
-}
-
-/**
- * SYS-S001 (M-R360 + addendum): the day's space time passed 88 minutes. {bati} says 「今日は、ここまでだね。また明日！」 and
- * goes back into the blue light over Bluena (through the gate, to the Moon); the scene dissolves into motes and {neo} is
- * back in the Moon temple; then the screen's words (tomorrow continues from here).
- */
-export function TimeUpOverlay({ muted, onDone, speaker = 'KIMORIN' }: { muted: boolean; onDone: () => void; /** KIMORIN's name as shown now (KIMORIN⭐︎ from Mars on) */ speaker?: string }) {
-  const [stage, setStage] = useState<'beep' | 'line' | 'closed'>('beep');
-  useEffect(() => {
-    playSfx('sparkle', muted);
-    const t = setTimeout(() => setStage('line'), 900);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return (
-    <div className="absolute inset-0 z-[80] bg-black/60">
-      {stage === 'line' && (
-        <button className="absolute inset-0 flex items-end justify-center" onClick={() => setStage('closed')}>
-          <Line who={speaker}>{TIME_UP_LINE}</Line>
-        </button>
-      )}
-      {stage === 'closed' && (
-        <button className="absolute inset-0 flex animate-[fadeUp_0.8s_ease-out] flex-col items-center justify-center gap-3 bg-black px-8 text-center" onClick={onDone}>
-          <TimeUpWords />
-        </button>
-      )}
-    </div>
-  );
-}
-
-function Line({ who, children }: { who: string; children: ReactNode }) {
-  return (
-    <div className="pb-safe w-full bg-gradient-to-t from-black via-black/80 to-transparent px-4 pt-16">
-      <div className="relative mx-auto mb-6 min-h-28 w-full max-w-xl rounded-2xl border border-amber-200/35 bg-black/60 px-5 pb-6 pt-7 text-left backdrop-blur-md">
-        <span className="absolute -top-3.5 left-5 rounded-full border border-amber-200/50 bg-black px-3 py-0.5 text-xs font-bold tracking-[0.25em] text-amber-200">{who}</span>
-        <p className="whitespace-pre-wrap text-[17px] leading-relaxed">{children}</p>
-      </div>
-    </div>
-  );
-}
-
 /**
  * D04-S007 (M-R366): the Moon home's top bar as it will be after the day — the {bati}・ダチ banner, and at its right the
  * small オボロカード button glinting (it is the real button there: components/dachi/CardScan CardScanButton).

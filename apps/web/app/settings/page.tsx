@@ -9,6 +9,7 @@ import { openManaGems, WALLET_CHANGED } from '@/components/ManaGemSheet';
 import { useAuth } from '@/lib/auth';
 import { canJoinEarly } from '@/lib/onboarding/joinFlags';
 import { MicCheckRow } from '@/components/mic/MicCheck';
+import { AccountData } from '@/components/settings/AccountData';
 
 /**
  * 〔設定〕 — for now the 〔毎月のマナ〕 part (M-R199 / M-R202): your mana, whether you are Obolo Order, and on days 3–7 of
@@ -73,6 +74,7 @@ function Settings() {
       </section>
       <VoiceAndPhoto />
       <WorksAndTalk />
+      <AccountData />
       <section className="mt-4 rounded-3xl border border-white/10 bg-white/5 p-4">
         <div className="flex gap-2">
           <Link href="/terms" className="flex-1 rounded-full border border-white/20 py-2.5 text-center text-[13px] text-white/85">

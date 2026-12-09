@@ -239,8 +239,6 @@ export type Step =
    * Uranus day 10 — the ones before it are open already); 'all' = every star open and gold (the Eclipse day)
    */
   | { t: 'ticket'; stamp?: 'saturn' | 'jupiter' | 'mercury' | 'mars' | 'venus' | 'pluto' | 'neptune' | 'uranus'; flip?: boolean; dest?: string; unlock?: 'pluto' | 'neptune' | 'uranus' | 'all' }
-  /** The day's 88 minutes (M-R22): on from the first rocket departure, off in the temples of Earth and the Moon. */
-  | { t: 'clock'; on: boolean }
   /**
    * Bluena projects (open) or closes the square screen: MONBAN at the HQ gate. `image` (M-R352): the planet seen on the
    * Moon workshop's white wall instead (its still: the residents speak 「スクリーンの中」)

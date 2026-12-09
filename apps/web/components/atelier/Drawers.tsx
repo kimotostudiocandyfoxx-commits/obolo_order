@@ -14,10 +14,11 @@ import { workMarkRef, type Found } from '@/lib/finds/works';
 import { batiTalkDays } from '@/lib/finds/talks';
 import { BATI_COLOR, colorOf, SELF_COLOR } from '@/lib/talk/looks';
 import { discard, fly, type Ctx } from './makers';
-import { shelf, talks, type Talk } from './shelf';
+import { removeTalks, shelf, talks, type Talk } from './shelf';
+import { dropRemote } from './talkSync';
 import { threadsInDrawer } from './threads';
 import { lobbyTalks } from './rooms';
-import { RoomsSection } from './RoomsList';
+import { ROOM_DELETE_WORDS, RoomsSection } from './RoomsList';
 import { KindMark, usePlay } from './WorkCard';
 import { FLIES, type Work } from './work';
 
@@ -231,13 +232,29 @@ export function ThreadsDrawer({
   const [pick] = threadsInDrawer('bati', { name: bati.name, avatar: bati.face }, []);
   const [filter, setFilter] = useState<FindFilter>({});
   const [days, setDays] = useState<TalkDayView[] | null>(null);
+  const [rev, setRev] = useState(0);
+  const [askLobby, setAskLobby] = useState(false);
   useMarks();
+  /** client 2026-12-09: a room deleted from the ≡ (this device and the server); the open one → a fresh lobby talk */
+  const dropRoom = (t: Talk) => {
+    removeTalks([t.id]);
+    void dropRemote(getApi(), t);
+    if (t.id === talkId) onNew();
+  };
+  /** client 2026-12-09: the lobby's talks cleared (the rooms and works stay) */
+  const clearLobby = () => {
+    const gone = removeTalks(lobbyTalks(talks()).map((t) => t.id));
+    for (const t of gone) void dropRemote(getApi(), t);
+    setAskLobby(false);
+    setRev((r) => r + 1);
+    if (gone.some((t) => t.id === talkId)) onNew();
+  };
   const key = JSON.stringify(filter);
   useEffect(() => {
     // client 2026-12-09: the days are the lobby's; the magic rooms are listed apart (「つくってるもの」)
     setDays(batiTalkDays(lobbyTalks(talks()), { star: filter.star, mark: filter.mark, q: filter.q }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, rev]);
   const colorFor = (who: string) => (who === 'me' ? SELF_COLOR : who === 'bati' ? BATI_COLOR : colorOf(who));
   const rows: SpiralRow[] | null =
     days?.map((d) => ({
@@ -262,7 +279,24 @@ export function ThreadsDrawer({
           話す
         </button>
       </div>
-      {onTalk && <RoomsSection all={talks()} current={talkId} onOpen={onTalk} />}
+      {onTalk && <RoomsSection all={talks()} current={talkId} onOpen={onTalk} onDelete={dropRoom} />}
+      {askLobby ? (
+        <div className="mb-2 flex shrink-0 items-center gap-2 rounded-2xl border border-rose-300/40 bg-rose-500/10 px-2.5 py-2" data-testid="lobby-clear-ask">
+          <span className="min-w-0 flex-1 text-[12.5px] leading-snug text-rose-50">{ROOM_DELETE_WORDS.lobbyAsk}</span>
+          <button type="button" onClick={() => setAskLobby(false)} className="shrink-0 rounded-full border border-white/20 px-2.5 py-1 text-[12px] text-white/75">
+            {ROOM_DELETE_WORDS.cancel}
+          </button>
+          <button type="button" onClick={clearLobby} data-testid="lobby-clear-go" className="shrink-0 rounded-full bg-rose-400/90 px-2.5 py-1 text-[12px] font-bold text-slate-950">
+            {ROOM_DELETE_WORDS.go}
+          </button>
+        </div>
+      ) : (
+        !!days?.length && (
+          <button type="button" onClick={() => setAskLobby(true)} data-testid="lobby-clear" className="mb-1 shrink-0 self-end px-1 text-[11.5px] text-amber-100/55 underline-offset-2 active:underline">
+            {ROOM_DELETE_WORDS.lobby}
+          </button>
+        )
+      )}
       <SpiralList rows={rows} filter={filter} onFilter={setFilter} onRow={(r) => onDay(pick.id, r.id)} empty={filter.star || filter.mark || filter.q ? '見つからなかった' : 'まだ、話していない'} search="さがす" noSpiral />
     </Drawer>
   );

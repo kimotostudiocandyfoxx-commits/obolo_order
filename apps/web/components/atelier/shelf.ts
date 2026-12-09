@@ -69,6 +69,13 @@ export function saveTalk(t: Talk) {
   changed();
 }
 
+/** client 2026-12-09: talks the member deleted (a room, or the lobby's) — gone from this device; the server copy goes via talkSync.dropRemote */
+export function removeTalks(ids: readonly string[]): Talk[] {
+  const gone = talks().filter((x) => ids.includes(x.id));
+  write(TALKS_KEY, talks().filter((x) => !ids.includes(x.id)));
+  return gone;
+}
+
 /** client 2026-12-09: a room's marks (title, newest work, done / seen / told), wherever it is written from */
 export function patchRoom(talkId: string, patch: Partial<import('./rooms').Room>) {
   const all = talks();

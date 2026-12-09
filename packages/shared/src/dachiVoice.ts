@@ -385,20 +385,6 @@ export interface DachiVoiceDraft {
   clean: VoiceCleanInfo;
 }
 /**
- * client 2026-12-09 (the one big mic): POST /dachi/voice/live → a single-use token for the words shown while the take
- * is spoken (ElevenLabs Scribe v2 Realtime, opened by the page). One per take; never for a member who is not recorded.
- */
-export interface DachiLiveToken {
-  token: string;
-  /** the websocket to open (wss) */
-  url: string;
-  model: string;
-  /** the language named to the recogniser */
-  language: string;
-}
-/** live-word sessions a member may open a day (each take is one; the voice messages' own cap is lower in practice) */
-export const DACHI_LIVE_PER_DAY = 200;
-/**
  * Client 2026-12-09 (「無料の読み取り機能だと微妙なの？」): the words shown while a take is spoken come with the take
  * (POST /dachi/voice?words=…), so the server does not hear the take again (no second Scribe call). Cut to this length.
  */

@@ -40,6 +40,11 @@ export const MATTE = {
   RIM_PX: 2,
   /** the rim's key-ness may exceed the body's own nearby by at most this */
   SPILL_SLACK: 8,
+  /**
+   * client 2026-12-09 (v1plus looks on the Moon chat): a soft 1-px choke after the decontamination — the outermost
+   * half-transparent pixels (where the hair's grey / key-tinted fringe sits) keep only this share of their alpha
+   */
+  CHOKE_KEEP: 0.45,
 } as const;
 
 // --- 1. the key colour of a picture ------------------------------------------------------------------------------------
@@ -541,10 +546,37 @@ export function fringeLeft(px: Uint8Array, alpha: ArrayLike<number>, W: number, 
  * The whole cut on raw RGBA pixels (changed in place: colours and alpha): the model's alpha `m` refined with the key
  * (refineMatte), the edge decontaminated. `bg`: the background painted on (measured on the border by the caller).
  */
+/**
+ * client 2026-12-09: a soft 1-px choke — a partly transparent pixel that touches a (nearly) transparent neighbour is the
+ * very rim, where a fringe of the key or of the grey un-mix survives the decontamination; it keeps only CHOKE_KEEP of
+ * its alpha. Solid pixels and the inside are untouched, so thin solid lines (1-px strands of hair at full alpha) stay.
+ */
+export function chokeRim(alpha: Float32Array, W: number, H: number, keep: number = MATTE.CHOKE_KEEP): Float32Array {
+  const out = alpha.slice();
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      const v = alpha[i];
+      if (v <= 0.02 || v >= 0.98) continue;
+      let open = false;
+      for (let dy = -1; dy <= 1 && !open; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx;
+          const yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= W || yy >= H || alpha[yy * W + xx] < 0.05) {
+            open = true;
+            break;
+          }
+        }
+      if (open) out[i] = v * keep;
+    }
+  return out;
+}
+
 export function matteCut(px: Uint8Array, W: number, H: number, m: Uint8Array, bg: Rgb): MatteInfo {
   const raw = px.slice();
   const r = refineMatte(px, W, H, m, bg);
-  const a = decontaminate(px, r.alpha, W, H, bg);
+  const a = chokeRim(decontaminate(px, r.alpha, W, H, bg), W, H);
   for (let i = 0; i < W * H; i++) px[i * 4 + 3] = Math.round(Math.min(1, Math.max(0, a[i])) * 255);
   const fixed = fixOverUnmix(raw, px, W, H, bg);
   const af = new Float32Array(W * H);

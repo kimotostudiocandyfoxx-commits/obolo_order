@@ -8,7 +8,7 @@ import type { IncantBody, IncantView } from '@obolo/shared';
 import type { ArtTitleBody, ArtTitleView } from '@obolo/shared';
 import type { LyricsBody, LyricsView, SongLyrics, SongTweakBody, SongTweakResult, SongVoiceBody, SongVoiceQuoteView, SongVoiceUseView, SongVoiceVersion } from '@obolo/shared';
 import type { BookView, CompassSpell, GameBrokenBody, GameBuildBody, GameView, GoodsMakeBody, GoodsView, MoonCompassBody, NovelChapterBody, SaveSpellBody, SaveSpellResult, SavedSpell } from '@obolo/shared';
-import type { ClipFile, ClipStartBody, ClipUploadStart, ChangeResult, HomeOshi, HomePlanet, PlanetHomeView, AddVersionBody, CreateMoonWorkBody, DemoJobBody, MakeConfirm, MakeKind, SpellBody, SpellKind, SpellTag, SpellView, HomecomingView, MoonWorkView, WorkVersion, FindTalksQuery, FindWorksQuery, FoundWork, ItemMarksView, ItemMarkView, MarkNames, MarkNamesBody, SetItemMarkBody, TalkDayView, BatiEggKind, BatiRole, DachiHistoryPage, DachiMessageView, DachiThreadView, DachiVoiceDraft, DachiLiveToken, CuteVoiceInfo, VoiceTuneBody, VoiceTuneView, VoicePreviewBody, VoiceVersion, VoiceVersionView, SendDachiMessageBody, PlanetWorkKind, PlanetWorkReportBody, BluenaKeptView, CreateRadioShowBody, RadioDeckSong, RadioHome, RadioLiveState, RadioLiveView, RadioMessageBody, RadioMessageView, RadioNowBody, RadioReportBody, RadioShowView, StartRadioLiveBody, CompassCard, StoryResult, BuddyPicture, OboloCardAsk, OboloCardPeek, OboloCardView, DachiView, DeliverBody, DeliveryView, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, AtelierLayout, CommsContact, CommsFound, CommsStatus, DmMessage, JobView, MvProjectView, MvEditBody, MvPicturesBody, MvRedrawBody } from '@obolo/shared';
+import type { ClipFile, ClipStartBody, ClipUploadStart, ChangeResult, HomeOshi, HomePlanet, PlanetHomeView, AddVersionBody, CreateMoonWorkBody, DemoJobBody, MakeConfirm, MakeKind, SpellBody, SpellKind, SpellTag, SpellView, HomecomingView, MoonWorkView, WorkVersion, FindTalksQuery, FindWorksQuery, FoundWork, ItemMarksView, ItemMarkView, MarkNames, MarkNamesBody, SetItemMarkBody, TalkDayView, BatiEggKind, BatiRole, DachiHistoryPage, DachiMessageView, DachiThreadView, DachiVoiceDraft, CuteVoiceInfo, VoiceTuneBody, VoiceTuneView, VoiceVersion, SendDachiMessageBody, PlanetWorkKind, PlanetWorkReportBody, BluenaKeptView, CreateRadioShowBody, RadioDeckSong, RadioHome, RadioLiveState, RadioLiveView, RadioMessageBody, RadioMessageView, RadioNowBody, RadioReportBody, RadioShowView, StartRadioLiveBody, CompassCard, StoryResult, BuddyPicture, OboloCardAsk, OboloCardPeek, OboloCardView, DachiView, DeliverBody, DeliveryView, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, AtelierLayout, CommsContact, CommsFound, CommsStatus, DmMessage, JobView, MvProjectView, MvEditBody, MvPicturesBody, MvRedrawBody } from '@obolo/shared';
 import type {
   MembersDay,
   BuddyChatResponse,
@@ -440,14 +440,8 @@ export interface Api {
    */
   /** `words` (client 2026-12-09): the words already shown while it was spoken — the server does not hear it again */
   dachiVoiceDraft(blob: Blob, seconds: number, as?: VoiceVersion, words?: string): Promise<DachiVoiceDraft>;
-  /** 〔▶ きいてみる〕: the 「そのまま」 draft with the chosen sound (an MP3; nothing is kept). Not for 「きれい」 (no file). */
-  dachiVoicePreview(body: VoicePreviewBody): Promise<Blob>;
-  /** the version button: remembered on the server for the next takes */
-  setDachiVoiceVersion(version: VoiceVersion): Promise<VoiceVersionView>;
   /** 〔とりなおす〕 / the other version chosen: the draft's file goes */
   discardDachiVoice(mediaId: string): Promise<void>;
-  /** client 2026-12-09: a single-use token for the words shown while a take is spoken (POST /dachi/voice/live) */
-  dachiVoiceLive(): Promise<DachiLiveToken>;
   /**
    * client 2026-11-27 (shared/cuteVoice.ts): is this member's ダチ talk read by the default cute voice (a member who is
    * not recorded), and the live price's two numbers (cuteVoiceMana)
@@ -518,6 +512,10 @@ export interface Api {
   /** client 2026-12-09: the Moon DJ booth's mode and finished lessons, kept per member */
   djBooth(): Promise<DjBoothPrefsWire>;
   saveDjBooth(p: DjBoothPrefsWire): Promise<DjBoothPrefsWire>;
+  /** client 2026-12-09: 〔データをうけとる〕 — the member's own data as JSON (GET /me/export) */
+  exportData(): Promise<Record<string, unknown>>;
+  /** client 2026-12-09: 〔アカウントをけす〕 — the second step sends the word 「けす」 (POST /me/delete) */
+  deleteAccount(confirm: 'けす'): Promise<{ deleted: true; subscriptionCancelled: boolean }>;
   /** after POST /media/video */
   keepMarsVideo(body: MarsBackstageBody): Promise<MarsBackstageVideo>;
   removeMarsVideo(id: string): Promise<void>;

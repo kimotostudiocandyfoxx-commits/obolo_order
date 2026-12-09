@@ -2428,7 +2428,10 @@ export class DemoApi implements Api {
     };
     if (!sent.has('welcome') && this.s.dachiInviter && me.invitedByName)
       list.push({ id: uid(), thread: 'demo-inviter', lineId: 'welcome', fromMe: false, character: null, kind: 'text', audioUrl: null, seconds: null, text: INVITER_WELCOME_TEXT, work: null, createdAt: this.s.dachiAt });
-    if (me.orderedAt && !sent.has(MIKIE_ORDER_LINE_ID) && !list.some((m) => m.thread === 'mikie')) line(MIKIE_ORDER_LINE_ID, 'mikie', now());
+    // the demo's default inviter IS MIKIE⭐︎DRILL: one thread for her, not two (her character thread folds into the inviter's)
+    const mikieThread = this.inviterIsMikie() ? 'demo-inviter' : 'mikie';
+    if (mikieThread !== 'mikie') for (const m of list) if (m.thread === 'mikie') m.thread = mikieThread;
+    if (me.orderedAt && !sent.has(MIKIE_ORDER_LINE_ID) && !list.some((m) => m.thread === 'mikie')) line(MIKIE_ORDER_LINE_ID, mikieThread, now());
     const done = me.journeyCompletedAt ? Date.parse(me.journeyCompletedAt) : null;
     if (done && done >= Date.parse(this.s.dachiAt) - 86400_000) {
       KIMORIN_WAIT_LINES.filter((l) => l.day === me.journeyDay)
@@ -2455,13 +2458,17 @@ export class DemoApi implements Api {
     const out: DachiThreadView[] = [];
     if (this.s.dachiInviter && me?.invitedByName) out.push(view('demo-inviter', 'dachi', me.invitedByName));
     // M-R342: hers for an Obolo Order (or a browser of before in which she was written to)
-    if (list.some((m) => m.thread === 'mikie') && this.mikieShown(list)) out.push(view('mikie', 'mikie', 'MIKIE⭐︎DRILL'));
+    if (!this.inviterIsMikie() && list.some((m) => m.thread === 'mikie') && this.mikieShown(list)) out.push(view('mikie', 'mikie', 'MIKIE⭐︎DRILL'));
     out.push(view('kimorin', 'kimorin', 'KIMORIN⭐︎'));
     // R9: the last 7 days' messages, ranked as the server ranks them
     const week = Date.now() - 7 * 86_400_000;
     for (const t of out) t.recent = list.filter((m) => m.thread === t.id && Date.parse(m.createdAt) > week).length;
     for (const d of this.s.reviewDachi ?? []) out.push({ id: d.id, kind: 'dachi', name: d.name, pic: null, unread: !!d.unread, lastAt: d.lastAt, recent: d.recent, ...(d.stand ? { talk: { of: d.id, stand: d.stand } } : {}) });
     return rankDachi(out);
+  }
+  /** the demo's default inviter is MIKIE⭐︎DRILL herself (M-R407): then she is listed once, as the inviter */
+  private inviterIsMikie() {
+    return !!this.s.dachiInviter && this.s.users[this.uid()]?.invitedByName === DACHI_CHARACTER_NAMES.mikie;
   }
   private mikieShown(list: { thread: string; fromMe: boolean }[]) {
     return !!this.s.users[this.uid()]?.orderedAt || list.some((m) => m.thread === 'mikie' && m.fromMe);
@@ -2596,18 +2603,6 @@ export class DemoApi implements Api {
     const { id } = await this.uploadVoice(blob);
     return { version, mediaId: id, seconds: Math.round(seconds * 10) / 10, text: words?.trim() || '（デモ）こんにちは', sound: 'ureshii' as const, soft: true, clean };
   }
-  // 〔▶ きいてみる〕 in the demo: the take as it is (no server to mix a sound into it)
-  async dachiVoicePreview(body: Parameters<Api['dachiVoicePreview']>[0]) {
-    await sleep(300);
-    const b = await getBlob(body.mediaId);
-    if (!b) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'not found');
-    return b;
-  }
-  async setDachiVoiceVersion(version: VoiceVersion) {
-    (this.s as { voiceVersion?: unknown }).voiceVersion = version;
-    this.save();
-    return { version, clean: { on: true, own: false, rate: CUTE_VOICE_RATE } };
-  }
   // demo: the voice settings are kept in this browser
   async voiceTune() {
     const tune = clampVoiceTune((this.s as { voiceTune?: unknown }).voiceTune);
@@ -2624,10 +2619,6 @@ export class DemoApi implements Api {
   async dachiCuteVoice() {
     return { on: false, rate: CUTE_VOICE_RATE };
   }
-  /** the demo has no ElevenLabs: no live words (the take's own words fill the card after the stop) */
-  async dachiVoiceLive(): Promise<never> {
-    throw new ApiError(503, 'LIVE_OFF', 'Live words are off in the demo');
-  }
   async discardDachiVoice() {
     /* demo: the take stays on the device */
   }
@@ -2638,7 +2629,7 @@ export class DemoApi implements Api {
     if (this.s.dachiInviter && me?.invitedByName) out.push({ id: 'demo-inviter', name: me.invitedByName });
     for (const d of this.s.reviewDachi ?? []) out.push({ id: d.id, name: d.name, stand: d.stand });
     // client 2026-12-09: the story characters are ダチ too (KIMORIN⭐︎ always; MIKIE⭐︎DRILL / MISAKO⭐︎ once their thread shows)
-    for (const t of ['kimorin', 'mikie', 'misako'] as const) if (t === 'kimorin' || this.dachiThreadShown(t)) out.push({ id: t, name: DACHI_CHARACTER_NAMES[t] });
+    for (const t of ['kimorin', 'mikie', 'misako'] as const) if (t === 'kimorin' || (this.dachiThreadShown(t) && !out.some((p) => p.name === DACHI_CHARACTER_NAMES[t]))) out.push({ id: t, name: DACHI_CHARACTER_NAMES[t] });
     return out;
   }
   /** a story character's thread is open to this demo member */
@@ -3051,6 +3042,13 @@ export class DemoApi implements Api {
 
   /** client 2026-12-09: the Moon DJ booth's prefs (the demo keeps them in memory: lessons may start fresh each visit) */
   private djPrefs: DjBoothPrefsWire | null = null;
+  /** client 2026-12-09: the demo's own data (nothing on a server) and a pretend deletion */
+  async exportData(): Promise<Record<string, unknown>> {
+    return { format: 'obolo-export-1', exportedAt: new Date().toISOString(), profile: { displayName: 'デモ' }, note: 'デモでは、サーバーにデータはありません' };
+  }
+  async deleteAccount(_confirm: 'けす') {
+    return { deleted: true as const, subscriptionCancelled: false };
+  }
   async djBooth(): Promise<DjBoothPrefsWire> {
     return this.djPrefs ?? { mode: 'easy' as const, done: [] };
   }

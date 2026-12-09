@@ -248,22 +248,15 @@ describe('days 8–10: the planet first, then the Moon workshop (M-R349)', () =>
     ['8 (new home)', DAY8_BEFORE_MR403, /物語/],
   ];
   for (const [day, steps, kind] of days)
-    it(`day ${day}: the 88 minutes run from the landing (M-R359), stop in the workshop where OBOLON teaches (TOLD); the day ends on the Moon (M-R352)`, () => {
+    it(`day ${day}: OBOLON teaches in the workshop (TOLD) after the landing; the day ends on the Moon (M-R352)`, () => {
       const teach = steps.findIndex((s) => s.t === 'say' && s.who === 'OBOLON' && /\{name\}は、ついに、.+を、作れるようになる。/.test(s.text) && kind.test(s.text));
       expect(steps[teach + 1]).toEqual({ t: 'set', key: MAKE_TOLD, value: 'true' });
       const arrive = steps.findIndex((s) => s.t === 'arrive');
       const go = steps.findIndex((s) => s.t === 'say' && s.text === '工房に行こう！');
       expect(arrive).toBeLessThan(go);
       expect(go).toBeLessThan(teach);
-      const clocks = steps.flatMap((s, i) => (s.t === 'clock' ? [{ i, on: s.on }] : []));
-      expect(clocks[0]).toMatchObject({ on: true });
-      // M-R359: counted from the rocket's arrival on the planet (not during the flight)
-      expect(clocks[0].i).toBe(arrive + 1);
-      const off = clocks.find((c) => !c.on)!;
-      expect(off.i).toBeGreaterThan(go);
-      expect(off.i).toBeLessThan(teach);
-      // M-R352: no way back to the planet — the clock stays off, the three sends, the night on the Moon
-      expect(clocks.slice(clocks.indexOf(off) + 1)).toEqual([]);
+      // 2026-12-09: no 'clock' steps any more (M-R419: the 88-minute limit is gone)
+      expect(steps.some((s) => (s as { t: string }).t === 'clock')).toBe(false);
       const send = steps.find((s) => s.t === 'choice' && s.key.startsWith('f_send_scope_'));
       expect(send?.t === 'choice' && send.options.map((o) => o.label)[1]).toBe('ダチに飛ばす');
       expect(steps.some((s) => s.t === 'still' && s.image === 's/moon-night')).toBe(true);

@@ -76,7 +76,6 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
       expect(scenes(now)).toEqual(scenes(before));
       expect(now.filter((s) => s.t === 'ticket')).toEqual(before.filter((s) => s.t === 'ticket'));
       expect(now.filter((s) => s.t === 'set')).toEqual(before.filter((s) => s.t === 'set'));
-      expect(now.filter((s) => s.t === 'clock')).toEqual(before.filter((s) => s.t === 'clock'));
     }
   });
 
@@ -153,15 +152,13 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
     }
   });
 
-  it('M-R360: day 3 — after 〔ロケットに乗る〕 the Saturn rocket film (the Sushimon join inside its song: no lines here), the landing starts the 88 minutes, then the Sushimon oshi screen', () => {
+  it('M-R360: day 3 — after 〔ロケットに乗る〕 the Saturn rocket film (the Sushimon join inside its song: no lines here), then the Sushimon oshi screen', () => {
     expect(D3_SUSHIMON.some((s) => s.t === 'say')).toBe(false);
     // M-R366: the light day 3 plays the song itself (MVS.saturn) and no oshi screen — day3Light.test.ts
     for (const d of [DAY3_BEFORE]) {
       const board = d.findIndex((s) => s.t === 'action' && s.label === 'ロケットに乗る');
       expect(d.slice(board + 1, board + 1 + D3_SUSHIMON.length)).toEqual(D3_SUSHIMON);
-      // the clock: not before the film ends (M-R359)
-      const clock = d.findIndex((s) => s.t === 'clock' && s.on);
-      expect(clock).toBeGreaterThan(board + D3_SATURN_MV_PLACEHOLDER.length);
+      expect(d.some((s) => (s as { t: string }).t === 'clock')).toBe(false);
       // the old boarding on the Moon plaza is gone, and no MONBAN projection in the morning
       expect(says(d)).not.toContain('ちょっと待て！');
       const morning = d.slice(0, board);
