@@ -79,8 +79,12 @@ export function characterLook(kind: string): TalkLook | null {
 export const PLACE_BG: Record<string, string> = {
   moon: '/talk/bg-moon.webp',
   saturn: '/onboarding/s/saturn-inside.jpg',
+  // client 2026-12-10 ("月の背景が少し安く見える"): the ダチ talk's own Moon (Milky Way, the Earth's rim, the old gold
+  // circle in the dust) and the group's gathering plaza
+  moonChat: '/talk/bg-moon-chat.webp',
+  moonPlaza: '/talk/bg-moon-plaza.webp',
 };
 /** the place pictures' width / height (their cover fit on the talk stage) */
-export const PLACE_ASPECT: Record<string, number> = { moon: 1152 / 2048 };
+export const PLACE_ASPECT: Record<string, number> = { moon: 1152 / 2048, moonChat: 1152 / 2048, moonPlaza: 1152 / 2048 };
 /** client 2026-12-09: where the walkable ground is in each place picture (0..1 of its height): the front row's feet go there */
-export const PLACE_FLOOR: Record<string, number> = { moon: 0.865 };
+export const PLACE_FLOOR: Record<string, number> = { moon: 0.865, moonChat: 0.865, moonPlaza: 0.865 };

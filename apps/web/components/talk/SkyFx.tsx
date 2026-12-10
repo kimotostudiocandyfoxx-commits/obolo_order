@@ -22,7 +22,9 @@ export function SkyFx({ event, reduced, lite }: { event: { kind: SkyEvent; key: 
       <style href="sky-fx" precedence="default">
         {SKY_CSS}
       </style>
-      <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, ${tint.top}, ${tint.bottom} 60%, transparent)` }} />
+      {/* client 2026-12-10: the tint fades in from nothing at the stage's top (it began at full strength there: a hard
+          straight line across the Moon's sky under the talk at dawn, dusk and midnight) */}
+      <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, transparent, ${tint.top} 24%, ${tint.bottom} 62%, transparent)` }} />
       {event && !reduced && <SkyEventLayer key={event.key} kind={event.kind} lite={!!lite} />}
     </div>
   );

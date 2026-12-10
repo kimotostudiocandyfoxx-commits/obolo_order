@@ -35,6 +35,7 @@ import { stagesLeft, useStage, type ChatTextFx, type FxMessage, type GagFx } fro
 import { viewsOf } from '@/lib/story/views';
 import { markOf, setMark } from '@/lib/finds/marks';
 import { TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/TalkScene';
+import { MoonSkyFx } from '@/components/talk/MoonSkyFx';
 import { useMarkRing } from '@/components/finds/MarkRing';
 import { talkDayOf } from '@/lib/finds/talks';
 import { castLook } from '@/lib/talk/demoLooks';
@@ -103,6 +104,8 @@ export type DachiThreadProps = {
  */
 export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone, place = 'moon', day, banner, onBack, onDevice, wordsOnly = false, group, friends = [], onGroup }: DachiThreadProps) {
   const isGroup = isGroupThread(id);
+  // client 2026-12-10: the ダチ talk on its own Moon, the group on the Moon's gathering plaza
+  const stagePlace = place === 'moon' ? (isGroup ? 'moonPlaza' : 'moonChat') : place;
   const ring = useMarkRing();
   const { me } = useAuth();
   const [thread, setThread] = useState<DachiThreadView | undefined>(given);
@@ -726,13 +729,15 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         // client 2026-12-09: the big moon mic (with its ring and its line under it) is taller than the old composer — the
         // stage stands above it instead of behind it
         dock={day || typing ? undefined : 150}
-        place={place ? PLACE_BG[place] : undefined}
+        place={stagePlace ? PLACE_BG[stagePlace] : undefined}
         // client 2026-12-09 (iPad): over your shoulder in every ダチ talk and group — your back big in the front, the
         // others standing ON the Moon's ground (the picture's floor slides under their feet on any screen shape)
         framing={day ? undefined : 'ots'}
         otsAt={0.46}
-        placeAspect={place ? PLACE_ASPECT[place] : undefined}
-        placeFloor={place ? PLACE_FLOOR[place] : undefined}
+        placeAspect={stagePlace ? PLACE_ASPECT[stagePlace] : undefined}
+        placeFloor={stagePlace ? PLACE_FLOOR[stagePlace] : undefined}
+        // client 2026-12-10: the Moon alive — twinkling stars, a rare shooting star, the gold circle breathing (still for 演出ひかえめ)
+        placeFx={stagePlace === 'moonChat' || stagePlace === 'moonPlaza' ? (m) => <MoonSkyFx at={m.at} scale={m.scale} kind={stagePlace} still={reduced || chatFx.settings.show === 'calm'} /> : undefined}
         fixedSelfFace={me?.story?.[TALK_FIXED_FACE_KEY] === '1'}
         top={0}
         // the prototype's top bar: the conversations, the name (and the day of a past talk), ⋯ / mute / Bluena
