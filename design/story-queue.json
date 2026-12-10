@@ -1033,6 +1033,24 @@
     "design/story/out/bg-earth-k-2.jpg"
    ],
    "prompt": "Exactly the same character as the first reference (same white fox-like mascot head with blue ear insides, round black sunglasses, blue swirl cheek marks, blue three-leaf mark on the forehead, deep red velvet hooded robe with embroidered trim, blue gem brooch with blue tassels, white and black feathered tails), same art style. Background: the dark black-and-gold Earth temple hall from the second reference, softly blurred. Full body, three-quarter side view, small in the lower middle of the frame on the polished dark temple floor: the character has collapsed to its knees, both white gloved hands flat on the floor, head hanging down low, staring at the floor in comedic despair, hood drooping, tails limp on the floor, its faint reflection on the polished floor. A dramatic dim spotlight from above, the rest of the hall dark. Comedic anime despair pose. Cinematic anime film still, vertical 9:16. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "sun-gold6-tree-two",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/out/sun-gold4-tree-three-1.jpg"
+   ],
+   "prompt": "Exactly the same scene, composition, colors, light, floor and thick colossal tree of white-gold light as the reference, seen from very far away. Keep only TWO extremely tiny figures seen from behind at the bottom center: an ordinary young person (simple neutral human silhouette in casual clothes) and a small figure in a deep red hooded robe with pointed white fox ears. Remove the small black ball completely: there is no black ball anywhere. Place the two figures slightly higher, around 80 percent of the frame height from the top, with soft reflections. Divine, warm, emotional, sacred, cinematic anime film background art, vertical 9:16. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "sun-gold6-eclipse-two",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/out/sun-gold5-eclipse-root-2.jpg"
+   ],
+   "prompt": "Exactly the same scene, composition, colors and light as the reference: the colossal thick tree of white-gold light far away, and at its root a plain perfectly round black disc with no face and no eyes, covering the brightest light so a brilliant golden ring glows around it like a total solar eclipse, with radiant golden rays and golden light particles falling like snow. Two extremely tiny figures seen from behind in the foreground: an ordinary young person and a small figure in a deep red hooded robe with pointed white fox ears, placed around 80 percent of the frame height from the top. Divine, warm, emotional, sacred, cinematic anime film background art, vertical 9:16. Absolutely no text, letters, logos or watermark."
   }
  ],
  "run": 1
