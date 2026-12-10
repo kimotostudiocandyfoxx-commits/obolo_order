@@ -881,6 +881,15 @@
     "design/story/out/sun-great-tree-2.jpg"
    ],
    "prompt": "Inside the sun, an original colossal tree made entirely of light, wide cinematic landscape composition. Very low horizon: a vast rippling floor of soft white-gold light like gentle dunes and mirror-water across the bottom. In the center, an unimaginably huge blinding white pillar of light rises straight up as the trunk, as wide as a mountain, made of countless streams of light flowing upward, with mist and light spray at its base. At the top of the frame the trunk does NOT form a round tree crown: instead it splits into enormous thick branching rivers of light that spread out almost horizontally, sideways to the far left and far right edges of the sky, like giant roots or lightning crawling across the ceiling of the sky, wide and flat, reaching beyond both edges of the frame, thinning into finer and finer tendrils of white, pale gold and faint aqua light. The sky is a deep dark indigo night full of stars, so the light has strong contrast. A faint ring of tiny white temple pillars far away at the base of the trunk, almost lost in the glare. Overwhelming scale, divine, sacred, awe-inspiring, cinematic anime film background art, painterly, 16:9. No people. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "sun-great-tree-tall-from-wide",
+   "size": "1152x2048",
+   "n": 3,
+   "refs": [
+    "design/story/out/sun-great-tree-wide-2.jpg"
+   ],
+   "prompt": "Vertical 9:16 version of exactly the same scene, same tree of light, same style and colors as the reference. Keep the same shape of the tree: the giant white trunk of light in the center rising from the low horizon of rippling white-gold light dunes, and above it the enormous branches spreading almost horizontally, wide and flat, sideways far beyond the left and right edges of the frame, like giant roots of light crawling across the sky. The branches must NOT curve inward into a round crown; they keep going outward past the frame edges. Show a tall deep indigo starry sky above with the outer finer tendrils, and the faint ring of tiny white temple pillars at the base. Camera slightly lower looking up, overwhelming scale, divine, sacred, cinematic anime film background art. No people. Absolutely no text, letters, logos or watermark."
   }
  ],
  "run": 1
