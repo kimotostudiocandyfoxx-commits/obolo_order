@@ -44,8 +44,9 @@ const INJECT = arg('--inject', null);
 const PAGES = [...SKINS.flatMap((s) => [`set=ways&skin=${s}`, `set=looks&skin=${s}`, `set=ways&skin=${s}&log=1`, `set=looks&skin=${s}&log=1`]), 'set=sfx'].filter((q) => !ONLY || new RegExp(ONLY).test(q));
 
 /** the "glyphs only" sheet: what is left is the letters' own ink (and the reflection of it) */
-// (box-shadows stay: the stamp skin's hit badge is a hard-edged sticker on purpose)
-const GLYPHS_ONLY = `.clTok, .clTok *, .clTok *::after, .clTok *::before, .clSfx { text-shadow: none !important; filter: none !important; }
+// (box-shadows stay: the stamp skin's hit badge is a hard-edged sticker on purpose; so do the shatter entrance's shards —
+// hard copies of the word in its text-shadow for a few frames, letters by design)
+const GLYPHS_ONLY = `.clTok:not(.cl-shatter), .clTok:not(.cl-shatter) *, .clTok *::after, .clTok *::before, .clSfx { text-shadow: none !important; } .clTok, .clTok *, .clSfx { filter: none !important; }
 .clBox, .clW, .clG { filter: none !important; } .clFloor { visibility: hidden !important; }`;
 /** never part of the check (hard by design: particles, ornaments, speed lines, the cells' labels) */
 const ALWAYS_OFF = `.clParts, .clOrn, .clSpeed, .clBurst, .clGloom, [data-cell] > span:last-child { visibility: hidden !important; }`;
@@ -217,10 +218,13 @@ for (const view of VIEWS) {
       await page.waitForTimeout(60);
       if (isLog) {
         // a scroll box (and the log's fade mask) cuts what paints past its edge: let it paint, and nothing of a word may land below the log
-        const open = await page.addStyleTag({ content: '[data-log] { overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; }' });
+        // (a box that stops scrolling forgets its scroll: hold the content where the scroll had it)
+        await page.evaluate(() => document.querySelectorAll("[data-log]").forEach((el) => (el.firstElementChild.style.transform = `translateY(${-el.scrollTop}px)`)));
+        const open = await page.addStyleTag({ content: "[data-log] { overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; }" });
         await page.waitForTimeout(30);
         const shotC = await page.screenshot({ fullPage: true });
         await open.evaluate((n) => n.remove());
+        await page.evaluate(() => document.querySelectorAll("[data-log]").forEach((el) => (el.firstElementChild.style.transform = "")));
         const spills = await page.evaluate(
           async ({ c64, logs }) => {
             const im = new Image();
