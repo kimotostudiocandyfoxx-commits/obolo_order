@@ -273,6 +273,9 @@ export const STILL_AMBIENT: Record<string, StillAmbient> = {
   'mend-window-works': { planet: 'space' },
   'eclipse-ring': { planet: 'sun' },
   'mars-sand': { planet: 'mars' },
+  // story plan WP3 (2026-12-10): the evening talk on the Mars home and the gorillas' welcome on Venus (the story team's bg-*)
+  'bg-mars-a-1': { planet: 'mars' },
+  'bg-venus-a-1': { planet: 'venus' },
   // MIKIE⭐︎DRILL on the Moon (design/mikie-art-queue.json, 2026-11-30)
   'd6-mikie-rocket': { planet: 'moon' },
   'd6-mikie-reveal': { planet: 'moon' },

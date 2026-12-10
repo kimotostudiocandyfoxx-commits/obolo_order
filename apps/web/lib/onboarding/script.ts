@@ -235,6 +235,8 @@ export type Step =
    * story (the voices duck it) for up to `s` seconds or until a later 'track' with src null. A missing file is silent.
    */
   | { t: 'track'; src: string | null; s?: number; duck?: number }
+  /** story plan WP3 (M-R478, D07-S007): the spellbook opens by itself on its golden, unreadable last page (GoldenPage, big) — `open: false` closes it */
+  | { t: 'golden'; open: boolean }
   /** A single button the visitor must press ("封を開く"). */
   | { t: 'action'; label: string }
   /**

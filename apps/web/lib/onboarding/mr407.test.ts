@@ -48,18 +48,15 @@ describe('M-R407 (client 2026-12-04)', () => {
     expect(mikie.some((s) => s.t === 'dachivoice')).toBe(true);
   });
 
-  it('3. Mars: MISAKO⭐︎ names KIMORIN⭐︎; the flags are misako', () => {
+  it('3. Mars (M-R435, was MISAKO⭐︎): ヒポキン is the resident, the theater teaches with his movie; no star naming', () => {
     const d6 = STORIES[6].steps;
-    expect(says(d6, 'MISAKO⭐︎')).toContain('KIMORIN⭐︎。ほら、売れそうになった。');
+    expect(says(d6, 'MISAKO⭐︎')).toEqual([]);
     expect(says(d6, 'MIKIE⭐︎DRILL')).toEqual([]);
-    // M-R411: the town screens show only the chorus; the whole MV is watched in her theater (f_d07_misako_mv is set by the
-    // theater when it is watched to its end — StorySaturnHome / Theater)
-    expect(d6.some((s) => s.t === 'set' && s.key === 'f_d07_misako_sabi')).toBe(true);
-    expect(d6.some((s) => s.t === 'song' && s.id === 'misako' && s.sabi)).toBe(true);
+    expect(says(d6, 'ヒポキン')).toContain('私は、ヒポキンだ。');
+    expect(d6.some((s) => s.t === 'song')).toBe(false);
     expect(d6.some((s) => s.t === 'homestage' && s.planet === 'mars' && s.stage === 'theater')).toBe(true);
     expect(d6.some((s) => s.t === 'set' && s.key === 'f_d07_theater')).toBe(true);
-    expect(says(d6, '？？？')).toEqual(['……続きは、あなたのシアターで。']);
-    expect(d6.some((s) => s.t === 'set' && /mikie/.test(s.key))).toBe(false);
+    expect(d6.some((s) => s.t === 'set' && /mikie|misako|kimorin_star/.test(s.key))).toBe(false);
   });
 
   it('4. Mercury: 〔歌ってもらう〕 asks for the KIMORIN⭐︎ version in the background; it arrives at D06-S008 or the next morning', () => {
@@ -68,13 +65,10 @@ describe('M-R407 (client 2026-12-04)', () => {
     expect(ask?.t === 'choice' && ask.options.map((o) => o.label)).toEqual(['歌ってもらう', 'このままでいい']);
     expect(d5.some((s) => s.t === 'feat')).toBe(true);
     expect(d5.some((s) => s.t === 'set' && s.key === 'f_d06_feat_arrived')).toBe(true);
+    // story plan WP3 (script a1c383a6): feat. KIMORIN is gone — day 6's morning never hands it over
     const d6 = STORIES[6].steps;
     const morning = walk(d6, 0, { 'd5.f_d06_feat_kimorin': 'asked' }, (s) => s.t === 'action');
-    expect(says(morning, 'KIMORIN')).toContain('……できました。');
-    const declined = walk(d6, 0, { 'd5.f_d06_feat_kimorin': 'declined' }, (s) => s.t === 'action');
-    expect(says(declined, 'KIMORIN')).not.toContain('……できました。');
-    const done = walk(d6, 0, { 'd5.f_d06_feat_kimorin': 'asked', 'd5.f_d06_feat_arrived': 'true' }, (s) => s.t === 'action');
-    expect(says(done, 'KIMORIN')).not.toContain('……できました。');
+    expect(says(morning, 'KIMORIN')).not.toContain('……できました。');
   });
 
   it('5. the movie: 2–3 plans from the mutter / the art / the lyrics (at least two with nothing), はじまり and おわり', () => {

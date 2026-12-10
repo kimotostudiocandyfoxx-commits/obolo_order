@@ -2960,6 +2960,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
         <SpellBookSheet
           day={day}
           told={told}
+          // story plan WP3 (M-R478): the golden page appeared on Mars's night (day 6) — it stays at the back of the book
+          golden={me?.story?.['d6.f_d07_golden'] === 'true' || (me?.journeyDay ?? 0) > 6}
           onClose={() => setPages(false)}
           onCast={(sp) => {
             setPages(false);

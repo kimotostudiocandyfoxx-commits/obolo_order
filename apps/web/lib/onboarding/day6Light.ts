@@ -1,4 +1,7 @@
 import type { Step } from './script';
+
+/** M-R478 (D07-S007): the golden page has appeared — saved as d6.f_d07_golden; the spellbook shows it at its back from then on */
+export const GOLDEN_PAGE_FLAG = 'f_d07_golden';
 import { countdown, morning, liftOff, toMoon, chat, toHall, say, set, secondOn } from './days456Kit';
 // ───────────────────────────── day 6: Mars ─────────────────────────────
 /**
@@ -153,17 +156,14 @@ export const DAY6_LIGHT: Step[] = [
   { t: 'caption', text: 'KIMORINから、ムービーが届いた' },
   set('f_d07_kimorin_mv'),
   // M-R478：{name}のスペルブックが、ひとりでに開く。いちばん後ろのページだけ、金色にうっすら光っている。文字は読めない
-  // (WP1 draws the golden page inside the spellbook; until then the placeholder picture)
-  { t: 'sprite', image: null },
+  // (the page is drawn in the spellbook: components/bati/SpellBook GoldenPage; from here the book shows it at its back)
   { t: 'se', sound: 'paper' },
-  { t: 'still', image: 's/moon-spellbook-golden-1', fade: 0.8 },
-  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
+  { t: 'golden', open: true },
+  set(GOLDEN_PAGE_FLAG),
   say('KIMORIN', '……このページ、何も、読めませんね。'),
   say('OBOLON', '、、、いずれ、わかる。'),
   // ページの光が、すっと消えて、本が閉じる
-  { t: 'sprite', image: null },
-  { t: 'still', image: 's/moon-hall', fade: 0.8 },
-  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
+  { t: 'golden', open: false },
   say('OBOLON', '、、、明日は、金星だ。'),
   set('f_d07_done'),
   ...countdown, // 〔待ちきれない〕で飛ばせる（M-R423）

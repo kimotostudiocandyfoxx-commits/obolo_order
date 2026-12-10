@@ -32,7 +32,7 @@ import { EggVoiceStep } from './EggVoiceStep';
 import { isDemoMode } from '@/lib/onboarding/demoMode';
 import { BatiCardStep } from '@/components/bati/BatiCard';
 import { keepWordSpell } from '@/lib/spellKeep';
-import { SPELLBOOK_INTRO_MS, SpellBookIntro, SpellBookStep, type SpellBookIntroPhase } from '@/components/bati/SpellBook';
+import { GoldenPage, SPELLBOOK_INTRO_MS, SpellBookIntro, SpellBookStep, type SpellBookIntroPhase } from '@/components/bati/SpellBook';
 import { BatiRoleStep, NewBatiStep } from '@/components/bati/NewBatiSteps';
 import { batiLine, batiLineVaried } from '@/lib/onboarding/batiLine';
 import { eggOf } from '@/lib/onboarding/egg';
@@ -611,6 +611,9 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     d.show(motionUrl(motion), loop, freeze, xfade, rate, until, from, loopMode, loopXfade);
   }, []);
 
+  /** story plan WP3 (M-R478): the golden page of the spellbook, open over the lines (a 'golden' step) */
+  const [golden, setGolden] = useState(false);
+
   /** Advance from step `from`, running non-interactive steps until something needs the visitor. */
   const run = useCallback(
     (from: number) => {
@@ -632,7 +635,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         }
         // story plan WP0: the client's long track (M-R473) — played by WP5; skipped meanwhile
         else if (s.t === 'track') n++;
-        else if (s.t === 'set') {
+        // story plan WP3 (M-R478, D07-S007): the spellbook's golden page, close up, over the lines until it closes
+        else if (s.t === 'golden') {
+          setGolden(s.open);
+          n++;
+        } else if (s.t === 'set') {
           remember(s.key, s.value);
           n++;
         } else if (s.t === 'feat') {
@@ -2053,6 +2060,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             next();
           }}
         />
+      )}
+      {started && golden && (
+        <div className="pointer-events-none absolute inset-x-0 top-[12%] z-[35] flex justify-center" data-testid="story-golden-page">
+          <GoldenPage big />
+        </div>
       )}
       {started && step?.t === 'cast' && (
         <RenseiCircle

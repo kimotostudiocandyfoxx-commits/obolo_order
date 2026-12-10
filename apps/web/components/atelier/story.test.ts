@@ -24,8 +24,8 @@ describe('atelier story lines', () => {
   it('day 7 (M-R403): the song question and the mic are {bati}\'s chat lines before it; the spell, again, the fail', () => {
     const c = cues(atelier(DAY7)[0].lines);
     expect(c.spell?.[0].text).toBe('〈スペル〉——ここに、こえを。');
-    expect(c.again?.[0].text).toBe('何回でも、いいよ！');
+    expect(c.again?.[0].text).toBe('もう一回、いこう！'); // story plan WP3 (M-R469(5)): 〔作り直す〕 once
     expect(c.fail?.[0].text).toBe('電波が、ちょっと乱れちゃった……。もう1回やる？');
-    expect(DAY7.some((s) => s.t === 'say' && s.text.includes('どの曲、かける？'))).toBe(true);
+    expect(DAY7.some((s) => s.t === 'say' && s.text.includes('水星で作った曲を、紹介して、流そう！'))).toBe(true);
   });
 });

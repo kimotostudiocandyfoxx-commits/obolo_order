@@ -36,22 +36,12 @@ describe('M-R351: KIMORIN gets his star from MIKIE⭐︎DRILL on day 6', () => {
     }
   });
 
-  it('M-R401 (client 2026-12-03): on Mars — her MV on the town screens, then she names him at the end of D07-S002 (both flags)', () => {
+  it('M-R471 (story plan WP3): Mars no longer names him — no MV on the town screens, no star caption or flags on day 6', () => {
     const day = DAY6_NEW_HOME;
-    const go = day.findIndex((s) => s.t === 'action' && s.label === 'ロケットで火星へ');
-    const mv = day.findIndex((s) => s.t === 'song');
-    const cap = day.findIndex((s) => s.t === 'caption' && s.text === 'KIMORINが、KIMORIN⭐︎になった');
-    const home = day.findIndex((s) => s.t === 'scene' && s.id === 'D07-S003');
-    expect(go).toBeLessThan(mv);
-    expect(mv).toBeLessThan(cap);
-    expect(day.slice(cap + 1, cap + 3)).toEqual([
-      { t: 'set', key: KIMORIN_STAR_FLAG, value: 'true' },
-      { t: 'set', key: 'f_d07_kimorin_star', value: 'true' },
-    ]);
-    expect(cap).toBeLessThan(home);
-    expect(day.filter((s) => s.t === 'song')).toHaveLength(1);
-    // MIKIE does not ride from the Moon (no Moon scene with her), and the MV has no 「feat. KIMORIN⭐︎」 notice
-    expect(day.slice(0, go).some((s) => s.t === 'say' && s.who === 'MIKIE⭐︎DRILL')).toBe(false);
+    expect(day.some((s) => s.t === 'song')).toBe(false);
+    expect(day.some((s) => s.t === 'caption' && s.text === 'KIMORINが、KIMORIN⭐︎になった')).toBe(false);
+    expect(day.some((s) => s.t === 'set' && (s.key === KIMORIN_STAR_FLAG || s.key === 'f_d07_kimorin_star'))).toBe(false);
+    expect(day.some((s) => s.t === 'say' && s.who === 'MIKIE⭐︎DRILL')).toBe(false);
     expect(day.some((s) => s.t === 'notice' && s.text === MIKIE_OSHI_NOTE)).toBe(false);
   });
 });
