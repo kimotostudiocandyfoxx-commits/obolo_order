@@ -14,7 +14,7 @@ import { useDictation } from '@/lib/useDictation';
 import { bargeIn } from '@/lib/voice/barge';
 import { voiceToSend, type VoiceToSend } from '@/lib/dachi/voiceSend';
 import { MicGlyph, SendGlyph } from './HoldMic';
-import { MOON_MIC, MOON_SMALL, MoonMic, SigilMicGlyph, StopGlyph } from './MoonMic';
+import { MOON_MIC, MOON_SMALL, MoonLive, MoonMic, SigilMicGlyph, StopGlyph } from './MoonMic';
 import { SpokenVoice } from './SpokenVoice';
 
 /**
@@ -246,16 +246,7 @@ function RecordedVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceToS
     <div className="pb-safe px-3">
       <div className="mx-auto mb-3 max-w-md">
         {rec.recording && (
-          <div className={`${GLASS} mb-3 min-h-[92px] px-5 py-4`} data-testid="tapvoice-live" aria-live="polite">
-            {live ? (
-              <p className="text-[19px] font-bold leading-relaxed text-[#fbf6e9] [text-shadow:0_1px_8px_rgba(0,0,0,.5)]">
-                {live}
-                <span aria-hidden className="ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[3px] animate-pulse bg-[#f1d58f]" />
-              </p>
-            ) : (
-              <p className="animate-pulse pt-1 text-center text-[16px] font-bold tracking-[0.14em] text-[#ffeacb]" data-testid="listen-label">{TAP_VOICE_WORDS.listening}</p>
-            )}
-          </div>
+          <MoonLive text={live} listening={TAP_VOICE_WORDS.listening} />
         )}
         <div className="relative flex items-center justify-center pb-1 pt-2">
           {!rec.recording && <div className="absolute left-1 top-1/2 -translate-y-1/2">{left}</div>}

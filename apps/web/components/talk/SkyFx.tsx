@@ -22,7 +22,8 @@ export function SkyFx({ event, reduced, lite }: { event: { kind: SkyEvent; key: 
       <style href="sky-fx" precedence="default">
         {SKY_CSS}
       </style>
-      <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, ${tint.top}, ${tint.bottom} 60%, transparent)` }} />
+      {/* the tint fades in from nothing at the stage's top — starting at full strength drew a straight line across the scene (seen while the mic listens) */}
+      <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, transparent, ${tint.top} 22%, ${tint.bottom} 60%, transparent)` }} />
       {event && !reduced && <SkyEventLayer key={event.key} kind={event.kind} lite={!!lite} />}
     </div>
   );
