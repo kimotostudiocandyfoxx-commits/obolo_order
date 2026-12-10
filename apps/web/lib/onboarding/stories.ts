@@ -53,9 +53,11 @@ export const STORIES: Record<number, DayStory> = {
   // the end of day 2 (the Moon): D03-S009 (M-R362, client 2026-11-29) — the countdown with one button only,
   // 〔もちろん、明日まで待てない〕: no {bati} chat or note under it, no 〔{bati}と話す〕
   2: { steps: DAY2, skipLabel: DAY2_SKIP_LABEL, waitBati: false, waitArt: { still: 's/d2-moon-bed-sleep', skip: 's/d2-moon-bed-awake2', zoom: 2.1, origin: '31% 53%' }, skipMusic: SKIP_WAIT_URL },
-  3: { steps: DAY3 },
+  // M-R425: day 3's button under the countdown
+  3: { steps: DAY3, skipLabel: '明日まで待つと思いますか？' },
   4: { steps: DAY4 },
-  5: { steps: DAY5 },
+  // D06-S008: day 5's button under the countdown
+  5: { steps: DAY5, skipLabel: '流石に今日は待ちます……なわけ' },
   6: { steps: DAY6 },
   7: { steps: DAY7 },
   // M-R341: the three outer planets, before becoming Obolo Order (lib/onboarding/outer.ts)

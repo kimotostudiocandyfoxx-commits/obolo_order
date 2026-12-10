@@ -64,9 +64,6 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
  * until the day that plays them is brought up to the new script (story plan WP2 / WP5) — then delete them here.
  */
 export const OBOLON_NAME_LINES_RETIRING: readonly ObolonNameLine[] = [
-  yes('、、、Obolo Order になれば、、、{name}も、誰かを招待できるようになる。', '、、、Obolo Order になれば、、、誰かを招待できるようになる。'),
-  no('、、、飛ばしたアートを見たくなったら、いつでも木星に行け。{name}の木も、もう、生えている。'), // 「木も」 alone loses whose
-  no('、、、飛ばした曲を聴きたくなったら、いつでも水星に行け。{name}の島も、もう、浮かんでいる。'), // 「島も」 alone loses whose
   no('、、、決めるのは、{name}だ。'),
   yes('、、、{name}。1日目、宇宙に行きたいか、\n聞いたな。', '、、、1日目、宇宙に行きたいか、\n聞いたな。'), // M-R403
   yes('、、、{name}は、もう、八つの星を、渡ってきた。', 'もう、八つの星を、渡ってきた。'),

@@ -1,5 +1,6 @@
 'use client';
 
+import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
 import type { HomeWork } from '@obolo/shared';
@@ -736,6 +737,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
             if (pos.alpha < 0.6) continue;
             if (caught(netX, netY, pos.x * W, pos.y * H, cr)) {
               f.done = true;
+              storyPlay('pick'); // M-R429: the first Jupiter's story counts the catches (nobody listens outside it)
               // the maker's voice (their title in their own voice), the beat dipping under it; the reveal lasts at
               // least as long as the voice, in whole bars
               const url = showVoiceOf(artsRef.current[f.art].work);

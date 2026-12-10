@@ -243,8 +243,9 @@ export type Step =
   | {
       t: 'voiceseed';
       key: string;
-      cards: { t: 'say'; who: string; text: string }[];
-      lines: { prep: { t: 'say'; who: 'バティ'; text: string }; noisy: { t: 'say'; who: 'バティ'; text: string }; far: { t: 'say'; who: 'バティ'; text: string }; done: { t: 'say'; who: 'バティ'; text: string } };
+      /** none: the same as day 3's (lib/onboarding/voiceSeed VOICE_SEED) */
+      cards?: { t: 'say'; who: string; text: string }[];
+      lines?: { prep: { t: 'say'; who: 'バティ'; text: string }; noisy: { t: 'say'; who: 'バティ'; text: string }; far: { t: 'say'; who: 'バティ'; text: string }; done: { t: 'say'; who: 'バティ'; text: string } };
     }
   /** M-R422: {bati}'s warp (the right-bottom {bati}'s own warp, unchanged) — a flash into `to`'s light, then on */
   | { t: 'warp'; to: 'moon' }

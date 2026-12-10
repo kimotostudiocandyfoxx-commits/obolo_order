@@ -19,9 +19,9 @@ describe('M-R395: screens up behind the lines', () => {
   ];
   it('the Saturn home: up from its first stage until another picture (a fading black keeps it under the fade)', () => {
     expect(homeStageAt(steps, 0)).toBeNull();
-    expect(homeStageAt(steps, 1)).toEqual({ from: 1, stage: 'empty', waiting: false, pops: undefined });
-    expect(homeStageAt(steps, 2)).toEqual({ from: 1, stage: 'empty', waiting: false, pops: undefined });
-    expect(homeStageAt(steps, 3)).toEqual({ from: 1, stage: 'pop', waiting: true, pops: 6 });
+    expect(homeStageAt(steps, 1)).toMatchObject({ from: 1, stage: 'empty', waiting: false, front: false });
+    expect(homeStageAt(steps, 2)).toMatchObject({ from: 1, stage: 'empty', waiting: false, front: false });
+    expect(homeStageAt(steps, 3)).toMatchObject({ from: 1, stage: 'pop', waiting: true, front: true, pops: 6 });
     expect(homeStageAt(steps, 4)).toMatchObject({ from: 1, stage: 'pop', waiting: false });
     expect(homeStageAt(steps, 5)).toMatchObject({ from: 1, stage: 'pop', waiting: false });
     expect(homeStageAt(steps, 6)).toBeNull();
@@ -32,11 +32,18 @@ describe('M-R395: screens up behind the lines', () => {
     expect(layerAt(steps, 7, 'chatroom')).toEqual({ from: 6, at: 6 });
     expect(layerAt(steps, 8, 'chatroom')).toBeNull();
   });
-  it('day 3: the home is up through the whole of D04-S003 and gone by D04-S004; the chat is up through the making', () => {
+  it('day 3: the home is up through the play of D04-S003 (until its black) and gone by D04-S004; the chat is up through the making', () => {
     const s3 = DAY3_LIGHT.findIndex((s) => s.t === 'scene' && s.id === 'D04-S003');
     const s4 = DAY3_LIGHT.findIndex((s) => s.t === 'scene' && s.id === 'D04-S004');
     const first = DAY3_LIGHT.findIndex((s) => s.t === 'homestage');
-    for (let k = first; k < s4; k++) if (DAY3_LIGHT[k].t === 'say') expect(homeStageAt(DAY3_LIGHT, k), String(k)).not.toBeNull();
+    // M-R421: after the plaza's three, black — the evening talk is on its own backgrounds (M-R472)
+    const black = DAY3_LIGHT.findIndex((s, k) => k > first && s.t === 'black');
+    for (let k = first; k < black; k++) if (DAY3_LIGHT[k].t === 'say') expect(homeStageAt(DAY3_LIGHT, k), String(k)).not.toBeNull();
+    // the lines said over the play keep the home in front
+    for (let k = first; k < black; k++) {
+      const s = DAY3_LIGHT[k];
+      if (s.t === 'say' && s.play) expect(homeStageAt(DAY3_LIGHT, k)?.front, String(k)).toBe(true);
+    }
     expect(first).toBeGreaterThan(s3);
     expect(homeStageAt(DAY3_LIGHT, s4)).toBeNull();
     const bowl = DAY3_LIGHT.findIndex((s) => s.t === 'bowl');

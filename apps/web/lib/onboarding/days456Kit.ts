@@ -1,4 +1,5 @@
 import { D3_COUNTDOWN } from './day3';
+import { MAGIC, magicLearnedCaption, SPELLBOOK_DAY, type MagicId } from '@obolo/shared';
 import type { ScriptLine, Step } from './script';
 import { TOLD } from './workshop';
 /**
@@ -84,3 +85,31 @@ export const secondOn = (planet: string, mine: string, kind: string): Step[] => 
     { t: 'label', id: past },
   ];
 };
+
+/**
+ * story plan WP2 (M-R469(10), client 2026-12-09): a magic learned in {bati}'s chat — {bati} glows, one line (OBOLON's
+ * 「、、、言葉を、、、〇〇に、変える魔法だ。」, or {bati}'s own on day 3) and the telop; OBOLON's 「〇〇魔法を、覚えた」 is
+ * gone (the telop says it). From day 5 the book opens and its new page lights.
+ */
+export const learnWith = (id: MagicId, said: Step): Step[] => [
+  { t: 'se', sound: 'sparkle' },
+  MAGIC[id].day <= SPELLBOOK_DAY ? { t: 'spellbook', learn: id, glow: true } : { t: 'spellbook', learn: id },
+  said,
+  { t: 'caption', text: magicLearnedCaption(id) },
+];
+
+/**
+ * M-R422 (client 2026-12-09): from day 4 the way back from a planet is {bati}'s warp — the evening talk on the planet's
+ * home (its talk background), the short warp (the member says nothing), the Moon temple; then {bati}'s chat.
+ */
+export const warpBack = (bg: string, line: Step): Step[] => [
+  { t: 'bgm', track: null, fade: 2 },
+  { t: 'black', fade: 2 },
+  { t: 'wait', s: 0.8 },
+  { t: 'still', image: bg, fade: 1 },
+  { t: 'sprite', image: 'kimorin-sun' },
+  line,
+  { t: 'sprite', image: null },
+  { t: 'warp', to: 'moon' },
+  { t: 'still', image: 's/moon-hall', fade: 0.4 },
+];

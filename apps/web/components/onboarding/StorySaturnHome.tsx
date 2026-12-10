@@ -104,6 +104,8 @@ export function StorySaturnHome({ stage, waiting, front = waiting, pops = 6, neo
     return () => window.removeEventListener(THEATER_EVENT, on);
   }, []);
   const [command, setCommand] = useState<HomeStory['command']>(undefined);
+  // Mercury's cruise says nothing of what it collects: its counts go on by time (about one song each)
+  const raceFallback = planet === 'mercury' ? 20000 : RACE_FALLBACK_MS;
   /** M-R421: the vehicle's ride was opened by the story (lines said over it keep it running) */
   const rideOpen = useRef(false);
   const said = useRef(false);
@@ -152,11 +154,11 @@ export function StorySaturnHome({ stage, waiting, front = waiting, pops = 6, neo
         setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'close' }));
         r = setTimeout(() => setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'vehicle' })), 60);
       }
-      const t = setTimeout(go, pops > 0 ? RACE_FALLBACK_MS : 0);
+      const t = setTimeout(go, pops > 0 ? raceFallback : 0);
       return () => (clearTimeout(r), clearTimeout(t));
     }
     if (stage === 'raceland') {
-      const t = setTimeout(go, RACE_FALLBACK_MS * 2);
+      const t = setTimeout(go, raceFallback * 2);
       return () => clearTimeout(t);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

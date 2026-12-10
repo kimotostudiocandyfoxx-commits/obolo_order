@@ -1,5 +1,7 @@
 import type { Step } from './script';
-import { learnMagic, LEARN_VOICE_MAGIC } from './magics';
+import { learnMagic } from './magics';
+import { D4_PLAY } from './storyPlay';
+import { VOICE_SEED } from './voiceSeed';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { journeyNotes } from './newHomeScenes';
 import { OBOLO_CARD_CHOICE } from './dachiChat';
@@ -454,7 +456,7 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'mv', id: 'saturn' },
   { t: 'mvend' },
 
-  // D04-S003 土星へようこそ／推しあい（M-R395：依頼主の台本に差しかえた）
+  // D04-S003 土星へようこそ／推しあい（M-R395 → M-R421：依頼主の台本。handoff/D04-S003_first_saturn.md）
   { t: 'scene', id: 'D04-S003' },
   // 豪華映像がブラックアウト → フェードインすると、土星のホーム。見わたすかぎりの巨大なレコードの上。コロリンは、まだ1個も
   // いない
@@ -462,44 +464,43 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'still', image: 's/saturn-records' }, // the land of records, under the home while its picture comes
   { t: 'homestage', stage: 'empty' },
   { t: 'sprite', image: 'takoyaki-brother' }, // 画面の手前に、たこ焼きブラザー（背景を抜いた立ち絵）
-  { t: 'say', who: 'たこ焼きブラザー', text: 'つぶやきの星、土星へようこそ。' },
-  { t: 'sprite', image: ['takoyaki-brother', 'takoyaki-sister'] }, // たこ焼きシスター（背景を抜いた立ち絵）も、手前に出る
+  { t: 'say', who: 'たこ焼きブラザー', text: '声の星、土星へようこそ。' }, // M-R428
+  { t: 'sprite', image: 'takoyaki-sister' }, // 話している人だけを、大きく
   { t: 'say', who: 'たこ焼きシスター', text: '今日も、たくさんのコロリンが、飛んできてるワ。' },
   // 依頼主 2026-12-03：KIMORINの「どこにも、見当たりませんよ」の前に、コロリンが1個もいない土星のホームを3秒ほど見せる
   { t: 'sprite', image: null },
   { t: 'wait', s: 3 },
-  { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] }, // KIMORINが、口をパクパク動かしながら話す
+  { t: 'sprite', image: 'kimorin-sun' }, // KIMORINが、口をパクパク動かしながら話す
   { t: 'say', who: 'KIMORIN', text: 'コロリン？　どこにも、見当たりませんよ。' },
+  { t: 'sprite', image: 'takoyaki-sister' },
   { t: 'say', who: 'たこ焼きシスター', text: 'それはまだ、あなたたちに、推しがいないからワよ。' },
+  { t: 'sprite', image: 'takoyaki-brother' },
   { t: 'say', who: 'たこ焼きブラザー', text: '自分のホームには、“ダチ”と“推し”のコロリンしか、現れないゼ。' },
   // スシモンたちが、わらわらと出てくる
   { t: 'se', sound: 'pop' },
-  { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister', 'sushi-sapon', 'sushi-kani', 'sushi-ebi', 'sushi-shari', 'sushi-gari', 'sushi-uni', 'sushi-ika'] },
+  { t: 'sprite', image: ['sushi-sapon', 'sushi-kani', 'sushi-ebi', 'sushi-shari', 'sushi-gari', 'sushi-uni', 'sushi-ika'] },
   { t: 'say', who: 'サーぽん', text: 'じゃあ、あなたたちの推しが見つかるまで、' },
   { t: 'say', who: 'かにぶぅ', text: '代わりに、私たちを推すのは、どうだぶぅ？' },
+  { t: 'sprite', image: 'takoyaki-sister' },
   { t: 'say', who: 'たこ焼きシスター', text: 'あなたたちは……？' },
+  { t: 'sprite', image: ['sushi-sapon', 'sushi-kani', 'sushi-ebi', 'sushi-shari', 'sushi-gari', 'sushi-uni', 'sushi-ika'] },
   { t: 'say', who: 'えびすけ', text: '俺ら、スシモンっす！' },
   { t: 'say', who: 'しゃりお', text: 'せっかく、同じロケットに乗ってきたんだし、' },
   { t: 'say', who: 'ガリみ♡', text: 'お互いに、推しあっちゃお🎵' },
+  { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: '全然、嫌です。なんで、さっき知り合った人たちのことを、推さないといけないんですか？' },
-  { t: 'say', who: 'KIMORIN', text: '私は、フォロー数やフォロワー数を、めちゃくちゃ気にするタイプなので、遠慮しときます。' },
+  { t: 'say', who: 'KIMORIN', text: '私は、フォロー数やフォロワー数を、気にするタイプなので、遠慮しときます。' },
+  { t: 'sprite', image: 'takoyaki-sister' },
   { t: 'say', who: 'たこ焼きシスター', text: 'なるほど、地球人らしくて、いいワね。' },
+  { t: 'sprite', image: 'takoyaki-brother' },
   { t: 'say', who: 'たこ焼きブラザー', text: 'でも宇宙では、推していることも、推しを外したことも、数も、本人以外、誰にもわからないゼ。' },
-  { t: 'say', who: 'KIMORIN', text: 'え？　そうなの？' },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: 'え？　そうなんですか？' },
+  { t: 'sprite', image: 'takoyaki-sister' },
   { t: 'say', who: 'たこ焼きシスター', text: 'だから、今だけ推しといて、後で外せばいいワ。' },
+  { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: 'そうですか。では、そうさせていただきます。' },
-  // いかチョロ（めちゃくちゃ渋い、ダンディーな声。MVの筋肉の劇画版）— 依頼主 2026-12-03：しゃべり出したら、音（曲・効果音）を0に
-  { t: 'bgm', track: null, fade: 0.3 },
-  { t: 'say', who: 'いかチョロ', text: 'すみません、誰か、プロテイン持ってませんか？' },
-  { t: 'say', who: 'たこ焼きブラザー', text: '、、、、、' },
-  // 依頼主 2026-12-03：もう一回タップすると、たこ焼きブラザーが、無言でプロテインを差し出す絵
-  { t: 'sprite', image: null },
-  { t: 'still', image: 's/tako-protein', fade: 0.25 },
-  { t: 'wait', s: 3 },
-  // (the picture ends the home's layer: the empty home is put up again under the telop)
-  { t: 'still', image: 's/saturn-records', fade: 0.3 },
-  { t: 'homestage', stage: 'empty' },
-  { t: 'bgm', track: 'saturn' },
+  // M-R421: いかチョロのプロテインのくだりは外した
   // テロップ（光の輪）：they become {neo}'s oshi here (M-R395; 「着いた時に、だまって推しに入る」 is gone)
   { t: 'sprite', image: null },
   { t: 'se', sound: 'sparkle' },
@@ -508,92 +509,166 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'set', key: 'f_d04_oshi', value: 'true' },
   // 空から、スシモン7体とたこ焼きファミリーのコロリンが、ホームに、ころころ落ちてくる
   { t: 'homestage', stage: 'drop' },
-  // テロップ：タップしてみよう → {name}が、コロリンを6個割ると——
-  { t: 'homestage', stage: 'pop', pops: D3_POPS },
+  // テロップ：タップしてみよう → {name}が、コロリンを5個割ると、そのまま自動で、サイファーモード（ボタンは押さない）
+  { t: 'homestage', stage: 'pop', pops: D4_PLAY.pops },
   { t: 'set', key: 'f_d04_touched', value: 'true' },
-  { t: 'se', sound: 'pop' },
-  { t: 'sprite', image: 'takoyaki-sister' }, // たこ焼きシスター（背景を抜いた立ち絵）が出てくる
-  { t: 'say', who: 'たこ焼きシスター', text: '再生ボタンを押したら、サイファーモードに突入するワよ。' },
-  // 再生ボタン以外は押せなくなる（再生ボタンが光る）→ サイファーモード → 6個再生されたら、ホームに戻る
-  { t: 'sprite', image: null },
-  { t: 'homestage', stage: 'play', pops: D3_POPS },
+  { t: 'homestage', stage: 'cypher', pops: D4_PLAY.cypher },
   { t: 'set', key: 'f_d04_cypher', value: 'true' },
+  // サイファーで5個流れたら、ホームに戻る
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: 'でも、ダチや推しは、私たちには、まだ少ないです。' },
+  { t: 'say', who: 'KIMORIN', text: 'もっと、いろんな人のコロリンを、見てみたいです。' },
+  { t: 'sprite', image: 'takoyaki-brother' },
+  { t: 'say', who: 'たこ焼きブラザー', text: 'それじゃあ、旅に出るゼ。' },
   { t: 'sprite', image: 'takoyaki-sister' },
-  { t: 'say', who: 'たこ焼きシスター', text: 'ダチや推し以外のコロリンを見たい時は、空に飛ぶのよ。' },
-  { t: 'say', who: 'たこ焼きシスター', text: '2つの指で、画面をつまんでごらん。' },
-  // {name}が、2本の指で画面をつまむ → 上空モード：土星の空から、いくつもの広場が見える（M-R395：最初の土星から）
+  { t: 'say', who: 'たこ焼きシスター', text: 'カートに乗るワよ。' },
+  // みんなで、土星のカートに乗りこむ → いきなり、カウントダウン：3、2、1——発射！（今の土星のカートを起動）
   { t: 'sprite', image: null },
-  { t: 'homestage', stage: 'pinch' },
-  // 依頼主 2026-12-03：上空モードの画面を2秒ほど見せてから、シスターのセリフ
-  { t: 'wait', s: 2 },
-  { t: 'sprite', image: 'takoyaki-sister' },
-  { t: 'say', who: 'たこ焼きシスター', text: '気になる広場があったら、降りてごらん。' },
-  // テロップ：気になる広場をタップしよう → その広場に降りる。そこにも、いろんなコロリンたちが、ころころ転がっている
-  { t: 'sprite', image: null },
-  { t: 'homestage', stage: 'land' },
+  { t: 'homestage', stage: 'race', pops: 0 },
+  { t: 'wait', s: 4.2 },
+  { t: 'say', who: 'たこ焼きブラザー', text: '土星レーシングだゼ。街に転がってるコロリンを、取るんだゼ！', play: true },
+  // カートで走る。{name}が、コロリンを5個取ると——（それまで上空のボタンは出さない）
+  { t: 'homestage', stage: 'race', pops: D4_PLAY.race, count: 'コロリンを取ろう' },
+  { t: 'set', key: 'f_d04_race', value: 'true' },
+  // カートの右はしに、上空のボタン（雲のボタン）が出る — 光らせて、上空のボタン以外は反応しない
+  { t: 'say', who: 'たこ焼きブラザー', text: '上空に、飛ぶゼ。', play: true },
+  { t: 'say', who: 'たこ焼きブラザー', text: '上空ボタンを、押すんだゼ。', play: true },
+  // 〔3秒押さないと〕たこ焼きブラザー「ボタンを、押すんだゼ！」（そのあとも8秒ごと）
+  { t: 'homestage', stage: 'skybtn', nudge: { t: 'say', who: 'たこ焼きブラザー', text: 'ボタンを、押すんだゼ！' } },
+  // カートが、土星の上空へ飛ぶ。空から、いくつもの広場が見える
+  { t: 'say', who: 'たこ焼きブラザー', text: '気になる広場に、降りるんだゼ。', play: true },
+  // テロップ：広場を選ぼう → その広場に降りて、レースが続く。{name}が、コロリンを3個取ると——
+  { t: 'homestage', stage: 'raceland', pops: D4_PLAY.land, count: 'コロリンを取ろう' },
   { t: 'set', key: 'f_d04_sky', value: 'true' },
-  { t: 'sprite', image: ['takoyaki-brother', 'kimorin-sun', 'takoyaki-sister'] },
-  { t: 'say', who: 'たこ焼きブラザー', text: 'こうやって、新しい推しを見つければいいんだゼ。' },
-  { t: 'say', who: 'KIMORIN', text: 'なるほど、なんとなく分かってきました。それでは、私もコロリンを作ってみたいです。どうやったら、作れますか？' },
-  { t: 'say', who: 'たこ焼きシスター', text: 'コロリンは魔法で作るから、魔法の星、月に行かないとね。' },
-  { t: 'say', who: 'KIMORIN', text: '月に、戻らないといけないのですか？' },
-  { t: 'say', who: 'たこ焼きシスター', text: 'そうよ。月で作って、土星に飛ばすのよ。' },
-  { t: 'say', who: 'KIMORIN', text: 'そうですか、わかりました。では、{name}さん、月に戻りましょう。' },
-  // ブラックフェードアウト
+  // 画面がゆっくりブラックアウトし、曲も、ゆっくりフェードアウトする
+  { t: 'bgm', track: null, fade: 2 },
+  { t: 'black', fade: 2 },
+  { t: 'wait', s: 0.8 },
+  // フェードインすると、夕方の土星のホーム。カートが止まっている（会話の画面：話している人の背景、M-R472）
+  { t: 'bgm', track: 'saturn' },
+  { t: 'still', image: 's/bg-saturn-brother-1', fade: 1 },
+  { t: 'sprite', image: 'takoyaki-brother' },
+  { t: 'say', who: 'たこ焼きブラザー', text: 'どうだった、土星は。コロリンが何か、分かったか？' },
+  { t: 'still', image: 's/bg-saturn-kimorin-1', fade: 0.3 },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: 'なんとなく、分かりました。私も、コロリンを、作ってみたくなりました。' },
+  { t: 'still', image: 's/bg-saturn-sister-1', fade: 0.3 },
+  { t: 'sprite', image: 'takoyaki-sister' },
+  { t: 'say', who: 'たこ焼きシスター', text: 'コロリンを作るなら、月に帰るワよ。' },
+  { t: 'still', image: 's/bg-saturn-kimorin-1', fade: 0.3 },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: 'なぜです？' },
+  { t: 'still', image: 's/bg-saturn-brother-1', fade: 0.3 },
+  { t: 'sprite', image: 'takoyaki-brother' },
+  { t: 'say', who: 'たこ焼きブラザー', text: 'コロリンは、『ボイス魔法』。魔法は、月で唱えるんだゼ。' },
+  { t: 'still', image: 's/bg-saturn-kimorin-1', fade: 0.3 },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: 'そうなんですね。わかりました。' },
+  { t: 'say', who: 'KIMORIN', text: 'それでは、ロケットに乗りましょう。' },
+  // 画面の右下にいる{bati}が、ぽんと飛び出して、KIMORINの横に来る（M-R422）
+  { t: 'se', sound: 'boing' },
+  { t: 'sprite', image: ['kimorin-sun', '@bati'] },
+  { t: 'say', who: 'バティ', text: 'ちょっと待って。' },
+  { t: 'say', who: 'バティ', text: 'ロケットに乗らなくても、月に帰れそうな気がする。' },
+  { t: 'say', who: 'KIMORIN', text: '何を、バカなことを言ってるんですか。' },
+  { t: 'say', who: 'バティ', text: 'なんか、ワープ、できそうな気がする！' },
+  // {bati}の体が、ぽうっと光る
+  { t: 'se', sound: 'sparkle' },
+  { t: 'face', who: '@bati', expr: 'smile' },
+  { t: 'still', image: 's/bg-saturn-brother-1', fade: 0.3 },
+  { t: 'sprite', image: 'takoyaki-brother' },
+  { t: 'say', who: 'たこ焼きブラザー', text: 'お！　{bati}が、ワープ魔法を覚えたみたいだゼ。' },
+  { t: 'caption', text: '{bati}が『ワープ魔法』を覚えた' },
+  { t: 'still', image: 's/bg-saturn-sister-1', fade: 0.3 },
+  { t: 'sprite', image: 'takoyaki-sister' },
+  { t: 'say', who: 'たこ焼きシスター', text: 'ワープ魔法があれば、一度行った星には、一瞬で行けるワ。' },
+  { t: 'still', image: 's/bg-saturn-kimorin-1', fade: 0.3 },
+  { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
+  { t: 'say', who: 'KIMORIN', text: '本当ですか？　ワープ、できるのですか？　うんぽんくん？' },
+  { t: 'say', who: 'うんちピンポンくん', text: 'うんぽーん！' },
+  // {bati}とのチャットの画面（右下の{bati}を押した時と同じ画面）：「月にワープ」と言ったら（声。〔文字で答える〕も）
   { t: 'sprite', image: null },
-  { t: 'bgm', track: null, fade: 1 },
-  { t: 'black', fade: 1.2 },
-  { t: 'wait', s: 0.6 },
-
-  // D04-S004 {bati}とのチャットで、はじめてのコロリン（M-R395：月の水の器の前ではなく、チャットの画面のまま作る）
-  { t: 'scene', id: 'D04-S004' },
+  { t: 'chatroom', fade: 0.6 },
+  { t: 'say', who: 'バティ', text: '『月にワープ』って言ってくれたら、月に行くよ！' },
+  { t: 'choice', key: 'f_d04_warp_said', voice: true, options: [{ label: '月にワープ' }] },
+  { t: 'set', key: 'f_d04_warp', value: 'true' },
+  // ワープの演出（右下の{bati}でワープする時と同じ演出）→ 一瞬で、月の神殿の大広間
+  { t: 'warp', to: 'moon' },
+  { t: 'still', image: 's/moon-hall', fade: 0.5 },
   { t: 'bgm', track: 'moon' },
-  { t: 'chatroom', fade: 1 }, // ブラックフェードインすると、{bati}とのチャットの画面
-  // 依頼主 2026-12-03：{bati}の会話を挟まずに、すぐ、OBOLONの「ボイス魔法を覚えた」のくだりへ
-  // M-R387: {bati}の体が、ぽうっと光る — the kororin can be made from here, and {bati} learns the ボイス魔法
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: '……すごいですね。' },
+
+  // D04-S004 {bati}とのチャットで、はじめてのコロリン（M-R422：月の神殿に着いたら、そのままチャットへ戻る）
+  { t: 'scene', id: 'D04-S004' },
+  { t: 'sprite', image: null },
+  { t: 'chatroom', fade: 0.6 },
   TOLD,
-  ...LEARN_VOICE_MAGIC,
-  // 依頼主 2026-12-03：そのあと{bati}から（{bati}の声と話し方で、その場で作る）
+  // {bati}の体が、ぽうっと光る（M-R422：{bati}が自分で言う。スペルブックは4日目から）
+  { t: 'se', sound: 'sparkle' },
+  { t: 'spellbook', learn: 'voice', glow: true },
+  { t: 'say', who: 'バティ', text: 'ボイス魔法を、覚えた！' },
+  { t: 'caption', text: '{bati}が『ボイス魔法』を覚えた' },
   { t: 'say', who: 'バティ', text: 'なんでもいいから、つぶやいて！　それを、コロリンにするよ！', live: true },
   { t: 'say', who: 'バティ', text: 'なんてつぶやけばいいか、わかんなかったら、「なんてつぶやけばいいかわかんない」って、つぶやいちゃおう！', live: true },
   {
     t: 'bowl',
     chat: true,
-    // 依頼主 2026-12-03：はじめてのコロリンは、飛ばし先を選ばない（土星へ、ひとりでに飛ぶ）。選べるのは2回目から
+    // はじめてのコロリンは、飛ばし先を選ばない（土星へ、ひとりでに飛ぶ）。選べるのは2回目から
     autoFirst: true,
     retry: { t: 'say', who: 'バティ', text: 'うまく聞こえなかった！　もう一回、話してみて！' },
     sing: { t: 'say', who: 'コロリン', text: '〈{name}が吹き込んだ言葉、そのまま〉' },
-    made: { t: 'say', who: 'バティ', text: 'できた！　土星に、飛ばすよ！' },
+    made: { t: 'say', who: 'バティ', text: 'コロリン、土星に、飛ばすよ！' },
     flown: {
       planet: { t: 'say', who: 'OBOLON', text: '、、、無事に、土星へ、飛んだな。' },
       mine: { t: 'say', who: 'OBOLON', text: '、、、無事に、マイレコードへ、飛んだな。' },
-      // M-R386 (client 2026-12-01): the member always has a dachi now (the inviter, met on day 2): 〔ダチに飛ばす〕 too —
-      // to the one dachi (the inviter), or, when several dachi were chosen (story value f_dachi_count > 1), to them all
-      dachi: { t: 'say', who: 'OBOLON', text: '、、、無事に、{inviter}のもとへ、飛んだな。' },
+      dachi: { t: 'say', who: 'OBOLON', text: '、、、無事に、ダチのもとへ、飛んだな。' },
       dachis: { t: 'say', who: 'OBOLON', text: '、、、無事に、ダチのもとへ、飛んだな。' },
     },
   },
-  // 依頼主 2026-12-03：コロリンが飛んだら、画面が黒くフェードアウトし、自動で次へ（マイクも〔次へ〕も出さない）
+  { t: 'set', key: 'f_d04_colorin', value: 'true' },
+  // M-R456 声のたね（the app: after the first kororin has flown — its making and flight are one step here）
+  { t: 'say', who: 'バティ', text: '{name}の声、いいね！　もっと、聞かせて！' },
+  { t: 'say', who: 'バティ', text: '{name}の『声のたね』を、作っておこう！　いつか、{name}の声で、歌えるようになるよ！' },
+  { t: 'choice', key: 'f_voice_seed_ask', options: [{ label: '声のたねを作る', goto: 'd3-seed' }, { label: 'あとで', goto: 'd3-seed-later' }] },
+  { t: 'label', id: 'd3-seed' },
+  { t: 'bgm', track: null, fade: 0.4 }, // 録音中は BGM・効果音を止める
+  VOICE_SEED,
+  { t: 'bgm', track: 'moon' },
+  { t: 'goto', id: 'd3-seed-end' },
+  { t: 'label', id: 'd3-seed-later' },
+  { t: 'set', key: 'f_voice_seed', value: 'later' },
+  { t: 'label', id: 'd3-seed-end' },
+  // 画面が黒くフェードアウトして、自動で次へ（マイクも〔次へ〕も出さない）
 
-  // D04-S007 明日は、別の惑星へ（依頼主 2026-12-03：月の神殿の大広間で。オボロカード、招待のこと → カウントダウン）
+  // D04-S007 明日は、別の惑星へ／KIMORINからのコロリン（M-R426・M-R427：Oboloカードは4日目へ）
   { t: 'scene', id: 'D04-S007' },
   { t: 'black', fade: 1 },
   { t: 'wait', s: 0.6 },
-  { t: 'still', image: 's/moon-hall', fade: 0.8 }, // 月の神殿の大広間（古い月の広場の絵は使わない）
-  { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
-  // M-R400（依頼主 2026-12-03 に決めた言い方。招待は「Orderになればできる」）
-  { t: 'say', who: 'OBOLON', text: '、、、飛ばしたコロリンを見たくなったら、いつでも土星に行け。一度行った惑星には、自由に行ける。' },
-  { t: 'say', who: 'KIMORIN', text: 'ところで、ダチを増やしたい時は、どうすればいいんですか？' },
-  { t: 'say', who: 'OBOLON', text: '、、、周りに Obolo Neo や Obolo Order がいるなら、Obolo カードで、ダチになれる。' },
-  // {name}のOboloカードが、ふわりと出る（小さくて、シンプルな、魔法のカード）。タップすると、すっとしまわれる
-  { t: 'obolocard', small: true },
-  { t: 'set', key: 'f_obolo_card_seen', value: 'true' },
-  // 「招待してきた母」：KIMORINをアプリに招待した、KIMORINの母（{inviter}ではない）
-  { t: 'say', who: 'KIMORIN', text: 'なるほど。でも、私の周りには、招待してきた母くらいしか、いないと思います。' },
-  { t: 'say', who: 'OBOLON', text: '、、、Obolo Order になれば、、、{name}も、誰かを招待できるようになる。' },
-  { t: 'say', who: 'KIMORIN', text: 'そうですか。では、早く Order にならないといけませんね。' },
-  { t: 'say', who: 'OBOLON', text: '、、、それでは、また明日。別の惑星へ、行こう。' },
-  // 画面のまん中に、文字だけが、ふわっと浮かぶ → すうっと右上へ動いて小さくなり、24時間のカウントダウン
+  { t: 'still', image: 's/moon-hall', fade: 0.8 }, // 月の神殿の大広間
+  { t: 'sprite', image: 'obolon' },
+  { t: 'say', who: 'OBOLON', text: '、、、ちなみに、コロリンは、ダチに送ることもできる。' },
+  { t: 'say', who: 'OBOLON', text: '、、、気持ちを込めて、何かを伝えたい時に、使え。' },
+  { t: 'sprite', image: 'kimorin-sun' },
+  { t: 'say', who: 'KIMORIN', text: '{name}さん。私、{name}さん宛てに、気持ちを込めて、コロリンを作りました。受け取ってください。' },
+  // KIMORINの手から、コロリンが、ふわりと{name}の前に浮かぶ（自分のコロリンが浮かんだ時と同じ見せ方）
+  { t: 'sprite', image: null },
+  { t: 'se', sound: 'sparkle' },
+  { t: 'fx', fx: 'kimorin-kororin' },
+  { t: 'caption', text: 'KIMORINから、コロリンが届いた' },
+  { t: 'action', label: 'タップしてみよう' },
+  // 割れて、サングラスをかけたミニKIMORINが飛び出す。サイファーと同じカットインつきで、派手に再生
+  { t: 'se', sound: 'pop' },
+  { t: 'cutin', who: 'KIMORIN' },
+  { t: 'bgm', track: null, fade: 0.4 },
+  { t: 'say', who: 'KIMORIN', text: 'ぷりぷりぷりり、ウヒョヒョ、すね毛楽しい。滑り台でボカーン。' },
+  { t: 'fx', fx: null },
+  { t: 'set', key: 'f_d04_gift', value: 'true' },
+  { t: 'bgm', track: 'moon' },
+  { t: 'sprite', image: 'obolon' },
+  { t: 'say', who: 'OBOLON', text: '、、、、' },
+  { t: 'say', who: 'OBOLON', text: '、、、明日は、別の惑星へ行く。今日は、月で眠れ。' },
+  // そのまま、みんな眠りにつく。大広間の明かりが、ゆっくり落ちて、夜になる → カウントダウン（〔明日まで待つと思いますか？〕）
   { t: 'sprite', image: null },
   { t: 'countdown', text: D3_COUNTDOWN },
   // ここから、月のホーム（{bati}とのチャット／大広間）で、自由に過ごせる（右上に、新しい惑星までのカウントダウン）

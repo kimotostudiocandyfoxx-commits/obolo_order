@@ -22,6 +22,7 @@ import { PlanetHome } from '@/components/planetHome/PlanetHome';
 import { StoryNewHome, storyOwnWork } from './StoryNewHome';
 import { StorySaturnHome } from './StorySaturnHome';
 import { VoiceSeed } from '@/components/story/VoiceSeed';
+import { VOICE_SEED } from '@/lib/onboarding/voiceSeed';
 import { Warp } from '@/components/player/stage';
 import { homeStageAt, layerAt } from '@/lib/onboarding/storyLayers';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '@/lib/planetHomes';
@@ -2368,8 +2369,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       {started && step?.t === 'voiceseed' && (
         <VoiceSeed
           key={i}
-          cards={step.cards.map((c) => fill(c.text, v))}
-          lines={{ prep: sayText('バティ', step.lines.prep.text, v), noisy: sayText('バティ', step.lines.noisy.text, v), far: sayText('バティ', step.lines.far.text, v), done: sayText('バティ', step.lines.done.text, v) }}
+          cards={(step.cards ?? VOICE_SEED.cards ?? []).map((c) => fill(c.text, v))}
+          lines={(() => {
+            const l = step.lines ?? VOICE_SEED.lines!;
+            return { prep: sayText('バティ', l.prep.text, v), noisy: sayText('バティ', l.noisy.text, v), far: sayText('バティ', l.far.text, v), done: sayText('バティ', l.done.text, v) };
+          })()}
           bati={v.batiFaces?.smile ?? v.batiImage}
           onDone={(media) => {
             remember(step.key, 'done');

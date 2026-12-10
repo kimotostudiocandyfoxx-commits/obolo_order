@@ -62,19 +62,13 @@ describe('M-R407 (client 2026-12-04)', () => {
     expect(d6.some((s) => s.t === 'set' && /mikie/.test(s.key))).toBe(false);
   });
 
-  it('4. Mercury: 〔歌ってもらう〕 asks for the KIMORIN⭐︎ version in the background; it arrives at D06-S008 or the next morning', () => {
+  it('4. Mercury (M-R435): no feat. KIMORIN any more — KIMORIN gives {name} a song of hers at the night great hall', () => {
     const d5 = STORIES[5].steps;
-    const ask = d5.find((s) => s.t === 'choice' && s.key === 'f_d06_feat_ask');
-    expect(ask?.t === 'choice' && ask.options.map((o) => o.label)).toEqual(['歌ってもらう', 'このままでいい']);
-    expect(d5.some((s) => s.t === 'feat')).toBe(true);
-    expect(d5.some((s) => s.t === 'set' && s.key === 'f_d06_feat_arrived')).toBe(true);
-    const d6 = STORIES[6].steps;
-    const morning = walk(d6, 0, { 'd5.f_d06_feat_kimorin': 'asked' }, (s) => s.t === 'action');
-    expect(says(morning, 'KIMORIN')).toContain('……できました。');
-    const declined = walk(d6, 0, { 'd5.f_d06_feat_kimorin': 'declined' }, (s) => s.t === 'action');
-    expect(says(declined, 'KIMORIN')).not.toContain('……できました。');
-    const done = walk(d6, 0, { 'd5.f_d06_feat_kimorin': 'asked', 'd5.f_d06_feat_arrived': 'true' }, (s) => s.t === 'action');
-    expect(says(done, 'KIMORIN')).not.toContain('……できました。');
+    expect(d5.some((s) => s.t === 'choice' && s.key === 'f_d06_feat_ask')).toBe(false);
+    expect(d5.some((s) => s.t === 'feat')).toBe(false);
+    const gift = d5.findIndex((s) => s.t === 'say' && s.text === '{name}さん。水星で、とてもいい曲を見つけたので、プレゼントします。');
+    expect(gift).toBeGreaterThan(d5.findIndex((s) => s.t === 'scene' && s.id === 'D06-S008'));
+    expect(d5.some((s) => s.t === 'set' && s.key === 'f_d06_kimorin_song')).toBe(true);
   });
 
   it('5. the movie: 2–3 plans from the mutter / the art / the lyrics (at least two with nothing), はじまり and おわり', () => {

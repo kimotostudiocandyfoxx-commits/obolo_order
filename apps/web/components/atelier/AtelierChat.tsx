@@ -919,7 +919,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       // R12 (day 4): {bati} shows the spell of the art just made in its spell book (shown once). Story plan WP1 (M-R442):
       // nothing is written by itself any more — the member writes a spell in with 〔スペルブックに書きこむ〕
       if (w.status === 'ready' && lines.book?.length) introBook(w, prompt);
-      if (w.status === 'ready' && lastCast.current) offerBook(w.id);
+      // story plan WP2: not before OBOLON has handed the book over (D05-S007, day 4 — the story's own 〔書きこむ〕 then)
+      if (w.status === 'ready' && lastCast.current && ((me?.journeyDay ?? 0) > 4 || me?.story?.['d4.f_spellbook'] === 'true')) offerBook(w.id);
       line('after');
       line('fix');
     } else if (isCraftKind(w.kind) && w.status === 'ready') {

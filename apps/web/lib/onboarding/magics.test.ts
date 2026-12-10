@@ -4,7 +4,7 @@ import { STORIES_NEW_HOMES } from './stories';
 import { DAY7_BEFORE_MR403 } from './day7';
 import { DAY10_BEFORE_MR403, DAY8_BEFORE_MR403, DAY9_BEFORE_MR403 } from './outer';
 import { MAKE_TOLD } from './workshop';
-import { SPELLBOOK_APPEARS, SPELLBOOK_LINES, SPELLBOOK_SHOWN } from './magics';
+import { SPELLBOOK_APPEARS, SPELLBOOK_SHOWN } from './magics';
 import { pageSpells } from '@/components/bati/SpellBook';
 import type { Step } from './script';
 
@@ -20,6 +20,15 @@ describe('M-R387: {bati} learns one magic on each planet', () => {
       const steps = STORIES_NEW_HOMES[m.day].steps;
       const room = steps.findIndex((s) => s.t === 'chatroom');
       expect(room).toBeGreaterThan(0);
+      // story plan WP2 (M-R469(10)): days 4–5 — OBOLON's one line of what it does, then the telop (no 「覚えた」 line)
+      if (m.day <= 5)
+        return expect(steps.slice(room + 1, room + 6)).toEqual([
+          { t: 'set', key: MAKE_TOLD, value: 'true' },
+          { t: 'se', sound: 'sparkle' },
+          m.day > 4 ? { t: 'spellbook', learn: m.id } : { t: 'spellbook', learn: m.id, glow: true },
+          { t: 'say', who: 'OBOLON', text: m.day === 4 ? '、、、言葉を、、、一枚の絵に、変える魔法だ。' : '、、、言葉を、、、一曲の歌に、変える魔法だ。' },
+          { t: 'caption', text: `{bati}が『${m.name}』を覚えた` },
+        ]);
       expect(steps.slice(room + 1, room + 7)).toEqual([
         { t: 'set', key: MAKE_TOLD, value: 'true' },
         { t: 'se', sound: 'sparkle' },
@@ -46,15 +55,14 @@ describe('M-R387: {bati} learns one magic on each planet', () => {
       ]);
     });
   }
-  it('day 3: the ボイス魔法 in {bati}\'s chat (D04-S004), before {bati}\'s 「なんでもいいから、つぶやいて！…」', () => {
+  it('day 3: the ボイス魔法 in {bati}\'s chat (D04-S004) — M-R422: {bati} says it itself — before {bati}\'s 「なんでもいいから、つぶやいて！…」', () => {
     const steps = STORIES_NEW_HOMES[3].steps;
     const go = at(steps, 'なんでもいいから、つぶやいて！　それを、コロリンにするよ！');
-    expect(steps.slice(go - 6, go)).toEqual([
+    expect(steps.slice(go - 5, go)).toEqual([
       { t: 'set', key: MAKE_TOLD, value: 'true' },
       { t: 'se', sound: 'sparkle' },
       { t: 'spellbook', learn: 'voice', glow: true },
-      { t: 'say', who: 'OBOLON', text: '、、、{bati}が、『ボイス魔法』を、覚えた。' },
-      { t: 'say', who: 'OBOLON', text: '声を、、、歌う玉に、変える魔法だ。' },
+      { t: 'say', who: 'バティ', text: 'ボイス魔法を、覚えた！' },
       { t: 'caption', text: '{bati}が『ボイス魔法』を覚えた' },
     ]);
   });
@@ -66,9 +74,15 @@ describe('M-R387: {bati} learns one magic on each planet', () => {
     const steps = STORIES_NEW_HOMES[4].steps;
     const scene = steps.findIndex((s) => s.t === 'scene' && s.id === 'D05-S007');
     const art = steps.findIndex((s, k) => k > scene && s.t === 'atelier');
-    const want = at(steps, SPELLBOOK_LINES.want);
-    expect(want).toBeGreaterThan(art);
-    expect(at(steps, SPELLBOOK_LINES.what)).toBeGreaterThan(want);
+    // M-R442: OBOLON hands it over after the first art; 〔書きこむ〕 writes the spell in
+    const give = at(steps, '、、、受け取れ。');
+    expect(give).toBeGreaterThan(art);
+    const appear = steps.findIndex((s) => s.t === 'spellbook' && 'intro' in s && s.intro === 'appear');
+    expect(steps[appear]).toMatchObject({ giver: 'obolon' });
+    expect(appear).toBeGreaterThan(give);
+    const write = steps.findIndex((s) => s.t === 'action' && s.label === '書きこむ');
+    expect(write).toBeGreaterThan(at(steps, 'このスペル、いいね！　書きこもう！'));
+    expect(steps[write + 1]).toMatchObject({ t: 'spellbook', intro: 'absorb' });
     expect(steps.filter((s) => s.t === 'spellbook' && 'intro' in s && s.intro === 'appear').length).toBe(1);
     expect(steps.some((s) => s.t === 'caption' && s.text === 'スペルブックを手に入れた')).toBe(true);
     expect(steps.some((s) => s.t === 'set' && s.key === SPELLBOOK_SHOWN)).toBe(true);

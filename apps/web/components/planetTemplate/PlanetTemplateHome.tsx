@@ -733,7 +733,7 @@ export function PlanetTemplateHome({
     if (!command) return;
     if (command.go === "stop") setPlaying(null);
     else if (command.go === "play") setPlaying((v) => v ?? playOrder());
-    else if (command.go === "seat" || command.go === "vehicle") actObject(command.go);
+    else if (command.go === "seat" || command.go === "vehicle") actObject(command.go === "seat" ? "seat" : "ride");
     else if (command.go === "close") {
       setCypher(null);
       setPlanetShow(null);

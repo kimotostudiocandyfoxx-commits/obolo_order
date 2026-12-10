@@ -263,6 +263,17 @@ export const STILL_AMBIENT: Record<string, StillAmbient> = {
   // client 2026-12-03: the walk to the Saturn rocket on the Moon (day 3), the brother's silent protein on Saturn
   'moon-rocket-walk': { planet: 'moon' },
   'tako-protein': { planet: 'saturn' },
+  // story plan WP2 (M-R472, story a1c383a6): the talk backgrounds by speaker — Saturn's evening, Jupiter's and Mercury's homes
+  'bg-saturn-brother-1': { planet: 'saturn' },
+  'bg-saturn-sister-1': { planet: 'saturn' },
+  'bg-saturn-sushi-1': { planet: 'saturn' },
+  'bg-saturn-kimorin-1': { planet: 'saturn' },
+  'bg-saturn-eve-a-1': { planet: 'saturn' },
+  'bg-saturn-eve-b-1': { planet: 'saturn' },
+  'saturn-talk-a': { planet: 'saturn' },
+  'saturn-talk-eve': { planet: 'saturn' },
+  'bg-jupiter-a-1': { planet: 'jupiter' },
+  'bg-mercury-a-1': { planet: 'mercury' },
   // client 2026-12-03: the arrival cuts of days 7–10, painted as the scripts describe them (design/arrival-art-queue.json)
   'arr-venus': { planet: 'venus' },
   'arr-pluto': { planet: 'pluto' },
@@ -407,6 +418,7 @@ export const STILL_AMBIENT: Record<string, StillAmbient> = {
   'rocket-earth': { planet: 'space' },
   'rocket-saturn': { planet: 'space' },
   'rocket-jupiter': { planet: 'space' },
+  'rocket-mercury': { planet: 'space' },
   'rocket-mars': { planet: 'space' },
   'rocket-venus': { planet: 'space' },
   'rocket-sun': { planet: 'space' },

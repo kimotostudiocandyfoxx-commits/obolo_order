@@ -16,10 +16,11 @@ describe('atelier story lines', () => {
   });
   it('day 4 (M-R401): asks, casts, fails — the first art flies by itself (no 「しまったよ」 at its saving)', () => {
     const c = cues(atelier(DAY4)[0].lines);
-    expect(c.open?.[0].text).toBe('なにを、絵にする？　話してみて！');
-    expect(c.spell?.[0].text).toBe('〈スペル〉——ここに、かたちを。');
+    // story a1c383a6 (M-R442 / M-R454): 〈{name}〉〈{food}〉 first, the pose question, the 錬成陣
+    expect(c.open?.[0].text).toBe('どんな感じにしたい？　持ってる感じ？　食べてる感じ？　それとも、調理してる感じ？');
+    expect(c.spell?.[0].text).toBe('〈{name}〉〈{food}〉〈……〉〈……〉——ここに、かたちを。');
     expect(c.saved).toBeUndefined();
-    expect(c.fail?.[0].text).toBe('魔法陣、ちょっと焦げちゃった……。もう1回やる？');
+    expect(c.fail?.[0].text).toBe('錬成陣、ちょっと焦げちゃった……。もう1回やる？');
   });
   it('day 7 (M-R403): the song question and the mic are {bati}\'s chat lines before it; the spell, again, the fail', () => {
     const c = cues(atelier(DAY7)[0].lines);
