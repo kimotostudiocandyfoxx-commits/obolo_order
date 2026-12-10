@@ -198,7 +198,8 @@ export interface HomeStory {
   sky?: boolean;
   playOnly?: boolean;
   dropIn?: boolean;
-  command?: { n: number; go: "stop" | "sky" };
+  /** M-R421: also "seat" / "vehicle" (the story opens the cypher / the race itself, no picker) and "close" (the story's count reached: the show closes) */
+  command?: { n: number; go: "stop" | "sky" | "seat" | "vehicle" | "close" | "play" };
 }
 
 /**
@@ -731,7 +732,14 @@ export function PlanetTemplateHome({
   useEffect(() => {
     if (!command) return;
     if (command.go === "stop") setPlaying(null);
-    else if (skyOn) openSky();
+    else if (command.go === "play") setPlaying((v) => v ?? playOrder());
+    else if (command.go === "seat" || command.go === "vehicle") actObject(command.go);
+    else if (command.go === "close") {
+      setCypher(null);
+      setPlanetShow(null);
+      setShowtime(null);
+      setShowAuto(null);
+    } else if (skyOn) openSky();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [command?.n]);
   // M-R395: the first kororins on the home fall from the sky (only the ones seated when they came: not the refills)

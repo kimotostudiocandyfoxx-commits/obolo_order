@@ -430,6 +430,20 @@ export const RegisterVoiceBody = z.object({
 });
 export type RegisterVoiceBody = z.infer<typeof RegisterVoiceBody>;
 
+/**
+ * M-R456 / M-R469 / M-R470 (D04-S004 声のたね): one read card of the voice seed (12 cards, about 60–90 s in all) — kept as
+ * it is; in the first trip it is only recorded (the member sings in their own voice once Obolo Order). The clone is made
+ * on ElevenLabs from the kept cards (VoiceSeedCloneBody), inside the existing voice service.
+ */
+export const VOICE_SEED_CARDS = 12;
+export const VoiceSeedBody = z.object({
+  card: z.number().int().min(1).max(VOICE_SEED_CARDS),
+  audio: z.object({ mime: z.string().regex(/^audio\//).max(60), data: z.string().min(100).max(3_000_000) }),
+});
+export type VoiceSeedBody = z.infer<typeof VoiceSeedBody>;
+export const VoiceSeedCloneBody = z.object({ media: z.array(z.string().min(1).max(80)).min(1).max(VOICE_SEED_CARDS) });
+export type VoiceSeedCloneBody = z.infer<typeof VoiceSeedCloneBody>;
+
 /** Speak a text in one of the member's registered voices (Saturn read-aloud, Bati's lines). */
 export const SpeakBody = z.object({
   slot: z.enum(['self', 'bati', 'kororin']),

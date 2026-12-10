@@ -2,7 +2,7 @@ import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { elevenTts, type LlmProvider, moderateText, pickKororinVoice } from '@obolo/ai';
 import { createHash } from 'node:crypto';
 import { LLM } from '../infra/tokens';
-import { batiSpeakSpeed, batiVoiceSilent, cleanHeard, VOICE_MAX_BYTES, VOICE_MIME_TYPES, VOICE_SCRIPTS, VOICE_STYLES, type Me, type RegisterVoiceBody, type SpeakBody, type VoiceSlot } from '@obolo/shared';
+import { batiSpeakSpeed, batiVoiceSilent, cleanHeard, VOICE_MAX_BYTES, VOICE_MIME_TYPES, VOICE_SCRIPTS, VOICE_STYLES, type Me, type RegisterVoiceBody, type SpeakBody, type VoiceSeedBody, type VoiceSlot } from '@obolo/shared';
 import { eq } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { AppConfig, CONFIG } from '../config';
@@ -104,6 +104,60 @@ export class VoiceService {
     if (oldSample && oldSample !== sample.url) void this.media.removeByUrl(userId, oldSample).catch(() => undefined);
     this.log.log(`voice ${slot} registered for ${userId}`);
     return toMe(nu);
+  }
+
+  /**
+   * M-R456 / M-R469 (D04-S004 声のたね): one read card of the member's voice seed, kept as it is (MP3). In the first trip
+   * it is only recorded — nothing is made from it; the client keeps the cards' media ids in the story (f_voice_seed_cards)
+   * and the clone is made later (seedClone). Needs the start-of-app agreement on the voice, like register().
+   */
+  async seedCard(userId: string, body: VoiceSeedBody, origin: string): Promise<{ id: string; url: string; card: number }> {
+    const raw = Buffer.from(body.audio.data, 'base64');
+    if (raw.length < 3_000) throw apiError(HttpStatus.BAD_REQUEST, 'VOICE_TOO_SHORT', 'The recording is too short');
+    const [u] = await this.db.write.select().from(users).where(eq(users.id, userId));
+    if (!u) throw apiError(HttpStatus.UNAUTHORIZED, 'UNAUTHENTICATED', 'User not found');
+    if (!canUseMedia(u)) throw apiError(HttpStatus.FORBIDDEN, 'CONSENT_REQUIRED', 'The voice cannot be used for this account');
+    let mp3: Buffer;
+    try {
+      mp3 = await toMp3(raw);
+    } catch (e) {
+      this.log.warn(`seed convert failed: ${String(e)}`);
+      throw apiError(HttpStatus.UNPROCESSABLE_ENTITY, 'BAD_AUDIO', 'Could not read this recording');
+    }
+    const kept = await this.media.storeAudio(userId, 'audio/mpeg', mp3, origin);
+    return { id: kept.id, url: kept.url, card: body.card };
+  }
+
+  /**
+   * M-R470 (client 2026-12-09): the voice clone is made on ElevenLabs (Instant Voice Cloning) — the existing voice service
+   * with ElevenLabs inside, not a second system. From the seed's kept cards; the new voice's id is returned (the caller
+   * keeps it). Not used in the first trip (singing in the member's own voice comes with Obolo Order).
+   */
+  async seedClone(userId: string, media: string[]): Promise<{ voiceId: string }> {
+    const key = this.cfg.ELEVENLABS_API_KEY;
+    if (!key) throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'VOICE_OFF', 'The voice clone service is not connected yet');
+    const [u] = await this.db.write.select().from(users).where(eq(users.id, userId));
+    if (!u) throw apiError(HttpStatus.UNAUTHORIZED, 'UNAUTHENTICATED', 'User not found');
+    if (!canUseMedia(u)) throw apiError(HttpStatus.FORBIDDEN, 'CONSENT_REQUIRED', 'The voice cannot be used for this account');
+    const form = new FormData();
+    form.append('name', `obolo-${userId.slice(0, 8)}-seed`);
+    form.append('remove_background_noise', 'true');
+    let n = 0;
+    for (const id of media) {
+      const a = await this.media.imageData(userId, id, 'audio');
+      if (!a) continue;
+      form.append('files', new Blob([new Uint8Array(a.data)], { type: a.mime }), `card-${++n}.mp3`);
+    }
+    if (!n) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'No voice seed recordings');
+    const res = await fetch('https://api.elevenlabs.io/v1/voices/add', { method: 'POST', headers: { 'xi-api-key': key }, body: form });
+    if (!res.ok) {
+      this.log.warn(`seed clone failed: ${res.status} ${(await res.text().catch(() => '')).slice(0, 160)}`);
+      throw apiError(HttpStatus.BAD_GATEWAY, 'CLONE_FAILED', 'Could not make the voice');
+    }
+    const j = (await res.json()) as { voice_id?: string };
+    if (!j.voice_id) throw apiError(HttpStatus.BAD_GATEWAY, 'CLONE_FAILED', 'Could not make the voice');
+    this.log.log(`voice seed cloned for ${userId}`);
+    return { voiceId: j.voice_id };
   }
 
   /**

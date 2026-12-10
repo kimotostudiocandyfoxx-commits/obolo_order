@@ -193,6 +193,11 @@ export type Step =
       /** once shown and spoken, the line goes on by itself when the background motion (and its chain) has ended — day 1's
        * 「oboloとは、、、」 into the dark (client 2026-11-29); a tap still goes on at once */
       afterVideo?: boolean;
+      /**
+       * M-R421 (the first Saturn's play): said over the play — the home stays in front and keeps taking touches, and the
+       * line goes on by itself after a while (no tap). The handoff's cut-in band; for now the line's usual box.
+       */
+      play?: boolean;
       /** must be heard: a tap while its voice plays does nothing until it ends (client 2026-11-28 — every other line is let go on a tap; lib/onboarding/tap.ts). No line is marked (client 2026-11-29: the old `hold` lines go on too) */
       listen?: boolean;
       /** the speaker's picture for this line by hand ('stand' = the standing picture, facing us) instead of one picked from the words */
@@ -230,6 +235,19 @@ export type Step =
    * story (the voices duck it) for up to `s` seconds or until a later 'track' with src null. A missing file is silent.
    */
   | { t: 'track'; src: string | null; s?: number; duck?: number }
+  /**
+   * M-R456 (D04-S004 声のたね): the voice seed screen (components/story/VoiceSeed) — the preparation card, the quiet check,
+   * the twelve cards read aloud karaoke-like (①〜⑫: cards, not speakers), the seed sprouting. Saves `key` = done / later and
+   * the kept takes' media ids under `${key}_cards`. The {bati} lines are the screen's (said in it, not as steps).
+   */
+  | {
+      t: 'voiceseed';
+      key: string;
+      cards: { t: 'say'; who: string; text: string }[];
+      lines: { prep: { t: 'say'; who: 'バティ'; text: string }; noisy: { t: 'say'; who: 'バティ'; text: string }; far: { t: 'say'; who: 'バティ'; text: string }; done: { t: 'say'; who: 'バティ'; text: string } };
+    }
+  /** M-R422: {bati}'s warp (the right-bottom {bati}'s own warp, unchanged) — a flash into `to`'s light, then on */
+  | { t: 'warp'; to: 'moon' }
   /** A single button the visitor must press ("封を開く"). */
   | { t: 'action'; label: string }
   /**
@@ -403,7 +421,7 @@ export type Step =
    * storyLayers.ts): the first puts it up from black; each sets what it shows or waits for (`pops`: how many kororins
    * to pop on the home, then to hear in the cypher — the script's 6)
    */
-  | { t: 'homestage'; stage: import('./storyLayers').HomeStage; pops?: number; /** M-R401: Jupiter / Mercury / Mars the same way (default Saturn) */ planet?: import('./storyLayers').StageHomePlanet }
+  | { t: 'homestage'; stage: import('./storyLayers').HomeStage; pops?: number; /** M-R401: Jupiter / Mercury / Mars the same way (default Saturn) */ planet?: import('./storyLayers').StageHomePlanet; /** M-R421 (skybtn): the line said when the cloud button is not pressed (3 s, then every 8 s) */ nudge?: { t: 'say'; who: ScriptLine['who']; text: string }; /** M-R429 (race / raceland): the telop of the count, e.g. 「蝶をつかまえよう」 (shown with n/pops) */ count?: string }
   /** M-R395 (D04-S004): {bati}'s chat screen from black, up behind the scene's lines (they are its bubbles) */
   | { t: 'chatroom'; fade?: number }
   /**

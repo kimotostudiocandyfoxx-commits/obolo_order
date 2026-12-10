@@ -1098,6 +1098,11 @@ export class DemoApi implements Api {
     throw new ApiError(501, 'DEMO', 'demo');
   }
 
+  async voiceSeed(body: { card: number }) {
+    await sleep(300);
+    return { id: `demo-seed-${body.card}`, url: '', card: body.card };
+  }
+
   async registerVoice(body: { slot: 'self' | 'bati' | 'kororin' }) {
     await sleep(800);
     return this.patchMe((u) => ({ voices: { ...(u.voices ?? { self: false, bati: false }), [body.slot]: true } }));

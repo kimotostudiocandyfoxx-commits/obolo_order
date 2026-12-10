@@ -21,6 +21,8 @@ import { LookGacha } from '@/components/look/LookGacha';
 import { PlanetHome } from '@/components/planetHome/PlanetHome';
 import { StoryNewHome, storyOwnWork } from './StoryNewHome';
 import { StorySaturnHome } from './StorySaturnHome';
+import { VoiceSeed } from '@/components/story/VoiceSeed';
+import { Warp } from '@/components/player/stage';
 import { homeStageAt, layerAt } from '@/lib/onboarding/storyLayers';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '@/lib/planetHomes';
 import { getApi } from '@/lib/api';
@@ -1480,6 +1482,16 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   }, []);
 
 
+  // M-R421: a line said over the play goes on by itself (no tap)
+  useEffect(() => {
+    const s = steps[i];
+    if (!started || s?.t !== 'say' || !s.play) return;
+    const t = setTimeout(() => {
+      if (iRef.current === i) run(i + 1);
+    }, Math.max(2400, s.text.length * 120 + 1400));
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i, started]);
   const next = () => {
     // a voice still playing fades out quickly (no click) and its dip of the music ends with it (lib/onboarding/tap.ts)
     voice.current?.stop(TAP_FADE);
@@ -2292,8 +2304,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           key={homeNow.from}
           stage={homeNow.stage}
           waiting={homeNow.waiting}
+          front={homeNow.front}
           pops={homeNow.pops}
           planet={homeNow.planet}
+          nudge={homeNow.nudge ? fill(homeNow.nudge, v) : undefined}
+          count={homeNow.count}
           neo={v.neo || v.name || ''}
           onFlag={(key) => remember(key, 'true')}
           onDone={() => {
@@ -2328,6 +2343,26 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           onDone={() => run(iRef.current + 1)}
         />
       )}
+      {/* M-R456 (D04-S004): the voice seed — twelve cards read aloud, kept (first trip: recorded only) */}
+      {started && step?.t === 'voiceseed' && (
+        <VoiceSeed
+          key={i}
+          cards={step.cards.map((c) => fill(c.text, v))}
+          lines={{ prep: sayText('バティ', step.lines.prep.text, v), noisy: sayText('バティ', step.lines.noisy.text, v), far: sayText('バティ', step.lines.far.text, v), done: sayText('バティ', step.lines.done.text, v) }}
+          bati={v.batiFaces?.smile ?? v.batiImage}
+          onDone={(media) => {
+            remember(step.key, 'done');
+            if (media.length) remember(`${step.key}_cards`, media.join(','));
+            run(iRef.current + 1);
+          }}
+          onLater={() => {
+            remember(step.key, 'later');
+            run(iRef.current + 1);
+          }}
+        />
+      )}
+      {/* M-R422: {bati}'s warp — the right-bottom {bati}'s own (a dive into the light), then on */}
+      {started && step?.t === 'warp' && <StoryWarp key={i} bati={v.batiFaces?.smile ?? v.batiImage ?? null} onDone={() => run(iRef.current + 1)} />}
       {/* D04-S005c (M-R275): {neo}'s kororin, one of the 24 pictures, chosen once here (later: ask {bati} on the Moon) */}
       {started && step?.t === 'kororin' && (
         <KororinStep
@@ -2996,3 +3031,14 @@ function KororinStep({ note, onDone }: { note: string; onDone: (pic: number) => 
   );
 }
 
+
+/** M-R422: {bati}'s warp in the story — the same dive into the light as the right-bottom {bati}'s, then on */
+function StoryWarp({ bati, onDone }: { bati: string | null; onDone: () => void }) {
+  const done = useRef(onDone);
+  done.current = onDone;
+  useEffect(() => {
+    const t = setTimeout(() => done.current(), 900);
+    return () => clearTimeout(t);
+  }, []);
+  return <Warp dir="in" ms={650} from={null} picture={bati} glow="#bcd6ff" shape="disc" anchor={0.95} testId="story-warp" onSkip={() => done.current()} />;
+}

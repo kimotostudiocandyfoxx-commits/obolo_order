@@ -9,7 +9,12 @@ import { HOME_HAS_OSHI, HOME_SKY, type HomeStage, type StageHomePlanet } from '@
 import { lookOfMe } from '@/lib/planetTemplate/people';
 import { grooveRide, ridePopMs, samplePast, VOICE_AFTER_POP_MS } from '@/lib/planetTemplate/saturn';
 import { SKY_ART_ONLY, sampleSky, songOf } from '@/lib/planetTemplate/sky';
+import { setSkyGate, SKY_NUDGE_EVERY_MS, SKY_NUDGE_FIRST_MS, STORY_PLAY_EVENT, type StoryPlayKind } from '@/lib/onboarding/storyPlay';
 
+/** M-R429: how long the seat's show plays before its lines (about four works) */
+const SEAT_SHOW_MS = 16000;
+/** M-R421: a ride that never says it caught anything goes on all the same after this long */
+const RACE_FALLBACK_MS = 60000;
 /** how long the story shows a picture-only sky before it goes on (ms) */
 const ART_SKY_MS = 3500;
 import { storyHome } from '@/lib/planetTemplate/storyCast';
@@ -46,7 +51,7 @@ export function cypherHeardMs(pops: number): number {
 /** client 2026-12-03: how long 「ショータイム！」 stays when Jupiter's ▶ is pressed */
 const SHOWTIME_TELOP_MS = 1800;
 
-export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, onFlag, planet = 'saturn' }: { stage: HomeStage; waiting: boolean; pops?: number; neo: string; onDone: () => void; /** M-R411: a flag the home sets (f_d07_misako_mv: MISAKO's MV watched to its end in her theater) */ onFlag?: (key: string) => void; /** M-R401: Jupiter / Mercury / Mars the same way, at the resident's place */ planet?: StageHomePlanet }) {
+export function StorySaturnHome({ stage, waiting, front = waiting, pops = 6, neo, onDone, onFlag, planet = 'saturn', nudge, count }: { stage: HomeStage; waiting: boolean; /** M-R421: in front and touchable (waiting, or a line said over the play) */ front?: boolean; pops?: number; neo: string; onDone: () => void; /** M-R411: a flag the home sets (f_d07_misako_mv: MISAKO's MV watched to its end in her theater) */ onFlag?: (key: string) => void; /** M-R401: Jupiter / Mercury / Mars the same way, at the resident's place */ planet?: StageHomePlanet; /** M-R421 (skybtn): the line shown when the cloud button is not pressed */ nudge?: string; /** M-R429 (race / raceland): the count's telop (「蝶をつかまえよう」 → 「蝶をつかまえよう　1/3」) */ count?: string }) {
   const firstHome = HOME_HAS_OSHI.has(stage) ? 'oshi' : 'empty';
   const view = useMemo(() => storyHome(planet, planet === 'saturn' ? 'takoyaki' : 'host', { neo, firstHome }), [planet, neo, firstHome]);
   const [who, setWho] = useState<Me | null>(null);
@@ -99,6 +104,8 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, onFlag,
     return () => window.removeEventListener(THEATER_EVENT, on);
   }, []);
   const [command, setCommand] = useState<HomeStory['command']>(undefined);
+  /** M-R421: the vehicle's ride was opened by the story (lines said over it keep it running) */
+  const rideOpen = useRef(false);
   const said = useRef(false);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
@@ -123,8 +130,74 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, onFlag,
       const t = setTimeout(() => setSkyButton(true), SKY_BUTTON_MS);
       return () => clearTimeout(t);
     }
+    // M-R421: ▶ starts by itself (no button) once the pops are done — the cypher of before, counted the same way
+    if (stage === 'cypher') {
+      setCypher(true);
+      setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'play' }));
+      return;
+    }
+    // M-R429: the seat's show by itself (no tap needed), going on after a while (the show stays under the lines)
+    if (stage === 'seat') {
+      setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'seat' }));
+      const t = setTimeout(go, SEAT_SHOW_MS);
+      return () => clearTimeout(t);
+    }
+    // M-R421: the vehicle's ride (3・2・1 and off), the cloud button held back; `pops` caught → on (or after a while, a
+    // ride that says nothing)
+    if (stage === 'race') {
+      // once: a second 'race' (after a line said over it) keeps counting on the same ride
+      let r: ReturnType<typeof setTimeout> | undefined;
+      if (!rideOpen.current) {
+        rideOpen.current = true;
+        setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'close' }));
+        r = setTimeout(() => setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'vehicle' })), 60);
+      }
+      const t = setTimeout(go, pops > 0 ? RACE_FALLBACK_MS : 0);
+      return () => (clearTimeout(r), clearTimeout(t));
+    }
+    if (stage === 'raceland') {
+      const t = setTimeout(go, RACE_FALLBACK_MS * 2);
+      return () => clearTimeout(t);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, waiting]);
+  // M-R421: the cloud button held back during the race, glowing in the spotlight when it is the one thing to press
+  useEffect(() => {
+    setSkyGate(stage === 'race' ? 'hidden' : stage === 'skybtn' ? 'beckon' : null);
+  }, [stage]);
+  useEffect(() => () => setSkyGate(null), []);
+  // the ride's catches, its jump up and its landing (lib/onboarding/storyPlay), counted while a stage waits on them
+  const [caught, setCaught] = useState(0);
+  const [down, setDown] = useState(false);
+  useEffect(() => {
+    setCaught(0);
+    setDown(false);
+    if (!waiting || (stage !== 'race' && stage !== 'skybtn' && stage !== 'raceland')) return;
+    const on = (e: Event) => {
+      const k = (e as CustomEvent<StoryPlayKind>).detail;
+      if (k === 'pick') setCaught((n) => n + 1);
+      if (k === 'sky' && stage === 'skybtn') go();
+      if (k === 'land') setDown(true);
+    };
+    window.addEventListener(STORY_PLAY_EVENT, on);
+    return () => window.removeEventListener(STORY_PLAY_EVENT, on);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, waiting]);
+  useEffect(() => {
+    if (!waiting) return;
+    if (stage === 'race' && caught >= pops) go();
+    if (stage === 'raceland' && down && caught >= pops) go();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, stage, caught, down, pops]);
+  // M-R421: 「ボタンを、押すんだゼ！」 when the cloud button is not pressed (after 3 s, then every 8 s)
+  const [nudged, setNudged] = useState(0);
+  useEffect(() => {
+    setNudged(0);
+    if (!waiting || stage !== 'skybtn' || !nudge) return;
+    const first = setTimeout(() => setNudged(1), SKY_NUDGE_FIRST_MS);
+    const again = setInterval(() => setNudged((n) => n + 1), SKY_NUDGE_FIRST_MS + SKY_NUDGE_EVERY_MS);
+    return () => (clearTimeout(first), clearInterval(again));
+  }, [waiting, stage, nudge]);
   // pop: once `pops` were popped and the last one has closed (or has stayed open a while)
   useEffect(() => {
     if (!waiting || stage !== 'pop' || popped < pops || inTheater) return;
@@ -153,7 +226,7 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, onFlag,
   }, [waiting, stage, landed, open, inTheater]);
   // play: ▶ → once `pops` have sung in the cypher, its view closes (the story goes on when it has closed)
   useEffect(() => {
-    if (!waiting || stage !== 'play' || !cypher) return;
+    if (!waiting || (stage !== 'play' && stage !== 'cypher') || !cypher) return;
     const t = setTimeout(() => setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'stop' })), cypherHeardMs(pops));
     return () => clearTimeout(t);
   }, [waiting, stage, cypher, pops]);
@@ -167,7 +240,7 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, onFlag,
     if (e === 'shut') setOpen(false);
     if (!waiting) return;
     if (e === 'play' && stage === 'play') setCypher(true);
-    if (e === 'played' && stage === 'play' && cypher) go();
+    if (e === 'played' && (stage === 'play' || stage === 'cypher') && cypher) go();
     if (e === 'sky' && stage === 'pinch') go();
     if (e === 'land' && stage === 'land') {
       if (planet === 'saturn') setLanded((n) => Math.max(n, 1));
@@ -208,6 +281,14 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, onFlag,
             ? open
               ? '〔シアターで観る〕を押してみよう'
               : 'タップしてみよう'
+            : waiting && stage === 'race' && count
+            ? `${count}　${Math.min(caught, pops)}/${pops}`
+            : waiting && stage === 'raceland'
+            ? !down
+              ? planet === 'saturn' ? '広場を選ぼう' : '大陸を選ぼう'
+              : count ? `${count}　${Math.min(caught, pops)}/${pops}` : null
+            : waiting && stage === 'skybtn' && nudge && nudged > 0
+            ? nudge
             : waiting && stage === 'land' && !artSky
             ? landed === 0
               ? '気になる広場をタップしよう'
@@ -217,7 +298,7 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, onFlag,
             : null;
   return (
     <div
-      className={`absolute inset-0 overflow-hidden bg-[#04050d] ${waiting ? 'z-[40]' : 'pointer-events-none z-[3]'}`}
+      className={`absolute inset-0 overflow-hidden bg-[#04050d] ${front ? 'z-[40]' : 'pointer-events-none z-[3]'}`}
       data-testid="story-saturn-home"
       data-planet-home="new"
       data-stage={stage}

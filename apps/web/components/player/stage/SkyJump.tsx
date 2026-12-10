@@ -1,8 +1,9 @@
 'use client';
 
+import { onSkyGate, skyGate, storyPlay } from '@/lib/onboarding/storyPlay';
 import { activeQualities, adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { HomePlanet, HomeWork } from '@obolo/shared';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { MAGIC_ROUND } from '@/components/player/controls';
 import { audioCtx } from '@/lib/onboarding/audio';
@@ -113,10 +114,14 @@ export function useSkyJump<P extends { id: string } = HomePerson>(o: {
   }, [can, o.active, o.planet, env]);
   const start = useCallback(() => {
     if (phase !== 'idle') return;
+    storyPlay('sky'); // M-R421: the first Saturn's story waits for this (nobody listens outside it)
     setPhase('lift');
   }, [phase]);
+  // M-R421: while the story plays the ride, the cloud button waits for its count, then glows (lib/onboarding/storyPlay)
+  const gate = useSyncExternalStore(onSkyGate, skyGate, () => null);
   const onLand = useCallback(
     (place: SkyPlace, works: HomeWork[]) => {
+      storyPlay('land');
       const r = landedPeople(o.planet, works, base);
       setLanded({ key: place.key, name: place.name, found: r.found });
       if (o.continues) {
@@ -141,7 +146,7 @@ export function useSkyJump<P extends { id: string } = HomePerson>(o: {
     can && (o.active || phase !== 'idle') && typeof document !== 'undefined'
       ? createPortal(
           <>
-            {phase === 'idle' && o.active && <SkyButton planet={o.planet} onPress={start} />}
+            {phase === 'idle' && o.active && gate !== 'hidden' && <SkyButton planet={o.planet} onPress={start} beckon={gate === 'beckon'} />}
             {phase !== 'idle' && env && (
               <SkyJumpLayer
                 planet={o.planet}
@@ -161,9 +166,11 @@ export function useSkyJump<P extends { id: string } = HomePerson>(o: {
 }
 
 /** the cloud button: the same on every ride (right edge, above the middle — clear of the top chips, the PiP and Bati) */
-export function SkyButton({ planet, onPress }: { planet: HomePlanet; onPress: () => void }) {
+export function SkyButton({ planet, onPress, beckon = false }: { planet: HomePlanet; onPress: () => void; /** M-R421: the story's spotlight — the screen dimmed but for the button, two rings, a finger, 「タップ！」 */ beckon?: boolean }) {
   const g = LIFT[planet].glow;
   return (
+    <>
+    {beckon && <SkySpotlight />}
     <button
       type="button"
       data-show-over=""
@@ -189,6 +196,37 @@ export function SkyButton({ planet, onPress }: { planet: HomePlanet; onPress: ()
       <span style={{ marginTop: 3, fontSize: 12, fontWeight: 800, color: '#fff', textShadow: '0 1px 3px rgba(0,0,0,.7)', letterSpacing: '.04em' }}>上空へ</span>
       <style>{`@keyframes skyjump-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@media (prefers-reduced-motion: reduce){[data-testid=sky-jump-button] span{animation:none!important}}`}</style>
     </button>
+    </>
+  );
+}
+
+/**
+ * M-R421 (D04-S003): the spotlight on the cloud button — black 55% over the screen but a ~45 px hole round the button,
+ * the button pulsing, two gold rings going out, a finger poking it from the left, 「タップ！」 under it. It takes every
+ * touch but the button's (the button sits above it).
+ */
+function SkySpotlight() {
+  const at = 'calc(100% - env(safe-area-inset-right) - 42px) 38%';
+  return (
+    <div
+      aria-hidden
+      data-testid="sky-spotlight"
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+      className="fixed inset-0"
+      style={{ zIndex: 1004, background: `radial-gradient(circle at ${at}, rgba(0,0,0,0) 0 44px, rgba(0,0,0,.55) 52px)` }}
+    >
+      {[0, 0.6].map((d) => (
+        <span key={d} className="absolute rounded-full" style={{ right: 'calc(env(safe-area-inset-right) + 10px)', top: 'calc(38% - 32px)', width: 64, height: 64, border: '2px solid rgba(255,214,120,.95)', animation: `skyspot-ring 1.4s ${d}s ease-out infinite` }} />
+      ))}
+      <span className="absolute text-[30px]" style={{ right: 'calc(env(safe-area-inset-right) + 80px)', top: 'calc(38% - 18px)', animation: 'skyspot-poke .6s ease-in-out infinite alternate' }}>
+        👉
+      </span>
+      <span className="absolute text-[13px] font-black text-white" style={{ right: 'calc(env(safe-area-inset-right) + 22px)', top: 'calc(38% + 40px)', textShadow: '0 1px 4px #000' }}>
+        タップ！
+      </span>
+      <style>{`@keyframes skyspot-ring{from{transform:scale(1);opacity:.95}to{transform:scale(2.2);opacity:0}}@keyframes skyspot-poke{from{transform:translateX(0)}to{transform:translateX(10px)}}[data-testid=sky-jump-button]{animation:skyspot-pulse .9s ease-in-out infinite}@keyframes skyspot-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}@media (prefers-reduced-motion: reduce){[data-testid=sky-spotlight] span,[data-testid=sky-jump-button]{animation:none!important}}`}</style>
+    </div>
   );
 }
 

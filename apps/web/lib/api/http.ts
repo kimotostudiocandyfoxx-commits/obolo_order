@@ -191,6 +191,9 @@ export class HttpApi implements Api {
   registerVoice(body: Parameters<Api['registerVoice']>[0]) {
     return this.req<Awaited<ReturnType<Api['registerVoice']>>>('POST', '/voice/register', body);
   }
+  voiceSeed(body: Parameters<Api['voiceSeed']>[0]) {
+    return this.req<Awaited<ReturnType<Api['voiceSeed']>>>('POST', '/voice/seed', body);
+  }
   getJob(id: string) {
     return this.req<Awaited<ReturnType<Api['getJob']>>>('GET', `/jobs/${id}`);
   }

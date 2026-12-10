@@ -18,7 +18,19 @@ import type { Step } from './script';
  */
 /** oshi (M-R401, days 4–6): the home with the oshi already on it (they cross the planets), behind the lines, never waiting */
 // M-R411 (client 2026-12-04): 'theater' — a work opened and watched in its maker's theater (Mars, D07-S003)
-export type HomeStage = 'empty' | 'oshi' | 'drop' | 'pop' | 'play' | 'pinch' | 'land' | 'theater';
+/**
+ * M-R421 / M-R429 / M-R431 (client 2026-12-09, story a1c383a6): the first visit's play, counted by the story only (the
+ * rides themselves unchanged; lib/onboarding/storyPlay):
+ *      cypher   ▶ starts by itself (no button) — once `pops` have sung, its view closes and it goes on
+ *      seat     the seat's show starts by itself (Jupiter's party, Mercury's parade) — it goes on after a while, the show
+ *               going on under the lines
+ *      race     the vehicle's ride (Saturn's race with its 3・2・1, Jupiter's flight, Mercury's cruise): the cloud button
+ *               is held back; once `pops` were caught it goes on (the ride keeps running under the lines)
+ *      skybtn   the cloud button glows in the spotlight, nothing else answers; its `nudge` line comes after 3 s, then
+ *               every 8 s; pressed → on
+ *      raceland the sky's map: 〔広場を選ぼう〕 → landed → `pops` caught there → on (the next black ends it)
+ */
+export type HomeStage = 'empty' | 'oshi' | 'drop' | 'pop' | 'play' | 'pinch' | 'land' | 'theater' | 'cypher' | 'seat' | 'race' | 'skybtn' | 'raceland';
 
 /** the steps that take a layer away (another picture over the whole screen) */
 const ENDS = new Set<Step['t']>(['still', 'video', 'film', 'bgvideo', 'loop', 'black', 'arrive', 'whiteout', 'mv', 'home', 'invitation', 'ticket', 'pause']);
@@ -48,16 +60,21 @@ export function layerAt(steps: readonly Step[], i: number, kind: 'homestage' | '
 }
 
 /** the Saturn home's stage at step `i` (null: the home is not up), and whether the story waits on it now */
-export function homeStageAt(steps: readonly Step[], i: number): { from: number; stage: HomeStage; waiting: boolean; pops?: number; planet?: StageHomePlanet } | null {
+export function homeStageAt(steps: readonly Step[], i: number): { from: number; stage: HomeStage; waiting: boolean; front: boolean; pops?: number; planet?: StageHomePlanet; nudge?: string; nudgeWho?: string; count?: string } | null {
   const l = layerAt(steps, i, 'homestage');
   if (!l) return null;
   const s = steps[l.at];
   const stage = s.t === 'homestage' ? s.stage : 'empty';
-  return { from: l.from, stage, waiting: l.at === i && stage !== 'empty' && stage !== 'oshi', pops: s.t === 'homestage' ? s.pops : undefined, planet: s.t === 'homestage' ? s.planet : undefined };
+  const h = s.t === 'homestage' ? s : null;
+  const waiting = l.at === i && stage !== 'empty' && stage !== 'oshi';
+  const now = steps[i];
+  // M-R421: a line said over the play keeps the home in front (touchable)
+  const front = waiting || (now?.t === 'say' && !!now.play);
+  return { from: l.from, stage, waiting, front, pops: h?.pops, planet: h?.planet, nudge: h?.nudge?.text, nudgeWho: h?.nudge?.who, count: h?.count };
 }
 
 /** the stages from which the oshi's kororins are on the home */
-export const HOME_HAS_OSHI: ReadonlySet<HomeStage> = new Set(['oshi', 'drop', 'pop', 'play', 'pinch', 'land', 'theater']);
+export const HOME_HAS_OSHI: ReadonlySet<HomeStage> = new Set(['oshi', 'drop', 'pop', 'play', 'pinch', 'land', 'theater', 'cypher', 'seat', 'race', 'skybtn', 'raceland']);
 /** M-R401: the planets whose story home is put up the same way (Saturn on day 3, then Jupiter, Mercury, Mars) */
 export type StageHomePlanet = 'saturn' | 'jupiter' | 'mercury' | 'mars' | 'venus' | 'pluto' | 'neptune' | 'uranus';
 /** the stages that may fly up to the sky (and stay there) */

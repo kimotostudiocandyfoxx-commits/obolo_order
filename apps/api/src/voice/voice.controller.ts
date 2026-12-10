@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Inject, Post, Query, Req, UseGuards } from '@nestjs/common';
-import { BatiSaysBody, BatiVoiceBody, LineVoiceNowBody, LineVoicesBody, RegisterVoiceBody, SpeakBody, TranscribeBody } from '@obolo/shared';
+import { BatiSaysBody, BatiVoiceBody, LineVoiceNowBody, LineVoicesBody, RegisterVoiceBody, SpeakBody, TranscribeBody, VoiceSeedBody, VoiceSeedCloneBody } from '@obolo/shared';
 import type { Request } from 'express';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { rateLimit } from '../common/rate-limit';
@@ -34,6 +34,22 @@ export class VoiceController {
   async register(@UserId() userId: string, @Body() body: unknown, @Req() req: Request) {
     await rateLimit(this.kv, `voice-reg:${userId}`, 10, 86400);
     return this.voice.register(userId, parseBody(RegisterVoiceBody, body), `${req.protocol}://${req.get('host')}`);
+  }
+
+  /** M-R456 (D04-S004 声のたね): one read card, kept as it is (first trip: recorded only) */
+  @Post('seed')
+  @HttpCode(200)
+  async seed(@UserId() userId: string, @Body() body: unknown, @Req() req: Request) {
+    await rateLimit(this.kv, `voice-seed:${userId}`, 60, 86400);
+    return this.voice.seedCard(userId, parseBody(VoiceSeedBody, body), `${req.protocol}://${req.get('host')}`);
+  }
+
+  /** M-R470: the voice clone from the kept cards, on ElevenLabs (after the first trip) */
+  @Post('seed/clone')
+  @HttpCode(200)
+  async seedClone(@UserId() userId: string, @Body() body: unknown) {
+    await rateLimit(this.kv, `voice-seed-clone:${userId}`, 3, 86400);
+    return this.voice.seedClone(userId, parseBody(VoiceSeedCloneBody, body).media);
   }
 
   /**

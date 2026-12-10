@@ -45,6 +45,7 @@ import { useStageScale } from './stage';
 import { countAsked, countDone } from '@/lib/player/loadCount';
 import { carried, isHandoff, saveOnHandoff } from '@/lib/player/skyJump';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
+import { storyPlay } from '@/lib/onboarding/storyPlay';
 import type { CypherPerson } from './CypherView';
 
 /**
@@ -712,6 +713,7 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
         e.enqueue(who);
         waitFor = { who, at: st.t };
         picked.push(who);
+        storyPlay('pick'); // M-R421: the first Saturn's story counts the catches (nobody listens outside it)
         if (!heardSet.has(who)) {
           heardSet.add(who);
           progress.current.heard = [...heardSet];
