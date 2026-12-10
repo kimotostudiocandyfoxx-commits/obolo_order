@@ -245,6 +245,7 @@ export function storyItems({
   expr,
   direct,
   people,
+  slow,
 }: {
   entries: StoryEntry[];
   gen: number;
@@ -256,6 +257,8 @@ export function storyItems({
   direct?: (e: StoryEntry) => DirectionOverride | undefined;
   /** who has which other views (the angled cuts need them) */
   people?: TalkPerson[];
+  /** M-R487 (the 88-yen stretch): this line's words come out slowly (every sentence at the slow pace) */
+  slow?: (e: Extract<StoryEntry, { kind: 'them' }>) => boolean;
 }): TalkItem[] {
   const out: TalkItem[] = [];
   for (const e of entries) {
@@ -275,7 +278,8 @@ export function storyItems({
     const words = storyWords(text(e));
     // the words' rules give each sentence its bubble (M-R243: shout, muse, whisper); a painted pose decides the face
     // for the whole line, and its motion comes with the first sentence
-    const beats = ruleBeats(words).map((b, k) => ({ ...b, ...(face ? { face } : {}), ...(k === 0 && motion ? { motion } : {}) }));
+    const slowly = !!slow?.(e);
+    const beats = ruleBeats(words).map((b, k) => ({ ...b, ...(face ? { face } : {}), ...(k === 0 && motion ? { motion } : {}), ...(slowly ? { in: 'slow' as const } : {}) }));
     out.push({
       id: `${gen}:${e.id}`,
       who: id,

@@ -7,13 +7,12 @@ import { RequireAuth } from '@/components/RequireAuth';
 import { getApi } from '@/lib/api';
 import { openManaGems, WALLET_CHANGED } from '@/components/ManaGemSheet';
 import { useAuth } from '@/lib/auth';
-import { canJoinEarly } from '@/lib/onboarding/joinFlags';
 import { MicCheckRow } from '@/components/mic/MicCheck';
 import { AccountData } from '@/components/settings/AccountData';
 
 /**
- * 〔設定〕 — for now the 〔毎月のマナ〕 part (M-R199 / M-R202): your mana, whether you are Obolo Order, and on days 3–7 of
- * the first journey 〔先にObolo Orderになる〕, which always plays SYS-S002 (the explanation) before the payment.
+ * 〔設定〕 — for now the 〔毎月のマナ〕 part (M-R199 / M-R202): your mana and whether you are Obolo Order. (M-R433, story
+ * a1c383a6: no 〔先にObolo Orderになる〕 any more — SYS-S002 went; Obolo Order is decided only at the Earth temple, D08-S003.)
  * P-BILL-4: 〔エクリプス（月¥88）〕 — the status and 〔支払い方法の変更・解約〕 (the Stripe Customer Portal).
  * M-R252 (the draft's section 4): 〔写真と声を消す〕, 〔作った物を消す〕〔会話を消す〕, 〔毎月のマナ〕→〔やめる〕, 〔利用規約〕〔プライバシーについて〕.
  */
@@ -40,8 +39,6 @@ function Settings() {
   }, []);
   if (!me) return null;
   const ordered = !!me.orderedAt;
-  // M-R274: from the end of day 4 (after Jupiter) to day 7 (day 8 decides it in the story itself)
-  const early = canJoinEarly(me);
   return (
     <main className="pt-safe pb-safe mx-auto min-h-svh max-w-md px-4 py-4">
       <header className="flex items-center gap-2">
@@ -58,11 +55,6 @@ function Settings() {
           <button onClick={openManaGems} className="mt-3 w-full rounded-full border border-sky-200/40 py-2.5 text-center text-[13px] text-sky-100">
             マナジェムを買う
           </button>
-        )}
-        {early && (
-          <Link href="/settings/order-early" className="mt-4 block rounded-full bg-gradient-to-b from-amber-300 to-orange-500 py-3 text-center text-[15px] font-black text-slate-950">
-            先にObolo Orderになる
-          </Link>
         )}
       </section>
       {ordered && <Eclipse />}

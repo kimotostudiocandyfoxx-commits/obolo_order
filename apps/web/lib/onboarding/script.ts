@@ -230,6 +230,11 @@ export type Step =
    * story (the voices duck it) for up to `s` seconds or until a later 'track' with src null. A missing file is silent.
    */
   | { t: 'track'; src: string | null; s?: number; duck?: number }
+  /**
+   * Story plan WP5 (D08-S002, M-R455・M-R462・M-R469(4)): the mana table over the talk — the magics that use mana (art /
+   * song / movie / book / game) with their mana now, and about how many of each 88 mana makes. open: false takes it away.
+   */
+  | { t: 'manatable'; open: boolean }
   /** A single button the visitor must press ("封を開く"). */
   | { t: 'action'; label: string }
   /**
@@ -649,6 +654,8 @@ export function bgmAt(steps: Step[], i: number): string | null {
   for (let k = Math.min(i, steps.length - 1); k >= 0; k--) {
     const s = steps[k];
     if (s.t === 'bgm') return s.track;
+    // the client's long track (M-R473) stands for the music from where it starts until a later music step
+    if (s.t === 'track') return s.src;
     // a motion before this step that brought its music in partway (`bgmAt`); the motion at `i` itself cues it when it plays
     if (s.t === 'video' && s.bgmAt && k < i) return s.bgmAt.track;
   }
