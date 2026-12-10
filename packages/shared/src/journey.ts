@@ -27,6 +27,13 @@ export const JOURNEY_LAST_DAY = 10;
 export const SKIPPED_DAYS: readonly number[] = [9, 10];
 /** the planets the fast-forward of day 8 (M-FAST) passes through: they count as visited once it is done */
 export const FAST_FORWARD_PLANETS = ['pluto', 'neptune', 'uranus'] as const;
+/**
+ * M-R461: the days whose end goes straight on to the next day, with no 24-hour wait — day 8 (the fast-forward; 9 and 10 play
+ * it too for an account already on them when it shipped) ends on the
+ * 10th night and the Earth temple (day 11) follows the same night. The client moves on at once (StoryDay).
+ */
+export const JOURNEY_STRAIGHT_ON: readonly number[] = [8, 9, 10];
+export const journeyStraightOn = (day: number): boolean => JOURNEY_STRAIGHT_ON.includes(day);
 export function nextJourneyDay(day: number): number {
   let d = day + 1;
   while (SKIPPED_DAYS.includes(d)) d++;

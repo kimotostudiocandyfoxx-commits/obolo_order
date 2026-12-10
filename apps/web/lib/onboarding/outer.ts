@@ -5,6 +5,7 @@ import { SEND_SCOPE_FLAGS } from '@obolo/shared';
 import { moonNight, onlyPlanet, projection, screenGone, sendSteps, TOLD, toWorkshop, unlessMine } from './workshop';
 import type { Speaker, Step } from './script';
 import { DAY8_LIGHT, DAY9_LIGHT, DAY10_LIGHT } from './days7to10';
+import { DAY8_FAST } from './fast';
 
 /**
  * The first journey's days 8–10 (story M-R341, 2026-11-27; handoff planets-08; script wip/P05m/c01.md, reordered as
@@ -581,12 +582,23 @@ export const DAY10_BEFORE_MR403: Step[] = afterSay(
 
 /** the days as played: the stills-version until the planet's switch is on */
 /** M-R403 (client 2026-12-03): days 8–10 in M-R401's shape — lib/onboarding/days7to10.ts */
-export const DAY8_NEW_HOME: Step[] = DAY8_LIGHT;
-export const DAY9_NEW_HOME: Step[] = DAY9_LIGHT;
-export const DAY10_NEW_HOME: Step[] = DAY10_LIGHT;
-export const DAY8: Step[] = planetHomeIsNew('pluto', PLANET_HOMES_ENV) ? DAY8_NEW_HOME : DAY8_BEFORE;
-export const DAY9: Step[] = planetHomeIsNew('neptune', PLANET_HOMES_ENV) ? DAY9_NEW_HOME : DAY9_BEFORE;
-export const DAY10: Step[] = planetHomeIsNew('uranus', PLANET_HOMES_ENV) ? DAY10_NEW_HOME : DAY10_BEFORE;
+/**
+ * M-R460 / M-R461 (story 2026-12-10, decision C): the first trip's days 8–10 are one day — the fast-forward (M-FAST,
+ * lib/onboarding/fast.ts), the same in both versions. Days 9 and 10 are skipped (SKIPPED_DAYS); an account already on
+ * one of them when this shipped plays the fast-forward too (it covers the rest of the three planets) and goes on to the
+ * Earth temple. The planets' own days of before (DAYn_LIGHT / DAYn_BEFORE) are kept for reference; their scenes, as the
+ * script now has them, are the first visits after joining (lib/onboarding/firstVisit.ts).
+ */
+export const DAY8_NEW_HOME: Step[] = DAY8_FAST;
+export const DAY9_NEW_HOME: Step[] = DAY8_FAST;
+export const DAY10_NEW_HOME: Step[] = DAY8_FAST;
+export const DAY8: Step[] = DAY8_FAST;
+export const DAY9: Step[] = DAY8_FAST;
+export const DAY10: Step[] = DAY8_FAST;
+/** the planets' first-trip days of before (until M-R460), by planet-switch state — tests and references only */
+export const DAY8_OLD: Step[] = planetHomeIsNew('pluto', PLANET_HOMES_ENV) ? DAY8_LIGHT : DAY8_BEFORE;
+export const DAY9_OLD: Step[] = planetHomeIsNew('neptune', PLANET_HOMES_ENV) ? DAY9_LIGHT : DAY9_BEFORE;
+export const DAY10_OLD: Step[] = planetHomeIsNew('uranus', PLANET_HOMES_ENV) ? DAY10_LIGHT : DAY10_BEFORE;
 
 // M-END-S001 lives in mend.ts (story plan WP0: the end has its own owner)
 export { M_END } from './mend';

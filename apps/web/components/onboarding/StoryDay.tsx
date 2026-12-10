@@ -2,7 +2,7 @@
 
 import { kimorinStarOf } from '@/lib/story/kimorinStar';
 import { batiLineVoiceOf } from '@/lib/onboarding/batiLine';
-import { D02_SKIPPED_KEY, JOURNEY_PAYMENT, MAKE_COST, type MvPoseSet } from '@obolo/shared';
+import { D02_SKIPPED_KEY, JOURNEY_PAYMENT, journeyStraightOn, MAKE_COST, type MvPoseSet } from '@obolo/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { StoryVars } from '@/lib/onboarding/script';
 import { StoryPlayer, type StoryProgress } from '@/components/onboarding/StoryPlayer';
@@ -113,7 +113,8 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
             clearDay(day, me.id);
             clearLookDraft();
             // the Eclipse day ends as an ORDER: no 24-hour wait after it
-            setMe(day === JOURNEY_PAYMENT ? await getApi().advanceJourney(true).catch(() => done) : done);
+            // M-R461: the fast-forward's 10th night goes on to the Earth temple at once (journeyStraightOn) — no wait either
+            setMe(day === JOURNEY_PAYMENT || journeyStraightOn(day) ? await getApi().advanceJourney(true).catch(() => done) : done);
             return;
           } catch {
             await new Promise((r) => setTimeout(r, 2000 * (k + 1)));

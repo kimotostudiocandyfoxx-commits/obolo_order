@@ -16,7 +16,8 @@ describe('M-R387: {bati} learns one magic on each planet', () => {
     // M-R403: days 7–10 the same way
     7: '、、、声と、曲を、混ぜて、届ける魔法だ。', 8: '、、、言葉を、、、一冊の物語に、変える魔法だ。', 9: '、、、絵と、曲と、声を、、、遊べる物に、変える魔法だ。', 10: '、、、絵を、、、手に取れる物の形に、変える魔法だ。' };
   const ONE_LINE = new Set([6, 7]);
-  for (const m of MAGICS.filter((x) => x.day >= 4 && x.day <= 10)) {
+  // M-R460: days 8–10 are the fast-forward (the magics are learned in it, unseen); their first visits learn nothing
+  for (const m of MAGICS.filter((x) => x.day >= 4 && x.day <= 7)) {
     it(`day ${m.day} (M-R401 / M-R403): 『${m.name}』 in {bati}'s chat, right after it opens`, () => {
       const steps = STORIES_NEW_HOMES[m.day].steps;
       const room = steps.findIndex((s) => s.t === 'chatroom');

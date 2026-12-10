@@ -238,6 +238,11 @@ export type Step =
   /** story plan WP3 (M-R478, D07-S007): the spellbook opens by itself on its golden, unreadable last page (GoldenPage, big) — `open: false` closes it */
   | { t: 'golden'; open: boolean }
   /**
+   * Story plan WP4 (M-R460, M-FAST-S002): the fast-forward through Pluto, Neptune and Uranus — plays by itself (no taps,
+   * no skip; components/story/FastForward, cuts in lib/onboarding/fast.ts), then the story goes on.
+   */
+  | { t: 'fast' }
+  /**
    * Story plan WP5 (D08-S002, M-R455・M-R462・M-R469(4)): the mana table over the talk — the magics that use mana (art /
    * song / movie / book / game) with their mana now, and about how many of each 88 mana makes. open: false takes it away.
    */
