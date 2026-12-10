@@ -39,7 +39,7 @@ export const FIX_WORDS = {
   keyboard: 'キーボードで打つ',
   more: 'もっと候補',
   asking: 'さがし中…',
-  aiFix: 'AIでなおす',
+  aiFix: 'まほうでなおす',
   aiFixing: 'なおし中…',
   noMore: 'ほかの候補は、見つからなかったよ',
   review: '光ってる所をタップすると、もとにもどるよ',
