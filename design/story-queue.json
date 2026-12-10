@@ -1013,6 +1013,26 @@
     "apps/web/public/onboarding/obolon.webp"
    ],
    "prompt": "Exactly the same scene, colors, light, floor and colossal thick tree of white-gold light as the first reference, seen from very far away. Remove the black sphere from the upper part of the tree: there is nothing in the branches. Instead, the total eclipse happens low, at the ROOT of the tree on the horizon: the small perfectly round pitch-black sphere (the round black character from the second reference, eyes closed, small because far away) floats at the very base of the trunk where the light is brightest, covering that core of light, so a brilliant golden ring of light glows around it like a total solar eclipse, with radiant golden rays spreading up the trunk and across the floor. Golden light particles fall slowly like snow. In the very bottom center foreground, two extremely tiny figures seen from behind stand side by side looking toward the distant eclipse at the root of the tree: an ordinary young person (simple neutral human silhouette in casual clothes, no visible face) and a small figure in a deep red hooded robe with pointed white fox ears; each about one thirtieth of the frame height, with soft reflections on the mirror floor. No black ball near them. Divine, warm, emotional, sacred, overwhelming scale, cinematic anime film background art, painterly, vertical 9:16. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "kimorin-deadpan",
+   "size": "1152x2048",
+   "n": 3,
+   "refs": [
+    "design/story/refs/kimorin-g.jpg",
+    "design/story/out/bg-earth-k-2.jpg"
+   ],
+   "prompt": "Exactly the same character as the first reference (same white fox-like mascot head with blue ear insides, round black sunglasses, blue swirl cheek marks, blue three-leaf mark on the forehead, deep red velvet hooded robe with embroidered trim, blue gem brooch with blue tassels, white and black feathered tails), same art style. Background: the dark black-and-gold Earth temple hall from the second reference, softly blurred. Close-up from the chest up, facing the camera straight on. A completely deadpan, expressionless straight face right after a shock: mouth reduced to a tiny flat straight line, face frozen and blank, ears perfectly still, no tears, no sweat, no shading lines, just an empty stare through the sunglasses. Comedic silence. Cinematic anime film still, vertical 9:16. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "kimorin-collapse",
+   "size": "1152x2048",
+   "n": 3,
+   "refs": [
+    "design/story/refs/kimorin-g.jpg",
+    "design/story/out/bg-earth-k-2.jpg"
+   ],
+   "prompt": "Exactly the same character as the first reference (same white fox-like mascot head with blue ear insides, round black sunglasses, blue swirl cheek marks, blue three-leaf mark on the forehead, deep red velvet hooded robe with embroidered trim, blue gem brooch with blue tassels, white and black feathered tails), same art style. Background: the dark black-and-gold Earth temple hall from the second reference, softly blurred. Full body, three-quarter side view, small in the lower middle of the frame on the polished dark temple floor: the character has collapsed to its knees, both white gloved hands flat on the floor, head hanging down low, staring at the floor in comedic despair, hood drooping, tails limp on the floor, its faint reflection on the polished floor. A dramatic dim spotlight from above, the rest of the hall dark. Comedic anime despair pose. Cinematic anime film still, vertical 9:16. Absolutely no text, letters, logos or watermark."
   }
  ],
  "run": 1
