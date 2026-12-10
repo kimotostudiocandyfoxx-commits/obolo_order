@@ -24,87 +24,117 @@ const secondOn = (mine: string, kind: string): Step[] => {
 };
 
 // ───────────────────────────── day 7: Venus ─────────────────────────────
+/**
+ * Story plan WP3 (script a1c383a6, P04/c01v.md; M-R431 / M-R432 / M-R435 / M-R437 / M-R458 / M-R469): the morning — KIMORIN
+ * says OBOLON's 「説明するより、見た方が早い。」 and 「よし、ロケットに乗れ。」 with him, word for word (OBOLON・KIMORIN, a
+ * joint line). On Venus he dubs the three gorillas the same way (ボスG・KIMORIN …); the first radio station is ボスGたち's
+ * own (M-R437; MIKIE⭐︎DRILL's show and her lines are gone). {bati}'s chat: the ラジオ魔法 (OBOLON's one line + the caption),
+ * the DJ booth comes down (the atelier's radio card opens the Moon DJ booth: components/dj/MoonDjBooth) — the song's intro
+ * by mic, the song with the pads, the 錬成陣. No mana for radio; 〔作り直す〕 once (M-R469).
+ */
 export const DAY7_LIGHT: Step[] = [
-  // D07V-S001 月の朝
+  // D07V-S001 月の朝／ラジオ雲
   ...morning('D07V-S001', 7),
-  say('KIMORIN', 'おはようございます、{name}さん。……ゆうべは、ムービーの夢を見ました。主役は、私でした。'),
-  say('OBOLON', '、、、今日は、金星だ。'),
-  say('KIMORIN', '金星。……大根の皇帝に、冠のカバに、祖母。次は、きっと、女王様です。'),
-  say('OBOLON', '、、、金星へ、遊びに行け。'),
+  say('KIMORIN', 'おはようございます、{name}さん。'),
+  say('OBOLON', '、、、来たな。今日行く惑星は、ラジオ雲が浮かぶ、金星だ。'),
+  say('KIMORIN', 'ラジオ雲？'),
+  say('OBOLON・KIMORIN', '、、、説明するより、見た方が早い。'), // KIMORINが、OBOLONに、ぴったり声をかぶせる
+  say('OBOLON・KIMORIN', '、、、よし、ロケットに乗れ。'), // これも、そのまま、かぶせる（M-R458）
   { t: 'action', label: 'ロケットで金星へ' },
 
-  // D07V-S002 金星へ／ボスGたち
+  // D07V-S002 金星へ／ボスGたち／ラジオ雲
   ...liftOff('D07V-S002'),
-  { t: 'still', image: 's/rocket-venus' },
+  { t: 'still', image: 's/rocket-venus' }, // ロケットの窓の外に、金色にかすむ金星
   { t: 'se', sound: 'whoosh' },
-  // 到着カット：金色にかすむ金星。星ぜんたいが大きなスピーカーのように脈打つ。金色の雲に、まるいガラスの放送ブース
+  // 到着カット：星ぜんたいが大きなスピーカーのように脈打つ。金色の雲に、まるいガラスの放送ブース
   { t: 'arrive', image: 's/arr-venus', caption: '金星に着いた' },
   { t: 'bgm', track: 'venus' },
-  // 金星のホーム：金色の雲の上を、光る電波の輪が漂う。輪の真ん中に、これまでの推したち
+  // いちばん大きなブースの前に、ゴリラが三人。ここから、KIMORINが、ゴリラたちの台詞に、一語一句、ぴったり声をかぶせる
+  { t: 'still', image: 's/bg-venus-a-1', fade: 0.8 },
+  { t: 'sprite', image: ['hatg', 'bossg', 'longg', 'kimorin-sun'] },
+  say('ボスG・KIMORIN', 'ラジオ雲が浮かぶ、金星へようこそ。'),
+  say('ボスG・KIMORIN', '俺の名前は、ボスG。'),
+  say('ロングG・KIMORIN', '俺の名前は、ロングG。'),
+  say('ハットG・KIMORIN', '俺の名前は、ハットG。'),
+  say('ボスG・KIMORIN', '会ったのも、何かの縁だ。よかったら、俺たちを推してくれ。'),
+  say('ボスG', '、、、、、。'),
+  // 金星のホーム：ラジオ雲（放送ブースをのせた小さな雲）が漂う。中に、これまでの推したちとダチ
+  { t: 'sprite', image: null },
   { t: 'homestage', planet: 'venus', stage: 'oshi' },
-  // client 2026-12-03: the residents' welcome and tap talk cut (ボスG・ハットG・ロングG) — straight to touching
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: 'ボスG、ハットG、ロングGが、推しになった', bond: true },
-  // テロップ：タップしてみよう → MIKIE⭐︎DRILLの電波の輪が光る。タップすると、輪から番組の声が流れだす（作品そのもの）
-  { t: 'homestage', planet: 'venus', stage: 'pop', pops: 1 },
+  // ボスGたちのラジオ雲が光る → 番組と〔ボスGたちのラジオ局へ行く〕〔とじる〕→ ラジオ局で番組が流れる → 〔←〕でホームへ。
+  // 2つタップするまで、先へ進まない
+  { t: 'homestage', planet: 'venus', stage: 'pop', pops: 2 },
   set('f_d07v_touched'),
-  // M-R407: MIKIE⭐︎DRILL is a ダチ (her show stays as a ダチ's work); her voice short and deadpan, as in the drama
-  say('MIKIE⭐︎DRILL', '……こんばんは。MIKIE⭐︎DRILL。'),
-  say('MIKIE⭐︎DRILL', '……今夜も、ドリル。'),
-  // テロップ：2本の指で、つまんでみよう → 雲の海の放送局 → 放送局に降りると、知らない誰かの番組
+  // 左手前のラジオのいすが光る（光の輪だけ）。ショータイム（ダイヤル）と金星サーフィンは、物語の中ではまだ開けない（WP3: no
+  // seat / surf stage yet on the story's home) — the lines stay, then the sky and a station
+  say('ボスG', 'そこのいすに座ったら、ショータイムだ。'),
+  set('f_d07v_showtime'),
+  say('ボスG・ハットG・ロングG', '金星サーフィンだ。'),
   { t: 'homestage', planet: 'venus', stage: 'pinch' },
   { t: 'homestage', planet: 'venus', stage: 'land' },
   set('f_d07v_sky'),
+  // 2つ集めると、ゆっくりブラックアウト → 夕方の金星のホーム（会話の画面）
+  { t: 'bgm', track: null, fade: 1.2 },
+  { t: 'black', fade: 1.2 },
+  { t: 'still', image: 's/bg-venus-a-1', fade: 1 },
+  { t: 'bgm', track: 'venus' },
   { t: 'sprite', image: 'kimorin-sun' },
-  say('KIMORIN', '……私も、しゃべってみたくなりました。'),
+  say('KIMORIN', '……私も、番組を、持つべきですね。'),
+  // {bati}のワープで、一瞬で月の神殿へ（M-R422）
   ...toMoon,
 
-  // D07V-S003 {bati}とのチャットで、はじめての番組（ラジオ魔法はマナを使わない）
+  // D07V-S003 {bati}とのチャットで、はじめての番組（ラジオ魔法はマナを使わない。錬成陣は出す：M-R469(4)）
   ...chat('D07V-S003'),
-  ...learnMagic('radio', ['、、、声と、曲を、混ぜて、届ける魔法だ。']),
+  // M-R469(10): OBOLONの説明の一言＋テロップ（スペルブックの6ページ目に、金色に印字されていく）
+  { t: 'se', sound: 'sparkle' },
+  { t: 'spellbook', learn: 'radio' },
+  say('OBOLON', '、、、声と、曲を、混ぜて、届ける魔法だ。'),
+  { t: 'caption', text: '{bati}が『ラジオ魔法』を覚えた' },
   // 曲がある人（Bluenaの曲の棚に1曲でも）／ない人
   { t: 'branch', key: 'd5.f_d06_bluena_save', cases: { true: 'd7v-song' }, otherwise: 'd7v-nosong' },
   { t: 'label', id: 'd7v-song' },
-  say('バティ', '{name}の番組、作ろう！　どの曲、かける？'), // チャットに、Bluenaの曲がカードで並ぶ（{name}の曲がいちばん前）
+  say('バティ', '{name}の番組、作ろう！　水星で作った曲を、紹介して、流そう！'), // チャットに、水星で作った曲のカード
   set('f_d07v_song', 'own'),
-  { t: 'goto', id: 'd7v-talk' },
+  { t: 'goto', id: 'd7v-booth' },
   { t: 'label', id: 'd7v-nosong' },
-  say('バティ', '{name}の番組、作ろう！　曲は、ボクが選んでおくね！'),
+  say('バティ', '{name}の番組、作ろう！　曲は、ボクが選んでおくね！'), // {bati}がおまかせで選んだ短い曲のカード
   set('f_d07v_song', 'auto'),
-  { t: 'label', id: 'd7v-talk' },
-  say('バティ', 'じゃあ、マイクで、しゃべって！　しゃべり終わったら、曲をかけるよ！'),
+  { t: 'label', id: 'd7v-booth' },
+  // 光の柱から、DJブースが、チャットの画面の下に、すうっと降りてくる（ターンテーブルとサンプラーのパッド）
+  { t: 'se', sound: 'gem-hum' },
+  { t: 'caption', text: 'DJブースが届いた' },
   {
     t: 'atelier',
     autoFirst: true,
-    kind: 'radio', // 〔マイク〕で話す（〔曲だけにする〕〔文字で答える〕）→ 番組のカード〔このまま〕〔録り直す〕
+    // 曲の紹介（マイクでひとこと／〔曲名だけ読んでもらう〕）→ 曲（好きな所でパッド）→ 錬成陣 → 番組のカード〔このまま〕〔作り直す（1回だけ）〕
+    kind: 'radio',
     lines: [
+      { t: 'say', who: 'バティ', text: 'じゃあ、まず、曲の紹介！　マイクを押して、ひとこと、しゃべって！' },
+      { t: 'say', who: 'バティ', text: '思いつかなかったら、『次の曲は、〇〇です。』だけでも、ばっちりだよ！' },
+      { t: 'say', who: 'バティ', text: 'いいね！　じゃあ、曲、いくよ！　好きな所で、パッドを押してみて！' },
+      { t: 'say', who: 'バティ', text: '曲紹介は、ここに残しておくね！' }, // 〔やめる〕：曲紹介のあとに戻る
       { t: 'say', who: 'バティ', text: '〈スペル〉——ここに、こえを。' },
-      { t: 'say', who: 'OBOLON', text: '、、、最初に聴くのは、作った者だ。' },
-      { t: 'say', who: 'バティ', text: '何回でも、いいよ！' },
+      { t: 'say', who: 'バティ', text: 'もう一回、いこう！' }, // 〔作り直す〕：曲紹介からやり直す
       { t: 'say', who: 'バティ', text: '電波が、ちょっと乱れちゃった……。もう1回やる？' },
     ],
   },
   ...secondOn('マイラジオ局', '番組'),
-  // M-R401 / M-R403: made / none comes from the making itself (atelierReport); nothing made → no flight
+  // made / none comes from the making itself (atelierReport); nothing made → no flight
   { t: 'branch', key: 'f_d07v_show', cases: { none: 'd7v-noflight' }, otherwise: 'd7v-made' },
   { t: 'label', id: 'd7v-made' },
-  { t: 'branch', key: 'f_d07v_voice', cases: { songonly: 'd7v-made-plain', text: 'd7v-made-plain' }, otherwise: 'd7v-made-voice' },
-  { t: 'label', id: 'd7v-made-voice' },
-  say('バティ', 'できたー！　{name}の声、ラジオっぽい！'),
-  { t: 'goto', id: 'd7v-fly' },
-  { t: 'label', id: 'd7v-made-plain' },
-  say('バティ', 'できたー！　{name}の番組だよ！'),
-  { t: 'label', id: 'd7v-fly' },
-  // はじめての番組は、ひとりでに金星へ：カードが小さなラジオになって画面の上へ。まわりに電波の輪
-  say('バティ', '金星に、飛ばすよ！'),
+  say('バティ', 'できたー！　金星に、飛ばすよ！'),
+  // 番組のカードが、小さなラジオになって、画面の上へ。まわりに、電波の輪
   { t: 'se', sound: 'whoosh' },
-  { t: 'spark', image: 's/fly-radio' }, // the first work flying off to 金星 (client 2026-12-03)
+  { t: 'spark', image: 's/fly-radio' },
   say('OBOLON', '、、、無事に、金星へ、飛んだな。'),
   { t: 'label', id: 'd7v-noflight' },
 
   // D07V-S004 大広間で締める
   ...toHall('D07V-S004'),
-  { t: 'branch', key: 'f_d07v_voice', cases: { songonly: 'd7v-plain', text: 'd7v-plain' }, otherwise: 'd7v-voice' },
+  // 曲名だけ読んでもらった人（f_d07v_voice = readname；前の songonly / text も同じ）／声で話した人
+  { t: 'branch', key: 'f_d07v_voice', cases: { readname: 'd7v-plain', songonly: 'd7v-plain', text: 'd7v-plain' }, otherwise: 'd7v-voice' },
   { t: 'label', id: 'd7v-voice' },
   say('KIMORIN', '{name}さんの番組、聴きました。……いい声ですね。私の、次くらいに。'),
   say('OBOLON', '、、、声は、、、いちばん、まっすぐ、届く。'),
@@ -116,9 +146,8 @@ export const DAY7_LIGHT: Step[] = [
   say('KIMORIN', '私は、まだ、番組の名前しか、決まっていません。『天才の時間』です。'),
   say('OBOLON', '、、、明日は、冥王星だ。いちばん遠くて、暗い星だ。'),
   say('KIMORIN', '……暗い星。……懐中電灯を、持っていきます。'),
-  // {bati}の光の体が、きのうより、また少し透けている（f_join_early=early の人には出さない）
   set('f_d07v_done'),
-  ...countdown, // M-R418 (2026-12-08): 〔待ちきれない〕で飛ばせる（飛ばせないのは3日目と6日目の終わりだけ）
+  ...countdown, // 〔待ちきれない〕で飛ばせる（M-R418）
 ];
 
 /** the making screens of the days after joining, used for the first book / game / goods in {bati}'s chat (M-R403) */

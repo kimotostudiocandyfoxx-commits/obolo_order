@@ -8,7 +8,7 @@ import type { Step } from './script';
 import { STORIES } from './stories';
 import { NEW_PLANET_TEXT, clockText } from '@/components/onboarding/NewPlanetClock';
 
-const at = (d: Step[], f: (s: Step) => boolean) => d.findIndex(f);
+const at = (d: Step[], f: (s: Step, k: number) => boolean) => d.findIndex(f);
 const says = (d: Step[]) => d.flatMap((s) => (s.t === 'say' ? [s.text] : []));
 const sets = (d: Step[]) => d.flatMap((s) => (s.t === 'set' ? [`${s.key}=${s.value}`] : []));
 

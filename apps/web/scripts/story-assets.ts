@@ -14,7 +14,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { check, type Scene } from '../lib/story/parse';
+import { check, jointSpeakers, type Scene } from '../lib/story/parse';
 import { CAST } from '../lib/story/cast';
 import { castSheets, idOf, placeSheets, type CastSheet, type PlaceSheet } from '../lib/story/sheets';
 import { PRESETS, presetFor } from '../lib/story/sfx';
@@ -34,7 +34,9 @@ const scenes: Scene[] = idx.parts.flatMap((p) => json<Scene[]>(join(STORY, `${p}
 const r = check(scenes, CAST.map((c) => c.name));
 const uses = new Map<string, number>(r.unknownSpeakers);
 for (const s of scenes)
-  for (const l of JSON.stringify(s.lines).matchAll(/"k":"say","who":"([^"]+)"/g)) if (CAST.some((c) => c.name === l[1])) uses.set(l[1], (uses.get(l[1]) ?? 0) + 1);
+  for (const l of JSON.stringify(s.lines).matchAll(/"k":"say","who":"([^"]+)"/g))
+    // a joint line (ボスG・KIMORIN「…」) counts for each of its speakers
+    for (const who of jointSpeakers(l[1])) if (CAST.some((c) => c.name === who)) uses.set(who, (uses.get(who) ?? 0) + 1);
 
 const castSheet: CastSheet[] = sheetsDir ? castSheets(read(join(sheetsDir, 'cast.md'))) : [];
 const placeSheet: PlaceSheet[] = sheetsDir ? placeSheets(read(join(sheetsDir, 'places.md'))) : [];

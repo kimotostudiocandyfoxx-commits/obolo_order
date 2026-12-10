@@ -32,7 +32,7 @@ export const SYS004: Step[] = [
   { t: 'still', image: 's/gh-gem-kimorin-c', fade: 0.3 },
   { t: 'se', sound: 'gem-hum' },
   { t: 'say', who: 'KIMORIN', text: '……私の、マナジェムも。' },
-  { t: 'say', who: 'KIMORIN', text: '……母が、贈っていたのですね。' },
+  { t: 'say', who: 'KIMORIN', text: '……やはり、母でしたか。' },
   // マナジェムの中の光が、ゆっくり揺れる。KIMORINの丸いサングラスに、その光が小さく映る
   { t: 'say', who: 'KIMORIN', text: '……母が、私に……。' },
   // しばらく、だれも、何も言わない

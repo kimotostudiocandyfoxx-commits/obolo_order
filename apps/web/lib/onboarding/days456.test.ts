@@ -15,7 +15,7 @@ describe('M-R401 (client 2026-12-03): days 4–6 — Jupiter, Mercury, Mars as o
   const days: [number, Step[], Step[], string, string, string[]][] = [
     [4, DAY4_LIGHT, DAY4_NEW_HOME, 'jupiter', '大根カイザーが、推しになった', ['D05-S001', 'D05-S002', 'D05-S005', 'D05-S007', 'D05-S009']],
     [5, DAY5_LIGHT, DAY5_NEW_HOME, 'mercury', 'フリージーが、推しになった', ['D06-S001', 'D06-S002', 'D06-S005', 'D06-S006', 'D06-S008']],
-    [6, DAY6_LIGHT, DAY6_NEW_HOME, 'mars', 'ヒポキン、MISAKO⭐︎が、推しになった', ['D07-S002', 'D07-S003', 'D07-S004', 'D07-S007']],
+    [6, DAY6_LIGHT, DAY6_NEW_HOME, 'mars', 'ヒポキンが、推しになった', ['D07-S002', 'D07-S003', 'D07-S004', 'D07-S007']],
   ];
   for (const [day, light, now, planet, bond, ids] of days) {
     it(`day ${day}: plays as the new-home day, its scenes in order, every jump lands, it ends`, () => {
@@ -36,9 +36,10 @@ describe('M-R401 (client 2026-12-03): days 4–6 — Jupiter, Mercury, Mars as o
       expect(sets(light)).toContain(`f_d0${day + 1}_done`);
     });
   }
-  it('day 4 gives the spellbook, day 5 Bluena, day 6 the compass and KIMORIN⭐︎', () => {
+  it('day 4 gives the spellbook, day 5 Bluena, day 6 the compass, KIMORIN’s movie and the golden page (no star: M-R471)', () => {
     expect(sets(DAY4_LIGHT)).toContain('f_spellbook');
     expect(sets(DAY5_LIGHT)).toContain('f_bluena');
-    expect(sets(DAY6_LIGHT)).toEqual(expect.arrayContaining(['f_compass', 'f_d07_kimorin_star']));
+    expect(sets(DAY6_LIGHT)).toEqual(expect.arrayContaining(['f_compass', 'f_d07_kimorin_mv', 'f_d07_golden']));
+    expect(sets(DAY6_LIGHT)).not.toContain('f_d07_kimorin_star');
   });
 });

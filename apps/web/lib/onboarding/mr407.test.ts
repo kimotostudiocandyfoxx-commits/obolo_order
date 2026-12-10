@@ -48,18 +48,15 @@ describe('M-R407 (client 2026-12-04)', () => {
     expect(mikie.some((s) => s.t === 'dachivoice')).toBe(true);
   });
 
-  it('3. Mars: MISAKO⭐︎ names KIMORIN⭐︎; the flags are misako', () => {
+  it('3. Mars (M-R435, was MISAKO⭐︎): ヒポキン is the resident, the theater teaches with his movie; no star naming', () => {
     const d6 = STORIES[6].steps;
-    expect(says(d6, 'MISAKO⭐︎')).toContain('KIMORIN⭐︎。ほら、売れそうになった。');
+    expect(says(d6, 'MISAKO⭐︎')).toEqual([]);
     expect(says(d6, 'MIKIE⭐︎DRILL')).toEqual([]);
-    // M-R411: the town screens show only the chorus; the whole MV is watched in her theater (f_d07_misako_mv is set by the
-    // theater when it is watched to its end — StorySaturnHome / Theater)
-    expect(d6.some((s) => s.t === 'set' && s.key === 'f_d07_misako_sabi')).toBe(true);
-    expect(d6.some((s) => s.t === 'song' && s.id === 'misako' && s.sabi)).toBe(true);
+    expect(says(d6, 'ヒポキン')).toContain('私は、ヒポキンだ。');
+    expect(d6.some((s) => s.t === 'song')).toBe(false);
     expect(d6.some((s) => s.t === 'homestage' && s.planet === 'mars' && s.stage === 'theater')).toBe(true);
     expect(d6.some((s) => s.t === 'set' && s.key === 'f_d07_theater')).toBe(true);
-    expect(says(d6, '？？？')).toEqual(['……続きは、あなたのシアターで。']);
-    expect(d6.some((s) => s.t === 'set' && /mikie/.test(s.key))).toBe(false);
+    expect(d6.some((s) => s.t === 'set' && /mikie|misako|kimorin_star/.test(s.key))).toBe(false);
   });
 
   it('4. Mercury (M-R435): no feat. KIMORIN any more — KIMORIN gives {name} a song of hers at the night great hall', () => {
@@ -69,6 +66,10 @@ describe('M-R407 (client 2026-12-04)', () => {
     const gift = d5.findIndex((s) => s.t === 'say' && s.text === '{name}さん。水星で、とてもいい曲を見つけたので、プレゼントします。');
     expect(gift).toBeGreaterThan(d5.findIndex((s) => s.t === 'scene' && s.id === 'D06-S008'));
     expect(d5.some((s) => s.t === 'set' && s.key === 'f_d06_kimorin_song')).toBe(true);
+    // story plan WP3 (script a1c383a6): feat. KIMORIN is gone — day 6's morning never hands it over
+    const d6 = STORIES[6].steps;
+    const morning = walk(d6, 0, { 'd5.f_d06_feat_kimorin': 'asked' }, (s) => s.t === 'action');
+    expect(says(morning, 'KIMORIN')).not.toContain('……できました。');
   });
 
   it('5. the movie: 2–3 plans from the mutter / the art / the lyrics (at least two with nothing), はじまり and おわり', () => {
@@ -99,12 +100,12 @@ describe('M-R407 (client 2026-12-04)', () => {
     expect(lyricsSeed('[Verse] 星をつないで').story_seed).toContain('星をつないで');
   });
 
-  it('6. the joining (D08-S011): obolo is a festival; MIKIE⭐︎DRILL a little; M-END no longer stops at 「oboloとは、、、」', () => {
+  it('6. the joining (D08-S011): story a1c383a6 (M-R465) — OBOLON\'s three lines only; obolo, MIKIE⭐︎DRILL and MISAKO⭐︎ are not told here any more', () => {
     const d11 = STORIES[11].steps;
-    expect(says(d11, 'OBOLON')).toContain('、、、oboloは、、、ここで作った者たちが、集まる祭りだ。');
-    expect(says(d11, 'MIKIE⭐︎DRILL')).toEqual(['……私は、探してる。作る人を。', '……{name}。また、話す。']);
-    for (const k of ['f_obolo_told', 'f_mikie_reveal']) expect(d11.some((s) => s.t === 'set' && s.key === k), k).toBe(true);
+    expect(says(d11, 'OBOLON')).toEqual(expect.arrayContaining(['、、、今を、感じる。', '、、、自分を、感じる。', '、、、宇宙を、感じる。']));
+    expect(says(d11, 'MIKIE⭐︎DRILL')).toEqual([]);
+    for (const k of ['f_obolo_told', 'f_mikie_reveal', 'f_misako_dachi']) expect(d11.some((s) => s.t === 'set' && s.key === k), k).toBe(false);
+    expect(d11.some((s) => s.t === 'set' && s.key === 'f_eclipse_done')).toBe(true);
     expect(says(d11, 'OBOLON')).not.toContain('、、、oboloとは、、、');
-    expect(says(d11, 'KIMORIN')).toContain('……祭りが、開く日まで。調査は、続けます。');
   });
 });

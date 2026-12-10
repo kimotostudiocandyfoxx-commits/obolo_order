@@ -1,5 +1,5 @@
 {
- "made": "2026-12-10T08:28:38.207Z",
+ "made": "2026-12-10T08:44:07.755Z",
  "sheets": {
   "cast": 0,
   "places": 0
@@ -260,7 +260,7 @@
   {
    "name": "KIMORIN",
    "id": "kimorin",
-   "uses": 230,
+   "uses": 232,
    "aliases": [],
    "status": "ready",
    "sprite": "/onboarding/kimorin-1.webp",
@@ -272,7 +272,7 @@
   {
    "name": "OBOLON",
    "id": "obolon",
-   "uses": 178,
+   "uses": 180,
    "aliases": [],
    "status": "ready",
    "sprite": "/onboarding/obolon.webp",
@@ -354,6 +354,18 @@
    "sheet": null
   },
   {
+   "name": "ボスG",
+   "id": "c-1hwam1f",
+   "uses": 6,
+   "aliases": [],
+   "status": "ready",
+   "sprite": "/onboarding/bossg.webp",
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
    "name": "MIKIE⭐︎DRILL",
    "id": "c-17xlu69",
    "uses": 3,
@@ -378,24 +390,24 @@
    "sheet": null
   },
   {
-   "name": "ボスG",
-   "id": "c-1hwam1f",
+   "name": "ロングG",
+   "id": "c-1pm5jmk",
    "uses": 2,
    "aliases": [],
    "status": "ready",
-   "sprite": "/onboarding/bossg.webp",
+   "sprite": "/onboarding/longg.webp",
    "client": [],
    "candidates": [],
    "pick": null,
    "sheet": null
   },
   {
-   "name": "ロングG",
-   "id": "c-1pm5jmk",
-   "uses": 1,
+   "name": "ハットG",
+   "id": "c-1pvfg32",
+   "uses": 2,
    "aliases": [],
    "status": "ready",
-   "sprite": "/onboarding/longg.webp",
+   "sprite": "/onboarding/hatg.webp",
    "client": [],
    "candidates": [],
    "pick": null,

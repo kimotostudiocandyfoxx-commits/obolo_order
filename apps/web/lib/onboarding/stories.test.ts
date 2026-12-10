@@ -5,7 +5,6 @@ import { hasMotion, PLANNED_MOTIONS } from './media';
 import { DAY_TITLE, labelIndex, type Step } from './script';
 import { FOREGROUNDS, SHOTS } from './shots';
 import { AFTER_DAYS } from './after';
-import { SYS002_ALONE } from './sys002';
 import { DEFAULT_SKIP_LABEL, PREVIEW_ONLY, STORIES, STORIES_NEW_HOMES } from './stories';
 import { MAKE_TOLD } from './workshop';
 import { DAY3_BEFORE } from './day3';
@@ -329,7 +328,7 @@ describe('day 2: KIMORIN, then the Moon (story 2026-10-14)', () => {
     for (const d of Object.keys(STORIES).map(Number)) if (d !== 1) expect(STORIES[d].untilText).toBeUndefined();
   });
   it('shows no day numbers to members: day titles are passed by, no notice or answer names a day (client 2026-11-28)', () => {
-    const all = [...Object.values(STORIES), ...Object.values(PREVIEW_ONLY)].flatMap((d) => d.steps).concat(...AFTER_DAYS, SYS002_ALONE);
+    const all = [...Object.values(STORIES), ...Object.values(PREVIEW_ONLY)].flatMap((d) => d.steps).concat(...AFTER_DAYS);
     for (const s of all) {
       if (s.t === 'caption' && /\d+日目/.test(s.text)) expect(s.text).toMatch(DAY_TITLE);
       if (s.t === 'notice') expect(s.text).not.toMatch(/\d+日目/);

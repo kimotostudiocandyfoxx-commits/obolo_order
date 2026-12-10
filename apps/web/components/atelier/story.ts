@@ -54,7 +54,7 @@ export function cueOf(l: ScriptLine): Cue | null {
   if (/光らなく/.test(t)) return 'noMana';
   if (/焦げ|凍っ|ぶれちゃ|乱れちゃ|のらなかった/.test(t)) return 'fail'; // M-R403: the radio's and the goods' fails too
   if (/しまったよ/.test(t)) return 'saved';
-  if (/何回でも/.test(t)) return 'again';
+  if (/何回でも|もう一回、いこう/.test(t)) return 'again'; // story plan WP3: D07V-S003's 〔作り直す〕 line
   if (/直してみるね/.test(t)) return 'refine';
   if (/どこを変える|直したい/.test(t)) return 'fix';
   if (/できたー|〔再生〕/.test(t)) return 'after';

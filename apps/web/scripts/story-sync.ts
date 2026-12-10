@@ -11,9 +11,10 @@ import { walk, type Scene } from '../lib/story/parse';
 // planets' switch on (STORIES_NEW_HOMES). With the switch off the days 3–7 play their steps of before (not checked here).
 import { STORIES_NEW_HOMES as STORIES } from '../lib/onboarding/stories';
 import { SCENE_DAY } from '../lib/onboarding/sceneDays';
-import { SYS002_ALONE } from '../lib/onboarding/sys002';
 import { SYS004 } from '../lib/onboarding/sys004';
 import { MVS } from '../lib/onboarding/mv';
+import { FIRST_VISITS } from '../lib/onboarding/firstVisit';
+import { SKIPPED_DAYS } from '@obolo/shared';
 
 const ROOT = resolve(__dirname, '../../..');
 const PUB = join(ROOT, 'apps/web/public/story');
@@ -143,11 +144,23 @@ function section(title: string, inSection: (id: string) => boolean, app: L[]) {
 // M-R341: eleven days — 8 冥王星 (M-PLUTO) · 9 海王星 (M-NEPTUNE) · 10 天王星 (M-URANUS) · 11 the Sun (D08 + M-END); SCENE_DAY
 // puts the M- scenes on their days. (The days after joining of the eight-day journey of before, lib/onboarding/after.ts,
 // keep the words of before for its accounts and are not checked: the script no longer has them.)
+// M-R460 / M-R461 (decision C): the first trip's days 8–10 are one day, the fast-forward (M-FAST, day 8); 9 and 10 are not
+// played (SKIPPED_DAYS). The three planets' own scenes are their first visits after joining (lib/onboarding/firstVisit.ts),
+// checked on their own below — S001–S003 only (the S004 nights are not used: M-R460).
+const FIRST_VISIT_SCENE = /^M-(PLUTO|NEPTUNE|URANUS)-/;
 for (let day = 1; day <= 11; day++) {
-  section(`${day}日目`, (id) => id !== 'SYS-S002' && SCENE_DAY(id) === day, [...sayLines(STORIES[day]?.steps ?? []), ...lessonLines(day)]);
+  if (SKIPPED_DAYS.includes(day)) continue;
+  section(`${day}日目`, (id) => id !== 'SYS-S002' && !FIRST_VISIT_SCENE.test(id) && SCENE_DAY(id) === day, [...sayLines(STORIES[day]?.steps ?? []), ...lessonLines(day)]);
 }
-// SYS-S002 (joining early) plays only from the settings, days 4 (after Jupiter) to 7 (M-R274) — lib/onboarding/sys002.ts
-section('先にObolo Order（SYS-S002・設定から）', (id) => id === 'SYS-S002', sayLines(SYS002_ALONE));
+for (const [planet, name] of [
+  ['pluto', '冥王星'],
+  ['neptune', '海王星'],
+  ['uranus', '天王星'],
+] as const) {
+  const tag = planet.toUpperCase();
+  section(`入会後に初めて行く${name}（M-${tag}-S001〜S003）`, (id) => new RegExp(`^M-${tag}-S00[123]$`).test(id), sayLines(FIRST_VISITS[planet]));
+}
+// SYS-S002 (joining early) went with M-R433 (story a1c383a6): no section of its own any more
 // (SYS-S003, the grown eggs, is gone: M-R415)
 // SYS-S004 (an invitation is a gift, M-R355) plays once, the first time the invitation screen is opened — lib/onboarding/sys004.ts
 section('招待状を、贈る（SYS-S004）', (id) => id === 'SYS-S004', sayLines(SYS004));

@@ -4,6 +4,7 @@ import { L2Step } from '@/components/lap2/L2Step';
 import { BatiChat } from './BatiChat';
 import { MikieDrillMv } from '@/components/lap2/MikieDrillMv';
 import { MvPlayer } from '@/components/story/MvPlayer';
+import { FastForward } from '@/components/story/FastForward';
 import { MVS, mvImage, type MvId } from '@/lib/onboarding/mv';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hasMotion, motionUrl, spriteUrl, STILL_MOUTH, stillMouthUrl, stillShows, stillUrl, type MotionId } from '@/lib/onboarding/media';
@@ -35,7 +36,7 @@ import { EggVoiceStep } from './EggVoiceStep';
 import { isDemoMode } from '@/lib/onboarding/demoMode';
 import { BatiCardStep } from '@/components/bati/BatiCard';
 import { keepWordSpell } from '@/lib/spellKeep';
-import { SPELLBOOK_INTRO_MS, SpellBookIntro, SpellBookStep, type SpellBookIntroPhase } from '@/components/bati/SpellBook';
+import { GoldenPage, SPELLBOOK_INTRO_MS, SpellBookIntro, SpellBookStep, type SpellBookIntroPhase } from '@/components/bati/SpellBook';
 import { BatiRoleStep, NewBatiStep } from '@/components/bati/NewBatiSteps';
 import { batiLine, batiLineVaried } from '@/lib/onboarding/batiLine';
 import { eggOf } from '@/lib/onboarding/egg';
@@ -87,6 +88,7 @@ import { lineKind } from '@/lib/talk/direction';
 import { SubtitleScrim, SUBTITLE_CSS, TypedSubtitle } from '@/components/story/Subtitle';
 import { TONES } from '@/lib/talk/looks';
 import { TalkScene } from '@/components/talk/TalkScene';
+import { StoryManaTable } from '@/components/onboarding/StoryManaTable';
 import { defaultSprite, speakerOfSprite, stillShowsAny, storyItems, storyPeople, storySelfLook, storyTone, talkId } from '@/components/story/StoryTalk';
 import { VoiceChoice } from './VoiceChoice';
 import { Invitation } from '@/components/story/Invitation';
@@ -614,6 +616,9 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     d.show(motionUrl(motion), loop, freeze, xfade, rate, until, from, loopMode, loopXfade);
   }, []);
 
+  /** story plan WP3 (M-R478): the golden page of the spellbook, open over the lines (a 'golden' step) */
+  const [golden, setGolden] = useState(false);
+
   /** Advance from step `from`, running non-interactive steps until something needs the visitor. */
   const run = useCallback(
     (from: number) => {
@@ -633,9 +638,30 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           setI(n);
           return;
         }
-        // story plan WP0: the client's long track (M-R473) — played by WP5; skipped meanwhile
-        else if (s.t === 'track') n++;
-        else if (s.t === 'set') {
+        // M-R473: the client's long track — it takes the music's place (the voices dip it as they dip the music) and plays
+        // through once; `s` cuts it short with a fade, a later music step or a 'track' with no src fades it away
+        else if (s.t === 'track') {
+          clearTimeout(bgmLater.current);
+          if (s.src) {
+            bgm.current?.set(s.src);
+            if (s.s) bgmLater.current = setTimeout(() => bgm.current?.fadeOut(3), s.s * 1000);
+          } else bgm.current?.fadeOut(3);
+          n++;
+        }
+        // D08-S002: the mana table over the talk (StoryManaTable; shown from the steps, so a resume finds it too)
+        else if (s.t === 'manatable') n++;
+        // story plan WP4 (M-FAST-S002): the fast-forward plays by itself over everything (rendered below), then goes on
+        else if (s.t === 'fast') {
+          setSprite(null);
+          clearLog();
+          setI(n);
+          return;
+        }
+        // story plan WP3 (M-R478, D07-S007): the spellbook's golden page, close up, over the lines until it closes
+        else if (s.t === 'golden') {
+          setGolden(s.open);
+          n++;
+        } else if (s.t === 'set') {
           remember(s.key, s.value);
           n++;
         } else if (s.t === 'feat') {
@@ -1331,6 +1357,10 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         bgm.current?.prefetch(s.track);
         break;
       }
+      if (s.t === 'track' && s.src) {
+        bgm.current?.prefetch(s.src);
+        break;
+      }
     }
   }, [i, steps]);
   /**
@@ -1690,6 +1720,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       return undefined;
     },
     people: talkPeople,
+    // M-R487: the slow lines of the 88-yen stretch
+    slow: (e) => {
+      const st = steps[Number(e.id.replace(/^s/, '').split('~')[0])];
+      return st?.t === 'say' && !!st.slow;
+    },
     // the directed scene: the shot and moves from each line, the script's own shot / move by hand
     direct: (e) => {
       const st = steps[Number(e.id.replace(/^s/, '').split('~')[0])];
@@ -1699,6 +1734,15 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   // on while the thread is (not under a picture choice, which covers the screen), and through the short waits between
   // lines while someone stands on stage (a vanish, a flash)
   const talkHidden = chatOn && step?.t === 'choice' && !!step.pics;
+  // D08-S002: the mana table is up from its 'manatable' open step until the next one (within the scene)
+  const manaTable = (() => {
+    for (let k = Math.min(i, steps.length - 1); k >= 0; k--) {
+      const x = steps[k];
+      if (x.t === 'manatable') return x.open;
+      if (x.t === 'scene') return false;
+    }
+    return false;
+  })();
   // the stage of this scene (lib/onboarding/stage.ts): days 1–2 the story's own close-ups, day 3 on the side-by-side row
   const sceneNow = sceneIdAt(steps, i);
   const stage = stageOf(sceneNow);
@@ -2008,6 +2052,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       ) : (
         started && interactiveTap && <TapLine key={i} step={step} vars={v} onNext={next} />
       )}
+      {started && manaTable && <StoryManaTable />}
       {ticketArt && <TicketArt dest={ticketArt.dest} leaving={ticketArt.leaving} stamped={(id) => stampList.includes(id)} />}
       {invite && <Invitation inviter={v.inviter} /* M-R354: only 「招待者　{inviter}」 on the card; the note is day 2's letter */ settled={step?.t !== 'invitation'} leaving={inviteLeaving} fromMotion={steps.slice(0, i + 1).reverse().find((x) => x.t === 'invitation')?.t === 'invitation' && (steps.slice(0, i + 1).reverse().find((x) => x.t === 'invitation') as { fromMotion?: boolean }).fromMotion} onOpened={() => run(iRef.current + 1)} />}
       {ownStage && (chatOn || chatLeaving || chatWas.current) && (
@@ -2067,6 +2112,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           }}
         />
       )}
+      {started && golden && (
+        <div className="pointer-events-none absolute inset-x-0 top-[12%] z-[35] flex justify-center" data-testid="story-golden-page">
+          <GoldenPage big />
+        </div>
+      )}
       {started && step?.t === 'cast' && (
         <RenseiCircle
           key={i}
@@ -2124,6 +2174,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           }}
         />
       )}
+      {started && step?.t === 'fast' && <FastForward key={i} muted={muted} onDone={() => run(iRef.current + 1)} />}
       {started && step?.t === 'saturn' && (
         <SaturnLesson
           bati={v.bati || 'バティ'}

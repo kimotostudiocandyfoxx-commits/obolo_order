@@ -128,6 +128,13 @@ describe('a joint speaker (M-R458)', () => {
     expect(jointSpeakers('OBOLON・KIMORIN')).toEqual(['OBOLON', 'KIMORIN']);
     expect(jointSpeakers('KIMORIN')).toEqual(['KIMORIN']);
   });
+  it('ボスG・KIMORIN「…」 and ボスG・ハットG・ロングG「…」 are joint lines too (M-R458, Venus)', () => {
+    const [sc] = parseFile('### D07V-S002｜金星へ\n**本文**\nボスG・KIMORIN「俺の名前は、ボスG。」\nボスG・ハットG・ロングG「金星サーフィンだ。」\n', 'P04', 'c01v.md');
+    const says = sc.lines.filter((l) => l.k === 'say').map((l) => (l.k === 'say' ? l.who : ''));
+    expect(says).toEqual(['ボスG・KIMORIN', 'ボスG・ハットG・ロングG']);
+    expect(jointSpeakers('ボスG・ハットG・ロングG')).toEqual(['ボスG', 'ハットG', 'ロングG']);
+    expect(jointSpeakers('MIKIE⭐︎DRILL')).toEqual(['MIKIE⭐︎DRILL']);
+  });
   it('{bati}「…」 (the script from M-R472 on) is the app speaker バティ', () => {
     const [sc] = parseFile('### D05-S007｜月の夜\n**本文**\n{bati}「やったね！」\n', 'P03', 'c02.md');
     expect(sc.lines.find((l) => l.k === 'say')).toEqual(expect.objectContaining({ who: 'バティ', text: 'やったね！' }));

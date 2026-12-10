@@ -14,6 +14,11 @@ export type Speaker =
   | 'OBOLON'
   /** M-R458: both say the line at once (name plate with both names; both takes layered — lib/story/lineVoice) */
   | 'OBOLON・KIMORIN'
+  /** M-R458 (D07V-S002): KIMORIN dubs the gorillas word for word; the three say 「金星サーフィンだ。」 together */
+  | 'ボスG・KIMORIN'
+  | 'ロングG・KIMORIN'
+  | 'ハットG・KIMORIN'
+  | 'ボスG・ハットG・ロングG'
   | 'KIMORIN'
   | 'たこ焼きブラザー'
   | 'たこ焼きシスター'
@@ -249,6 +254,18 @@ export type Step =
     }
   /** M-R422: {bati}'s warp (the right-bottom {bati}'s own warp, unchanged) — a flash into `to`'s light, then on */
   | { t: 'warp'; to: 'moon' }
+  /** story plan WP3 (M-R478, D07-S007): the spellbook opens by itself on its golden, unreadable last page (GoldenPage, big) — `open: false` closes it */
+  | { t: 'golden'; open: boolean }
+  /**
+   * Story plan WP4 (M-R460, M-FAST-S002): the fast-forward through Pluto, Neptune and Uranus — plays by itself (no taps,
+   * no skip; components/story/FastForward, cuts in lib/onboarding/fast.ts), then the story goes on.
+   */
+  | { t: 'fast' }
+  /**
+   * Story plan WP5 (D08-S002, M-R455・M-R462・M-R469(4)): the mana table over the talk — the magics that use mana (art /
+   * song / movie / book / game) with their mana now, and about how many of each 88 mana makes. open: false takes it away.
+   */
+  | { t: 'manatable'; open: boolean }
   /** A single button the visitor must press ("封を開く"). */
   | { t: 'action'; label: string }
   /**
@@ -627,7 +644,7 @@ export function speakerName(who: Speaker, v: StoryVars): string {
   if (who === 'バティ') return v.bati || 'バティ';
   if (who === 'KIMORIN' && v.kimorinStar) return 'KIMORIN⭐︎';
   if (who === '{inviter}') return inviterShown(v); // M-R407: MIKIE⭐︎DRILL
-  if (who === 'OBOLON・KIMORIN') return v.kimorinStar ? 'OBOLON・KIMORIN⭐︎' : who;
+  if (who.includes('・')) return who.split('・').map((w) => (w === 'KIMORIN' && v.kimorinStar ? 'KIMORIN⭐︎' : w)).join('・');
   return who;
 }
 
@@ -669,6 +686,8 @@ export function bgmAt(steps: Step[], i: number): string | null {
   for (let k = Math.min(i, steps.length - 1); k >= 0; k--) {
     const s = steps[k];
     if (s.t === 'bgm') return s.track;
+    // the client's long track (M-R473) stands for the music from where it starts until a later music step
+    if (s.t === 'track') return s.src;
     // a motion before this step that brought its music in partway (`bgmAt`); the motion at `i` itself cues it when it plays
     if (s.t === 'video' && s.bgmAt && k < i) return s.bgmAt.track;
   }

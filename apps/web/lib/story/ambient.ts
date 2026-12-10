@@ -284,6 +284,9 @@ export const STILL_AMBIENT: Record<string, StillAmbient> = {
   'mend-window-works': { planet: 'space' },
   'eclipse-ring': { planet: 'sun' },
   'mars-sand': { planet: 'mars' },
+  // story plan WP3 (2026-12-10): the evening talk on the Mars home and the gorillas' welcome on Venus (the story team's bg-*)
+  'bg-mars-a-1': { planet: 'mars' },
+  'bg-venus-a-1': { planet: 'venus' },
   // MIKIE⭐︎DRILL on the Moon (design/mikie-art-queue.json, 2026-11-30)
   'd6-mikie-rocket': { planet: 'moon' },
   'd6-mikie-reveal': { planet: 'moon' },
@@ -397,6 +400,11 @@ export const STILL_AMBIENT: Record<string, StillAmbient> = {
   },
   // the Sun
   'sun-inside': { planet: 'sun' },
+  // story a1c383a6 (M-R482・M-R484): the light tree inside the Sun, the two small backs, the eclipse at its roots
+  'sun-gold4-tree-2': { planet: 'sun' },
+  'sun-gold6-tree-two-1': { planet: 'sun' },
+  'sun-gold6-tree-two-2': { planet: 'sun' },
+  'sun-gold6-eclipse-two-2': { planet: 'sun' },
   // Uranus: the sky field with the sideways ring; the shop's round window of pink clouds; the press
   'uranus-field': {
     planet: 'uranus',
@@ -412,6 +420,20 @@ export const STILL_AMBIENT: Record<string, StillAmbient> = {
   // Earth and the rocket
   'launch-pit': { planet: 'earth' },
   'earth-hall': { planet: 'earth' },
+  // story a1c383a6 (day 11, M-R472〜M-R488): the empty great hall, the talk's two directions, the 88-yen stretch's cuts
+  'earth-hall-empty-1': { planet: 'earth' },
+  'bg-earth-o-1': { planet: 'earth' },
+  'bg-earth-k-1': { planet: 'earth' },
+  'kimorin-cough-calm-1': { planet: 'earth' },
+  'cutin-kimorin-thunder-b-2': { planet: 'earth' },
+  'kimorin-collapse-1': { planet: 'earth' },
+  'kimorin-walkaway-noglobe-2': { planet: 'earth' },
+  'kimorin-feet-stop-2': { planet: 'earth' },
+  'kimorin-detective-2': { planet: 'earth' },
+  // the rocket field's black sphere (OBOLON's body, M-R486) and inside it; the HQ gate at sunset (M-END, M-R464)
+  'sun-black-sphere-1': { planet: 'earth' },
+  'sun-black-sphere-inside-2': { planet: 'space' },
+  'bg-hqgate-a-1': { planet: 'earth' },
   'rec3-warm-city': { planet: 'earth', skyMask: { y: 0.5, keep: 'bright', t: 0.55 } },
   'rec3-space': { planet: 'space', skyMask: { y: 1, keep: 'dark', t: 0.25 } },
   'rocket-space': { planet: 'space' },
