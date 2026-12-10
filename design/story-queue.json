@@ -1081,6 +1081,15 @@
     "apps/web/public/onboarding/kimorin-g-shock.webp"
    ],
    "prompt": "Exactly the same character as the first reference (same white fox-like mascot head with blue ear insides, round black sunglasses, blue swirl cheek marks, blue three-leaf mark on the forehead, deep red velvet hooded robe with embroidered trim, blue gem brooch with blue tassels, white and black feathered tails), same art style. Drawn in an intense Japanese battle-manga / shonen anime style like the second reference: bold ink lines, dramatic speed lines and sharp shading, dark purple and gold background with radiating focus lines and sparkles. Close-up from the chest up: the character is in the middle of a brilliant ace-detective deduction, round black sunglasses slipped halfway down the muzzle, revealing one sharp, gleaming determined blue eye above the lenses, one white gloved hand holding the chin with a finger, a confident knowing look, a glint of light on the sunglasses. Vertical 9:16. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "kimorin-walkaway-noglobe",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/out/kimorin-walkaway-1.jpg"
+   ],
+   "prompt": "Exactly the same image as the reference, same composition, same character walking away from behind, same hall, pillars, armillary spheres, floor and lighting. Only change: remove the large floating Earth globe and its golden rings from the top of the image completely; in its place show the dark vaulted ceiling of the temple with a faint starry night sky and soft golden dust. No planet, no globe, no Earth anywhere. Vertical 9:16. Absolutely no text, letters, logos or watermark."
   }
  ],
  "run": 1
