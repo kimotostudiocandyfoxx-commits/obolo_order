@@ -16,7 +16,6 @@ import { demoBati } from '@/lib/look';
 import { DEFAULT_SKIP_LABEL, PREVIEW_ONLY, STORIES } from '@/lib/onboarding/stories';
 import { TomorrowScreen } from '@/components/onboarding/TomorrowScreen';
 import { ReviewBar } from '@/components/review/ReviewBar';
-import { SYS002_ALONE } from '@/lib/onboarding/sys002';
 import { joinFlags } from '@/lib/onboarding/joinFlags';
 import { kimorinStarOf } from '@/lib/story/kimorinStar';
 import { AFTER_DAYS } from '@/lib/onboarding/after';
@@ -42,11 +41,9 @@ export default function PreviewPlayPage() {
 
 function PreviewPlay() {
   const q = useSearchParams();
-  // day=sys002: SYS-S002 on its own (becoming Obolo Order early, from the settings) — with day 4's names and Bati
-  const sys = q.get('day') === 'sys002';
   // day=m1|m2|m3: the days after joining of the eight-day journey of before (played with the Sun day's names, Bati and works)
   const afterN = Number(/^m([1-3])$/.exec(q.get('day') ?? '')?.[1] ?? 0);
-  const day = sys ? 4 : afterN ? JOURNEY_PAYMENT : Number(q.get('day'));
+  const day = afterN ? JOURNEY_PAYMENT : Number(q.get('day'));
   const at = q.get('at');
   const [ended, setEnded] = useState(false);
   const [neo, setNeo] = useState<string | undefined>(undefined);
@@ -128,13 +125,13 @@ function PreviewPlay() {
     );
   }
 
-  const story = sys ? { steps: SYS002_ALONE, skipLabel: DEFAULT_SKIP_LABEL } : afterN ? { steps: AFTER_DAYS[afterN - 1], skipLabel: DEFAULT_SKIP_LABEL } : (STORIES[day] ?? PREVIEW_ONLY[day]);
+  const story = afterN ? { steps: AFTER_DAYS[afterN - 1], skipLabel: DEFAULT_SKIP_LABEL } : (STORIES[day] ?? PREVIEW_ONLY[day]);
   if (!story) return <Ended text="その日のストーリーはまだありません" />;
   // thru=N: played straight through, each day handing over to the next up to day N (the client's check from the start to Saturn)
   const thru = Number(q.get('thru') ?? 0);
   // every day that has a next one ends on the countdown (client 2026-10-29: also from day 2 to day 3); thru=N stops at day N
   const upTo = thru || 99;
-  const nextDay = !sys && !afterN && upTo > day && STORIES[day + 1] ? `/kakunin-5798f28713/play?day=${day + 1}${thru ? `&thru=${thru}` : ''}` : null;
+  const nextDay = !afterN && upTo > day && STORIES[day + 1] ? `/kakunin-5798f28713/play?day=${day + 1}${thru ? `&thru=${thru}` : ''}` : null;
   if (ended && nextDay)
     return (
       <>
@@ -184,7 +181,7 @@ function PreviewPlay() {
         onName={(n) => void onName(n)}
         onEnd={(a) => {
           // the review run remembers each day's answers for the next days (egg, joining early …), like the server does
-          saveReviewStory(Object.fromEntries(Object.entries(a ?? {}).map(([k, v]) => [`${sys ? 'sys' : afterN ? `l2.m${afterN}` : `d${day}`}.${k}`, v])));
+          saveReviewStory(Object.fromEntries(Object.entries(a ?? {}).map(([k, v]) => [`${afterN ? `l2.m${afterN}` : `d${day}`}.${k}`, v])));
           setEnded(true);
         }}
         onScene={setScene}
@@ -215,7 +212,7 @@ function PreviewPlay() {
         }}
       />
       <BackLink live={live} story />
-      <ReviewBar day={sys ? null : afterN ? `会員${afterN}日目` : day} scene={scene} />
+      <ReviewBar day={afterN ? `会員${afterN}日目` : day} scene={scene} />
       {guest && <GuestNote />}
     </>
   );

@@ -121,6 +121,8 @@ export function mikieOrderRow(userId: string, at: Date): NewRow {
 /**
  * M-R417 (client 2026-12-08): MISAKO⭐︎ becomes a ダチ at the eclipse (D08-S011, f_misako_dachi). Members who passed the
  * eclipse before that scene existed have f_mikie_reveal (set in the same scene), so they see her thread too.
+ * M-R464〜M-R466 (story a1c383a6): MIKIE⭐︎DRILL and MISAKO⭐︎ are no longer in the eclipse, so nothing sets these flags any
+ * more — members who already have them keep her thread; new members do not get one from the story.
  */
 export function misakoThreadShown(flags: Record<string, unknown> | null | undefined): boolean {
   const f = flags ?? {};

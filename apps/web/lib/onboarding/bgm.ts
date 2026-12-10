@@ -20,6 +20,9 @@ import { BGM_LOOPS, bgmLevel, bgmUrl } from './media';
 type Mode = 'element' | 'buffer';
 /** seconds two themes overlap when one follows another */
 const CROSS = 1.6;
+/** a track given as a path ('/story/sound/…', the client's long pieces: M-R473) plays from that file once, not looped */
+const once = (track: string) => track.startsWith('/');
+const urlOf = (track: string) => (once(track) ? track : bgmUrl(track));
 
 export class Bgm {
   private mode: Mode = 'buffer';
@@ -130,7 +133,7 @@ export class Bgm {
     // music on the way to HQ on day 2 came in late)
     else if (!this.warmed.has(track)) {
       this.warmed.add(track);
-      void fetch(bgmUrl(track), { cache: 'force-cache' }).then((r) => r.blob()).catch(() => this.warmed.delete(track));
+      void fetch(urlOf(track), { cache: 'force-cache' }).then((r) => r.blob()).catch(() => this.warmed.delete(track));
     }
   }
   private readonly warmed = new Set<string>();
@@ -188,7 +191,8 @@ export class Bgm {
     const el = this.el;
     if (!el) return;
     this.quiet();
-    el.src = bgmUrl(track);
+    el.src = urlOf(track);
+    el.loop = !once(track);
     el.muted = this.muted;
     el.volume = 0;
     const p = el.play();
@@ -213,7 +217,7 @@ export class Bgm {
     if (!p) {
       const ctx = this.ctx;
       if (!ctx) return Promise.reject(new Error('no audio context'));
-      p = fetch(bgmUrl(track))
+      p = fetch(urlOf(track))
         .then((r) => r.arrayBuffer())
         .then((b) => ctx.decodeAudioData(b));
       // keep memory low, but never drop the playing track or the one being switched to: the three latest
@@ -265,7 +269,7 @@ export class Bgm {
     }
     const src = ctx.createBufferSource();
     src.buffer = buf;
-    src.loop = true;
+    src.loop = !once(track);
     const lp = BGM_LOOPS[track];
     if (lp && lp[1] <= buf.duration) {
       src.loopStart = lp[0];
