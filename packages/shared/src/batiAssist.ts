@@ -336,10 +336,24 @@ export function confirmSend(text: string): { act: BatiAct; say: string } {
 }
 
 /** a plain request inside a show that our own rules can answer (no model call): only what the show has */
+/**
+ * client 2026-12-10: 「返事考えて」「なんて返せばいい？」「代わりに返して」 — no reply ideas from Bati. How you WANT to answer
+ * matters more than how you SHOULD, so Bati lightly hands it back. (「おつかれって返して」 is words said: still sent.)
+ */
+const REPLY_ASK =
+  /(返事|返信|へんじ|へんしん|返し|かえし)(を|の)?(考|かんが|書いて|かいて|作|つく|して|お願い|おねがい|任せ|まかせ|案|あん|例|れい|どうしよ|どうする|なに|何|なんて)|(なんて|何て|なにを?|何を|どう|どうやって)(返|かえ|答|こた)(せば|したら|そう|す|える|えれば|えたら|していい|すれば)|(代わり|かわり)に(返|かえ|答|こた|書|か|送|おく|言|い)|(返|かえ)す(言葉|ことば)(を|が)?(考|かんが|ない|わから|浮かば|うかば)/u;
+export const REPLY_LINE = '返事に正解なんてないよ！キミがいま言いたいことが、いちばんの返事。思ったまま、話してみて！';
+export function isReplyAsk(text: string): boolean {
+  const t = text.normalize('NFKC').trim().replace(/[\s、。！!？?]/g, '');
+  if (SAID_TAIL.test(t) && !/(代わり|かわり)に/u.test(t)) return false;
+  return REPLY_ASK.test(t);
+}
+
 export function showRuleAct(text: string, show: Pick<AssistShowIn, 'can'> | null | undefined): BatiAct | null {
   if (!show) return null;
   const t = text.normalize('NFKC').trim().replace(/[\s、。！!？?]/g, '');
   // a talk's own requests first (only what this talk has: a talk is the one place with 「やめる」)
+  if (show.can.includes('cancel') && isReplyAsk(text)) return { kind: 'cannot', mine: true };
   const chat = show.can.includes('cancel') ? chatRuleCmd(t, text.normalize('NFKC').trim()) : null;
   if (chat && show.can.includes(chat.do)) return { kind: 'show', cmd: chat };
   for (const [re, cmd] of SHOW_RULES) {
@@ -457,7 +471,8 @@ export type BatiAct =
   | { kind: 'profile'; person: AssistPerson }
   | { kind: 'help'; topic: HelpTopic }
   | { kind: 'ask'; choices: BatiChoice[]; retype?: boolean; /** no choices: what to say instead (who = name them, unclear = say more) */ topic?: 'who' | 'unclear' }
-  | { kind: 'cannot'; later?: boolean }
+  /** mine: 「返事考えて」 — client 2026-12-10: Bati never writes a reply for you; what you want to say matters more than the right answer */
+  | { kind: 'cannot'; later?: boolean; mine?: boolean }
   /** inside a show / ride / the sky (client 2026-12-08) */
   | { kind: 'show'; cmd: ShowCmd };
 
@@ -694,7 +709,7 @@ export const AssistCall = z.discriminatedUnion('name', [
       choices: z.array(z.string().min(1).max(40)).max(8).default([]),
     }),
   }),
-  z.object({ name: z.literal('cannot'), input: z.object({ why: z.enum(['not_allowed', 'not_yet', 'not_found', 'outside']).default('not_allowed') }) }),
+  z.object({ name: z.literal('cannot'), input: z.object({ why: z.enum(['not_allowed', 'not_yet', 'not_found', 'outside', 'reply']).default('not_allowed') }) }),
   // client 2026-12-08: inside a show / ride / the sky only (checked against what the show has)
   z.object({
     name: z.literal('show'),
@@ -804,7 +819,7 @@ export function resolveCall(raw: unknown, ctx: AssistCtx): BatiAct {
     case 'help':
       return { kind: 'help', topic: c.input.topic };
     case 'cannot':
-      return { kind: 'cannot', ...(c.input.why === 'not_yet' ? { later: true } : {}) };
+      return { kind: 'cannot', ...(c.input.why === 'not_yet' ? { later: true } : {}), ...(c.input.why === 'reply' ? { mine: true } : {}) };
     case 'show': {
       // only inside a show, and only what that show has: never trusted as the model gave it
       const can = ctx.here.show?.can ?? [];
@@ -903,6 +918,7 @@ export function lineOf(act: BatiAct, o: { here?: AssistPlanet | null; nowPlaying
       if (!act.choices.length) return { say: act.retype ? 'ごめん、まわりの音でよく聞こえなかった。文字でも大丈夫だよ！' : 'ごめん、聞こえなかった。もう一回言ってみて！', quick: 'again' };
       return { say: 'どれにする？', quick: 'ask' };
     case 'cannot':
+      if (act.mine) return { say: REPLY_LINE, quick: 'cannot' };
       return act.later ? { say: 'それはもうすぐできるようになるよ！今は、行きたい場所や会いたい人を言ってみて。', quick: 'later' } : { say: 'ごめん、それはできないんだ。行きたい場所や会いたい人なら、すぐ連れていくよ！', quick: 'cannot' };
   }
 }

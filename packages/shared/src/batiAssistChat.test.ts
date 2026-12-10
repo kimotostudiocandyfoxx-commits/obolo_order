@@ -96,3 +96,37 @@ describe("Bati's lines", () => {
   it('a translation shown', () => expect(say({ kind: 'show', cmd: { do: 'translate', lang: 'ja', from: 'theirs', send: false, out: 'ありがとう' } })).toBe('「ありがとう」って意味だよ。'));
   it('the BGM', () => expect(say({ kind: 'show', cmd: { do: 'bgm', on: true, mood: 'chill' } })).toBe('チルなBGMを流すね！'));
 });
+
+/** client 2026-12-10: no reply ideas — how you want to answer matters more than how you should */
+describe('a talk: 「返事考えて」 is handed back gently', () => {
+  it.each([
+    '返事考えて',
+    'なんて返せばいい？',
+    'どう返したらいいかな',
+    '代わりに返して',
+    'かわりに返事書いて',
+    '返信どうしよう',
+    '返す言葉が浮かばない',
+    'なにを返せばいいの',
+    '返事の案ちょうだい',
+  ])('%s → no reply written', (t) => {
+    const a = showRuleAct(t, talk);
+    expect(a).toEqual({ kind: 'cannot', mine: true });
+    const line = lineOf(a as BatiAct).say;
+    expect(line).toContain('キミがいま言いたいこと');
+    expect(line).not.toMatch(/AI/);
+  });
+
+  it.each([['おつかれって返して', 'おつかれ'], ['「了解」って返しといて', null]])('%s → still words said', (t, words) => {
+    const a = showRuleAct(t, talk);
+    expect(a?.kind).not.toBe('cannot');
+    if (words) expect(a).toEqual({ kind: 'show', cmd: { do: 'say', text: words } });
+  });
+
+  it('the model may say so too', () => {
+    const a = resolveCall({ name: 'cannot', input: { why: 'reply' } }, { here: { planet: 'moon' }, people: [] } as never);
+    expect(a).toEqual({ kind: 'cannot', mine: true });
+  });
+
+  it('outside a talk: not caught here', () => expect(showRuleAct('返事考えて', { can: ['mood', 'time', 'volume'] })).toBeNull());
+});
