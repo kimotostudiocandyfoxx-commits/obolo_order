@@ -18,6 +18,8 @@ const QUIET_MS = 3000;
 const NOISY_LEVEL = 0.12;
 /** a card read too far from the phone (its loudest stayed under this) → 「いまの、ちょっと遠かった！」 */
 const FAR_PEAK = 0.06;
+/** what {bati} says when the mic cannot be opened */
+const MIC_OFF = 'マイクが、使えないみたい。スマホの設定でマイクを許可するか、〔あとで〕でも大丈夫だよ！';
 /** the karaoke's pace: a read character lights up after this long (it never stops for a misread) */
 const MS_PER_CHAR = 170;
 
@@ -38,7 +40,9 @@ async function base64Of(b: Blob): Promise<string> {
  * their own voice once Obolo Order). Music and sounds are held while it records (the story holds its BGM around it).
  */
 export function VoiceSeed({ cards, lines, bati, onDone, onLater }: { cards: string[]; lines: VoiceSeedLines; bati?: string | null; onDone: (media: string[]) => void; /** no voice may be kept for this account (the start-of-app agreement, age): 〔あとで〕 */ onLater: () => void }) {
-  const rec = useRecorder(30, 'other');
+  // keepSilent: the quiet check records 3 s of nothing on purpose — without it the recorder drops a silent take and the
+  // screen waited for it forever (review pass 2); the cards' own loudness is checked here (FAR_PEAK)
+  const rec = useRecorder(30, 'other', { keepSilent: true });
   // M-R456: the start-of-app agreement on the voice (and age, media-consent) — without it nothing is recorded
   const [allowed, setAllowed] = useState<boolean | null>(null);
   useEffect(() => {
@@ -103,6 +107,15 @@ export function VoiceSeed({ cards, lines, bati, onDone, onLater }: { cards: stri
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rec.blob]);
   useEffect(() => () => clearTimeout(quietTimer.current), []);
+  // the mic could not be opened (refused, none, another app has it): back to the start with a way out (〔あとで〕)
+  const [micOff, setMicOff] = useState(false);
+  useEffect(() => {
+    if (!rec.fault || rec.fault === 'silent') return;
+    clearTimeout(quietTimer.current);
+    setMicOff(true);
+    setSay(MIC_OFF);
+    setPhase('prep');
+  }, [rec.fault]);
 
   const startQuiet = async () => {
     peak.current = 0;
@@ -187,6 +200,11 @@ export function VoiceSeed({ cards, lines, bati, onDone, onLater }: { cards: stri
               <button type="button" disabled={!mine || allowed === null} onClick={() => void startQuiet()} className="mt-4 w-full rounded-full bg-amber-300 py-3 text-base font-black text-[#2a1a05] disabled:opacity-40" data-testid="voice-seed-start">
                 はじめる
               </button>
+              {micOff && (
+                <button type="button" onClick={onLater} className="mt-3 w-full rounded-full border border-white/40 py-3 text-base font-black" data-testid="voice-seed-later">
+                  あとで
+                </button>
+              )}
             </>
           )}
         </div>
