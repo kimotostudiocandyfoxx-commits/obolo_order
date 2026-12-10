@@ -34,11 +34,11 @@ describe('all day scripts', () => {
     });
   }
 
-  it('the first journey is eleven days (M-R341: 8 Pluto, 9 Neptune, 10 Uranus, 11 the Sun); only days 1 and 2 have their own skip labels (the button itself: journeyWaitSkippable, client 2026-11-28)', () => {
+  it('the first journey is eleven days (M-R341; days 9–10 skipped since M-FAST); own skip labels on days 1, 2, 3 (M-R425) and 5 (script a1c383a6)', () => {
     expect(Object.keys(STORIES).map(Number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     expect(JOURNEY_PAYMENT).toBe(11);
     const labels = Object.fromEntries(Object.entries(STORIES).map(([d, s]) => [d, s.skipLabel]));
-    expect(labels).toEqual({ 1: DEFAULT_SKIP_LABEL, 2: 'もちろん、明日まで待てない', 3: undefined, 4: undefined, 5: undefined, 6: undefined, 7: undefined, 8: undefined, 9: undefined, 10: undefined, 11: undefined });
+    expect(labels).toEqual({ 1: DEFAULT_SKIP_LABEL, 2: 'もちろん、明日まで待てない', 3: '明日まで待つと思いますか？', 4: undefined, 5: '流石に今日は待ちます……なわけ', 6: undefined, 7: undefined, 8: undefined, 9: undefined, 10: undefined, 11: undefined });
     expect(DEFAULT_SKIP_LABEL).toBe('明日まで待てない');
     expect(STORIES[JOURNEY_PAYMENT].steps.some((s) => s.t === 'order')).toBe(true);
   });
@@ -478,17 +478,21 @@ describe('Venus (day 7, before M-R403)', () => {
 
 describe('the Sun day (11 since M-R341; 8 in draft 21)', () => {
   const steps = STORIES[JOURNEY_PAYMENT].steps;
-  it('〔エクリプスを受ける〕 leads to the payment; 〔今は、住人のままでいる〕 ends the journey as a resident', () => {
+  it('〔なる〕 leads to the payment; 〔ならない〕 ends the journey as a resident (script a1c383a6 D08-S003)', () => {
     const c = steps.findIndex((s) => s.t === 'choice' && s.key === 'f_d08_decide');
     const opts = steps[c].t === 'choice' ? steps[c].options : [];
-    expect(opts.map((o) => o.label)).toEqual(['エクリプスを受ける', '今は、住人のままでいる']);
+    expect(opts.map((o) => o.label)).toEqual(['なる', 'ならない']);
     const pay = labelIndex(steps, opts[0].goto!);
     expect(steps.slice(pay, pay + 8).find((s) => s.t === 'order')).toMatchObject({ t: 'order', cancel: 'back' });
     expect(steps.slice(c + 1).find((s) => s.t === 'end' || s.t === 'order')?.t).toBe('end');
   });
-  it('no riddles or records any more; members who joined early take the short way (f_join_early)', () => {
+  it('no riddles or records any more; members who joined early before it went skip the decision and the payment (f_join_early)', () => {
     expect(steps.some((s) => s.t === 'seal' || s.t === 'film')).toBe(false);
-    expect(steps.some((s) => s.t === 'branch' && s.key === 'f_join_early')).toBe(true);
+    const b = steps.find((s) => s.t === 'branch' && s.key === 'f_join_early');
+    expect(b).toBeTruthy();
+    const joined = labelIndex(steps, b!.t === 'branch' ? b!.cases.true : '');
+    const next = steps.slice(joined).find((s) => s.t === 'order' || (s.t === 'label' && s.id === 'sphere'));
+    expect(next).toEqual({ t: 'label', id: 'sphere' });
     // M-R403: no Mars theatre message any more
     expect(steps.some((s) => s.t === 'caption' && s.text.includes('火星シアター'))).toBe(false);
   });

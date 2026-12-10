@@ -103,6 +103,10 @@ export const DAY11: Step[] = [
   // D08-S003 エクリプスを受けるか（地球の神殿）
   { t: 'scene', id: 'D08-S003' },
   { t: 'label', id: 'decide' },
+  // review pass 1: early join is gone (M-R416), but members who joined early before it went are Obolo Order already —
+  // they don't decide or pay again: straight on to the black sphere
+  { t: 'branch', key: 'f_join_early', cases: { true: 'joined' }, otherwise: 'decide-ask' },
+  { t: 'label', id: 'decide-ask' },
   { t: 'track', src: null },
   { t: 'bgm', track: 'earth-decide' },
   { t: 'still', image: 's/bg-earth-o-1', fade: 0.8 },
@@ -152,6 +156,10 @@ export const DAY11: Step[] = [
   },
   { t: 'set', key: 'f_join', value: 'pay' },
   { t: 'set', key: 'f_order', value: 'Obolo Order' },
+  { t: 'goto', id: 'sphere' },
+  { t: 'label', id: 'joined' },
+  { t: 'track', src: null },
+  { t: 'set', key: 'f_join', value: 'pay' },
   { t: 'label', id: 'sphere' },
   { t: 'sprite', image: null },
   { t: 'say', who: 'OBOLON', text: '、、、よし。ロケット場へ、行こう。' },
