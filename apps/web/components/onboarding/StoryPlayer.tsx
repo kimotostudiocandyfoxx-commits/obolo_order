@@ -108,6 +108,7 @@ import {
   MicAllowed,
 } from './StoryExtras';
 import { ownBack } from '@/lib/talk/ownBack';
+import { RenseiCircle } from '@/components/spell/RenseiCircle';
 
 /**
  * Full-screen story player used by the invite-only onboarding.
@@ -623,10 +624,10 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           setMvShow(null);
         }
         if (s.t === 'label') n++;
-        // story plan WP0: the 錬成陣 step casts at once until WP1's RenseiCircle draws it (keeps the days playable)
+        // story plan WP1 (M-R454): the 錬成陣 — the member draws the circle (RenseiCircle below)
         else if (s.t === 'cast') {
-          remember(s.key, s.fizzle ? 'fizzle' : 'cast');
-          n++;
+          setI(n);
+          return;
         }
         // story plan WP0: the client's long track (M-R473) — played by WP5; skipped meanwhile
         else if (s.t === 'track') n++;
@@ -2048,6 +2049,24 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           onPick={() => {
             addLine({ id: `a${i}`, kind: 'me', text: step.label, action: true });
             next();
+          }}
+        />
+      )}
+      {started && step?.t === 'cast' && (
+        <RenseiCircle
+          key={i}
+          fizzle={step.fizzle}
+          onCancel={
+            step.cancel
+              ? () => {
+                  remember(step.key, 'cancel');
+                  run(labelIndex(steps, step.cancel!));
+                }
+              : undefined
+          }
+          onDone={(r) => {
+            remember(step.key, r);
+            run(iRef.current + 1);
           }}
         />
       )}
