@@ -623,6 +623,13 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           setMvShow(null);
         }
         if (s.t === 'label') n++;
+        // story plan WP0: the 錬成陣 step casts at once until WP1's RenseiCircle draws it (keeps the days playable)
+        else if (s.t === 'cast') {
+          remember(s.key, s.fizzle ? 'fizzle' : 'cast');
+          n++;
+        }
+        // story plan WP0: the client's long track (M-R473) — played by WP5; skipped meanwhile
+        else if (s.t === 'track') n++;
         else if (s.t === 'set') {
           remember(s.key, s.value);
           n++;

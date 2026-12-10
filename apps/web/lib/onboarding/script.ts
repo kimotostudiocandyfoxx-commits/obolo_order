@@ -12,6 +12,8 @@ import { isRealInviterName, NO_INVITER_NAME } from '@obolo/shared';
 export type Speaker =
   | 'MONBAN'
   | 'OBOLON'
+  /** M-R458: both say the line at once (name plate with both names; both takes layered — lib/story/lineVoice) */
+  | 'OBOLON・KIMORIN'
   | 'KIMORIN'
   | 'たこ焼きブラザー'
   | 'たこ焼きシスター'
@@ -209,7 +211,25 @@ export type Step =
        * (words and voice). Without the flag such a line plays its fixed words meanwhile (LineVoice.urlsOf).
        */
       needsVoice?: boolean;
+      /**
+       * Story plan WP0 → WP5 (M-R487, the 88-yen stretch): the words come out slowly, one letter at a time at a fixed slow
+       * pace, whether or not the voice is there. Unset: the usual reveal.
+       */
+      slow?: boolean;
     }
+  /**
+   * Story plan WP0 → WP1 (M-R454, 錬成陣): the member draws a circle with a finger to cast the magic the cards spell
+   * (replaces the spoken 「はい」 and 〔使う〕〔やめる〕). Saved under `key` as 'cast' (or 'cancel' when 〔やめる〕 goes back
+   * to the cards: then `cancel` is the label to jump to). `fizzle`: the circle is drawn but the magic does not answer
+   * (M-FAST-S003, M-R475–M-R477) — saved as 'fizzle'. Two misses → the circle draws itself (RenseiCircle's assist).
+   * Until WP1's RenseiCircle lands, the player casts at once (saves 'cast' / 'fizzle') so the days stay playable.
+   */
+  | { t: 'cast'; key: string; magic: string; cancel?: string; fizzle?: boolean }
+  /**
+   * Story plan WP0 → WP5 (M-R473): a long piece of music the client supplies, started here and left playing under the
+   * story (the voices duck it) for up to `s` seconds or until a later 'track' with src null. A missing file is silent.
+   */
+  | { t: 'track'; src: string | null; s?: number; duck?: number }
   /** A single button the visitor must press ("封を開く"). */
   | { t: 'action'; label: string }
   /**
@@ -587,6 +607,7 @@ export function speakerName(who: Speaker, v: StoryVars): string {
   if (who === 'バティ') return v.bati || 'バティ';
   if (who === 'KIMORIN' && v.kimorinStar) return 'KIMORIN⭐︎';
   if (who === '{inviter}') return inviterShown(v); // M-R407: MIKIE⭐︎DRILL
+  if (who === 'OBOLON・KIMORIN') return v.kimorinStar ? 'OBOLON・KIMORIN⭐︎' : who;
   return who;
 }
 
