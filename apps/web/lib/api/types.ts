@@ -2,6 +2,7 @@ import type { TalkReaction, TalkReactionKind, WorkScope } from '@obolo/shared';
 import type { CreateGroupBody, DachiGroupView, UpdateGroupBody } from '@obolo/shared';
 import type { BatiAssistBody, BatiAssistResponse } from '@obolo/shared';
 import type { LinkPreview } from '@obolo/shared';
+import type { VoiceFixAiBody, VoiceFixAiResult, VoiceFixPair } from '@obolo/shared';
 import type { PayCheckout, PayCheckoutBody, PaymentView, PayOptions } from '@obolo/shared';
 import type { ContinentLandingView, ContinentSkyView, ContinentView, FavouriteSlots, PlanetPersonView, PlanetSongView } from '@obolo/shared';
 import type { IncantBody, IncantView } from '@obolo/shared';
@@ -512,6 +513,11 @@ export interface Api {
   /** client 2026-12-09: the Moon DJ booth's mode and finished lessons, kept per member */
   djBooth(): Promise<DjBoothPrefsWire>;
   saveDjBooth(p: DjBoothPrefsWire): Promise<DjBoothPrefsWire>;
+  /** client 2026-12-10: the mic's learned mendings (heard → chosen), kept per member and merged */
+  voiceFixes(): Promise<{ pairs: VoiceFixPair[] }>;
+  saveVoiceFixes(pairs: VoiceFixPair[]): Promise<{ pairs: VoiceFixPair[] }>;
+  /** client 2026-12-10: AI mending, only when the member asks (more candidates / the whole sentence; a daily cap) */
+  voiceFixAi(body: VoiceFixAiBody): Promise<VoiceFixAiResult>;
   /** client 2026-12-09: 〔データをうけとる〕 — the member's own data as JSON (GET /me/export) */
   exportData(): Promise<Record<string, unknown>>;
   /** client 2026-12-09: 〔アカウントをけす〕 — the second step sends the word 「けす」 (POST /me/delete) */

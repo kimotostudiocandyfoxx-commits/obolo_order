@@ -4,6 +4,8 @@ import { DACHI_TEXT_MAX } from '@obolo/shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MicNotice } from '@/components/mic/MicCheck';
 import { useVoiceEdit, VoiceText } from '@/components/mic/VoiceText';
+import { AiFixButton, FixBar, FixReviewView, useVoiceFix } from '@/components/mic/VoiceFix';
+import { diffPieces } from '@obolo/shared';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useLiveCaption } from '@/lib/mic/liveCaption';
@@ -147,7 +149,7 @@ export function SpokenVoice({ onSpoken, disabled, left, right, idleText, maxLeng
 }
 
 /** after speaking: the words to fix (caret, 〔けす〕, say again at the caret), ✕ and 〔送る〕 — and a small 「きいてみる」 */
-function SpokenCard({
+export function SpokenCard({
   caption,
   onCaption,
   typing,
@@ -180,7 +182,50 @@ function SpokenCard({
     placed.current = true;
     edit.setSel({ a: caption.length, b: caption.length });
   }, [caption, edit]);
-  const mic = useDictation({ field, value: caption, onChange: onCaption, maxLength, path: 'dachi', caret: typing ? undefined : edit });
+  // client 2026-12-10: the mic's mendings (components/mic/VoiceFix.tsx) — free first, the AI only when pressed
+  const fx = useVoiceFix(caption, onCaption, edit);
+  const mended = useRef(false);
+  useEffect(() => {
+    // the words just heard are put right once, free (the app's words, the names, what the member mended before)
+    if (mended.current || !caption || typing) return;
+    mended.current = true;
+    const t = fx.mendHeard(caption);
+    if (t !== caption) onCaption(t);
+  }, [caption, typing, fx, onCaption]);
+  const mic = useDictation({ field, value: caption, onChange: onCaption, maxLength, path: 'dachi', caret: typing ? undefined : edit, mend: typing ? undefined : fx.mendSaid });
+  // 〔キーボードで打つ〕: the field opens with the tapped word selected, so the phone's own candidates come up (free);
+  // a single word changed there is learned when the field closes
+  const pending = useRef<{ a: number; b: number } | null>(null);
+  const typedFrom = useRef<string | null>(null);
+  useEffect(() => {
+    const s = pending.current;
+    const f = field.current;
+    if (!typing || !s || !f) return;
+    pending.current = null;
+    try {
+      f.focus();
+      f.setSelectionRange(s.a, s.b);
+    } catch {
+      /* a field that takes no selection */
+    }
+  }, [typing]);
+  const toKeyboard = (w: { a: number; b: number }) => {
+    pending.current = w;
+    typedFrom.current = caption;
+    fx.setOpen(false);
+    if (mic.listening) mic.stop();
+    onTyping(true);
+  };
+  const toggleTyping = () => {
+    if (mic.listening) mic.stop();
+    if (typing && typedFrom.current != null) {
+      const changed = diffPieces(typedFrom.current, caption).filter((p) => 'was' in p);
+      const one = changed.length === 1 ? (changed[0] as { was: string; now: string }) : null;
+      if (one && one.was && one.now && one.was.length <= 24 && one.now.length <= 24) fx.learn(one.was, one.now);
+      typedFrom.current = null;
+    }
+    onTyping(!typing);
+  };
   const { me } = useAuth();
   const prefs = useMiniPrefs();
   const spec = miniSpecOf(me?.id ?? '', prefs, me?.story?.[LOOK_ANIMAL_KEY]);
@@ -191,9 +236,19 @@ function SpokenCard({
         <div className={`${GLASS} relative px-5 pb-3 pt-4`}>
           {typing ? (
             <input ref={field} autoFocus value={caption} maxLength={maxLength} placeholder={SPOKEN_WORDS.typeHere} onChange={(e) => onCaption(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && sendable && onSend()} className="w-full bg-transparent pr-10 text-[18px] font-bold text-[#fbf6e9] outline-none placeholder:text-[#cfd3f7]/50" aria-label={SPOKEN_WORDS.type} data-testid="spoken-type" />
+          ) : fx.review ? (
+            <div className="pr-9">
+              <FixReviewView fx={fx} />
+            </div>
           ) : caption || mic.interim ? (
             <div className="pr-9">
-              <VoiceText value={caption} edit={edit} interim={mic.interim} locked={mic.listening} hint={false} className="text-[19px] font-bold leading-relaxed text-[#fbf6e9] [text-shadow:0_1px_8px_rgba(0,0,0,.5)]" toolClass="mt-2" testId="voice-caption" />
+              <VoiceText value={caption} edit={edit} interim={mic.interim} locked={mic.listening} hint={false} onTouch={() => fx.setOpen(true)} className="text-[19px] font-bold leading-relaxed text-[#fbf6e9] [text-shadow:0_1px_8px_rgba(0,0,0,.5)]" toolClass="mt-2" testId="voice-caption" />
+              <FixBar fx={fx} onKeyboard={toKeyboard} />
+              {!fx.word && caption.trim() && !mic.listening && (
+                <div className="mt-2 flex justify-end">
+                  <AiFixButton fx={fx} />
+                </div>
+              )}
             </div>
           ) : (
             <p className="py-2 pr-9 text-[14px] leading-relaxed text-[#cfd3f7]/85" data-testid="voice-caption-empty">
@@ -202,7 +257,7 @@ function SpokenCard({
           )}
           {!typing && <input ref={field} value={caption} readOnly className="sr-only" tabIndex={-1} aria-hidden />}
           {canHear && (
-            <button type="button" onClick={() => (mic.listening && mic.stop(), onTyping(!typing))} aria-label={typing ? SPOKEN_WORDS.typeDone : SPOKEN_WORDS.type} data-testid="voice-type" className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full text-[13px] text-[#e9e4ff]/70 transition hover:text-white active:scale-95">
+            <button type="button" onClick={toggleTyping} aria-label={typing ? SPOKEN_WORDS.typeDone : SPOKEN_WORDS.type} data-testid="voice-type" className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full text-[13px] text-[#e9e4ff]/70 transition hover:text-white active:scale-95">
               {typing ? '✓' : '⌨'}
             </button>
           )}
@@ -210,6 +265,7 @@ function SpokenCard({
           <MicNotice advice={mic.listening ? null : mic.advice} className="mt-1 text-[11px] leading-relaxed text-amber-100/90" linkClass="ml-1 rounded-full border border-amber-100/50 px-2 py-0.5 text-[11px] font-bold text-amber-50" />
         </div>
         {err && <p className="mt-2 text-center text-xs text-rose-300">{err}</p>}
+        {fx.note && !err && <p className="mt-2 text-center text-xs text-[#ffeacb]" data-testid="fix-note">{fx.note}</p>}
         <div className="relative mt-3 flex items-center justify-center pb-1">
           <div className="absolute left-1 top-1/2 -translate-y-1/2">
             {left ?? (

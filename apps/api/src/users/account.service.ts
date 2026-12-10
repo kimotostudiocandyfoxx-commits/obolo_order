@@ -135,6 +135,7 @@ export type AccountExport = {
   exportedAt: string;
   profile: Record<string, unknown>;
   djBooth: unknown;
+  voiceFix: unknown;
   works: { moon: unknown[]; songs: unknown[] };
   files: unknown[];
   dachiMessagesSent: unknown[];
@@ -185,6 +186,8 @@ export class AccountService {
       exportedAt: now.toISOString(),
       profile,
       djBooth: onboarding.dj_booth ?? null,
+      // client 2026-12-10: the mic's learned mendings (heard → chosen), as kept
+      voiceFix: onboarding.voice_fix ?? null,
       works: { moon, songs: songRows },
       files,
       dachiMessagesSent: sent,
