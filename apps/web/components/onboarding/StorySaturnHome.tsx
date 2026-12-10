@@ -12,9 +12,9 @@ import { SKY_ART_ONLY, sampleSky, songOf } from '@/lib/planetTemplate/sky';
 
 /** how long the story shows a picture-only sky before it goes on (ms) */
 const ART_SKY_MS = 3500;
-import { storyHome } from '@/lib/planetTemplate/storyCast';
+import { HIPOKIN_STORY_WORK_ID, storyHome } from '@/lib/planetTemplate/storyCast';
 import { ownBack } from '@/lib/talk/ownBack';
-import { MISAKO_WORK_ID, THEATER_EVENT, type TheaterSignal } from '@/lib/player/theater';
+import { THEATER_EVENT, type TheaterSignal } from '@/lib/player/theater';
 
 /** the oshi's kororins have fallen onto the home (the last one's drop and bounce, CSS .dropIn) */
 const DROP_MS = 9 * 160 + 1300;
@@ -92,8 +92,8 @@ export function StorySaturnHome({ stage, waiting, pops = 6, neo, onDone, onFlag,
       const d = (e as CustomEvent<TheaterSignal>).detail;
       setInTheater(!!d?.open);
       if (d?.open) setTheaterSeen(true);
-      // MISAKO⭐︎'s MV watched to its end in her theater (M-R411: f_d07_misako_mv moved here from the town screens)
-      if (d?.ended === MISAKO_WORK_ID) flagRef.current?.('f_d07_misako_mv');
+      // M-R435: ヒポキン's movie watched to its end in his theater (was MISAKO⭐︎'s MV, f_d07_misako_mv)
+      if (d?.ended === HIPOKIN_STORY_WORK_ID) flagRef.current?.('f_d07_hippo_mv');
     };
     window.addEventListener(THEATER_EVENT, on);
     return () => window.removeEventListener(THEATER_EVENT, on);
