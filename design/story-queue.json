@@ -890,6 +890,35 @@
     "design/story/out/sun-great-tree-wide-2.jpg"
    ],
    "prompt": "Vertical 9:16 version of exactly the same scene, same tree of light, same style and colors as the reference. Keep the same shape of the tree: the giant white trunk of light in the center rising from the low horizon of rippling white-gold light dunes, and above it the enormous branches spreading almost horizontally, wide and flat, sideways far beyond the left and right edges of the frame, like giant roots of light crawling across the sky. The branches must NOT curve inward into a round crown; they keep going outward past the frame edges. Show a tall deep indigo starry sky above with the outer finer tendrils, and the faint ring of tiny white temple pillars at the base. Camera slightly lower looking up, overwhelming scale, divine, sacred, cinematic anime film background art. No people. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "sun-tree-far",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/out/sun-great-tree-wide-2.jpg"
+   ],
+   "prompt": "An unimaginably colossal tree made of light, seen from extremely far away, inside the sun. Vertical 9:16 composition designed to show enormous scale: the horizon is very low, only the bottom eighth of the frame is a vast rippling plain of soft white-gold light dunes stretching to infinity. The tree stands at the far distance on the horizon, so far away that its base is hazy and small, veiled by layers of glowing mist and atmospheric haze, yet its trunk of light rises all the way up through the entire height of the frame. Near the top of the frame the trunk splits into colossal branching rivers of light that spread almost horizontally across the whole sky and run off past the left and right edges, like immense roots of light crawling across the sky, thinning into countless faint tendrils, white and pale gold with faint aqua edges. The sky is a deep dark indigo full of stars, with distant nebula haze. At the base of the far tree, a tiny ring of white temple pillars, barely visible, a speck. Overwhelming scale, divine, sacred, quiet, cinematic anime film background art, painterly. No people. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "sun-tree-far-figures",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/out/sun-great-tree-wide-2.jpg",
+    "design/story/refs/kimorin-g.jpg"
+   ],
+   "prompt": "An unimaginably colossal tree made of light, seen from extremely far away, inside the sun. Vertical 9:16 composition designed to show enormous scale: the horizon is very low, only the bottom eighth of the frame is a vast rippling plain of soft white-gold light dunes stretching to infinity. The tree stands at the far distance on the horizon, so far away that its base is hazy and small, veiled by layers of glowing mist and atmospheric haze, yet its trunk of light rises all the way up through the entire height of the frame. Near the top of the frame the trunk splits into colossal branching rivers of light that spread almost horizontally across the whole sky and run off past the left and right edges, like immense roots of light crawling across the sky, thinning into countless faint tendrils, white and pale gold with faint aqua edges. The sky is a deep dark indigo full of stars, with distant nebula haze. At the base of the far tree, a tiny ring of white temple pillars, barely visible, a speck. In the very bottom center foreground, extremely tiny silhouettes seen from behind, standing on the light plain looking up: a small figure in a deep red hooded robe with white fox ears (from the second reference) and a small floating round black sphere beside it, so small they emphasize the gigantic distant tree. Overwhelming scale, divine, sacred, cinematic anime film background art, painterly. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "sun-eclipse-far",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/out/sun-great-tree-wide-2.jpg",
+    "apps/web/public/onboarding/obolon.webp"
+   ],
+   "prompt": "An unimaginably colossal tree made of light, seen from extremely far away, inside the sun. Vertical 9:16 composition designed to show enormous scale: the horizon is very low, only the bottom eighth of the frame is a vast rippling plain of soft white-gold light dunes stretching to infinity. The tree stands at the far distance on the horizon, so far away that its base is hazy and small, veiled by layers of glowing mist and atmospheric haze, yet its trunk of light rises all the way up through the entire height of the frame. Near the top of the frame the trunk splits into colossal branching rivers of light that spread almost horizontally across the whole sky and run off past the left and right edges, like immense roots of light crawling across the sky, thinning into countless faint tendrils, white and pale gold with faint aqua edges. The sky is a deep dark indigo full of stars, with distant nebula haze. Far up at the heart of the tree, where the branches split, a perfectly round pitch-black sphere (the round black character from the second reference, seen tiny from far away, eyes closed) covers the brightest core of light, leaving only a brilliant thin golden ring of light around it like a total solar eclipse, with golden light rays. Golden light particles fall slowly like snow over the whole scene. At the base of the far tree, a tiny ring of white temple pillars, barely visible, a speck. Overwhelming scale, divine, sacred, breathtaking, cinematic anime film background art, painterly. No people. Absolutely no text, letters, logos or watermark."
   }
  ],
  "run": 1
