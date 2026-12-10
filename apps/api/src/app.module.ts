@@ -109,6 +109,7 @@ import { SaturnService } from './saturn/saturn.service';
 import { LookController } from './look/look.controller';
 import { ChibiBackfillController } from './look/chibi-backfill.controller';
 import { LookService } from './look/look.service';
+import { RepaintR75Controller, RepaintR75Service } from './look/repaint-r75';
 import { LookStepsService } from './look/steps.service';
 import { PlanetFiguresService } from './look/figures.service';
 import { MvPosesService } from './look/mv-poses.service';
@@ -192,6 +193,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     SpellToolsController,
     RoomsController,
     BatiTalksPurgeController,
+    RepaintR75Controller,
     CraftController,
     StoryFirstController,
     CastChoicesController,
@@ -277,6 +279,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     RoomsService,
     TalksService,
     TalksPurgeService,
+    RepaintR75Service,
     AccountService,
     MoonCompassService,
     NovelService,
