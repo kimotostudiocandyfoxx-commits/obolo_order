@@ -51,12 +51,10 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
   yes('、、、{name}が作った物も、もう、入っている。', '、、、作った物も、もう、入っている。'),
   // M-R442 (D05-S007): OBOLON hands over the spellbook
   yes('、、、そうだ。{name}に、渡したい物がある。', '、、、そうだ。渡したい物がある。'),
-  // day 11 (D08-S002 … D08-S007) (Obolo Order early, from the settings)
+  // day 11 (D08-S003)
   yes('、、、{name}は、どうする。', '、、、どうする。'), // M-R472–M-R491: the Earth temple, by the celestial globe
-  // Obolo Order early, from the settings (SYS-S002; M-R360: OBOLON says what MONBAN said on Bluena's screen)
   // the invitation (SYS-S004)
   no('、、、{name}のマナジェムも、、、誰かが、贈ったものだ。'), // 「マナジェムも、、、」: whose gem is lost
-  // after the journey (M-END-S001)
 ];
 
 /**
@@ -67,11 +65,7 @@ export const OBOLON_NAME_LINES_RETIRING: readonly ObolonNameLine[] = [
   yes('、、、Obolo Order になれば、、、{name}も、誰かを招待できるようになる。', '、、、Obolo Order になれば、、、誰かを招待できるようになる。'),
   no('、、、飛ばしたアートを見たくなったら、いつでも木星に行け。{name}の木も、もう、生えている。'), // 「木も」 alone loses whose
   no('、、、飛ばした曲を聴きたくなったら、いつでも水星に行け。{name}の島も、もう、浮かんでいる。'), // 「島も」 alone loses whose
-  no('、、、決めるのは、{name}だ。'),
-  yes('、、、{name}。1日目、宇宙に行きたいか、\n聞いたな。', '、、、1日目、宇宙に行きたいか、\n聞いたな。'), // M-R403
-  yes('、、、{name}は、もう、八つの星を、渡ってきた。', 'もう、八つの星を、渡ってきた。'),
-  yes('、、、そうだ。Obolo Orderになると、毎月、{name}の体から、マナが湧く。{bati}と、ずっと、作れる。', '、、、そうだ。Obolo Orderになると、毎月、体から、マナが湧く。'), // M-R416: the short SYS-S002
-  yes('、、、{name}。星が、灯ってきたな。', '、、、星が、灯ってきたな。'), // M-R403
+  yes('、、、{name}。星が、灯ってきたな。', '、、、星が、灯ってきたな。'), // M-R403; still played by after.ts's M_END (WP4)
 ];
 
 const byText = new Map([...OBOLON_NAME_LINES, ...OBOLON_NAME_LINES_RETIRING].map((l) => [l.text, l]));

@@ -11,7 +11,6 @@ import { walk, type Scene } from '../lib/story/parse';
 // planets' switch on (STORIES_NEW_HOMES). With the switch off the days 3–7 play their steps of before (not checked here).
 import { STORIES_NEW_HOMES as STORIES } from '../lib/onboarding/stories';
 import { SCENE_DAY } from '../lib/onboarding/sceneDays';
-import { SYS002_ALONE } from '../lib/onboarding/sys002';
 import { SYS004 } from '../lib/onboarding/sys004';
 import { MVS } from '../lib/onboarding/mv';
 import { FIRST_VISITS } from '../lib/onboarding/firstVisit';
@@ -161,8 +160,7 @@ for (const [planet, name] of [
   const tag = planet.toUpperCase();
   section(`入会後に初めて行く${name}（M-${tag}-S001〜S003）`, (id) => new RegExp(`^M-${tag}-S00[123]$`).test(id), sayLines(FIRST_VISITS[planet]));
 }
-// SYS-S002 (joining early) plays only from the settings, days 4 (after Jupiter) to 7 (M-R274) — lib/onboarding/sys002.ts
-section('先にObolo Order（SYS-S002・設定から）', (id) => id === 'SYS-S002', sayLines(SYS002_ALONE));
+// SYS-S002 (joining early) went with M-R433 (story a1c383a6): no section of its own any more
 // (SYS-S003, the grown eggs, is gone: M-R415)
 // SYS-S004 (an invitation is a gift, M-R355) plays once, the first time the invitation screen is opened — lib/onboarding/sys004.ts
 section('招待状を、贈る（SYS-S004）', (id) => id === 'SYS-S004', sayLines(SYS004));

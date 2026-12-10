@@ -22,7 +22,7 @@ describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order
     // M-R403: days 8–10 in day 3's shape — the morning great hall, the planet, the Moon, {bati}'s chat, the great hall close
     // M-R460 / M-R461: days 8–10 are one day, the fast-forward (M-FAST); 9 and 10 play it too (an account already there)
     for (const d of [8, 9, 10]) expect([...new Set(scenes(STORIES[d].steps))]).toEqual(['M-FAST-S001', 'M-FAST-S002', 'M-FAST-S003']);
-    expect(scenes(STORIES[11].steps).slice(0, 1)).toEqual(['D08-S001']);
+    expect(scenes(STORIES[11].steps).slice(0, 1)).toEqual(['D08-S002']); // M-R461: no morning on the Moon (D08-S001 went)
     expect(scenes(STORIES[11].steps).slice(-2)).toEqual(['D08-S011', 'M-END-S001']);
     expect(STORIES[11].steps).toBe(DAY11);
     // this build (client 2026-11-29, PLANET_HOMES_ON_BY_DEFAULT: every planet on): days 8–10 are the new-home versions;
@@ -46,7 +46,9 @@ describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order
       }
       const ls = steps.flatMap((s) => (s.t === 'label' ? [s.id] : []));
       expect(new Set(ls).size).toBe(ls.length);
-      expect(steps.find((s) => s.t === 'caption')).toEqual({ t: 'caption', text: `${day}日目` });
+      // story a1c383a6 (M-R461): day 11 is the 10th night going on — its first telop is the return to the Earth temple
+      expect(steps.find((s) => s.t === 'caption')).toEqual({ t: 'caption', text: day === 11 ? '地球の神殿に戻った' : `${day}日目` });
+      if (day === 11) expect(steps.some((s) => s.t === 'track' && s.src && existsSync(`public${s.src}`))).toBe(true);
       expect(steps[steps.length - 1]).toEqual({ t: 'end' });
     });
   }
@@ -70,13 +72,13 @@ describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order
     expect(notes(DAY10_BEFORE_MR403)).toContain('明日は、地球へ帰ります。天王星で、グッズを作ってお店に並べる、ダチのお店やobolo商店を見て回ることは、このあとも自由にできます。天王星の{neo}のマイショップには、ホームの地図から、いつでも遊びに行けます');
   });
 
-  it('M-R403: the Eclipse day starts in the Moon temple\'s great hall ({bati} faint), and ends free — no letter from the HQ', () => {
-    expect(DAY11.find((s) => s.t === 'caption')).toEqual({ t: 'caption', text: '11日目' });
-    expect(says(DAY11)[0]).toBe('KIMORIN「……{bati}さんの光が、うすいです。」');
-    expect(says(DAY11)).toContain('OBOLON「、、、今日は、地球の神殿へ、帰れ。MONBANが、待っている。」');
-    expect(says(DAY11).some((l) => l.startsWith('ボスG') || l.includes('本部'))).toBe(false);
-    // {bati} speaks only in its chat — on this day just the Eclipse's 「……からだが、あったかい！」
-    expect(says(DAY11).filter((l) => l.startsWith('バティ'))).toEqual(['バティ「……からだが、あったかい！」']);
+  it('story a1c383a6: the Eclipse day is the 10th night going on — the empty Earth hall, the black sphere, the light tree; it ends free at the HQ gate', () => {
+    // M-R461 / M-R488: no 「11日目」 caption and no Moon morning; the first telop is the return to the Earth temple
+    expect(DAY11.find((s) => s.t === 'caption')).toEqual({ t: 'caption', text: '地球の神殿に戻った' });
+    expect(says(DAY11)[0]).toBe('OBOLON「、、、おかえり。」');
+    expect(says(DAY11).some((l) => l.startsWith('ボスG') || l.startsWith('MIKIE') || l.startsWith('MISAKO'))).toBe(false);
+    // {bati} does not speak on this day any more (M-R465: no 「からだが、あったかい！」)
+    expect(says(DAY11).filter((l) => l.startsWith('バティ'))).toEqual([]);
     expect(DAY11.some((s) => s.t === 'ticket')).toBe(false);
     expect(DAY11.some((s) => s.t === 'caption' && s.text.includes('火星シアター'))).toBe(false);
     // 〔最初の旅、おわり〕 once: at D08-S005 (staying a resident) or, for those without f_first_trip_end_seen, at M-END

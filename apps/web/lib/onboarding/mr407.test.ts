@@ -105,12 +105,12 @@ describe('M-R407 (client 2026-12-04)', () => {
     expect(lyricsSeed('[Verse] 星をつないで').story_seed).toContain('星をつないで');
   });
 
-  it('6. the joining (D08-S011): obolo is a festival; MIKIE⭐︎DRILL a little; M-END no longer stops at 「oboloとは、、、」', () => {
+  it('6. the joining (D08-S011): story a1c383a6 (M-R465) — OBOLON\'s three lines only; obolo, MIKIE⭐︎DRILL and MISAKO⭐︎ are not told here any more', () => {
     const d11 = STORIES[11].steps;
-    expect(says(d11, 'OBOLON')).toContain('、、、oboloは、、、ここで作った者たちが、集まる祭りだ。');
-    expect(says(d11, 'MIKIE⭐︎DRILL')).toEqual(['……私は、探してる。作る人を。', '……{name}。また、話す。']);
-    for (const k of ['f_obolo_told', 'f_mikie_reveal']) expect(d11.some((s) => s.t === 'set' && s.key === k), k).toBe(true);
+    expect(says(d11, 'OBOLON')).toEqual(expect.arrayContaining(['、、、今を、感じる。', '、、、自分を、感じる。', '、、、宇宙を、感じる。']));
+    expect(says(d11, 'MIKIE⭐︎DRILL')).toEqual([]);
+    for (const k of ['f_obolo_told', 'f_mikie_reveal', 'f_misako_dachi']) expect(d11.some((s) => s.t === 'set' && s.key === k), k).toBe(false);
+    expect(d11.some((s) => s.t === 'set' && s.key === 'f_eclipse_done')).toBe(true);
     expect(says(d11, 'OBOLON')).not.toContain('、、、oboloとは、、、');
-    expect(says(d11, 'KIMORIN')).toContain('……祭りが、開く日まで。調査は、続けます。');
   });
 });
