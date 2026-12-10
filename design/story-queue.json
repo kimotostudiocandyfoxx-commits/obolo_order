@@ -843,6 +843,16 @@
     "design/story/refs/kimorin-g.jpg"
    ],
    "prompt": "Exactly the same character as the reference (same costume, same face, same white fox-like mascot head with blue ear insides, round black sunglasses, blue swirl cheek marks, blue three-leaf mark on the forehead, deep red velvet hooded robe with embroidered trim, blue gem brooch with blue tassels, white and black feathered tails), same art style. Pose: a casual, natural, composed throat-clear, like a dignified person going 'ahem' to regain composure: standing upright with good posture, chest slightly out, face looking forward, one white gloved hand loosely curled near the mouth, the other arm relaxed at the side. Calm and self-assured, not worried, not troubled, not embarrassed, no sweat drops, no breath puff. Full body standing, centered, on a plain flat pure green background (#00FF00), no shadow on the background, no other objects. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "moon-spellbook-golden",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/bg/moonhall.jpg",
+    "design/story/refs/spellbook-open.jpg"
+   ],
+   "prompt": "In the grand marble moon temple hall at night (same place and style as the first reference), the magic spell book from the second reference floats open in the air in the center, pages turning by themselves; the last pages glow with a faint warm golden light, covered in soft blurred abstract golden patterns and swirls that cannot be read, as if sealed, tiny golden sparkles rising from them. Mysterious, quiet, cinematic anime film still, vertical 9:16. No people. Absolutely no readable text, no letters, no numbers, no logos, no watermark."
   }
  ],
  "run": 1
