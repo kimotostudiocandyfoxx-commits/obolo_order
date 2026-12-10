@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { check, parseFile, walk, type Line } from './parse';
+import { check, jointSpeakers, parseFile, walk, type Line } from './parse';
 
 const MD = `## 一周目
 
@@ -116,5 +116,20 @@ describe('story runtime', () => {
     const hold = run([1]);
     expect(hold).toContain('N:封筒は光りつづける。');
     expect(hold).not.toContain('card');
+  });
+});
+
+describe('a joint speaker (M-R458)', () => {
+  it('OBOLON・KIMORIN「…」 is one line said by both', () => {
+    const [sc] = parseFile('### D07V-S001｜月の朝\n**本文**\nOBOLON・KIMORIN「、、、よし、ロケットに乗れ。」〔かぶせる〕\n', 'P04', 'c01v.md');
+    const says = sc.lines.filter((l) => l.k === 'say');
+    expect(says).toEqual([expect.objectContaining({ who: 'OBOLON・KIMORIN', text: '、、、よし、ロケットに乗れ。' })]);
+    expect(sc.lines.some((l) => l.k === 'text' && l.text.includes('OBOLON・'))).toBe(false);
+    expect(jointSpeakers('OBOLON・KIMORIN')).toEqual(['OBOLON', 'KIMORIN']);
+    expect(jointSpeakers('KIMORIN')).toEqual(['KIMORIN']);
+  });
+  it('a word before a name is not joined (朝・KIMORIN stays KIMORIN)', () => {
+    const [sc] = parseFile('### D07V-S001｜月の朝\n**本文**\n朝・KIMORIN「おはよう」\n', 'P04', 'c01v.md');
+    expect(sc.lines.find((l) => l.k === 'say')).toEqual(expect.objectContaining({ who: 'KIMORIN' }));
   });
 });

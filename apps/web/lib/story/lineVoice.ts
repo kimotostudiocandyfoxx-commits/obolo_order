@@ -3,6 +3,7 @@
 import { BATI_FIXED_VOICES, BATI_VOICE_DEFAULT_EGG, batiStoryVoice, type BatiEggKind } from '@obolo/shared';
 import { masterBus, unlockAudio } from '@/lib/onboarding/audio';
 import { fallbackWords, voiceKey, voiceable } from './voice';
+import { jointSpeakers } from './parse';
 
 /** a line with a member's name in it ({name} {neo} {bati} …) */
 export const hasNames = (text: string) => /\{[a-z_]+\}/.test(text);
@@ -218,7 +219,10 @@ export class LineVoice {
     }
     if (!voiceable(text)) return [];
     const f = storyVoiceFile(m, who, text, act);
-    return f ? [f] : [];
+    if (f) return [f];
+    // a joint line (M-R458 OBOLON・KIMORIN「…」) with no mixed take: each speaker's own take, played together
+    const both = jointSpeakers(who);
+    return both.length > 1 ? both.flatMap((w) => storyVoiceFile(m, w, text, act) ?? []) : [];
   }
 
   private buffer(url: string): Promise<AudioBuffer | null> {
@@ -248,7 +252,7 @@ export class LineVoice {
     const t = ++this.token;
     const urls = await this.urlsOf(who, text, act);
     if (!urls.length || t !== this.token) return;
-    return this.playUrls(urls, t);
+    return this.playUrls(urls, t, jointSpeakers(who).length > 1 && !hasNames(text));
   }
 
   /** a line made at once (client 2026-12-01: {bati} saying its new name in its own voice): its file played as a line */
@@ -262,7 +266,8 @@ export class LineVoice {
     return this.playUrls([url], t);
   }
 
-  private async playUrls(urls: string[], t: number) {
+  /** `together`: the files start at once (a joint line's speakers), else one after another (a line's pieces) */
+  private async playUrls(urls: string[], t: number, together = false) {
     this.onLoading(true);
     if (this.ctx && this.gain) {
       const bufs = await Promise.all(urls.map((u) => this.buffer(u)));
@@ -277,11 +282,12 @@ export class LineVoice {
       this.lineGain = line;
       // the pieces of a line with a name: a short breath where the name would be
       let at = this.ctx.currentTime;
+      const longest = list.reduce((a, b, i) => (b.duration > list[a].duration ? i : a), 0);
       list.forEach((buf, k) => {
         const src = this.ctx!.createBufferSource();
         src.buffer = buf;
         src.connect(line);
-        const last = k === list.length - 1;
+        const last = together ? k === longest : k === list.length - 1;
         src.onended = () => {
           if (t !== this.token) return;
           if (last) {
@@ -293,7 +299,7 @@ export class LineVoice {
           } else this.src = this.queue[k + 1] ?? null;
         };
         src.start(at);
-        at += buf.duration + PIECE_GAP;
+        if (!together) at += buf.duration + PIECE_GAP;
         this.queue.push(src);
       });
       this.src = this.queue[0];
@@ -310,7 +316,8 @@ export class LineVoice {
       if (k < urls.length - 1) el.addEventListener('ended', next, { once: true });
       void el.play().catch(() => undefined);
     };
-    if (urls.length > 1) el.addEventListener('ended', next, { once: true });
+    // (a joint line on the <audio> fallback: its first speaker's take only — one element cannot layer)
+    if (urls.length > 1 && !together) el.addEventListener('ended', next, { once: true });
     el.src = urls[0];
     this.applyLevel();
     void el.play().catch(() => {

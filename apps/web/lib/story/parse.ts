@@ -58,6 +58,11 @@ export interface Issue {
 }
 
 const SCENE_HEAD = /^###\s+([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-S\d+[a-z]?)\s*[｜|]\s*(.*)$/;
+/** a joint speaker (M-R458: OBOLON・KIMORIN「…」 — both say the line together): its names, else the one name */
+export function jointSpeakers(who: string): string[] {
+  return /^[A-Z][A-Z0-9⭐︎\uFE0F]{1,15}・[A-Z][A-Z0-9⭐︎\uFE0F]{1,15}$/.test(who) ? who.split('・') : [who];
+}
+
 export const SCENE_ID = /\b([A-Z]\d{2}-S\d{3}[a-z]?|L\d-[A-Z]+-S\d{3}[a-z]?)\b/;
 
 /** 〔…〕 / 「…」 aware split of a line into its pieces, in order. */
@@ -151,8 +156,10 @@ function lineOf(raw: string, scene: string, n: { still: number; choice: number }
     const p = ps[i];
     if (p.t === 'txt') {
       // 「？？？」 (a voice not seen yet) is a name too, though 「？」 ends a sentence elsewhere
+      // two latin names joined by ・ say one line together (M-R458: OBOLON・KIMORIN「…」): one speaker key, split by
+      // jointSpeakers() where a name plate or a voice is needed
       // a name may carry two notes (M-R352: クロコパトラ（スクリーンの中）（扇子をひらいて）「…」): both are how it is said
-      const name = p.v.match(/^(.*?)(？？？|[^\s（）〔［「」『』→。、！？＝：・／]{1,16})(?:（([^）]{1,30})）)?(?:（([^）]{1,30})）)?$/);
+      const name = p.v.match(/^(.*?)(？？？|[A-Z][A-Z0-9⭐︎\uFE0F]{1,15}・[A-Z][A-Z0-9⭐︎\uFE0F]{1,15}|[^\s（）〔［「」『』→。、！？＝：・／]{1,16})(?:（([^）]{1,30})）)?(?:（([^）]{1,30})）)?$/);
       const nextQ = ps[i + 1]?.t === 'q';
       const nextBr = ps[i + 1]?.t === 'br';
       if (name && (nextQ || (nextBr && i === 0 && !name[1]))) {
@@ -353,7 +360,7 @@ export function check(scenes: Scene[], speakers: string[]): { issues: Issue[]; u
     walk(s.lines, (l) => {
       const text = 'text' in l ? String(l.text) : '';
       for (const v of text.match(/\{[a-z_]+\}/g) ?? []) vars.set(v, (vars.get(v) ?? 0) + 1);
-      if (l.k === 'say' && !known.has(l.who) && !/^\{[a-z]+\}$/.test(l.who)) unknownSpeakers.set(l.who, (unknownSpeakers.get(l.who) ?? 0) + 1);
+      if (l.k === 'say' && !jointSpeakers(l.who).every((w) => known.has(w)) && !/^\{[a-z]+\}$/.test(l.who)) unknownSpeakers.set(l.who, (unknownSpeakers.get(l.who) ?? 0) + 1);
       if (l.k === 'still') stills.push({ scene: s.id, id: l.id, desc: l.desc, arrival: l.arrival });
       if (l.k === 'ui') screens.push({ scene: s.id, kind: l.kind, text: l.text, feature: l.feature });
       if (l.k === 'video') videos.add(l.id);

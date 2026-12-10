@@ -1,14 +1,14 @@
 {
- "made": "2026-12-08T19:00:45.060Z",
+ "made": "2026-12-10T08:22:40.618Z",
  "sheets": {
   "cast": 0,
   "places": 0
  },
  "cast": [
   {
-   "name": "KIMORIN⭐︎",
-   "id": "c-1rydxs8",
-   "uses": 75,
+   "name": "MONBAN",
+   "id": "monban",
+   "uses": 53,
    "aliases": [],
    "status": "needs-sheet",
    "sprite": null,
@@ -18,9 +18,21 @@
    "sheet": null
   },
   {
-   "name": "MONBAN",
-   "id": "monban",
-   "uses": 51,
+   "name": "クロコパトラ",
+   "id": "c-1runuma",
+   "uses": 7,
+   "aliases": [],
+   "status": "needs-sheet",
+   "sprite": null,
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "オニモンク",
+   "id": "c-6zarw2",
+   "uses": 6,
    "aliases": [],
    "status": "needs-sheet",
    "sprite": null,
@@ -90,18 +102,6 @@
    "sheet": null
   },
   {
-   "name": "いかチョロ",
-   "id": "c-15eef57",
-   "uses": 1,
-   "aliases": [],
-   "status": "needs-sheet",
-   "sprite": null,
-   "client": [],
-   "candidates": [],
-   "pick": null,
-   "sheet": null
-  },
-  {
    "name": "コロリン",
    "id": "c-1qju2sy",
    "uses": 1,
@@ -114,8 +114,8 @@
    "sheet": null
   },
   {
-   "name": "？？？",
-   "id": "c-hzzsl0",
+   "name": "①",
+   "id": "c-1rlm0u7",
    "uses": 1,
    "aliases": [],
    "status": "needs-sheet",
@@ -126,9 +126,153 @@
    "sheet": null
   },
   {
+   "name": "②",
+   "id": "c-1rbmf58",
+   "uses": 1,
+   "aliases": [],
+   "status": "needs-sheet",
+   "sprite": null,
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "③",
+   "id": "c-1s5l885",
+   "uses": 1,
+   "aliases": [],
+   "status": "needs-sheet",
+   "sprite": null,
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "④",
+   "id": "c-1rvlmj6",
+   "uses": 1,
+   "aliases": [],
+   "status": "needs-sheet",
+   "sprite": null,
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "⑤",
+   "id": "c-1qhnm2b",
+   "uses": 1,
+   "aliases": [],
+   "status": "needs-sheet",
+   "sprite": null,
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "⑥",
+   "id": "c-1q7o0dc",
+   "uses": 1,
+   "aliases": [],
+   "status": "needs-sheet",
+   "sprite": null,
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "⑦",
+   "id": "c-1r1mtg9",
+   "uses": 1,
+   "aliases": [],
+   "status": "needs-sheet",
+   "sprite": null,
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "⑧",
+   "id": "c-1qrn7ra",
+   "uses": 1,
+   "aliases": [],
+   "status": "needs-sheet",
+   "sprite": null,
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "⑨",
+   "id": "c-1ttiudz",
+   "uses": 1,
+   "aliases": [],
+   "status": "needs-sheet",
+   "sprite": null,
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "⑩",
+   "id": "c-1tjj8p0",
+   "uses": 1,
+   "aliases": [],
+   "status": "needs-sheet",
+   "sprite": null,
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "⑪",
+   "id": "c-1udi1rx",
+   "uses": 1,
+   "aliases": [],
+   "status": "needs-sheet",
+   "sprite": null,
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "⑫",
+   "id": "c-1u3ig2y",
+   "uses": 1,
+   "aliases": [],
+   "status": "needs-sheet",
+   "sprite": null,
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "KIMORIN",
+   "id": "kimorin",
+   "uses": 230,
+   "aliases": [],
+   "status": "ready",
+   "sprite": "/onboarding/kimorin-1.webp",
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
    "name": "OBOLON",
    "id": "obolon",
-   "uses": 202,
+   "uses": 178,
    "aliases": [],
    "status": "ready",
    "sprite": "/onboarding/obolon.webp",
@@ -138,38 +282,24 @@
    "sheet": null
   },
   {
-   "name": "KIMORIN",
-   "id": "kimorin",
-   "uses": 123,
+   "name": "たこ焼きブラザー",
+   "id": "c-op0tl3",
+   "uses": 12,
    "aliases": [],
    "status": "ready",
-   "sprite": "/onboarding/kimorin-1.webp",
-   "client": [
-    "00-official.png"
-   ],
-   "candidates": [],
-   "pick": null,
-   "sheet": null
-  },
-  {
-   "name": "バティ",
-   "id": "c-1xpkc0o",
-   "uses": 90,
-   "aliases": [],
-   "status": "ready",
-   "sprite": null,
+   "sprite": "/onboarding/takoyaki-brother.webp",
    "client": [],
    "candidates": [],
    "pick": null,
    "sheet": null
   },
   {
-   "name": "MISAKO⭐︎",
-   "id": "c-we9qwz",
-   "uses": 14,
+   "name": "大根カイザー",
+   "id": "c-16ueow0",
+   "uses": 12,
    "aliases": [],
    "status": "ready",
-   "sprite": "/onboarding/misako.webp",
+   "sprite": "/story/cast/c-16ueow0.webp",
    "client": [],
    "candidates": [],
    "pick": null,
@@ -178,7 +308,7 @@
   {
    "name": "たこ焼きシスター",
    "id": "c-105b577",
-   "uses": 11,
+   "uses": 8,
    "aliases": [],
    "status": "ready",
    "sprite": "/onboarding/takoyaki-sister.webp",
@@ -188,24 +318,36 @@
    "sheet": null
   },
   {
-   "name": "MIKIE⭐︎DRILL",
-   "id": "c-17xlu69",
+   "name": "フリージー",
+   "id": "c-1l8fmea",
    "uses": 7,
    "aliases": [],
    "status": "ready",
-   "sprite": "/onboarding/mikie.webp",
+   "sprite": "/onboarding/freezy.webp",
    "client": [],
    "candidates": [],
    "pick": null,
    "sheet": null
   },
   {
-   "name": "たこ焼きブラザー",
-   "id": "c-op0tl3",
-   "uses": 5,
+   "name": "ヒポキン",
+   "id": "c-13wd9v8",
+   "uses": 6,
    "aliases": [],
    "status": "ready",
-   "sprite": "/onboarding/takoyaki-brother.webp",
+   "sprite": "/onboarding/hipokin.webp",
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "MIKIE⭐︎DRILL",
+   "id": "c-17xlu69",
+   "uses": 3,
+   "aliases": [],
+   "status": "ready",
+   "sprite": "/onboarding/mikie.webp",
    "client": [],
    "candidates": [],
    "pick": null,
@@ -218,30 +360,49 @@
    "aliases": [],
    "status": "ready",
    "sprite": "/story/cast/c-131ge3q.webp",
-   "client": [
-    "01-main.png",
-    "99-original.jpg"
-   ],
+   "client": [],
    "candidates": [],
-   "pick": "client",
+   "pick": null,
    "sheet": null
-  }
- ],
- "places": [
+  },
   {
-   "name": "sun-inside",
-   "id": "sun-inside",
-   "scenes": [
-    "D08-S007"
-   ],
-   "status": "needs-sheet",
-   "image": null,
+   "name": "バティ",
+   "id": "c-1xpkc0o",
+   "uses": 2,
+   "aliases": [],
+   "status": "ready",
+   "sprite": null,
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "ボスG",
+   "id": "c-1hwam1f",
+   "uses": 2,
+   "aliases": [],
+   "status": "ready",
+   "sprite": "/onboarding/bossg.webp",
+   "client": [],
+   "candidates": [],
+   "pick": null,
+   "sheet": null
+  },
+  {
+   "name": "ロングG",
+   "id": "c-1pm5jmk",
+   "uses": 1,
+   "aliases": [],
+   "status": "ready",
+   "sprite": "/onboarding/longg.webp",
    "client": [],
    "candidates": [],
    "pick": null,
    "sheet": null
   }
  ],
+ "places": [],
  "sounds": [],
  "music": [
   {
