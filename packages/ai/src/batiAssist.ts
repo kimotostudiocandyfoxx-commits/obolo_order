@@ -90,16 +90,29 @@ export const ASSIST_TOOLS: Anthropic.Tool[] = [
   {
     name: 'show',
     description:
-      'ショー・旅・空、またはダチ・グループとの会話の中でだけ使う（「いまショーの中」「いま会話の中」と書いてあるとき）。できることのリストにあるものだけ。mood=曲と雰囲気（up=アゲる / chill=チル） / time=時間帯の見た目（morning/day/evening/night） / next=次の作品 / prev=前の作品 / open=今の作品をじっくり開く / maker=作った人の部屋へ / volume=音（small/mid/off） / find=空で場所をさがす（query に探す言葉） / gag=会話のギャグの強さ（fx に strong/normal/calm） / drama=会話の演出の強さ（fx に strong/normal/calm） / profile=相手のプロフィール / bluena=ブルーナを開いて作品を送る / members=グループのメンバー / invite=グループにダチを招待',
+      'ショー・旅・空、またはダチ・グループとの会話の中でだけ使う（「いまショーの中」「いま会話の中」と書いてあるとき）。できることのリストにあるものだけ。mood=曲と雰囲気（up=アゲる / chill=チル） / time=時間帯の見た目（morning/day/evening/night） / next=次の作品 / prev=前の作品 / open=今の作品をじっくり開く / maker=作った人の部屋へ / volume=音（small/mid/off） / find=空で場所をさがす（query に探す言葉） / gag=会話のギャグの強さ（fx に strong/normal/calm） / drama=会話の演出の強さ（fx に strong/normal/calm） / profile=相手のプロフィール / bluena=ブルーナを開いて作品を送る / members=グループのメンバー / invite=グループにダチを招待 / voice=ミニ声の設定 / settings=アプリの設定 / say=言葉を送る（text に送る言葉そのまま） / translate=別の言葉にする（lang、from: mine=自分がさっき言ったこと・theirs=相手のさっきの言葉・given=text の言葉、send: 送るなら true） / send_work=自分の作品を送る（work に種類、題名が言われたら query） / react=リアクション（reaction: clap=拍手 / lol=爆笑 / wow=びっくり / love=すき） / bgm=会話のBGM（on: false で止める、bgm に雰囲気、題名なら query、さっきの曲なら recent: true） / keyboard=文字で打つ / open_chat=ほかのダチとの会話を開く（person に名前） / cancel=やめる',
     input_schema: {
       type: 'object',
       properties: {
-        do: { type: 'string', enum: ['mood', 'time', 'next', 'prev', 'open', 'maker', 'volume', 'find', 'gag', 'drama', 'profile', 'bluena', 'members', 'invite'] },
+        do: {
+          type: 'string',
+          enum: ['mood', 'time', 'next', 'prev', 'open', 'maker', 'volume', 'find', 'gag', 'drama', 'profile', 'bluena', 'members', 'invite', 'voice', 'settings', 'say', 'translate', 'send_work', 'react', 'bgm', 'keyboard', 'open_chat', 'cancel'],
+        },
         mood: { type: 'string', enum: ['up', 'chill'] },
         time: { type: 'string', enum: ['morning', 'day', 'evening', 'night'] },
         level: { type: 'string', enum: ['small', 'mid', 'off'] },
-        query: { type: 'string', description: 'find のときの探す言葉（短く。例：ホラー、恋、夏）' },
+        query: { type: 'string', description: 'find のときの探す言葉（短く。例：ホラー、恋、夏）。send_work / bgm のときは作品の題名' },
         fx: { type: 'string', enum: ['strong', 'normal', 'calm'], description: 'gag / drama のときの強さ' },
+        text: { type: 'string', description: 'say: 送る言葉（言われたとおり。直さない） / translate: 訳す言葉（from=given のとき）' },
+        lang: { type: 'string', enum: ['en', 'ko', 'zh', 'es', 'fr', 'de', 'it', 'pt', 'th', 'vi', 'id', 'ja'], description: 'translate の行き先の言葉（相手の言葉の意味を知りたいなら ja）' },
+        from: { type: 'string', enum: ['mine', 'theirs', 'given'] },
+        send: { type: 'boolean', description: 'translate: 訳して送るなら true、意味を知りたいだけなら false' },
+        work: { type: 'string', enum: ['song', 'art', 'mv', 'radio', 'kororin', 'book', 'game'], description: 'send_work の作品の種類（曲=song / 絵・写真=art / 映像・動画=mv / ラジオ / つぶやき=kororin / 本 / ゲーム）' },
+        reaction: { type: 'string', enum: ['clap', 'lol', 'wow', 'love'] },
+        on: { type: 'boolean', description: 'bgm: 流すなら true、止めるなら false' },
+        bgm: { type: 'string', enum: ['chill', 'ageage', 'emo', 'hiphop', 'jparty'], description: 'bgm の雰囲気' },
+        recent: { type: 'boolean', description: 'bgm: 「あの曲」「さっき送った曲」なら true' },
+        person: { type: 'string', description: 'open_chat: 会話を開くダチの名前（聞こえたとおり）' },
       },
       required: ['do'],
       additionalProperties: false,
@@ -159,6 +172,16 @@ export const ASSIST_SYSTEM = `あなたは、アプリ「OBOLO ORDER」の相棒
 - 「もっとふざけて」「ギャグ控えめ」→ show {do: gag, fx}。「演出つよめ」「しっとりにして」→ show {do: drama, fx}
 - 音を消す・小さく → show {do: volume}。相手のこと → show {do: profile}。作品を送りたい → show {do: bluena}
 - グループのメンバー → show {do: members}。ダチを招待 → show {do: invite}
+- 「〇〇って送って」「〇〇って伝えて」→ show {do: say, text: 〇〇}（言葉はそのまま。アプリが送る前に確かめる）
+- 「今言ったの英語にして送って」→ show {do: translate, lang: en, from: mine, send: true}。「ありがとうを韓国語で送って」→ show {do: translate, lang: ko, from: given, text: ありがとう, send: true}
+- 「これどういう意味？」「今の英語訳して」（相手の言葉）→ show {do: translate, lang: ja, from: theirs, send: false}
+- 「あの曲送っといて」「新しい絵送って」→ show {do: send_work, work}。題名が言われたら query に
+- 「拍手送って」「爆笑」→ show {do: react, reaction}
+- 「BGM流して」「なんか音楽かけて」「チルな曲流して」→ show {do: bgm, on: true, bgm}。「BGM止めて」→ show {do: bgm, on: false}
+- 「文字で打ちたい」→ show {do: keyboard}。「〇〇との会話開いて」「〇〇とのチャットに行きたい」→ show {do: open_chat, person: 〇〇}
+- 「やっぱやめる」（送るのをやめる）→ show {do: cancel}
+- ほかの星へ行く（「今すぐ水星に行きたい」）、だれかの部屋、プロフィールは会話の中でも今までどおり go / open_profile
+- できないこと（メッセージを消す・取り消す、相手の代わりに返事を書く、作品を作る、お金）→ cannot
 
 # 例
 - 「水星行きたい」→ go {planet: mercury}

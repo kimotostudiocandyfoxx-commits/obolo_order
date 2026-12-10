@@ -36,6 +36,8 @@ export type ThreadCtx = {
   back?: () => void;
   /** R10: the Bluena device (bottom left, beside the mic; its works can be sent into the talk) */
   openDevice?: () => void;
+  /** client 2026-12-10: open another talk (asked of {bati}: 「〇〇との会話開いて」) */
+  open?: (id: string) => void;
 };
 
 export type RenderThread = (id: string, ctx: ThreadCtx) => ReactNode;

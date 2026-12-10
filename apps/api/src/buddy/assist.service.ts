@@ -1,7 +1,10 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { eq, sql } from 'drizzle-orm';
 import { ClaudeAssistBrain, CLAUDE_BUDDY_MODEL, LlmAssistBrain, runwareAnthropic, type AssistBrain, type LlmProvider } from '@obolo/ai';
-import { BATI_ASSIST_DAILY, callNamesPerson, lineOf, resolveCall, ruleAct, showRuleAct, type AssistPersonIn, type BatiAct, type BatiAssistBody, type BatiAssistResponse } from '@obolo/shared';
+import { BATI_ASSIST_DAILY, DACHI_TEXT_MAX, callNamesPerson, lineOf, resolveCall, ruleAct, showRuleAct, type AssistPersonIn, type BatiAct, type BatiAssistBody, type BatiAssistResponse, type ChatLang } from '@obolo/shared';
+
+/** the language's name for the translator */
+const LANG_EN: Record<ChatLang, string> = { en: 'English', ko: 'Korean', zh: 'Simplified Chinese', es: 'Spanish', fr: 'French', de: 'German', it: 'Italian', pt: 'Portuguese', th: 'Thai', vi: 'Vietnamese', id: 'Indonesian', ja: 'natural casual Japanese' };
 import { KV, LLM } from '../infra/tokens';
 import { CONFIG, type AppConfig } from '../config';
 import type { KvStore } from '../infra/kv';
@@ -53,6 +56,7 @@ export function assistBrainOf(
 export class AssistService {
   private readonly log = new Logger('Assist');
   private readonly brain: AssistBrain | null;
+  private readonly llm: LlmProvider | null;
   constructor(
     @Inject(CONFIG) private readonly cfg: AppConfig,
     @Inject(KV) private readonly kv: KvStore,
@@ -62,6 +66,49 @@ export class AssistService {
     @Optional() @Inject(LLM) llm?: LlmProvider,
   ) {
     this.brain = brain !== undefined ? brain : assistBrainOf(cfg, llm);
+    this.llm = llm && llm.name !== 'mock' ? llm : null;
+  }
+
+  /**
+   * client 2026-12-10 (「今言ったの英語にして送って」「これどういう意味？」): a line in another language — the ordinary chain
+   * (cheap), the words only (no quotes, no notes). The words are not kept.
+   */
+  async translate(text: string, lang: ChatLang): Promise<string | null> {
+    if (!this.llm) return null;
+    const out = await this.llm.chat({
+      system: `You translate one short chat message between friends (15-20 years old) into ${LANG_EN[lang]}. Keep the tone, slang and emoji. Answer with the translation only: no quotes, no notes, no romanization.`,
+      history: [{ role: 'user', text }],
+      temperature: 0.2,
+      maxOutputTokens: 400,
+    });
+    const t = out.trim().replace(/^["「『]+|["」』]+$/g, '').trim();
+    return t ? t.slice(0, DACHI_TEXT_MAX) : null;
+  }
+
+  /**
+   * a talk's sending, made ready before the member sees it: words are asked first (「これで送る？」 送る / やめる), a
+   * translation is made here (the talk's last lines come with the request). Anything else is as it was.
+   */
+  private async prepare(act: BatiAct, body: BatiAssistBody): Promise<{ act: BatiAct; say?: string } | { fail: string }> {
+    if (act.kind !== 'show') return { act };
+    const c = act.cmd;
+    const confirm = (text: string, say: string) => ({
+      act: { kind: 'ask' as const, choices: [{ label: '送る', act: { kind: 'show' as const, cmd: { do: 'say' as const, text, ok: true } } }, { label: 'やめる', act: { kind: 'show' as const, cmd: { do: 'cancel' as const } } }] },
+      say,
+    });
+    if (c.do === 'say' && !c.ok) return confirm(c.text, `「${c.text}」\nこれで送る？`);
+    if (c.do !== 'translate') return { act };
+    const said = body.here.show?.said;
+    const src = c.from === 'given' ? c.text : c.from === 'theirs' ? said?.theirs : said?.mine;
+    if (!src?.trim()) return { fail: c.from === 'theirs' ? 'まだ訳せる言葉が届いてないみたい。' : '訳す言葉が見つからなかった。「」で言ってみて！' };
+    const out = await this.translate(src, c.lang).catch((e) => {
+      this.log.warn(`translate failed: ${String(e)}`);
+      return null;
+    });
+    if (!out) return { fail: 'ごめん、うまく訳せなかった。もう一回言ってみて！' };
+    if (c.send) return confirm(out, `「${out}」\nこれで送る？`);
+    const shown = { ...c, out };
+    return { act: { kind: 'show', cmd: shown }, say: lineOf({ kind: 'show', cmd: shown }).say };
   }
 
   /**
@@ -103,14 +150,25 @@ export class AssistService {
       ...(used !== undefined ? { usedToday: used, dailyCap: tester ? null : BATI_ASSIST_DAILY } : {}),
     });
 
+    const tired = (used: number): BatiAssistResponse => ({ act: { kind: 'cannot' }, say: '今日はたくさん話したね。また明日、いっしょに行こう！', quick: 'tired', heard: body.text, by: 'rest', usedToday: used, dailyCap: BATI_ASSIST_DAILY });
+    // client 2026-12-10: a talk's sending made ready (asked first; a translation made — that one is counted like a model call)
+    const ready = async (act: BatiAct, by: BatiAssistResponse['by'], used?: number): Promise<BatiAssistResponse> => {
+      if (act.kind === 'show' && act.cmd.do === 'translate' && used === undefined) {
+        used = await this.kv.incr(this.dayKey(userId), 2 * 86400);
+        if (!tester && used > BATI_ASSIST_DAILY) return tired(used);
+      }
+      const p = await this.prepare(act, body);
+      if ('fail' in p) return { ...done({ kind: 'ask', choices: [] }, by, used), say: p.fail, quick: 'again' };
+      const r = done(p.act, by, used);
+      return p.say ? { ...r, say: p.say, quick: p.act.kind === 'ask' ? 'ask' : r.quick } : r;
+    };
+
     // our own rules first: no model call, nothing counted (inside a show, its plain requests — the chips — first)
     const rule = showRuleAct(body.text, body.here.show) ?? ruleAct(body.text, { here: body.here.planet, people: body.people });
-    if (rule) return done(rule, 'rule');
+    if (rule) return ready(rule, 'rule');
 
     const used = await this.kv.incr(this.dayKey(userId), 2 * 86400);
-    if (!tester && used > BATI_ASSIST_DAILY) {
-      return { act: { kind: 'cannot' }, say: '今日はたくさん話したね。また明日、いっしょに行こう！', quick: 'tired', heard: body.text, by: 'rest', usedToday: used, dailyCap: BATI_ASSIST_DAILY };
-    }
+    if (!tester && used > BATI_ASSIST_DAILY) return tired(used);
     if (!this.brain) return { ...done({ kind: 'cannot', later: true }, 'rest', used) };
     try {
       const picked = await this.brain.pick({ text: body.text, here: body.here.planet, viewing: !!body.here.viewing, playing: !!body.here.nowPlaying, show: body.here.show });
@@ -121,7 +179,7 @@ export class AssistService {
         const more = (await this.reachable(userId).catch(() => [] as AssistPersonIn[])).filter((p) => !seen.has(p.id));
         if (more.length) ctx.people = [...body.people, ...more];
       }
-      return done(resolveCall(picked.call, ctx), 'model', used);
+      return await ready(resolveCall(picked.call, ctx), 'model', used);
     } catch (e) {
       this.log.warn(`assist failed: ${String(e)}`);
       return done({ kind: 'ask', choices: [] }, 'rest', used);

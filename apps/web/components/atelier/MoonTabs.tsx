@@ -151,7 +151,7 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
   if (open && renderThread)
     return (
       <div className="relative flex min-h-0 flex-1 flex-col">
-        {renderThread(open, { openList: () => onOpen(null), back: () => onOpen(null), banner, openDevice: onDevice })}
+        {renderThread(open, { openList: () => onOpen(null), back: () => onOpen(null), banner, openDevice: onDevice, open: (id) => onOpen(id) })}
       </div>
     );
   const zones = dachiZones(threads);
