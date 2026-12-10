@@ -107,3 +107,45 @@ describe('AssistService (phase 1)', () => {
     expect(calls).toHaveLength(0);
   });
 });
+
+describe('AssistService in a talk (client 2026-12-10: バティはチャットでも)', () => {
+  const can = ['volume', 'gag', 'drama', 'cancel', 'say', 'translate', 'send_work', 'react', 'bgm', 'keyboard', 'open_chat'];
+  const talkBody = (text: string, said: { mine?: string; theirs?: string } = {}) =>
+    BatiAssistBody.parse({ text, here: { planet: 'moon', show: { kind: 'chat', label: 'ゆうととの会話', can, said } }, people: [] });
+  const llmOf = (out: string, seen: string[] = []) => ({ name: 'gemini', chat: async (r: { history: { text: string }[] }) => (seen.push(r.history[0].text), out) }) as never;
+
+  it('words are asked first: 送る / やめる', async () => {
+    const r = await new AssistService(cfg, kvOf(), dbOf(), null).assist('u1', talkBody('おつかれって送って'));
+    expect(r.say).toBe('「おつかれ」\nこれで送る？');
+    expect(r.act).toEqual({ kind: 'ask', choices: [{ label: '送る', act: { kind: 'show', cmd: { do: 'say', text: 'おつかれ', ok: true } } }, { label: 'やめる', act: { kind: 'show', cmd: { do: 'cancel' } } }] });
+  });
+
+  it('「今言ったの英語にして送って」: the last line translated, asked first, counted once', async () => {
+    const seen: string[] = [];
+    const s = new AssistService(cfg, kvOf(), dbOf(), null, llmOf('See you tomorrow!', seen));
+    const r = await s.assist('u1', talkBody('今言ったの英語にして送って', { mine: 'また明日ね' }));
+    expect(seen).toEqual(['また明日ね']);
+    expect(r.say).toBe('「See you tomorrow!」\nこれで送る？');
+    expect(r.act.kind === 'ask' && r.act.choices[0].act).toEqual({ kind: 'show', cmd: { do: 'say', text: 'See you tomorrow!', ok: true } });
+    expect(r.usedToday).toBe(1);
+  });
+
+  it("「これどういう意味？」: the other's line into Japanese, shown only", async () => {
+    const s = new AssistService(cfg, kvOf(), dbOf(), null, llmOf('ありがとう！'));
+    const r = await s.assist('u1', talkBody('これどういう意味？', { theirs: 'Thank you!' }));
+    expect(r.act).toEqual({ kind: 'show', cmd: { do: 'translate', lang: 'ja', from: 'theirs', send: false, out: 'ありがとう！' } });
+    expect(r.say).toBe('「ありがとう！」って意味だよ。');
+  });
+
+  it('nothing to translate, or no translator: a calm line', async () => {
+    expect((await new AssistService(cfg, kvOf(), dbOf(), null, llmOf('x')).assist('u1', talkBody('これどういう意味？'))).say).toBe('まだ訳せる言葉が届いてないみたい。');
+    expect((await new AssistService(cfg, kvOf(), dbOf(), null).assist('u1', talkBody('今の英語にして送って', { mine: 'やあ' }))).say).toBe('ごめん、うまく訳せなかった。もう一回言ってみて！');
+  });
+
+  it('the rest run on the phone as they are', async () => {
+    const s = new AssistService(cfg, kvOf(), dbOf(), null);
+    expect((await s.assist('u1', talkBody('BGM流して'))).act).toEqual({ kind: 'show', cmd: { do: 'bgm', on: true } });
+    expect((await s.assist('u1', talkBody('あの曲送っといて'))).act).toEqual({ kind: 'show', cmd: { do: 'send_work', work: 'song' } });
+    expect((await s.assist('u1', talkBody('今すぐ水星に行きたい'))).act).toMatchObject({ kind: 'go', planet: 'mercury' });
+  });
+});

@@ -40,6 +40,7 @@ export function MoonHome() {
           banner={ctx.banner}
           onBack={ctx.back}
           onDevice={ctx.openDevice}
+          onOpenThread={ctx.open}
           onRead={(t) => markGroupRead(t.slice(2))}
           onGroup={(g) => {
             void reloadGroups();
@@ -57,6 +58,7 @@ export function MoonHome() {
           banner={ctx.banner}
           onBack={ctx.back}
           onDevice={ctx.openDevice}
+          onOpenThread={ctx.open}
           onRead={markRead}
           onGone={() => {
             void reload();

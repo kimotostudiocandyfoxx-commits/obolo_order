@@ -30,6 +30,9 @@ import { ChatFxLayer, ChatSettingsSheet, useChatFx } from './ChatFx';
 import { BeatBackdrop, BeatLayer, useBeat } from './BeatLayer';
 import { MoonBatiButton } from '@/components/bati/MoonBatiButton';
 import { useShowBati } from '@/lib/bati/showBati';
+import { setAssistScreen } from '@/lib/bati/assistNav';
+import { bgmLoopUrl, playChatBgm, stopChatBgm, useChatBgmNow } from '@/lib/talk/chatBgm';
+import { BGM_MOOD_JA, type BgmMood, type ChatWorkKind } from '@obolo/shared';
 import { BatiHint, countStrongMoment, FxQuietHint } from './BatiHint';
 import { stagesLeft, useStage, type ChatTextFx, type FxMessage, type GagFx } from '@/lib/talk/chatFx';
 import { viewsOf } from '@/lib/story/views';
@@ -93,7 +96,13 @@ export type DachiThreadProps = {
   friends?: GroupFriend[];
   /** the group changed (renamed, someone asked in / out, notices) — or you left it (null) */
   onGroup?: (g: DachiGroupView | null) => void;
+  /** client 2026-12-10: open another talk (「〇〇との会話開いて」, asked of {bati}) */
+  onOpenThread?: (id: string) => void;
 };
+
+/** the kinds of card a work asked for by kind can be (「あの曲送っといて」) */
+const WORK_MATCH: Record<ChatWorkKind, DachiWorkCard['kind'][]> = { song: ['song'], art: ['art', 'jacket'], mv: ['mv', 'video', 'stage'], radio: ['radio'], kororin: ['kororin'], book: ['book'], game: ['game'] };
+const titleKey = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[\s・。、「」]/g, '');
 
 /**
  * One ダチ conversation (M-R212), in the same look as the {bati} chat (components/story/Chat.tsx bubbles and message bar):
@@ -101,7 +110,7 @@ export type DachiThreadProps = {
  * from its draft card (TapVoice.tsx), where it can be heard first; here both sides play a voice bubble, the sender too. Block and report are in the menu at the top right (a person's thread only). Messages go only
  * between dachi — the server refuses anything else. No live calls here (a later members' feature).
  */
-export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone, place = 'moon', day, banner, onBack, onDevice, wordsOnly = false, group, friends = [], onGroup }: DachiThreadProps) {
+export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone, place = 'moon', day, banner, onBack, onDevice, wordsOnly = false, group, friends = [], onGroup, onOpenThread }: DachiThreadProps) {
   const isGroup = isGroupThread(id);
   const ring = useMarkRing();
   const { me } = useAuth();
@@ -680,6 +689,46 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       if (strong && countStrongMoment()) setQuietHint(true);
     }
   });
+  // client 2026-12-10 (バティはチャットでも): what {bati} can do in this talk beyond the dials — send words / a translation /
+  // a work / a reaction, the BGM (this phone), the keyboard, another talk
+  const bgmNow = useChatBgmNow();
+  useEffect(() => () => stopChatBgm(), []);
+  const lastText = (mine: boolean) => [...(msgs ?? [])].reverse().find((m) => m.fromMe === mine && m.kind === 'text' && m.text?.trim())?.text ?? undefined;
+  const pickWorks = async (q: { work?: ChatWorkKind; query?: string }) => {
+    if (!me) return;
+    setWorks([]);
+    const all = await loadBluenaWorks(me.id).catch(() => [] as BluenaWork[]);
+    const byKind = q.work ? all.filter((w) => WORK_MATCH[q.work!].includes(w.card.kind)) : all;
+    const byName = q.query ? byKind.filter((w) => titleKey(w.card.title || w.card.text).includes(titleKey(q.query!))) : byKind;
+    if (byName.length) return setWorks(byName);
+    if (byKind.length) return setWorks(byKind);
+    // none of yours: the works kept in Bluena
+    setWorks(null);
+    void openKept();
+  };
+  const playBgm = async (on: boolean, o: { mood?: BgmMood; query?: string; recent?: boolean }) => {
+    if (!on) return stopChatBgm();
+    // a song by its title, or the one just sent here: this talk's songs first, then your own
+    if (o.recent || o.query) {
+      const songs = [...(msgs ?? [])].reverse().filter((m) => m.work?.kind === 'song' && m.work.url);
+      const hit = o.query ? songs.find((m) => titleKey(m.work!.title).includes(titleKey(o.query!))) : songs[0];
+      if (hit?.work?.url) return playChatBgm(hit.work.url, { title: hit.work.title || '曲', maker: hit.fromMe ? (me?.displayName ?? '') : (hit.work.by ?? name) });
+      if (o.query && me) {
+        const mine = (await loadBluenaWorks(me.id).catch(() => [] as BluenaWork[])).find((w) => w.card.kind === 'song' && w.card.url && titleKey(w.card.title).includes(titleKey(o.query!)));
+        if (mine?.card.url) return playChatBgm(mine.card.url, { title: mine.card.title, maker: me.displayName ?? '' });
+      }
+    }
+    const mood = o.mood ?? 'chill';
+    playChatBgm(bgmLoopUrl(mood), { title: `BGM（${BGM_MOOD_JA[mood]}）`, maker: 'OBOLO ORDER' });
+  };
+  // {bati} knows who is here: 「この人の島に行きたい」 (the dachi you talk with), the group's members by name
+  useEffect(() => {
+    if (day) return;
+    const ppl = isGroup ? (group?.members ?? []).filter((m) => !m.me && !m.character).map((m) => ({ id: m.id, name: m.name, rel: 'dachi' as const })) : person && thread ? [{ id: thread.id, name: thread.name, rel: 'dachi' as const }] : [];
+    setAssistScreen({ planet: 'moon', viewing: !isGroup && person && thread ? thread.id : null, spot: { kind: 'home' }, people: ppl, nowPlaying: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day, isGroup, thread?.id, group?.id, group?.members.length]);
+
   // client 2026-12-08 (バティにたのむ): {bati} knows this talk — its chips and its words act here (lib/bati/showBati)
   useShowBati(
     day
@@ -690,7 +739,16 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
           label: name ? `${name}との会話` : 'ダチとの会話',
           kind: 'chat',
           batiLift: 96,
+          // the BGM playing here (「今の曲なに？」)
+          now: bgmNow,
           chat: {
+            said: () => ({ mine: lastText(true), theirs: lastText(false) }),
+            send: (t) => void sendText(t.slice(0, DACHI_TEXT_MAX)),
+            react,
+            works: (q) => void pickWorks(q),
+            bgm: (on, o) => void playBgm(on, o),
+            keyboard: () => setTyping(true),
+            openChat: onOpenThread ? (p) => (onOpenThread(p.id), true) : undefined,
             profile: person && thread ? () => setMenu(true) : undefined,
             group: isGroup,
             members: isGroup && group ? () => setGroupSheet('home') : undefined,
