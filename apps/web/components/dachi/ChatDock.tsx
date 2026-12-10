@@ -6,10 +6,11 @@ import { useId, type Ref } from 'react';
  * client 2026-12-10 (キーボードとバティ): the talk's bottom-right dock — a small keyboard in the 魔方陣 mic's gold and lapis,
  * and {bati} right beside it (the corner {bati} — components/bati/BatiButton — is drawn into `batiRef` through the talk's
  * show registration, lib/bati/showBati `dock`). Only while the big mic waits: listening / the take's buttons own the row.
+ * Centred on the row like the left pair (client 2026-12-10: the keyboard level with Bluena's orb).
  */
 export function ChatDock({ onKeys, batiRef }: { onKeys: () => void; batiRef: Ref<HTMLSpanElement> }) {
   return (
-    <span className="flex origin-bottom-right items-end gap-1 md:scale-[1.18]" data-testid="chat-dock">
+    <span className="flex origin-right items-center gap-1 md:scale-[1.18]" data-testid="chat-dock">
       <SigilKeysButton onClick={onKeys} />
       <span ref={batiRef} className="relative block h-[76px] w-[54px]" data-testid="bati-dock" />
     </span>
@@ -25,7 +26,7 @@ export function SigilKeysButton({ onClick, label = '文字で送る' }: { onClic
       onClick={onClick}
       aria-label={label}
       data-testid="chat-keys"
-      className="relative mb-2 grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full transition-transform duration-200 active:scale-90 [-webkit-tap-highlight-color:transparent]"
+      className="relative grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full transition-transform duration-200 active:scale-90 [-webkit-tap-highlight-color:transparent]"
     >
       <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full drop-shadow-[0_2px_6px_rgba(0,0,0,.55)]" aria-hidden>
         <defs>

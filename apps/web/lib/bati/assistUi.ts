@@ -8,7 +8,8 @@ import type { QuickIntent } from '@/lib/voice/batiQuickLines';
 
 /** the mic's tips — never the app's fault, never the member's (client 2026-12-07) */
 export const MIC_TIPS = {
-  first: 'ボタンを押しているあいだ話してね。上にずらすと手をはなしても聞くよ',
+  // client 2026-12-10: the mic is tap to start / tap again (or a quiet) to send — like every mic in the app
+  first: 'タップして話してね。話しおわったら、もう一度タップ（だまっても送るよ）',
   quiet: 'もう少しマイクに近づけて、ゆっくり話してね',
   noisy: 'まわりが少しにぎやかみたい',
 } as const;

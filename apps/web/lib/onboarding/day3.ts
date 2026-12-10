@@ -359,7 +359,7 @@ const DAY3_OLD: Step[] = [
   { t: 'notice', text: '右上の〔ダチ〕に、名札が二つ並ぶ。白い狐の顔の『ダチ　KIMORIN』と、羅針盤の封印の『ダチ　{inviter}』' },
   { t: 'sprite', image: '@bati' },
   { t: 'say', who: 'バティ', text: '{neo}、声で、返してみよう！' },
-  { t: 'notice', text: 'ダチとの会話も、{bati}とのチャットと同じ画面です。マイクのボタンを押している間だけ録音され、離すと送る前に聞き直せます。Bluenaの作品も（自分の作品も、星でBluenaにしまった誰かの作品も）、カードで送れます' },
+  { t: 'notice', text: 'ダチとの会話も、{bati}とのチャットと同じ画面です。マイクのボタンをタップすると録音が始まり、もう一度タップすると止まって、送る前に聞き直せます。Bluenaの作品も（自分の作品も、星でBluenaにしまった誰かの作品も）、カードで送れます' },
   // the inviter's dachi talk full screen (POST /dachi/inviter sets Me.dachiAt) — the オボロカード unlock point
   // (DACHI_CHAT_OPEN); 〔声で返す〕 by the mic, 〔あとで〕. M-R353: no voice message from the inviter here
   { t: 'dachivoice', unlock: true },
