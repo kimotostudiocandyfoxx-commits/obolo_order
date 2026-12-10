@@ -1,7 +1,7 @@
 'use client';
 
 import type { CSSProperties, ReactNode } from 'react';
-import type { SpellGroup, SpellTag } from '@obolo/shared';
+import { spellToneOf, type SpellGroup, type SpellTag, type SpellTone } from '@obolo/shared';
 import { face, type TalismanLook } from './spellLooks';
 
 /**
@@ -115,6 +115,17 @@ export const CHARM_SKIN: Record<TalismanLook | 'gold', Skin> = {
     blur: true,
   },
 };
+
+/** story plan WP1: each colour's foil (the frame), its ink for the sigil, and its glow — gold / blue / green / pink / white */
+const TONE_FOIL: Record<SpellTone, string> = {
+  gold: 'linear-gradient(135deg, #fff6d6 0%, #e9c46f 30%, #fff0c0 52%, #a8742a 76%, #f6dc93 100%)',
+  blue: 'linear-gradient(135deg, #e6f1ff 0%, #7fb2ff 30%, #d6e8ff 52%, #3d6fd0 76%, #b8d4ff 100%)',
+  green: 'linear-gradient(135deg, #eafff1 0%, #7fe0a6 30%, #d6f8e3 52%, #2f9e66 76%, #b6efcc 100%)',
+  pink: 'linear-gradient(135deg, #fff0f7 0%, #ff9ccc 30%, #ffe0ef 52%, #d4508e 76%, #ffc4e0 100%)',
+  white: 'linear-gradient(135deg, #ffffff 0%, #dfe6f5 30%, #ffffff 52%, #a9b4cc 76%, #f2f5fb 100%)',
+};
+const TONE_INK: Record<SpellTone, string> = { gold: '#fff0c0', blue: '#d6e8ff', green: '#d6f8e3', pink: '#ffe0ef', white: '#ffffff' };
+const TONE_GLOW: Record<SpellTone, string> = { gold: '#ffc94a', blue: '#6aa6ff', green: '#5fd896', pink: '#ff86c0', white: '#dfe6ff' };
 
 /** a tiny sigil per kind of word (12×12, stroked in the look's foil) */
 const SIGIL: Partial<Record<SpellGroup, ReactNode>> & { default: ReactNode } = {
@@ -243,10 +254,14 @@ function Motes({ color, delay, n = 5 }: { color: string; delay: number; n?: numb
  * one charm. `tilt` the steady hang, `onRemove` shows the × (absent: no ×), `mode` drop (dealt in) / fall (burns away) /
  * still (no entrance)
  */
-export function SpellCharm({ look, tag, mode, delay, tilt, gold, onRemove, size }: { look: TalismanLook; tag: SpellTag; mode: CharmMode; delay: number; tilt: number; gold?: boolean; onRemove?: () => void; /** v2: the word's tier (default from its group) */ size?: CharmSize }) {
+export function SpellCharm({ look, tag, mode, delay, tilt, gold, onRemove, size, kind, subject }: { look: TalismanLook; tag: SpellTag; mode: CharmMode; delay: number; tilt: number; gold?: boolean; onRemove?: () => void; /** v2: the word's tier (default from its group) */ size?: CharmSize; /** story plan WP1: the spell's kind (a song's free words are green) */ kind?: string; /** the words that are the subject ({name}, {food}): gold */ subject?: readonly string[] }) {
   const sz = TIER[size ?? charmTier(tag.group)];
   if (look === 'reifu') return <PaperCharm tag={tag} mode={mode} delay={delay} tilt={tilt} onRemove={onRemove} sz={sz} />;
-  const skin = CHARM_SKIN[gold ? 'gold' : look];
+  // story plan WP1 (M-R441〜445): the frame and the sigil take the word's colour; decision A — the secret spell is no longer
+  // gold (gold is the subject's colour now) but the look's own skin with a glowing outline round the card
+  const tone = spellToneOf(tag, kind, subject);
+  const base = CHARM_SKIN[look];
+  const skin: Skin = { ...base, foil: TONE_FOIL[tone], sigil: TONE_INK[tone], sigilGlow: `drop-shadow(0 0 3px ${TONE_GLOW[tone]})`, glow: gold ? `drop-shadow(0 0 2px #fffbe8) drop-shadow(0 0 7px rgba(255,236,170,.85)) drop-shadow(0 0 16px rgba(170,210,255,.55))` : base.glow };
   const seed = seedOf(tag.ja);
   const t = (tilt * 0.35).toFixed(1);
   const anim =
@@ -257,7 +272,7 @@ export function SpellCharm({ look, tag, mode, delay, tilt, gold, onRemove, size 
         : undefined;
   const sigil = look === 'jufu' ? <MiniCircle /> : (SIGIL[tag.group] ?? SIGIL.default);
   return (
-    <span className="relative inline-block px-[3px] py-[5px]" style={{ ['--tilt' as string]: `${t}deg`, transform: `rotate(${t}deg)`, animation: anim, filter: skin.glow }} data-charm={look} data-fuda={mode} aria-label={tag.ja}>
+    <span className="relative inline-block px-[3px] py-[5px]" style={{ ['--tilt' as string]: `${t}deg`, transform: `rotate(${t}deg)`, animation: anim, filter: skin.glow }} data-charm={look} data-fuda={mode} data-tone={tone} data-secret={gold ? '' : undefined} aria-label={tag.ja}>
       <span className="relative block" style={mode === 'fall' ? burnMask : undefined}>
         {/* the foil frame: a ribbon with notched ends */}
         <span className="relative block p-[1.2px]" style={{ clipPath: ribbon(sz.notch + 0.6), background: skin.foil }}>

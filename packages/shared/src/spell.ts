@@ -704,3 +704,51 @@ export function spellKey(kind: string, tags: SpellTag[]): string {
   }
   return `${kind}-${tags.length}-${h.toString(16).padStart(8, '0')}`;
 }
+
+/**
+ * Story plan WP1 (M-R441〜M-R445, spell_cards_spec §2): the cards are coloured by the kind of word — no words on screen
+ * explain it. An addition to the talismans' looks (spellLooks / spellCharm), not a new card.
+ *   gold  — the self / the subject (〈ユウ〉〈いちご〉)
+ *   blue  — pose / composition / camera / what happens (〈高く掲げる〉〈見上げる構図〉)
+ *   green — the member's own words, kept as said (a song's lyrics: 〈甘くて幸せ〉)
+ *   pink  — touch / sound / mood (〈絵本タッチ〉〈ポップ〉)
+ *   white — the finishing touches {bati} adds (〈きらきら〉〈月の光〉〈夜の海〉)
+ * Decision A (client 2026-12-10): gold stays the subject; the secret spell is told by a glowing outline, not gold.
+ */
+export const SPELL_TONES = ['gold', 'blue', 'green', 'pink', 'white'] as const;
+export type SpellTone = (typeof SPELL_TONES)[number];
+export const SPELL_TONE_OF_GROUP: Record<SpellGroup, SpellTone> = {
+  theme: 'gold',
+  hero: 'gold',
+  source: 'gold',
+  purpose: 'gold',
+  wear: 'blue',
+  composition: 'blue',
+  camera: 'blue',
+  event: 'blue',
+  scenes: 'blue',
+  transition: 'blue',
+  rule: 'blue',
+  goal: 'blue',
+  level: 'blue',
+  length: 'blue',
+  caption: 'green',
+  genre: 'pink',
+  mood: 'pink',
+  tempo: 'pink',
+  instrument: 'pink',
+  voice: 'pink',
+  style: 'pink',
+  color: 'pink',
+  light: 'white',
+  world: 'white',
+};
+/**
+ * a card's colour. A song's free words (its theme tags that are not the subject) are the member's lyrics: green.
+ * `subject`: the words that are the self / the subject even in a song ({name}, {food}) — they stay gold.
+ */
+export function spellToneOf(tag: Pick<SpellTag, 'group' | 'ja'>, kind?: SpellKind | string, subject: readonly string[] = []): SpellTone {
+  if (subject.includes(tag.ja)) return 'gold';
+  if (kind === 'song' && tag.group === 'theme') return 'green';
+  return SPELL_TONE_OF_GROUP[tag.group] ?? 'white';
+}

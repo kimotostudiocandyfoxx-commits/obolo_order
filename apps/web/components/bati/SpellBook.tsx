@@ -152,7 +152,7 @@ export type CastWay = 'again' | 'change';
  * is / to change a little) — the caller opens that magic's making with it. `spells`: the spells already in hand (a
  * preview; otherwise they are fetched).
  */
-export function SpellBookSheet({ day, told = true, onClose, onCast, spells: given }: { day: number | null | undefined; told?: boolean; onClose: () => void; onCast?: (s: SavedSpell, way: CastWay) => void; spells?: SavedSpell[] }) {
+export function SpellBookSheet({ day, told = true, onClose, onCast, spells: given, golden }: { day: number | null | undefined; told?: boolean; onClose: () => void; onCast?: (s: SavedSpell, way: CastWay) => void; spells?: SavedSpell[]; /** story plan WP1 (M-R478): the golden page has appeared (Mars's night) — it shines at the back of the book, unreadable */ golden?: boolean }) {
   const learned = (m: Magic) => magicLearned(m, day, told);
   const [at, setAt] = useState(() => latestLearned(learned));
   const [spells, setSpells] = useState<SavedSpell[] | null>(given ?? null);
@@ -256,6 +256,7 @@ export function SpellBookSheet({ day, told = true, onClose, onCast, spells: give
               ))}
             </ul>
           )}
+          {golden && <GoldenPage />}
         </div>
       </div>
       {chosen && onCast && (
@@ -279,6 +280,27 @@ export function SpellBookSheet({ day, told = true, onClose, onCast, spells: give
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * story plan WP1 (M-R478, Mars's night D07-S007): a page of gold that shines but cannot be read — the members' own page
+ * to come (Obolo Order). Its letters are runes that do not make words; a light passes over it. `big`: the story's close-up.
+ * (The story's placeholder still moon-spellbook-golden-1 is not needed: the page is drawn here.)
+ */
+export function GoldenPage({ big = false }: { big?: boolean }) {
+  const rows = 7;
+  const glyphs = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
+  return (
+    <div className={`relative mx-auto my-4 overflow-hidden rounded-[6px] ${big ? 'w-[min(84vw,340px)] p-6' : 'w-[88%] p-4'}`} style={{ background: 'linear-gradient(160deg, #fff4c9 0%, #f0c95a 30%, #fff0b8 55%, #c8932c 85%, #f6dc93 100%)', boxShadow: '0 0 0 1px rgba(120,80,10,.5), 0 0 24px rgba(255,210,110,.75), 0 0 60px rgba(255,190,70,.35)' }} data-testid="spellbook-golden" aria-label="金色のページ（読めない）">
+      <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(110deg, transparent 35%, rgba(255,255,255,.85) 50%, transparent 65%)', backgroundSize: '260% 100%', mixBlendMode: 'overlay', animation: 'goldenSheen 4.8s ease-in-out infinite' }} />
+      <style>{'@keyframes goldenSheen{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}@media (prefers-reduced-motion: reduce){[data-testid=spellbook-golden] span{animation:none!important}}'}</style>
+      {Array.from({ length: rows }, (_, r) => (
+        <p key={r} aria-hidden className={`relative text-center tracking-[0.3em] ${big ? 'text-[18px] leading-[2]' : 'text-[14px] leading-[1.9]'}`} style={{ color: 'rgba(110,70,8,.55)', filter: 'blur(.6px)', textShadow: '0 0 6px rgba(255,250,220,.9)' }}>
+          {Array.from({ length: 9 - (r % 3) }, (_, k) => glyphs[(r * 7 + k * 5) % glyphs.length]).join('')}
+        </p>
+      ))}
     </div>
   );
 }
@@ -406,7 +428,7 @@ export const SPELLBOOK_INTRO_MS: Record<SpellBookIntroPhase, number> = { appear:
  *    spells under them: day 2's lookup, day 3's kororin), then page 3: the アート魔法 printed in gold;
  *  - absorb: the art's spell, a mote of light, flies up into the アート魔法 medallion.
  */
-export function SpellBookIntro({ phase, bati, batiImage, onSparkle }: { phase: SpellBookIntroPhase; bati: string; batiImage?: string; onSparkle?: () => void }) {
+export function SpellBookIntro({ phase, bati, batiImage, onSparkle, giver }: { phase: SpellBookIntroPhase; bati: string; batiImage?: string; onSparkle?: () => void; /** story plan WP1 (M-R442): OBOLON hands it over — the book comes down, no {bati} palm, and it is the member's */ giver?: 'obolon' }) {
   const [opened, setOpened] = useState(phase !== 'appear');
   const [at, setAt] = useState(phase === 'absorb' ? bookIndex('art') : bookIndex('search'));
   const [lit, setLit] = useState<MagicId[]>(phase === 'absorb' ? ['search', 'voice', 'art'] : ['search', 'voice']);
@@ -468,16 +490,16 @@ export function SpellBookIntro({ phase, bati, batiImage, onSparkle }: { phase: S
       <Motes />
       <div className="pt-safe absolute inset-x-0 top-0 flex flex-col items-center px-5" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 52px)' }}>
         <b className={`block text-center text-[15px] tracking-[0.24em] text-[#f6e3b4] [text-shadow:0_0_12px_rgba(255,200,120,.6)] ${SERIF}`} style={{ opacity: opened ? 1 : 0, transition: 'opacity .6s' }}>
-          {bati}の、スペルブック
+          {giver === 'obolon' ? 'スペルブック' : `${bati}の、スペルブック`}
         </b>
         <div className="relative mt-1 flex h-[min(44svh,350px)] w-full max-w-[360px] items-end justify-center">
           {/* {bati}'s palm: the book comes up out of its light */}
-          {!opened && (
+          {!opened && giver !== 'obolon' && (
             <span className="absolute bottom-[-6%] left-1/2 -translate-x-1/2 opacity-80">
               <BatiGlow bati={bati} batiImage={batiImage} color="#ffd890" size={84} />
             </span>
           )}
-          <BookStage opened={opened} from="palm" className="h-full">
+          <BookStage opened={opened} from={giver === 'obolon' ? 'below' : 'palm'} className="h-full">
             {showCarousel && (
               <div className="animate-[spellOpen_0.7s_ease-out_both]">
                 <MagicCarousel at={at} lit={(m) => lit.includes(m.id)} show={(m) => m.id === 'search' || m.id === 'voice' || m.id === 'art'} flash={flash} big={108} className="h-[140px] w-full" />
