@@ -815,6 +815,25 @@
     "design/story/refs/monban.jpg"
    ],
    "prompt": "In the grand marble moon temple hall at night (same place and style as the first reference), on a tall marble wall a large glowing projected image of a tall hooded figure in a black robe with fine gold embroidery and a single glowing golden eye under the hood (exactly the character in the second reference), shown from the waist up, semi-transparent like a hologram in pale-blue and gold light with faint scan lines, light beam coming from the lower foreground. Mysterious, calm, cinematic anime film still, vertical 9:16. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "kimorin-cough",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/kimorin-g.jpg"
+   ],
+   "prompt": "Exactly the same character as the reference (same costume, same face, same white fox-like mascot head with blue ear insides, round black sunglasses, blue swirl cheek marks, blue three-leaf mark on the forehead, deep red velvet hooded robe with embroidered trim, blue gem brooch with blue tassels, white and black feathered tails), same art style. Pose: clearing the throat awkwardly to cover embarrassment, a white gloved fist held up in front of the mouth, head slightly turned and tilted down, shoulders a little hunched, a small sweat drop, a tiny puff of breath. Full body standing, centered, on a plain flat pure green background (#00FF00), no shadow on the background, no other objects. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "moon-monban-screen",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/out/moon-monban-hologram-2.jpg",
+    "design/story/out/moon-monban-hologram-1.jpg"
+   ],
+   "prompt": "The same moon temple hall interior and the same tall flat marble wall between dark pillars as the first reference, at night. On that wall a large flat rectangular projected screen of soft white-blue light, like a movie projected onto a wall (as in the second reference), and inside the flat screen a two-dimensional projected image of the same tall hooded figure in a black robe with gold embroidery and one glowing golden eye under the hood, shown from the chest up, flat on the wall surface like a projected film, with soft glowing edges of the projection rectangle. Not a 3D hologram, no figure standing in the room, no light cone from the floor. A faint light beam comes from the lower foreground toward the wall. Cinematic anime film still, vertical 9:16. Absolutely no text, letters, logos or watermark."
   }
  ],
  "run": 1
