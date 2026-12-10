@@ -1090,6 +1090,15 @@
     "design/story/out/kimorin-walkaway-1.jpg"
    ],
    "prompt": "Exactly the same image as the reference, same composition, same character walking away from behind, same hall, pillars, armillary spheres, floor and lighting. Only change: remove the large floating Earth globe and its golden rings from the top of the image completely; in its place show the dark vaulted ceiling of the temple with a faint starry night sky and soft golden dust. No planet, no globe, no Earth anywhere. Vertical 9:16. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "earth-hall-empty",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/out/kimorin-walkaway-noglobe-2.jpg"
+   ],
+   "prompt": "Exactly the same image as the reference: the same dark black-and-gold temple hall, the same camera angle, pillars, lamps, armillary spheres, starry vaulted ceiling, glowing gate at the far end and the polished floor with golden circles. Only change: remove the character completely, so the hall is empty, with no person, no creature, no reflection of a character on the floor. Vertical 9:16. Absolutely no text, letters, logos or watermark."
   }
  ],
  "run": 1
