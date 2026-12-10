@@ -229,9 +229,10 @@ describe('M-R341: who comes, by the member’s journey day', () => {
     for (const p of people.slice(2)) expect(p.works).toHaveLength(1);
     // an empty home on day 3: only the cast
     const first = withCast(emptyHome('saturn', 'me', 'ミナト', now), { day: 3, ordered: false }, now);
-    // M-R351: before his star (day 6) his name tag is the plain KIMORIN
+    // M-R471: the plain KIMORIN for the whole first trip; 「KIMORIN⭐︎」 for an Obolo Order
     expect(peopleOf(first).map((p) => p.name)).toEqual(['KIMORIN', 'MIKIE⭐︎DRILL', ...oshiOn(3).map((p) => p.name)]);
-    expect(peopleOf(withCast(emptyHome('saturn', 'me', 'ミナト', now), { day: 6, ordered: false }, now))[0].name).toBe('KIMORIN⭐︎');
+    expect(peopleOf(withCast(emptyHome('saturn', 'me', 'ミナト', now), { day: 6, ordered: false }, now))[0].name).toBe('KIMORIN');
+    expect(peopleOf(withCast(emptyHome('saturn', 'me', 'ミナト', now), { day: 10, ordered: true }, now))[0].name).toBe('KIMORIN⭐︎');
     // before the first planet day: nobody (the view is returned as it is)
     const none = emptyHome('saturn', 'me', 'ミナト', now);
     expect(withCast(none, { day: 2, ordered: false }, now)).toBe(none);

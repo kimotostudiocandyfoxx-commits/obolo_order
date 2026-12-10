@@ -8,26 +8,19 @@ import { NO_SKIP_WAIT_WORDS, noSkipWaitWords, WAIT_DACHI_HREF, WAIT_SKIP_LABEL, 
 const shown = (day: number) => waitButtons({ canSkip: journeyWaitSkippable(day), noSkip: !!noSkipWaitWords(day, 'ポポ'), bati: true });
 
 describe('the wait screen between days (client 2026-11-28)', () => {
-  it('M-R415 / M-R418: the skip button after every day but 3 and 6; after those 〔{bati}と話す〕〔ダチのホームへ〕 instead', () => {
+  it('M-R423: the skip button after every day (no more no-skip waits after days 3 and 6)', () => {
     const days = Array.from({ length: JOURNEY_PAYMENT }, (_, i) => i + 1);
     const withSkip = days.filter((d) => shown(d).includes('skip'));
-    expect(withSkip).toEqual([1, 2, 4, 5, 7, 8, 9, 10, 11]);
-    for (const d of [3, 6]) expect(shown(d)).toEqual(['bati', 'dachi']);
-    expect(shown(4)).toEqual(['bati', 'skip']);
+    expect(withSkip).toEqual(days);
+    for (const d of [3, 4, 6]) expect(shown(d)).toEqual(['bati', 'skip']);
     // no Bati yet (day 1): the skip only
     expect(waitButtons({ canSkip: true, noSkip: false, bati: false })).toEqual(['skip']);
     expect(WAIT_DACHI_HREF).toBe('/moon?tab=dachi');
   });
 
-  it('each no-skip wait has its own words, {bati} filled in, the countdown in the small line', () => {
+  it('the no-skip words of before stay written but are never shown (M-R423: every wait skippable)', () => {
     expect(Object.keys(NO_SKIP_WAIT_WORDS).map(Number)).toEqual([3, 6]);
-    expect(NO_SKIP_WAIT_WORDS[3].text).not.toBe(NO_SKIP_WAIT_WORDS[6].text);
-    const w3 = noSkipWaitWords(3, 'ポポ')!;
-    expect(w3.text).toContain('ポポも、明日の星を');
-    expect(w3.text).not.toContain('月の工房');
-    expect(w3.text).not.toContain('{bati}');
-    expect(w3.until).toBe('次の星の門は、{残り時間}後に開きます');
-    for (const d of [1, 2, 4, 5, 7, 8, 9, 10, 11]) expect(noSkipWaitWords(d, 'ポポ')).toBeUndefined();
+    for (let d = 1; d <= JOURNEY_PAYMENT; d++) expect(noSkipWaitWords(d, 'ポポ')).toBeUndefined();
   });
 
   it('day 1 keeps its words (宇宙行きの切符が届くまで, 明日まで待てない); the other skips are 〔待ちきれない〕 + 「24時間スキップした」', () => {

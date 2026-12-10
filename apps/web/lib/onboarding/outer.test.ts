@@ -213,12 +213,12 @@ describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order
 });
 
 describe('M-R341: who may go where, and the accounts of the eight-day journey', () => {
-  it('the three planets open on their day for everyone — an Obolo Order or not; done journeys have all three', () => {
+  it('the three planets open together on day 8 (the fast-forward, decision C) for everyone — an Obolo Order or not; done journeys have all three', () => {
     expect(planetLockOf('pluto', 7)).toEqual({ locked: true, note: '旅の8日目にひらく' });
     expect(planetLockOf('pluto', 8).locked).toBe(false);
-    expect(planetLockOf('neptune', 8)).toEqual({ locked: true, note: '旅の9日目にひらく' });
-    expect(planetLockOf('uranus', 9)).toEqual({ locked: true, note: '旅の10日目にひらく' });
-    expect(planetLockOf('uranus', 10).locked).toBe(false);
+    expect(planetLockOf('neptune', 7)).toEqual({ locked: true, note: '旅の8日目にひらく' });
+    expect(planetLockOf('neptune', 8).locked).toBe(false);
+    expect(planetLockOf('uranus', 8).locked).toBe(false);
     for (const p of ['pluto', 'neptune', 'uranus', 'venus', 'saturn']) {
       expect(planetLockOf(p, JOURNEY_PAYMENT).locked).toBe(false);
       expect(planetLockOf(p, JOURNEY_DONE).locked).toBe(false);

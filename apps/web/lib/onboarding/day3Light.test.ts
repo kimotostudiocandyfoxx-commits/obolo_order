@@ -127,10 +127,10 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     // invite-only (M-R386): no branch for nobody having invited
     expect(d.some((s) => s.t === 'branch' && s.key === 'f_inviter')).toBe(false);
   });
-  it('day 3 → 4 cannot be skipped; the wait counts from the countdown’s first second', () => {
+  it('M-R423: day 3 → 4 can be skipped too; the wait counts from the countdown’s first second', () => {
     expect(journeyWaitSkippable(1)).toBe(true);
     expect(journeyWaitSkippable(2)).toBe(true);
-    expect(journeyWaitSkippable(3)).toBe(false);
+    expect(journeyWaitSkippable(3)).toBe(true);
     const now = Date.parse('2026-11-30T10:00:00Z');
     expect(waitStartOf({ [WAIT_FROM_KEY]: '2026-11-30T09:55:00Z' }, now)).toBe(Date.parse('2026-11-30T09:55:00Z'));
     expect(waitStartOf({}, now)).toBe(now);

@@ -95,8 +95,8 @@ describe('the home map (client decision 2026-11-29: Pluto on the map)', () => {
     expect(planetLockOf('pluto', 8).locked).toBe(false);
     expect(planetLockOf('pluto', 12).locked).toBe(false); // the map shows from day 12 (HomeGate): the journey is done
     expect(planetLockOf('pluto', null).locked).toBe(false);
-    // the same rule and the same words as Neptune and Uranus
-    expect(planetLockOf('neptune', 8)).toEqual({ locked: true, note: '旅の9日目にひらく' });
-    expect(planetLockOf('uranus', 9)).toEqual({ locked: true, note: '旅の10日目にひらく' });
+    // decision C (M-R460): Neptune and Uranus open with it, on day 8 (the fast-forward passes all three)
+    expect(planetLockOf('neptune', 7)).toEqual({ locked: true, note: '旅の8日目にひらく' });
+    expect(planetLockOf('uranus', 8).locked).toBe(false);
   });
 });

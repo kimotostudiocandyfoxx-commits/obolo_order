@@ -48,7 +48,7 @@ function users(u: ReturnType<typeof row>) {
 }
 
 describe('the eleven-day journey on the server (M-R341)', () => {
-  it('days 8, 9 and 10 are ordinary journey days: finished, then the next after the wait; day 11 is the Sun', async () => {
+  it('day 8 (the fast-forward, decision C) is finished, then after the wait comes the Sun day; an account on day 10 goes there too', async () => {
     const { s, state } = users(row({ journeyDay: 8 }));
     const done = await s.completeJourneyDay('u1', { day: 8, answers: { f_m_pluto_done: 'true' } });
     expect(done.journeyDay).toBe(8);
@@ -59,7 +59,7 @@ describe('the eleven-day journey on the server (M-R341)', () => {
     // without a skip the 24 hours are waited (the skip rule: journey-wait-skip.test.ts)
     await expect(s.advanceJourney('u1', false)).rejects.toMatchObject({ response: { error: { code: 'NOT_YET' } } });
     state.u = { ...state.u, journeyCompletedAt: new Date(Date.now() - 25 * 3_600_000) };
-    expect((await s.advanceJourney('u1', false)).journeyDay).toBe(9);
+    expect((await s.advanceJourney('u1', false)).journeyDay).toBe(JOURNEY_PAYMENT);
     state.u = { ...state.u, journeyDay: 10, journeyCompletedAt: new Date(Date.now() - 25 * 3_600_000) };
     expect((await s.advanceJourney('u1', false)).journeyDay).toBe(JOURNEY_PAYMENT);
     const sun = await s.completeJourneyDay('u1', { day: JOURNEY_PAYMENT });
@@ -70,10 +70,10 @@ describe('the eleven-day journey on the server (M-R341)', () => {
     expect((await s.advanceJourney('u1', false)).journeyDay).toBe(JOURNEY_DONE);
   });
 
-  it('Uranus’s atelier opens with the planet (day 10), an Obolo Order or not; before it only for a member', async () => {
-    await expect(users(row({ journeyDay: 9 })).s.getAtelier('u1')).rejects.toMatchObject({ response: { error: { code: 'ORDER_REQUIRED' } } });
-    await expect(users(row({ journeyDay: 9 })).s.saveAtelier('u1', { items: [] } as never)).rejects.toMatchObject({ response: { error: { code: 'ORDER_REQUIRED' } } });
-    await expect(users(row({ journeyDay: 10 })).s.getAtelier('u1')).resolves.toBeTruthy();
+  it('Uranus’s atelier opens with the planet (day 8: the fast-forward passes it, decision C), an Obolo Order or not; before it only for a member', async () => {
+    await expect(users(row({ journeyDay: 7 })).s.getAtelier('u1')).rejects.toMatchObject({ response: { error: { code: 'ORDER_REQUIRED' } } });
+    await expect(users(row({ journeyDay: 7 })).s.saveAtelier('u1', { items: [] } as never)).rejects.toMatchObject({ response: { error: { code: 'ORDER_REQUIRED' } } });
+    await expect(users(row({ journeyDay: 8 })).s.getAtelier('u1')).resolves.toBeTruthy();
     // a resident whose journey is done, and one whose subscription ended: both in
     await expect(users(row({ journeyDay: JOURNEY_DONE })).s.getAtelier('u1')).resolves.toBeTruthy();
     await expect(users(row({ journeyDay: JOURNEY_DONE, orderedAt: new Date(), subscriptionStatus: 'canceled' })).s.getAtelier('u1')).resolves.toBeTruthy();
