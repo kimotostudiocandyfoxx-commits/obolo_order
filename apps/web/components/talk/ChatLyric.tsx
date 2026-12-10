@@ -7,7 +7,7 @@ import { lyricTokens } from '@/lib/player/cypher/stage';
 import { activeQualities } from '@/lib/player/adaptiveQuality';
 import type { Cut } from '@/lib/talk/director';
 import { gradeFor, particleSpread, particlesFor } from '@/lib/talk/cine';
-import { forcedLyricWay, hashOf, lineStyleFor, lyricSkinOf, lyricWayOf, lyricWaysCss, pickLineStyle, seeded, type LineStyle, type LyricOrnament } from '@/lib/talk/lyricWays';
+import { GLOW_REACH, forcedLyricWay, hashOf, lineStyleFor, lyricSkinOf, lyricWayOf, lyricWaysCss, pickLineStyle, seeded, type LineStyle, type LyricOrnament } from '@/lib/talk/lyricWays';
 
 /**
  * 演出つよめ in an ordinary talk (client 2026-12-09): no bubble — the words land like the Saturn cypher's lyrics,
@@ -355,13 +355,24 @@ function Ornament({ kind, lite, align }: { kind: LyricOrnament; lite: boolean; a
   }
 }
 
+/** each word's paint box: its light's reach (GLOW_REACH, lib/talk/lyricWays.ts) past its padding box */
+const GLOW_ROOM = { top: `calc(-${GLOW_REACH.upEm}em - 12px)`, side: `-${GLOW_REACH.px}px`, bottom: `-${GLOW_REACH.px}px` };
+
 const CHAT_LYRIC_CSS = `
-.clBox { position: relative; isolation: isolate; width: fit-content; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: baseline; line-height: 1.15; font-weight: 900; font-size: calc(clamp(26px, 7.4vw, 46px) * var(--fit, 1)); letter-spacing: .02em; font-feature-settings: "palt" 1; max-width: 86vw; pointer-events: auto; }
+.clBox { position: relative; isolation: isolate; width: fit-content; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: baseline; line-height: 1.15; font-weight: 900; font-synthesis-weight: none; -webkit-font-synthesis: none; font-size: calc(clamp(26px, 7.4vw, 46px) * var(--fit, 1)); letter-spacing: .02em; font-feature-settings: "palt" 1; max-width: 86vw; pointer-events: auto; }
+/* (font-synthesis: the director's display faces ship one weight — 900 made the browser smear a fake bold over them, closing the counters of 最 / 高 into blobs under the glow) */
 .clFaded { opacity: .5; font-size: calc(clamp(15px, 4vw, 24px) * var(--fit, 1)); transition: opacity .4s, font-size .4s; }
 /* round 4 (映像の質): the lines already said recede behind the focal plane — a touch of lens blur, so the stack reads as depth, not clutter */
 .clFaded:not(.clLite) { filter: blur(.6px); }
 .clName { display: block; font-family: 'M PLUS Rounded 1c', sans-serif; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; margin-bottom: 2px; -webkit-text-stroke: 0; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
-.clTok { position: relative; display: inline-block; margin: -.3em -.06em; padding: .3em .16em; white-space: nowrap; -webkit-text-stroke-width: .09em; paint-order: stroke fill; transform: rotate(var(--r, 0deg)); }
+.clTok { position: relative; display: inline-block; margin: -.3em -.06em; padding: .3em .16em; white-space: nowrap; -webkit-text-stroke-width: .09em; paint-order: stroke fill; transform: rotate(var(--r, 0deg)); transform-origin: 50% 82%; }
+/* (82%: the letters' baseline — an entrance that scales up from 3× grows up and out from where the word stands, not below it into the edge of a scroll box such as the talk log) */
+/* client 2026-12-10 (glows cut off by straight lines): a text-shadow paints outside its box, and whatever bounds a word's
+   paint by its boxes cuts it there — the entrance's filter (WebKit crops a filter to the layer's boxes), a composited
+   transform layer, a scroll box (the talk log). So each word carries an empty box as big as its light (GLOW_ROOM, the
+   largest skin glow, the star's upward smear, the 3D extrusion — lyricGlow.test.ts holds them to it): its light is
+   inside its own boxes everywhere, on every engine. Layout is untouched (absolute). */
+.clTok::after { content: ''; position: absolute; inset: ${GLOW_ROOM.top} ${GLOW_ROOM.side} ${GLOW_ROOM.bottom}; pointer-events: none; }
 .clW { display: inline-block; }
 .clG { position: relative; display: inline-block; }
 .clWait { opacity: 0; }
@@ -374,6 +385,7 @@ const CHAT_LYRIC_CSS = `
 @keyframes clBoxPulseA { 0%, 100% { transform: none; } 40% { transform: scale(1.035); } } @keyframes clBoxPulseB { 0%, 100% { transform: none; } 40% { transform: scale(1.035); } }
 .clSfx { position: absolute; top: -1.02em; z-index: 3; font-family: 'Dela Gothic One', sans-serif; font-size: .64em; font-weight: 400; letter-spacing: .04em; paint-order: stroke fill; text-shadow: 0 2px 0 rgba(10,4,20,.6), 0 0 12px var(--mood); white-space: nowrap; pointer-events: none; animation: clSfxIn .36s cubic-bezier(.2,1.6,.4,1) both; }
 .clSfx-left { transform: translateX(-62%) rotate(-9deg); } .clSfx-right { transform: translateX(-38%) rotate(8deg); }
+.clSfx::after { content: ''; position: absolute; inset: -18px; pointer-events: none; } /* its 12px glow inside its own boxes (see .clTok::after) */
 .clAlign-left { margin: 0 auto 0 0; } .clAlign-right { margin: 0 0 0 auto; }
 @keyframes clSfxIn { from { opacity: 0; scale: 2.2; } 60% { opacity: 1; scale: .9; } to { opacity: 1; scale: 1; } }
 .clOrn { position: absolute; z-index: 2; overflow: visible; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
@@ -392,11 +404,11 @@ const CHAT_LYRIC_CSS = `
 @keyframes clVein { 0%, 100% { transform: none; } 50% { transform: scale(1.22); } }
 .clBob { animation: clOrnPop .3s ease-out both, clBob 1s .3s ease-in-out 3; }
 @keyframes clBob { 0%, 100% { transform: none; } 50% { transform: translateY(-.18em) rotate(-10deg); } }
-.clSpeed { position: absolute; inset: -55% -28%; z-index: -1; pointer-events: none; background: repeating-conic-gradient(from 3deg at 50% 50%, transparent 0 6deg, rgba(255,255,255,.28) 6deg 7deg, transparent 7deg 13deg); -webkit-mask-image: radial-gradient(ellipse at 50% 50%, transparent 30%, #000 52%, transparent 74%); mask-image: radial-gradient(ellipse at 50% 50%, transparent 30%, #000 52%, transparent 74%); animation: clSpeed .9s ease-out both; }
+.clSpeed { position: absolute; inset: -55% -28%; z-index: -1; pointer-events: none; background: repeating-conic-gradient(from 3deg at 50% 50%, transparent 0 6deg, rgba(255,255,255,.28) 6deg 7deg, transparent 7deg 13deg); -webkit-mask-image: radial-gradient(closest-side, transparent 42%, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, transparent 42%, #000 72%, transparent 100%); animation: clSpeed .9s ease-out both; }
 @keyframes clSpeed { 0% { opacity: 0; transform: scale(1.5) rotate(-6deg); } 25% { opacity: 1; } 100% { opacity: .0; transform: scale(1) rotate(0); } }
-.clBurst { position: absolute; inset: -30% -10%; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--mood) 55%, transparent) 0 30%, transparent 62%), repeating-conic-gradient(from 0deg at 50% 50%, color-mix(in srgb, var(--mood) 40%, transparent) 0 9deg, transparent 9deg 22deg); -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 35%, transparent 70%); mask-image: radial-gradient(ellipse at 50% 50%, #000 35%, transparent 70%); animation: clBurst .55s cubic-bezier(.2,1.4,.4,1) both; }
+.clBurst { position: absolute; inset: -30% -10%; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--mood) 55%, transparent) 0 30%, transparent 62%), repeating-conic-gradient(from 0deg at 50% 50%, color-mix(in srgb, var(--mood) 40%, transparent) 0 9deg, transparent 9deg 22deg); -webkit-mask-image: radial-gradient(closest-side, #000 50%, transparent 100%); mask-image: radial-gradient(closest-side, #000 50%, transparent 100%); animation: clBurst .55s cubic-bezier(.2,1.4,.4,1) both; }
 @keyframes clBurst { from { opacity: 0; transform: scale(.3) rotate(-20deg); } 60% { opacity: .9; } to { opacity: .55; transform: none; } }
-.clGloom { position: absolute; left: 14%; right: 14%; top: -.7em; height: .8em; z-index: -1; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(150,170,255,0) 0 .55em, rgba(150,170,255,.22) .55em .59em); -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent); animation: clGloom 1.2s ease-out both; }
+.clGloom { position: absolute; left: 14%; right: 14%; top: -.7em; height: .8em; z-index: -1; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(150,170,255,0) 0 .55em, rgba(150,170,255,.22) .55em .59em); -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); animation: clGloom 1.2s ease-out both; }
 @keyframes clGloom { from { opacity: 0; transform: translateY(-.4em); } to { opacity: 1; transform: none; } }
 .clLite .clTok { -webkit-text-stroke-width: .08em; }
 /* client 2026-12-09 (演出ディレクター): the words' physics after they land, a soft floor shadow, a reflection in water, a lit extrusion on peak words */
@@ -408,6 +420,8 @@ const CHAT_LYRIC_CSS = `
 @keyframes clPhysWobble { 0%, 100% { transform: none; } 20% { transform: rotate(-5deg) skewX(4deg); } 45% { transform: rotate(4deg) skewX(-3deg); } 70% { transform: rotate(-2deg); } }
 .clFloor { position: absolute; left: 12%; right: 12%; bottom: -.55em; height: .38em; z-index: -2; border-radius: 50%; background: radial-gradient(closest-side, rgba(2,4,20,.45), rgba(2,4,20,0)); filter: blur(3px); pointer-events: none; }
 .clReflect { -webkit-box-reflect: below -.2em linear-gradient(transparent 52%, rgba(255,255,255,.2)); }
+/* the reflection paints below the box but is no box: give it one, so a scroll box (the talk log) keeps room for it */
+.clReflect::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 1.15em; pointer-events: none; }
 .clExtrude .clG { text-shadow: 0 1px 0 color-mix(in srgb, var(--mood) 70%, #000), 0 2px 0 color-mix(in srgb, var(--mood) 60%, #000), 0 3px 0 color-mix(in srgb, var(--mood) 50%, #000), 0 4px 0 color-mix(in srgb, var(--mood) 40%, #000), 0 5px 0 color-mix(in srgb, var(--mood) 30%, #000), 0 7px 10px rgba(0,0,0,.55), 0 -1px 0 rgba(255,255,255,.55) !important; }
 @media (prefers-reduced-motion: reduce) { .clTok, .clTok *, .clBox, .clOrn, .clSfx { animation: none !important; transform: none; } }
 
@@ -421,9 +435,11 @@ const CHAT_LYRIC_CSS = `
 .clPart-ink .clPart { width: 9px; height: 2px; border-radius: 2px; box-shadow: none; }
 @keyframes clPart { 0% { opacity: 0; transform: translate(0, 0) scale(var(--ps)); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(calc(var(--ps) * .4)) rotate(140deg); } }
 @keyframes clPartFall { 0% { opacity: 0; transform: translate(0, -1.2em); } 20% { opacity: .9; } 100% { opacity: 0; transform: translate(calc(var(--dx) * .2), .6em); } }
-.clBloom .clHit .clG { animation: clTrail 1.1s ease-out both; }
-@keyframes clTrail { 0% { filter: brightness(1.9) drop-shadow(0 0 14px var(--mood)); } 55% { filter: brightness(1.15) drop-shadow(0 0 7px var(--mood)); } 100% { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--mood) 70%, transparent)); } }
+/* the bloom: a glow copy of the word under it that flares and settles (client 2026-12-10: it was a filter on the word —
+   brightness(1.9) blew the letters to white blobs, and the filter's box cut the word's own glow into a rectangle) */
+.clBloom .clHit .clG::before { content: attr(data-t); position: absolute; left: 0; top: 0; z-index: -1; color: transparent; -webkit-text-stroke: 0; text-shadow: 0 0 6px var(--mood), 0 0 14px var(--mood), 0 0 22px color-mix(in srgb, var(--mood) 60%, transparent); pointer-events: none; animation: clTrail 1.1s ease-out both; }
+@keyframes clTrail { 0% { opacity: 1; } 55% { opacity: .62; } 100% { opacity: .38; } }
 .clLong { line-height: 1.24; letter-spacing: .012em; }
 .clLong .clTok { margin-top: -.24em; margin-bottom: -.24em; }
-@media (prefers-reduced-motion: reduce) { .clParts { display: none; } .clBloom .clHit .clG { animation: none; filter: drop-shadow(0 0 4px var(--mood)); } }
+@media (prefers-reduced-motion: reduce) { .clParts { display: none; } .clBloom .clHit .clG::before { animation: none; opacity: .38; } }
 `;

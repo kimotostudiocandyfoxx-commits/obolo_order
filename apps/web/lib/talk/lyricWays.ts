@@ -160,8 +160,10 @@ registerLyricWay(
 @keyframes clOutline { 0% { opacity: 0; color: transparent; transform: scale(1.12) ${R}; } 20% { opacity: 1; color: transparent; } 60% { color: transparent; transform: ${R}; } 100% { opacity: 1; transform: ${R}; } }`, { noOverlay: true }),
 );
 registerLyricWay(
-  E('ink', 1.04, `.cl-ink { animation: clInk .34s cubic-bezier(.4,.1,.3,1) both; }
-@keyframes clInk { 0% { opacity: .2; clip-path: inset(-40% 100% -40% -40%); filter: blur(2px); } 15% { opacity: 1; } 99% { clip-path: inset(-40% -40% -40% -40%); filter: none; } 100% { opacity: 1; clip-path: none; transform: ${R}; } }`, { level: true }),
+  // a brush stroke from the left: the word is laid down (stretched out of a squeezed, slanted stroke), never revealed
+  // through a clip — client 2026-12-10: the clip-path wipe cut the glow into a hard rectangle for its whole entrance
+  E('ink', 1.04, `.cl-ink { transform-origin: 0 60%; animation: clInk .36s cubic-bezier(.3,.9,.35,1) both; }
+@keyframes clInk { 0% { opacity: 0; transform: translateX(-.14em) skewX(-18deg) scaleX(.45); } 30% { opacity: 1; } 65% { transform: skewX(5deg) scaleX(1.05); } 100% { opacity: 1; transform: ${R}; } }`, { level: true }),
 );
 registerLyricWay(
   E('shatter', 1.12, `.cl-shatter { animation: clShatter .32s cubic-bezier(.2,1,.3,1) both; }
@@ -194,7 +196,7 @@ registerLyricWay(
 @keyframes clDrop { 0% { opacity: 0; transform: translateY(-1.3em) ${R}; } 40% { opacity: 1; } 62% { transform: translateY(0) scaleY(.74) scaleX(1.2) ${R}; } 82% { transform: scaleY(1.08) scaleX(.95) ${R}; } 100% { opacity: 1; transform: ${R}; } }`),
 );
 registerLyricWay(
-  E('spin', 1.08, `.cl-spin { animation: clSpin .38s cubic-bezier(.2,1.2,.35,1) both; }
+  E('spin', 1.08, `.cl-spin { transform-origin: 50% 50%; animation: clSpin .38s cubic-bezier(.2,1.2,.35,1) both; }
 @keyframes clSpin { 0% { opacity: 0; transform: rotate(-200deg) scale(.2); } 50% { opacity: 1; } 78% { transform: rotate(calc(var(--r, 0deg) + 8deg)) scale(1.08); } 100% { opacity: 1; transform: ${R}; } }`),
 );
 
@@ -269,7 +271,9 @@ registerLyricSkin({
   font: ROUND,
   ink: '#ffffff',
   stroke: 'C',
-  glow: '0 0 2px #fff, 0 0 7px C, 0 0 16px C, 0 0 30px C',
+  // (client 2026-12-10, muddy shadows: the white 2px halo filled the counters of heavy faces — 最 / 高 in Dela Gothic became
+  // white blobs; the tube's colour now hugs the letters instead, and the outer haze stays inside GLOW_REACH)
+  glow: '0 0 3px C, 0 0 10px C, 0 0 24px C',
   css: `.cs-neon .clTok { -webkit-text-stroke-width: .035em; }`,
 });
 registerLyricSkin({
@@ -547,4 +551,13 @@ export function lineStyleFor(key: string, o: { text: string; beats?: readonly Ta
 }
 
 /** every way's and skin's CSS, once (ChatLyric hoists it into <head>) */
+/**
+ * how far a word's light may reach past its letters' box (ChatLyric's .clTok padding box: .3em above / below and .16em
+ * at the sides of the glyphs) — each word carries an empty box this big (.clTok::after), so nothing that bounds paint
+ * by boxes (a filter, a composited layer, a scroll box) can cut its glow into a straight line (client 2026-12-10). px
+ * for glows and shadows (their blurs are px), plus em upwards for what scales with the word (the star entrance's smear,
+ * 1em + .6em blur). Every skin glow and every entrance's text-shadow must fit: lyricGlow.test.ts reads them all.
+ */
+export const GLOW_REACH = { px: 34, upEm: 1.3 } as const;
+
 export const lyricWaysCss = () => [...ways.map((w) => w.css), ...skins.map((s) => s.css), LYRIC_HOLDS_CSS].join('\n');
