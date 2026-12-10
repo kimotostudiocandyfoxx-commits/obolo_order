@@ -1,0 +1,86 @@
+{
+ "note": "ダチ・グループの月の背景（2026-12-10 依頼: 高級・神秘的に）の候補。art/review/moon-chat/<id>.jpg から選んで public/talk に webp で置く",
+ "dir": "../../../art/review/moon-chat",
+ "maxYen": 80,
+ "expectYen": 8,
+ "items": [
+  {
+   "id": "moon-a",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "apps/web/public/talk/moon/temple-hall.webp"
+   ],
+   "prompt": "A view across the surface of the Moon at night, in the same world as the reference picture. The upper half is a deep indigo night sky full of fine stars of different sizes and a soft diagonal Milky Way band with faint violet and teal nebula dust running from upper right to lower left. The Earth hangs in the upper left (its center about 25% from the left and 14% from the top, about 30% of the picture width), a beautiful blue Earth with white clouds and a thin glowing cyan atmospheric rim, its night side softly dark. The horizon is low, about 68% from the top: gentle silver-grey lunar hills, and far away on the horizon at the right a tiny white marble temple with small blue domes. The foreground ground (from 70% down) is finely textured lunar regolith with small soft craters, subtly lit; faint thin glowing gold lines of an old engraved magic circle and rune paths run across the ground in perspective toward the center, very faint and elegant like inlaid gold, half buried in moon dust. Keep the middle band of the picture (from 35% to 70% from the top) calm and quiet with no bright objects, no strong details and no structures in the center, because characters stand in front of it. The bottom 12% is calm, darker ground.  Painterly cinematic matte painting, premium fantasy anime film background art, rich deep colors, crisp fine detail, soft natural moonlight from the upper left, gentle contrast, mystical and luxurious mood. Portrait 9:16 composition. No people, no characters, no creatures, no text, no letters, no numbers, no runes that read as writing, no logos, no watermark, no signature."
+  },
+  {
+   "id": "moon-b",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "apps/web/public/talk/moon/temple-hall.webp"
+   ],
+   "prompt": "A view across the surface of the Moon at night, in the same world as the reference picture. The upper half is a deep indigo night sky full of fine stars of different sizes and a soft diagonal Milky Way band with faint violet and teal nebula dust running from upper right to lower left. The Earth hangs in the upper left (its center about 25% from the left and 14% from the top, about 30% of the picture width), a beautiful blue Earth with white clouds and a thin glowing cyan atmospheric rim, its night side softly dark. The horizon is about 66% from the top: distant soft lunar mountains in cool blue-silver haze. The ground from 68% down is fine-grained moon dust with delicate craters; set into it, the remains of a huge ancient magic circle of thin gold inlay and small glowing star points, seen in perspective as a wide ellipse, faint and worn, glowing gently warm gold. Tiny sparkling gold dust floats just above the ground. Keep the middle band of the picture (from 35% to 70% from the top) calm and quiet with no bright objects, no strong details and no structures in the center, because characters stand in front of it. The bottom 12% is calm, darker ground.  Painterly cinematic matte painting, premium fantasy anime film background art, rich deep colors, crisp fine detail, soft natural moonlight from the upper left, gentle contrast, mystical and luxurious mood. Portrait 9:16 composition. No people, no characters, no creatures, no text, no letters, no numbers, no runes that read as writing, no logos, no watermark, no signature."
+  },
+  {
+   "id": "moon-c",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "apps/web/public/talk/moon/temple-hall.webp"
+   ],
+   "prompt": "The edge of a moonlit terrace path on the Moon at night, in the same world as the reference picture. The upper half is a deep indigo night sky full of fine stars of different sizes and a soft diagonal Milky Way band with faint violet and teal nebula dust running from upper right to lower left. The Earth hangs in the upper left (its center about 25% from the left and 14% from the top, about 30% of the picture width), a beautiful blue Earth with white clouds and a thin glowing cyan atmospheric rim, its night side softly dark. The horizon is about 67% from the top with low lunar ridges; two slender white marble pillars stand far apart at the very left and right edges in the distance. The ground from 69% down is smooth dark-blue lapis stone with fine gold engraved circles and star points inlaid (like the reference floor), partly dusted with silver moon dust, reflecting the starlight softly. Keep the middle band of the picture (from 35% to 70% from the top) calm and quiet with no bright objects, no strong details and no structures in the center, because characters stand in front of it. The bottom 12% is calm, darker ground.  Painterly cinematic matte painting, premium fantasy anime film background art, rich deep colors, crisp fine detail, soft natural moonlight from the upper left, gentle contrast, mystical and luxurious mood. Portrait 9:16 composition. No people, no characters, no creatures, no text, no letters, no numbers, no runes that read as writing, no logos, no watermark, no signature."
+  },
+  {
+   "id": "plaza-a",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "apps/web/public/talk/moon/temple-hall.webp"
+   ],
+   "prompt": "A round gathering plaza on the Moon at night, in the same world as the reference picture. The upper half is a deep indigo night sky full of fine stars of different sizes and a soft diagonal Milky Way band with faint violet and teal nebula dust running from upper right to lower left. The Earth hangs in the upper left (its center about 25% from the left and 14% from the top, about 30% of the picture width), a beautiful blue Earth with white clouds and a thin glowing cyan atmospheric rim, its night side softly dark. Behind, at about 60-68% from the top, a curved white marble balustrade with small blue-domed pavilions at the far left and far right, and a few softly glowing lanterns on posts. The floor from 68% down is polished deep-blue lapis with a large gold-inlaid magic circle seen in perspective as a wide ellipse, small glowing star points, gentle reflections. Keep the middle band of the picture (from 35% to 70% from the top) calm and quiet with no bright objects, no strong details and no structures in the center, because characters stand in front of it. The bottom 12% is calm, darker ground.  Painterly cinematic matte painting, premium fantasy anime film background art, rich deep colors, crisp fine detail, soft natural moonlight from the upper left, gentle contrast, mystical and luxurious mood. Portrait 9:16 composition. No people, no characters, no creatures, no text, no letters, no numbers, no runes that read as writing, no logos, no watermark, no signature."
+  },
+  {
+   "id": "plaza-b",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "apps/web/public/talk/moon/temple-hall.webp"
+   ],
+   "prompt": "A moonlit terrace where friends gather on the Moon at night, in the same world as the reference picture. The upper half is a deep indigo night sky full of fine stars of different sizes and a soft diagonal Milky Way band with faint violet and teal nebula dust running from upper right to lower left. The Earth hangs in the upper left (its center about 25% from the left and 14% from the top, about 30% of the picture width), a beautiful blue Earth with white clouds and a thin glowing cyan atmospheric rim, its night side softly dark. Behind, at about 58-68% from the top, a low semicircle of white marble arches and columns with warm golden lantern light between them, far left and far right, open in the middle to the stars. The floor from 68% down is white and lapis marble tiles in a circular pattern with fine gold inlay lines and a faint glowing circle, a few floating tiny gold motes. Keep the middle band of the picture (from 35% to 70% from the top) calm and quiet with no bright objects, no strong details and no structures in the center, because characters stand in front of it. The bottom 12% is calm, darker ground.  Painterly cinematic matte painting, premium fantasy anime film background art, rich deep colors, crisp fine detail, soft natural moonlight from the upper left, gentle contrast, mystical and luxurious mood. Portrait 9:16 composition. No people, no characters, no creatures, no text, no letters, no numbers, no runes that read as writing, no logos, no watermark, no signature."
+  },
+  {
+   "id": "plaza-c",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    1152,
+    2048
+   ],
+   "refs": [
+    "apps/web/public/talk/moon/temple-hall.webp"
+   ],
+   "prompt": "An open-air round plaza on a lunar hilltop at night, in the same world as the reference picture. The upper half is a deep indigo night sky full of fine stars of different sizes and a soft diagonal Milky Way band with faint violet and teal nebula dust running from upper right to lower left. The Earth hangs in the upper left (its center about 25% from the left and 14% from the top, about 30% of the picture width), a beautiful blue Earth with white clouds and a thin glowing cyan atmospheric rim, its night side softly dark. Behind, at about 60-68% from the top, a ring of slender white marble pillars with small gold caps and hanging glowing lanterns, spaced wide, the middle open to the starry sky and distant moon hills. The floor from 68% down is a circular deep-blue stone floor with concentric gold engraved rings and star points, softly glowing, with silver moon dust at its edges. Keep the middle band of the picture (from 35% to 70% from the top) calm and quiet with no bright objects, no strong details and no structures in the center, because characters stand in front of it. The bottom 12% is calm, darker ground.  Painterly cinematic matte painting, premium fantasy anime film background art, rich deep colors, crisp fine detail, soft natural moonlight from the upper left, gentle contrast, mystical and luxurious mood. Portrait 9:16 composition. No people, no characters, no creatures, no text, no letters, no numbers, no runes that read as writing, no logos, no watermark, no signature."
+  }
+ ]
+}
