@@ -872,6 +872,15 @@
     "apps/web/public/onboarding/obolon.webp"
    ],
    "prompt": "Inside the sun, an original colossal tree made entirely of light. Very low horizon: a vast rippling floor of soft white-gold light like gentle dunes and mirror-water at the bottom of the frame. From the far center, an unimaginably huge blinding white pillar of light rises straight up as the trunk, as wide as a mountain, made of countless thick and thin streams of light flowing upward, with mist and light spray at its base. High above, it bursts into enormous branching rivers of light that spread across the entire sky like a giant tree crown or lightning frozen in place, warm white and pale gold with faint aqua edges, fading into countless stars. The sky behind is a deep dark indigo night full of stars, so the light tree glows with strong contrast. A faint ring of tiny white temple pillars far away at the base, almost lost in the glare. Overwhelming scale, divine, sacred, awe-inspiring, breathtaking, high contrast, cinematic anime film background art, painterly, vertical 9:16. In the lower center foreground, very tiny for scale, seen from behind: the white fox-masked figure in a deep red robe from the first reference standing on the light floor, and beside it, floating at head height, the small round pitch-black sphere character from the second reference, both small silhouettes looking up at the gigantic tree. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "sun-great-tree-wide",
+   "size": "2048x1152",
+   "n": 3,
+   "refs": [
+    "design/story/out/sun-great-tree-2.jpg"
+   ],
+   "prompt": "Inside the sun, an original colossal tree made entirely of light, wide cinematic landscape composition. Very low horizon: a vast rippling floor of soft white-gold light like gentle dunes and mirror-water across the bottom. In the center, an unimaginably huge blinding white pillar of light rises straight up as the trunk, as wide as a mountain, made of countless streams of light flowing upward, with mist and light spray at its base. At the top of the frame the trunk does NOT form a round tree crown: instead it splits into enormous thick branching rivers of light that spread out almost horizontally, sideways to the far left and far right edges of the sky, like giant roots or lightning crawling across the ceiling of the sky, wide and flat, reaching beyond both edges of the frame, thinning into finer and finer tendrils of white, pale gold and faint aqua light. The sky is a deep dark indigo night full of stars, so the light has strong contrast. A faint ring of tiny white temple pillars far away at the base of the trunk, almost lost in the glare. Overwhelming scale, divine, sacred, awe-inspiring, cinematic anime film background art, painterly, 16:9. No people. Absolutely no text, letters, logos or watermark."
   }
  ],
  "run": 1
