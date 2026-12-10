@@ -20,7 +20,8 @@ const notes = (steps: Step[]) => steps.flatMap((s) => (s.t === 'notice' ? [s.tex
 describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order; day 11 is the Eclipse', () => {
   it('the order: 8 Pluto, 9 Neptune, 10 Uranus, 11 the Sun (with the end, M-END, after the Eclipse)', () => {
     // M-R403: days 8–10 in day 3's shape — the morning great hall, the planet, the Moon, {bati}'s chat, the great hall close
-    for (const [d, p] of [[8, 'PLUTO'], [9, 'NEPTUNE'], [10, 'URANUS']] as const) expect([...new Set(scenes(STORIES[d].steps))]).toEqual([1, 2, 3, 4].map((n) => `M-${p}-S00${n}`));
+    // M-R460 / M-R461: days 8–10 are one day, the fast-forward (M-FAST); 9 and 10 play it too (an account already there)
+    for (const d of [8, 9, 10]) expect([...new Set(scenes(STORIES[d].steps))]).toEqual(['M-FAST-S001', 'M-FAST-S002', 'M-FAST-S003']);
     expect(scenes(STORIES[11].steps).slice(0, 1)).toEqual(['D08-S001']);
     expect(scenes(STORIES[11].steps).slice(-2)).toEqual(['D08-S011', 'M-END-S001']);
     expect(STORIES[11].steps).toBe(DAY11);
@@ -33,7 +34,7 @@ describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order
     expect([SCENE_DAY('M-PLUTO-S002'), SCENE_DAY('M-NEPTUNE-S001'), SCENE_DAY('M-URANUS-S002'), SCENE_DAY('M-END-S001'), SCENE_DAY('D08-S003'), SCENE_DAY('D07V-S004')]).toEqual([8, 9, 10, 11, 11, 7]);
   });
 
-  for (const [day, steps] of [[8, DAY8], [8, DAY8_BEFORE], [9, DAY9], [9, DAY9_BEFORE], [10, DAY10], [10, DAY10_BEFORE], [11, DAY11]] as const) {
+  for (const [day, steps] of [[8, DAY8], [8, DAY8_BEFORE], [9, DAY9_BEFORE], [10, DAY10_BEFORE], [11, DAY11]] as const) {
     it(`day ${day}: labels resolve, pictures, sprites and music exist, the caption says the day, ends with end`, () => {
       for (const s of steps) {
         if (s.t === 'goto') expect(() => labelIndex(steps, s.id)).not.toThrow();

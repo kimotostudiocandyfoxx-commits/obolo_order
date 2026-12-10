@@ -1,6 +1,6 @@
 'use client';
 
-import { isActiveMember, JOURNEY_DONE, JOURNEY_WAIT_MS, journeyWaitSkippable, LAP2_DONE, lap2Done } from '@obolo/shared';
+import { isActiveMember, JOURNEY_DONE, JOURNEY_WAIT_MS, journeyStraightOn, journeyWaitSkippable, LAP2_DONE, lap2Done } from '@obolo/shared';
 import Link from 'next/link';
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { MoonHome } from '@/components/atelier/MoonHome';
@@ -22,7 +22,7 @@ const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
  * Everything in front of the solar system (client decision 2026-10-04):
  *   guest            → email entry (invited → Day 1, member → continue)
  *   day 1–10, playing → that day's story (Day 1 = /invite story; 8–10 the outer planets, M-R341)
- *   day finished      → "〇〇、また明日。" 24 h countdown (or 明日まで待てない — not into days 4 and 8)
+ *   day finished      → "〇〇、また明日。" 24 h countdown (or 明日まで待てない); a straight-on day (journeyStraightOn) moves on at once
  *   day 11            → the Eclipse day: story with the ¥88/month payment inside, then "また明日" too
  *   day 12 (done), ORDER of the eight-day journey → its days after joining (once per visit, until they are done;
  *                        components/lap2 — lap2Done is "all" for everyone else) → the solar system
@@ -46,6 +46,9 @@ export function HomeGate({ children }: { children: ReactNode }) {
         <MoonHome />
       </Suspense>
     );
+  // M-R461: the fast-forward's 10th night goes on to the Earth temple the same night — no countdown even if the move on
+  // was cut short (a reload between finishing the day and moving on): black, and on
+  if (me.journeyCompletedAt && journeyStraightOn(day)) return <StraightOn key={`${day}-${me.journeyCompletedAt}`} />;
   if (me.journeyCompletedAt) {
     const batiName = me.bati?.name || 'バティ';
     const noSkip = noSkipWaitWords(day, batiName);
@@ -141,3 +144,26 @@ function ResumeStory() {
   );
 }
 
+/** a day that goes straight on (journeyStraightOn): moves on at once, on black (tried again on a bad line) */
+function StraightOn() {
+  const { setMe } = useAuth();
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      for (let k = 0; k < 4 && live; k++) {
+        try {
+          const u = await getApi().advanceJourney(true);
+          if (live) setMe(u);
+          return;
+        } catch {
+          await new Promise((r) => setTimeout(r, 1500 * (k + 1)));
+        }
+      }
+      if (live) window.location.reload();
+    })();
+    return () => {
+      live = false;
+    };
+  }, [setMe]);
+  return <div className="fixed inset-0 bg-black" />;
+}

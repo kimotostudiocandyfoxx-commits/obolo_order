@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DAY10_OLD } from './outer';
 import { branchTarget, labelIndex, type Step } from './script';
 import { STORIES } from './stories';
 
@@ -27,7 +28,8 @@ describe('branches with an answer never given', () => {
 });
 
 describe('Uranus home (M-URANUS-S002)', () => {
-  const steps = STORIES[10].steps;
+  // M-R460: the first trip's Uranus day of before (kept for reference; the trip now fast-forwards past it)
+  const steps = DAY10_OLD;
   const pop = steps.findIndex((s) => s.t === 'homestage' && s.planet === 'uranus' && s.stage === 'pop');
   it('goes on after 4 touched, then the shop for a non-member, then pinch and land', () => {
     expect(steps[pop]).toMatchObject({ pops: 4 });

@@ -14,9 +14,7 @@ const PLANET_OF_DAY: Record<number, string[]> = {
   5: ['mercury'],
   6: ['mars'],
   7: ['venus'],
-  8: ['pluto'],
-  9: ['neptune'],
-  10: ['uranus'],
+  // M-R460: days 8–10 are the fast-forward now (lib/onboarding/fast.test.ts checks its pictures)
   11: ['earth', 'sun'],
 };
 /** backgrounds no longer used (an old Moon, pictures that did not fit their scene) */

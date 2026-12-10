@@ -9,7 +9,8 @@ describe('days 4–10: straight to the home, no resident talk (client 2026-12-03
     expect(homes).toEqual(['oshi', 'pop6', 'play6', 'pinch', 'land']);
   });
   const RESIDENTS = ['大根カイザー', 'フリージー', 'ヒポキン', 'ボスG', 'ハットG', 'ロングG', 'クロコパトラ', 'オニモンク', 'MONBAN', '？？？'];
-  for (const day of [4, 5, 6, 7, 8, 9, 10]) {
+  // M-R460: days 8–10 are the fast-forward (MONBAN on the wall is not a resident's talk on a planet)
+  for (const day of [4, 5, 6, 7]) {
     it(`day ${day}: no resident speaks on the planet`, () => {
       // (MISAKO⭐︎'s 「あら、もう観たの。」 before her reveal is the climax, not a resident's talk — M-R407, was MIKIE's)
       const said = STORIES[day].steps.filter((s) => s.t === 'say' && RESIDENTS.includes(s.who) && s.voice !== 'MISAKO⭐︎').map((s) => (s.t === 'say' ? `${s.who}「${s.text}」` : ''));

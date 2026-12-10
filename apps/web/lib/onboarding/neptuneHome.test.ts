@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { STORIES } from './stories';
+import { DAY9_OLD } from './outer';
 import { LAP2_STEPS } from './lap2';
 
 /** M-R405 (client 2026-12-03): Neptune without 『ナガレを越えて』 and without the sky — three games touched, then the Moon */
 describe('day 9, Neptune home (M-R405)', () => {
-  const d = STORIES[9].steps;
+  // M-R460: the first trip's Neptune day of before (kept for reference; the trip now fast-forwards past it)
+  const d = DAY9_OLD;
   const scene = d.findIndex((s) => s.t === 'scene' && s.id === 'M-NEPTUNE-S002');
   const next = d.findIndex((s, k) => k > scene && s.t === 'scene');
   const part = d.slice(scene, next);
