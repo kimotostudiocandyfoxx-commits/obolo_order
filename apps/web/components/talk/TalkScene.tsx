@@ -19,6 +19,8 @@ import { unlockAudio } from '@/lib/onboarding/audio';
 import { playClip, stopClip, type Clip } from '@/lib/voice/webVoice';
 import { miniVoiceOf, playMiniVoice } from '@/lib/voice/miniVoice';
 import { zoomSpots } from '@/lib/talk/speakerZoom';
+import { freshPush, planPush, pushAt, pushFrame, PUSH, type PushMemory, type PushShot } from '@/lib/talk/speakerPush';
+import { useHeads } from '@/lib/talk/figureBox';
 import { floorPlaceY } from '@/lib/talk/placeFloor';
 import { ChatLyric, useTalkLite } from './ChatLyric';
 import { crowdMotionOf } from '@/lib/talk/crowd';
@@ -27,7 +29,7 @@ import { voiceUrlFor } from '@/lib/voice/soundPref';
 import { OTS_BACK } from './SelfBack';
 import { setTalkPlaying, TALK_SOUND_EVENT } from '@/lib/talk/talkSound';
 import { RelicCluster, RelicHost } from '@/components/relic/Relic';
-import { packPoseFile, type Cut } from '@/lib/talk/director';
+import { packPoseFile, type Cut, type FxDial, type SkyEvent } from '@/lib/talk/director';
 import { duckStage, playSfx, playStinger, startAmbience } from '@/lib/talk/stageSound';
 import { SkyFx } from './SkyFx';
 import { CineFx, cinePin, useCineFxTier } from './CineFx';
@@ -161,6 +163,18 @@ export type TalkItem = {
  * sentence at each sentence's pace (M-R243, the prototype: 60 ms a character, 34 for a slam, 105 for a slow one; a
  * longer stop at 、。！？…, and 0.65 s between sentences); `cuts` = where each sentence ends (characters of the plain words)
  */
+/** a small seeded random (the speaker push keeps its choices for a line on a re-render) */
+function seededRand(key: string): () => number {
+  let x = [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 2166136261) || 1;
+  return () => {
+    x ^= x << 13;
+    x >>>= 0;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    x >>>= 0;
+    return x / 4294967296;
+  };
+}
 type Speech = { id: string; who: string; start: number; dur: number; len: number; cuts: number[]; times: number[]; beats: TalkBeat[]; typed: boolean; mouth: boolean; text: boolean; level?: () => number; clip?: Clip };
 function speechOf(it: TalkItem, beats: TalkBeat[], streamed: boolean): Speech {
   const plain = [...talkPlain(it.text)];
@@ -311,6 +325,7 @@ export function TalkScene({
   stage,
   onReachTop,
   zoomSpeaker = false,
+  pushCam,
   moonLight = false,
   reactions,
   stageAmbience = false,
@@ -321,6 +336,11 @@ export function TalkScene({
   stageAmbience?: boolean;
   /** client 2026-12-09: the one speaking comes forward, larger; the others step aside, smaller and dimmer (ダチ talks) */
   zoomSpeaker?: boolean;
+  /**
+   * client 2026-12-10: the speaker push (lib/talk/speakerPush.ts) at this viewer's 演出 — the camera snaps in on the one
+   * speaking, big, and pulls back when they finish (ダチ 1:1 and groups); the line's own shots (Direction) are left out
+   */
+  pushCam?: FxDial;
   /**
    * client 2026-12-09: the members' figures lit like the Moon around them — a soft cool rim, a slight grade and a soft
    * shadow under the feet (left out on a slow phone)
@@ -793,7 +813,7 @@ export function TalkScene({
     if (c.sfx) playSfx(c.sfx, c.holdMs);
     if (c.stinger) playStinger(c.holdMs + 120);
     if (c.sky) setSky({ kind: c.sky, key });
-    if (c.split && it) {
+    if (c.split && it && !pushCam) {
       const k = items.findIndex((i) => i.id === it.id);
       const prev = k > 0 ? items[k - 1] : null;
       // two replies landing together — both faces for a moment (never you + a reply: that's just a conversation)
@@ -1124,6 +1144,66 @@ export function TalkScene({
     const t = setTimeout(() => setCam(null), 700);
     return () => clearTimeout(t);
   }, [talkingId, past, reduced]);
+  // client 2026-12-10: the speaker push (lib/talk/speakerPush.ts) — each line is planned as it starts (the memory keeps
+  // the variety for this talk); after the line the camera pulls back, unless the next one starts at once
+  const pushMem = useRef<PushMemory>(freshPush());
+  // the figures as measured (their head, neck and feet in the picture): the push frames each by its own body
+  const pushHeads = useHeads(pushCam ? people.map((p) => p.look?.stand ?? '').filter(Boolean) : []);
+  const spotsRef = useRef<Map<string, { x: number }>>(new Map());
+  const pushCur = useRef<{ who: string; start: number; dur: number; ended: number | null; key: string } | null>(null);
+  const [push, setPush] = useState<{ shot: PushShot; start: number; key: string; n: number } | null>(null);
+  useEffect(() => {
+    if (!pushCam || past) return setPush(null);
+    const cur = pushCur.current;
+    if (!talkingId) {
+      if (cur && cur.ended == null) cur.ended = Date.now();
+      const t = setTimeout(() => setPush(null), 380);
+      return () => clearTimeout(t);
+    }
+    const sp = speech && speech.who === talkingId ? speech : null;
+    const key = sp ? `${sp.id}:${sp.start}` : `t:${talkingId}`;
+    if (cur?.key === key) return;
+    const at = Date.now();
+    const dur = sp ? sp.dur : 2600;
+    const breaks = sp ? sp.cuts.slice(0, -1).map((c) => sp.times[c] ?? (c / Math.max(1, sp.len)) * sp.dur) : [];
+    const who = people.find((p) => p.id === talkingId);
+    const prevSpot = cur ? spotsRef.current.get(cur.who) : undefined;
+    const nowSpot = spotsRef.current.get(talkingId);
+    const r = planPush(
+      {
+        who: talkingId,
+        prevWho: cur?.who ?? null,
+        prevDurMs: cur?.dur ?? null,
+        gapMs: cur ? Math.max(0, at - (cur.ended ?? Math.min(at, cur.start + cur.dur))) : null,
+        durMs: dur,
+        breaksMs: breaks,
+        listeners: people.filter((p) => !p.self && !p.offstage && !p.back).map((p) => p.id),
+        level: pushCam,
+        reduced,
+        lite: talkLite,
+        self: !!who?.self,
+        group: people.length >= 3,
+        cam: speechCut?.cam,
+        side: prevSpot && nowSpot ? (nowSpot.x < prevSpot.x ? -1 : 1) : undefined,
+      },
+      pushMem.current,
+      seededRand(key),
+    );
+    pushMem.current = r.mem;
+    pushCur.current = { who: talkingId, start: at, dur, ended: null, key };
+    setPush((p) => ({ shot: r.shot, start: at, key, n: (p?.n ?? 0) + 1 }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pushCam, past, talkingId, speech?.id, speech?.start]);
+  // a long line's sky change (once, when its moment comes)
+  const pushSkyDone = useRef('');
+  useEffect(() => {
+    if (!push || reduced) return;
+    const b = push.shot.beats.find((x) => x.kind === 'sky');
+    if (!b || pushSkyDone.current === push.key || Date.now() - push.start < b.atMs) return;
+    pushSkyDone.current = push.key;
+    const kinds: SkyEvent[] = ['shooting', 'sparkle', 'aurora'];
+    setSky((s) => (s && s.key.startsWith(push.key) ? s : { kind: kinds[push.n % kinds.length], key: `${push.key}:push` }));
+  });
 
   // the layout (phone portrait first; the client's prototype, design/talk/proto.html)
   const { w, h } = size;
@@ -1298,6 +1378,7 @@ export function TalkScene({
       spots.set(zoomOn, { ...s0, x: s0.x + (0.5 - s0.x) * 0.6 * k, h: s0.h * (1 + 0.1 * k), z: 4 });
     }
   } else if (zoomOn) for (const [id, s] of zoomSpots(spots, zoomOn, stageH, { calm: reduced || !zoomActive })) spots.set(id, s);
+  spotsRef.current = spots;
   // with the keyboard up the bubbles sit over the canvas's top edge, clear of the two faces
   // the tallest in the row sets where the bubbles start (a small one alone lets them come down to its head)
   // (the story's back row: their heads by where they stand — lower and smaller than the front)
@@ -1393,7 +1474,7 @@ export function TalkScene({
   }, [rowKey]);
 
   // --- the directed scene (lib/talk/direction.ts, docs/story-direction.md): the line's shot and the people's moves ---
-  const directed = items.some((it) => !!it.direction);
+  const directed = !pushCam && items.some((it) => !!it.direction);
   const nowUnit = shown[shown.length - 1];
   const nowItem = speech ? (items.find((it) => it.id === speech.id) ?? nowUnit?.item) : nowUnit?.item;
   const dir = !past && directed ? nowItem?.direction : undefined;
@@ -1579,9 +1660,49 @@ export function TalkScene({
   // behind moved on its own origin, so the floor slid under the feet.) Your own back in the over-the-shoulder gets
   // only a breath of it. The place follows with the same origin, a little less (parallax), never showing its edges.
   const camOrigin = useRef<{ x: number; y: number } | null>(null);
+  // client 2026-12-10: the speaker push's frame now (lib/talk/speakerPush.ts) — whom (the speaker, a listener's reaction
+  // first, a cutaway mid-line), how big, framed under the words. Written as translate + scale about the stage's corner, so
+  // a new target never makes the picture jump (the origin never changes)
+  const pushPrevSeg = useRef('');
+  const pushLastOut = useRef(600);
+  const pushView = (() => {
+    if (!push || directed) return null;
+    // (a spoken line whose end never came — a voice that did not report it — pulls back a little after its length)
+    if (!push.key.startsWith('t:') && pushCur.current?.key === push.key && now - push.start > pushCur.current.dur + 3000) return null;
+    const a = pushAt(push.shot, now - push.start);
+    const sp = spots.get(a.on);
+    const p = byId.get(a.on);
+    if (!sp || !p) return null;
+    const headAt = p.headAt ?? 0.16;
+    const m = p.look?.stand ? pushHeads[p.look.stand] : undefined;
+    const figH = sp.h * (p.scale ?? 1);
+    const fig = m ? { top: m.top, neck: m.neck, b: m.b, dx: (m.headCx - 0.5) * figH * m.aspect } : null;
+    const f = pushFrame({ w, h, stageTop, stageH, wordsBottom: h - bubbleBottom, x: sp.x, bottom: sp.bottom, boxH: sp.h, scale: p.scale, headAt, fig }, a.size, { reach: push.shot.reach, dx: a.dx, max: reduced ? PUSH.reducedMax : undefined });
+    const seg = `${push.key}:${a.key}`;
+    const prev = pushPrevSeg.current;
+    const st = push.shot;
+    // a hard cut into and out of a cutaway; the push itself by its style; a reframe glides
+    const transition = /:c\d+$/.test(prev) || a.cutaway
+      ? 'transform 0ms'
+      : a.key === 'from'
+        ? 'transform 260ms cubic-bezier(.3,.7,.2,1)'
+        : a.key === 'in'
+          ? st.style === 'whip'
+            ? `transform ${st.inMs}ms cubic-bezier(.55,0,.25,1)`
+            : st.overshoot
+              ? `transform ${st.inMs}ms cubic-bezier(.2,1.32,.42,1)`
+              : `transform ${st.inMs}ms cubic-bezier(.3,.8,.3,1)`
+          : 'transform 780ms cubic-bezier(.45,0,.25,1)';
+    pushLastOut.current = st.outMs;
+    const faceY = m ? stageH - sp.bottom - figH + figH * (m.top + m.neck) / 2 : f.oy + sp.h * 0.16;
+    return { T: { x: f.ox * (1 - f.s) + f.tx, y: f.oy * (1 - f.s) + f.ty }, s: f.s, a, seg, transition, face: { x: f.ox, y: faceY }, head: { x: f.ox, y: f.oy } };
+  })();
+  useEffect(() => {
+    pushPrevSeg.current = pushView?.seg ?? '';
+  });
   const liveCam = (() => {
     const f = cam ? faceAt(cam) : null;
-    if (!cam || !f || directed) return { s: 1, tx: 0 };
+    if (!cam || !f || directed || pushCam) return { s: 1, tx: 0 };
     camOrigin.current = { x: f.x, y: f.y };
     const mine = !!byId.get(cam)?.self;
     if (mine && backSelf) return { s: 1.05, tx: (w / 2 - f.x) * 0.15 };
@@ -1610,6 +1731,15 @@ export function TalkScene({
     return { s, tx };
   })();
   const camO = camOrigin.current ?? { x: w / 2, y: stageH * 0.4 };
+  // the place behind a push: a little of the move (parallax), about the framed head, never showing its edges
+  const pushPlace = (() => {
+    if (!pushView) return null;
+    const ps = 1 + (pushView.s - 1) * 0.12;
+    const fx = pushView.head.x;
+    const fy = stageTop + pushView.head.y;
+    const tx = Math.max(w - 1.04 * w * ps - fx * (1 - ps), Math.min(0.04 * w * ps - fx * (1 - ps), (w / 2 - fx) * 0.18));
+    return { x: fx * (1 - ps) + tx, y: fy * (1 - ps), s: ps };
+  })();
   const placeCam = (() => {
     const ps = 1 + (liveCam.s - 1) * 0.7;
     const ox = camO.x;
@@ -1673,6 +1803,33 @@ export function TalkScene({
     </button>
   );
   const ease = 'cubic-bezier(.33,.1,.2,1)';
+  // the push's own motion inside the frame: the motion-blur feel, an arc's swing, a whip, the dutch angle, and the slow
+  // drift while the line plays (the director's punch / shake still lands on top)
+  const pushOrigin = useRef('50% 40%');
+  const pushInner = ((): CSSProperties => {
+    const pv = pushView;
+    const st = push?.shot;
+    const alt = (push?.n ?? 0) % 2 ? 'A' : 'B';
+    const on = !!pv && !!st && pv.a.key !== 'from';
+    if (pv) pushOrigin.current = `${pv.face.x.toFixed(0)}px ${pv.face.y.toFixed(0)}px`;
+    const anims =
+      on && st
+        ? [
+            st.blur && st.style !== 'whip' ? `talk-pushblur${alt} ${st.inMs + 120}ms ease-out` : null,
+            st.arc ? `talk-parc${st.arc > 0 ? 'R' : 'L'}${alt} ${st.inMs + 160}ms cubic-bezier(.3,.7,.3,1)` : null,
+            st.whip ? `talk-whip${st.whip > 0 ? 'R' : 'L'}${alt} .3s cubic-bezier(.3,.8,.3,1)` : null,
+            speechCut && (speechCut.cam === 'punch' || speechCut.cam === 'shake') ? `talk-dirshake${cutAlt} .36s ${(st.inMs / 1000 + 0.05).toFixed(2)}s ease-in-out` : null,
+          ].filter(Boolean)
+        : [];
+    const tilt = on && st && pv.a.on === st.on ? st.tilt : 0;
+    return {
+      transformOrigin: pushOrigin.current,
+      animation: anims.join(', ') || undefined,
+      rotate: `${tilt}deg`,
+      scale: pv && st ? String(st.drift) : '1',
+      transition: `rotate ${st?.inMs ?? 400}ms cubic-bezier(.2,1.2,.4,1), scale ${pv ? `${Math.max(600, pushCur.current?.dur ?? 3000)}ms linear` : `${pushLastOut.current}ms cubic-bezier(.4,0,.2,1)`}`,
+    };
+  })();
 
   return (
     <SkinCtx.Provider value={skin}>
@@ -1702,9 +1859,10 @@ export function TalkScene({
       data-speaker={nowItem?.who ?? undefined}
     >
       <style>{TALK_CSS}</style>
+      {pushCam && <style>{PUSH_CSS}</style>}
       {/* the place, drifting very slowly behind the two; the camera moves it a little less than them (parallax) */}
       {place && (
-        <div className="pointer-events-none absolute inset-0" style={{ transformOrigin: `${camO.x}px ${placeCam.oy}px`, transform: liveCam.s !== 1 ? `translateX(${placeCam.tx.toFixed(1)}px) scale(${placeCam.s.toFixed(3)})` : undefined, transition: `transform 1.1s ${ease}` }}>
+        <div className="pointer-events-none absolute inset-0" style={pushCam ? { transformOrigin: '0 0', transform: pushPlace ? `translate(${pushPlace.x.toFixed(1)}px, ${pushPlace.y.toFixed(1)}px) scale(${pushPlace.s.toFixed(3)})` : 'translate(0px, 0px) scale(1)', transition: pushView ? pushView.transition.replace(/^transform (\d+)ms/, (_, ms) => `transform ${Math.max(Number(ms), 420)}ms`) : `transform ${pushLastOut.current + 200}ms ${ease}` } : { transformOrigin: `${camO.x}px ${placeCam.oy}px`, transform: liveCam.s !== 1 ? `translateX(${placeCam.tx.toFixed(1)}px) scale(${placeCam.s.toFixed(3)})` : undefined, transition: `transform 1.1s ${ease}` }}>
           <div className="absolute inset-[-4%_-4%_0]" style={{ animation: reduced ? undefined : 'talk-drift 60s ease-in-out infinite alternate' }}>
             {/* client 2026-12-09: the camera leaning in toward the bowl while a work is waited for (placePush) */}
             <div className="absolute inset-0" data-place-push={pushK !== 1 ? pushK : undefined} style={{ transformOrigin: cover && placePush ? `${(cover.ox + placePush.u * cover.dw).toFixed(1)}px ${(cover.oy + placePush.v * cover.dh).toFixed(1)}px` : undefined, transform: pushK !== 1 ? `scale(${pushK})` : undefined, transition: `transform 1.6s cubic-bezier(.4,0,.2,1)` }}>
@@ -1838,6 +1996,27 @@ export function TalkScene({
       {blooms.map((r, k) => (
         <ReactionBurst key={r.id} k={r.id} r={r.r} name={people.find((x) => x.id === r.who)?.name} x={bloomX(r.who, k)} />
       ))}
+      {/* client 2026-12-10: the speaker push's zoom lines (つよめ) — a flash on the push, under the words */}
+      {push?.shot.lines && pushView && pushView.a.key === 'in' && !reduced && Date.now() - push.start < push.shot.fromMs + 600 && (() => {
+        const fx = pushView.T.x + pushView.face.x * pushView.s;
+        const fy = stageTop + pushView.T.y + pushView.face.y * pushView.s;
+        const at = `${((fx / Math.max(1, w)) * 100).toFixed(1)}% ${((fy / Math.max(1, h)) * 100).toFixed(1)}%`;
+        return (
+          <div
+            key={`zl-${push.key}`}
+            aria-hidden
+            data-testid="push-lines"
+            className="pointer-events-none absolute inset-0 z-[7]"
+            style={{
+              background: `repeating-conic-gradient(from 0deg at ${at}, rgba(255,255,255,0) 0deg 5deg, rgba(255,250,235,.5) 5deg 5.6deg, rgba(255,255,255,0) 5.6deg 11deg)`,
+              WebkitMaskImage: `radial-gradient(circle at ${at}, transparent 0 34%, #000 78%)`,
+              maskImage: `radial-gradient(circle at ${at}, transparent 0 34%, #000 78%)`,
+              animation: `talk-zoomlines ${push.shot.inMs + 260}ms ease-out forwards`,
+              transformOrigin: at,
+            }}
+          />
+        );
+      })()}
       {sparks.map((p) => (
         <SparkBurst key={p.key} k={p.key} x={p.x} y={p.y} colour={p.colour} />
       ))}
@@ -1851,14 +2030,23 @@ export function TalkScene({
           height: stageH,
           ...(directed
             ? { transformOrigin: `${frame.ox}px ${frame.oy}px`, transform: `${frame.turn ? `perspective(1100px) rotateY(${frame.turn}deg) ` : ''}translateX(${frame.tx}px) scale(${frame.s})`, transition: `transform ${frame.ms}ms cubic-bezier(.2,.75,.25,1), bottom .4s ease` }
-            : {
-                transformOrigin: `${camO.x}px ${camO.y}px`,
-                transform: liveCam.s !== 1 ? `translateX(${liveCam.tx.toFixed(1)}px) scale(${liveCam.s.toFixed(3)})` : undefined,
-                transition: `transform .9s ${ease}, bottom .4s ease`,
-              }),
+            : pushCam
+              ? {
+                  transformOrigin: '0 0',
+                  transform: pushView ? `translate(${pushView.T.x.toFixed(1)}px, ${pushView.T.y.toFixed(1)}px) scale(${pushView.s.toFixed(3)})` : 'translate(0px, 0px) scale(1)',
+                  transition: `${pushView ? pushView.transition : `transform ${pushLastOut.current}ms cubic-bezier(.4,0,.2,1)`}, bottom .4s ease`,
+                }
+              : {
+                  transformOrigin: `${camO.x}px ${camO.y}px`,
+                  transform: liveCam.s !== 1 ? `translateX(${liveCam.tx.toFixed(1)}px) scale(${liveCam.s.toFixed(3)})` : undefined,
+                  transition: `transform .9s ${ease}, bottom .4s ease`,
+                }),
           willChange: 'transform',
           ...stageStyle,
         }}
+        data-push-on={pushView ? pushView.a.on : undefined}
+        data-talking={pushCam ? (talkingId ?? '') : undefined}
+        data-push-seg={pushView ? `${push?.shot.style}:${pushView.a.key}` : undefined}
       >
         <div
           key={directed ? shotKey : 'still'}
@@ -1879,7 +2067,9 @@ export function TalkScene({
                   rotate: speechCut?.tilt ? `${speechCut.tilt}deg` : '0deg',
                   transition: 'rotate .45s cubic-bezier(.2,.9,.3,1)',
                 }
-              : speechCut && !reduced
+              : pushCam && !reduced
+                ? pushInner
+                : speechCut && !reduced
                 ? {
                     transformOrigin: '50% 60%',
                     animation: [speechCut.whip ? `talk-whip${speechCut.whip > 0 ? 'R' : 'L'}${cutAlt} .42s cubic-bezier(.3,.8,.3,1)` : null, speechCut.cam === 'punch' || speechCut.cam === 'shake' ? `talk-dirshake${cutAlt} .36s ${((speechCut.holdMs ?? 0) / 1000 + 0.1).toFixed(2)}s ease-in-out` : null].filter(Boolean).join(', ') || undefined,
@@ -2756,3 +2946,12 @@ const MANGA_CSS = `
 @keyframes talk-wobble{0%,100%{border-radius:30px 18px 34px 16px / 18px 32px 16px 30px}50%{border-radius:18px 30px 20px 32px / 30px 18px 32px 18px}}
 @media (prefers-reduced-motion: reduce){.tmFx{animation:none!important}}
 `;
+
+/** client 2026-12-10: the speaker push's motion (lib/talk/speakerPush.ts) */
+const PUSH_CSS = `@keyframes talk-pushblurA{0%{filter:blur(0)}30%{filter:blur(3.5px)}100%{filter:blur(0)}}
+@keyframes talk-pushblurB{0%{filter:blur(0)}30%{filter:blur(3.5px)}100%{filter:blur(0)}}
+@keyframes talk-parcLA{0%{translate:-8% 2.5%}55%{translate:1.4% -.5%}100%{translate:0 0}}
+@keyframes talk-parcLB{0%{translate:-8% 2.5%}55%{translate:1.4% -.5%}100%{translate:0 0}}
+@keyframes talk-parcRA{0%{translate:8% 2.5%}55%{translate:-1.4% -.5%}100%{translate:0 0}}
+@keyframes talk-parcRB{0%{translate:8% 2.5%}55%{translate:-1.4% -.5%}100%{translate:0 0}}
+@keyframes talk-zoomlines{0%{opacity:0;transform:scale(1.3)}22%{opacity:.9}100%{opacity:0;transform:scale(1)}}`;

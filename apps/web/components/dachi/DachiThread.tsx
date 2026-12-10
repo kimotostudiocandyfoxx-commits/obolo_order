@@ -44,7 +44,6 @@ import { playMiniVoice } from '@/lib/voice/miniVoice';
 import { isGroupThread } from '@/lib/dachi/groupThread';
 import { miniSpecOf, useMiniPrefs } from '@/lib/voice/miniVoicePrefs';
 import { DACHI_VOICE_SENDS_RECORDING, LOOK_ANIMAL_KEY } from '@obolo/shared';
-import { chatDirections } from '@/lib/talk/chatCamera';
 import { planTalk } from '@/lib/talk/director';
 import { hashOf, seeded } from '@/lib/talk/lyricWays';
 import { ReactionBar } from '@/components/talk/StageFx';
@@ -616,16 +615,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   // a group: many unheard lines play in the order they came, the newest few only (shared groupPlayOrder)
   const firstUnread = isGroup ? list.findIndex((m) => m.id === groupPlayOrder(list)[0]) : list.findIndex((m) => !m.fromMe && m.read === false);
   const unreadFrom = firstUnread >= 0 ? itemAt[firstUnread] : null;
-  // client 2026-12-08: the camera grammar by this viewer's 演出 (lib/talk/chatCamera.ts) — none at ひかえめ
-  const directions = day
-    ? new Map()
-    : chatDirections(
-        groups.map((g) => {
-          const { m, who, words } = parts[g[0]];
-          return { id: m.id, who, text: words, kind: m.kind, at: Date.parse(m.createdAt) || 0 };
-        }),
-        { level: chatFx.settings.show, backs: new Set(me?.lookBack ? ['me'] : []), group: isGroup },
-      );
+  // client 2026-12-10: the camera is the speaker push (TalkScene's pushCam, lib/talk/speakerPush.ts) — it replaced the
+  // per-line shots of lib/talk/chatCamera.ts (2026-12-08) in the ダチ talks
   // client 2026-12-09: the 演出ディレクター — each line one cut (camera move, typeface and physics, sky, sound, the others' acting)
   const cuts = day
     ? new Map()
@@ -656,7 +647,6 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       // motion keeps the bubble
       ...(!day && chatFx.settings.show === 'strong' && !reduced && words && (m.kind !== 'voice' || !!m.character || !m.fromMe) && !relics.length ? { lyric: true, lyricGag: chatFx.settings.gag !== 'calm' } : {}),
       mark: { kind: 'dachi_message' as const, id: m.id },
-      ...(directions.get(m.id) ? { direction: directions.get(m.id) } : {}),
       ...(cuts.get(m.id) ? { cut: cuts.get(m.id) } : {}),
       // client 2026-12-08: 演出 typography and the mood's bubble shape (つよめ manga, ふつう milder, ひかえめ none)
       ...(typeLevel && words ? { type: typeLevel, ...(moodShape(moodOf(words), typeLevel) ? { moodShape: moodShape(moodOf(words), typeLevel)! } : {}) } : {}),
@@ -727,6 +717,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         greet={greetRef.current ?? null}
         // client 2026-12-09: the one speaking zooms in, the others step aside; the figures lit like the Moon
         zoomSpeaker={!day}
+        // client 2026-12-10: the camera snaps in on the one speaking, big, and pulls back when they finish (this viewer's 演出)
+        pushCam={day ? undefined : chatFx.settings.show}
         moonLight
         // client 2026-12-09: the quick reactions bloom over the stage; the Moon's soft ambience under the talk
         reactions={day ? undefined : reactions.map((r) => ({ ...r, who: r.who === me?.id ? 'me' : isGroup ? r.who : 'them' }))}
