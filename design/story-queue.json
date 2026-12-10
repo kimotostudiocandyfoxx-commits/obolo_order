@@ -1051,6 +1051,36 @@
     "design/story/out/sun-gold5-eclipse-root-2.jpg"
    ],
    "prompt": "Exactly the same scene, composition, colors and light as the reference: the colossal thick tree of white-gold light far away, and at its root a plain perfectly round black disc with no face and no eyes, covering the brightest light so a brilliant golden ring glows around it like a total solar eclipse, with radiant golden rays and golden light particles falling like snow. Two extremely tiny figures seen from behind in the foreground: an ordinary young person and a small figure in a deep red hooded robe with pointed white fox ears, placed around 80 percent of the frame height from the top. Divine, warm, emotional, sacred, cinematic anime film background art, vertical 9:16. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "kimorin-walkaway",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/kimorin-g.jpg",
+    "design/story/out/bg-earth-k-2.jpg"
+   ],
+   "prompt": "Exactly the same character as the first reference (same white fox-like mascot head with blue ear insides, round black sunglasses, blue swirl cheek marks, blue three-leaf mark on the forehead, deep red velvet hooded robe with embroidered trim, blue gem brooch with blue tassels, white and black feathered tails), same art style. Seen from behind: the character walks away alone across the dark black-and-gold Earth temple hall (second reference) toward a tall distant temple gate glowing faintly, back turned to the camera, small in the middle of the frame, hood up, tails drooping, a lonely dignified exit, long reflection on the polished floor. Cinematic anime film still. Vertical 9:16. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "kimorin-feet-stop",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/kimorin-g.jpg",
+    "design/story/out/bg-earth-k-2.jpg"
+   ],
+   "prompt": "Exactly the same character as the first reference (same white fox-like mascot head with blue ear insides, round black sunglasses, blue swirl cheek marks, blue three-leaf mark on the forehead, deep red velvet hooded robe with embroidered trim, blue gem brooch with blue tassels, white and black feathered tails), same art style. Extreme close-up low shot at floor level of the character's feet and the hem of the deep red velvet robe, one foot stopping abruptly mid-step on the polished dark temple floor, tips of the white and black feathered tails visible, a small dramatic motion pause, golden light reflections on the floor, shallow depth of field, the Earth temple gate softly blurred in the background. Cinematic anime film still. Vertical 9:16. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "kimorin-detective",
+   "size": "1152x2048",
+   "n": 3,
+   "refs": [
+    "design/story/refs/kimorin-g.jpg",
+    "apps/web/public/onboarding/kimorin-g-shock.webp"
+   ],
+   "prompt": "Exactly the same character as the first reference (same white fox-like mascot head with blue ear insides, round black sunglasses, blue swirl cheek marks, blue three-leaf mark on the forehead, deep red velvet hooded robe with embroidered trim, blue gem brooch with blue tassels, white and black feathered tails), same art style. Drawn in an intense Japanese battle-manga / shonen anime style like the second reference: bold ink lines, dramatic speed lines and sharp shading, dark purple and gold background with radiating focus lines and sparkles. Close-up from the chest up: the character is in the middle of a brilliant ace-detective deduction, round black sunglasses slipped halfway down the muzzle, revealing one sharp, gleaming determined blue eye above the lenses, one white gloved hand holding the chin with a finger, a confident knowing look, a glint of light on the sunglasses. Vertical 9:16. Absolutely no text, letters, logos or watermark."
   }
  ],
  "run": 1
