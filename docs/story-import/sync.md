@@ -348,9 +348,34 @@
 - バティ「できたー！　{name}の番組だよ！」
 - バティ「金星に、飛ばすよ！」
 
-## 8日目：台本 29行／画面 24行 — 画面にない 17・台本にない 11
+## 8日目：台本 54行／画面 24行 — 画面にない 42・台本にない 11
 
 台本にあって画面にない：
+- M-FAST-S001 KIMORIN「おはようございます、{name}さん。」
+- M-FAST-S001 OBOLON「、、、来たな。今日行く惑星は、冥王星だ。」
+- M-FAST-S001 KIMORIN「冥王星、はい。」
+- M-FAST-S003 KIMORIN「地球を飛び出て、もう10日ですか。」
+- M-FAST-S003 KIMORIN「時間が経つのは、早いですね。」
+- M-FAST-S003 KIMORIN「……まるで、昨日のことのようです。」
+- M-FAST-S003 KIMORIN「……かれこれ、クラフト魔法まで、覚えましたね。」
+- M-FAST-S003 OBOLON「、、、これで、星は、ぜんぶだ。」
+- M-FAST-S003 OBOLON「、、、八つの星を、つなぐ線の、、、先に、太陽がある。」
+- M-FAST-S003 KIMORIN「え……まさか、太陽にも、行けるんですか？」
+- M-FAST-S003 OBOLON「、、、行ける。エクリプスの場所だ。」
+- M-FAST-S003 KIMORIN「エクリプス？　なんですか、それ。」
+- M-FAST-S003 OBOLON「、、、くわしくは、MONBANに、聞け。」
+- M-FAST-S003 OBOLON「、、、Bluenaを、つけろ。」
+- M-FAST-S003 KIMORIN「つけろって、どういう意味ですか？」
+- M-FAST-S003 OBOLON「、、、壁に、映すんだ。」
+- M-FAST-S003 KIMORIN「あ、壁、ありました。」
+- M-FAST-S003 KIMORIN「なるほど。こういう感じですか？」
+- M-FAST-S003 MONBAN「……久しぶりだな…。」
+- M-FAST-S003 MONBAN「……地球の神殿に…帰ってこい…。」
+- M-FAST-S003 KIMORIN「……MONBANさんに会うのも、久しぶりですね。」
+- M-FAST-S003 KIMORIN「ソング魔法でも唱えて、音楽を、プレゼントしてあげますか。」
+- M-FAST-S003 KIMORIN「あれ、魔法が、唱えられない。」
+- M-FAST-S003 KIMORIN「{name}さんは、どうですか？　魔法、唱えられますか？」
+- M-FAST-S003 KIMORIN「まあ、MONBANさんに会いますし、MONBANさんに、聞いてみましょう。」
 - M-PLUTO-S001 OBOLON「、、、来たな。今日行く惑星は、ブック鳥が飛ぶ、冥王星だ。」
 - M-PLUTO-S001 KIMORIN「ブック鳥？　……きっと、説明されるより、見た方が早いんでしょうね。」
 - M-PLUTO-S001 OBOLON「、、、、、、。」

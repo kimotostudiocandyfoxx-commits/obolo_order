@@ -21,10 +21,20 @@ function batiLines(): string[] {
 }
 const holes = (t: string) => [...new Set([...t.matchAll(/\{[a-z_]+\}/g)].map((m) => m[0]).filter((p) => p !== '{self}'))].sort();
 
+/** the script's new {bati} lines whose variants a day package still has to write (docs/story-import/bati-variants-pending.json) */
+const PENDING = new Set((JSON.parse(readFileSync('../../docs/story-import/bati-variants-pending.json', 'utf8')) as { lines: string[] }).lines);
+
 describe("{bati}'s lines in each style with written lines (M-R225 / M-R227)", () => {
-  const lines = batiLines();
+  const all = batiLines();
+  const lines = all.filter((l) => !PENDING.has(l));
+  it('the pending list (story plan WP0) only holds script lines still without variants', () => {
+    for (const l of PENDING) {
+      expect(all, `pending 「${l}」 is not in the script any more`).toContain(l);
+      expect(BATI_VARIANTS[l], `「${l}」 has variants now: delete it from bati-variants-pending.json`).toBeUndefined();
+    }
+  });
   it('every {bati} line of the script has all seven variants, with the same placeholders', () => {
-    expect(lines.length).toBeGreaterThan(60);
+    expect(all.length).toBeGreaterThan(60);
     const others = BATI_ORDINARY_IDS.filter((p) => p !== 'genki');
     for (const line of lines) {
       const v = BATI_VARIANTS[line];

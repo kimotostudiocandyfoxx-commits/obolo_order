@@ -84,7 +84,8 @@ describe('story days 3–7 and the planet switch (M-R330)', () => {
     // M-R407: MIKIE⭐︎DRILL is a ダチ (not an oshi); MISAKO⭐︎ joins with her art (12 from day 6)
     const COUNT = { saturn: 9, jupiter: 10, mercury: 11, mars: 12, venus: 15, pluto: 16, neptune: 17, uranus: 18 } as const;
     // M-R351: his name tag is the plain KIMORIN until his star on day 6
-    const KIM = (planet: string) => (['saturn', 'jupiter', 'mercury'].includes(planet) ? 'KIMORIN' : 'KIMORIN⭐︎');
+    // M-R471: plain 「KIMORIN」 on every planet of the first trip
+    const KIM = (_planet: string) => 'KIMORIN';
     const HOSTS = { saturn: ['たこ焼きブラザー', 'たこ焼きシスター'], jupiter: ['大根カイザー'], mercury: ['フリージー'], mars: ['ヒポキン'], venus: ['ボスG', 'ロングG', 'ハットG'], pluto: ['クロコパトラ'], neptune: ['オニモンク'], uranus: ['MONBAN'] } as const;
     for (const planet of ['saturn', 'jupiter', 'mercury', 'mars', 'venus', 'pluto', 'neptune', 'uranus'] as const) {
       const host = storyHome(planet, planet === 'saturn' ? 'takoyaki' : 'host', { neo: 'ミナト' });

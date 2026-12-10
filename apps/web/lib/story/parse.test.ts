@@ -128,6 +128,10 @@ describe('a joint speaker (M-R458)', () => {
     expect(jointSpeakers('OBOLON・KIMORIN')).toEqual(['OBOLON', 'KIMORIN']);
     expect(jointSpeakers('KIMORIN')).toEqual(['KIMORIN']);
   });
+  it('{bati}「…」 (the script from M-R472 on) is the app speaker バティ', () => {
+    const [sc] = parseFile('### D05-S007｜月の夜\n**本文**\n{bati}「やったね！」\n', 'P03', 'c02.md');
+    expect(sc.lines.find((l) => l.k === 'say')).toEqual(expect.objectContaining({ who: 'バティ', text: 'やったね！' }));
+  });
   it('a word before a name is not joined (朝・KIMORIN stays KIMORIN)', () => {
     const [sc] = parseFile('### D07V-S001｜月の朝\n**本文**\n朝・KIMORIN「おはよう」\n', 'P04', 'c01v.md');
     expect(sc.lines.find((l) => l.k === 'say')).toEqual(expect.objectContaining({ who: 'KIMORIN' }));

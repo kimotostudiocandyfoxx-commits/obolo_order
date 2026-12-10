@@ -164,7 +164,8 @@ function lineOf(raw: string, scene: string, n: { still: number; choice: number }
       const nextBr = ps[i + 1]?.t === 'br';
       if (name && (nextQ || (nextBr && i === 0 && !name[1]))) {
         if (name[1].trim()) out.push(...(arrow(name[1]).length ? arrow(name[1]) : [{ k: 'text' as const, text: name[1].trim() }]));
-        who = name[2];
+        // the script (M-R472 on) writes {bati}「…」 for {bati}'s lines; the app's speaker is still バティ (its name is filled in)
+        who = name[2] === '{bati}' ? 'バティ' : name[2];
         act = name[4] ? `${name[3]}・${name[4]}` : name[3];
         continue;
       }

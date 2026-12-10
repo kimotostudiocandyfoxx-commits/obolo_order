@@ -33,6 +33,7 @@ import { fallbackWords, nameRest, obolonNameless, voiceKey, voiceable } from '..
 // by path: this runs without an install (the workflow); its only import is ./voicePause (by path too)
 import { spokenChars, ttsText, storyVoiceFilter, storyVoicePrompt, type NameLines } from '../../../packages/shared/src/storyVoice';
 import { BATI_FIXED_VOICES, batiStoryVoice } from '../../../packages/shared/src/batiFixedVoice';
+import { OBOLON_NAME_LINES_RETIRING } from '../../../packages/shared/src/obolonNameLines';
 import { PAUSES_FILE, tightenFile } from './voice-pauses-lib';
 
 const ROOT = resolve(__dirname, '../../..');
@@ -99,6 +100,9 @@ const idx = json<{ parts: string[] }>(join(STORY, 'index.json'), { parts: [] });
 const scenes: Scene[] = idx.parts.flatMap((p) => json<Scene[]>(join(STORY, `${p}.json`), []));
 const said = new Map<string, { act?: string; text: string }[]>();
 for (const s of scenes) walk(s.lines, (l) => l.k === 'say' && said.set(l.who, [...(said.get(l.who) ?? []), { act: l.act, text: l.text }]));
+// OBOLON's {name} lines the app still plays while the script dropped them (story plan WP0): voiced per member until their
+// day is redone (packages/shared obolonNameLines OBOLON_NAME_LINES_RETIRING)
+for (const l of OBOLON_NAME_LINES_RETIRING) if (!(said.get('OBOLON') ?? []).some((x) => x.text === l.text)) said.set('OBOLON', [...(said.get('OBOLON') ?? []), { text: l.text }]);
 
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 async function models(): Promise<string[]> {
