@@ -36,7 +36,7 @@ import { isSettingsAsk, isStorageAsk, isStorageCancel, storageTierOf, STORAGE_LI
 import { ART_TITLE_LINES, artTitleTalk, songTitleTalk, type ArtTitleTalk } from '@obolo/shared';
 import { LOOK_ANIMAL_KEY, ruleBeats } from '@obolo/shared';
 import { isWordSpell, spellBookGiven, wordSpellWords } from '@obolo/shared';
-import { keepSpellQuietly, keepWordSpell } from '@/lib/spellKeep';
+import { keepWordSpell } from '@/lib/spellKeep';
 import { sendScopeLabels, WORK_SCOPES, type HomePlanet, type WorkScope } from '@obolo/shared';
 import { VOICE_TUNE_CHIPS, VOICE_TUNE_DEFAULT, VOICE_TUNE_LINES, voiceTuneTalk, voiceTuneWords } from '@obolo/shared';
 import { coverTalk, GAME_COVER_LINES, GOODS_LINES, goodsKindOf, MAKE_COST, pickArt, type GoodsArt, type GoodsKind } from '@obolo/shared';
@@ -83,6 +83,7 @@ import { actAt, previewStrength, seedOf, waitActs, waitPush } from '@/lib/atelie
 import { looksLikeLookup, SEARCH_DANCE_AFTER_MS, SEARCH_DANCE_LINE } from '@/lib/atelier/searchDance';
 import { canFly, FLIES, faceTo, uid, versionsOf, type Msg, type Work } from './work';
 import { isYes, planOf, spellKindOf, spellReply, type Plan } from './plan';
+import { RenseiCircle } from '@/components/spell/RenseiCircle';
 import { removeSaid, spellWithout } from './spellRemove';
 import { FloatingSpell, floatLayout, MANA_H, SpellRecord, type FloatSpell } from './FloatingSpell';
 import { LyricSheet, LyricsRecord } from './LyricSheet';
@@ -525,7 +526,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     const text = extra?.lead ? tline(extra.lead[0], extra.lead[1]) : before && v.respelled && kind === 'song' && genreNow ? tline(SONG_LINES.styleRespell, { genre: genreNow }) : tline(before ? MOON_LINES.replan : twoPart ? SONG_LINES.songPlan : MOON_LINES.plan);
     const fid = before && floatingRef.current ? floatingRef.current.id : id;
     setMsgs((m) => [...m, { id, who: 'bati', text, plan: { kind, tags: plan.tags, price, have } }]);
-    setFloating((f) => ({ id: fid, kind, look: spellLookFor(kind), tags: plan.tags, removed: before ? plan.removed : [], price, have, from: extra?.from, lyrics: twoPart && before && f?.lyrics ? f.lyrics : undefined, ...(prem ? { gold: true } : {}) }));
+    setFloating((f) => ({ id: fid, kind, look: spellLookFor(kind), tags: plan.tags, removed: before ? plan.removed : [], price, have, from: extra?.from, lyrics: twoPart && before && f?.lyrics ? f.lyrics : undefined, ...(prem ? { gold: true } : {}), subject: [me?.displayName, me?.bati?.food].filter((x): x is string => !!x), ...(onFirstTrip(me) ? { hideMana: true } : {}) }));
     hinted.current.clear();
     // a redo is asked with the change's own words (the card's words carry over); a new one with the spell's
     const ask: PlanAsk = { id, plan, prompt: craft ? (before ? `${before.prompt}、${said}` : said) : prev ? (before ? `${before.prompt}、${styleSaid}` : styleSaid) : plan.words, prev, opts, price };
@@ -556,7 +557,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       // R14: a yes said while they were being written: cast now, with them
       if (yesWaiting.current === ask.id) {
         yesWaiting.current = null;
-        return void accept(done);
+        return void drawCircle(done);
       }
       // the question once the sheet is out
       askLater(fid, 4200);
@@ -683,6 +684,15 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   const markPlan = (id: string, done: 'yes' | 'changed' | 'short') => setMsgs((m) => m.map((x) => (x.id === id && x.who === 'bati' && x.plan ? { ...x, plan: { ...x.plan, done } } : x)));
   const accepted = useRef(new Set<string>());
   /** the yes: enough mana → charged with this yes and started ({bati} casts); not enough → said, and (members) the gems */
+  /**
+   * story plan WP1 (M-R454): the yes to a spell is the 錬成陣 — the member draws the circle (RenseiCircle), then the
+   * magic is cast; 〔やめる〕 leaves the spell waiting as it was (the cards stay, a change can still be said)
+   */
+  const [circle, setCircle] = useState<PlanAsk | null>(null);
+  const drawCircle = (pa: PlanAsk) => {
+    if (accepted.current.has(pa.id)) return;
+    setCircle(pa);
+  };
   const accept = async (pa: PlanAsk) => {
     if (accepted.current.has(pa.id)) return;
     accepted.current.add(pa.id);
@@ -906,10 +916,10 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       // the card sings (a kororin), then the script's own words after it
       if (line('sing', w.text ?? prompt) && w.audio) void toggleAudio(w.audio).catch(() => undefined);
       if (w.status === 'ready') line('saved');
-      // R12 (day 4): {bati} keeps the spell of the art just made in its spell book (shown once)
+      // R12 (day 4): {bati} shows the spell of the art just made in its spell book (shown once). Story plan WP1 (M-R442):
+      // nothing is written by itself any more — the member writes a spell in with 〔スペルブックに書きこむ〕
       if (w.status === 'ready' && lines.book?.length) introBook(w, prompt);
-      // M-R389: otherwise the art's spell is kept quietly (the スペルブック appears after the talk, D05-S007, and takes it in)
-      else if (w.status === 'ready' && w.kind === 'art') keepSpellQuietly({ kind: 'art', tags: lastCast.current?.tags ?? spellFrom('art', prompt || w.prompt || 'アート') }, story.test);
+      if (w.status === 'ready' && lastCast.current) offerBook(w.id);
       line('after');
       line('fix');
     } else if (isCraftKind(w.kind) && w.status === 'ready') {
@@ -943,16 +953,9 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     // R12: a work of the spell just cast is done (a happy word about it may bring {bati}'s offer to keep the spell)
     if (w.status === 'ready' && !story && lastCast.current && !lastCast.current.done) {
       lastCast.current = { ...lastCast.current, done: true };
-      // M-R388: the スペルブック keeps the spells cast (how the works were made) — on its magic's page, kept quietly
-      const c = lastCast.current;
-      if (!c.kept)
-        void getApi()
-          .saveSpell({ kind: c.kind, tags: c.tags, ...(c.lyrics && c.kind === 'song' ? { lyrics: c.lyrics } : {}) })
-          .then((r) => {
-            if (lastCast.current === c) lastCast.current = { ...c, kept: r };
-            bookList.current = [r, ...(bookList.current ?? []).filter((x) => x.id !== r.id)];
-          })
-          .catch(() => undefined);
+      // story plan WP1 (M-R442): the スペルブック no longer keeps every spell by itself — a small 〔スペルブックに書きこむ〕
+      // under the card writes this one in (whole), with no line from {bati}
+      offerBook(w.id);
       const m = toolMemory();
       saveToolMemory({ ...m, works: m.works + 1 });
     }
@@ -1650,6 +1653,22 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     const words = r.tags.filter((t) => t.group === 'theme').map((t) => t.ja).join('、') || r.tags.map((t) => t.ja).join('、');
     void propose(kind, words, undefined, {}, undefined, { tags: r.tags, added: [], removed: [] }, { lead: [SPELL_TOOL_LINES.compassRead], from: 'compass' });
   };
+  /**
+   * story plan WP1 (M-R442): the cards under a work that may be written into the book — the spell cast for it, until
+   * it is written in (whole: the cards are fixed later, when the spell is called up)
+   */
+  const [bookable, setBookable] = useState<Record<string, NonNullable<typeof lastCast.current>>>({});
+  const offerBook = (workId: string) => {
+    const c = lastCast.current;
+    if (c && !c.kept) setBookable((b) => ({ ...b, [workId]: c }));
+  };
+  const writeBook = async (workId: string) => {
+    const c = bookable[workId];
+    if (!c || busy) return;
+    lastCast.current = c;
+    await keepCast();
+    if (lastCast.current?.kept) setBookable((b) => Object.fromEntries(Object.entries(b).filter(([k]) => k !== workId)));
+  };
   /** 「しまっておいて」 / a yes to {bati}'s offer: the spell just cast goes into the book (it floats up and takes it in) */
   const keepCast = async (name?: string) => {
     const c = lastCast.current;
@@ -1729,7 +1748,6 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     setTool({ kind: 'book', mode: 'save', page: 0, spells: [], saving: { kind: 'art', tags, name: spellBookName('art', tags) }, key: Date.now() });
     later(4600, () => setTool((t) => (t?.kind === 'book' ? null : t)));
     line('book');
-    if (!story?.test) void getApi().saveSpell({ kind: 'art', tags }).catch(() => undefined);
   };
   /** the words for the tools (true: done here) */
   const toolSend = (text: string, p: Pending): boolean => {
@@ -2026,7 +2044,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
         yesWaiting.current = p.plan.id;
         return setPending(p);
       }
-      if (yes) return void accept(p.plan);
+      if (yes) return void drawCircle(p.plan);
       if (reply === 'cancel') return dropSpell(p.plan.plan.kind, p.plan.id, { cancel: true });
       // client 2026-12-09 (Bati QA): 「ちょっと待って」 — the spell waits (never cast by the one-question rule)
       if (reply === 'hold') {
@@ -2739,6 +2757,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   // a slow card does not keep {bati} 'thinking' (you may go away meanwhile)
   const making = msgs.some((m) => m.who === 'work' && m.work.status === 'making' && !m.work.job?.long);
   const renderCard = (w: Work) => (
+    <>
     <WorkCard
       w={w}
       busy={busy}
@@ -2758,6 +2777,14 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
         return sm ? { url: sm.audio!, title: sm.title } : undefined;
       })()}
     />
+    {bookable[w.id] && w.status === 'ready' && (
+      <div className="mt-1.5 flex justify-end">
+        <button type="button" disabled={busy} onClick={() => void writeBook(w.id)} className="rounded-full border border-[rgba(240,215,150,.4)] bg-[rgba(16,22,64,.5)] px-3 py-1 text-[12px] tracking-[.08em] text-[#f3e2b0] backdrop-blur-[8px] transition active:scale-95 disabled:opacity-50" data-testid="book-write">
+          スペルブックに書きこむ
+        </button>
+      </div>
+    )}
+    </>
   );
   const cards = { get: cardOf, render: renderCard };
 
@@ -2765,6 +2792,17 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     <Cards.Provider value={cards}>
     <div className="relative flex min-h-0 flex-1 flex-col" style={{ fontFamily: SERIF }}>
       {launch && <FlyLaunch kind={launch} />}
+      {circle && (
+        <RenseiCircle
+          key={circle.id}
+          onDone={() => {
+            const pa = circle;
+            setCircle(null);
+            void accept(pa);
+          }}
+          onCancel={() => setCircle(null)}
+        />
+      )}
       {!typingBati && !casting && (
         <div className="absolute right-2.5 z-[40]" style={{ bottom: 172 }}>
           <ReactionBar onReact={reactBati} vertical />
