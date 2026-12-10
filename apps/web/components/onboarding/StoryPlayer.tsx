@@ -4,6 +4,7 @@ import { L2Step } from '@/components/lap2/L2Step';
 import { BatiChat } from './BatiChat';
 import { MikieDrillMv } from '@/components/lap2/MikieDrillMv';
 import { MvPlayer } from '@/components/story/MvPlayer';
+import { FastForward } from '@/components/story/FastForward';
 import { MVS, mvImage, type MvId } from '@/lib/onboarding/mv';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hasMotion, motionUrl, spriteUrl, STILL_MOUTH, stillMouthUrl, stillShows, stillUrl, type MotionId } from '@/lib/onboarding/media';
@@ -630,6 +631,13 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         }
         // story plan WP0: the client's long track (M-R473) — played by WP5; skipped meanwhile
         else if (s.t === 'track') n++;
+        // story plan WP4 (M-FAST-S002): the fast-forward plays by itself over everything (rendered below), then goes on
+        else if (s.t === 'fast') {
+          setSprite(null);
+          clearLog();
+          setI(n);
+          return;
+        }
         else if (s.t === 'set') {
           remember(s.key, s.value);
           n++;
@@ -2090,6 +2098,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           }}
         />
       )}
+      {started && step?.t === 'fast' && <FastForward key={i} muted={muted} onDone={() => run(iRef.current + 1)} />}
       {started && step?.t === 'saturn' && (
         <SaturnLesson
           bati={v.bati || 'バティ'}

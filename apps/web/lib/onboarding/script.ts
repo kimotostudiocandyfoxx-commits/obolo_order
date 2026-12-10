@@ -230,6 +230,11 @@ export type Step =
    * story (the voices duck it) for up to `s` seconds or until a later 'track' with src null. A missing file is silent.
    */
   | { t: 'track'; src: string | null; s?: number; duck?: number }
+  /**
+   * Story plan WP4 (M-R460, M-FAST-S002): the fast-forward through Pluto, Neptune and Uranus — plays by itself (no taps,
+   * no skip; components/story/FastForward, cuts in lib/onboarding/fast.ts), then the story goes on.
+   */
+  | { t: 'fast' }
   /** A single button the visitor must press ("封を開く"). */
   | { t: 'action'; label: string }
   /**
