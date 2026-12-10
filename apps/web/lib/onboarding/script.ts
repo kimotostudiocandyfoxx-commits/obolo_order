@@ -473,7 +473,8 @@ export type Step =
    *    page), 'close'. Each but 'close' waits for its moment, then the story goes on with the book still open.
    */
   | { t: 'spellbook'; learn: import('@obolo/shared').MagicId; glow?: boolean }
-  | { t: 'spellbook'; intro: 'appear' | 'pages' | 'absorb' | 'close' }
+  /** story plan WP1 (M-R442): `giver: 'obolon'` — OBOLON hands the book over (it comes down to the member, no {bati} palm) */
+  | { t: 'spellbook'; intro: 'appear' | 'pages' | 'absorb' | 'close'; giver?: 'obolon' }
   /**
    * SYS-S003: the grown egg's seed said (a sound / a word, the words as said) and the new {bati} born from it — it
    * comes into the chat (POST /me/bati/new, then the hatching). Saves batiImage.

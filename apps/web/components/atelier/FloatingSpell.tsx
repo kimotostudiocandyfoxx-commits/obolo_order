@@ -17,7 +17,7 @@ import { canRemoveTag } from './spellRemove';
  * `stage`), so it stays while the talk scrolls; the talk keeps a small record line of it (SpellRecord).
  */
 /** `id`: the spell from its first showing through its changes (a new making is a new one) */
-export type FloatSpell = { id: string; kind: string; look: TalismanLook; tags: SpellTag[]; removed: SpellTag[]; price: number; have: number | null; casting?: boolean; /** R12: where its talismans come out of at first ({bati}'s compass, the spell book) */ from?: 'compass' | 'book'; /** R13: a song's lyrics with metatags (the sheet under the compact style talismans) */ lyrics?: FloatLyrics; /** R13 fix: called off (「やめて」): it fades away */ leaving?: boolean; /** R17: the secret spell — the talismans glow gold, the mana says so */ gold?: boolean };
+export type FloatSpell = { id: string; kind: string; look: TalismanLook; tags: SpellTag[]; removed: SpellTag[]; price: number; have: number | null; casting?: boolean; /** R12: where its talismans come out of at first ({bati}'s compass, the spell book) */ from?: 'compass' | 'book'; /** R13: a song's lyrics with metatags (the sheet under the compact style talismans) */ lyrics?: FloatLyrics; /** R13 fix: called off (「やめて」): it fades away */ leaving?: boolean; /** R17: the secret spell — (story plan WP1, decision A) the talismans' glowing outline, the mana says so */ gold?: boolean; /** story plan WP1: the words that are the subject ({name}, {food}) — gold cards */ subject?: string[]; /** story plan WP1 (M-R455): the first trip — no mana numbers at all */ hideMana?: boolean };
 
 const seedOf = (s: string) => [...s].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7);
 /** a small steady tilt per tag (the same tag always hangs the same way) */
@@ -215,7 +215,8 @@ export function FloatingSpell({ spell, layout, cx, bottom, bowl, scale, onTap, o
   useSpellFont(look);
   // R17: the secret spell glows gold (D 光符 in gold)
   const g = spell.gold ? GOLD_GLOW : GLOW[look];
-  const manaH = spell.price > 0 ? MANA_H : 0;
+  // story plan WP1 (M-R455): the first trip shows no mana numbers (the circle drawn is the yes)
+  const manaH = spell.price > 0 && !spell.hideMana ? MANA_H : 0;
   const top = bottom - (layout.height + (manaTop != null ? 0 : manaH)) * scale;
   // each talisman keeps the motion it came with (a change does not replay the others): its order of coming in
   const born = useRef(new Map<string, { delay: number; spell: string; first?: boolean }>());
@@ -293,7 +294,7 @@ export function FloatingSpell({ spell, layout, cx, bottom, bowl, scale, onTap, o
               {old ? (
                 <Talisman look={look} tilt={tiltOf(t.ja)} tag={t} mode={gone ? 'fall' : 'drop'} delay={gone ? i * 120 : b.delay} gold={spell.gold} />
               ) : (
-                <SpellCharm look={look} tilt={p.rot != null ? p.rot / 0.35 : tiltOf(t.ja)} size={p.size} tag={t} mode={gone ? 'fall' : 'drop'} delay={gone ? i * 120 : b.delay} gold={spell.gold} onRemove={onRemove && !gone && !spell.casting && !spell.leaving && canRemoveTag(spell.tags) ? () => onRemove(t) : undefined} />
+                <SpellCharm look={look} kind={spell.kind} subject={spell.subject} tilt={p.rot != null ? p.rot / 0.35 : tiltOf(t.ja)} size={p.size} tag={t} mode={gone ? 'fall' : 'drop'} delay={gone ? i * 120 : b.delay} gold={spell.gold} onRemove={onRemove && !gone && !spell.casting && !spell.leaving && canRemoveTag(spell.tags) ? () => onRemove(t) : undefined} />
               )}
             </span>
           </div>
