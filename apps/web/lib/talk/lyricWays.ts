@@ -175,7 +175,7 @@ registerLyricWay(
 );
 registerLyricWay(
   E('stamp', 1.18, `.cl-stamp { animation: clStamp .32s cubic-bezier(.25,1.4,.4,1) both; }
-@keyframes clStamp { 0% { opacity: 0; transform: scale(2.6) rotate(calc(var(--r, 0deg) * 4 - 12deg)); } 45% { opacity: 1; transform: scale(.88) ${R}; } 70% { transform: scale(1.04) ${R}; } 100% { opacity: 1; transform: ${R}; } }`),
+@keyframes clStamp { 0% { opacity: 0; transform: scale(2.2) rotate(calc(var(--r, 0deg) * 3 - 6deg)); /* (2.6× at -12° dropped a long word's end below its line, into the log's edge) */ } 45% { opacity: 1; transform: scale(.88) ${R}; } 70% { transform: scale(1.04) ${R}; } 100% { opacity: 1; transform: ${R}; } }`),
 );
 registerLyricWay(
   E('shine', 1.06, `.cl-shine { animation: clShine .42s ease-out both; }
@@ -196,8 +196,10 @@ registerLyricWay(
 @keyframes clDrop { 0% { opacity: 0; transform: translateY(-1.3em) ${R}; } 40% { opacity: 1; } 62% { transform: translateY(0) scaleY(.74) scaleX(1.2) ${R}; } 82% { transform: scaleY(1.08) scaleX(.95) ${R}; } 100% { opacity: 1; transform: ${R}; } }`),
 );
 registerLyricWay(
+  // (client 2026-12-10: from -200° a long word stood on end while still big and swung below its line — past the talk
+  // log's edge, cut flat there; from -110° it is still small when it passes upright)
   E('spin', 1.08, `.cl-spin { transform-origin: 50% 50%; animation: clSpin .38s cubic-bezier(.2,1.2,.35,1) both; }
-@keyframes clSpin { 0% { opacity: 0; transform: rotate(-200deg) scale(.2); } 50% { opacity: 1; } 78% { transform: rotate(calc(var(--r, 0deg) + 8deg)) scale(1.08); } 100% { opacity: 1; transform: ${R}; } }`),
+@keyframes clSpin { 0% { opacity: 0; transform: rotate(-110deg) scale(.12); } 50% { opacity: 1; } 78% { transform: rotate(calc(var(--r, 0deg) + 8deg)) scale(1.08); } 100% { opacity: 1; transform: ${R}; } }`),
 );
 
 /** the lasting motions a hit word may keep, on its inner `.clW` (newest line only; never on a slow phone) */

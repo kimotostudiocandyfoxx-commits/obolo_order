@@ -95,7 +95,8 @@ export default function TextCleanLab() {
         // eslint-disable-next-line @next/next/no-img-element
         <img src="/talk/bg-moon.webp" alt="" className="fixed inset-0 h-full w-full object-cover" />
       )}
-      <div className="relative grid gap-x-4 px-3 py-10" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', rowGap: 64 }}>
+      <div className="relative grid gap-x-4 px-3 py-10" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', rowGap: log ? 240 : 64 }}>
+        {/* (in the log the check looks under each box: a 3× word arriving in the cell below must not reach up into it) */}
         {cells.map((c) => (
           <div key={c.id} className="flex flex-col items-center justify-end" style={{ minHeight: 150, paddingTop: 60 }} data-cell={c.id}>
             {log ? (
