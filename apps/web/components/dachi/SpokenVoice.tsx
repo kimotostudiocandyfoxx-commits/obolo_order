@@ -17,7 +17,7 @@ import { primeAudio } from '@/lib/onboarding/audio';
 import { miniSpecOf, useMiniPrefs } from '@/lib/voice/miniVoicePrefs';
 import { LOOK_ANIMAL_KEY } from '@obolo/shared';
 import { MicGlyph, SendGlyph } from './HoldMic';
-import { MOON_MIC, MOON_SMALL, MoonMic, SigilMicGlyph, StopGlyph } from './MoonMic';
+import { MOON_MIC, MOON_SMALL, MoonLive, MoonMic, SigilMicGlyph, StopGlyph } from './MoonMic';
 
 /**
  * The ダチ talk's voice message as the mini voice (client 2026-12-09: 「こっちの路線で行こう」; shared miniVoice.ts).
@@ -122,16 +122,7 @@ export function SpokenVoice({ onSpoken, disabled, left, right, idleText, maxLeng
     <div className="pb-safe px-3">
       <div className="mx-auto mb-3 max-w-md">
         {listening && (
-          <div className={`${GLASS} mb-3 min-h-[92px] px-5 py-4`} data-testid="tapvoice-live" aria-live="polite">
-            {live.text ? (
-              <p className="text-[19px] font-bold leading-relaxed text-[#fbf6e9] [text-shadow:0_1px_8px_rgba(0,0,0,.5)]">
-                {live.text}
-                <span aria-hidden className="ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[3px] animate-pulse bg-[#f1d58f]" />
-              </p>
-            ) : (
-              <p className="animate-pulse pt-1 text-center text-[16px] font-bold tracking-[0.14em] text-[#ffeacb]" data-testid="listen-label">{SPOKEN_WORDS.listening}</p>
-            )}
-          </div>
+          <MoonLive text={live.text} listening={SPOKEN_WORDS.listening} />
         )}
         <div className="relative flex items-center justify-center pb-1 pt-2">
           {!listening && <div className="absolute left-1 top-1/2 -translate-y-1/2">{left}</div>}
