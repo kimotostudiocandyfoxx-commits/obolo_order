@@ -17,6 +17,7 @@ import { assistScreen, cmdOfGo, popBack, pushBack, sendNav, useAnyFullscreen, ty
 import { AUTO_SEND_MS, dragOf, firstTime, levelTip, MIC_TIPS, nameHints, placeholderOf, quickIntentOf, recentAsks, rememberAsk, screenChips, withName, type MicTip } from '@/lib/bati/assistUi';
 import { currentShow, holdShow, onBatiSays, realTimeOfDay, runShowCmd, setShowTime, showChips, showIn, useShowLook, useShowOpen, type ShowChip, type ShowReg } from '@/lib/bati/showBati';
 import { ShowLookLayer } from './ShowLookLayer';
+import { activeQualities } from '@/lib/player/adaptiveQuality';
 import s from './BatiButton.module.css';
 
 /**
@@ -59,6 +60,9 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
   const tint = useShowLook();
   const planet: AssistPlanet = show?.planet ?? homePlanet;
   const [peek, setPeek] = useState(false);
+  // client 2026-12-10 (キーボードとバティ): in a talk's dock the panel stands over the page, just above the dock
+  const dockPanelEl = useRef<HTMLDivElement | null>(null);
+  const [dockAt, setDockAt] = useState<{ right: number; bottom: number } | null>(null);
   const [mode, setMode] = useState<Mode>('idle');
   const [finals, setFinals] = useState('');
   const [interim, setInterim] = useState('');
@@ -287,6 +291,8 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
     const onTap = (e: PointerEvent) => {
       const root = rootEl.current;
       if (root && e.target instanceof Node && root.contains(e.target)) return;
+      // a talk's dock: the panel is drawn over the page, apart from the button
+      if (dockPanelEl.current && e.target instanceof Node && dockPanelEl.current.contains(e.target)) return;
       close();
     };
     window.addEventListener('keydown', onKey, true);
@@ -296,6 +302,19 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
       document.removeEventListener('pointerdown', onTap, true);
     };
   }, [mode, close, setup?.preview]);
+
+  // the dock's place on screen (its panel opens above it, over the page — clear of the talk's own layers)
+  const dockEl = show?.dock ?? null;
+  useEffect(() => {
+    if (!dockEl || mode === 'idle') return;
+    const at = () => {
+      const r = dockEl.getBoundingClientRect();
+      setDockAt({ right: Math.max(10, window.innerWidth - r.right), bottom: Math.max(10, window.innerHeight - r.top + 2) });
+    };
+    at();
+    window.addEventListener('resize', at);
+    return () => window.removeEventListener('resize', at);
+  }, [dockEl, mode]);
 
   const start = useCallback(() => {
     if (hearing.current) return;
@@ -499,15 +518,29 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
       ))}
     </div>
   ) : null;
+  // client 2026-12-10 (キーボードとバティ): a talk's dock — {bati} drawn beside the small keyboard, in the mic's gold
+  const docked = !!show && show.dock !== undefined;
+  const calm = docked && activeQualities().some((q) => q.fx < 1);
   const liftOf = show?.batiLift ?? SHOW_BATI_LIFT;
   const inShowStyle: CSSProperties | null = show ? { ...vars, bottom: `calc(${typeof liftOf === 'number' ? `${liftOf}px` : liftOf} + env(safe-area-inset-bottom))` } : null;
 
+  // a talk's dock: the panels over the page, right above the dock (the composer's layer would put them under the talk's buttons)
+  const dockPanels = (n: ReactNode): ReactNode =>
+    docked && show?.dock && dockAt && typeof document !== 'undefined'
+      ? createPortal(
+          <div ref={dockPanelEl} className={`${s.root} ${s.docked} ${s.dockPanels}`} style={{ ...vars, '--c': '#e9c46f', position: 'fixed', right: dockAt.right, bottom: dockAt.bottom, zIndex: 1200 } as CSSProperties} data-testid="bati-dock-panels">
+            {n}
+          </div>,
+          document.body,
+        )
+      : n;
   const tree = (
-    <div ref={rootEl} className={`${s.root} ${small ? s.inShow : ''}`} style={inShowStyle ?? (fixed ? { ...vars, position: 'fixed', bottom: `calc(${14 + lift}px + env(safe-area-inset-bottom))` } : vars)} data-testid="bati-assist" data-in-show={show ? show.kind : undefined}>
+    <div ref={rootEl} className={`${s.root} ${small ? s.inShow : ''} ${docked ? s.docked : ''} ${calm ? s.calm : ''}`} style={docked ? { ...vars, '--c': '#e9c46f' } as CSSProperties : inShowStyle ?? (fixed ? { ...vars, position: 'fixed', bottom: `calc(${14 + lift}px + env(safe-area-inset-bottom))` } : vars)} data-testid="bati-assist" data-in-show={show ? show.kind : undefined}>
       {warp &&
         typeof document !== 'undefined' &&
         createPortal(<Warp dir="in" ms={650} from={warp.from} picture={setup.bati.image} glow={colour} shape={warp.shape} anchor={0.95} testId="bati-warp" />, document.body)}
 
+      {dockPanels(<>
       {mode === 'listening' && (
         <div className={s.panel} data-testid="bati-listening">
           <div className={s.listenRow}>
@@ -620,6 +653,7 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
         />
       )}
 
+      </>)}
       <div className={s.row}>
         {mode !== 'typing' && !small && (
           <button type="button" className={s.keys} aria-label="文字で打つ" onClick={() => (setTyped(''), setMode('typing'))} data-testid="bati-keys">
@@ -642,7 +676,18 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
         >
           {/* client 2026-12-08 (R59): always the whole {bati} on its glowing disc — never cropped into a circle */}
           <span className={s.base} />
+          {docked && (
+            <>
+              <span className={s.halo} aria-hidden />
+              <span className={s.pedestal} aria-hidden />
+              <span className={s.ripple} aria-hidden />
+              <span className={`${s.mote} ${s.mote1}`} aria-hidden />
+              <span className={`${s.mote} ${s.mote2}`} aria-hidden />
+              <span className={`${s.mote} ${s.mote3}`} aria-hidden />
+            </>
+          )}
           {setup.bati.image && <img className={s.figure} src={setup.bati.image} alt="" draggable={false} />}
+          {docked && <span className={s.sparkle} aria-hidden />}
           {mode === 'listening' && (
             <span className={s.ear} aria-hidden>
               <EarIcon />
@@ -653,6 +698,8 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
     </div>
   );
   if (!show || typeof document === 'undefined') return tree;
+  // a talk's dock: in the composer, beside the keyboard — hidden while the dock is not shown (listening, the keyboard open)
+  if (docked) return show.dock ? createPortal(tree, show.dock) : null;
   // over a show: in the page itself (above the show's own layer), with the look the member asked for
   return createPortal(
     <>

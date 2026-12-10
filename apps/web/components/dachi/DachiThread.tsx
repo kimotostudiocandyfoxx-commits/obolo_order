@@ -29,6 +29,7 @@ import { BluenaClip } from '@/components/atelier/BluenaClip';
 import { ChatFxLayer, ChatSettingsSheet, useChatFx } from './ChatFx';
 import { BeatBackdrop, BeatLayer, useBeat } from './BeatLayer';
 import { MoonBatiButton } from '@/components/bati/MoonBatiButton';
+import { ChatDock } from './ChatDock';
 import { batiSays, useShowBati } from '@/lib/bati/showBati';
 import { setAssistScreen } from '@/lib/bati/assistNav';
 import { bgmLoopUrl, playChatBgm, stopChatBgm, useChatBgmNow } from '@/lib/talk/chatBgm';
@@ -194,6 +195,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   };
   const [bar, setBar] = useState(0);
   const [keyboard, setKeyboard] = useState(false);
+  /** client 2026-12-10: where the corner {bati} stands — the dock beside the small keyboard (null while it is not shown) */
+  const [batiDock, setBatiDock] = useState<HTMLSpanElement | null>(null);
   // client 2026-12-08: no "typing" anywhere (no fidget while you write, nobody shown listening) — a kind app, no pressure
   /** R9: KIMORIN⭐︎'s answer is on its way (thinking … until its voice is ready) */
   const [waiting, setWaiting] = useState(false);
@@ -750,6 +753,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
           label: name ? `${name}との会話` : 'ダチとの会話',
           kind: 'chat',
           batiLift: 96,
+          // client 2026-12-10 (キーボードとバティ): {bati} stands in the composer's dock, beside the small keyboard
+          dock: batiDock,
           // the BGM playing here (「今の曲なに？」)
           now: bgmNow,
           chat: {
@@ -862,11 +867,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
                   onSpoken={DACHI_VOICE_SENDS_RECORDING ? undefined : sendSpoken}
                   disabled={!!err && msgs?.length === 0}
                   left={left}
-                  right={
-                    <button onClick={() => setTyping(true)} aria-label="文字で送る" className="grid h-11 w-11 place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] text-[15px] text-[#f4f1ff] backdrop-blur-[10px]">
-                      ⌨
-                    </button>
-                  }
+                  right={<ChatDock onKeys={() => setTyping(true)} batiRef={setBatiDock} />}
                 />
               ) : (
                 <>

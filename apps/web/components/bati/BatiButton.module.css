@@ -460,3 +460,324 @@
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
+
+/*
+ * client 2026-12-10 (キーボードとバティ): in a ダチ / group talk {bati} stands in the composer's dock beside the small keyboard
+ * (components/dachi/ChatDock), on a little gold-rimmed lapis pedestal in soft moonlight — the 魔方陣 mic's gold and lapis.
+ * It rises in once with a sparkle, breathes, and answers a tap with a ring of light. The panel above it: dark glass with
+ * a gold hairline.
+ */
+.docked {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  --c: #e9c46f;
+}
+.docked .bati {
+  width: 54px;
+  height: 76px;
+  animation: dockIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.docked .base {
+  display: none;
+}
+.halo {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  width: 70px;
+  height: 70px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 238, 196, 0.32) 0%, rgba(190, 200, 255, 0.18) 34%, rgba(120, 140, 255, 0) 68%);
+  pointer-events: none;
+  animation: haloBreath 4.6s ease-in-out infinite;
+}
+.pedestal {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 50px;
+  height: 13px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(ellipse at 50% 45%, #33409a 0%, #161d5c 55%, #0a0f36 100%);
+  box-shadow:
+    0 0 0 1.4px #e2b964,
+    0 0 0 2.4px rgba(255, 236, 180, 0.35),
+    0 3px 8px rgba(0, 0, 0, 0.6),
+    0 0 16px rgba(233, 196, 111, 0.35);
+  pointer-events: none;
+}
+.pedestal::after {
+  /* the engraved inner ring */
+  content: "";
+  position: absolute;
+  inset: 3px 6px;
+  border-radius: 50%;
+  border: 0.6px solid rgba(243, 212, 138, 0.55);
+}
+.docked .figure {
+  width: 56px;
+  height: 62px;
+  bottom: 8px;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 8px rgba(200, 215, 255, 0.25));
+  animation: dockBob 4.2s ease-in-out infinite;
+}
+.mote {
+  position: absolute;
+  bottom: 14px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffe6a3;
+  box-shadow: 0 0 6px 1px rgba(255, 214, 120, 0.8);
+  opacity: 0;
+  pointer-events: none;
+  animation: moteRise 5.4s ease-in infinite;
+}
+.mote1 {
+  left: 12px;
+  animation-delay: 0.4s;
+}
+.mote2 {
+  left: 44px;
+  animation-delay: 2.2s;
+  width: 2px;
+  height: 2px;
+}
+.mote3 {
+  left: 30px;
+  animation-delay: 3.9s;
+}
+.sparkle {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 26px;
+  height: 26px;
+  margin-left: 6px;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(90deg, transparent 46%, #fff4cf 50%, transparent 54%),
+    linear-gradient(0deg, transparent 46%, #fff4cf 50%, transparent 54%);
+  filter: drop-shadow(0 0 4px rgba(255, 220, 140, 0.9));
+  clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%);
+  animation: sparkleOnce 1.4s ease-out 0.55s both;
+}
+.ripple {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 50px;
+  height: 13px;
+  transform: translateX(-50%) scale(1);
+  border-radius: 50%;
+  border: 1.2px solid rgba(255, 226, 150, 0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+.docked .bati.active .ripple {
+  animation: rippleOut 0.9s ease-out;
+}
+.docked .bati.active {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 10px rgba(233, 196, 111, 0.55));
+}
+.docked .bati:active {
+  transform: scale(0.95);
+}
+.docked .bati.active .pedestal {
+  box-shadow:
+    0 0 0 1.4px #f0cd7c,
+    0 0 0 2.4px rgba(255, 236, 180, 0.5),
+    0 3px 8px rgba(0, 0, 0, 0.6),
+    0 0 24px rgba(240, 205, 124, 0.7);
+}
+
+/* the panel: dark lapis glass, a gold hairline, gold-edged chips */
+.docked .panel {
+  background: linear-gradient(160deg, rgba(26, 32, 86, 0.82), rgba(9, 12, 38, 0.86));
+  border: 1px solid rgba(233, 196, 111, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.14),
+    0 10px 34px rgba(0, 0, 0, 0.55),
+    0 0 22px rgba(233, 196, 111, 0.16);
+  border-radius: 20px;
+  animation: dockPanelIn 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.docked .heard {
+  color: rgba(236, 232, 255, 0.82);
+}
+.docked .say {
+  color: #fff6dc;
+  letter-spacing: 0.02em;
+}
+.docked .chip {
+  border: 1px solid rgba(233, 196, 111, 0.5);
+  background: linear-gradient(180deg, rgba(255, 236, 190, 0.1), rgba(255, 236, 190, 0.03));
+  color: #fbf3dc;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.docked .chip:active {
+  transform: scale(0.96);
+  background: rgba(233, 196, 111, 0.22);
+}
+.docked .chipQuiet {
+  border-color: rgba(220, 225, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+}
+.docked .send {
+  background: linear-gradient(145deg, #fff1c4, #e2b964 55%, #b7842f);
+  color: #1a1636;
+}
+.docked .close svg {
+  background: rgba(12, 15, 46, 0.94);
+  border-color: rgba(233, 196, 111, 0.6);
+}
+
+@keyframes dockIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+    filter: blur(3px);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes dockBob {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-2px);
+  }
+}
+@keyframes haloBreath {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: translateX(-50%) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.04);
+  }
+}
+@keyframes moteRise {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}
+@keyframes sparkleOnce {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1) rotate(25deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(70deg);
+  }
+}
+@keyframes rippleOut {
+  0% {
+    opacity: 0.9;
+    transform: translateX(-50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.9, 2.4);
+  }
+}
+@keyframes dockPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docked .bati,
+  .docked .figure,
+  .halo,
+  .mote,
+  .sparkle,
+  .ripple,
+  .docked .panel {
+    animation: none !important;
+  }
+  .mote,
+  .sparkle {
+    display: none;
+  }
+}
+/* the reduced-effects setting (busy pages / 演出ひかえめ): still, no motes */
+.calm .halo,
+.calm .figure {
+  animation: none !important;
+}
+.calm .mote,
+.calm .sparkle {
+  display: none;
+}
+/* sideways phones: the dock is the same size (the composer's row has the room) — the corner rule above must not shrink it */
+@media (orientation: landscape) and (max-height: 439px) {
+  .docked .row {
+    flex-direction: row;
+  }
+  .docked .bati {
+    width: 54px;
+    height: 76px;
+  }
+  .docked .figure {
+    width: 56px;
+    height: 62px;
+    bottom: 8px;
+  }
+}
+@media (min-width: 900px) and (min-height: 700px) {
+  .docked {
+    scale: 1;
+  }
+}
+
+/* the dock's panels, drawn over the page above the dock: a proper width (not the dock's) */
+.dockPanels {
+  position: fixed;
+  right: auto;
+  bottom: auto;
+  width: max-content;
+  max-width: min(330px, calc(100vw - 24px));
+}
+.dockPanels .panel {
+  width: min(320px, calc(100vw - 28px));
+  max-width: none;
+}
+.docked .ear {
+  background: linear-gradient(145deg, #23307e, #0b1140);
+  box-shadow: 0 0 0 1px #e2b964, 0 0 10px rgba(233, 196, 111, 0.55);
+  color: #f6dc93;
+}

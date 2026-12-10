@@ -59,6 +59,12 @@ export interface ShowReg {
   /** how high Bati stands from the bottom (px above the safe area) to stay clear of the show's controls */
   batiLift?: number | string;
   /**
+   * client 2026-12-10 (キーボードとバティ): a talk's dock — {bati} is drawn into this element (beside the small keyboard,
+   * components/dachi/ChatDock) instead of standing over the screen; `null` = the dock is not shown now (the mic is
+   * listening, the take's buttons, the keyboard open): {bati} waits hidden
+   */
+  dock?: HTMLElement | null;
+  /**
    * a ダチ / group talk (kind 'chat', client 2026-12-08: バティにたのむ): the talk keeps no buttons of its own — its
    * dials (ギャグ / 演出), its sound and these go through {bati}
    */
@@ -176,6 +182,16 @@ export function registerShow(ref: { current: ShowReg }): () => void {
   };
 }
 
+/** a dock element's own number (a new element — the composer drawn again — moves {bati} into it) */
+const dockIds = new WeakMap<HTMLElement, number>();
+let dockSeq = 0;
+function dockKey(el: HTMLElement | null): string {
+  if (!el) return 'none';
+  let n = dockIds.get(el);
+  if (!n) dockIds.set(el, (n = ++dockSeq));
+  return `d${n}`;
+}
+
 /** a show / ride / the sky registers itself while open; `reg` is read fresh on every use */
 export function useShowBati(reg: ShowReg | null) {
   const ref = useRef<ShowReg | null>(reg);
@@ -187,7 +203,7 @@ export function useShowBati(reg: ShowReg | null) {
     return registerShow(ref as { current: ShowReg });
   }, [on]);
   // the chips follow what is on screen
-  const key = reg ? `${reg.mode}|${reg.now?.title ?? ''}|${reg.now?.maker ?? ''}` : '';
+  const key = reg ? `${reg.mode}|${reg.now?.title ?? ''}|${reg.now?.maker ?? ''}|${reg.dock === undefined ? '' : dockKey(reg.dock)}` : '';
   useEffect(() => {
     if (!on) return;
     version++;

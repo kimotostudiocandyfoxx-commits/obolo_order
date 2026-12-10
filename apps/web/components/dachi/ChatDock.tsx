@@ -1,0 +1,56 @@
+'use client';
+
+import { useId, type Ref } from 'react';
+
+/**
+ * client 2026-12-10 (キーボードとバティ): the talk's bottom-right dock — a small keyboard in the 魔方陣 mic's gold and lapis,
+ * and {bati} right beside it (the corner {bati} — components/bati/BatiButton — is drawn into `batiRef` through the talk's
+ * show registration, lib/bati/showBati `dock`). Only while the big mic waits: listening / the take's buttons own the row.
+ */
+export function ChatDock({ onKeys, batiRef }: { onKeys: () => void; batiRef: Ref<HTMLSpanElement> }) {
+  return (
+    <span className="flex origin-bottom-right items-end gap-1 md:scale-[1.18]" data-testid="chat-dock">
+      <SigilKeysButton onClick={onKeys} />
+      <span ref={batiRef} className="relative block h-[76px] w-[54px]" data-testid="bati-dock" />
+    </span>
+  );
+}
+
+/** the keyboard: a small lapis stone in a gold rim, its keys engraved in gold (matches MoonMic) */
+export function SigilKeysButton({ onClick, label = '文字で送る' }: { onClick: () => void; label?: string }) {
+  const id = useId().replace(/:/g, '');
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      data-testid="chat-keys"
+      className="relative mb-2 grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full transition-transform duration-200 active:scale-90 [-webkit-tap-highlight-color:transparent]"
+    >
+      <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full drop-shadow-[0_2px_6px_rgba(0,0,0,.55)]" aria-hidden>
+        <defs>
+          <linearGradient id={`kg${id}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff1c4" />
+            <stop offset=".35" stopColor="#e9c46f" />
+            <stop offset=".7" stopColor="#a8742a" />
+            <stop offset="1" stopColor="#f6dc93" />
+          </linearGradient>
+          <radialGradient id={`kl${id}`} cx=".38" cy=".3" r=".85">
+            <stop offset="0" stopColor="#3b4aa8" />
+            <stop offset=".55" stopColor="#1a2266" />
+            <stop offset="1" stopColor="#0a0f36" />
+          </radialGradient>
+        </defs>
+        <circle cx="20" cy="20" r="18.6" fill={`url(#kl${id})`} stroke={`url(#kg${id})`} strokeWidth="1.8" />
+        <circle cx="20" cy="20" r="15.9" fill="none" stroke="#f3d48a" strokeOpacity=".35" strokeWidth=".6" />
+        {/* the glass dome */}
+        <path d="M8.5 15.5 A13 13 0 0 1 31.5 15.5" fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="1.4" strokeLinecap="round" />
+        <g fill="none" stroke={`url(#kg${id})`} strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="10" y="14.5" width="20" height="12" rx="2.4" />
+          <path d="M13.3 18h.01M16.8 18h.01M20.3 18h.01M23.8 18h.01M27 18h.01M14.6 21.2h.01M18.1 21.2h.01M21.6 21.2h.01M25.4 21.2h.01" strokeWidth="1.7" />
+          <path d="M15.2 24h9.6" />
+        </g>
+      </svg>
+    </button>
+  );
+}
