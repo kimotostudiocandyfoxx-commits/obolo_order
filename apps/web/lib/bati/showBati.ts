@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import type { AssistPlanet, AssistShowIn, ShowCmd, ShowDo, ShowMood, TimeOfDay } from '@obolo/shared';
+import type { AssistPlanet, AssistShowIn, BatiChoice, BgmMood, ChatReaction, ChatWorkKind, ShowCmd, ShowDo, ShowMood, TimeOfDay } from '@obolo/shared';
 import { fxApplyEverywhere } from '@/lib/talk/chatFx';
+import { chatBgmNow } from '@/lib/talk/chatBgm';
 import { isTalkMuted, isTalkPlaying, setTalkMuted } from '@/lib/talk/talkSound';
 import { duckShow, setShowLevel } from '@/lib/player/showBus';
 import { holdMedia } from '@/lib/player/mediaPool';
@@ -73,6 +74,18 @@ export interface ShowReg {
     voice?: () => void;
     /** the talk's own dials now (the chips offer the other way) */
     fx?: () => { gag: 'strong' | 'normal' | 'calm'; show: 'strong' | 'normal' | 'calm' };
+    // client 2026-12-10 (バティはチャットでも: 「あの曲送っといて」「今言ったの英語にして送って」「BGM流して」…)
+    /** the talk's last lines (yours / the other's): what 「今言ったの」「これどういう意味？」 mean */
+    said?: () => { mine?: string; theirs?: string };
+    /** send words as your line (only after 「送る」 was tapped) */
+    send?: (text: string) => void;
+    react?: (r: ChatReaction) => void;
+    /** your works of a kind / title to pick from (the Bluena picker, narrowed) */
+    works?: (q: { work?: ChatWorkKind; query?: string }) => void;
+    bgm?: (on: boolean, o: { mood?: BgmMood; query?: string; recent?: boolean }) => void;
+    keyboard?: () => void;
+    /** open your talk with that ダチ */
+    openChat?: (p: { id: string; name: string }) => boolean;
   };
 }
 
@@ -117,7 +130,14 @@ export function canOf(r: ShowReg): ShowDo[] {
     if (r.chat?.members) can.push('members');
     if (r.chat?.invite) can.push('invite');
     if (r.chat?.voice) can.push('voice');
-    can.push('settings');
+    can.push('settings', 'cancel');
+    if (r.chat?.send) can.push('say', 'translate');
+    else can.push('translate');
+    if (r.chat?.works) can.push('send_work');
+    if (r.chat?.react) can.push('react');
+    if (r.chat?.bgm) can.push('bgm');
+    if (r.chat?.keyboard) can.push('keyboard');
+    if (r.chat?.openChat) can.push('open_chat');
     return can;
   }
   const can: ShowDo[] = ['mood', 'time', 'volume'];
@@ -130,7 +150,16 @@ export function canOf(r: ShowReg): ShowDo[] {
 }
 
 export function showIn(r: ShowReg | null): AssistShowIn | null {
-  return r ? { kind: r.kind, label: r.label.slice(0, 40), can: canOf(r), ...(r.place ? { place: r.place } : {}) } : null;
+  if (!r) return null;
+  const said = r.kind === 'chat' ? r.chat?.said?.() : undefined;
+  const cut = (s?: string) => (s?.trim() ? s.trim().slice(0, 300) : undefined);
+  return {
+    kind: r.kind,
+    label: r.label.slice(0, 40),
+    can: canOf(r),
+    ...(r.place ? { place: r.place } : {}),
+    ...(said && (cut(said.mine) || cut(said.theirs)) ? { said: { ...(cut(said.mine) ? { mine: cut(said.mine) } : {}), ...(cut(said.theirs) ? { theirs: cut(said.theirs) } : {}) } } : {}),
+  };
 }
 
 export function registerShow(ref: { current: ShowReg }): () => void {
@@ -170,6 +199,20 @@ export function useShowBati(reg: ShowReg | null) {
 export function useShowOpen(): ShowReg | null {
   useSyncExternalStore(subscribe, () => version, () => 0);
   return currentShow();
+}
+
+// --- a show's own word back through Bati (client 2026-12-10) -----------------------------------------------------
+
+/** what a show found out after Bati answered (「『夏の夜』は見つからなかった」), with buttons */
+export type ShowSay = { say: string; choices: BatiChoice[]; heard?: string };
+const sayers = new Set<(s: ShowSay) => void>();
+/** the show tells Bati to say this (the button shows it as its answer) */
+export function batiSays(s: ShowSay) {
+  sayers.forEach((f) => f(s));
+}
+export function onBatiSays(f: (s: ShowSay) => void): () => void {
+  sayers.add(f);
+  return () => void sayers.delete(f);
 }
 
 // --- the hold: the show waits while the member talks to Bati --------------------------------------------------
@@ -273,7 +316,16 @@ export function runShowCmd(cmd: ShowCmd): boolean {
     case 'members':
     case 'invite':
     case 'voice':
+    case 'say':
+    case 'translate':
+    case 'send_work':
+    case 'react':
+    case 'bgm':
+    case 'keyboard':
+    case 'open_chat':
       return false;
+    case 'cancel':
+      return true;
     case 'settings':
       if (typeof window !== 'undefined') window.location.assign('/settings');
       return true;
@@ -306,6 +358,24 @@ function runChatCmd(r: ShowReg, cmd: ShowCmd): boolean {
     case 'settings':
       if (typeof window !== 'undefined') window.location.assign('/settings');
       return true;
+    // client 2026-12-10: words go only once 「送る」 was tapped (the server asks first)
+    case 'say':
+      return cmd.ok && c.send ? (c.send(cmd.text), true) : false;
+    // a translation only shown: Bati's bubble says it (one to send comes back as 「送る」)
+    case 'translate':
+      return !!cmd.out;
+    case 'send_work':
+      return c.works ? (c.works({ ...(cmd.work ? { work: cmd.work } : {}), ...(cmd.query ? { query: cmd.query } : {}) }), true) : false;
+    case 'react':
+      return c.react ? (c.react(cmd.reaction), true) : false;
+    case 'bgm':
+      return c.bgm ? (c.bgm(cmd.on, { mood: cmd.mood, query: cmd.query, recent: cmd.recent }), true) : false;
+    case 'keyboard':
+      return c.keyboard ? (c.keyboard(), true) : false;
+    case 'open_chat':
+      return c.openChat ? c.openChat(cmd.person) : false;
+    case 'cancel':
+      return true;
     default:
       return false;
   }
@@ -329,6 +399,8 @@ export function chatChips(r: ShowReg): ShowChip[] {
     if (c.members) out.push({ label: 'メンバーを見る', cmd: { do: 'members' } });
     if (c.invite) out.push({ label: '招待する', cmd: { do: 'invite' } });
   } else if (c.profile) out.push({ label: 'この人のプロフィール', cmd: { do: 'profile' } });
+  // client 2026-12-10: the talk's BGM (on this phone)
+  if (c.bgm) out.push(chatBgmNow() ? { label: 'BGMを止める', cmd: { do: 'bgm', on: false } } : { label: 'BGMを流す', cmd: { do: 'bgm', on: true, mood: 'chill' } });
   if (c.voice) out.push({ label: 'ミニ声をえらぶ', cmd: { do: 'voice' } });
   if (!muted && !isTalkPlaying()) out.push({ label: '音を消す', cmd: { do: 'volume', level: 'off' } });
   return out.slice(0, 7);

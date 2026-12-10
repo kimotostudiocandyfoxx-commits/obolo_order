@@ -15,7 +15,7 @@ import { STAGE } from '@/lib/player/stage';
 import { Warp, warpFromEl, type WarpFrom } from '@/components/player/stage';
 import { assistScreen, cmdOfGo, popBack, pushBack, sendNav, useAnyFullscreen, type NavCmd } from '@/lib/bati/assistNav';
 import { AUTO_SEND_MS, dragOf, firstTime, levelTip, MIC_TIPS, nameHints, placeholderOf, quickIntentOf, recentAsks, rememberAsk, screenChips, withName, type MicTip } from '@/lib/bati/assistUi';
-import { currentShow, holdShow, realTimeOfDay, runShowCmd, setShowTime, showChips, showIn, useShowLook, useShowOpen, type ShowChip, type ShowReg } from '@/lib/bati/showBati';
+import { currentShow, holdShow, onBatiSays, realTimeOfDay, runShowCmd, setShowTime, showChips, showIn, useShowLook, useShowOpen, type ShowChip, type ShowReg } from '@/lib/bati/showBati';
 import { ShowLookLayer } from './ShowLookLayer';
 import s from './BatiButton.module.css';
 
@@ -121,9 +121,23 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
   useEffect(() => {
     // Bati's own question (the sky's 「ほかに行ってみたい…ある？」, nothing said yet) steps away too, a little later
     if (mode !== 'answer' || !answer || (answer.act.kind === 'ask' && answer.heard) || setup?.preview) return;
-    const id = setTimeout(() => setMode('idle'), answer.heard ? 6500 : 10000);
+    // client 2026-12-10: a translation stays until it is tapped away; a long line stays long enough to read
+    if (answer.act.kind === 'show' && answer.act.cmd.do === 'translate') return;
+    const id = setTimeout(() => setMode('idle'), (answer.heard ? 6500 : 10000) + Math.max(0, answer.say.length - 20) * 120);
     return () => clearTimeout(id);
   }, [mode, answer]);
+
+  // client 2026-12-10: a talk's own word back (「『夏の夜』は見つからなかった」) — said as Bati's answer, with its buttons
+  useEffect(
+    () =>
+      onBatiSays((s) => {
+        const my = ++talk.current;
+        setAnswer({ act: { kind: 'ask', choices: s.choices }, say: s.say, quick: 'ask', heard: s.heard ?? ' ', by: 'rule' });
+        setMode('answer');
+        void speakChain({ egg: setup?.bati.egg, intent: 'ask', reply: s.say, said: '', parts: voiceParts(s.say).map((w) => batiVoiceUrl(w)), alive: () => my === talk.current });
+      }),
+    [setup?.bati.egg],
+  );
 
   /** a show command: the look / sound / next … on the open show; 「この人のほかの作品」 leaves it for the maker's place */
   const runShow = useCallback((cmd: ShowCmd, r: ShowReg | null) => {

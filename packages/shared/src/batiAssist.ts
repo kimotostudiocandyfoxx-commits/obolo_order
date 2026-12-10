@@ -94,7 +94,12 @@ const PLANET_WHAT: Record<HomePlanet, string> = {
  * the next / previous work, open the one on screen, more from its maker, the show's sound, and — in the sky — find
  * places. A show says which of these it has (`here.show.can`); anything else is a kind "can't".
  */
-export const SHOW_DOS = ['mood', 'time', 'next', 'prev', 'open', 'maker', 'volume', 'find', 'gag', 'drama', 'profile', 'bluena', 'members', 'invite', 'voice', 'settings'] as const;
+export const SHOW_DOS = [
+  'mood', 'time', 'next', 'prev', 'open', 'maker', 'volume', 'find', 'gag', 'drama', 'profile', 'bluena', 'members', 'invite', 'voice', 'settings',
+  // client 2026-12-10 (バティはチャットでも): send words / a translation / a work / a reaction, the talk's BGM, the keyboard,
+  // another talk, and 「やめる」 after Bati asks 「これで送る？」
+  'say', 'translate', 'send_work', 'react', 'bgm', 'keyboard', 'open_chat', 'cancel',
+] as const;
 export type ShowDo = (typeof SHOW_DOS)[number];
 export const SHOW_MOODS = ['up', 'chill'] as const;
 export type ShowMood = (typeof SHOW_MOODS)[number];
@@ -105,6 +110,58 @@ export type ShowVolume = (typeof SHOW_VOLUMES)[number];
 /** a ダチ / group talk's two dials (client 2026-12-08): ギャグ and 演出 — つよめ / ふつう / ひかえめ */
 export const CHAT_FX_LEVELS = ['strong', 'normal', 'calm'] as const;
 export type ChatFxLevel = (typeof CHAT_FX_LEVELS)[number];
+
+/** client 2026-12-10: the languages Bati turns a line into (「英語にして送って」) */
+export const CHAT_LANGS = ['en', 'ko', 'zh', 'es', 'fr', 'de', 'it', 'pt', 'th', 'vi', 'id', 'ja'] as const;
+export type ChatLang = (typeof CHAT_LANGS)[number];
+export const LANG_JA: Record<ChatLang, string> = { en: '英語', ko: '韓国語', zh: '中国語', es: 'スペイン語', fr: 'フランス語', de: 'ドイツ語', it: 'イタリア語', pt: 'ポルトガル語', th: 'タイ語', vi: 'ベトナム語', id: 'インドネシア語', ja: '日本語' };
+const LANG_WORDS: ReadonlyArray<[ChatLang, RegExp]> = [
+  ['en', /英語|えいご|イングリッシュ|english/iu],
+  ['ko', /韓国語|かんこくご|ハングル|はんぐる/u],
+  ['zh', /中国語|ちゅうごくご/u],
+  ['es', /スペイン語|すぺいんご/u],
+  ['fr', /フランス語|ふらんすご/u],
+  ['de', /ドイツ語|どいつご/u],
+  ['it', /イタリア語|いたりあご/u],
+  ['pt', /ポルトガル語|ぽるとがるご/u],
+  ['th', /タイ語|たいご/u],
+  ['vi', /ベトナム語|べとなむご/u],
+  ['id', /インドネシア語|いんどねしあご/u],
+  ['ja', /日本語|にほんご|にっぽんご/u],
+];
+/** the language a request names (the first one said), else null */
+export function langOf(text: string): ChatLang | null {
+  let best: { l: ChatLang; at: number } | null = null;
+  for (const [l, re] of LANG_WORDS) {
+    const m = re.exec(text);
+    if (m && (!best || m.index < best.at)) best = { l, at: m.index };
+  }
+  return best?.l ?? null;
+}
+/** the kinds of work a member asks to send (「あの曲送っといて」「新しい絵送って」) */
+export const CHAT_WORK_KINDS = ['song', 'art', 'mv', 'radio', 'kororin', 'book', 'game'] as const;
+export type ChatWorkKind = (typeof CHAT_WORK_KINDS)[number];
+export const CHAT_WORK_JA: Record<ChatWorkKind, string> = { song: '曲', art: '絵', mv: '映像', radio: 'ラジオ', kororin: 'つぶやき', book: '本', game: 'ゲーム' };
+const WORK_WORDS: ReadonlyArray<[ChatWorkKind, RegExp]> = [
+  ['song', /曲|きょく|うた|歌|ソング/u],
+  ['mv', /mv|ミュージックビデオ|映像|えいぞう|動画|どうが|ムービー|映画/iu],
+  ['art', /絵|イラスト|いらすと|写真|しゃしん/u],
+  ['radio', /ラジオ|らじお/u],
+  ['kororin', /つぶやき|コロリン|ころりん/u],
+  ['book', /本|ほん(?=を|送|おく)|小説/u],
+  ['game', /ゲーム|げーむ/u],
+];
+export function workKindOf(text: string): ChatWorkKind | null {
+  return WORK_WORDS.find(([, re]) => re.test(text))?.[0] ?? null;
+}
+/** the talk's quick reactions (shared talk.ts TALK_REACTIONS) */
+export const CHAT_REACTIONS = ['clap', 'lol', 'wow', 'love'] as const;
+export type ChatReaction = (typeof CHAT_REACTIONS)[number];
+const REACTION_JA: Record<ChatReaction, string> = { clap: '拍手', lol: '爆笑', wow: 'びっくり', love: 'すき' };
+/** the talk's BGM moods (the app's own loops, public/planets/beats/ace) */
+export const BGM_MOODS = ['chill', 'ageage', 'emo', 'hiphop', 'jparty'] as const;
+export type BgmMood = (typeof BGM_MOODS)[number];
+export const BGM_MOOD_JA: Record<BgmMood, string> = { chill: 'チル', ageage: 'アゲアゲ', emo: 'エモい', hiphop: 'ヒップホップ', jparty: 'パーティー' };
 
 export type ShowCmd =
   | { do: 'mood'; mood: ShowMood }
@@ -125,7 +182,19 @@ export type ShowCmd =
   // client 2026-12-09: the talk's settings sheet (your mini voice, the dials)
   | { do: 'voice' }
   // client 2026-12-09: the app's settings page (your data, deleting the account)
-  | { do: 'settings' };
+  | { do: 'settings' }
+  // client 2026-12-10 (バティはチャットでも). Words go only after 「送る」 is tapped (`ok`): Bati shows them first
+  | { do: 'say'; text: string; ok?: boolean }
+  /** turn the member's last line (mine), the other's last line (theirs) or the words said (given) into `lang`; the server fills `out` */
+  | { do: 'translate'; lang: ChatLang; from: 'mine' | 'theirs' | 'given'; text?: string; send: boolean; out?: string }
+  /** your works (and the ones kept in Bluena) of that kind / title, to pick and send */
+  | { do: 'send_work'; work?: ChatWorkKind; query?: string }
+  | { do: 'react'; reaction: ChatReaction }
+  /** the talk's BGM: the app's loop of a mood, a song by its title, or the song just sent here (`recent`) */
+  | { do: 'bgm'; on: boolean; mood?: BgmMood; query?: string; recent?: boolean }
+  | { do: 'keyboard' }
+  | { do: 'open_chat'; person: AssistPerson }
+  | { do: 'cancel' };
 
 export const AssistShowIn = z.object({
   kind: z.enum(['watch', 'play', 'sky', 'chat']),
@@ -134,6 +203,8 @@ export const AssistShowIn = z.object({
   can: z.array(z.enum(SHOW_DOS)).max(SHOW_DOS.length).default([]),
   /** the sky's place word (図書館 / シアター街 / 大陸 …) */
   place: z.string().max(20).optional(),
+  /** a talk: its last lines (yours / the other's) — what 「今言ったの英語にして」「これどういう意味？」 mean; never kept */
+  said: z.object({ mine: z.string().max(300).optional(), theirs: z.string().max(300).optional() }).optional(),
 });
 export type AssistShowIn = z.infer<typeof AssistShowIn>;
 
@@ -175,10 +246,102 @@ export function isSettingsAsk(text: string): boolean {
   return /(アプリ|あぷり)?の?(設定|せってい)(を)?(ひら|開|見|み)|^(設定|せってい)$|データ(を)?(うけと|受け取|ダウンロード|だうんろーど)|アカウント(を)?(けし|消し|けす|消す|削除|さくじょ)|退会|たいかい/u.test(t);
 }
 
+const SEND_VERB = /(送|おく)(って|っといて|っておいて|りたい|ってほしい|る)|伝えて|つたえて|返して|かえして|言っといて|いっといて/u;
+const QUOTED = /[「『"](.+?)[」』"]/u;
+const SAID_TAIL = /って(送|おく|伝|つた|返|かえ|言っ|いっ)/u;
+
+/**
+ * client 2026-12-10 (バティはチャットでも): a talk's plain requests — 「〇〇って送って」, 「今の英語にして送って」, 「あの曲送っといて」,
+ * 「拍手送って」, 「BGM流して」, 「キーボードにして」, 「やめる」 — as commands, else null. `t` is flattened (no spaces or
+ * marks), `raw` keeps the 「」 of words said.
+ */
+export function chatRuleCmd(t: string, raw: string): ShowCmd | null {
+  if (/^(やっぱり?)?(やめて|やめる|やめとく|いいや|キャンセル|なし|送らない|おくらない)$/u.test(t)) return { do: 'cancel' };
+  if (/(キーボード|きーぼーど)|文字で(打|う|書|か|送|おく|入力)|(タイプ|入力)(したい|する)/u.test(t)) return { do: 'keyboard' };
+  // the BGM before the sound (「音楽止めて」 is the BGM, not muting the talk)
+  const bgmWord = /(bgm|ビージーエム|びーじーえむ|バックミュージック|ばっくみゅーじっく|バックグラウンドミュージック|音楽|おんがく|ミュージック|みゅーじっく)/iu;
+  const songPlay = /(曲|きょく|うた|歌)(を)?(流|なが|かけ|再生|さいせい|止|とめ|消|けし)/u;
+  if (bgmWord.test(t) || songPlay.test(t) || (QUOTED.test(raw) && /(流して|ながして|かけて|再生して)$/u.test(t))) {
+    const play = /(流|なが|かけ|つけ|再生|さいせい|オン|on|ほしい|欲しい|聴きたい|ききたい)/iu.test(t);
+    if (!play && /(止|とめ|消|けし|けす|オフ|off|やめ|いらない|なし)/iu.test(t)) return { do: 'bgm', on: false };
+    if (play) {
+      const mood: BgmMood | undefined = /(アゲ|あげ|ノリノリ|のりのり|盛り上|もりあ|元気)/u.test(t)
+        ? 'ageage'
+        : /(エモ|えも|切な|せつな|泣)/u.test(t)
+          ? 'emo'
+          : /(ヒップホップ|ひっぷほっぷ|hiphop)/iu.test(t)
+            ? 'hiphop'
+            : /(パーティ|ぱーてぃ|お祭|まつり)/u.test(t)
+              ? 'jparty'
+              : /(チル|ちる|落ち着|おちつ|しっとり|静か|しずか|ゆったり|リラックス)/u.test(t)
+                ? 'chill'
+                : undefined;
+      const q = QUOTED.exec(raw)?.[1] ?? /^(.+?)(って|という|っていう)(曲|うた|歌)/u.exec(t)?.[1];
+      const recent = /(あの|この|さっきの|今の|いまの|送った|おくった|もらった)(曲|うた|歌)/u.test(t);
+      return { do: 'bgm', on: true, ...(mood ? { mood } : {}), ...(q ? { query: q.slice(0, 40) } : {}), ...(recent && !q ? { recent: true } : {}) };
+    }
+  }
+  // a translation: 「今の英語にして送って」「ありがとうを韓国語で送って」「これどういう意味？」「今の英語訳して」
+  const lang = langOf(t);
+  const means = /(どういう意味|どゆ意味|なんて意味|何て意味|意味(を)?(教|おし)|なんて(言って|いって|書いて|かいて)(る|ある))/u.test(t);
+  if (lang || means) {
+    const turn = /(訳|やく|翻訳|ほんやく|に(して|直|なお|変え|かえ)|で(送|おく|言|い|返|かえ|伝|つたえ|書|か))/u.test(t);
+    if (means || turn) {
+      const send = SEND_VERB.test(t);
+      const foreignSaid = !!lang && lang !== 'ja' && /^(今|いま|さっき|この|その)?の?(英語|韓国語|中国語|スペイン語|フランス語|ドイツ語|イタリア語|ポルトガル語|タイ語|ベトナム語|インドネシア語)(を|の|って)?(訳|やく|翻訳|ほんやく|意味|いみ|日本語)/u.test(t);
+      // 「これどういう意味？」「今の英語訳して」: the other's line, into Japanese, shown (never sent)
+      if ((means || foreignSaid) && !send) return { do: 'translate', lang: 'ja', from: 'theirs', send: false };
+      if (!lang) return null;
+      const given = QUOTED.exec(raw)?.[1] ?? /^(.+?)(って|を)/u.exec(t.replace(/^(今|いま|さっき)(言った|いった|送った|おくった|の)?(文章|文|こと|の|やつ|メッセージ|言葉|ことば)?(を)?/u, ''))?.[1];
+      const g = given && !/^(今|いま|さっき|これ|それ|この|その|私|わたし|僕|ぼく|俺|おれ)(の|が|言った|いった)?(こと|の|文|文章|メッセージ|やつ)?$/u.test(given) && !langOf(given) ? given.slice(0, 300) : null;
+      return { do: 'translate', lang, from: g ? 'given' : 'mine', ...(g ? { text: g } : {}), send };
+    }
+  }
+  // 「拍手送って」「爆笑して」「ハート送って」 (「好きって送って」 is words: the last rule)
+  if (!SAID_TAIL.test(t)) {
+    const r: ChatReaction | null = /(拍手|はくしゅ|パチパチ|ぱちぱち)(を)?(送|おく|して|しといて|ちょうだい)|^(拍手|はくしゅ)$/u.test(t)
+      ? 'clap'
+      : /(爆笑|ばくしょう)(を)?(送|おく|して|しといて)|^(爆笑|ばくしょう)$/u.test(t)
+        ? 'lol'
+        : /(びっくり|ビックリ|驚き|おどろき)(を)?(送|おく)/u.test(t)
+          ? 'wow'
+          : /(すき|好き|ハート|はーと|♡|いいね)(を)?(送|おく)/u.test(t)
+            ? 'love'
+            : null;
+    if (r) return { do: 'react', reaction: r };
+  }
+  // 「あの曲送っといて」「夏の夜って曲送って」「新しい絵送って」「作品送りたい」
+  const titled = /^(.+?)(って|という|っていう)(曲|うた|歌|絵|映像|動画|本|ゲーム|ラジオ|作品)/u.exec(t);
+  const rest = titled ? t.slice(titled[0].length) : t;
+  const work = workKindOf(t);
+  if ((work || /(作品|さくひん)/u.test(t)) && SEND_VERB.test(rest) && !SAID_TAIL.test(rest)) {
+    const q = QUOTED.exec(raw)?.[1] ?? titled?.[1];
+    return { do: 'send_work', ...(work ? { work } : {}), ...(q ? { query: q.slice(0, 40) } : {}) };
+  }
+  // 「おつかれって送って」「ありがとうって伝えて」
+  const said = /^(.+?)(って|と)(送って|おくって|送っといて|おくっといて|送っておいて|伝えて|つたえて|返して|かえして|言っといて|いっといて|言っておいて)$/u.exec(t);
+  if (said) {
+    const words = QUOTED.exec(raw)?.[1] ?? said[1];
+    if (words && !/^(今|いま|さっき|これ|それ)(の)?$/u.test(words)) return { do: 'say', text: words.slice(0, 300) };
+  }
+  return null;
+}
+
+/** words about to go into a talk, asked first: 「これで送る？」 〔送る〕〔やめる〕 */
+export function confirmSend(text: string): { act: BatiAct; say: string } {
+  return {
+    act: { kind: 'ask', choices: [{ label: '送る', act: { kind: 'show', cmd: { do: 'say', text, ok: true } } }, { label: 'やめる', act: { kind: 'show', cmd: { do: 'cancel' } } }] },
+    say: `「${text}」\nこれで送る？`,
+  };
+}
+
 /** a plain request inside a show that our own rules can answer (no model call): only what the show has */
 export function showRuleAct(text: string, show: Pick<AssistShowIn, 'can'> | null | undefined): BatiAct | null {
   if (!show) return null;
   const t = text.normalize('NFKC').trim().replace(/[\s、。！!？?]/g, '');
+  // a talk's own requests first (only what this talk has: a talk is the one place with 「やめる」)
+  const chat = show.can.includes('cancel') ? chatRuleCmd(t, text.normalize('NFKC').trim()) : null;
+  if (chat && show.can.includes(chat.do)) return { kind: 'show', cmd: chat };
   for (const [re, cmd] of SHOW_RULES) {
     const m = re.exec(t);
     if (!m) continue;
@@ -230,6 +393,24 @@ export function showLine(cmd: ShowCmd, o: { here?: AssistPlanet | null; nowPlayi
       return 'ミニ声と演出のせっていを開くね！';
     case 'settings':
       return '設定を開くね。';
+    case 'say':
+      return cmd.ok ? '送ったよ！' : `「${cmd.text}」って送る？`;
+    case 'translate':
+      if (cmd.out) return cmd.send ? `「${cmd.out}」\nこれで送る？` : cmd.lang === 'ja' ? `「${cmd.out}」って意味だよ。` : `${LANG_JA[cmd.lang]}だと「${cmd.out}」だよ。`;
+      return `${LANG_JA[cmd.lang]}にするね。`;
+    case 'send_work':
+      return cmd.query ? `「${cmd.query}」をさがすね。送るのをえらんでね！` : `送る${cmd.work ? CHAT_WORK_JA[cmd.work] : '作品'}をえらんでね！`;
+    case 'react':
+      return `${REACTION_JA[cmd.reaction]}を送ったよ！`;
+    case 'bgm':
+      if (!cmd.on) return 'BGMを止めたよ。';
+      return cmd.query ? `「${cmd.query}」をさがして流すね！` : cmd.recent ? 'さっきの曲をさがして流すね！' : cmd.mood ? `${BGM_MOOD_JA[cmd.mood]}なBGMを流すね！` : 'BGMを流すね！';
+    case 'keyboard':
+      return '文字で打てるようにしたよ！';
+    case 'open_chat':
+      return `${cmd.person.name}との会話を開くね！`;
+    case 'cancel':
+      return 'やめておくね。';
   }
 }
 
@@ -411,7 +592,10 @@ const BACK_WORDS = /^(戻って|もどって|戻る|もどる|戻して|もど�
 
 /** the planet a short request is only about (「すいせい」「火星行きたい」「かせーー」), else null */
 export function planetOnly(text: string): AssistPlanet | null {
-  const t = kataToHira(text.normalize('NFKC').trim()).replace(/[ー〜~\s。.！!]/g, '');
+  const t = kataToHira(text.normalize('NFKC').trim())
+    .replace(/[ー〜~\s。.！!、]/g, '')
+    // client 2026-12-10: 「今すぐ水星に行きたい」「ねえばてぃ、火星」 — the words before the planet say nothing about where
+    .replace(/^(ねえ|ねぇ|ばてぃ|今すぐ|いますぐ|すぐに|すぐ|ちょっと|やっぱり|やっぱ|あのさ|じゃあ)+/u, '');
   for (const [p, words] of PLANET_WORDS) {
     for (const w of words) {
       const k = kataToHira(w).replace(/ー/g, '');
@@ -484,7 +668,7 @@ export function ruleAct(text: string, ctx?: { here?: AssistPlanet | null; people
 export function callNamesPerson(raw: { name: string; input: unknown } | null): boolean {
   if (!raw) return false;
   const i = (raw.input ?? {}) as { person?: unknown; about?: unknown };
-  return (raw.name === 'go' && typeof i.person === 'string' && !!i.person) || raw.name === 'open_profile' || (raw.name === 'ask_back' && i.about === 'person');
+  return (raw.name === 'go' && typeof i.person === 'string' && !!i.person) || raw.name === 'open_profile' || (raw.name === 'ask_back' && i.about === 'person') || (raw.name === 'show' && (i as { do?: unknown }).do === 'open_chat');
 }
 
 // --- the model's pick → what the app does --------------------------------------------------------------------------
@@ -522,12 +706,24 @@ export const AssistCall = z.discriminatedUnion('name', [
       query: z.string().trim().max(40).optional(),
       /** gag / drama: the dial's level */
       fx: z.enum(CHAT_FX_LEVELS).optional(),
+      // client 2026-12-10: a talk's sending
+      text: z.string().trim().max(300).optional(),
+      lang: z.enum(CHAT_LANGS).optional(),
+      from: z.enum(['mine', 'theirs', 'given']).optional(),
+      send: z.boolean().optional(),
+      work: z.enum(CHAT_WORK_KINDS).optional(),
+      reaction: z.enum(CHAT_REACTIONS).optional(),
+      on: z.boolean().optional(),
+      bgm: z.enum(BGM_MOODS).optional(),
+      recent: z.boolean().optional(),
+      person: z.string().trim().max(80).optional(),
     }),
   }),
 ]);
 
 /** the model's show pick → a command, or null when it is incomplete (a mood without which mood…) */
-function showCmdOf(i: { do: ShowDo; mood?: ShowMood; time?: TimeOfDay; level?: ShowVolume; query?: string; fx?: ChatFxLevel }): ShowCmd | null {
+type ShowCallIn = Extract<z.infer<typeof AssistCall>, { name: 'show' }>['input'];
+function showCmdOf(i: ShowCallIn): ShowCmd | null {
   switch (i.do) {
     case 'mood':
       return i.mood ? { do: 'mood', mood: i.mood } : null;
@@ -540,8 +736,25 @@ function showCmdOf(i: { do: ShowDo; mood?: ShowMood; time?: TimeOfDay; level?: S
     case 'gag':
     case 'drama':
       return i.fx ? { do: i.do, level: i.fx } : null;
+    case 'say':
+      return i.text ? { do: 'say', text: i.text.slice(0, 300) } : null;
+    case 'translate': {
+      if (!i.lang) return null;
+      const from = i.from ?? (i.text ? 'given' : 'mine');
+      if (from === 'given' && !i.text) return null;
+      return { do: 'translate', lang: i.lang, from, ...(from === 'given' && i.text ? { text: i.text.slice(0, 300) } : {}), send: !!i.send };
+    }
+    case 'send_work':
+      return { do: 'send_work', ...(i.work ? { work: i.work } : {}), ...(i.query ? { query: i.query.slice(0, 40) } : {}) };
+    case 'react':
+      return i.reaction ? { do: 'react', reaction: i.reaction } : null;
+    case 'bgm':
+      return { do: 'bgm', on: i.on !== false, ...(i.bgm ? { mood: i.bgm } : {}), ...(i.query ? { query: i.query.slice(0, 40) } : {}), ...(i.recent ? { recent: true } : {}) };
+    // a person is found by resolveCall (among the people the member talks with)
+    case 'open_chat':
+      return null;
     default:
-      return { do: i.do };
+      return { do: i.do } as ShowCmd;
   }
 }
 export type AssistCall = z.infer<typeof AssistCall>;
@@ -595,6 +808,12 @@ export function resolveCall(raw: unknown, ctx: AssistCtx): BatiAct {
     case 'show': {
       // only inside a show, and only what that show has: never trusted as the model gave it
       const can = ctx.here.show?.can ?? [];
+      if (c.input.do === 'open_chat') {
+        if (!can.includes('open_chat') || !c.input.person) return { kind: 'cannot' };
+        // only the people the member talks with (their dachi): never a stranger's talk
+        const m = personOf(c.input.person, { ...ctx, people: ctx.people.filter((p) => p.rel === 'dachi') });
+        return actForMatch(m, (p) => ({ kind: 'show', cmd: { do: 'open_chat', person: person(p) } }));
+      }
       const cmd = showCmdOf(c.input);
       if (!cmd || !can.includes(cmd.do)) return { kind: 'cannot' };
       return { kind: 'show', cmd };
