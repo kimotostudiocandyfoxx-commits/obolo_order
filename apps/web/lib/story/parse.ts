@@ -60,7 +60,8 @@ export interface Issue {
 const SCENE_HEAD = /^###\s+([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-S\d+[a-z]?)\s*[｜|]\s*(.*)$/;
 /** a joint speaker (M-R458: OBOLON・KIMORIN「…」 — both say the line together): its names, else the one name */
 export function jointSpeakers(who: string): string[] {
-  return /^[A-Z][A-Z0-9⭐︎\uFE0F]{1,15}・[A-Z][A-Z0-9⭐︎\uFE0F]{1,15}$/.test(who) ? who.split('・') : [who];
+  // M-R458 (D07V): also ボスG・KIMORIN「…」 (KIMORIN dubs the gorillas word for word) and ボスG・ハットG・ロングG「…」 — 2 or 3 names, each with a latin letter (朝・KIMORIN is KIMORIN after a word)
+  return /^[^\s・]{0,15}[A-Z][^\s・]{0,15}(?:・[^\s・]{0,15}[A-Z][^\s・]{0,15}){1,2}$/.test(who) ? who.split('・') : [who];
 }
 
 export const SCENE_ID = /\b([A-Z]\d{2}-S\d{3}[a-z]?|L\d-[A-Z]+-S\d{3}[a-z]?)\b/;
@@ -156,10 +157,10 @@ function lineOf(raw: string, scene: string, n: { still: number; choice: number }
     const p = ps[i];
     if (p.t === 'txt') {
       // 「？？？」 (a voice not seen yet) is a name too, though 「？」 ends a sentence elsewhere
-      // two latin names joined by ・ say one line together (M-R458: OBOLON・KIMORIN「…」): one speaker key, split by
+      // two or three names joined by ・ say one line together (M-R458: OBOLON・KIMORIN「…」, ボスG・KIMORIN「…」): one speaker key, split by
       // jointSpeakers() where a name plate or a voice is needed
       // a name may carry two notes (M-R352: クロコパトラ（スクリーンの中）（扇子をひらいて）「…」): both are how it is said
-      const name = p.v.match(/^(.*?)(？？？|[A-Z][A-Z0-9⭐︎\uFE0F]{1,15}・[A-Z][A-Z0-9⭐︎\uFE0F]{1,15}|[^\s（）〔［「」『』→。、！？＝：・／]{1,16})(?:（([^）]{1,30})）)?(?:（([^）]{1,30})）)?$/);
+      const name = p.v.match(/^(.*?)(？？？|[^\s（）〔［「」『』→。、！？＝：・／]{0,15}[A-Z][^\s（）〔［「」『』→。、！？＝：・／]{0,15}(?:・[^\s（）〔［「」『』→。、！？＝：・／]{0,15}[A-Z][^\s（）〔［「」『』→。、！？＝：・／]{0,15}){1,2}|[^\s（）〔［「」『』→。、！？＝：・／]{1,16})(?:（([^）]{1,30})）)?(?:（([^）]{1,30})）)?$/);
       const nextQ = ps[i + 1]?.t === 'q';
       const nextBr = ps[i + 1]?.t === 'br';
       if (name && (nextQ || (nextBr && i === 0 && !name[1]))) {

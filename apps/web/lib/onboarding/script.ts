@@ -14,6 +14,11 @@ export type Speaker =
   | 'OBOLON'
   /** M-R458: both say the line at once (name plate with both names; both takes layered — lib/story/lineVoice) */
   | 'OBOLON・KIMORIN'
+  /** M-R458 (D07V-S002): KIMORIN dubs the gorillas word for word; the three say 「金星サーフィンだ。」 together */
+  | 'ボスG・KIMORIN'
+  | 'ロングG・KIMORIN'
+  | 'ハットG・KIMORIN'
+  | 'ボスG・ハットG・ロングG'
   | 'KIMORIN'
   | 'たこ焼きブラザー'
   | 'たこ焼きシスター'
@@ -607,7 +612,7 @@ export function speakerName(who: Speaker, v: StoryVars): string {
   if (who === 'バティ') return v.bati || 'バティ';
   if (who === 'KIMORIN' && v.kimorinStar) return 'KIMORIN⭐︎';
   if (who === '{inviter}') return inviterShown(v); // M-R407: MIKIE⭐︎DRILL
-  if (who === 'OBOLON・KIMORIN') return v.kimorinStar ? 'OBOLON・KIMORIN⭐︎' : who;
+  if (who.includes('・')) return who.split('・').map((w) => (w === 'KIMORIN' && v.kimorinStar ? 'KIMORIN⭐︎' : w)).join('・');
   return who;
 }
 

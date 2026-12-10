@@ -11,6 +11,7 @@ import { castLook, STORY_TALK_LOOKS } from '@/lib/talk/demoLooks';
 import { directLines, type DirectionOverride, type ViewsAvailable } from '@/lib/talk/direction';
 import { viewsOf } from '@/lib/story/views';
 import { storyWords } from '@/lib/story/subtitles';
+import { jointSpeakers } from '@/lib/story/parse';
 import { charSpec, haloOf } from './Stage';
 import type { Speaker, StoryVars } from '@/lib/onboarding/script';
 
@@ -188,7 +189,10 @@ export function storyPeople({
     const who = speakerOfSprite(s);
     if (who) add(talkId(who), s);
   }
-  const spoke = [...(sceneSpeakers ?? entries.flatMap((e) => (e.kind === 'them' && inScene(e) ? [e.who] : []))), ...(speaking ? [speaking] : [])];
+  // a joint line (M-R458: OBOLON・KIMORIN「…」, ボスG・KIMORIN「…」) puts each of its speakers in the row; no one pushes in
+  const spoke = [...(sceneSpeakers ?? entries.flatMap((e) => (e.kind === 'them' && inScene(e) ? [e.who] : []))), ...(speaking ? [speaking] : [])].flatMap(
+    (who) => jointSpeakers(who) as Speaker[],
+  );
   for (const who of spoke) {
     const id = talkId(who);
     if (sprites.has(id) || heard.includes(id)) continue;
@@ -214,7 +218,7 @@ export function storyPeople({
     people.push({ id, name: speakerName(who), look, color: t.line, tone: t, scale: scaleOf(sprite), poise: charSpec(sprite).poise, halo: haloOf(sprite), headAt: headOf(sprite), offstage: !look, views: viewsOf(sprite, id), ...(front.includes(id) ? {} : { back: true }) });
   }
   // heard only: 「？？？」, a speaker with no picture, and who spoke before this scene
-  for (const who of entries.flatMap((e) => (e.kind === 'them' ? [e.who] : []))) {
+  for (const who of entries.flatMap((e) => (e.kind === 'them' ? (jointSpeakers(e.who) as Speaker[]) : []))) {
     const id = talkId(who);
     if (people.some((p) => p.id === id)) continue;
     const t = toneFor(id);
