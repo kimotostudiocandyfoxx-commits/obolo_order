@@ -14,13 +14,13 @@ import { useDictation } from '@/lib/useDictation';
 import { bargeIn } from '@/lib/voice/barge';
 import { voiceToSend, type VoiceToSend } from '@/lib/dachi/voiceSend';
 import { MicGlyph, SendGlyph } from './HoldMic';
-import { MOON_MIC, MOON_SMALL, MoonMic, StopGlyph } from './MoonMic';
+import { MOON_MIC, MOON_SMALL, MoonMic, SigilMicGlyph, StopGlyph } from './MoonMic';
 import { SpokenVoice } from './SpokenVoice';
 
 /**
  * The ダチ talk's voice message — ONE big mic (client 2026-12-09: 「文字1個送るのにややこしすぎる」).
  *
- *  - tap the big mic (components/dachi/MoonMic.tsx, the Moon temple's moonstone in its engraved gold ring): it
+ *  - tap the big mic (components/dachi/MoonMic.tsx, the 魔方陣: a six-point star in a rune ring): it
  *    records; tap again: it stops. While it records the words appear, fast, in the glass panel above. Where they come
  *    from is lib/mic/liveWords.ts (client 2026-12-09: free wherever possible): the phone's own recogniser on Android /
  *    the desktop (iPhone / iPad: none live — the take's words fill the panel after the stop). The words go WITH the
@@ -261,7 +261,7 @@ function RecordedVoice({ onSend, disabled, left, right }: { onSend: (v: VoiceToS
           {!rec.recording && <div className="absolute left-1 top-1/2 -translate-y-1/2">{left}</div>}
           {right && !rec.recording && <div className="absolute right-1 top-1/2 -translate-y-1/2">{right}</div>}
           <MoonMic level={loud} active={rec.recording} disabled={disabled} onClick={toggle} label={rec.recording ? '録音をおわる' : '録音をはじめる'} testId="tap-mic">
-            {rec.recording ? <StopGlyph /> : <MicGlyph className="h-[46px] w-[46px]" />}
+            {rec.recording ? <StopGlyph /> : <SigilMicGlyph />}
           </MoonMic>
         </div>
         {note === null ? (
@@ -350,7 +350,7 @@ function AfterTake({
           </div>
           {mic.supported ? (
             <MoonMic level={mic.level} active={mic.listening} disabled={typing} onClick={mic.toggle} label={mic.listening ? '言い直しをおわる' : TAP_VOICE_WORDS.sayAgain} testId="caption-mic">
-              {mic.listening ? <StopGlyph /> : <MicGlyph className="h-[46px] w-[46px]" />}
+              {mic.listening ? <StopGlyph /> : <SigilMicGlyph />}
             </MoonMic>
           ) : (
             <span style={{ width: MIC + 36, height: MIC + 36 }} />

@@ -17,7 +17,7 @@ import { primeAudio } from '@/lib/onboarding/audio';
 import { miniSpecOf, useMiniPrefs } from '@/lib/voice/miniVoicePrefs';
 import { LOOK_ANIMAL_KEY } from '@obolo/shared';
 import { MicGlyph, SendGlyph } from './HoldMic';
-import { MOON_MIC, MOON_SMALL, MoonMic, StopGlyph } from './MoonMic';
+import { MOON_MIC, MOON_SMALL, MoonMic, SigilMicGlyph, StopGlyph } from './MoonMic';
 
 /**
  * The ダチ talk's voice message as the mini voice (client 2026-12-09: 「こっちの路線で行こう」; shared miniVoice.ts).
@@ -137,7 +137,7 @@ export function SpokenVoice({ onSpoken, disabled, left, right, idleText, maxLeng
           {!listening && <div className="absolute left-1 top-1/2 -translate-y-1/2">{left}</div>}
           {right && !listening && <div className="absolute right-1 top-1/2 -translate-y-1/2">{right}</div>}
           <MoonMic level={pulse} active={listening} disabled={disabled} onClick={toggle} label={listening ? '話しおわる' : '話しはじめる'} testId="tap-mic">
-            {listening ? <StopGlyph /> : <MicGlyph className="h-[46px] w-[46px]" />}
+            {listening ? <StopGlyph /> : <SigilMicGlyph />}
           </MoonMic>
         </div>
         <p className={`mt-2 min-h-[18px] px-2 text-center text-[12.5px] tracking-[0.06em] [text-shadow:0_1px_4px_#000] ${err ? 'text-rose-300' : 'text-[#d9dcf7]'}`} data-testid="tapvoice-note" role="status">
@@ -278,7 +278,7 @@ export function SpokenCard({
           </div>
           {mic.supported ? (
             <MoonMic level={mic.level} active={mic.listening} disabled={typing} onClick={mic.toggle} label={mic.listening ? '言い直しをおわる' : SPOKEN_WORDS.sayAgain} testId="caption-mic">
-              {mic.listening ? <StopGlyph /> : <MicGlyph className="h-[46px] w-[46px]" />}
+              {mic.listening ? <StopGlyph /> : <SigilMicGlyph />}
             </MoonMic>
           ) : (
             <span style={{ width: MOON_MIC + 36, height: MOON_MIC + 36 }} />
