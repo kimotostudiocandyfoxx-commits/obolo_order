@@ -5,12 +5,15 @@ import { speakerName } from '../onboarding/script';
 import { KIMORIN_STAR_FLAG, kimorinName, kimorinStarOf, kimorinStarOfMe } from './kimorinStar';
 
 describe('M-R351: KIMORIN gets his star from MIKIE⭐︎DRILL on day 6', () => {
-  it('「KIMORIN」 before the caption, 「KIMORIN⭐︎」 from it (the saved flag, or a later day)', () => {
+  it('M-R471: plain 「KIMORIN」 for the whole first trip, 「KIMORIN⭐︎」 once it is over (done or Obolo Order)', () => {
     expect(kimorinStarOf(3)).toBe(false);
-    expect(kimorinStarOf(6)).toBe(false);
-    expect(kimorinStarOf(6, { [`d6.${KIMORIN_STAR_FLAG}`]: 'true' })).toBe(true);
-    expect(kimorinStarOf(7)).toBe(true);
-    expect(kimorinStarOfMe({ journeyDay: 5, story: {} })).toBe(false);
+    expect(kimorinStarOf(6, { [`d6.${KIMORIN_STAR_FLAG}`]: 'true' })).toBe(false);
+    expect(kimorinStarOf(7)).toBe(false);
+    expect(kimorinStarOf(11)).toBe(false);
+    expect(kimorinStarOf(12)).toBe(true);
+    expect(kimorinStarOf(8, {}, true)).toBe(true);
+    expect(kimorinStarOfMe({ journeyDay: 9, story: {} })).toBe(false);
+    expect(kimorinStarOfMe({ journeyDay: 11, story: {}, orderedAt: '2026-12-10T00:00:00Z' })).toBe(true);
     expect(kimorinStarOfMe(null)).toBe(false);
     expect(kimorinName(false)).toBe('KIMORIN');
     expect(kimorinName(true)).toBe('KIMORIN⭐︎');

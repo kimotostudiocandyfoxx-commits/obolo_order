@@ -144,8 +144,8 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
         inviterMvHands,
         // {neo} is the display name, the name told on day 1 (M-R350: no NEO name is asked on the Moon any more)
         neo: me.displayName,
-        // M-R351: 「KIMORIN⭐︎」 from day 6's caption (MIKIE⭐︎DRILL names him), 「KIMORIN」 before
-        kimorinStar: kimorinStarOf(day, me.story),
+        // M-R471: plain 「KIMORIN」 for the whole first trip; 「KIMORIN⭐︎」 after it
+        kimorinStar: kimorinStarOf(day, me.story, !!me.orderedAt),
         kimorinRobe: day >= 3,
         mediaOk: !!me.mediaOk,
         bati: me.bati?.name ?? undefined,

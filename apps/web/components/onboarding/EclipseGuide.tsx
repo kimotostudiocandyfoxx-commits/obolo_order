@@ -71,7 +71,9 @@ export function EclipseReturn() {
         name: me.displayName,
         inviter: me.invitedByName ?? '',
         neo: me.displayName,
-        kimorinStar: true,
+        // M-R471: the eclipse is still the first trip — plain 「KIMORIN」 (in his red robe)
+        kimorinStar: false,
+        kimorinRobe: true,
         bati: me.bati?.name ?? undefined,
         batiImage: me.bati?.imageUrl ?? undefined,
         batiFood: me.bati?.food,

@@ -2,7 +2,6 @@
 
 import { L2Step } from '@/components/lap2/L2Step';
 import { BatiChat } from './BatiChat';
-import { KIMORIN_STAR_FLAG } from '@/lib/story/kimorinStar';
 import { MikieDrillMv } from '@/components/lap2/MikieDrillMv';
 import { MvPlayer } from '@/components/story/MvPlayer';
 import { MVS, mvImage, type MvId } from '@/lib/onboarding/mv';
@@ -559,9 +558,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   // what earlier days made, with today's pieces on top
   const todayMade = madeFrom(undefined, answers);
   v.made = { ...vars.made, ...Object.fromEntries(Object.entries(todayMade).filter(([, x]) => x !== undefined)) };
-  // KIMORIN is "KIMORIN⭐︎" from day 6's caption on (M-R351: MIKIE⭐︎DRILL names him; its 'set' step; a later day passes kimorinStar)
-  const starAt = steps.findIndex((s) => s.t === 'set' && s.key === KIMORIN_STAR_FLAG);
-  if (starAt >= 0 && i > starAt) v.kimorinStar = true;
+  // M-R471: no star from a caption mid-day any more — KIMORIN stays plain for the whole first trip (vars.kimorinStar decides)
   // the riddle book: seals known from earlier days + this day's
   const knownSeals = [...new Set([...(seals?.known ?? []), ...(answers.book ? DAY1_SEALS : []), ...Object.keys(answers).flatMap((k) => (/^seal\.\d$/.test(k) ? [Number(k.slice(5))] : []))])];
   const solvedSeals = [...new Set([...(seals?.solved ?? []), ...Object.keys(answers).flatMap((k) => (/^open\.\d$/.test(k) && SEALS[Number(k.slice(5))]?.answer ? [Number(k.slice(5))] : []))])];

@@ -110,8 +110,8 @@ export function storyHome(planet: StoryPlanet, place: StoryPlace, o: StoryCastIn
   const day = rosterDayOf(planet as HomePlanet);
   const sample = templateSample(planet as HomePlanet, now, { day, ordered: false });
   const k = KIMORIN_WORK[planet];
-  // his name tag: 「KIMORIN」 on days 3–5, 「KIMORIN⭐︎」 from Mars on (M-R351)
-  const kimorin = (rel: HomeWork['rel'], n = '') => withKimorinName(scripted(planet, KIMORIN.pic, `st-${planet}-kimorin${n}`, rel, k, now), day);
+  // his name tag: 「KIMORIN」 for the whole first trip (M-R471)
+  const kimorin = (rel: HomeWork['rel'], n = '') => withKimorinName(scripted(planet, KIMORIN.pic, `st-${planet}-kimorin${n}`, rel, k, now), false);
   /** one work each of the day's oshi, in the roster's order (their own) */
   const oshi = (skip: string[] = []) => castAround(planet as HomePlanet, { day, ordered: false }, now - 2 * 3600_000).filter((w) => w.rel === 'oshi' && !skip.includes(w.author.name));
   // M-R411: on Mars MISAKO⭐︎ comes first with her new MV (D07-S003, her UFO glows; she is not in the roster until her art is made)

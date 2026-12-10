@@ -4,7 +4,7 @@ import saturnMore from './castSaturnMore.json';
 import songsMore from './castSongsMore.json';
 import { dachiOf, KIMORIN, MIKIE, oshiOn, ROSTER_FIRST_DAY, ROSTER_LAST_DAY, type RosterPerson } from './roster';
 import { MIKIE_DRILL_MV } from '../onboarding/lap2/mars';
-import { kimorinName, KIMORIN_STAR_DAY } from '../story/kimorinStar';
+import { kimorinName } from '../story/kimorinStar';
 
 /**
  * The works of the homes' cast on all eight planets (story M-R344, handoff planets-08 chapters 3 and 6): the seven
@@ -305,16 +305,16 @@ export function castAround(planet: HomePlanet, o: CastDay, before = Date.now()):
     // Saturn: every line of theirs (client 2026-12-01 — the Sushimon have several), the rest one work each
     // Mercury (client 2026-12-05): their further songs too
     const ws = planet === 'saturn' ? castSaturnWorks(x.cast, x.rel, at) : planet === 'mercury' ? castMercuryWorks(x.cast, x.rel, at) : [castWork(planet, x.cast, x.rel, at)];
-    return ws.map((w) => withKimorinName(w, o.day));
+    return ws.map((w) => withKimorinName(w, o.ordered));
   });
 }
 
 /**
- * M-R351: KIMORIN's name tag reads 「KIMORIN」 until his star (day 6, MIKIE⭐︎DRILL names him): on a roster day before it
- * (days 3–5 finished) his work carries the plain name.
+ * M-R471: KIMORIN's name tag reads 「KIMORIN」 for the whole first trip (no star on day 6 any more); 「KIMORIN⭐︎」 once the
+ * member is past it (`star`: an Obolo Order).
  */
-export function withKimorinName(w: HomeWork, rosterDay: number): HomeWork {
-  if (w.author.id !== castAuthorId(KIMORIN.pic) || rosterDay >= KIMORIN_STAR_DAY) return w;
+export function withKimorinName(w: HomeWork, star: boolean): HomeWork {
+  if (w.author.id !== castAuthorId(KIMORIN.pic) || star) return w;
   return { ...w, author: { ...w.author, name: kimorinName(false) } };
 }
 

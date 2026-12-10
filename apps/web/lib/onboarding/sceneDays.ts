@@ -6,6 +6,9 @@
  * Order) and day 11 = D08 (Earth → the Sun) with M-END (the end, after the Eclipse). SYS-* scenes are not on a day (null).
  */
 export function SCENE_DAY(id: string): number | null {
+  // M-R460 (decision C): M-FAST (the fast-forward through Pluto, Neptune, Uranus and the 10th night) is day 8; the three
+  // planets' own scenes (M-PLUTO / M-NEPTUNE / M-URANUS) are their first visits after joining, numbered 8–10 as before
+  if (/^M-FAST-/.test(id)) return 8;
   const outer = id.match(/^M-(PLUTO|NEPTUNE|URANUS|END)-/);
   if (outer) return { PLUTO: 8, NEPTUNE: 9, URANUS: 10, END: 11 }[outer[1] as 'PLUTO' | 'NEPTUNE' | 'URANUS' | 'END'];
   const m = id.match(/^D(\d\d)(V?)-/);

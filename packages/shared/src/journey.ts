@@ -18,8 +18,15 @@ import type { PlanetId } from './planets';
  * finished paid or not; after it the visitor is an ORDER (`orderedAt` set) or a resident (not set).
  */
 export const JOURNEY_LAST_DAY = 10;
-/** Days that exist in the numbering but are not played (none since the seven-day journey). */
-export const SKIPPED_DAYS: readonly number[] = [];
+/**
+ * Days that exist in the numbering but are not played on the first trip. Decision C (story 2026-12-10, M-R460/M-R461):
+ * day 8 is the fast-forward through Pluto, Neptune and Uranus (M-FAST); finishing it goes straight on to the Sun day
+ * (JOURNEY_PAYMENT). Days 9 and 10 stay in the numbering — the three planets' own scenes are played on their first visit
+ * after joining — so an account already on day 9 or 10 when this shipped plays it out and then goes to 11.
+ */
+export const SKIPPED_DAYS: readonly number[] = [9, 10];
+/** the planets the fast-forward of day 8 (M-FAST) passes through: they count as visited once it is done */
+export const FAST_FORWARD_PLANETS = ['pluto', 'neptune', 'uranus'] as const;
 export function nextJourneyDay(day: number): number {
   let d = day + 1;
   while (SKIPPED_DAYS.includes(d)) d++;
@@ -31,7 +38,8 @@ export function nextJourneyDay(day: number): number {
  * day 10) — for everyone, an Obolo Order or not. (Before: members only, Uranus with ORDER and Neptune / Pluto 2 / 3
  * weeks after it.) Anyone past those days — every account whose journey is done — has all three open.
  */
-export const PLANET_OPEN_DAY: Readonly<Partial<Record<string, number>>> = { pluto: 8, neptune: 9, uranus: 10 };
+// decision C (M-R460): the fast-forward of day 8 passes all three — they open together on day 8
+export const PLANET_OPEN_DAY: Readonly<Partial<Record<string, number>>> = { pluto: 8, neptune: 8, uranus: 8 };
 /** the journey day a planet opens on (undefined: open from the start) */
 export function planetOpenDay(planet: string): number | undefined {
   return PLANET_OPEN_DAY[planet];
@@ -83,9 +91,9 @@ export const NO_INVITER_NAME_MR402 = 'ミサコ・ハードトランス';
 export function isRealInviterName(n: string | null | undefined): n is string {
   return !!n && n !== '…' && n !== NO_INVITER_NAME && n !== NO_INVITER_NAME_MR402;
 }
-// M-R415 / M-R418 (story 2026-12-08): the real breaks are only two — the end of day 3 (D04-S007) and of day 6 (D07-S007);
-// the end of day 7 (Venus, D07V-S004) is skippable again
-export const NO_SKIP_INTO_DAYS: readonly number[] = [4, 7];
+// M-R423 (story 2026-12-10): every wait after a day can be skipped (before: M-R415 / M-R418 kept the ends of days 3 and 6).
+// The fast-forward itself (M-FAST-S002) is not skippable, but that is a scene, not a wait.
+export const NO_SKIP_INTO_DAYS: readonly number[] = [];
 
 /**
  * M-R366 (client 2026-11-30): day 3 shows its 24-hour countdown 「新しい惑星まで」 in the story itself (D04-S007, after
@@ -145,7 +153,9 @@ export const JOURNEY: readonly JourneyDayMeta[] = [
   { day: 6, planet: 'mars', guides: ['KIMORIN', 'ヒポキン'], title: '火星へ', beats: ['火星に行く', '未来都市でヒポキンに出会う', '火星（映像の惑星）で遊ぶ'] },
   { day: 7, planet: 'venus', guides: ['KIMORIN', 'ボスG', 'ハットG', 'ロングG'], title: '金星へ', beats: ['金星に行く', 'ボスGたちに出会う', 'かんたんDJで自分の曲を回す', '〔🎤 見せる〕でダチに届ける'] },
   // M-R341: the three outer planets, before becoming Obolo Order
-  { day: 8, planet: 'pluto', guides: ['KIMORIN', 'クロコパトラ'], title: '冥王星へ', beats: ['冥王星に行く', 'クロコパトラに出会う', '月の工房でお話を書く', '〔公開する〕で空に灯す'] },
+  // M-R460 (decision C): day 8 is the fast-forward through the three outer planets (M-FAST); 9 and 10 are not played on
+  // the first trip (SKIPPED_DAYS) — their rows below are the first visits after joining
+  { day: 8, planet: 'pluto', guides: ['KIMORIN'], title: '冥王星・海王星・天王星（早送り）', beats: ['冥王星、はい。', '早送りで3つの星をまわる', '10日目の夜、Bluenaの光でMONBANを見る'] },
   { day: 9, planet: 'neptune', guides: ['KIMORIN', 'オニモンク'], title: '海王星へ', beats: ['海王星に行く', 'オニモンクに出会う', '貝の館のゲームを3つさわる', '月の工房でゲームを作る'] },
   { day: 10, planet: 'uranus', guides: ['KIMORIN', 'MONBAN'], title: '天王星へ', beats: ['天王星に行く', 'MONBANに出会う', '月の工房でグッズを作ってお店に並べる', 'obolo商店を見る（本物の注文はObolo Orderになってから）'] },
 ];

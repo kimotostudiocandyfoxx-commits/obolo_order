@@ -32,7 +32,7 @@ function storyNameLines(): string[] {
 describe('M-R357: OBOLON says the name — which lines read naturally without it', () => {
   it('lists every OBOLON {name} line of the story, and no other', () => {
     const story = storyNameLines();
-    expect(story.length).toBeGreaterThan(26); // M-R415–M-R416: SYS-S003 and the long money talk are gone
+    expect(story.length).toBeGreaterThan(20); // M-R415–M-R416: SYS-S003 and the long money talk are gone; M-R472–M-R491: 22
     expect(story.filter((t) => !obolonNameLine(t))).toEqual([]);
     expect(OBOLON_NAME_LINES.map((l) => l.text).filter((t) => !story.includes(t))).toEqual([]);
     expect(new Set(OBOLON_NAME_LINES.map((l) => l.text)).size).toBe(OBOLON_NAME_LINES.length);
