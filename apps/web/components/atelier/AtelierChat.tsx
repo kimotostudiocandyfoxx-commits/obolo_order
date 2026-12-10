@@ -525,7 +525,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     const text = extra?.lead ? tline(extra.lead[0], extra.lead[1]) : before && v.respelled && kind === 'song' && genreNow ? tline(SONG_LINES.styleRespell, { genre: genreNow }) : tline(before ? MOON_LINES.replan : twoPart ? SONG_LINES.songPlan : MOON_LINES.plan);
     const fid = before && floatingRef.current ? floatingRef.current.id : id;
     setMsgs((m) => [...m, { id, who: 'bati', text, plan: { kind, tags: plan.tags, price, have } }]);
-    setFloating((f) => ({ id: fid, kind, look: spellLookFor(kind), tags: plan.tags, removed: before ? plan.removed : [], price, have, from: extra?.from, lyrics: twoPart && before && f?.lyrics ? f.lyrics : undefined, ...(prem ? { gold: true } : {}) }));
+    setFloating((f) => ({ id: fid, kind, look: spellLookFor(kind), tags: plan.tags, removed: before ? plan.removed : [], price, have, from: extra?.from, lyrics: twoPart && before && f?.lyrics ? f.lyrics : undefined, ...(prem ? { gold: true } : {}), subject: [me?.displayName, me?.bati?.food].filter((x): x is string => !!x), ...(onFirstTrip(me) ? { hideMana: true } : {}) }));
     hinted.current.clear();
     // a redo is asked with the change's own words (the card's words carry over); a new one with the spell's
     const ask: PlanAsk = { id, plan, prompt: craft ? (before ? `${before.prompt}、${said}` : said) : prev ? (before ? `${before.prompt}、${styleSaid}` : styleSaid) : plan.words, prev, opts, price };
