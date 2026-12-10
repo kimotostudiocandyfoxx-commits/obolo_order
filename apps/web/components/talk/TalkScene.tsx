@@ -20,6 +20,7 @@ import { playClip, stopClip, type Clip } from '@/lib/voice/webVoice';
 import { miniVoiceOf, playMiniVoice } from '@/lib/voice/miniVoice';
 import { zoomSpots } from '@/lib/talk/speakerZoom';
 import { freshPush, planPush, pushAt, pushFrame, PUSH, type PushMemory, type PushShot } from '@/lib/talk/speakerPush';
+import { arcNudge, camCss, camSpeed, driftK, REST, restCam, settled, snapCam, speedBlur, stepCam, zoomAbout, type Cam, type CamMotion, type CamState } from '@/lib/talk/camRig';
 import { useHeads } from '@/lib/talk/figureBox';
 import { floorPlaceY } from '@/lib/talk/placeFloor';
 import { ChatLyric, useTalkLite } from './ChatLyric';
@@ -1663,7 +1664,6 @@ export function TalkScene({
   // client 2026-12-10: the speaker push's frame now (lib/talk/speakerPush.ts) — whom (the speaker, a listener's reaction
   // first, a cutaway mid-line), how big, framed under the words. Written as translate + scale about the stage's corner, so
   // a new target never makes the picture jump (the origin never changes)
-  const pushPrevSeg = useRef('');
   const pushLastOut = useRef(600);
   const pushView = (() => {
     if (!push || directed) return null;
@@ -1679,27 +1679,23 @@ export function TalkScene({
     const fig = m ? { top: m.top, neck: m.neck, b: m.b, dx: (m.headCx - 0.5) * figH * m.aspect } : null;
     const f = pushFrame({ w, h, stageTop, stageH, wordsBottom: h - bubbleBottom, x: sp.x, bottom: sp.bottom, boxH: sp.h, scale: p.scale, headAt, fig }, a.size, { reach: push.shot.reach, dx: a.dx, max: reduced ? PUSH.reducedMax : undefined });
     const seg = `${push.key}:${a.key}`;
-    const prev = pushPrevSeg.current;
     const st = push.shot;
-    // a hard cut into and out of a cutaway; the push itself by its style; a reframe glides
-    const transition = /:c\d+$/.test(prev) || a.cutaway
-      ? 'transform 0ms'
-      : a.key === 'from'
-        ? 'transform 260ms cubic-bezier(.3,.7,.2,1)'
-        : a.key === 'in'
-          ? st.style === 'whip'
-            ? `transform ${st.inMs}ms cubic-bezier(.55,0,.25,1)`
-            : st.overshoot
-              ? `transform ${st.inMs}ms cubic-bezier(.2,1.32,.42,1)`
-              : `transform ${st.inMs}ms cubic-bezier(.3,.8,.3,1)`
-          : 'transform 780ms cubic-bezier(.45,0,.25,1)';
+    // round 2: how the one camera (lib/talk/camRig.ts) moves there — a cut into and out of a cutaway (the rig snaps,
+    // with a short blur); the push itself by its style (springy when it overshoots); a reframe glides. Every move starts
+    // from where the picture is now and keeps its speed: there is no transition to restart.
+    const motion: CamMotion = a.key === 'from'
+      ? { ms: 300, bounce: 0 }
+      : a.key === 'in'
+        ? st.style === 'whip'
+          ? { ms: st.inMs + 40, bounce: 0 }
+          : st.overshoot
+            ? { ms: Math.round(st.inMs * 1.35), bounce: 0.28 }
+            : { ms: Math.round(st.inMs * 1.2), bounce: 0 }
+        : { ms: 820, bounce: 0 };
     pushLastOut.current = st.outMs;
     const faceY = m ? stageH - sp.bottom - figH + figH * (m.top + m.neck) / 2 : f.oy + sp.h * 0.16;
-    return { T: { x: f.ox * (1 - f.s) + f.tx, y: f.oy * (1 - f.s) + f.ty }, s: f.s, a, seg, transition, face: { x: f.ox, y: faceY }, head: { x: f.ox, y: f.oy } };
+    return { T: { x: f.ox * (1 - f.s) + f.tx, y: f.oy * (1 - f.s) + f.ty }, s: f.s, a, seg, motion, face: { x: f.ox, y: faceY }, head: { x: f.ox, y: f.oy } };
   })();
-  useEffect(() => {
-    pushPrevSeg.current = pushView?.seg ?? '';
-  });
   const liveCam = (() => {
     const f = cam ? faceAt(cam) : null;
     if (!cam || !f || directed || pushCam) return { s: 1, tx: 0 };
@@ -1740,6 +1736,100 @@ export function TalkScene({
     const tx = Math.max(w - 1.04 * w * ps - fx * (1 - ps), Math.min(0.04 * w * ps - fx * (1 - ps), (w / 2 - fx) * 0.18));
     return { x: fx * (1 - ps) + tx, y: fy * (1 - ps), s: ps };
   })();
+  // round 2 (「ところどころ動きと動きが途切れてたり」): the one camera. The push above only says where the frame should be;
+  // a spring (lib/talk/camRig.ts) moves the people and the place there once per frame, always from where they are now,
+  // keeping their speed when the aim changes mid-move. The slow drift and an arc's swing ride on its aim (never as
+  // keyframes that start off to the side), and a cutaway is the only jump — a cut, with a short blur.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const placeRef = useRef<HTMLDivElement>(null);
+  type CamGoal = {
+    stage: Cam;
+    place: Cam;
+    face: { x: number; y: number } | null;
+    motion: CamMotion;
+    /** a cutaway's segment ('' = none; null = keep: a pull-back never cuts) */
+    cut: string | null;
+    /** a whip's push (its key): the swish is a deliberate cut too, so it gets the same short blur */
+    whip: string | null;
+    drift: { k: number; start: number; dur: number } | null;
+    arc: { dir: number; start: number; ms: number } | null;
+    w: number;
+    box: { w: number; h: number };
+    /** the short blur on a cut (not with reduced motion) */
+    cutBlur: boolean;
+    /** the motion blur on a fast push (not on the lite tier: a filter on the whole stage, every frame of the move) */
+    speedBlur: boolean;
+  };
+  const camGoal = useRef<CamGoal | null>(null);
+  camGoal.current =
+    pushView && push
+      ? {
+          stage: { x: pushView.T.x, y: pushView.T.y, s: pushView.s },
+          place: pushPlace ?? REST,
+          face: pushView.face,
+          motion: pushView.motion,
+          cut: pushView.a.cutaway ? pushView.seg : '',
+          whip: push.shot.style === 'whip' && pushView.a.key === 'in' ? push.key : null,
+          drift: !reduced && pushView.a.on === push.shot.on && push.shot.drift !== 1 ? { k: push.shot.drift, start: push.start, dur: Math.max(600, pushCur.current?.dur ?? 3000) } : null,
+          arc: !reduced && push.shot.arc && pushView.a.key === 'in' ? { dir: push.shot.arc, start: push.start + (push.shot.from ? push.shot.fromMs : 0), ms: push.shot.inMs + 200 } : null,
+          w,
+          box: { w, h: stageH },
+          cutBlur: !reduced,
+          speedBlur: !reduced && !talkLite,
+        }
+      : { stage: REST, place: REST, face: null, motion: { ms: pushLastOut.current + 160, bounce: 0 }, cut: null, whip: null, drift: null, arc: null, w, box: { w, h: stageH }, cutBlur: !reduced, speedBlur: !reduced && !talkLite };
+  useEffect(() => {
+    if (!pushCam) return;
+    let raf = 0;
+    let last = 0;
+    let cam: CamState = restCam();
+    let place: CamState = restCam();
+    let lastCut = '';
+    let lastWhip: string | null = null;
+    let pulse = 0;
+    const out = { stage: '', place: '', blur: '' };
+    const tick = (t: number) => {
+      // (capped: after a stall the move carries on from where it was — it never leaps to catch up)
+      const dt = last ? Math.min(34, t - last) : 16;
+      last = t;
+      const g = camGoal.current;
+      if (g) {
+        const at = Date.now();
+        let to = g.stage;
+        if (g.drift && g.face) to = zoomAbout(to, g.face, driftK(g.drift.k, at - g.drift.start, g.drift.dur));
+        if (g.arc) to = { ...to, x: to.x + arcNudge(g.arc.dir, at - g.arc.start, g.arc.ms, g.w) };
+        if (g.cut != null && g.cut !== lastCut) {
+          // into, between or out of a cutaway: the one deliberate jump
+          cam = snapCam(to);
+          place = snapCam(g.place);
+          pulse = g.cutBlur ? 1 : 0;
+          lastCut = g.cut;
+        } else {
+          cam = settled(cam, to) ? snapCam(to) : stepCam(cam, to, dt, g.motion);
+          place = settled(place, g.place) ? snapCam(g.place) : stepCam(place, g.place, dt, { ms: g.motion.ms + 220, bounce: 0 });
+        }
+        if (g.whip && g.whip !== lastWhip && g.cutBlur) pulse = 1;
+        lastWhip = g.whip;
+        pulse = Math.max(0, pulse - dt / 180);
+        const b = Math.max(pulse * 3, g.speedBlur ? speedBlur(camSpeed(cam, g.box)) : 0);
+        const css = { stage: camCss(cam), place: camCss(place), blur: b > 0.2 ? `blur(${b.toFixed(1)}px)` : '' };
+        const el = stageRef.current;
+        if (el && css.stage !== out.stage) el.style.transform = out.stage = css.stage;
+        if (el && css.blur !== out.blur) el.style.filter = out.blur = css.blur;
+        const pl = placeRef.current;
+        if (pl && css.place !== out.place) pl.style.transform = out.place = css.place;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      for (const el of [stageRef.current, placeRef.current]) if (el) {
+        el.style.transform = '';
+        el.style.filter = '';
+      }
+    };
+  }, [pushCam]);
   const placeCam = (() => {
     const ps = 1 + (liveCam.s - 1) * 0.7;
     const ox = camO.x;
@@ -1803,31 +1893,30 @@ export function TalkScene({
     </button>
   );
   const ease = 'cubic-bezier(.33,.1,.2,1)';
-  // the push's own motion inside the frame: the motion-blur feel, an arc's swing, a whip, the dutch angle, and the slow
-  // drift while the line plays (the director's punch / shake still lands on top)
-  const pushOrigin = useRef('50% 40%');
+  // the push's own accents inside the frame: a whip's slide (a deliberate cut, blurred), the director's punch / shake,
+  // and the dutch angle. Round 2: the drift, the arc and the push blur moved into the one camera (they used to jump: the
+  // origin here followed each new speaker's face while still scaled, the arc began 8% to the side, and the list was
+  // rebuilt every render, restarting keyframes mid-move). The origin is fixed, and the accents are chosen once per push.
+  const pushAnims = useRef<{ key: string; v: string | undefined }>({ key: '', v: undefined });
   const pushInner = ((): CSSProperties => {
     const pv = pushView;
     const st = push?.shot;
-    const alt = (push?.n ?? 0) % 2 ? 'A' : 'B';
     const on = !!pv && !!st && pv.a.key !== 'from';
-    if (pv) pushOrigin.current = `${pv.face.x.toFixed(0)}px ${pv.face.y.toFixed(0)}px`;
-    const anims =
-      on && st
-        ? [
-            st.blur && st.style !== 'whip' ? `talk-pushblur${alt} ${st.inMs + 120}ms ease-out` : null,
-            st.arc ? `talk-parc${st.arc > 0 ? 'R' : 'L'}${alt} ${st.inMs + 160}ms cubic-bezier(.3,.7,.3,1)` : null,
-            st.whip ? `talk-whip${st.whip > 0 ? 'R' : 'L'}${alt} .3s cubic-bezier(.3,.8,.3,1)` : null,
-            speechCut && (speechCut.cam === 'punch' || speechCut.cam === 'shake') ? `talk-dirshake${cutAlt} .36s ${(st.inMs / 1000 + 0.05).toFixed(2)}s ease-in-out` : null,
-          ].filter(Boolean)
-        : [];
+    if (!push || !st) pushAnims.current = { key: '', v: undefined };
+    else if (on && pushAnims.current.key !== push.key) {
+      const alt = push.n % 2 ? 'A' : 'B';
+      const v = [
+        st.whip ? `talk-whip${st.whip > 0 ? 'R' : 'L'}${alt} .3s cubic-bezier(.3,.8,.3,1)` : null,
+        speechCut && (speechCut.cam === 'punch' || speechCut.cam === 'shake') ? `talk-dirshake${cutAlt} .36s ${(st.inMs / 1000 + 0.05).toFixed(2)}s ease-in-out` : null,
+      ].filter(Boolean);
+      pushAnims.current = { key: push.key, v: v.join(', ') || undefined };
+    }
     const tilt = on && st && pv.a.on === st.on ? st.tilt : 0;
     return {
-      transformOrigin: pushOrigin.current,
-      animation: anims.join(', ') || undefined,
+      transformOrigin: '50% 45%',
+      animation: pushAnims.current.v,
       rotate: `${tilt}deg`,
-      scale: pv && st ? String(st.drift) : '1',
-      transition: `rotate ${st?.inMs ?? 400}ms cubic-bezier(.2,1.2,.4,1), scale ${pv ? `${Math.max(600, pushCur.current?.dur ?? 3000)}ms linear` : `${pushLastOut.current}ms cubic-bezier(.4,0,.2,1)`}`,
+      transition: `rotate ${tilt ? (st?.inMs ?? 400) + 200 : 700}ms cubic-bezier(.3,.7,.3,1)`,
     };
   })();
 
@@ -1862,7 +1951,7 @@ export function TalkScene({
       {pushCam && <style>{PUSH_CSS}</style>}
       {/* the place, drifting very slowly behind the two; the camera moves it a little less than them (parallax) */}
       {place && (
-        <div className="pointer-events-none absolute inset-0" style={pushCam ? { transformOrigin: '0 0', transform: pushPlace ? `translate(${pushPlace.x.toFixed(1)}px, ${pushPlace.y.toFixed(1)}px) scale(${pushPlace.s.toFixed(3)})` : 'translate(0px, 0px) scale(1)', transition: pushView ? pushView.transition.replace(/^transform (\d+)ms/, (_, ms) => `transform ${Math.max(Number(ms), 420)}ms`) : `transform ${pushLastOut.current + 200}ms ${ease}` } : { transformOrigin: `${camO.x}px ${placeCam.oy}px`, transform: liveCam.s !== 1 ? `translateX(${placeCam.tx.toFixed(1)}px) scale(${placeCam.s.toFixed(3)})` : undefined, transition: `transform 1.1s ${ease}` }}>
+        <div className="pointer-events-none absolute inset-0" ref={placeRef} style={pushCam ? { transformOrigin: '0 0', willChange: 'transform' } : { transformOrigin: `${camO.x}px ${placeCam.oy}px`, transform: liveCam.s !== 1 ? `translateX(${placeCam.tx.toFixed(1)}px) scale(${placeCam.s.toFixed(3)})` : undefined, transition: `transform 1.1s ${ease}` }}>
           <div className="absolute inset-[-4%_-4%_0]" style={{ animation: reduced ? undefined : 'talk-drift 60s ease-in-out infinite alternate' }}>
             {/* client 2026-12-09: the camera leaning in toward the bowl while a work is waited for (placePush) */}
             <div className="absolute inset-0" data-place-push={pushK !== 1 ? pushK : undefined} style={{ transformOrigin: cover && placePush ? `${(cover.ox + placePush.u * cover.dw).toFixed(1)}px ${(cover.oy + placePush.v * cover.dh).toFixed(1)}px` : undefined, transform: pushK !== 1 ? `scale(${pushK})` : undefined, transition: `transform 1.6s cubic-bezier(.4,0,.2,1)` }}>
@@ -2023,7 +2112,22 @@ export function TalkScene({
 
       {/* the people, side by side (you at the right), standing low; the camera moves in toward the one speaking (the
           directed scene: the line's shot — framed on a face, cut or moved — and a slow drift inside it) */}
+      {/* round 2: the mood's sky tint and the god rays sit behind the people (never a haze over the faces or the words) */}
+      {anyCut && (
+        <CineFx
+          part="back"
+          grade={cineGrade}
+          tier={cineTier}
+          rays={!!cineCut && raysFor({ grade: cineGrade.id, peak: cineCut.cut.peak, level: lastLevel })}
+          flare={false}
+          x={cineX}
+          headY={cineHeadY}
+          k={cineCut?.key ?? 'none'}
+          reduced={reduced}
+        />
+      )}
       <div
+        ref={stageRef}
         className="pointer-events-none absolute inset-x-0 z-[6]"
         style={{
           bottom: dockH,
@@ -2031,11 +2135,8 @@ export function TalkScene({
           ...(directed
             ? { transformOrigin: `${frame.ox}px ${frame.oy}px`, transform: `${frame.turn ? `perspective(1100px) rotateY(${frame.turn}deg) ` : ''}translateX(${frame.tx}px) scale(${frame.s})`, transition: `transform ${frame.ms}ms cubic-bezier(.2,.75,.25,1), bottom .4s ease` }
             : pushCam
-              ? {
-                  transformOrigin: '0 0',
-                  transform: pushView ? `translate(${pushView.T.x.toFixed(1)}px, ${pushView.T.y.toFixed(1)}px) scale(${pushView.s.toFixed(3)})` : 'translate(0px, 0px) scale(1)',
-                  transition: `${pushView ? pushView.transition : `transform ${pushLastOut.current}ms cubic-bezier(.4,0,.2,1)`}, bottom .4s ease`,
-                }
+              ? // (the transform and the motion blur are written by the one camera, once per frame)
+                { transformOrigin: '0 0', transition: 'bottom .4s ease' }
               : {
                   transformOrigin: `${camO.x}px ${camO.y}px`,
                   transform: liveCam.s !== 1 ? `translateX(${liveCam.tx.toFixed(1)}px) scale(${liveCam.s.toFixed(3)})` : undefined,
@@ -2047,6 +2148,7 @@ export function TalkScene({
         data-push-on={pushView ? pushView.a.on : undefined}
         data-talking={pushCam ? (talkingId ?? '') : undefined}
         data-push-seg={pushView ? `${push?.shot.style}:${pushView.a.key}` : undefined}
+        data-push-face={pushView ? `${pushView.face.x.toFixed(0)},${pushView.face.y.toFixed(0)}` : undefined}
       >
         <div
           key={directed ? shotKey : 'still'}
@@ -2214,9 +2316,10 @@ export function TalkScene({
       {/* client 2026-12-09 (映像の質をもう一段上げる): the film layer — grade, light, lens — over the people, under the words */}
       {anyCut && (
         <CineFx
+          part="front"
           grade={cineGrade}
           tier={cineTier}
-          rays={!!cineCut && raysFor({ grade: cineGrade.id, peak: cineCut.cut.peak, level: lastLevel })}
+          rays={false}
           flare={!!cineCut && !!speech && flareFor({ peak: cineCut.cut.peak, grade: cineGrade.id, level: lastLevel })}
           x={cineX}
           headY={cineHeadY}
@@ -2948,10 +3051,4 @@ const MANGA_CSS = `
 `;
 
 /** client 2026-12-10: the speaker push's motion (lib/talk/speakerPush.ts) */
-const PUSH_CSS = `@keyframes talk-pushblurA{0%{filter:blur(0)}30%{filter:blur(3.5px)}100%{filter:blur(0)}}
-@keyframes talk-pushblurB{0%{filter:blur(0)}30%{filter:blur(3.5px)}100%{filter:blur(0)}}
-@keyframes talk-parcLA{0%{translate:-8% 2.5%}55%{translate:1.4% -.5%}100%{translate:0 0}}
-@keyframes talk-parcLB{0%{translate:-8% 2.5%}55%{translate:1.4% -.5%}100%{translate:0 0}}
-@keyframes talk-parcRA{0%{translate:8% 2.5%}55%{translate:-1.4% -.5%}100%{translate:0 0}}
-@keyframes talk-parcRB{0%{translate:8% 2.5%}55%{translate:-1.4% -.5%}100%{translate:0 0}}
-@keyframes talk-zoomlines{0%{opacity:0;transform:scale(1.3)}22%{opacity:.9}100%{opacity:0;transform:scale(1)}}`;
+const PUSH_CSS = `@keyframes talk-zoomlines{0%{opacity:0;transform:scale(1.3)}22%{opacity:.9}100%{opacity:0;transform:scale(1)}}`;
