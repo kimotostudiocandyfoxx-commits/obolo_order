@@ -50,6 +50,7 @@ export function useDictation({
   lang = 'ja-JP',
   path = 'other',
   caret,
+  mend,
 }: {
   field: RefObject<Field | null>;
   value: string;
@@ -64,6 +65,12 @@ export function useDictation({
    * tapped) the field's own cursor counts, else the end.
    */
   caret?: { get: () => Sel | null; setSel: (s: Sel | null) => void };
+  /**
+   * client 2026-12-10 (shared/voiceFix.ts): what was said, once it is all heard — a spoken mending (「2番」「AじゃなくてB」)
+   * or the free fixes on the new words. Given the words heard and the text as it was before the mic (and its caret), it
+   * returns the text to keep (and the caret), or null to leave the words as they came in.
+   */
+  mend?: (heard: string, was: { text: string; sel: Sel | null; before: string; after: string }) => { text: string; sel: Sel | null } | null;
 }) {
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
@@ -76,9 +83,9 @@ export function useDictation({
   const [code, setCode] = useState<MicFault | null>(null);
   const take = useRef<Hearing | null>(null);
   // the text around the insertion point while listening, and what has been heard so far
-  const session = useRef({ before: '', after: '', heard: '' });
-  const latest = useRef({ value, onChange, caret });
-  latest.current = { value, onChange, caret };
+  const session = useRef({ before: '', after: '', heard: '', was: '', wasSel: null as Sel | null });
+  const latest = useRef({ value, onChange, caret, mend });
+  latest.current = { value, onChange, caret, mend };
 
   useEffect(() => {
     const e = currentEngine();
@@ -114,7 +121,7 @@ export function useDictation({
     const before = v.slice(0, a);
     // a space-free language: no separator; otherwise add a space between words
     const sep = lang.startsWith('ja') || !before || /\s$/.test(before) ? '' : ' ';
-    session.current = { before: before + sep, after: v.slice(b), heard: '' };
+    session.current = { before: before + sep, after: v.slice(b), heard: '', was: v, wasSel: tapped };
     setError(null);
     setCode(null);
     setLevel(null);
@@ -150,6 +157,13 @@ export function useDictation({
         }
         const f = field.current;
         const s = session.current;
+        const said = s.heard.trim();
+        const m = said ? latest.current.mend?.(said, { text: s.was, sel: s.wasSel, before: s.before, after: s.after }) : null;
+        if (m) {
+          latest.current.onChange(maxLength ? clip(m.text, maxLength) : m.text);
+          latest.current.caret?.setSel(m.sel);
+          return;
+        }
         // the words were shown as text (no field has the focus): the field is not focused — no keyboard comes up
         if (f && r.heard && !latest.current.caret?.get()) {
           const at = Math.min(s.before.length + s.heard.length, f.value.length);
@@ -166,7 +180,7 @@ export function useDictation({
     live = h;
     take.current = h;
     setEngine(h.engine());
-  }, [field, lang, path, write]);
+  }, [field, lang, path, write, maxLength]);
 
   const stop = useCallback(() => take.current?.stop(), []);
 

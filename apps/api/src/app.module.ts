@@ -116,6 +116,8 @@ import { MarsRiderService } from './look/mars-rider.service';
 import { MercuryShipService } from './look/mercury-ship.service';
 import { BatiMemoryService } from './look/memory.service';
 import { UsersController } from './users/users.controller';
+import { VoiceFixController } from './users/voice-fix.controller';
+import { VoiceFixService } from './users/voice-fix.service';
 import { AccountController } from './users/account.controller';
 import { AccountService } from './users/account.service';
 import { TesterController } from './users/tester.controller';
@@ -142,6 +144,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     MicDiagController,
     AuthController,
     UsersController,
+    VoiceFixController,
     AccountController,
     TesterController,
     WalletController,
@@ -203,6 +206,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     AuthGuard,
     AuthService,
     UsersService,
+    VoiceFixService,
     TesterService,
     LedgerService,
     ManaCheckService,

@@ -23,6 +23,7 @@ export * from './radio';
 export * from './flying';
 export * from './dachiVoice';
 export * from './miniVoice';
+export * from './voiceFix';
 export * from './dachiGroup';
 export * from './bluenaSearch';
 export * from './oboloCard';

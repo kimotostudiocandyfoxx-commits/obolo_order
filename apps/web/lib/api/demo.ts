@@ -221,6 +221,7 @@ import {
 } from '@obolo/shared';
 import { findOrderPass, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
+import { applyVoiceFixes, fixRules, mergeFixPairs, type VoiceFixAiBody, type VoiceFixAiResult, type VoiceFixPair } from '@obolo/shared';
 import { addTalkReaction, isCharacterThread, type TalkReaction, type TalkReactionKind, type WorkScope } from '@obolo/shared';
 import { CHARACTER_MINI, DACHI_CHARACTER_NAMES, isGroupCharacter, MINI_ANIMALS, MINI_PITCHES, miniSeedOf, pickGroupRepliers, type DachiCharacter } from '@obolo/shared';
 
@@ -3048,6 +3049,22 @@ export class DemoApi implements Api {
   }
   async deleteAccount(_confirm: 'けす') {
     return { deleted: true as const, subscriptionCancelled: false };
+  }
+  /** client 2026-12-10: the mic's mendings — the demo keeps them on the phone only (no account) */
+  private fixPairs: VoiceFixPair[] = [];
+  async voiceFixes() {
+    return { pairs: this.fixPairs };
+  }
+  async saveVoiceFixes(pairs: VoiceFixPair[]) {
+    this.fixPairs = mergeFixPairs(this.fixPairs, pairs);
+    return { pairs: this.fixPairs };
+  }
+  /** the demo has no AI: a few stand-ins from the app's own words, so the screens can be seen */
+  async voiceFixAi(body: VoiceFixAiBody): Promise<VoiceFixAiResult> {
+    await new Promise((r) => setTimeout(r, 450));
+    if (body.mode === 'word') return { mode: 'word', candidates: ['コロリン', 'ころりん', '転がりん'].filter((c) => c !== body.word), left: 29 };
+    const fixed = applyVoiceFixes(body.text, fixRules()).text.replace('橋で', '箸で').replace('たべた', '食べた');
+    return { mode: 'sentence', text: fixed, left: 29 };
   }
   async djBooth(): Promise<DjBoothPrefsWire> {
     return this.djPrefs ?? { mode: 'easy' as const, done: [] };

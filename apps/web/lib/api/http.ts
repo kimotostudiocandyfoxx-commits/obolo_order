@@ -718,6 +718,15 @@ export class HttpApi implements Api {
   saveDjBooth(p: Parameters<Api['saveDjBooth']>[0]) {
     return this.req<Awaited<ReturnType<Api['saveDjBooth']>>>('PUT', '/me/dj-booth', p);
   }
+  voiceFixes() {
+    return this.req<Awaited<ReturnType<Api['voiceFixes']>>>('GET', '/me/voice-fixes');
+  }
+  saveVoiceFixes(pairs: Parameters<Api['saveVoiceFixes']>[0]) {
+    return this.req<Awaited<ReturnType<Api['saveVoiceFixes']>>>('PUT', '/me/voice-fixes', { pairs });
+  }
+  voiceFixAi(body: Parameters<Api['voiceFixAi']>[0]) {
+    return this.req<Awaited<ReturnType<Api['voiceFixAi']>>>('POST', '/me/voice-fix/ai', body);
+  }
   exportData() {
     return this.req<Record<string, unknown>>('GET', '/me/export');
   }
