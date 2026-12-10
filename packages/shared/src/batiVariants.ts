@@ -18,6 +18,7 @@ import { BLUENA_VARIANTS } from './bluenaVariants';
 import { STORAGE_VARIANTS } from './storageVariants';
 import { ART_TITLE_VARIANTS } from './artTitle';
 import { GOODS_VARIANTS } from './goods';
+import { STORY_D07_VARIANTS } from './storyD07Variants';
 
 export type BatiVariantSet = Record<Exclude<BatiOrdinaryPersonality, 'genki'>, string>;
 
@@ -38,6 +39,8 @@ export const BATI_VARIANTS: Record<string, BatiVariantSet> = {
   ...ART_TITLE_VARIANTS,
   // story 2026-11-25: グッズ in the Moon atelier and a game's case art (goods.ts; PROVISIONAL)
   ...GOODS_VARIANTS,
+  // story plan WP3 (2026-12-10): days 6–7's new lines — Mars's first movie, Venus's first show (storyD07Variants.ts)
+  ...STORY_D07_VARIANTS,
   // client 2026-12-02: the hatch greeting is 「おはよー！」 (was 「……やぁ！」 / やっほー)
   "……おはよー！": {
     teinei: "……おはようございマス！",
