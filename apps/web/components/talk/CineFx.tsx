@@ -48,35 +48,46 @@ export function useCineFxTier(active: boolean): number {
   return t;
 }
 
+/** how strong the mood colour is in the sky behind the people (round 2: a hint, never a filter over the picture) */
+export const SKY_TINT_MAX = 0.32;
+/** the lens' vignette (round 2: minimal, and steady — the same for every mood, so nothing darkens when someone speaks) */
+export const VIGNETTE = 0.16;
+
 /**
- * client 2026-12-09 — 映像の質をもう一段上げる: the film layer over the talk's stage (above the people, under the words).
- *  - the mood grade (soft-light gradient + a highlight lift), crossfading between cuts
- *  - god rays falling behind the speaker on warm / tender / arcane cuts and peaks
- *  - a lens glint on the punch (an anamorphic streak and a few ghosts), once per line
- *  - a vignette and a whisper of animated grain (the costly bits: dropped by the tier first)
+ * client 2026-12-09 — 映像の質をもう一段上げる: the film layer of the talk's stage, in two parts.
+ * Round 2 (client 2026-12-10: 「喋り出すと画面全体が色のぼやがかかったりする」): the mood grade used to lie over the whole
+ * stage — a soft-light gradient, a colour wash, an overlay crush and a screen lift right at the speaker's head — and
+ * crossfade in each time someone started speaking, so the faces and the picture went hazy. Now:
+ *  - `back` (under the people): the mood as a faint tint of the sky only, and the god rays — it can never touch a face
+ *    or the words (both are drawn above it)
+ *  - `front` (over the people, under the words): the lens glint on a punch, a minimal vignette and grain
  * Gradients, transforms and opacity only; nothing catches the finger.
  */
-export function CineFx({ grade, tier, rays, flare, x, headY, k, reduced }: { grade: Grade; tier: CineTier; rays: boolean; flare: boolean; x: number; headY: number; k: string; reduced?: boolean }) {
+export function CineFx({ part, grade, tier, rays, flare, x, headY, k, reduced }: { part: 'back' | 'front'; grade: Grade; tier: CineTier; rays: boolean; flare: boolean; x: number; headY: number; k: string; reduced?: boolean }) {
   const s = grade.strength;
-  const fade = tier.gradeMotion ? 'opacity .9s ease, background .9s ease' : undefined;
+  const fade = tier.gradeMotion ? 'opacity 1.6s ease, background 1.6s ease' : undefined;
   const px = `${Math.round(Math.min(0.85, Math.max(0.15, x)) * 100)}%`;
+  if (part === 'back')
+    return (
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-[6] overflow-hidden" data-testid="cine-sky" data-grade={grade.id}>
+        <style href="cine-fx" precedence="default">
+          {CINE_CSS}
+        </style>
+        {/* the mood: a faint tint of the sky, fading out well above the heads */}
+        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${grade.top} 0%, transparent 42%)`, mixBlendMode: 'soft-light', opacity: Math.min(SKY_TINT_MAX, s * 0.4), transition: fade }} />
+        {rays && tier.rays && (
+          <div key={`rays-${k}`} className={`cineRays ${reduced ? '' : 'cineRaysMove'}`} style={{ left: px, ['--ray' as string]: grade.lift, opacity: 0.35 + 0.2 * s } as CSSProperties} />
+        )}
+      </div>
+    );
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 z-[6] overflow-hidden" data-testid="cine-fx" data-grade={grade.id} data-tier={tier.level}>
       <style href="cine-fx" precedence="default">
         {CINE_CSS}
       </style>
-      {/* the grade: the colour of the moment, soft over the whole stage */}
-      <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${grade.top}, ${grade.bottom})`, mixBlendMode: 'soft-light', opacity: Math.min(1, s * 1.15), transition: fade }} />
-      {/* the wash pulls the frame toward one hue (teal, magenta); the crush hardens the shock cut */}
-      {/* (weighted to the sky and masked off the speaker: a film grade keeps the faces, the costumes and the ground's light, it pulls the world around them) */}
-      <div className="absolute inset-0" style={{ background: grade.wash ? `linear-gradient(180deg, ${grade.wash} 0%, ${grade.wash} 40%, transparent 92%)` : 'transparent', mixBlendMode: 'color', opacity: grade.wash ? s * 0.6 : 0, transition: fade, WebkitMaskImage: `radial-gradient(ellipse 34% 40% at ${px} 58%, rgba(0,0,0,.18), #000 100%)`, maskImage: `radial-gradient(ellipse 34% 40% at ${px} 58%, rgba(0,0,0,.18), #000 100%)` }} />
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 90% 80% at 50% 45%, rgba(0,0,0,.35), #000)', mixBlendMode: 'overlay', opacity: (grade.crush ?? 0) * s, transition: fade }} />
-      <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse 70% 55% at ${px} 38%, ${grade.lift}, transparent 70%)`, mixBlendMode: 'screen', opacity: s, transition: fade }} />
-      {rays && tier.rays && (
-        <div key={`rays-${k}`} className={`cineRays ${reduced ? '' : 'cineRaysMove'}`} style={{ left: px, ['--ray' as string]: grade.lift, opacity: 0.55 + 0.35 * s } as CSSProperties} />
-      )}
       {flare && tier.flare && !reduced && (
-        <div key={`flare-${k}`} className="cineFlare" style={{ left: px, top: `${Math.round(headY * 100)}%`, ['--fl' as string]: grade.lift } as CSSProperties}>
+        // (round 2: the glint flashes high in the sky, well above the heads — it used to cross the speaker's face)
+        <div key={`flare-${k}`} className="cineFlare" style={{ left: px, top: `${Math.round(Math.min(0.12, headY * 0.4) * 100)}%`, opacity: 0.75, ['--fl' as string]: grade.lift } as CSSProperties}>
           <span className="cineStreak" />
           <span className="cineCore" />
           <span className="cineGhost" style={{ ['--gx' as string]: '-120%', ['--gs' as string]: '.6' } as CSSProperties} />
@@ -84,8 +95,8 @@ export function CineFx({ grade, tier, rays, flare, x, headY, k, reduced }: { gra
           <span className="cineGhost cineRing" style={{ ['--gx' as string]: '150%', ['--gs' as string]: '1' } as CSSProperties} />
         </div>
       )}
-      {/* the lens: a vignette that deepens with the grade, and a whisper of grain */}
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 85% 75% at 50% 46%, transparent 55%, rgba(2,3,16,.9) 100%)', opacity: Math.min(0.75, grade.vignette * (0.7 + 0.5 * s)), transition: fade }} />
+      {/* the lens: a light vignette at the corners (steady: it does not deepen when someone speaks), and a whisper of grain */}
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 90% 80% at 50% 46%, transparent 62%, rgba(2,3,16,.85) 100%)', opacity: VIGNETTE }} />
       {tier.grain && <div className={`cineGrain ${reduced ? '' : 'cineGrainMove'}`} />}
     </div>
   );
@@ -109,7 +120,7 @@ const CINE_CSS = `
 .cineGhost { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; transform: translateX(var(--gx)) scale(var(--gs)); background: radial-gradient(circle, color-mix(in srgb, var(--fl) 60%, transparent), transparent 70%); }
 .cineRing { background: none; border: 1.5px solid color-mix(in srgb, var(--fl) 70%, transparent); width: 46px; height: 46px; left: -23px; top: -23px; }
 @keyframes cineFlare { 0% { opacity: 0; transform: scaleX(.3); } 22% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scaleX(1.25); } }
-.cineGrain { position: absolute; inset: -20%; background-image: ${GRAIN}; opacity: .07; mix-blend-mode: overlay; pointer-events: none; }
+.cineGrain { position: absolute; inset: -20%; background-image: ${GRAIN}; opacity: .035; mix-blend-mode: overlay; pointer-events: none; }
 .cineGrainMove { animation: cineGrain .9s steps(5) infinite; }
 @keyframes cineGrain { 0% { transform: translate(0,0); } 20% { transform: translate(-3%,2%); } 40% { transform: translate(2%,-3%); } 60% { transform: translate(-1%,3%); } 80% { transform: translate(3%,1%); } 100% { transform: translate(0,0); } }
 @media (prefers-reduced-motion: reduce) { .cineRaysMove, .cineGrainMove, .cineFlare { animation: none !important; } .cineFlare { display: none; } }
