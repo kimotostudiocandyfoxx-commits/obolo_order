@@ -853,6 +853,25 @@
     "design/story/refs/spellbook-open.jpg"
    ],
    "prompt": "In the grand marble moon temple hall at night (same place and style as the first reference), the magic spell book from the second reference floats open in the air in the center, pages turning by themselves; the last pages glow with a faint warm golden light, covered in soft blurred abstract golden patterns and swirls that cannot be read, as if sealed, tiny golden sparkles rising from them. Mysterious, quiet, cinematic anime film still, vertical 9:16. No people. Absolutely no readable text, no letters, no numbers, no logos, no watermark."
+  },
+  {
+   "id": "sun-great-tree",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "apps/web/public/onboarding/sun-temple.jpg"
+   ],
+   "prompt": "Inside the sun, an original colossal tree made entirely of light. Very low horizon: a vast rippling floor of soft white-gold light like gentle dunes and mirror-water at the bottom of the frame. From the far center, an unimaginably huge blinding white pillar of light rises straight up as the trunk, as wide as a mountain, made of countless thick and thin streams of light flowing upward, with mist and light spray at its base. High above, it bursts into enormous branching rivers of light that spread across the entire sky like a giant tree crown or lightning frozen in place, warm white and pale gold with faint aqua edges, fading into countless stars. The sky behind is a deep dark indigo night full of stars, so the light tree glows with strong contrast. A faint ring of tiny white temple pillars far away at the base, almost lost in the glare. Overwhelming scale, divine, sacred, awe-inspiring, breathtaking, high contrast, cinematic anime film background art, painterly, vertical 9:16. No people. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "sun-great-tree-figures",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/kimorin-g.jpg",
+    "apps/web/public/onboarding/obolon.webp"
+   ],
+   "prompt": "Inside the sun, an original colossal tree made entirely of light. Very low horizon: a vast rippling floor of soft white-gold light like gentle dunes and mirror-water at the bottom of the frame. From the far center, an unimaginably huge blinding white pillar of light rises straight up as the trunk, as wide as a mountain, made of countless thick and thin streams of light flowing upward, with mist and light spray at its base. High above, it bursts into enormous branching rivers of light that spread across the entire sky like a giant tree crown or lightning frozen in place, warm white and pale gold with faint aqua edges, fading into countless stars. The sky behind is a deep dark indigo night full of stars, so the light tree glows with strong contrast. A faint ring of tiny white temple pillars far away at the base, almost lost in the glare. Overwhelming scale, divine, sacred, awe-inspiring, breathtaking, high contrast, cinematic anime film background art, painterly, vertical 9:16. In the lower center foreground, very tiny for scale, seen from behind: the white fox-masked figure in a deep red robe from the first reference standing on the light floor, and beside it, floating at head height, the small round pitch-black sphere character from the second reference, both small silhouettes looking up at the gigantic tree. Absolutely no text, letters, logos or watermark."
   }
  ],
  "run": 1
