@@ -45,7 +45,7 @@ export const SYS004: Step[] = [
   { t: 'set', key: INVITE_INTRO_FLAG, value: '1' },
   {
     t: 'notice',
-    text: `${INVITE_GIFT_JPY}円（または ${INVITE_GIFT_MANA}マナ）が、招待した人の最初のマナジェム（${STARTER_GEM_MANA}マナ）になります。招待状には、手紙（ひとこと）を書けます。手紙は、2日目に、マナジェムと一緒に届きます｜招待した人は、3日目に、あなたのダチになります`,
+    text: `${INVITE_GIFT_JPY}円（または ${INVITE_GIFT_MANA}マナ）が、招待された人の最初のマナジェム（${STARTER_GEM_MANA}マナ）になります。招待状には、手紙（ひとこと）を書けます。手紙は、2日目に、マナジェムと一緒に届きます｜招待された人は、2日目に、あなたのダチになります`,
   },
   { t: 'choice', key: INVITE_INTRO_ANSWER, options: [{ label: '招待状を書く', goto: 'sys4-write' }, { label: 'あとで', goto: 'sys4-later' }] },
   { t: 'label', id: 'sys4-write' },

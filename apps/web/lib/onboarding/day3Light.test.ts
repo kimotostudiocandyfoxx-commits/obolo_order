@@ -79,7 +79,7 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(at(d, (s) => s.t === 'set' && s.key === 'f_d04_oshi')).toBeGreaterThan(bond);
     expect(d.some((s) => (s as { t: string }).t === 'clock')).toBe(false);
   });
-  it("D04-S004: back in {bati}'s chat — {bati} says the ボイス魔法 itself, the kororin made in the chat, then the voice seed (or later)", () => {
+  it("D04-S004: back in {bati}'s chat — {bati} says the ボイス魔法 itself, the kororin made in the chat, the voice seed (or later) before it flies", () => {
     const scene = at(d, (s) => s.t === 'scene' && s.id === 'D04-S004');
     const chat = at(d, (s, k) => k > scene && s.t === 'chatroom');
     expect(chat).toBeGreaterThan(scene);
@@ -89,13 +89,14 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(b).toMatchObject({ chat: true });
     expect(d.indexOf(b!)).toBeGreaterThan(chat);
     expect(d.slice(chat, d.indexOf(b!)).some((s) => s.t === 'still' || s.t === 'black')).toBe(false);
-    const seed = at(d, (s) => s.t === 'voiceseed');
-    expect(seed).toBeGreaterThan(d.indexOf(b!));
-    const v = d[seed] as Extract<Step, { t: 'voiceseed' }>;
+    // review pass 1 (script order): the seed comes between the first kororin's song and its flight — inside the bowl
+    const seed = b?.t === 'bowl' ? b.seed : undefined;
+    expect(seed?.ask.map((l) => l.text)).toEqual(['{name}の声、いいね！　もっと、聞かせて！', '{name}の『声のたね』を、作っておこう！　いつか、{name}の声で、歌えるようになるよ！']);
+    const v = seed!.step;
     expect(v.key).toBe('f_voice_seed');
     expect(v.cards).toHaveLength(12);
     expect(v.cards?.[10].text).toBe('そして、はじめて、土星に行きました。');
-    expect(sets(d)).toEqual(expect.arrayContaining(['f_voice_seed=later']));
+    expect(d.some((s) => s.t === 'voiceseed')).toBe(false);
   });
   it('the first kororin: made and flown for real, its lines kept in the step', () => {
     const b = d.find((s) => s.t === 'bowl');

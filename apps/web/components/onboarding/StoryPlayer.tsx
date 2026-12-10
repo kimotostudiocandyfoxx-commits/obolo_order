@@ -579,6 +579,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   // '@inviter-back': theirs the same way (none when nobody invited: the layer is left out)
   const shotSrc = (n: string) =>
     n === '@me-back' ? ownBack({ lookBack: v.lookBack, lookStandee: v.look }) : n === '@inviter-back' ? (v.inviter ? ownBack({ lookBack: v.inviterBack, lookStandee: v.inviterLook }) : null) : spriteSrc(n);
+  /**
+   * review pass 1 (D04-S004, M-R456): the voice seed between the first kororin's song and its flight — the bowl waits on
+   * it (beforeFirstFly); `ask`: {bati}'s two lines and 〔声のたねを作る〕〔あとで〕, `record`: the twelve cards
+   */
+  const [seedGate, setSeedGate] = useState<null | { stage: 'ask' | 'record'; seed: NonNullable<Extract<Step, { t: 'bowl' }>['seed']>; open: () => void }>(null);
   /** Remember an answer (saved with the progress) without moving on. */
   const remember = (key: string, value: string) => {
     const a = { ...stateRef.current.answers, [key]: value };
@@ -1782,6 +1787,19 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       // M-R386: several dachi chosen (story value f_dachi_count) → OBOLON's 「ダチのもとへ」, else 「{inviter}のもとへ」
       manyDachi: Number(answers.f_dachi_count ?? v.story?.f_dachi_count ?? 0) > 1,
       autoFirst: !!b.autoFirst,
+      ...(b.seed
+        ? {
+            beforeFirstFly: () =>
+              new Promise<void>((open) => {
+                const seed = b.seed!;
+                // asked once: a resumed day that already answered goes straight on
+                const had = stateRef.current.answers[seed.step.key];
+                if (had === 'done' || had === 'later') return open();
+                setSeedGate({ stage: 'ask', seed, open });
+                seed.ask.forEach((l, n) => setTimeout(() => speakLine(l, true), n * 2600));
+              }),
+          }
+        : {}),
       lineOf: (w) => {
         const l = line(w);
         return { name: speakerName(l.who, v), text: sayText(l.who, l.text, v), face: face(l.who), bati: l.who === 'バティ' };
@@ -2434,6 +2452,65 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           onLater={() => {
             remember(step.key, 'later');
             run(iRef.current + 1);
+          }}
+        />
+      )}
+      {/* review pass 1 (D04-S004): the voice seed before the first kororin flies */}
+      {started && seedGate?.stage === 'ask' && (
+        <div className="absolute inset-x-0 bottom-0 z-[58] flex flex-col items-center gap-3 bg-gradient-to-t from-[#05060f] via-[#05060f]/90 to-transparent px-5 pb-[calc(env(safe-area-inset-bottom)+28px)] pt-16" data-testid="seed-ask">
+          {seedGate.seed.ask.map((l, n) => (
+            <p key={n} className="max-w-[340px] rounded-2xl border border-amber-200/25 bg-[#101a40]/80 px-4 py-2.5 text-center text-[14.5px] leading-relaxed text-amber-50">
+              {sayText(l.who, l.text, v)}
+            </p>
+          ))}
+          <div className="mt-1 flex gap-3">
+            <button type="button" data-testid="seed-make" onClick={() => {
+                // 録音中は BGM・効果音を止める (M-R456)
+                bgm.current?.fadeOut(0.4);
+                setSeedGate((g) => (g ? { ...g, stage: 'record' } : g));
+              }} className="rounded-full border border-amber-200/70 bg-amber-200/20 px-6 py-2.5 text-[15px] tracking-wider text-amber-50 shadow-[0_0_18px_rgba(255,210,130,.35)]">
+              声のたねを作る
+            </button>
+            <button
+              type="button"
+              data-testid="seed-later"
+              onClick={() => {
+                remember(seedGate.seed.key, 'あとで');
+                remember(seedGate.seed.step.key, 'later');
+                const go = seedGate.open;
+                setSeedGate(null);
+                go();
+              }}
+              className="rounded-full border border-white/30 px-6 py-2.5 text-[15px] tracking-wider text-white/80"
+            >
+              あとで
+            </button>
+          </div>
+        </div>
+      )}
+      {started && seedGate?.stage === 'record' && (
+        <VoiceSeed
+          cards={(seedGate.seed.step.cards ?? VOICE_SEED.cards ?? []).map((c) => fill(c.text, v))}
+          lines={(() => {
+            const l = seedGate.seed.step.lines ?? VOICE_SEED.lines!;
+            return { prep: sayText('バティ', l.prep.text, v), noisy: sayText('バティ', l.noisy.text, v), far: sayText('バティ', l.far.text, v), done: sayText('バティ', l.done.text, v) };
+          })()}
+          bati={v.batiFaces?.smile ?? v.batiImage}
+          onDone={(media) => {
+            remember(seedGate.seed.key, '声のたねを作る');
+            remember(seedGate.seed.step.key, 'done');
+            if (media.length) remember(`${seedGate.seed.step.key}_cards`, media.join(','));
+            bgm.current?.set('moon');
+            const go = seedGate.open;
+            setSeedGate(null);
+            go();
+          }}
+          onLater={() => {
+            remember(seedGate.seed.step.key, 'later');
+            bgm.current?.set('moon');
+            const go = seedGate.open;
+            setSeedGate(null);
+            go();
           }}
         />
       )}

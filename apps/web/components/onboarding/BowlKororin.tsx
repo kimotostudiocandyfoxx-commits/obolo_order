@@ -177,6 +177,11 @@ export interface BowlMakingProps {
    * 飛ばす〕 yet; the choice comes from the second one on
    */
   autoFirst?: boolean;
+  /**
+   * review pass 1 (script a1c383a6 D04-S004, M-R456): with autoFirst, what comes between the first kororin's song and its
+   * flight — the voice seed. {bati}'s 「コロリン、土星に、飛ばすよ！」 (`made`) and the flight wait for it to resolve.
+   */
+  beforeFirstFly?: () => Promise<void>;
 }
 
 /**
@@ -186,13 +191,17 @@ export interface BowlMakingProps {
  * (lib/saturn/sing), and a fly button flies it for real (POST /saturn/posts/:id/publish). `onLine`: the line of the
  * moment to show (null: none now).
  */
-export function useBowlMaking({ test = false, manyDachi = false, autoFirst = false, tapToOpen = false, say, lineOf, onWords, onFlown, onLine }: Omit<BowlMakingProps, 'onDone'> & { onLine: (l: BowlLine | null) => void; /** made → 'closed' until open() (the chat's 〔タップしてみよう〕) */ tapToOpen?: boolean }) {
+export function useBowlMaking({ test = false, manyDachi = false, autoFirst = false, tapToOpen = false, say, lineOf, onWords, onFlown, onLine, beforeFirstFly }: Omit<BowlMakingProps, 'onDone'> & { onLine: (l: BowlLine | null) => void; /** made → 'closed' until open() (the chat's 〔タップしてみよう〕) */ tapToOpen?: boolean }) {
   const setBubble = onLine;
   const { me } = useAuth();
   const r = useHoldRecorder(BOWL_MAX_SEC, 'kororin');
   const loud = r.recording ? Math.min(1, r.level * 1.5) : 0;
   const [phase, setPhase] = useState<BowlPhase>('idle');
   const [made, setMade] = useState(0);
+  const madeRef = useRef(0);
+  madeRef.current = made;
+  const gateRef = useRef(beforeFirstFly);
+  gateRef.current = beforeFirstFly;
   const [words, setWords] = useState('');
   const [scope, setScope] = useState<FlyTo>('planet');
   const post = useRef<Promise<SaturnPostView | null> | null>(null);
@@ -276,7 +285,8 @@ export function useBowlMaking({ test = false, manyDachi = false, autoFirst = fal
             if (over) return;
             over = true;
             setPhase((p) => (p === 'singing' ? 'ready' : p));
-            sayRef.current('made');
+            // the first one with a gate (the voice seed): 「飛ばすよ！」 is said once the gate opens
+            if (!(autoFirst && madeRef.current <= 1 && gateRef.current)) sayRef.current('made');
           };
           a.onended = done;
           a.onerror = done;
@@ -318,8 +328,24 @@ export function useBowlMaking({ test = false, manyDachi = false, autoFirst = fal
   flyRef.current = fly;
   useEffect(() => {
     if (choose || phase !== 'ready') return;
-    const t = setTimeout(() => void flyRef.current('planet'), AUTO_FLY_MS);
-    return () => clearTimeout(t);
+    const gate = gateRef.current;
+    if (!gate) {
+      const t = setTimeout(() => void flyRef.current('planet'), AUTO_FLY_MS);
+      return () => clearTimeout(t);
+    }
+    let live = true;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    void gate()
+      .catch(() => undefined)
+      .then(() => {
+        if (!live) return;
+        sayRef.current('made');
+        t = setTimeout(() => void flyRef.current('planet'), AUTO_FLY_MS);
+      });
+    return () => {
+      live = false;
+      if (t) clearTimeout(t);
+    };
   }, [choose, phase]);
 
   /** a tap on the closed kororin: it opens, your mini comes out and says the words (in your voice, as the song) */

@@ -433,6 +433,11 @@ export type Step =
       chat?: boolean;
       /** client 2026-12-03: the first kororin flies to Saturn by itself (no fly buttons); the choice from the second on */
       autoFirst?: boolean;
+      /**
+       * review pass 1 (script a1c383a6 D04-S004, M-R456): between the first kororin's song and its flight, {bati}'s `ask`
+       * lines and 〔声のたねを作る〕〔あとで〕 (saved under `key`: done / later), then the voice seed (`step`)
+       */
+      seed?: { ask: ScriptLine[]; key: string; step: Extract<Step, { t: 'voiceseed' }> };
     }
   /**
    * M-R395 (client 2026-12-02, D04-S003): {neo}'s first Saturn home, up behind the script's lines (lib/onboarding/

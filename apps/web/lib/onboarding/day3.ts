@@ -616,6 +616,15 @@ export const DAY3_LIGHT: Step[] = [
     chat: true,
     // はじめてのコロリンは、飛ばし先を選ばない（土星へ、ひとりでに飛ぶ）。選べるのは2回目から
     autoFirst: true,
+    // M-R456 声のたね: after the song, before the first flight (review pass 1: the script's order)
+    seed: {
+      ask: [
+        { t: 'say', who: 'バティ', text: '{name}の声、いいね！　もっと、聞かせて！' },
+        { t: 'say', who: 'バティ', text: '{name}の『声のたね』を、作っておこう！　いつか、{name}の声で、歌えるようになるよ！' },
+      ],
+      key: 'f_voice_seed_ask',
+      step: VOICE_SEED,
+    },
     retry: { t: 'say', who: 'バティ', text: 'うまく聞こえなかった！　もう一回、話してみて！' },
     sing: { t: 'say', who: 'コロリン', text: '〈{name}が吹き込んだ言葉、そのまま〉' },
     made: { t: 'say', who: 'バティ', text: 'コロリン、土星に、飛ばすよ！' },
@@ -627,18 +636,6 @@ export const DAY3_LIGHT: Step[] = [
     },
   },
   { t: 'set', key: 'f_d04_colorin', value: 'true' },
-  // M-R456 声のたね（the app: after the first kororin has flown — its making and flight are one step here）
-  { t: 'say', who: 'バティ', text: '{name}の声、いいね！　もっと、聞かせて！' },
-  { t: 'say', who: 'バティ', text: '{name}の『声のたね』を、作っておこう！　いつか、{name}の声で、歌えるようになるよ！' },
-  { t: 'choice', key: 'f_voice_seed_ask', options: [{ label: '声のたねを作る', goto: 'd3-seed' }, { label: 'あとで', goto: 'd3-seed-later' }] },
-  { t: 'label', id: 'd3-seed' },
-  { t: 'bgm', track: null, fade: 0.4 }, // 録音中は BGM・効果音を止める
-  VOICE_SEED,
-  { t: 'bgm', track: 'moon' },
-  { t: 'goto', id: 'd3-seed-end' },
-  { t: 'label', id: 'd3-seed-later' },
-  { t: 'set', key: 'f_voice_seed', value: 'later' },
-  { t: 'label', id: 'd3-seed-end' },
   // 画面が黒くフェードアウトして、自動で次へ（マイクも〔次へ〕も出さない）
 
   // D04-S007 明日は、別の惑星へ／KIMORINからのコロリン（M-R426・M-R427：Oboloカードは4日目へ）
