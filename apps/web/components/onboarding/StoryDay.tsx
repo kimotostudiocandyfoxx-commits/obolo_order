@@ -1,6 +1,5 @@
 'use client';
 
-import { kimorinStarOf } from '@/lib/story/kimorinStar';
 import { batiLineVoiceOf } from '@/lib/onboarding/batiLine';
 import { D02_SKIPPED_KEY, JOURNEY_PAYMENT, journeyStraightOn, MAKE_COST, type MvPoseSet } from '@obolo/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -145,8 +144,9 @@ export function StoryDay({ day, story }: { day: number; story: DayStory }) {
         inviterMvHands,
         // {neo} is the display name, the name told on day 1 (M-R350: no NEO name is asked on the Moon any more)
         neo: me.displayName,
-        // M-R471: plain 「KIMORIN」 for the whole first trip; 「KIMORIN⭐︎」 after it
-        kimorinStar: kimorinStarOf(day, me.story, !!me.orderedAt),
+        // M-R471: plain 「KIMORIN」 for the whole first trip — every story day is in it (day 11 after the payment and
+        // members who joined early too: review pass 1); 「KIMORIN⭐︎」 only after it (dachi thread, homes)
+        kimorinStar: false,
         kimorinRobe: day >= 3,
         mediaOk: !!me.mediaOk,
         bati: me.bati?.name ?? undefined,
