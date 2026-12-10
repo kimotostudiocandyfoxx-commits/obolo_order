@@ -29,7 +29,7 @@ import { BluenaClip } from '@/components/atelier/BluenaClip';
 import { ChatFxLayer, ChatSettingsSheet, useChatFx } from './ChatFx';
 import { BeatBackdrop, BeatLayer, useBeat } from './BeatLayer';
 import { MoonBatiButton } from '@/components/bati/MoonBatiButton';
-import { useShowBati } from '@/lib/bati/showBati';
+import { batiSays, useShowBati } from '@/lib/bati/showBati';
 import { setAssistScreen } from '@/lib/bati/assistNav';
 import { bgmLoopUrl, playChatBgm, stopChatBgm, useChatBgmNow } from '@/lib/talk/chatBgm';
 import { BGM_MOOD_JA, type BgmMood, type ChatWorkKind } from '@obolo/shared';
@@ -717,6 +717,14 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         const mine = (await loadBluenaWorks(me.id).catch(() => [] as BluenaWork[])).find((w) => w.card.kind === 'song' && w.card.url && titleKey(w.card.title).includes(titleKey(o.query!)));
         if (mine?.card.url) return playChatBgm(mine.card.url, { title: mine.card.title, maker: me.displayName ?? '' });
       }
+      // not found: Bati says so (no loop in its place) and offers the BGM or your songs
+      return batiSays({
+        say: o.query ? `「${o.query}」は見つからなかった…。かわりにBGMを流す？` : 'この会話で送った曲が見つからなかった…。かわりにBGMを流す？',
+        choices: [
+          { label: 'BGMを流す', act: { kind: 'show', cmd: { do: 'bgm', on: true, mood: o.mood ?? 'chill' } } },
+          { label: '自分の曲を見る', act: { kind: 'show', cmd: { do: 'send_work', work: 'song' } } },
+        ],
+      });
     }
     const mood = o.mood ?? 'chill';
     playChatBgm(bgmLoopUrl(mood), { title: `BGM（${BGM_MOOD_JA[mood]}）`, maker: 'OBOLO ORDER' });

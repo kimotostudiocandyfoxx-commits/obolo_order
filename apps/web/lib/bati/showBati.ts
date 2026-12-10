@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import type { AssistPlanet, AssistShowIn, BgmMood, ChatReaction, ChatWorkKind, ShowCmd, ShowDo, ShowMood, TimeOfDay } from '@obolo/shared';
+import type { AssistPlanet, AssistShowIn, BatiChoice, BgmMood, ChatReaction, ChatWorkKind, ShowCmd, ShowDo, ShowMood, TimeOfDay } from '@obolo/shared';
 import { fxApplyEverywhere } from '@/lib/talk/chatFx';
 import { chatBgmNow } from '@/lib/talk/chatBgm';
 import { isTalkMuted, isTalkPlaying, setTalkMuted } from '@/lib/talk/talkSound';
@@ -199,6 +199,20 @@ export function useShowBati(reg: ShowReg | null) {
 export function useShowOpen(): ShowReg | null {
   useSyncExternalStore(subscribe, () => version, () => 0);
   return currentShow();
+}
+
+// --- a show's own word back through Bati (client 2026-12-10) -----------------------------------------------------
+
+/** what a show found out after Bati answered (「『夏の夜』は見つからなかった」), with buttons */
+export type ShowSay = { say: string; choices: BatiChoice[]; heard?: string };
+const sayers = new Set<(s: ShowSay) => void>();
+/** the show tells Bati to say this (the button shows it as its answer) */
+export function batiSays(s: ShowSay) {
+  sayers.forEach((f) => f(s));
+}
+export function onBatiSays(f: (s: ShowSay) => void): () => void {
+  sayers.add(f);
+  return () => void sayers.delete(f);
 }
 
 // --- the hold: the show waits while the member talks to Bati --------------------------------------------------

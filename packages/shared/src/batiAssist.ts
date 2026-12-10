@@ -327,6 +327,14 @@ export function chatRuleCmd(t: string, raw: string): ShowCmd | null {
   return null;
 }
 
+/** words about to go into a talk, asked first: 「これで送る？」 〔送る〕〔やめる〕 */
+export function confirmSend(text: string): { act: BatiAct; say: string } {
+  return {
+    act: { kind: 'ask', choices: [{ label: '送る', act: { kind: 'show', cmd: { do: 'say', text, ok: true } } }, { label: 'やめる', act: { kind: 'show', cmd: { do: 'cancel' } } }] },
+    say: `「${text}」\nこれで送る？`,
+  };
+}
+
 /** a plain request inside a show that our own rules can answer (no model call): only what the show has */
 export function showRuleAct(text: string, show: Pick<AssistShowIn, 'can'> | null | undefined): BatiAct | null {
   if (!show) return null;
@@ -396,7 +404,7 @@ export function showLine(cmd: ShowCmd, o: { here?: AssistPlanet | null; nowPlayi
       return `${REACTION_JA[cmd.reaction]}を送ったよ！`;
     case 'bgm':
       if (!cmd.on) return 'BGMを止めたよ。';
-      return cmd.query ? `「${cmd.query}」を流すね！` : cmd.recent ? 'さっきの曲を流すね！' : cmd.mood ? `${BGM_MOOD_JA[cmd.mood]}なBGMを流すね！` : 'BGMを流すね！';
+      return cmd.query ? `「${cmd.query}」をさがして流すね！` : cmd.recent ? 'さっきの曲をさがして流すね！' : cmd.mood ? `${BGM_MOOD_JA[cmd.mood]}なBGMを流すね！` : 'BGMを流すね！';
     case 'keyboard':
       return '文字で打てるようにしたよ！';
     case 'open_chat':

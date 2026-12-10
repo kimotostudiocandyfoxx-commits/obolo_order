@@ -234,7 +234,17 @@ const DEMO_CHARACTER_LINES: Record<DachiCharacter, string[]> = {
 import type { LookGen } from '@obolo/shared';
 import type { DachiGroupView } from '@obolo/shared';
 import { ruleBluenaQuery } from '@obolo/shared';
-import { BatiAssistBody, lineOf, ruleAct, showRuleAct, type BatiAct } from '@obolo/shared';
+import { BatiAssistBody, confirmSend, LANG_JA, lineOf, ruleAct, showRuleAct, type BatiAct } from '@obolo/shared';
+
+/** the demo's few translations (offline: no model) — `lang:words` */
+const DEMO_PHRASES: Record<string, string> = {
+  'en:また明日ね': 'See you tomorrow!',
+  'en:ありがとう': 'Thank you!',
+  'en:おつかれ': 'Good job today!',
+  'ko:ありがとう': '고마워!',
+  'ja:Thank you!': 'ありがとう！',
+  'ja:See you tomorrow!': 'また明日ね！',
+};
 import { autoRecordColour, DAY2_COLOUR_KEY } from '@obolo/shared';
 import { asksForPicture } from '@obolo/shared';
 import { demoEggOf, demoBatiEgg, demoBatiForms, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
@@ -952,7 +962,21 @@ export class DemoApi implements Api {
     const b = BatiAssistBody.parse(body);
     // client 2026-12-08: inside a show, its plain requests (「アゲて」「夜にして」「次の人」) first
     const act: BatiAct = showRuleAct(b.text, b.here.show) ?? ruleAct(b.text) ?? { kind: 'cannot', later: true };
-    return { act, ...lineOf(act, { here: b.here.planet, nowPlaying: b.here.nowPlaying, place: b.here.show?.place ?? null }), heard: b.text, by: 'rule' as const };
+    const base = { heard: b.text, by: 'rule' as const };
+    // client 2026-12-10: a talk's sending as the server makes it ready — words asked first; a translation from the demo's
+    // small phrasebook (no model offline)
+    if (act.kind === 'show' && act.cmd.do === 'say' && !act.cmd.ok) return { ...confirmSend(act.cmd.text), quick: 'ask' as const, ...base };
+    if (act.kind === 'show' && act.cmd.do === 'translate') {
+      const c = act.cmd;
+      const said = b.here.show?.said;
+      const src = c.from === 'given' ? c.text : c.from === 'theirs' ? said?.theirs : said?.mine;
+      const out = src ? (DEMO_PHRASES[`${c.lang}:${src.trim()}`] ?? `${src}（${LANG_JA[c.lang]}）`) : null;
+      if (!out) return { act: { kind: 'ask' as const, choices: [] }, say: '訳す言葉が見つからなかった。「」で言ってみて！', quick: 'again' as const, ...base };
+      if (c.send) return { ...confirmSend(out), quick: 'ask' as const, ...base };
+      const shown: BatiAct = { kind: 'show', cmd: { ...c, out } };
+      return { act: shown, ...lineOf(shown), ...base };
+    }
+    return { act, ...lineOf(act, { here: b.here.planet, nowPlaying: b.here.nowPlaying, place: b.here.show?.place ?? null }), ...base };
   }
   async buddyChat(text: string, locale: Locale, opts?: BuddyChatOpts) {
     // the review page with no account: {bati} answers with the stand-ins (no memory, no quota)

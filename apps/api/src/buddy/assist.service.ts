@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { eq, sql } from 'drizzle-orm';
 import { ClaudeAssistBrain, CLAUDE_BUDDY_MODEL, LlmAssistBrain, runwareAnthropic, type AssistBrain, type LlmProvider } from '@obolo/ai';
-import { BATI_ASSIST_DAILY, DACHI_TEXT_MAX, callNamesPerson, lineOf, resolveCall, ruleAct, showRuleAct, type AssistPersonIn, type BatiAct, type BatiAssistBody, type BatiAssistResponse, type ChatLang } from '@obolo/shared';
+import { BATI_ASSIST_DAILY, DACHI_TEXT_MAX, callNamesPerson, confirmSend, lineOf, resolveCall, ruleAct, showRuleAct, type AssistPersonIn, type BatiAct, type BatiAssistBody, type BatiAssistResponse, type ChatLang } from '@obolo/shared';
 
 /** the language's name for the translator */
 const LANG_EN: Record<ChatLang, string> = { en: 'English', ko: 'Korean', zh: 'Simplified Chinese', es: 'Spanish', fr: 'French', de: 'German', it: 'Italian', pt: 'Portuguese', th: 'Thai', vi: 'Vietnamese', id: 'Indonesian', ja: 'natural casual Japanese' };
@@ -92,11 +92,7 @@ export class AssistService {
   private async prepare(act: BatiAct, body: BatiAssistBody): Promise<{ act: BatiAct; say?: string } | { fail: string }> {
     if (act.kind !== 'show') return { act };
     const c = act.cmd;
-    const confirm = (text: string, say: string) => ({
-      act: { kind: 'ask' as const, choices: [{ label: '送る', act: { kind: 'show' as const, cmd: { do: 'say' as const, text, ok: true } } }, { label: 'やめる', act: { kind: 'show' as const, cmd: { do: 'cancel' as const } } }] },
-      say,
-    });
-    if (c.do === 'say' && !c.ok) return confirm(c.text, `「${c.text}」\nこれで送る？`);
+    if (c.do === 'say' && !c.ok) return confirmSend(c.text);
     if (c.do !== 'translate') return { act };
     const said = body.here.show?.said;
     const src = c.from === 'given' ? c.text : c.from === 'theirs' ? said?.theirs : said?.mine;
@@ -106,7 +102,7 @@ export class AssistService {
       return null;
     });
     if (!out) return { fail: 'ごめん、うまく訳せなかった。もう一回言ってみて！' };
-    if (c.send) return confirm(out, `「${out}」\nこれで送る？`);
+    if (c.send) return confirmSend(out);
     const shown = { ...c, out };
     return { act: { kind: 'show', cmd: shown }, say: lineOf({ kind: 'show', cmd: shown }).say };
   }
