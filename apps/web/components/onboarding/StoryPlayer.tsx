@@ -512,6 +512,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const [spark, setSpark] = useState<string | null>(null);
   /** M-R389: the スペルブック's first appearance (day 4), open under the lines from 'appear' to 'close' */
   const [bookIntro, setBookIntro] = useState<SpellBookIntroPhase | null>(null);
+  const [bookGiver, setBookGiver] = useState<'obolon' | null>(null);
   const [smoke, setSmoke] = useState(0);
   const [motes, setMotes] = useState(0);
   const [talking, setTalking] = useState(false);
@@ -715,6 +716,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             setBookIntro(null);
             n++;
           } else {
+            if (s.intro === 'appear') setBookGiver(s.giver ?? null);
             setBookIntro(s.intro);
             setI(n);
             const after = n + 1;
@@ -2527,7 +2529,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       {started && step?.t === 'spellbook' && 'learn' in step && (
         <SpellBookStep key={i} learn={step.learn} glow={step.glow} bati={v.bati || 'バティ'} batiImage={v.batiImage} onSparkle={() => playSfx('sparkle', mutedRef.current, mixRef.current.se)} onNext={() => run(iRef.current + 1)} />
       )}
-      {started && bookIntro && <SpellBookIntro phase={bookIntro} bati={v.bati || 'バティ'} batiImage={v.batiImage} onSparkle={() => playSfx('sparkle', mutedRef.current, mixRef.current.se)} />}
+      {started && bookIntro && <SpellBookIntro phase={bookIntro} giver={bookGiver ?? undefined} bati={v.bati || 'バティ'} batiImage={v.batiImage} onSparkle={() => playSfx('sparkle', mutedRef.current, mixRef.current.se)} />}
       {/* SYS-S003: the grown egg's seed, the new {bati} born; its greeting and its role */}
       {started && step?.t === 'newbati' && (
         <NewBatiStep
