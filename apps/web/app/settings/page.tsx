@@ -1,6 +1,6 @@
 'use client';
 
-import { isActiveMember, membershipEnded, passValid, type Me } from '@obolo/shared';
+import { isActiveMember, membershipEnded, onFirstTrip, passValid, type Me } from '@obolo/shared';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { RequireAuth } from '@/components/RequireAuth';
@@ -49,7 +49,8 @@ function Settings() {
       </header>
       <section className="mt-5 rounded-3xl border border-white/10 bg-white/5 p-4">
         <h2 className="text-sm font-black text-[color:var(--color-mana)]">毎月のマナ</h2>
-        <p className="mt-2 text-3xl font-black text-[color:var(--color-mana)]">{mana === null ? '…' : mana.toLocaleString()}</p>
+        {/* M-R455: no mana numbers on the first trip (the Earth temple's table is the first time they are seen) */}
+        <p className="mt-2 text-3xl font-black text-[color:var(--color-mana)]">{onFirstTrip(me) ? '？' : mana === null ? '…' : mana.toLocaleString()}</p>
         <p className="mt-1 text-xs text-white/55">{isActiveMember(me) ? 'Obolo Order：毎月、体から88マナが湧きます（月額88円）' : '住人：マナジェムのマナで作ります'}</p>
         {isActiveMember(me) && (
           <button onClick={openManaGems} className="mt-3 w-full rounded-full border border-sky-200/40 py-2.5 text-center text-[13px] text-sky-100">

@@ -1,6 +1,6 @@
 'use client';
 
-import { HANDLE_RE, hasKanji, isActiveMember, NAME_READING_MAX, neoForm, readingOk, toKatakana, type Me, type WalletView } from '@obolo/shared';
+import { HANDLE_RE, hasKanji, isActiveMember, NAME_READING_MAX, neoForm, onFirstTrip, readingOk, toKatakana, type Me, type WalletView } from '@obolo/shared';
 import { openManaGems, WALLET_CHANGED } from '@/components/ManaGemSheet';
 import { NeoEmblem } from '@/components/onboarding/NeoChooser';
 import { useRouter } from 'next/navigation';
@@ -145,7 +145,7 @@ function Home() {
   return (
     <div className="space-y-4">
       <ProfileCard me={me} />
-      <WalletCard wallet={wallet} failed={walletErr} member={isActiveMember(me)} />
+      <WalletCard wallet={wallet} failed={walletErr} member={isActiveMember(me)} firstTrip={onFirstTrip(me)} />
       {/* 〔お財布〕 opens with the first distribution income (client 2026-10-28); until then it is not shown. M-R408: agents only
           (EX-SCOUT) — nothing else, obolo商店 included, pays earnings, so the first income is an agent's */}
       {wallet && (wallet.earningsBalanceJpy > 0 || wallet.recent.some((e) => e.ledger === 'earnings')) && (
@@ -313,7 +313,8 @@ function ProfileCard({ me }: { me: Me }) {
   );
 }
 
-function WalletCard({ wallet, failed, member }: { wallet: WalletView | null; failed: boolean; member: boolean }) {
+// M-R455: no mana numbers on the first trip (the Earth temple's table is the first time they are seen)
+function WalletCard({ wallet, failed, member, firstTrip }: { wallet: WalletView | null; failed: boolean; member: boolean; firstTrip?: boolean }) {
   const { m, t, locale } = useI18n();
   const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(locale === 'ja' ? 'ja-JP' : 'en-US');
   return (
@@ -322,7 +323,7 @@ function WalletCard({ wallet, failed, member }: { wallet: WalletView | null; fai
         <div className="text-sm font-bold text-white/70">{m.earth.wallet}</div>
         <div className="mt-2 flex items-end gap-2">
           <span className="text-5xl font-black tabular-nums text-[color:var(--color-mana)]">
-            {wallet ? wallet.manaBalance.toLocaleString() : failed ? '—' : '…'}
+            {firstTrip ? '？' : wallet ? wallet.manaBalance.toLocaleString() : failed ? '—' : '…'}
           </span>
           <span className="mb-1.5 font-bold text-white/70">MANA</span>
         </div>

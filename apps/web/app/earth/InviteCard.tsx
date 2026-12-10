@@ -1,6 +1,6 @@
 'use client';
 
-import { canInvite, externalLink, INVITE_GIFT_JPY, INVITE_GIFT_MANA, STARTER_GEM_MANA, type InviteGiftPay, type MyInviteView } from '@obolo/shared';
+import { canInvite, externalLink, INVITE_GIFT_JPY, INVITE_GIFT_MANA, type InviteGiftPay, type MyInviteView, onFirstTrip, STARTER_GEM_MANA } from '@obolo/shared';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { HoldMic } from '@/components/dachi/HoldMic';
 import { WALLET_CHANGED } from '@/components/ManaGemSheet';
@@ -258,7 +258,8 @@ export function InviteCard() {
                   {INVITE_GIFT_JPY}円で贈る
                 </button>
               </div>
-              {mana !== null && (
+              {/* M-R455: the balance is not shown on the first trip */}
+              {mana !== null && !onFirstTrip(me) && (
                 <p className="mt-1 text-center text-[11px] text-white/50" data-testid="invite-mana-note">
                   {manaEnough ? `いまのマナ ${mana}（${INVITE_GIFT_MANA}マナがマナジェムに変わって、手紙と一緒に届きます）` : `いまのマナ ${mana}　あと${INVITE_GIFT_MANA - mana}マナで、マナからも贈れます`}
                 </p>
