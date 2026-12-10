@@ -272,7 +272,7 @@ export type Step =
    * Several buttons. The answer is saved under `key`; `goto` jumps to a label. `prompt` is shown above
    * the buttons (a confirmation, e.g. "この姿と名前を…保存します").
    */
-  | { t: 'choice'; key: string; options: { label: string; goto?: string; /** M-R403 (〔使う〕 of a magic that uses mana): no mana left → this label instead */ short?: string }[]; prompt?: string; /** answered by voice (big 〔🎙〕, ⌨ in the corner: M-R169) */ voice?: boolean; /** answered by tapping a picture of each option (the eggs: client 2026-10-29) */ pics?: string[] }
+  | { t: 'choice'; key: string; options: { label: string; goto?: string; /** M-R403 (〔使う〕 of a magic that uses mana): no mana left → this label instead */ short?: string }[]; prompt?: string; /** answered by voice (big 〔🎙〕, ⌨ in the corner: M-R169) */ voice?: boolean; /** answered by tapping a picture of each option (the eggs: client 2026-10-29) */ pics?: string[]; /** review pass 1 (voice): one of `words` must be heard, else {bati}'s `again` and the mic again (「月にワープ」) */ must?: { words: string[]; again: string } }
   /** Name input (Day 1: creates the account from the invitation). */
   | { t: 'name'; placeholder: string; submit: string }
   /** Day 1: how many times you went round the Sun (age, optional). 「言わない」 jumps to `skip`. Saved as answers.age. */

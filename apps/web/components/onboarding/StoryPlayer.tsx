@@ -25,7 +25,7 @@ import { StorySaturnHome } from './StorySaturnHome';
 import { VoiceSeed } from '@/components/story/VoiceSeed';
 import { VOICE_SEED } from '@/lib/onboarding/voiceSeed';
 import { Warp } from '@/components/player/stage';
-import { homeStageAt, layerAt } from '@/lib/onboarding/storyLayers';
+import { goldenAt, homeStageAt, layerAt } from '@/lib/onboarding/storyLayers';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '@/lib/planetHomes';
 import { getApi } from '@/lib/api';
 import { neoRecord, takoyakiRecord, TAKOYAKI_BACKDROP } from '@/lib/planetHome/storyHomes';
@@ -621,7 +621,10 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     d.show(motionUrl(motion), loop, freeze, xfade, rate, until, from, loopMode, loopXfade);
   }, []);
 
-  /** story plan WP3 (M-R478): the golden page of the spellbook, open over the lines (a 'golden' step) */
+  /**
+   * story plan WP3 (M-R478): the golden page of the spellbook, open over the lines (a 'golden' step); a day resumed inside
+   * that stretch opens it again (goldenAt: review pass 1)
+   */
   const [golden, setGolden] = useState(false);
 
   /** Advance from step `from`, running non-interactive steps until something needs the visitor. */
@@ -2130,7 +2133,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           }}
         />
       )}
-      {started && golden && (
+      {started && (golden || goldenAt(steps, i)) && (
         <div className="pointer-events-none absolute inset-x-0 top-[12%] z-[35] flex justify-center" data-testid="story-golden-page">
           <GoldenPage big />
         </div>
@@ -2183,6 +2186,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         <VoiceChoice
           key={i}
           options={step.options.map((o) => o.label)}
+          must={step.must ? { words: step.must.words, again: sayText('バティ', step.must.again, v) } : undefined}
           onPick={(k, words) => {
             // the words themselves stay in their own record (M-R169: D08-S007 quotes them)
             if (words) remember(`${step.key}Words`, words);

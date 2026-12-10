@@ -590,7 +590,7 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'sprite', image: null },
   { t: 'chatroom', fade: 0.6 },
   { t: 'say', who: 'バティ', text: '『月にワープ』って言ってくれたら、月に行くよ！' },
-  { t: 'choice', key: 'f_d04_warp_said', voice: true, options: [{ label: '月にワープ' }] },
+  { t: 'choice', key: 'f_d04_warp_said', voice: true, options: [{ label: '月にワープ' }], must: { words: ['ワープ', 'わーぷ', 'warp', 'Warp', 'WARP'], again: 'もう一回！『月にワープ』って言ってみて！' } },
   { t: 'set', key: 'f_d04_warp', value: 'true' },
   // ワープの演出（右下の{bati}でワープする時と同じ演出）→ 一瞬で、月の神殿の大広間
   { t: 'warp', to: 'moon' },

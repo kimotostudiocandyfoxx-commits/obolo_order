@@ -79,3 +79,16 @@ export const HOME_HAS_OSHI: ReadonlySet<HomeStage> = new Set(['oshi', 'drop', 'p
 export type StageHomePlanet = 'saturn' | 'jupiter' | 'mercury' | 'mars' | 'venus' | 'pluto' | 'neptune' | 'uranus';
 /** the stages that may fly up to the sky (and stay there) */
 export const HOME_SKY: ReadonlySet<HomeStage> = new Set(['pinch', 'land']);
+
+/**
+ * review pass 1 (M-R478): is the spellbook's golden page open at step `i` — the last 'golden' step before it says so
+ * (a day resumed inside that stretch shows it again; the player's own state covers the live run)
+ */
+export function goldenAt(steps: readonly Step[], i: number): boolean {
+  for (let k = Math.min(i, steps.length - 1); k >= 0; k--) {
+    const s = steps[k];
+    if (s.t === 'golden') return s.open;
+    if (s.t === 'scene') return false;
+  }
+  return false;
+}

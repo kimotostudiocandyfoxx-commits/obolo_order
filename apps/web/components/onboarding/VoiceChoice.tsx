@@ -52,7 +52,7 @@ export function matchAnswer(heard: string, options: string[]): number {
   return Math.max(0, find(/わかん|まだ/));
 }
 
-export function VoiceChoice({ options, onPick }: { options: string[]; onPick: (k: number, words?: string) => void }) {
+export function VoiceChoice({ options, onPick, must }: { options: string[]; onPick: (k: number, words?: string) => void; /** review pass 1: the answer counts only with one of these words heard (else `again`, and the mic again) */ must?: { words: string[]; again: string } }) {
   const [mode, setMode] = useState<'mic' | 'listen' | 'keys'>('mic');
   const [heard, setHeard] = useState('');
   const heardRef = useRef('');
@@ -70,6 +70,17 @@ export function VoiceChoice({ options, onPick }: { options: string[]; onPick: (k
   const going = useRef<ReturnType<typeof setTimeout> | null>(null);
   const answer = (words: string) => {
     if (done.current || !words.trim()) return;
+    const flat = words.replace(/\s/g, '');
+    if (must && !must.words.some((w) => flat.includes(w))) {
+      // not the words asked for (「月にワープ」): a gentle word, and the mic again
+      if (going.current) clearTimeout(going.current);
+      going.current = null;
+      fixingRef.current = false;
+      setFixing(false);
+      setHeard('');
+      setNote(must.again);
+      return;
+    }
     done.current = true;
     if (going.current) clearTimeout(going.current);
     onPick(matchAnswer(words, options), words.trim().slice(0, 120));
