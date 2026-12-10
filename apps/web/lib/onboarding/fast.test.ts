@@ -87,9 +87,18 @@ describe('M-R460: the three planets’ scenes are their first visits after joini
     }
   });
   it('plays for an Obolo Order who has not seen it, once', () => {
-    expect(firstVisitDue('pluto', { ordered: true, story: {} })).toBe(true);
-    expect(firstVisitDue('pluto', { ordered: false, story: {} })).toBe(false);
-    expect(firstVisitDue('pluto', { ordered: true, story: { [firstVisitStoryKey('pluto')]: 'true' } })).toBe(false);
+    const fast = { 'd8.f_m_fast_done': 'true' };
+    expect(firstVisitDue('pluto', { ordered: true, story: fast })).toBe(true);
+    expect(firstVisitDue('pluto', { ordered: true, story: { 'd10.f_m_fast_done': 'true' } })).toBe(true);
+    expect(firstVisitDue('pluto', { ordered: false, story: fast })).toBe(false);
+    expect(firstVisitDue('pluto', { ordered: true, story: { ...fast, [firstVisitStoryKey('pluto')]: 'true' } })).toBe(false);
+    // joined before the fast-forward: the old days 8–10 (or LAP2) already played the planets' scenes
+    expect(firstVisitDue('pluto', { ordered: true, story: {} })).toBe(false);
+    expect(firstVisitDue('pluto', { ordered: true, story: { 'd8.f_m_pluto_done': 'true' } })).toBe(false);
+    // on day 9 when the fast-forward shipped: Pluto's old day was played (d8), the fast-forward on day 9
+    const mixed = { 'd8.f_m_pluto_done': 'true', 'd9.f_m_fast_done': 'true', 'd9.f_m_pluto_done': 'true', 'd9.f_m_neptune_done': 'true', 'd9.f_m_uranus_done': 'true' };
+    expect(firstVisitDue('pluto', { ordered: true, story: mixed })).toBe(false);
+    expect(firstVisitDue('neptune', { ordered: true, story: mixed })).toBe(true);
     expect(firstVisitStoryKey('neptune')).toBe('sys.f_m_neptune_firstvisit_seen');
   });
 });

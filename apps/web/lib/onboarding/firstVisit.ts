@@ -18,9 +18,23 @@ export const firstVisitKey = (planet: FirstVisitPlanet): string => `f_m_${planet
 /** the story value as it is on the member (me.story) */
 export const firstVisitStoryKey = (planet: FirstVisitPlanet): string => `sys.${firstVisitKey(planet)}`;
 
-/** is the first visit still to be played for this member (an Obolo Order who has not seen it) */
+/**
+ * whether the member's first trip went through the fast-forward (day 8 of now; days 9 / 10 for an account already on them
+ * when it shipped): only they never played the three planets' own scenes. A member who joined before (the old days 8–10, or
+ * the eight-day journey's LAP2 after joining) has seen them already — no first visit for them (review pass 2).
+ */
+export function passedFastForward(story: Record<string, string> | null | undefined): boolean {
+  return ['d8', 'd9', 'd10'].some((d) => story?.[`${d}.f_m_fast_done`] === 'true');
+}
+
+/** the planet's own old journey day was played (an account on day 9 / 10 when the fast-forward shipped had Pluto, maybe Neptune) */
+function playedOldDay(planet: FirstVisitPlanet, story: Record<string, string> | null | undefined): boolean {
+  return ['d8', 'd9', 'd10'].some((d) => story?.[`${d}.f_m_${planet}_done`] === 'true' && story?.[`${d}.f_m_fast_done`] !== 'true');
+}
+
+/** is the first visit still to be played for this member (an Obolo Order whose first trip was the fast-forward, not seen yet) */
 export function firstVisitDue(planet: FirstVisitPlanet, m: { ordered: boolean; story?: Record<string, string> | null }): boolean {
-  return m.ordered && m.story?.[firstVisitStoryKey(planet)] !== 'true';
+  return m.ordered && passedFastForward(m.story) && !playedOldDay(planet, m.story) && m.story?.[firstVisitStoryKey(planet)] !== 'true';
 }
 
 /** the making screens of the days after joining ({ t: 'l2' }); the first work flies to its planet */
