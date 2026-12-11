@@ -2053,7 +2053,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             tapThrough
             hint={false}
             // the egg's held mic fills the low half: only the words stay (the row steps aside meanwhile)
-            people={cutNow ? talkPeople.map((p) => ({ ...p, offstage: true })) : step?.t === 'eggvoice' ? talkPeople.map((p) => (p.self ? p : { ...p, offstage: true })) : talkPeople}
+            people={cutNow ? talkPeople.map((p) => ({ ...p, offstage: true, ...(p.self ? { look: null, views: undefined } : {}) })) : step?.t === 'eggvoice' ? talkPeople.map((p) => (p.self ? p : { ...p, offstage: true })) : talkPeople}
             items={talkItems}
             dock={talkDock}
             top={44}
