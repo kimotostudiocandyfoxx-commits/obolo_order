@@ -185,6 +185,22 @@ export class GameService {
   }
 
   /**
+   * 半月編 H5 (HALF-S008, M-R496): the 中級 rhythm game kept in Bluena — OUR 'rhythm' template, its looks (title, how to
+   * play, the numbers) filled by the trial chain from the member's two answers (the world, the way to play). The story
+   * plays the member's own songs with it (the chart from each song's BPM, shared halfRhythmChart); this copy is the
+   * template's. Paid like any making (the caller charged HALF_MAKE_MANA.game; kept as `kind`/`price` on the version).
+   */
+  async makeHalfRhythm(userId: string, tags: SpellTag[], said: string, o: { confirmId: string; price: number }): Promise<GameRow> {
+    await this.precheck(userId, { tags, said });
+    const made = await this.fromTemplate('rhythm', tags, said);
+    await this.clean(`${made.title}\n${made.howTo}\n${wordsInCode(made.code)}`);
+    const v: GameVersionRow = { ...made, tags, at: new Date().toISOString(), confirmId: o.confirmId, kind: 'gameTrial', price: o.price };
+    const [r] = await this.db.write.insert(games).values({ userId, title: made.title, versionsJson: [v], active: 0, homePlanet: KIND_HOME_PLANET.game }).returning();
+    await this.works?.tag('game', r.id, gameFacts(r));
+    return r;
+  }
+
+  /**
    * R17: the first game — the template's code, its values (title, how to play, speed, amount, goal, time, lives; a
    * quiz's questions) from the trial chain as a small JSON; the template's own values when the model gives none
    */
