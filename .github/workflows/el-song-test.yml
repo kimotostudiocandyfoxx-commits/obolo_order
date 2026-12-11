@@ -18,11 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          sparse-checkout: scripts/el-song-test
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -36,3 +34,14 @@ jobs:
           name: el-song-test
           path: out/
           retention-days: 14
+      # the story session can not reach the artifact storage: keep the test songs on the branch too
+      - name: Save to the branch
+        if: always()
+        run: |
+          mkdir -p design/el-song-test && cp out/*.mp3 design/el-song-test/ 2>/dev/null || true
+          cp out/results.json design/el-song-test/results-round2.json 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add design/el-song-test
+          git commit -m "ElevenLabs song test: whisper with band [skip ci]" || exit 0
+          for i in 1 2 3 4; do git pull --no-rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done

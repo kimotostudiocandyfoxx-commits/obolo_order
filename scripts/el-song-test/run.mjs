@@ -50,17 +50,30 @@ const plan = (soft, loud) => ({
 const WHISPER = ['whispered vocals', 'breathy', 'intimate', 'quiet', 'sparse beat'];
 const SHOUT = ['shouted vocals', 'yelling', 'powerful', 'loud', 'full band', 'big drums'];
 
-for (let i = 1; i <= 2; i++) await take(`A-plan-whisper-to-shout-${i}.mp3`, 'composition plan: Verse whisper 9 s → Chorus shout 11 s', plan(WHISPER, SHOUT));
+// round 2 (client 2026-12-11): C was the clearest whisper but had no backing — a song needs the band under the whisper
+const BAND = ['full band', 'drums', 'bass', 'synths', 'electric guitar', 'instrumental backing throughout'];
+const WSING = ['whispered singing', 'breathy whisper vocals', 'soft intimate vocal', 'close-mic vocal'];
+const NO_BARE = ['a cappella', 'no instruments', 'vocals only', 'spoken word', 'silence'];
 for (let i = 1; i <= 2; i++)
-  await take(`B-prompt-tags-whisper-to-shout-${i}.mp3`, 'one prompt with [whisper] / [shout] tags in the lyrics, 20 s', {
-    prompt: `${GLOBAL.join(', ')}. 20 seconds. The first half is whispered, the second half is shouted. Lyrics:\n[Verse][whisper]\n${SOFT.join('\n')}\n[Chorus][shout]\n${LOUD.join('\n')}`,
+  await take(`E-plan-whisper-with-band-${i}.mp3`, 'composition plan: whispered singing over a full band, 20 s', {
+    composition_plan: {
+      positive_global_styles: [...GLOBAL, ...BAND],
+      negative_global_styles: [...NEG, ...NO_BARE, 'shouting', 'belting'],
+      sections: [{ section_name: 'Verse', positive_local_styles: [...WSING, ...BAND], negative_local_styles: [...NO_BARE, 'shouting'], duration_ms: 20000, lines: [...SOFT, ...LOUD] }],
+    },
+  });
+for (let i = 1; i <= 2; i++)
+  await take(`F-prompt-whisper-with-band-${i}.mp3`, 'one prompt: upbeat j-pop with drums and bass, the singer whispers the whole song, 20 s', {
+    prompt: `Upbeat Japanese pop song, 135 bpm, full band with punchy drums, bass, synths and guitar playing the whole time. The female singer sings every line in a soft, breathy whisper, close to the mic, over the band. Japanese lyrics:\n${[...SOFT, ...LOUD].join('\n')}`,
     music_length_ms: 20000,
   });
-await take('C-whisper-only.mp3', 'whisper only, 20 s', {
-  composition_plan: { positive_global_styles: [...GLOBAL, ...WHISPER], negative_global_styles: [...NEG, 'shouting'], sections: [{ section_name: 'Verse', positive_local_styles: WHISPER, negative_local_styles: ['shouting'], duration_ms: 20000, lines: [...SOFT, ...LOUD] }] },
-});
-await take('D-shout-only.mp3', 'shout only, 20 s', {
-  composition_plan: { positive_global_styles: [...GLOBAL, ...SHOUT], negative_global_styles: [...NEG, 'whisper'], sections: [{ section_name: 'Chorus', positive_local_styles: SHOUT, negative_local_styles: ['whisper'], duration_ms: 20000, lines: [...SOFT, ...LOUD] }] },
-});
+for (let i = 1; i <= 2; i++)
+  await take(`G-dreampop-whisper-${i}.mp3`, 'a style that suits a whisper: dream pop / bedroom pop with beat, 20 s', {
+    composition_plan: {
+      positive_global_styles: ['dream pop', 'bedroom pop', 'japanese lyrics', 'female vocal', '135 bpm', 'steady beat', 'drums', 'bass', 'shimmering synths'],
+      negative_global_styles: [...NEG, ...NO_BARE, 'shouting'],
+      sections: [{ section_name: 'Verse', positive_local_styles: [...WSING, 'beat keeps going'], negative_local_styles: NO_BARE, duration_ms: 20000, lines: [...SOFT, ...LOUD] }],
+    },
+  });
 writeFileSync('out/results.json', JSON.stringify(results, null, 2));
 console.log(`${results.filter((r) => r.ok).length}/${results.length} ok`);
