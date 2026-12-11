@@ -1,0 +1,25 @@
+# UI art — 2026-12-11T09:44:44.456Z
+
+openai:gpt-image@2.5-sunburst / 21枚 / 約92円
+
+- ✅ bati-egg (23.3s, 約4.5円)
+- ✅ bati-uni-ball (28.0s, 約4.8円)
+- ✅ bati-uni-body (23.1s, 約4.4円)
+- ✅ kaiser-25 (28.0s, 約3.9円)
+- ✅ kaiser-30 (22.8s, 約3.9円)
+- ✅ kaiser-35 (24.5s, 約3.9円)
+- ✅ kaiser-40 (23.6s, 約3.9円)
+- ✅ kimorin-25 (24.4s, 約4.7円)
+- ✅ kimorin-30 (28.3s, 約4.7円)
+- ✅ kimorin-35 (34.1s, 約4.7円)
+- ✅ kimorin-40 (28.2s, 約4.7円)
+- ✅ member-25 (25.0s, 約4.1円)
+- ✅ member-30 (25.0s, 約4.1円)
+- ✅ member-35 (28.2s, 約4.1円)
+- ✅ member-40 (24.7s, 約4.1円)
+- ✅ mock-moon-temple (21.1s, 約5.0円)
+- ✅ obolon (31.3s, 約5.2円)
+- ✅ sapon-25 (30.0s, 約4.2円)
+- ✅ sapon-30 (26.6s, 約4.2円)
+- ✅ sapon-35 (21.9s, 約4.2円)
+- ✅ sapon-40 (29.8s, 約4.2円)
