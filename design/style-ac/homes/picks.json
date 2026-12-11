@@ -1,0 +1,11 @@
+{
+ "moon": "a",
+ "saturn": "b",
+ "jupiter": "a",
+ "mercury": "b",
+ "mars": "a",
+ "venus": "a",
+ "uranus": "c",
+ "pluto": "d",
+ "neptune": "a"
+}
