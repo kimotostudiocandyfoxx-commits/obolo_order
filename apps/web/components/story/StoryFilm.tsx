@@ -115,7 +115,8 @@ function Framed({ p, x, eyeY, bustH, wholeH, maxW, talking, listen, face, pose, 
   // the drawn height: a person cut at the chest is drawn tall (most of them below the frame); a round one whole
   // (a broad picture — the radish, the gorillas — no wider than the frame allows: its face stays whole)
   // (the talk cast's square canvases hold a narrower figure: only the painted pictures are held to the frame's width)
-  const fitted = paintedOf(p) && aspect ? maxW / aspect : Infinity;
+  // (a wide canvas is mostly empty around the figure: not held)
+  const fitted = paintedOf(p) && aspect && aspect < 0.9 ? maxW / aspect : Infinity;
   const want = Math.min(compact ? wholeH : bustH, fitted);
   // (Figure draws a wide picture at 58% of the height it is given: given more, it comes out at `want`)
   const given = wide ? want / 0.58 : want;
@@ -165,7 +166,7 @@ export function StoryFilm({ people, shot, level, side }: { people: TalkPerson[];
     // the eyes at about the upper third; a group a little lower (they stand smaller, side by side)
     const eyeY = land ? (n > 1 ? 0.36 : 0.34) : n > 1 ? 0.33 : 0.3;
     // the drawn height of a figure cut at the chest: its chest near the words, its head well inside the frame
-    const bustH = h * (n === 1 ? (land ? 1.75 : 1.62) : n === 2 ? 1.25 : 1.02);
+    const bustH = h * (n === 1 ? (land ? 1.75 : 1.62) : n === 2 ? (land ? 1.2 : 0.95) : land ? 1 : 0.78);
     const wholeH = h * (n === 1 ? (land ? 0.6 : 0.5) : 0.4);
     const sd = n === 1 ? side(who[0].id) : 'l';
     const maxW = w * (n === 1 ? (land ? 0.9 : 1.7) : land ? 0.5 : 0.8);

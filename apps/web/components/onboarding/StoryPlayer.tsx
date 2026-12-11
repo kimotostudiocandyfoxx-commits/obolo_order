@@ -2129,7 +2129,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             lines={lineMode}
             plate={plate && !filmOn ? { src: plateUrl(plate.image), floorY: plate.floorY, horizonY: plate.horizonY, skyMask: plate.skyMask ? plateUrl(plate.skyMask) : undefined, aspect: plateAspect } : undefined}
             // the living background (day 3 on, the row only): paused while a picture choice covers the talk
-            ambient={ambientPlanet ? { planet: ambientPlanet, sceneId: sceneNow, still, paused: talkHidden } : undefined}
+            // (the film: no living sky laid over the framed figures — it cut their heads off)
+            ambient={ambientPlanet && !filmOn ? { planet: ambientPlanet, sceneId: sceneNow, still, paused: talkHidden } : undefined}
             selfName={v.neo || v.name || undefined}
             noMute
             listening={listening}
