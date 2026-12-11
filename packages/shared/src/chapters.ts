@@ -286,10 +286,11 @@ export function chapterSeed(n: number | 'cosmos'): ChapterSeed {
 export const CHAPTER_ECLIPSE_DAY = JOURNEY_PAYMENT;
 
 /**
- * The 半月編 (chapters 9–16) is hidden for the members until it is finished (client 2026-12-11): testers see it, everyone
- * else only when the switch is on (web NEXT_PUBLIC_HALF_OPEN / api HALF_OPEN = 'on'). Hidden: {bati2}'s birth does not
- * come, the 88-minute clock and the moon in the gem do not show, and the server refuses its steps.
+ * The 半月編 (chapters 9–16): open by default (client 2026-12-11: no members yet — production is the client's test bed).
+ * The switch stays so it can be hidden again: web NEXT_PUBLIC_HALF_OPEN / api HALF_OPEN = 'off' hides it from everyone
+ * but the testers. Hidden: {bati2}'s birth does not come, the 88-minute clock and the moon in the gem do not show, and
+ * the server refuses its steps.
  */
 export function halfOpenFor(u: { tester?: boolean | null } | null | undefined, switchOn: string | undefined): boolean {
-  return switchOn === 'on' || !!u?.tester;
+  return switchOn !== 'off' || !!u?.tester;
 }
