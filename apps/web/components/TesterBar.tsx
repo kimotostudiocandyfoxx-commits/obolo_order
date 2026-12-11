@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useHalf } from '@/lib/half/useHalf';
+import { setAcSample, useAcSample } from '@/lib/acHome/sample';
 
 /**
  * The tester entrance (docs/本番の状態.md 「テスターの入口」): a small pill at the right edge, only for an account on the
@@ -47,6 +48,7 @@ export function TesterBar() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [dachi, setDachi] = useState<DachiThreadView[]>([]);
   const [picked, setPicked] = useState<number | 'cosmos' | null>(null);
+  const acSample = useAcSample();
   const { half } = useHalf();
 
   const tester = !!me?.tester;
@@ -168,6 +170,22 @@ export function TesterBar() {
             ペルソナを作り直す
           </button>
           <p className="mt-1 text-[10px] leading-relaxed text-white/45">2章の器の水で、ペルソナをもう一度作れるようにします（日にちはそのまま）</p>
+
+          {/* client 2026-12-11 (AC art, step 2): the new home template filled with the 8 sample personas, this device only */}
+          <div className="mt-3 border-t border-white/10 pt-3" data-testid="tester-ac">
+            <button onClick={() => setAcSample(!acSample)} className={`${btn} w-full font-bold ${acSample ? 'bg-sky-300 text-black' : 'bg-white/10'}`}>
+              {acSample ? '新しいホームの見本：オン' : '新しいホームの見本（8人）'}
+            </button>
+            <div className="mt-1.5 flex gap-1.5">
+              <Link href="/moon?tab=dachi" onClick={() => setOpen(false)} className={`${btn} flex-1 bg-white/10 text-center`}>
+                月の神殿
+              </Link>
+              <Link href="/jupiter" onClick={() => setOpen(false)} className={`${btn} flex-1 bg-white/10 text-center`}>
+                木星
+              </Link>
+            </div>
+            <p className="mt-1 text-[10px] leading-relaxed text-white/45">見本の8人を、月の神殿と木星のホームに並べます（この端末だけ。もう一度押すと元に戻ります）</p>
+          </div>
 
           <div className="mt-3 border-t border-white/10 pt-3">
             <p className="text-[11px] text-white/60">すぐ行く</p>

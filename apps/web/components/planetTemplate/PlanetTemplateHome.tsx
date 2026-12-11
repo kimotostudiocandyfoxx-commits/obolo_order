@@ -42,6 +42,10 @@ import {
   type HomePerson,
 } from "@/lib/planetTemplate/people";
 import { hasPlayShow } from "@/lib/planetTemplate/playShow";
+import { AcHomeScene } from "@/components/acHome/AcHomeScene";
+import { acStageFor } from "@/lib/acHome/stages";
+import { SAMPLE_AC_PEOPLE } from "@/lib/acHome/personas";
+import { useAcSample } from "@/lib/acHome/sample";
 import { stageSize, uiScale } from "@/lib/planetTemplate/viewport";
 import { SkyJumpProvider } from "@/components/player/stage/SkyJump";
 import { ShowPlanetProvider } from "@/components/player/stage/showPlanet";
@@ -983,6 +987,11 @@ export function PlanetTemplateHome({
   // client 2026-12-08 (ホームの設計): outside the story, a home repainted as a stage set (homeSet.ts) shows that painting
   // (upright or wide) with its seat, vehicle and your place cut out and put back by HomeObjects; the story keeps the
   // picture it was written on
+  // client 2026-12-11 (AC art, step 2): a planet with an AC stage (lib/acHome/stages.ts) shows the AC home template in
+  // place of its stage set and visitors — live ones for everyone, the others in the tester's sample. The story and the
+  // first visits keep the pictures they were written on.
+  const acSample = useAcSample();
+  const acStage = story || firstVisit ? null : acStageFor(planet, acSample);
   const [bandPin, setBandPin] = useState<TimeOfDay | null>(null);
   useEffect(() => setBandPin(pinnedBand(window.location.search)), []);
   const realBand = useRealBand(bandPin);
@@ -1116,8 +1125,27 @@ export function PlanetTemplateHome({
         )}
       </div>
 
+      {acStage && (
+        <AcHomeScene
+          stage={acStage}
+          members={
+            acSample
+              ? SAMPLE_AC_PEOPLE.map((p) => ({ id: p.id, name: p.name, persona: p.persona }))
+              : crowd.seats
+                  .filter((st) => st.person.rel !== "own")
+                  .map((st) => ({ id: String(st.n), name: st.person.name, persona: null, fallback: picOf(st.person) ?? null }))
+          }
+          onOpen={(id) => {
+            if (acSample) return;
+            const st = crowd.seats.find((x) => String(x.n) === id);
+            if (st) openPerson(st.person, st.n);
+          }}
+          className={`absolute inset-0 z-[7] ${opened || playing || profile || sky || cypher || planetShow || showtime ? "invisible" : ""}`}
+          testId="ac-planet"
+        />
+      )}
       {/* client 2026-12-08 (ホームの設計): the seat, the vehicle and your place — the same three on every planet */}
-      {measured && (
+      {measured && !acStage && (
         <HomeObjects
           planet={planet}
           W={stage?.W ?? size.W}
@@ -1131,7 +1159,7 @@ export function PlanetTemplateHome({
         />
       )}
       {/* the figures in one layer (Saturn's depth stacking stays under the play view and the profile) */}
-      <div className={s.crowd} data-motion={motion.kind} data-home-layer>
+      <div className={s.crowd} data-motion={motion.kind} data-home-layer style={acStage ? { display: "none" } : undefined}>
         {/* Saturn: each kororin's shadow on the floor (under every kororin) */}
         {motion.kind === "floor" &&
           crowd.seats.map((st) => (

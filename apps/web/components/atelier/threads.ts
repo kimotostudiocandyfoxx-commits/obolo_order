@@ -1,3 +1,4 @@
+import type { AcPersona } from '@/lib/acHome/personas';
 import type { ReactNode } from 'react';
 
 /**
@@ -21,6 +22,8 @@ export type ThreadInfo = {
   lastAt?: string | null;
   /** unread count, shown as a dot (no number on screen) */
   unread?: number;
+  /** client 2026-12-11 (AC art): their AC persona (palm up), once made — the AC home stands it in place of `stand` */
+  acPersona?: AcPersona | null;
 };
 
 export type ThreadCtx = {

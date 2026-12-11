@@ -1,0 +1,191 @@
+'use client';
+
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { AC_MAX_SHOWN, acLayout, poseSize, type AcSlot } from '@/lib/acHome/layout';
+
+/** does the member who would be the special one (the last of the most shown) have an AC persona */
+export const specialHasPersona = (members: { persona: unknown }[]) => !!members[Math.min(members.length, AC_MAX_SHOWN) - 1]?.persona;
+import { palmOf, type AcPersona, type AcPose } from '@/lib/acHome/personas';
+import type { AcStage } from '@/lib/acHome/stages';
+import { MoonLetter } from '@/components/dachi/MoonLetter';
+import { AcItem } from './AcItem';
+import { AcPortrait } from './AcPortrait';
+
+/**
+ * Client 2026-12-11 (step 2 of the AC art, design/style-ac/LAYOUT.md): one home template for the Moon's great hall and
+ * every planet with an AC stage (lib/acHome/stages.ts). The painted stage, then the members in rank order by acLayout —
+ * 3 on the floor in depth, 2–3 flying (a slow float), the special one in the planet's portrait form — each with the
+ * planet's magic floating over the open palm. A member without an AC persona yet stands in the same place in their look
+ * of before (`fallback`), with no item. Names under the heads, a tap opens, a long press peeks (as the strollers did).
+ * Motion is CSS transforms only; reduced motion: everyone still.
+ */
+export type AcMember = {
+  id: string;
+  name: string;
+  persona: AcPersona | null;
+  /** their standing picture of before, while they have no AC persona */
+  fallback?: string | null;
+  unread?: boolean;
+  /** the name tag's dot (the persona's own colour); none: soft gold */
+  dot?: string;
+};
+
+export function AcHomeScene({
+  stage,
+  members,
+  onOpen,
+  onPeek,
+  className = 'absolute inset-0',
+  children,
+  testId = 'ac-home',
+}: {
+  stage: AcStage;
+  members: AcMember[];
+  onOpen: (id: string) => void;
+  onPeek?: (id: string) => void;
+  className?: string;
+  /** over the stage, under the figures (a stage's own extras) */
+  children?: ReactNode;
+  testId?: string;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ W: 0, H: 0 });
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setSize({ W: el.clientWidth, H: el.clientHeight }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  // the special one (the last shown) goes in the portrait only with an AC persona of their own
+  const slots = acLayout(members.length, stage, { portrait: specialHasPersona(members) });
+  // the portrait (the last slot when there is one) shows the last member shown
+  const shown = members.slice(0, slots.length);
+  const { W, H } = size;
+  return (
+    <div ref={box} className={`${className} overflow-hidden`} data-testid={testId} data-ac-count={shown.length}>
+      <style>{AC_CSS}</style>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={stage.src} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: 'center 40%' }} draggable={false} />
+      {/* the top and the foot a little darker, so the bars and the dock read (the middle keeps the painting) */}
+      <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.5) 0%,rgba(7,11,36,0) 20%,rgba(7,11,36,0) 70%,rgba(7,11,36,.45) 100%)' }} />
+      {children}
+      {W > 0 &&
+        shown.map((m, i) => {
+          const slot = slots[i];
+          if (slot.role === 'portrait')
+            return (
+              <AcPortrait key={m.id} form={stage.portrait} box={slot.box} W={W} H={H} member={m} item={stage.item} onOpen={() => onOpen(m.id)} />
+            );
+          return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} onOpen={onOpen} onPeek={onPeek} />;
+        })}
+    </div>
+  );
+}
+
+/** a member on the floor or in the sky */
+function AcFigure({
+  slot,
+  member: m,
+  W,
+  H,
+  item,
+  onOpen,
+  onPeek,
+}: {
+  slot: Extract<AcSlot, { role: 'stand' | 'fly' }>;
+  member: AcMember;
+  W: number;
+  H: number;
+  item: AcStage['item'];
+  onOpen: (id: string) => void;
+  onPeek?: (id: string) => void;
+}) {
+  const press = useRef<number | undefined>(undefined);
+  const held = useRef(false);
+  const pose: AcPose | null = m.persona ? (slot.role === 'fly' ? m.persona.fly ?? m.persona.stand : m.persona.stand) : null;
+  const [aspect, setAspect] = useState(pose?.aspect ?? 0.5);
+  const src = pose?.src ?? m.fallback ?? null;
+  if (!src) return null;
+  // a look of before (no AC persona yet) is drawn a quarter smaller, its feet where they were (they are stockier pictures)
+  const k = pose ? 1 : 0.75;
+  const { w, h } = poseSize({ ...slot, h: slot.h * k }, pose?.aspect ?? aspect, W, H);
+  const left = slot.cx * W - w / 2;
+  const top = slot.role === 'stand' ? (slot.top + slot.h) * H - h : slot.top * H + (slot.h * H - h) / 2;
+  const palm = pose ? palmOf(pose, slot.mirror) : null;
+  const itemSize = Math.max(18, Math.min(64, h * (slot.role === 'fly' ? 0.2 : 0.11)));
+  // the far ones a little hazed into the air, so the depth reads
+  const haze = slot.role === 'stand' ? [1, 0.96, 0.88][slot.tier] : [0.98, 0.92, 0.86][slot.tier];
+  const rim = slot.role === 'stand' && slot.tier === 0 ? 10 : 7;
+  // the name under the head: the head is in the top fifth of a standing figure (a flyer's: its top third)
+  const nameTop = top + h * (slot.role === 'fly' ? 0.42 : slot.tier === 0 ? 0.3 : 0.24);
+  const nameLeft = slot.cx * W + (slot.mirror ? w * 0.06 : -w * 0.06);
+  const hit = slot.role === 'fly' ? { l: 0.15, r: 0.15, t: 0.05, b: 0.1 } : { l: 0.22, r: 0.22, t: 0, b: 0 };
+  return (
+    <>
+      <div
+        className={`pointer-events-none absolute ${slot.role === 'fly' ? 'ac-float' : ''}`}
+        style={{ left, top, width: w, height: h, zIndex: slot.z, animationDelay: `${-slot.tier * 2.3}s`, animationDuration: `${7 + slot.tier * 1.5}s` } as CSSProperties}
+        data-testid="ac-figure"
+        data-role={slot.role}
+        data-tier={slot.tier}
+        data-mirror={slot.mirror ? '1' : '0'}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt=""
+          draggable={false}
+          onLoad={(e) => !pose && setAspect(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))}
+          className="absolute inset-0 h-full w-full object-contain object-bottom"
+          style={{
+            transform: slot.mirror ? 'scaleX(-1)' : undefined,
+            filter: `drop-shadow(0 0 ${rim}px rgba(205,220,255,.5)) drop-shadow(0 10px 14px rgba(0,0,0,.45)) brightness(${haze})`,
+          }}
+        />
+        {palm && (
+          <AcItem glyph={item.glyph} glow={item.glow} size={itemSize} style={{ left: palm[0] * w - itemSize / 2, top: palm[1] * h - itemSize * 0.9 }} />
+        )}
+      </div>
+      {/* the tap: the figure's middle (its empty corners stay free for the ones behind) */}
+      <button
+        type="button"
+        aria-label={m.name}
+        className="absolute"
+        style={{ left: left + w * hit.l, top: top + h * hit.t, width: w * (1 - hit.l - hit.r), height: Math.min(h * (1 - hit.t - hit.b), H - top - h * hit.t), zIndex: slot.z + 1 }}
+        onPointerDown={() => {
+          held.current = false;
+          if (!onPeek) return;
+          press.current = window.setTimeout(() => {
+            held.current = true;
+            onPeek(m.id);
+          }, 520);
+        }}
+        onPointerUp={() => window.clearTimeout(press.current)}
+        onPointerLeave={() => window.clearTimeout(press.current)}
+        onContextMenu={(e) => e.preventDefault()}
+        onClick={() => !held.current && onOpen(m.id)}
+        data-testid="ac-tap"
+      />
+      <span
+        className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[rgba(10,14,44,.62)] px-2 py-[3px] text-[12px] font-bold text-[#f4f1ff] shadow-[0_0_10px_rgba(0,0,0,.35)] backdrop-blur-[4px]"
+        style={{ left: nameLeft, top: nameTop, zIndex: 60 + slot.z }}
+        data-testid="ac-name"
+      >
+        <i className="h-[7px] w-[7px] rounded-full" style={{ background: m.dot ?? '#f0d796' }} />
+        {m.name}
+        {m.unread && <MoonLetter size={16} label="新しい便り" />}
+      </span>
+    </>
+  );
+}
+
+const AC_CSS = `
+@keyframes ac-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+@keyframes ac-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes ac-twinkle{0%,100%{opacity:.55}50%{opacity:1}}
+.ac-float{animation:ac-float 8s ease-in-out infinite;will-change:transform}
+.ac-bob{animation:ac-bob 3.2s ease-in-out infinite}
+.ac-twinkle{animation:ac-twinkle 2.8s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.ac-float,.ac-bob,.ac-twinkle{animation:none}}
+`;

@@ -38,6 +38,11 @@ import { groupThreadId } from '@/lib/dachi/groupThread';
 import { useHeads, type Head } from '@/lib/talk/figureBox';
 import { BluenaCarousel } from '@/components/bluena/BluenaCarousel';
 import { whenShort } from './DachiHistory';
+import { AcHomeScene, specialHasPersona, type AcMember } from '@/components/acHome/AcHomeScene';
+import { acShownCount } from '@/lib/acHome/layout';
+import { acStageFor } from '@/lib/acHome/stages';
+import { SAMPLE_AC_PEOPLE } from '@/lib/acHome/personas';
+import { useAcSample } from '@/lib/acHome/sample';
 
 /** the Moon chat's three tabs (client 2026-11-24), kept in the URL as ?tab= (none = {bati}) */
 export type MoonTab = 'bati' | 'dachi' | 'bluena';
@@ -111,6 +116,7 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
   const [invite, setInvite] = useState(false);
   const [making, setMaking] = useState(false);
   const { me } = useAuth();
+  const acSample = useAcSample();
   const scroller = useRef<HTMLDivElement>(null);
   const [history, setHistory] = useState(false);
   // R10 (client): your own back, big and blurred at the lower right, as in the {bati} talk (SelfBack)
@@ -157,7 +163,7 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
     );
   const zones = dachiZones(threads);
   // client 2026-12-08: a ダチ with a letter not heard yet comes in from outside to the plaza and to the front of it
-  const { hall, outside } = frontLetters(zones.hall, zones.outside);
+  const front = frontLetters(zones.hall, zones.outside);
   const lonely = !threads.some((t) => t.id !== 'kimorin' && t.id !== 'mikie') && (me?.journeyDay ?? 0) >= 3;
   // the back stands as in the talk, only on a short screen a little lower, its head no higher than 72% down (so the
   // hall's middle row stays clear of it; the front row keeps out of its way, Strollers' `back`)
@@ -165,7 +171,16 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
   // client 2026-12-03: else their own look as a silhouette — never the cast's back (lib/talk/ownBack.ts)
   const own = ownBack(me);
   const lift = hs.h ? -Math.max(0, hs.h * 0.72 - (selfBackRects(hs.w, hs.h, 0, own)[0]?.y ?? hs.h)) : 0;
-  const back = hall.length || outside.length ? { rects: selfBackRects(hs.w, hs.h, lift, own), host } : undefined;
+  // client 2026-12-11 (AC art, step 2): the great hall as the crystal temple with the AC home template (lib/acHome) —
+  // your back is not drawn there (the nearest ダチ stands large in front instead)
+  const acStage = acStageFor('moon', acSample);
+  const hallAll: AcMember[] = front.hall.map((t) => ({ id: t.id, name: t.name, persona: t.acPersona ?? null, fallback: standOf(t), unread: !!t.unread }));
+  // the AC hall shows at most 7 (6 without a portrait): the ones it cannot show walk on the plain with everyone else
+  const acN = acShownCount(hallAll.length, specialHasPersona(hallAll));
+  const hall = acStage ? front.hall.slice(0, acN) : front.hall;
+  const outside = acStage ? [...front.hall.slice(acN), ...front.outside] : front.outside;
+  const acMembers: AcMember[] = acSample ? SAMPLE_AC_PEOPLE.map((p) => ({ id: p.id, name: p.name, persona: p.persona })) : hallAll.slice(0, acN);
+  const back = !acStage && (hall.length || outside.length) ? { rects: selfBackRects(hs.w, hs.h, lift, own), host } : undefined;
   return (
     <div ref={host} className="relative flex min-h-0 flex-1 flex-col overflow-hidden" data-testid="dachi-tab">
       <div className="absolute inset-x-0 top-0 z-[20]">
@@ -175,9 +190,23 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
           plain (everyone else) — a scroll / swipe down is a smooth camera move between them */}
       <div ref={scroller} className="no-scrollbar absolute inset-0 snap-y snap-mandatory overflow-y-auto overscroll-contain" data-testid="dachi-zones">
         <section className="relative h-full snap-start overflow-hidden" data-zone="hall">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={MOON_ZONES.hall} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: 'center 30%' }} />
-          <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.55) 0%,rgba(7,11,36,0) 22%,rgba(7,11,36,0) 62%,rgba(7,11,36,.7) 100%)' }} />
+          {acStage ? (
+            <AcHomeScene
+              stage={acStage}
+              members={acMembers}
+              className="absolute inset-0 z-[5]"
+              // the sample's people have no talk: a tap does nothing
+              onOpen={(id) => !acSample && onOpen(id)}
+              onPeek={acSample ? undefined : setPeek}
+              testId="ac-hall"
+            />
+          ) : (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={MOON_ZONES.hall} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: 'center 30%' }} />
+              <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.55) 0%,rgba(7,11,36,0) 22%,rgba(7,11,36,0) 62%,rgba(7,11,36,.7) 100%)' }} />
+            </>
+          )}
           {/* client 2026-12-08: each group stands on the plaza as its members' minis in a ring around a lantern; 〔＋〕 makes one */}
           {(groups.length > 0 || friends.length > 0) && (
             <div className="no-scrollbar absolute inset-x-0 top-[calc(env(safe-area-inset-top)+118px)] z-[14] flex gap-3 overflow-x-auto px-4 pb-1" data-testid="group-row">
@@ -192,7 +221,16 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
               )}
             </div>
           )}
-          {hall.length ? (
+          {acStage ? (
+            !hall.length && !acSample && (
+              <div className="absolute inset-x-0 bottom-[14%] z-[6] flex flex-col items-center gap-4 px-8 text-center">
+                {/* PLACEHOLDER (P-MOON-TABS-1): the words when there is no ダチ yet */}
+                <p className="rounded-2xl bg-[rgba(10,14,44,.6)] px-4 py-2.5 text-[14px] font-bold leading-relaxed text-[#f4f1ff] backdrop-blur">
+                  {(me?.journeyDay ?? 0) < 3 ? 'ダチとは、もう少しあとで話せるようになるよ' : 'まだ、ダチはいないみたい。本当に知っている人に、オボロカードを見せてみよう'}
+                </p>
+              </div>
+            )
+          ) : hall.length ? (
             <Strollers threads={hall} onOpen={onOpen} onPeek={setPeek} arrived={arrived} rowsAt={[0.11, 0.29, 0.355]} eye={MOON_ZONES_EYE.hall} back={back} />
           ) : (
             <div className="absolute inset-x-0 bottom-[14%] z-[5] flex flex-col items-center gap-4 px-8 text-center">
