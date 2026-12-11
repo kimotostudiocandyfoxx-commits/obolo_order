@@ -72181,18 +72181,7 @@
       "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CROWD LINE-UP SHEET on a plain warm light-grey painted background, evenly lit: the people of the FIRST reference standing side by side in a row, full body head to toe, front view, each one a distinct individual, with the same faces, hair and clothes as the reference, redrawn in the style. No text, no labels, no letters, no numbers, no logos. audition contestants, young K-pop trainees in casual practice clothes (hoodies, denim jackets, cardigans) each with a blank white contestant badge (nothing written on it)."
     }
   ],
-  "redo": [
-    "mikiemv/look/cs-teacher",
-    "mikiemv/look/cs-friend-a",
-    "mikiemv/look/cs-friend-b",
-    "mikiemv/look/cs-judge-a",
-    "mikiemv/look/cs-judge-b",
-    "mikiemv/look/cs-judge-c",
-    "mikiemv/look/cs-no5",
-    "mikiemv/look/cs-gatekeeper",
-    "mikiemv/look/cs-classmates",
-    "mikiemv/look/cs-contestants"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/look/cs-teacher",
     "mikiemv/look/cs-friend-a",

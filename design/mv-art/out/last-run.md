@@ -1,9 +1,14 @@
-# UI art — 2026-12-11T08:53:31.120Z
+# UI art — 2026-12-11T12:29:01.573Z
 
-openai:gpt-image@2.5-sunburst / 5枚 / 約48円
+openai:gpt-image@2.5-sunburst / 10枚 / 約101円
 
-- ✅ mikiemv/ac/raw/p1-05-03-souta-up
-- ✅ mikiemv/ac/raw/p1-05-13-glasses-crop-g
-- ✅ mikiemv/ac/raw/p1-05-13b-eyes-k
-- ✅ mikiemv/ac/raw/p1-05-14-city-fog
-- ✅ mikiemv/ac/raw/p1-05-r02c-lens
+- ✅ mikiemv/look/cs-classmates
+- ✅ mikiemv/look/cs-contestants
+- ✅ mikiemv/look/cs-friend-a
+- ✅ mikiemv/look/cs-friend-b
+- ✅ mikiemv/look/cs-gatekeeper
+- ✅ mikiemv/look/cs-judge-a
+- ✅ mikiemv/look/cs-judge-b
+- ✅ mikiemv/look/cs-judge-c
+- ✅ mikiemv/look/cs-no5
+- ✅ mikiemv/look/cs-teacher
