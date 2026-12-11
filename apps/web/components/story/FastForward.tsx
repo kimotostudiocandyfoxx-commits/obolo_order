@@ -3,7 +3,41 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { audioCtx, masterBus } from '@/lib/onboarding/audio';
 import { stillUrl } from '@/lib/onboarding/media';
-import { fastTimeline, type FastPlanet } from '@/lib/onboarding/fast';
+import { fastTimeline, type FastCut, type FastPlanet } from '@/lib/onboarding/fast';
+import { setObjectArt, setObjectBox, type SetKind } from '@/lib/planetTemplate/homeSet';
+
+/** a cut's picture: the app's own art by its path, or a story still */
+const cutSrc = (image: string) => (image.startsWith('/') ? image : stillUrl(image));
+const SET_KINDS: readonly SetKind[] = ['ride', 'mine', 'seat'];
+
+/**
+ * client 2026-12-11 (「最新の作ったやつに」): the cut's newest home on top of its clean plate — the stage set's seat, vehicle
+ * and own place put back where the home itself puts them (lib/planetTemplate/homeSet), or the resident's own figure
+ */
+function CutLayers({ cut }: { cut: FastCut }) {
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const on = () => setBox({ w: window.innerWidth, h: window.innerHeight });
+    on();
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  if (!box) return null;
+  return (
+    <>
+      {cut.set &&
+        SET_KINDS.map((k) => {
+          const b = setObjectBox(cut.set!, 'p', k, box.w, box.h);
+          // eslint-disable-next-line @next/next/no-img-element
+          return <img key={k} src={setObjectArt(cut.set!, 'p', k)} alt="" className="pointer-events-none absolute" style={{ left: b.l, top: b.t, width: b.w, height: b.h, objectFit: 'contain', objectPosition: 'bottom' }} />;
+        })}
+      {cut.fig && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={cut.fig} alt="" className="pointer-events-none absolute bottom-[14%] left-1/2 h-[46%] -translate-x-1/2 object-contain [filter:drop-shadow(0_6px_14px_rgba(0,0,0,.55))]" />
+      )}
+    </>
+  );
+}
 
 /**
  * M-FAST-S002 (M-R460; script wip/P05m/c01.md): the fast-forward through Pluto, Neptune and Uranus. Plays by itself —
@@ -39,7 +73,7 @@ export function FastForward({ onDone, muted = false }: { onDone: () => void; mut
   useEffect(() => {
     for (const c of line.slice(k + 1, k + 6)) {
       const img = new Image();
-      img.src = stillUrl(c.cut.image);
+      img.src = cutSrc(c.cut.image);
     }
   }, [k, line]);
 
@@ -56,7 +90,7 @@ export function FastForward({ onDone, muted = false }: { onDone: () => void; mut
         key={k}
         className="absolute inset-0 bg-cover bg-center"
         style={{
-          backgroundImage: `url(${stillUrl(now.cut.image)})`,
+          backgroundImage: `url(${cutSrc(now.cut.image)})`,
           filter: level >= 1 ? `saturate(1.25) contrast(1.08)` : 'contrast(1.05)',
           transform: !calm && level === 2 ? `translateX(${(k % 2 ? -1 : 1) * 2.5}%) scaleX(1.06)` : undefined,
         }}
@@ -65,14 +99,17 @@ export function FastForward({ onDone, muted = false }: { onDone: () => void; mut
         <>
           <div
             className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-40 mix-blend-screen"
-            style={{ backgroundImage: `url(${stillUrl(now.cut.image)})`, transform: `translateX(${level === 2 ? 9 : 5}px)`, filter: 'sepia(1) hue-rotate(-50deg) saturate(4)' }}
+            style={{ backgroundImage: `url(${cutSrc(now.cut.image)})`, transform: `translateX(${level === 2 ? 9 : 5}px)`, filter: 'sepia(1) hue-rotate(-50deg) saturate(4)' }}
           />
           <div
             className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-35 mix-blend-screen"
-            style={{ backgroundImage: `url(${stillUrl(now.cut.image)})`, transform: `translateX(-${level === 2 ? 9 : 5}px)`, filter: 'sepia(1) hue-rotate(150deg) saturate(4)' }}
+            style={{ backgroundImage: `url(${cutSrc(now.cut.image)})`, transform: `translateX(-${level === 2 ? 9 : 5}px)`, filter: 'sepia(1) hue-rotate(150deg) saturate(4)' }}
           />
         </>
       )}
+      <div key={`l${k}`} className="pointer-events-none absolute inset-0">
+        <CutLayers cut={now.cut} />
+      </div>
       {level === 2 && !calm && <div className="pointer-events-none absolute inset-0" style={{ backdropFilter: 'blur(1.5px)' }} />}
       {/* scan lines and the rolling noise band of a tape on fast-forward */}
       <div

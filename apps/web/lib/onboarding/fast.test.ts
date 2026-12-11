@@ -44,7 +44,17 @@ describe('M-R460 / M-R461: the fast-forward day (M-FAST)', () => {
   });
   it('every picture is there', () => {
     for (const s of DAY8_FAST) if (s.t === 'still' || s.t === 'arrive') expect(existsSync(`public/onboarding/${s.image}.jpg`), s.image).toBe(true);
-    for (const p of Object.values(FAST_DAYS)) for (const c of p) expect(existsSync(`public/onboarding/${c.image}.jpg`), c.image).toBe(true);
+    // a cut is a story still, or the app's own art by its path (the newest homes, skies and figures: client 2026-12-11)
+    const file = (img: string) => (img.startsWith('/') ? `public${img}` : `public/onboarding/${img}.jpg`);
+    for (const p of Object.values(FAST_DAYS)) for (const c of p) for (const img of [c.image, ...(c.fig ? [c.fig] : [])]) expect(existsSync(file(img)), img).toBe(true);
+  });
+  it('the homes are the newest ones (the stage sets), not the old stills (client 2026-12-11)', () => {
+    for (const p of Object.values(FAST_DAYS)) {
+      const homes = p.filter((c) => c.set);
+      expect(homes.length).toBeGreaterThan(0);
+      for (const c of homes) expect(c.image).toBe(`/planets/home-set/${c.set}-p.webp`);
+      expect(p.some((c) => /pluto-plain|neptune-town|uranus-field/.test(c.image))).toBe(false);
+    }
   });
   it('the cuts: no evening (M-R489), no flashlight (M-R474), faster and faster (×2 … ×64)', () => {
     const all = Object.values(FAST_DAYS).flat();
