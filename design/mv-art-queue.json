@@ -72179,19 +72179,284 @@
         "design/mv-art/out/mikiemv/look/cs-souta.jpg"
       ],
       "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CROWD LINE-UP SHEET on a plain warm light-grey painted background, evenly lit: the people of the FIRST reference standing side by side in a row, full body head to toe, front view, each one a distinct individual, with the same faces, hair and clothes as the reference, redrawn in the style. No text, no labels, no letters, no numbers, no logos. audition contestants, young K-pop trainees in casual practice clothes (hoodies, denim jackets, cardigans) each with a blank white contestant badge (nothing written on it)."
+    },
+    {
+      "id": "mikiemv/look/loc-souta-room",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-souta-room.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. LOCATION DESIGN SHEET: four panels in a 2x2 grid with thin gaps, all showing the SAME place with consistent architecture, furniture, materials and colours: top-left a wide establishing shot, top-right the reverse angle, bottom-left a dramatic low angle, bottom-right a detail corner. No people at all. No text, no labels, no letters, no numbers, no logos, no signage writing. Souta's small bedroom in a Japanese apartment: bed by the window, desk with a laptop, a cheap keyboard and headphones (he makes music secretly), posters without writing, clothes on a chair; shown at blue night with phone glow."
+    },
+    {
+      "id": "mikiemv/look/loc-city",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-city-dusk.jpg",
+        "design/mv-art/out/mikiemv/d/bg-river.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. LOCATION DESIGN SHEET: four panels in a 2x2 grid with thin gaps, all showing the SAME place with consistent architecture, furniture, materials and colours: top-left a wide establishing shot, top-right the reverse angle, bottom-left a dramatic low angle, bottom-right a detail corner. No people at all. No text, no labels, no letters, no numbers, no logos, no signage writing. An ordinary Japanese commuter town on a weekday morning: busy scramble crossing, a crowded train interior, a station platform, a riverside path; people-free plates."
+    },
+    {
+      "id": "mikiemv/look/loc-school",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-corridor.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. LOCATION DESIGN SHEET: four panels in a 2x2 grid with thin gaps, all showing the SAME place with consistent architecture, furniture, materials and colours: top-left a wide establishing shot, top-right the reverse angle, bottom-left a dramatic low angle, bottom-right a detail corner. No people at all. No text, no labels, no letters, no numbers, no logos, no signage writing. A Japanese public high school: the front gate with cherry trees, the shoe-locker entrance, a long sunlit corridor with windows, the stairwell up to the roof."
+    },
+    {
+      "id": "mikiemv/look/loc-classroom",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-class-front.jpg",
+        "design/mv-art/out/mikiemv/d/bg-class-back.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. LOCATION DESIGN SHEET: four panels in a 2x2 grid with thin gaps, all showing the SAME place with consistent architecture, furniture, materials and colours: top-left a wide establishing shot, top-right the reverse angle, bottom-left a dramatic low angle, bottom-right a detail corner. No people at all. No text, no labels, no letters, no numbers, no logos, no signage writing. Souta's high-school classroom: rows of wooden desks, green blackboard (blank), teacher's podium, tall windows with morning light and curtains, the back lockers; same room at lunchtime too."
+    },
+    {
+      "id": "mikiemv/look/loc-cafe",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-cafe.jpg",
+        "design/mv-art/out/mikiemv/d/bg-cafe-A.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. LOCATION DESIGN SHEET: four panels in a 2x2 grid with thin gaps, all showing the SAME place with consistent architecture, furniture, materials and colours: top-left a wide establishing shot, top-right the reverse angle, bottom-left a dramatic low angle, bottom-right a detail corner. No people at all. No text, no labels, no letters, no numbers, no logos, no signage writing. A trendy small cafe after school: warm wooden counter, big window onto the street at golden hour, small round tables, plants, pendant lamps."
+    },
+    {
+      "id": "mikiemv/look/loc-yui-room",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-yui-room.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. LOCATION DESIGN SHEET: four panels in a 2x2 grid with thin gaps, all showing the SAME place with consistent architecture, furniture, materials and colours: top-left a wide establishing shot, top-right the reverse angle, bottom-left a dramatic low angle, bottom-right a detail corner. No people at all. No text, no labels, no letters, no numbers, no logos, no signage writing. Yui's bedroom at night: desk covered with sketchbooks and art supplies, a drawing tablet, fairy lights, bed with cushions, window with the city at night."
+    },
+    {
+      "id": "mikiemv/look/loc-mikie-home",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-mikie-home.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. LOCATION DESIGN SHEET: four panels in a 2x2 grid with thin gaps, all showing the SAME place with consistent architecture, furniture, materials and colours: top-left a wide establishing shot, top-right the reverse angle, bottom-left a dramatic low angle, bottom-right a detail corner. No people at all. No text, no labels, no letters, no numbers, no logos, no signage writing. Mikie's secret home at night: a stylish dark room with a big window over the city, a low sofa, a workbench with gatling maintenance tools and sauce tanks, a desk with a glowing monitor."
+    },
+    {
+      "id": "mikiemv/look/loc-audition-backstage",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-aud-entrance.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-wait.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. LOCATION DESIGN SHEET: four panels in a 2x2 grid with thin gaps, all showing the SAME place with consistent architecture, furniture, materials and colours: top-left a wide establishing shot, top-right the reverse angle, bottom-left a dramatic low angle, bottom-right a detail corner. No people at all. No text, no labels, no letters, no numbers, no logos, no signage writing. A K-pop audition building: the glass entrance with queueing area, a waiting room with chairs and mirrors, a dark backstage corridor with cables and a curtain edge."
+    },
+    {
+      "id": "mikiemv/look/loc-audition-hall",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/bg-aud-table.jpg",
+        "design/mv-art/out/mikiemv/d/bg-aud-stage.jpg",
+        "design/mv-art/out/mikiemv/d/bg-stage-front.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. LOCATION DESIGN SHEET: four panels in a 2x2 grid with thin gaps, all showing the SAME place with consistent architecture, furniture, materials and colours: top-left a wide establishing shot, top-right the reverse angle, bottom-left a dramatic low angle, bottom-right a detail corner. No people at all. No text, no labels, no letters, no numbers, no logos, no signage writing. A big audition hall: a long judges' table with three chairs, small lamps and score sheets facing a glossy black stage with a single spotlight, LED panels (dark), haze in the light beams; the view from the stage to the table and from the table to the stage."
+    },
+    {
+      "id": "mikiemv/look/loc-hq-gate",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/day1-monban-env.jpg",
+        "design/mv-art/out/mikiemv/d/bg-gate.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. LOCATION DESIGN SHEET: four panels in a 2x2 grid with thin gaps, all showing the SAME place with consistent architecture, furniture, materials and colours: top-left a wide establishing shot, top-right the reverse angle, bottom-left a dramatic low angle, bottom-right a detail corner. No people at all. No text, no labels, no letters, no numbers, no logos, no signage writing. The secret headquarters' gate hall: a vast dark gothic-modern hall, a huge closed door covered with glowing golden geometric circles (no letters), polished black floor reflecting the gold light, mist at the floor."
+    },
+    {
+      "id": "mikiemv/look/prop-envelope",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-18-souta-envelope-c.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. PROP DESIGN SHEET on a plain warm light-grey painted background: the object shown four times - front, side, back and a close detail - evenly lit, consistent design. No hands, no people. No text, no labels, no letters, no numbers, no logos. The INVITATION: a heavy plain SILVER envelope with a red wax seal stamped with a simple star shape (no letters), slightly shimmering; also shown opened with a black card inside (blank)."
+    },
+    {
+      "id": "mikiemv/look/prop-sunglasses",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. PROP DESIGN SHEET on a plain warm light-grey painted background: the object shown four times - front, side, back and a close detail - evenly lit, consistent design. No hands, no people. No text, no labels, no letters, no numbers, no logos. MIKIE's ROUND BLACK SUNGLASSES: small perfectly round dark lenses, thin black metal frame, plus one view of them hanging by one temple arm from a chrome J-hook."
+    },
+    {
+      "id": "mikiemv/look/prop-gear",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. PROP DESIGN SHEET on a plain warm light-grey painted background: the object shown four times - front, side, back and a close detail - evenly lit, consistent design. No hands, no people. No text, no labels, no letters, no numbers, no logos. MIKIE's GEAR, shown as separate objects: the gunmetal multi-barrel GATLING gauntlet with its small sauce tanks (soy sauce, mayonnaise) clipped on top, the chrome J-HOOK on its gunmetal cuff, and the silver spiral DRILL lower leg."
+    },
+    {
+      "id": "mikiemv/look/prop-badge-mic",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-contestants.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. PROP DESIGN SHEET on a plain warm light-grey painted background: the object shown four times - front, side, back and a close detail - evenly lit, consistent design. No hands, no people. No text, no labels, no letters, no numbers, no logos. Audition props: a white contestant badge on a lanyard (blank, no number), a black handheld microphone, a judge's score sheet clipboard (blank lines only), a small desk lamp."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/look/loc-souta-room",
+    "mikiemv/look/loc-city",
+    "mikiemv/look/loc-school",
+    "mikiemv/look/loc-classroom",
+    "mikiemv/look/loc-cafe",
+    "mikiemv/look/loc-yui-room",
+    "mikiemv/look/loc-mikie-home",
+    "mikiemv/look/loc-audition-backstage",
+    "mikiemv/look/loc-audition-hall",
+    "mikiemv/look/loc-hq-gate",
+    "mikiemv/look/prop-envelope",
+    "mikiemv/look/prop-sunglasses",
+    "mikiemv/look/prop-gear",
+    "mikiemv/look/prop-badge-mic"
+  ],
   "only": [
-    "mikiemv/look/cs-teacher",
-    "mikiemv/look/cs-friend-a",
-    "mikiemv/look/cs-friend-b",
-    "mikiemv/look/cs-judge-a",
-    "mikiemv/look/cs-judge-b",
-    "mikiemv/look/cs-judge-c",
-    "mikiemv/look/cs-no5",
-    "mikiemv/look/cs-gatekeeper",
-    "mikiemv/look/cs-classmates",
-    "mikiemv/look/cs-contestants"
+    "mikiemv/look/loc-souta-room",
+    "mikiemv/look/loc-city",
+    "mikiemv/look/loc-school",
+    "mikiemv/look/loc-classroom",
+    "mikiemv/look/loc-cafe",
+    "mikiemv/look/loc-yui-room",
+    "mikiemv/look/loc-mikie-home",
+    "mikiemv/look/loc-audition-backstage",
+    "mikiemv/look/loc-audition-hall",
+    "mikiemv/look/loc-hq-gate",
+    "mikiemv/look/prop-envelope",
+    "mikiemv/look/prop-sunglasses",
+    "mikiemv/look/prop-gear",
+    "mikiemv/look/prop-badge-mic"
   ]
 }
