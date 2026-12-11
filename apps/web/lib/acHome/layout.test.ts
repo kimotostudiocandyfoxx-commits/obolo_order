@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { acPlan, acShownCount, coverOf, formBox, isWide, onScreen, poseSize } from './layout';
-import { AC_STAGES, acStageFor, type AcPlace } from './stages';
+import { AC_RIDE_AT, AC_SEAT_AT, AC_STAGES, acStageFor, type AcPlace } from './stages';
 import { palmOf, SAMPLE_AC_PEOPLE } from './personas';
 
 const moon = AC_STAGES.moon!;
@@ -179,5 +179,26 @@ describe('acStageFor', () => {
   it('all nine homes are live; off turns every one off', () => {
     for (const p of ['moon', ...PLANETS] as AcPlace[]) expect(acStageFor(p)).not.toBeNull();
     expect(acStageFor('moon', true, 'off')).toBeNull();
+  });
+});
+
+describe('the seat and the vehicle sit at about the same spots on every planet (client 2026-12-11)', () => {
+  it('portrait: the seat low right of the middle, the vehicle in the sky on the left', () => {
+    for (const [place, st] of Object.entries(AC_STAGES)) {
+      if (!st?.things) continue;
+      const plan = acPlan(st, 390, 844, 9);
+      const seat = plan.things.find((t) => t.kind === 'seat')!;
+      const ride = plan.things.find((t) => t.kind === 'ride')!;
+      expect(Math.abs(seat.cx - AC_SEAT_AT.cx), place).toBeLessThan(0.15);
+      expect(Math.abs(seat.cy - AC_SEAT_AT.cy), place).toBeLessThan(0.06);
+      expect(ride.cx, place).toBeLessThan(0.45);
+      expect(Math.abs(ride.cy - AC_RIDE_AT.cy), place).toBeLessThan(0.15);
+      // no member stands on them
+      for (const sl of plan.slots) {
+        if (sl.role === 'portrait') continue;
+        const mid = sl.top + sl.h / 2;
+        expect(Math.hypot(sl.cx - seat.cx, mid - seat.cy) > 0.05, `${place} seat`).toBe(true);
+      }
+    }
   });
 });

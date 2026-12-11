@@ -53,9 +53,12 @@ export type AcStage = {
   floor: readonly [AcTier, AcTier, AcTier];
   /** the flying slots, nearest first */
   fly: readonly AcFlySlot[];
-  /** the planet's three things (none: the Moon's great hall) — which floor tier the seat takes, which flying slot the
-   * vehicle takes, where your place is painted (fractions of the picture) */
-  things?: { seat: 'mid' | 'far'; ride: number; mine: Pt };
+  /** the planet's three things (none: the Moon's great hall) — which floor tier the seat takes (a full-size home: that
+   * member's tier goes), which flying slot the vehicle takes (full-size), where your place is painted (fractions of the
+   * picture). On a crowd home (client 2026-12-11, 似たような場所) the seat and the vehicle float at the same spots on
+   * every planet — AC_SEAT_AT / AC_RIDE_AT (fractions of the portrait box) — nudged per planet by `seatAt` / `rideAt`
+   * where the painting has its landmark there. */
+  things?: { seat: 'mid' | 'far'; ride: number; mine: Pt; seatAt?: Pt; rideAt?: Pt };
   /** Saturn: the record the floor is (fractions of the picture: centre, radii) — it turns, a tap spins it */
   record?: { c: Pt; rx: number; ry: number };
   /** the rim light's colour on the figures */
@@ -80,6 +83,15 @@ export type AcFigureMode = 'fullsize' | 'kororin' | 'dedicated' | 'mini';
 export type AcGlyph = 'crystal' | 'leaf' | 'note' | 'star' | 'ring' | 'flame' | 'drop' | 'spark';
 
 const P = { iw: 1024, ih: 1536 } as const;
+
+/**
+ * Client 2026-12-11 (ソファーと乗り物は、どの星も似たような場所に): portrait, the seat floats low right of the middle (over
+ * the floor, clear of the mic), the vehicle in the sky on the left, a little above the middle — on every planet; a planet
+ * moves them a little (`things.seatAt` / `rideAt`) where its painting has a landmark or its portrait form there.
+ * Centre and height, fractions of the portrait box.
+ */
+export const AC_SEAT_AT = { cx: 0.63, cy: 0.67, h: 0.17 } as const;
+export const AC_RIDE_AT = { cx: 0.27, cy: 0.44, h: 0.13 } as const;
 const T = (near: AcTier, mid: AcTier, far: AcTier) => [near, mid, far] as const;
 
 export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
@@ -97,7 +109,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     item: { glyph: 'ring', glow: '#ffc9ea' }, rim: '#ffd7eb',
     floor: T({ cx: 0.756, feet: 1.089, h: 0.568 }, { cx: 0.36, feet: 0.69, h: 0.195 }, { cx: 0.62, feet: 0.575, h: 0.101 }),
     fly: [{ cx: 0.244, cy: 0.215, h: 0.142 }, { cx: 0.5, cy: 0.29, h: 0.11 }, { cx: 0.86, cy: 0.37, h: 0.085 }],
-    things: { seat: 'mid', ride: 1, mine: [0.74, 0.47] },
+    things: { seat: 'mid', ride: 1, mine: [0.74, 0.47], rideAt: [0.25, 0.36] },
     record: { c: [1.02, 1.02], rx: 0.98, ry: 0.5 },
   },
   jupiter: {
@@ -106,7 +118,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     item: { glyph: 'leaf', glow: '#ffd889' }, rim: '#ffd696',
     floor: T({ cx: 0.769, feet: 1.101, h: 0.58 }, { cx: 0.33, feet: 0.86, h: 0.195 }, { cx: 0.62, feet: 0.74, h: 0.095 }),
     fly: [{ cx: 0.821, cy: 0.42, h: 0.124 }, { cx: 0.3, cy: 0.4, h: 0.11 }, { cx: 0.2, cy: 0.6, h: 0.08 }],
-    things: { seat: 'mid', ride: 1, mine: [0.24, 0.49] },
+    things: { seat: 'mid', ride: 1, mine: [0.24, 0.49], rideAt: [0.4, 0.3] },
   },
   // client 2026-12-11: Mercury at NIGHT under an aurora (design/style-ac/figmodes/stage/mercury-night-a.jpg) — the
   // members' own glowing ships (their DJ boats) stand out on the dark sea
@@ -116,7 +128,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     item: { glyph: 'note', glow: '#aef0ff' }, rim: '#9ff3e6',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.7, feet: 0.78, h: 0.189 }, { cx: 0.42, feet: 0.66, h: 0.089 }),
     fly: [{ cx: 0.3, cy: 0.215, h: 0.136 }, { cx: 0.74, cy: 0.3, h: 0.11 }, { cx: 0.52, cy: 0.37, h: 0.075 }],
-    things: { seat: 'mid', ride: 1, mine: [0.53, 0.385] },
+    things: { seat: 'mid', ride: 1, mine: [0.53, 0.385], rideAt: [0.23, 0.33] },
   },
   mars: {
     src: '/ac/stage/mars.webp', ...P, figures: 'dedicated', floaters: true, figAspect: 2 / 3, focus: [0.7, 0.4], focusWide: [0.6, 0.19], live: true,
@@ -124,7 +136,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     item: { glyph: 'star', glow: '#ff9ed2' }, rim: '#ff9bb8',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.8, h: 0.189 }, { cx: 0.45, feet: 0.69, h: 0.095 }),
     fly: [{ cx: 0.16, cy: 0.33, h: 0.12 }, { cx: 0.8, cy: 0.56, h: 0.083 }, { cx: 0.15, cy: 0.52, h: 0.08 }],
-    things: { seat: 'mid', ride: 0, mine: [0.57, 0.55] },
+    things: { seat: 'mid', ride: 0, mine: [0.57, 0.55], rideAt: [0.21, 0.47] },
   },
   venus: {
     src: '/ac/stage/venus.webp', ...P, figures: 'mini', floaters: true, focus: [0.6, 0.4], focusWide: [0.5, 0.13], live: true,
@@ -140,7 +152,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     item: { glyph: 'ring', glow: '#ffd6e8' }, rim: '#ffecd2',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.79, h: 0.189 }, { cx: 0.5, feet: 0.69, h: 0.083 }),
     fly: [{ cx: 0.8, cy: 0.39, h: 0.118 }, { cx: 0.6, cy: 0.3, h: 0.077 }, { cx: 0.14, cy: 0.45, h: 0.08 }],
-    things: { seat: 'mid', ride: 0, mine: [0.62, 0.62] },
+    things: { seat: 'mid', ride: 0, mine: [0.62, 0.62], seatAt: [0.5, 0.7], rideAt: [0.24, 0.57] },
   },
   pluto: {
     src: '/ac/stage/pluto.webp', ...P, figures: 'mini', floaters: true, focus: [0.3, 0.4], focusWide: [0.3, 0.2], live: true,
@@ -156,7 +168,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     item: { glyph: 'drop', glow: '#8fe6ff' }, rim: '#96e6ff',
     floor: T({ cx: 0.244, feet: 1.095, h: 0.568 }, { cx: 0.77, feet: 0.82, h: 0.178 }, { cx: 0.36, feet: 0.75, h: 0.089 }),
     fly: [{ cx: 0.17, cy: 0.37, h: 0.118 }, { cx: 0.82, cy: 0.46, h: 0.11 }, { cx: 0.55, cy: 0.5, h: 0.075 }],
-    things: { seat: 'mid', ride: 1, mine: [0.53, 0.38] },
+    things: { seat: 'mid', ride: 1, mine: [0.53, 0.38], rideAt: [0.21, 0.55] },
   },
 };
 

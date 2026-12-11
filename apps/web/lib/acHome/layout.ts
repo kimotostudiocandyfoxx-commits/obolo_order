@@ -1,5 +1,5 @@
 import type { HomeObjectKind } from '@/lib/planetTemplate/homeObjects';
-import type { AcForm, AcStage, Pt } from './stages';
+import { AC_RIDE_AT, AC_SEAT_AT, type AcForm, type AcStage, type Pt } from './stages';
 
 /**
  * Client 2026-12-11 (design/style-ac/LAYOUT.md, the slot swap): where the members and the planet's things go on an AC
@@ -122,7 +122,14 @@ export function acPlan(stage: AcStage, W: number, H: number, n: number, opts: { 
   if (!wide) {
     floor = stage.floor.map((t, i) => ({ ...t, z: 30 - i * 10 }));
     fly = stage.fly.map((f, i) => ({ ...f, z: 15 - i * 3 }));
-    if (stage.things) {
+    if (stage.things && stage.figures && stage.figures !== 'fullsize') {
+      // a crowd home (client 2026-12-11, 似たような場所): the seat and the vehicle at the same spots on every planet,
+      // nudged where the painting has its landmark there; the crowd keeps off them (crowdPlan)
+      const [scx, scy] = stage.things.seatAt ?? [AC_SEAT_AT.cx, AC_SEAT_AT.cy];
+      const [rcx, rcy] = stage.things.rideAt ?? [AC_RIDE_AT.cx, AC_RIDE_AT.cy];
+      things.push({ kind: 'seat', cx: scx, cy: scy, h: AC_SEAT_AT.h, z: 22 });
+      things.push({ kind: 'ride', cx: rcx, cy: rcy, h: AC_RIDE_AT.h, z: 13 });
+    } else if (stage.things) {
       const ti = stage.things.seat === 'mid' ? 1 : 2;
       const t = floor[ti];
       // the seat floats where that tier stood: a little above the floor, about the size of a member there

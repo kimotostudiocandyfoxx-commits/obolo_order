@@ -645,11 +645,22 @@
 }
 .magic .pic {
   object-position: 50% 50%;
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent, #ffd36b) 70%, transparent)) drop-shadow(0 0 2px rgba(255, 250, 235, 0.9));
+  /* client 2026-12-11 (浮いて見える): part of the painting, not a sticker on it — a thin rim of the scene's light, a soft
+     dark under it, the scene's slightly softer colour; no wide halo round the cut-out */
+  filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--accent, #ffd36b) 55%, rgba(255, 248, 230, 0.6))) drop-shadow(0 12px 14px rgba(8, 6, 20, 0.3)) saturate(0.94) contrast(0.97);
 }
 .magic .glow {
-  inset: -18% -18% -10%;
-  opacity: 0.38;
+  inset: -10% -12% -6%;
+  opacity: 0.22;
+}
+/* the light it sheds on what is under it: a soft pool, as if the floor or the cloud below catches its glow */
+.magic .rune::before {
+  content: '';
+  position: absolute;
+  inset: -30% -18%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, #ffd36b) 42%, rgba(255, 246, 225, 0.35)), transparent 72%);
+  filter: blur(3px);
 }
 .rune {
   position: absolute;
@@ -667,10 +678,10 @@
   overflow: visible;
   fill: none;
   stroke: color-mix(in srgb, var(--accent, #ffd36b) 55%, white);
-  stroke-width: 1.6;
+  stroke-width: 1.2;
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent, #ffd36b) 90%, transparent));
   animation: runeTurn 18s linear infinite;
-  opacity: 0.85;
+  opacity: 0.55;
 }
 .auraRing {
   position: absolute;

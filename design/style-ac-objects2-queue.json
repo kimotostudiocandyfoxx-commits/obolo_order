@@ -1,0 +1,653 @@
+{
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "ledger": "design/style-ac/costs.md",
+ "note": "依頼主 2026-12-11（夜）：ソファーと乗り物が前のデザインのままで浮いて見える → 各星の舞台の絵を参照に、同じ世界観の魔法の道具として描き直す。すわる物・乗り物は2案ずつ、マイ〇〇は1案。",
+ "dir": "../../../design/style-ac/objects2",
+ "quality": "medium",
+ "maxYen": 260,
+ "expectYen": 7,
+ "redo": [],
+ "items": [
+  {
+   "id": "saturn-seat-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/saturn-b.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a round curved pastel lilac DJ sofa ring with heart cushions and a small record turntable table in the middle. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm pastel sunset light from the upper left with rainbow reflections, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "saturn-seat-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/saturn-b.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a round curved pastel lilac DJ sofa ring with heart cushions and a small record turntable table in the middle. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm pastel sunset light from the upper left with rainbow reflections, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "saturn-ride-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/saturn-b.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: a small pastel record kart (a toy car whose wheels are vinyl records, a heart on the front, one seat). Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm pastel sunset light from the upper left with rainbow reflections, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "saturn-ride-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/saturn-b.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: a small pastel record kart (a toy car whose wheels are vinyl records, a heart on the front, one seat). Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm pastel sunset light from the upper left with rainbow reflections, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "saturn-mine-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/saturn-b.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the member's own little magical place on this planet. The object: a pastel rainbow jukebox with records inside. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm pastel sunset light from the upper left with rainbow reflections, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "jupiter-seat-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/jupiter-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a forest throne grown from a living tree trunk with red velvet seat, moss, glowing mushrooms and fairy lights. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm golden forest sunbeams from the upper left, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "jupiter-seat-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/jupiter-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a forest throne grown from a living tree trunk with red velvet seat, moss, glowing mushrooms and fairy lights. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm golden forest sunbeams from the upper left, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "jupiter-ride-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/jupiter-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: a small leafy wooden propeller biplane covered in leaves and vines. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm golden forest sunbeams from the upper left, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "jupiter-ride-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/jupiter-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: a small leafy wooden propeller biplane covered in leaves and vines. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm golden forest sunbeams from the upper left, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "jupiter-mine-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/jupiter-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the member's own little magical place on this planet. The object: an atelier arch of vines and leaves with a wooden easel and a blank canvas and a stool. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm golden forest sunbeams from the upper left, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "mercury-seat-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/figmodes/stage/mercury-night-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a striped beach deck chair with a lantern on a small round wooden dock floating on sparkling water. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: cool night light: teal and green aurora glow from above, a warm lantern glow, moonlight rim, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "mercury-seat-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/figmodes/stage/mercury-night-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a striped beach deck chair with a lantern on a small round wooden dock floating on sparkling water. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: cool night light: teal and green aurora glow from above, a warm lantern glow, moonlight rim, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "mercury-ride-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/figmodes/stage/mercury-night-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: a small wooden sailboat with a glowing lantern and a pale sail. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: cool night light: teal and green aurora glow from above, a warm lantern glow, moonlight rim, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "mercury-ride-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/figmodes/stage/mercury-night-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: a small wooden sailboat with a glowing lantern and a pale sail. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: cool night light: teal and green aurora glow from above, a warm lantern glow, moonlight rim, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "mercury-mine-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/figmodes/stage/mercury-night-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the member's own little magical place on this planet. The object: a tiny island with a palm tree and a cosy hut, ringed by sparkling sea water. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: cool night light: teal and green aurora glow from above, a warm lantern glow, moonlight rim, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "mars-seat-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/mars-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a double velvet theater seat in deep red with a glowing pink trim and a popcorn box. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm crimson and magenta theatre light with pink neon accents from behind, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "mars-seat-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/mars-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a double velvet theater seat in deep red with a glowing pink trim and a popcorn box. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm crimson and magenta theatre light with pink neon accents from behind, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "mars-ride-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/mars-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: a glossy magenta flying saucer UFO with glowing pink lights. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm crimson and magenta theatre light with pink neon accents from behind, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "mars-ride-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/mars-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: a glossy magenta flying saucer UFO with glowing pink lights. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm crimson and magenta theatre light with pink neon accents from behind, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "mars-mine-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/mars-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the member's own little magical place on this planet. The object: a small round red ticket booth theater kiosk with a marquee and velvet curtain. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: warm crimson and magenta theatre light with pink neon accents from behind, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "venus-seat-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/venus-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a soft peach shell-back armchair with a small side table and a vintage radio. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: soft golden-peach sunset light from behind, glowing clouds, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "venus-seat-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/venus-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a soft peach shell-back armchair with a small side table and a vintage radio. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: soft golden-peach sunset light from behind, glowing clouds, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "venus-ride-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/venus-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: a cloud surfboard: a pale pink-gold surfboard riding a little cloud. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: soft golden-peach sunset light from behind, glowing clouds, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "venus-ride-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/venus-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: a cloud surfboard: a pale pink-gold surfboard riding a little cloud. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: soft golden-peach sunset light from behind, glowing clouds, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "venus-mine-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/venus-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the member's own little magical place on this planet. The object: a small brass radio station dome with an antenna sitting on a fluffy cloud. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: soft golden-peach sunset light from behind, glowing clouds, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "uranus-seat-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/uranus-c.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a pink heart-back runway chair with gold legs, flowers and a small camera. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: bright airy pastel daylight, mint sky and warm sun from the upper right, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "uranus-seat-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/uranus-c.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a pink heart-back runway chair with gold legs, flowers and a small camera. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: bright airy pastel daylight, mint sky and warm sun from the upper right, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "uranus-ride-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/uranus-c.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: a big bunch of pastel heart and star balloons tied to a small gift box. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: bright airy pastel daylight, mint sky and warm sun from the upper right, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "uranus-ride-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/uranus-c.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: a big bunch of pastel heart and star balloons tied to a small gift box. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: bright airy pastel daylight, mint sky and warm sun from the upper right, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "uranus-mine-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/uranus-c.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the member's own little magical place on this planet. The object: a pastel candy-striped market cart shop with a heart sign and little goods. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: bright airy pastel daylight, mint sky and warm sun from the upper right, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "pluto-seat-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/pluto-d.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a deep blue wingback armchair by a small stone fireplace with a lamp and books on a round rug. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: cold blue snowy night with warm amber window light, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "pluto-seat-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/pluto-d.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a deep blue wingback armchair by a small stone fireplace with a lamp and books on a round rug. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: cold blue snowy night with warm amber window light, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "pluto-ride-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/pluto-d.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: an old wooden snow sled with a red blanket and a small lantern. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: cold blue snowy night with warm amber window light, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "pluto-ride-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/pluto-d.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: an old wooden snow sled with a red blanket and a small lantern. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: cold blue snowy night with warm amber window light, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "pluto-mine-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/pluto-d.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the member's own little magical place on this planet. The object: a tall dark gothic library door framed by bookshelves, warm light inside. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: cold blue snowy night with warm amber window light, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "neptune-seat-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/neptune-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a giant iridescent seashell chair with pearls and coral. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: deep violet and electric blue storm light with cyan bioluminescent glow, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "neptune-seat-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/neptune-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical SEAT for sitting and watching shows. The object: a giant iridescent seashell chair with pearls and coral. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: deep violet and electric blue storm light with cyan bioluminescent glow, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "neptune-ride-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/neptune-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: a small round yellow submarine with a periscope and porthole. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: deep violet and electric blue storm light with cyan bioluminescent glow, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "neptune-ride-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/neptune-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the planet's magical VEHICLE for travelling and playing. The object: a small round yellow submarine with a periscope and porthole. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: deep violet and electric blue storm light with cyan bioluminescent glow, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  },
+  {
+   "id": "neptune-mine-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/homes/stage/neptune-a.jpg"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will float in: match its exact painting style, palette, brushwork, level of detail and lighting so the object looks painted by the same hand in the same world — never copy the scene itself and never draw any person. This is the member's own little magical place on this planet. The object: a deep-sea arcade game cabinet glowing blue with a jellyfish on top. Redesign it so it truly belongs to this world: an enchanted, finely crafted magical artefact rather than a toy — elegant shapes, rich materials (carved wood, brass, velvet, glass, crystal, filigree as fits), a few subtle glowing runes or star motifs, not cartoony, not plastic, not glossy 3D. Lighting: deep violet and electric blue storm light with cyan bioluminescent glow, matching the scene's light direction, with a soft warm rim light and a faint magical glow underneath as if it hovers a little above the ground. Painterly animated feature film look with thick visible brush strokes. Seen from slightly below (the viewer looks up at it), three-quarter view, the whole object centred with space around it. Single isolated object on a fully transparent background, no ground, no floor, no scenery, no cast shadow on a floor. Empty: no people, no characters, no creatures, no animals. No text."
+  }
+ ]
+}
