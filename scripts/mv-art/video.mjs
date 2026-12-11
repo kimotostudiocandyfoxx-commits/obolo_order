@@ -52,7 +52,8 @@ async function make(x) {
       model: x.model ?? queue.model ?? 'bytedance:seedance@2.0-fast',
       positivePrompt: `${x.prompt} ${x.always === false ? '' : (queue.always ?? '')}`.trim(),   // always: false — a clip in another style skips the queue's style line
       duration: x.duration ?? 5,
-      resolution: x.resolution ?? queue.resolution ?? '720p',   // e.g. '480p' for the cheap tier
+      // a model that takes a size instead of a tier: the item gives width/height
+      ...(x.width ? { width: x.width, height: x.height } : { resolution: x.resolution ?? queue.resolution ?? '720p' }),   // e.g. '480p' for the cheap tier
       deliveryMethod: 'async',
       outputFormat: 'MP4',
       includeCost: true,

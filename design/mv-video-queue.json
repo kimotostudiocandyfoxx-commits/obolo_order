@@ -1538,7 +1538,137 @@
    "duration": 2,
    "resolution": "480p",
    "always": false
+  },
+  {
+   "id": "roof-ac-test-eyes-s1",
+   "model": "bytedance:2@2",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-13b-eyes-k.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting, the visible brush strokes and canvas texture stay exactly as in the first frame and do not shimmer or boil. Every face, costume and mechanical part keeps exactly its first-frame design; faces never change. No new people, no text, no cuts, no flashes. Slow gentle push-in on her face. A soft breeze lifts strands of her hair, golden light shafts and dust drift behind her, a slow natural blink, then her calm resolute gaze holds steady on the camera with the faintest smile. Her mouth stays closed. Her gatling arm and chrome hook stay still.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1280,
+    720
+   ],
+   "resolution": "720p"
+  },
+  {
+   "id": "roof-ac-test-eyes-s25f",
+   "model": "bytedance:seedance@2.5-flash",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-13b-eyes-k.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting, the visible brush strokes and canvas texture stay exactly as in the first frame and do not shimmer or boil. Every face, costume and mechanical part keeps exactly its first-frame design; faces never change. No new people, no text, no cuts, no flashes. Slow gentle push-in on her face. A soft breeze lifts strands of her hair, golden light shafts and dust drift behind her, a slow natural blink, then her calm resolute gaze holds steady on the camera with the faintest smile. Her mouth stays closed. Her gatling arm and chrome hook stay still.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1280,
+    720
+   ],
+   "resolution": "720p"
+  },
+  {
+   "id": "roof-ac-test-eyes-k4",
+   "model": "klingai:kling-video@4.0",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-13b-eyes-k.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting, the visible brush strokes and canvas texture stay exactly as in the first frame and do not shimmer or boil. Every face, costume and mechanical part keeps exactly its first-frame design; faces never change. No new people, no text, no cuts, no flashes. Slow gentle push-in on her face. A soft breeze lifts strands of her hair, golden light shafts and dust drift behind her, a slow natural blink, then her calm resolute gaze holds steady on the camera with the faintest smile. Her mouth stays closed. Her gatling arm and chrome hook stay still.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1280,
+    720
+   ],
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "id": "roof-ac-test-glasses-s1",
+   "model": "bytedance:2@2",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r06c-glasses-on.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting, the visible brush strokes and canvas texture stay exactly as in the first frame and do not shimmer or boil. Every face, costume and mechanical part keeps exactly its first-frame design; faces never change. No new people, no text, no cuts, no flashes. She slowly settles the round black sunglasses fully onto her face with her chrome hook, then lowers the hook; a cool confident slight smile; wind moves her hair and skirt; sun flare pulses softly behind her. Camera slowly arcs a little to the right.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1280,
+    720
+   ],
+   "resolution": "720p"
+  },
+  {
+   "id": "roof-ac-test-glasses-s25f",
+   "model": "bytedance:seedance@2.5-flash",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r06c-glasses-on.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting, the visible brush strokes and canvas texture stay exactly as in the first frame and do not shimmer or boil. Every face, costume and mechanical part keeps exactly its first-frame design; faces never change. No new people, no text, no cuts, no flashes. She slowly settles the round black sunglasses fully onto her face with her chrome hook, then lowers the hook; a cool confident slight smile; wind moves her hair and skirt; sun flare pulses softly behind her. Camera slowly arcs a little to the right.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1280,
+    720
+   ],
+   "resolution": "720p"
+  },
+  {
+   "id": "roof-ac-test-glasses-k4",
+   "model": "klingai:kling-video@4.0",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r06c-glasses-on.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting, the visible brush strokes and canvas texture stay exactly as in the first frame and do not shimmer or boil. Every face, costume and mechanical part keeps exactly its first-frame design; faces never change. No new people, no text, no cuts, no flashes. She slowly settles the round black sunglasses fully onto her face with her chrome hook, then lowers the hook; a cool confident slight smile; wind moves her hair and skirt; sun flare pulses softly behind her. Camera slowly arcs a little to the right.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1280,
+    720
+   ],
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "id": "roof-ac-test-wide-s1",
+   "model": "bytedance:2@2",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r05-backwide.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting, the visible brush strokes and canvas texture stay exactly as in the first frame and do not shimmer or boil. Every face, costume and mechanical part keeps exactly its first-frame design; faces never change. No new people, no text, no cuts, no flashes. Very slow crane forward over the rooftop toward the two small figures at the fence; the black mist river slowly flows and coils through the town; big clouds drift; light shafts shift. The two figures stay small and nearly still, only hair and clothes moving in the wind.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1280,
+    720
+   ],
+   "resolution": "720p"
+  },
+  {
+   "id": "roof-ac-test-wide-s25f",
+   "model": "bytedance:seedance@2.5-flash",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r05-backwide.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting, the visible brush strokes and canvas texture stay exactly as in the first frame and do not shimmer or boil. Every face, costume and mechanical part keeps exactly its first-frame design; faces never change. No new people, no text, no cuts, no flashes. Very slow crane forward over the rooftop toward the two small figures at the fence; the black mist river slowly flows and coils through the town; big clouds drift; light shafts shift. The two figures stay small and nearly still, only hair and clothes moving in the wind.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1280,
+    720
+   ],
+   "resolution": "720p"
+  },
+  {
+   "id": "roof-ac-test-wide-k4",
+   "model": "klingai:kling-video@4.0",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r05-backwide.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting, the visible brush strokes and canvas texture stay exactly as in the first frame and do not shimmer or boil. Every face, costume and mechanical part keeps exactly its first-frame design; faces never change. No new people, no text, no cuts, no flashes. Very slow crane forward over the rooftop toward the two small figures at the fence; the black mist river slowly flows and coils through the town; big clouds drift; light shafts shift. The two figures stay small and nearly still, only hair and clothes moving in the wind.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1280,
+    720
+   ],
+   "width": 1280,
+   "height": 720
   }
  ],
- "redo": []
+ "redo": [
+  "roof-ac-test-eyes-s1",
+  "roof-ac-test-eyes-s25f",
+  "roof-ac-test-eyes-k4",
+  "roof-ac-test-glasses-s1",
+  "roof-ac-test-glasses-s25f",
+  "roof-ac-test-glasses-k4",
+  "roof-ac-test-wide-s1",
+  "roof-ac-test-wide-s25f",
+  "roof-ac-test-wide-k4"
+ ]
 }
