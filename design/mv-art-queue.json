@@ -74705,21 +74705,7 @@
     }
   ],
   "redo": [
-    "mikiemv/ac/test2/s1-d08-sit-s2",
-    "mikiemv/ac/test2/s1-d21-doorway-s2",
-    "mikiemv/ac/test2/p1-03-three-s2",
-    "mikiemv/ac/test2/p1-04-pan-s2",
-    "mikiemv/ac/raw/s7-03-friendA-b",
-    "mikiemv/ac/raw/p1-06-feed-f",
-    "mikiemv/ac/raw/p1-06-friendA-laugh",
-    "mikiemv/ac/raw/s7-24-mikiefront",
-    "mikiemv/ac/raw/s7-26-lenses",
-    "mikiemv/ac/raw/c6-r04-low-drink",
-    "mikiemv/ac/raw/c6-mikie-exit",
-    "mikiemv/ac/raw/p1-08-yui-desk",
-    "mikiemv/ac/raw/p1-08-bed",
-    "mikiemv/ac/raw/p1-08-yui-tv",
-    "mikiemv/ac/raw/s1-d24-calm2"
+    "mikiemv/ac/test2/s1-d21-doorway-s2"
   ],
   "only": [
     "mikiemv/ac/test2/s1-d08-sit-s2",
