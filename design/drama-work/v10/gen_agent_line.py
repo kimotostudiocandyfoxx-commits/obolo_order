@@ -30,6 +30,24 @@ P = {
                        "shadows); a strand of wavy hair blown across her face covers her eyes, and the round sunglasses held up in her chrome hook also block the line of "
                        "sight. Charming, cool, cinematic." + NOEYE),
 }
+NOFACE = " NONE of her face is visible: not her eyes, not her cheek, not her profile, not her mouth."
+SKIRT = " She wears a floral knee-length skirt."
+P2 = {
+    'g-lens-noface': ("CLOSE SHOT: ROUND BLACK SUNGLASSES dangling from " + MI + "'s chrome hook fill the foreground, sharp; in the dark mirror lenses a tiny reflection of the "
+                      "blue sky, clouds and the boy SOUTA sitting on the ledge looking up. Behind, softly out of focus, only her navy blazer, pink blouse, sparkling necklace "
+                      "and the ends of her wavy black hair; the frame is cut just below her chin." + NOFACE),
+    'h-hero-back': ("WIDE LOW-ANGLE SHOT from directly BEHIND: " + MI + " stands on the concrete ledge by the fence with her back to camera, her head turned fully away toward the "
+                    "town, the noon sun high beside her making a bright warm halo around her wavy hair and the edges of her blazer. Her RIGHT forearm gatling is on the RIGHT "
+                    "side of the frame, her LEFT chrome hook on the LEFT side; right lower leg a silver spiral drill, left leg navy sock and white sneaker. Wind in her hair "
+                    "and blazer, big clouds. Iconic, heroic." + SKIRT + NOFACE),
+    'i-sit-back': ("MEDIUM SHOT from directly BEHIND: " + MI + " sits on the ledge with her back to camera, looking up at the big white clouds, the back of her wavy hair "
+                   "lifting in the breeze, golden sunlight rimming her hair and shoulders; seen from behind, her RIGHT forearm gatling rests on the ledge on the RIGHT side of "
+                   "the frame, her LEFT chrome hook on the LEFT side, the round sunglasses hanging from the hook. Calm, warm, a little proud." + SKIRT + NOFACE),
+    'j-shadow': ("CINEMATIC SHOT of the sunlit concrete rooftop floor: the long crisp SHADOW of " + MI + " stretches across the concrete toward the boy's sneakers, the shadow "
+                 "showing her wavy hair, the gatling arm and the hook with the dangling sunglasses, like a secret agent's silhouette. Only her drill leg and white sneaker are "
+                 "visible at the edge of frame. Bright, playful, cool, mysterious." + NOFACE),
+}
+P = P2 if __import__('os').environ.get('ROUND2') else P
 ids = []
 for k, p in P.items():
     it = {"id": f"mikiemv/hx/p1-05-r02c-{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,

@@ -71106,15 +71106,90 @@
         "design/mv-art/out/mikiemv/h/p1-05-r01b-ots-rev.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions, fine thin clean line art, smooth gradient shading with light hand-painted brush texture, cinematic lighting, soft teal-and-warm grade. Clearly an illustration, never a photograph. Match the look of the reference frames: sunny school rooftop at noon, green chain-link fence, blue sky with big white clouds, the town beyond. Wide cinematic frame, feature-film key visual quality. The mood is WARM, COOL and quietly MYSTERIOUS with a hint of playful charm, NEVER scary, never sinister, no harsh dark shadows on the face. No text, no letters, no logos, no watermark. CLOSE-UP from a low three-quarter side angle of MIKIE, the elegant woman of about fifty from the references (shoulder-length wavy black hair, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome J-hook on a gunmetal cuff; NO human hands; shoulders relaxed and lowered), her chin slightly raised, a soft proud smile, bathed in warm even sunlight (no harsh shadows); a strand of wavy hair blown across her face covers her eyes, and the round sunglasses held up in her chrome hook also block the line of sight. Charming, cool, cinematic. Her EYES are NOT visible in this frame."
+    },
+    {
+      "id": "mikiemv/hx/p1-05-r02c-g-lens-noface",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13c-glasses-off.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r01b-ots-rev.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions, fine thin clean line art, smooth gradient shading with light hand-painted brush texture, cinematic lighting, soft teal-and-warm grade. Clearly an illustration, never a photograph. Match the look of the reference frames: sunny school rooftop at noon, green chain-link fence, blue sky with big white clouds, the town beyond. Wide cinematic frame, feature-film key visual quality. The mood is WARM, COOL and quietly MYSTERIOUS with a hint of playful charm, NEVER scary, never sinister, no harsh dark shadows on the face. No text, no letters, no logos, no watermark. CLOSE SHOT: ROUND BLACK SUNGLASSES dangling from MIKIE, the elegant woman of about fifty from the references (shoulder-length wavy black hair, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome J-hook on a gunmetal cuff; NO human hands; shoulders relaxed and lowered)'s chrome hook fill the foreground, sharp; in the dark mirror lenses a tiny reflection of the blue sky, clouds and the boy SOUTA sitting on the ledge looking up. Behind, softly out of focus, only her navy blazer, pink blouse, sparkling necklace and the ends of her wavy black hair; the frame is cut just below her chin. NONE of her face is visible: not her eyes, not her cheek, not her profile, not her mouth."
+    },
+    {
+      "id": "mikiemv/hx/p1-05-r02c-h-hero-back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13c-glasses-off.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r01b-ots-rev.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions, fine thin clean line art, smooth gradient shading with light hand-painted brush texture, cinematic lighting, soft teal-and-warm grade. Clearly an illustration, never a photograph. Match the look of the reference frames: sunny school rooftop at noon, green chain-link fence, blue sky with big white clouds, the town beyond. Wide cinematic frame, feature-film key visual quality. The mood is WARM, COOL and quietly MYSTERIOUS with a hint of playful charm, NEVER scary, never sinister, no harsh dark shadows on the face. No text, no letters, no logos, no watermark. WIDE LOW-ANGLE SHOT from directly BEHIND: MIKIE, the elegant woman of about fifty from the references (shoulder-length wavy black hair, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome J-hook on a gunmetal cuff; NO human hands; shoulders relaxed and lowered) stands on the concrete ledge by the fence with her back to camera, her head turned fully away toward the town, the noon sun high beside her making a bright warm halo around her wavy hair and the edges of her blazer. Her RIGHT forearm gatling is on the RIGHT side of the frame, her LEFT chrome hook on the LEFT side; right lower leg a silver spiral drill, left leg navy sock and white sneaker. Wind in her hair and blazer, big clouds. Iconic, heroic. She wears a floral knee-length skirt. NONE of her face is visible: not her eyes, not her cheek, not her profile, not her mouth."
+    },
+    {
+      "id": "mikiemv/hx/p1-05-r02c-i-sit-back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13c-glasses-off.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r01b-ots-rev.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions, fine thin clean line art, smooth gradient shading with light hand-painted brush texture, cinematic lighting, soft teal-and-warm grade. Clearly an illustration, never a photograph. Match the look of the reference frames: sunny school rooftop at noon, green chain-link fence, blue sky with big white clouds, the town beyond. Wide cinematic frame, feature-film key visual quality. The mood is WARM, COOL and quietly MYSTERIOUS with a hint of playful charm, NEVER scary, never sinister, no harsh dark shadows on the face. No text, no letters, no logos, no watermark. MEDIUM SHOT from directly BEHIND: MIKIE, the elegant woman of about fifty from the references (shoulder-length wavy black hair, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome J-hook on a gunmetal cuff; NO human hands; shoulders relaxed and lowered) sits on the ledge with her back to camera, looking up at the big white clouds, the back of her wavy hair lifting in the breeze, golden sunlight rimming her hair and shoulders; seen from behind, her RIGHT forearm gatling rests on the ledge on the RIGHT side of the frame, her LEFT chrome hook on the LEFT side, the round sunglasses hanging from the hook. Calm, warm, a little proud. She wears a floral knee-length skirt. NONE of her face is visible: not her eyes, not her cheek, not her profile, not her mouth."
+    },
+    {
+      "id": "mikiemv/hx/p1-05-r02c-j-shadow",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-13c-glasses-off.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-r01b-ots-rev.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions, fine thin clean line art, smooth gradient shading with light hand-painted brush texture, cinematic lighting, soft teal-and-warm grade. Clearly an illustration, never a photograph. Match the look of the reference frames: sunny school rooftop at noon, green chain-link fence, blue sky with big white clouds, the town beyond. Wide cinematic frame, feature-film key visual quality. The mood is WARM, COOL and quietly MYSTERIOUS with a hint of playful charm, NEVER scary, never sinister, no harsh dark shadows on the face. No text, no letters, no logos, no watermark. CINEMATIC SHOT of the sunlit concrete rooftop floor: the long crisp SHADOW of MIKIE, the elegant woman of about fifty from the references (shoulder-length wavy black hair, open navy school blazer over a pink blouse, sparkling necklace; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT hand is a chrome J-hook on a gunmetal cuff; NO human hands; shoulders relaxed and lowered) stretches across the concrete toward the boy's sneakers, the shadow showing her wavy hair, the gatling arm and the hook with the dangling sunglasses, like a secret agent's silhouette. Only her drill leg and white sneaker are visible at the edge of frame. Bright, playful, cool, mysterious. NONE of her face is visible: not her eyes, not her cheek, not her profile, not her mouth."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/hx/p1-05-r02c-g-lens-noface",
+    "mikiemv/hx/p1-05-r02c-h-hero-back",
+    "mikiemv/hx/p1-05-r02c-i-sit-back",
+    "mikiemv/hx/p1-05-r02c-j-shadow"
+  ],
   "only": [
-    "mikiemv/hx/p1-05-r02c-a-lips",
-    "mikiemv/hx/p1-05-r02c-b-lens",
-    "mikiemv/hx/p1-05-r02c-c-hero",
-    "mikiemv/hx/p1-05-r02c-d-lostprofile",
-    "mikiemv/hx/p1-05-r02c-e-souta-pov",
-    "mikiemv/hx/p1-05-r02c-f-closeup-warm"
+    "mikiemv/hx/p1-05-r02c-g-lens-noface",
+    "mikiemv/hx/p1-05-r02c-h-hero-back",
+    "mikiemv/hx/p1-05-r02c-i-sit-back",
+    "mikiemv/hx/p1-05-r02c-j-shadow"
   ]
 }
