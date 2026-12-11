@@ -1160,7 +1160,52 @@
    "n": 2,
    "refs": [],
    "prompt": "Cute magical anime illustration: three glowing magic seeds floating above a small terracotta flower pot on a dark starry background. The LEFT seed glows warm RED, the MIDDLE seed glows soft BLUE with a gentle whisper-like mist, the RIGHT seed glows bright YELLOW with playful zigzag sparkles. Each seed is shaped like a small teardrop seed with a tiny sound-wave pattern on it. Soft light particles, clean composition. Horizontal 16:9. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "farside-arrive",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/out/sun-gold6-tree-two-1.jpg",
+    "design/story/out/sun-black-sphere-1.jpg"
+   ],
+   "prompt": "Vertical 9:16 wide shot of the far side of the Moon as a quiet, slightly eerie, spiritual place: endless grey-black crater fields packed with deep craters, long sharp shadows, a pitch-black sky full of cold stars, and NO Earth anywhere in the sky (the Earth can never be seen from the far side). Faint pale blue-white wisps of ghostly light drift slowly between the craters like spirits. Mysterious and a little scary, but still beautiful, cinematic anime background art, cold silver and deep blue palette — the opposite of a warm golden sun scene. Far ahead, a huge perfectly black sphere with no face, exactly like the black sphere in reference 2, floats silently just above the horizon with a thin faint silver rim. In the lower part of the frame, seen from far behind and VERY small, the same two tiny figures as in reference 1: a small figure in a deep red hooded robe with a white-black-red fan-like tail, and a dark-haired person beside it, standing together on a crater rim looking at the sphere. Keep the figures tiny and in the upper half of the lower third so a dialogue box at the very bottom does not cover them. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "farside-masks",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [],
+   "prompt": "Vertical 9:16 shot of the far side of the Moon as a quiet, slightly eerie, spiritual place: endless grey-black crater fields packed with deep craters, long sharp shadows, a pitch-black sky full of cold stars, and NO Earth anywhere in the sky (the Earth can never be seen from the far side). Faint pale blue-white wisps of ghostly light drift slowly between the craters like spirits. Mysterious and a little scary, but still beautiful, cinematic anime background art, cold silver and deep blue palette — the opposite of a warm golden sun scene. Dozens of plain smooth white masks float silently in the air above the craters at different heights and distances, each mask with a different simple expression: smiling, crying, angry, calm, laughing, sleepy, surprised. They glow very faintly from inside and slowly turn. No people, no bodies, only the floating masks. Quiet, uncanny, dreamlike. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "farside-kimorin-mirror",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/kimorin.jpg"
+   ],
+   "prompt": "Vertical 9:16 anime illustration. The same character as the reference (KIMORIN: a small fox-spirit wearing a white fox mask with blue markings, a deep red velvet hooded robe with silver trim, a fan-like tail of white, black and red feathers, white paw gloves and boots) stands at the edge of a perfectly still, mirror-like pool of black water inside a crater on the far side of the Moon as a quiet, slightly eerie, spiritual place: endless grey-black crater fields packed with deep craters, long sharp shadows, a pitch-black sky full of cold stars, and NO Earth anywhere in the sky (the Earth can never be seen from the far side). Faint pale blue-white wisps of ghostly light drift slowly between the craters like spirits. Mysterious and a little scary, but still beautiful, cinematic anime background art, cold silver and deep blue palette — the opposite of a warm golden sun scene. KIMORIN is seen from a three-quarter back view looking down into the water; the mask stays on. In the reflection on the water there are not one but several KIMORINs in different moods and poses, all masked: one elegant and calm, one collapsed on its knees in shock, one pointing dramatically with round sunglasses slipping down, one hugging a small round swirl-topped creature with blue light falling from the eye slits like tears, one walking away. The real KIMORIN above is alone and still. Faint blue ghost lights around. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "farside-terminator",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/out/sun-gold6-tree-two-1.jpg",
+    "design/story/out/sun-black-sphere-1.jpg"
+   ],
+   "prompt": "Vertical 9:16 wide shot on the Moon at the terminator: a sharp line divides the lunar surface into a brilliant sunlit silver-white half (left) and a deep shadowed blue-black half (right), the line running from the foreground into the distance. On exactly that line, seen from far behind and VERY small, the same two tiny figures as in reference 1 (a small figure in a deep red hooded robe with a fan-like tail, and a dark-haired person) stand side by side, one foot in the light and one in the shadow. Above them, the black faceless sphere from reference 2 floats, half lit and half dark. Starry black sky, no Earth. Calm, profound, beautiful. Keep the figures above the bottom quarter of the frame. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "farside-eggs",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/egg-bowl-float.jpg"
+   ],
+   "prompt": "Vertical 9:16 shot looking down into the deepest crater on the dark far side of the Moon: cold grey rock walls, long shadows, faint ghostly blue wisps. At the bottom of the crater, two magical eggs float side by side just above the ground, the same size and the same yin-yang swirl shape as the eggs in the reference: LEFT a FIRE egg — one half glowing magma and dancing flames, the other half dark charcoal with ember sparks, warm red-orange glow; RIGHT a WATER egg — one half deep ocean blue with curling waves and bubbles, the other half clear aqua with light ripples, cool blue glow. Their red and blue light paints the dark crater walls. Mysterious and awe-inspiring. Absolutely no text, letters, logos or watermark."
   }
  ],
- "run": 2
+ "run": 3
 }
