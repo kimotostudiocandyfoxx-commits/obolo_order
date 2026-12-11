@@ -73,7 +73,7 @@ export type HalfBookPageBody = z.infer<typeof HalfBookPageBody>;
 export const HALF_MANA = { art: 4, cutEach: 4, book: 2, bookpage: 4 } as const;
 
 /** the once keys: each 中級 making of the tutorial is made once (no 作り直す, M-R498) — charged as usual */
-export const HALF_TRIALS = ['art', 'movie', 'cuts', 'book', 'bookpage'] as const;
+export const HALF_TRIALS = ['voice', 'art', 'song', 'movie', 'cuts', 'book', 'bookpage'] as const;
 export type HalfTrial = (typeof HALF_TRIALS)[number];
-/** the step a trial belongs to (shared/halfMoon.ts HALF_MAGICS: art 2, movie 4, book 6) */
-export const HALF_TRIAL_STEP: Record<HalfTrial, number> = { art: 2, movie: 4, cuts: 4, book: 6, bookpage: 6 };
+/** the step a trial belongs to (shared/halfMoon.ts HALF_MAGICS: voice 1, art 2, song 3, movie 4, book 6; H3/H4 add voice, song) */
+export const HALF_TRIAL_STEP: Record<HalfTrial, number> = { voice: 1, art: 2, song: 3, movie: 4, cuts: 4, book: 6, bookpage: 6 };

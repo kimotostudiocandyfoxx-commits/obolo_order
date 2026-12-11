@@ -33,9 +33,10 @@ interface StoredDesign {
   lineMelody: { midi: number | null; beats: number }[][];
   /**
    * 'acestep' = sung by the music studio as one take (2026-10-09); absent = Fish line by line; R17 'runware' = sung on
-   * Runware (one mix): `vocalsUrl` / `guideUrl` come once our GPU split it (SongService.split), the line times with them
+   * Runware (one mix): `vocalsUrl` / `guideUrl` come once our GPU split it (SongService.split), the line times with them;
+   * 半月編 H4 'elevenlabs' = the 中級 song made on ElevenLabs Music (one mix, 20 s at BPM 135)
    */
-  engine?: 'acestep' | 'runware';
+  engine?: 'acestep' | 'runware' | 'elevenlabs';
   /** R17: sung by the secret spell's engine */
   premium?: boolean;
   /** R17 runware: the song as Runware made it (MP3; what the split and a repaint start from) */
@@ -354,6 +355,51 @@ export class SongService {
       })
       .returning();
     this.log.log(`song ${row.id} ${userId} "${body.title}" sung on Runware (${got.model}${premium ? ', secret spell' : ''}) ${secs}s, delivered ${out.tempo}× ${out.seconds}s in ${Math.round(got.ms / 1000)}s, cost ${got.costUsd ?? '?'} USD`);
+    return this.made(userId, row, origin);
+  }
+
+  /**
+   * 半月編 H4 (HALF-S004): a song made elsewhere — the 中級 song on ElevenLabs Music (20 s at BPM 135) — kept as one of the
+   * member's songs and saved to Bluena at once (the movie, the radio and the game of the 半月編 use it). Its lines spread
+   * over the take (no split yet).
+   */
+  async createMade(userId: string, o: { title: string; data: Buffer; bpm: number; genre: string; mood: string; lyrics: SongLyrics; styles: string[]; costUsd: number | null; model: string }, origin: string): Promise<SongView> {
+    const secs = (await this.audioSeconds(o.data)) || 20;
+    const mixM = await this.media.storeAudio(userId, 'audio/mpeg', o.data, origin);
+    const phrases = timedPhrases(lyricLinesOf(o.lyrics), { lines: [], seconds: secs }, o.bpm, mixM.url);
+    const design: StoredDesign = {
+      genre: o.genre,
+      mood: o.mood,
+      bpm: o.bpm,
+      keyRoot: 0,
+      scale: 'major',
+      progression: [],
+      seconds: secs,
+      instrumentalPrompt: o.styles.join(', '),
+      lineMelody: [],
+      engine: 'elevenlabs',
+      sourceUrl: mixM.url,
+      voiced: false,
+      cost: { usd: o.costUsd, model: o.model, taskUUID: randomUUID() },
+      lyrics: o.lyrics,
+    };
+    const mix: SongMix = { ...DEFAULT_MIX, gaps: phrases.map(() => 0) };
+    const [row] = await this.db.write
+      .insert(songs)
+      .values({
+        userId,
+        title: o.title,
+        designJson: design as unknown as Record<string, unknown>,
+        instrumentalUrl: mixM.url,
+        phrasesJson: phrases as unknown as Record<string, unknown>[],
+        mixJson: mix as unknown as Record<string, unknown>,
+        directionJson: PLAIN_DIRECTION as unknown as Record<string, unknown>,
+        mixUrl: mixM.url,
+        seconds: secs,
+        savedAt: new Date(),
+      })
+      .returning();
+    this.log.log(`song ${row.id} ${userId} "${o.title}" made on ${o.model} ${secs}s (半月編)`);
     return this.made(userId, row, origin);
   }
 

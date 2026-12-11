@@ -38,7 +38,7 @@ export type TweakVersion = { ops: SongTweakOp[]; mixUrl: string; seconds: number
 /** what songs.design_json keeps for the free changes (next to the song's design) */
 export type TweakDesign = {
   /** R17 'runware': one mix until our GPU split it (vocalsUrl then) */
-  engine?: 'acestep' | 'runware';
+  engine?: 'acestep' | 'runware' | 'elevenlabs';
   /** R17 runware: the song as Runware made it */
   sourceUrl?: string;
   /** R17: the vocal is in the member's own voice (Seed-VC on our GPU); voiceTried: it was asked once (no recording: no) */

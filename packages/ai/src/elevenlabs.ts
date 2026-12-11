@@ -62,17 +62,23 @@ export interface ElevenTtsOptions {
   /** the reading style's tag (→ voice settings) */
   tag?: string;
   timeoutMs?: number;
+  /**
+   * 半月編 H3 (eleven_v3): keep the bracket audio tags (`[happy]`, `[whispers]`) — v3 performs them; Flash would read them
+   * out, so they are stripped unless this is set
+   */
+  keepTags?: boolean;
 }
 
 /** reads `text` in `voiceId` → MP3 bytes; throws ElevenError (status) on any refusal */
 export async function elevenTts(key: string, o: ElevenTtsOptions, f: typeof fetch = fetch): Promise<Buffer> {
   const model = o.model ?? ELEVEN_FLASH_MODEL;
-  const text = bareText(o.text);
+  const text = o.keepTags ? o.text.trim() : bareText(o.text);
   if (!text) throw new ElevenError(400, 'nothing to read');
   const res = await f(`${ELEVEN_BASE}/v1/text-to-speech/${encodeURIComponent(o.voiceId)}?output_format=mp3_44100_128`, {
     method: 'POST',
     headers: { 'xi-api-key': key, 'content-type': 'application/json', accept: 'audio/mpeg' },
-    body: JSON.stringify({ text, model_id: model, ...(o.languageCode ? { language_code: o.languageCode } : {}), voice_settings: elevenSettingsFor(o.tag) }),
+    // eleven_v3 takes only stability 0 / 0.5 / 1 (Creative / Natural / Robust): Natural, the tags carry the feeling
+    body: JSON.stringify({ text, model_id: model, ...(o.languageCode ? { language_code: o.languageCode } : {}), voice_settings: model === ELEVEN_V3_MODEL ? { stability: 0.5, similarity_boost: 0.8 } : elevenSettingsFor(o.tag) }),
     signal: AbortSignal.timeout(o.timeoutMs ?? 20_000),
   });
   if (!res.ok) {
@@ -80,7 +86,75 @@ export async function elevenTts(key: string, o: ElevenTtsOptions, f: typeof fetc
     throw new ElevenError(res.status, `ElevenLabs TTS ${res.status}: ${body}`);
   }
   const mp3 = Buffer.from(await res.arrayBuffer());
-  meterEleven(model, text);
+  if (model === ELEVEN_V3_MODEL) reportCost({ provider: 'elevenlabs', model, usd: [...text].length * ELEVEN_USD_PER_CREDIT, units: { chars: [...text].length }, exact: false });
+  else meterEleven(model, text);
+  return mp3;
+}
+
+/** 半月編 H3: the expressive model that performs audio tags ([happy] [sad] [angry] [laughs] [whispers]) */
+export const ELEVEN_V3_MODEL = 'eleven_v3';
+/** what one ElevenLabs credit costs on the paid plan (an estimate for the meter: v3 is 1 credit a character) */
+export const ELEVEN_USD_PER_CREDIT = 0.00022;
+/** ElevenLabs Music's cost, USD a minute (an estimate for the meter until the invoice says otherwise) */
+export const ELEVEN_MUSIC_USD_PER_MIN = 0.8;
+
+/**
+ * 半月編 H3 (client 2026-12-11: no voice is left on the ElevenLabs account): a voice made from the member's seed for one
+ * reading, then deleted. Instant Voice Cloning (POST /v1/voices/add, multipart). Returns its voice id.
+ */
+export async function elevenAddVoice(key: string, o: { name: string; files: { data: Buffer; mime: string }[]; timeoutMs?: number }, f: typeof fetch = fetch): Promise<string> {
+  const form = new FormData();
+  form.append('name', o.name);
+  form.append('remove_background_noise', 'false');
+  o.files.forEach((x, i) => form.append('files', new Blob([new Uint8Array(x.data)], { type: x.mime }), `seed-${i + 1}.mp3`));
+  const res = await f(`${ELEVEN_BASE}/v1/voices/add`, { method: 'POST', headers: { 'xi-api-key': key }, body: form, signal: AbortSignal.timeout(o.timeoutMs ?? 60_000) });
+  if (!res.ok) throw new ElevenError(res.status, `ElevenLabs voice add ${res.status}: ${(await res.text().catch(() => '')).slice(0, 200)}`);
+  const j = (await res.json()) as { voice_id?: string };
+  if (!j.voice_id) throw new ElevenError(502, 'ElevenLabs voice add: no voice id');
+  return j.voice_id;
+}
+
+/** deletes one voice; true when it is gone (a 404 counts: nothing left) */
+export async function elevenDeleteVoice(key: string, voiceId: string, f: typeof fetch = fetch): Promise<boolean> {
+  const res = await f(`${ELEVEN_BASE}/v1/voices/${encodeURIComponent(voiceId)}`, { method: 'DELETE', headers: { 'xi-api-key': key }, signal: AbortSignal.timeout(20_000) });
+  return res.ok || res.status === 404;
+}
+
+/** the account's own voices whose name contains `search` (the cleanup of temporary voices left behind) */
+export async function elevenListVoices(key: string, search: string, f: typeof fetch = fetch): Promise<{ voiceId: string; name: string }[]> {
+  const res = await f(`${ELEVEN_BASE}/v2/voices?search=${encodeURIComponent(search)}&page_size=100&voice_type=personal`, { headers: { 'xi-api-key': key }, signal: AbortSignal.timeout(20_000) });
+  if (!res.ok) throw new ElevenError(res.status, `ElevenLabs voices ${res.status}`);
+  const j = (await res.json()) as { voices?: { voice_id?: string; name?: string }[] };
+  return (j.voices ?? []).filter((v) => v.voice_id && v.name).map((v) => ({ voiceId: v.voice_id!, name: v.name! }));
+}
+
+export interface ElevenMusicSection {
+  name: string;
+  styles: string[];
+  avoid?: string[];
+  ms: number;
+  lines: string[];
+}
+/**
+ * 半月編 H4 (HALF-S004): a song on ElevenLabs Music (music_v1) from a composition plan — the global styles (genre, tempo,
+ * instruments, mood, BPM) and the sections with their sung lines. Returns MP3 bytes.
+ */
+export async function elevenMusic(key: string, o: { styles: string[]; avoid?: string[]; sections: ElevenMusicSection[]; timeoutMs?: number }, f: typeof fetch = fetch): Promise<Buffer> {
+  const plan = {
+    positive_global_styles: o.styles,
+    negative_global_styles: o.avoid ?? [],
+    sections: o.sections.map((s) => ({ section_name: s.name, positive_local_styles: s.styles, negative_local_styles: s.avoid ?? [], duration_ms: s.ms, lines: s.lines })),
+  };
+  const res = await f(`${ELEVEN_BASE}/v1/music?output_format=mp3_44100_128`, {
+    method: 'POST',
+    headers: { 'xi-api-key': key, 'content-type': 'application/json', accept: 'audio/mpeg' },
+    body: JSON.stringify({ composition_plan: plan, model_id: 'music_v1' }),
+    signal: AbortSignal.timeout(o.timeoutMs ?? 180_000),
+  });
+  if (!res.ok) throw new ElevenError(res.status, `ElevenLabs music ${res.status}: ${(await res.text().catch(() => '')).slice(0, 300)}`);
+  const mp3 = Buffer.from(await res.arrayBuffer());
+  const ms = o.sections.reduce((n, s) => n + s.ms, 0);
+  reportCost({ provider: 'elevenlabs', model: 'music_v1', usd: (ms / 60_000) * ELEVEN_MUSIC_USD_PER_MIN, units: { seconds: Math.round(ms / 100) / 10 }, exact: false });
   return mp3;
 }
 

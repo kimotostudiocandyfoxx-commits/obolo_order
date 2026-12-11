@@ -96,3 +96,4 @@ export * from './planetRooms';
 export * from './batiAssist';
 export * from './halfMoon';
 export * from './halfMake';
+export * from './halfSound';

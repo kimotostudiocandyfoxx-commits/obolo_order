@@ -201,7 +201,8 @@ export class AccountService {
       groups,
       batiRooms: rooms,
       batiTalks: talks,
-      halfMoon: { rank: u.rank ?? (u.orderedAt ? 'new' : null), step: u.halfStep, nextAt: u.halfNextAt, half: onboarding.half ?? null },
+      // 半月編 H3: the three voice seeds' cards (the files are in the media list; this says which seed each belongs to)
+      halfMoon: { rank: u.rank ?? (u.orderedAt ? 'new' : null), step: u.halfStep, nextAt: u.halfNextAt, half: onboarding.half ?? null, seeds: onboarding.half_seeds ?? null },
     };
   }
 

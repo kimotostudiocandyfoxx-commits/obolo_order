@@ -17,7 +17,7 @@ describe('半月編 H2: the 中級 makings', () => {
     expect(HalfCutsBody.safeParse({ scenes: [2, 2], angles: ['low', 'low'] }).success).toBe(false);
   });
   it('each making belongs to its magic and is charged (no free tutorial: M-R502)', () => {
-    expect(HALF_TRIAL_STEP).toEqual({ art: 2, movie: 4, cuts: 4, book: 6, bookpage: 6 });
+    expect(HALF_TRIAL_STEP).toEqual({ voice: 1, song: 3, art: 2, movie: 4, cuts: 4, book: 6, bookpage: 6 });
     for (const v of Object.values(HALF_MANA)) expect(v).toBeGreaterThan(0);
   });
 });

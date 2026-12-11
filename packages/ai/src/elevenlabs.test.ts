@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { bareText, ELEVEN_FLASH_MODEL, ElevenError, elevenSettingsFor, elevenStt, elevenTts, KORORIN_ELEVEN_VOICES, pickKororinVoice } from './elevenlabs';
+import { bareText, ELEVEN_FLASH_MODEL, ELEVEN_V3_MODEL, elevenAddVoice, elevenDeleteVoice, ElevenError, elevenMusic, elevenSettingsFor, elevenStt, elevenTts, KORORIN_ELEVEN_VOICES, pickKororinVoice } from './elevenlabs';
 
 describe('ElevenLabs Flash (kororin voices)', () => {
   it('posts to the voice with xi-api-key, Flash, the language and settings; returns the bytes', async () => {
@@ -42,5 +42,41 @@ describe('ElevenLabs Flash (kororin voices)', () => {
     expect(bareText('[whispering] ないしょ')).toBe('ないしょ');
     expect(elevenSettingsFor('[whispering]').speed).toBeLessThan(1);
     expect(elevenSettingsFor(undefined).speed).toBe(1);
+  });
+});
+
+describe('半月編 H3/H4: v3, temporary voices, music', () => {
+  it('v3 keeps the feeling tag and uses its own settings', async () => {
+    let sent: { text: string; voice_settings: unknown } | null = null;
+    const f = (async (_u: string, init: RequestInit) => {
+      sent = JSON.parse(String(init.body));
+      return new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+    }) as unknown as typeof fetch;
+    await elevenTts('k', { text: '[happy] やあ', voiceId: 'v', model: ELEVEN_V3_MODEL, keepTags: true }, f);
+    expect(sent!.text).toBe('[happy] やあ');
+    expect(sent!.voice_settings).toEqual({ stability: 0.5, similarity_boost: 0.8 });
+  });
+  it('adds a voice from files and deletes it (404 counts as gone)', async () => {
+    const f = (async (u: string, init: RequestInit) => {
+      if (u.endsWith('/v1/voices/add')) {
+        expect(init.body).toBeInstanceOf(FormData);
+        return new Response(JSON.stringify({ voice_id: 'tmp1' }), { status: 200 });
+      }
+      return new Response('', { status: 404 });
+    }) as unknown as typeof fetch;
+    expect(await elevenAddVoice('k', { name: 'obolo-u-tmp-x', files: [{ data: Buffer.from('abc'), mime: 'audio/mpeg' }] }, f)).toBe('tmp1');
+    expect(await elevenDeleteVoice('k', 'tmp1', f)).toBe(true);
+  });
+  it('music: a composition plan of the styles and sections', async () => {
+    let body: { composition_plan: { positive_global_styles: string[]; sections: { duration_ms: number; lines: string[] }[] }; model_id: string } | null = null;
+    const f = (async (_u: string, init: RequestInit) => {
+      body = JSON.parse(String(init.body));
+      return new Response(new Uint8Array([9]), { status: 200 });
+    }) as unknown as typeof fetch;
+    const mp3 = await elevenMusic('k', { styles: ['city pop', '135 BPM'], sections: [{ name: 'Chorus', styles: [], ms: 20000, lines: ['夜の遊園地へ'] }] }, f);
+    expect(mp3.length).toBe(1);
+    expect(body!.model_id).toBe('music_v1');
+    expect(body!.composition_plan.positive_global_styles).toContain('135 BPM');
+    expect(body!.composition_plan.sections[0]).toMatchObject({ duration_ms: 20000, lines: ['夜の遊園地へ'] });
   });
 });

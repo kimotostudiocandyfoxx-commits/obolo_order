@@ -121,6 +121,8 @@ import { VoiceFixController } from './users/voice-fix.controller';
 import { HalfController } from './half/half.controller';
 import { HalfMakeController } from './half/half-make.controller';
 import { HalfMakeService } from './half/half-make.service';
+import { HalfSoundController } from './half/half-sound.controller';
+import { HalfSoundService } from './half/half-sound.service';
 import { HalfNotifyService } from './half/half-notify.service';
 import { HalfService } from './half/half.service';
 import { VoiceFixService } from './users/voice-fix.service';
@@ -153,6 +155,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     VoiceFixController,
     HalfController,
     HalfMakeController,
+    HalfSoundController,
     AccountController,
     TesterController,
     WalletController,
@@ -218,6 +221,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     VoiceFixService,
     HalfService,
     HalfMakeService,
+    HalfSoundService,
     HalfNotifyService,
     TesterService,
     LedgerService,
