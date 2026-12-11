@@ -613,6 +613,9 @@ export class HttpApi implements Api {
   testerChapter(chapter: number | 'cosmos') {
     return this.req<Me>('POST', '/me/tester/chapter', { chapter });
   }
+  testerBatiAc(on: boolean) {
+    return this.req<Me>('POST', '/me/tester/bati-ac', { on });
+  }
   advanceJourney(skip: boolean) {
     return this.req<Awaited<ReturnType<Api['advanceJourney']>>>('POST', '/me/journey/advance', { skip });
   }

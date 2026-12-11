@@ -117,7 +117,7 @@ describe('POST /me/tester/* guards', () => {
 
   it('a non-tester gets 403 on every action, and nothing is changed', async () => {
     const { s, state } = make(stranger);
-    for (const call of [() => s.unlockAll('u1', 'o'), () => s.jump('u1', 3, 'o'), () => s.next('u1', 'o'), () => s.reset('u1')]) {
+    for (const call of [() => s.unlockAll('u1', 'o'), () => s.jump('u1', 3, 'o'), () => s.next('u1', 'o'), () => s.reset('u1'), () => s.batiAc('u1', true)]) {
       await expect(call()).rejects.toMatchObject({ status: 403 });
     }
     expect(state.u).toBe(stranger);

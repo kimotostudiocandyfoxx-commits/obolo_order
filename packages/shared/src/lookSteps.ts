@@ -170,3 +170,21 @@ export const lookStepView = (s: LookStepState, worn: string | null, max: number 
   url: s.url ?? worn,
   canBack: canLookStepBack(s),
 });
+
+/**
+ * client 2026-12-11 (AC world style): the first {bati}'s and {bati2}'s births in the painterly AC world touch — behind a
+ * switch until the client's OK. The server's BATI_LOOK=ac turns it on for everyone; a tester can turn it on for their
+ * own account (〔バティを新しい絵で〕, kept as `sys.batiAc` = '1'). Off: the classic births, unchanged.
+ * The models (the Bati AC lab, design/style-ac/bati2-lab): see BATI_AC_MODEL / BATI2_AC_MODEL.
+ */
+export const BATI_AC_KEY = 'sys.batiAc';
+/** the AC births' painters (the Bati AC lab's pick, design/style-ac/bati2-lab/lab.md) */
+export const BATI_AC_MODEL = 'openai:gpt-image@2.5-sunburst';
+export const BATI2_AC_MODEL = 'openai:gpt-image@2.5-sunburst';
+export function batiAcOn(u: { tester?: boolean | null; flag?: string | null } | null | undefined, switchOn: string | undefined): boolean {
+  if ((switchOn ?? '').trim().toLowerCase() === 'ac') return true;
+  return !!u?.tester && u.flag === '1';
+}
+/** POST /me/tester/bati-ac — a tester's own switch */
+export const TesterBatiAcBody = z.object({ on: z.boolean() });
+export type TesterBatiAcBody = z.infer<typeof TesterBatiAcBody>;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { afterLookStep, backLookStep, BATI_BIRTH_MODEL, canLookStep, canLookStepBack, eggMark, EMPTY_LOOK_STEPS, foodNameByRules, LOOK_STEP_MAX, LOOK_STEP_MODEL, LookStepBody, lookStepChoices, lookStepsLeft, lookStepsLeftLabel, lookStepsMana, lookStepView, type LookStepState } from './lookSteps';
+import { afterLookStep, backLookStep, BATI_AC_KEY, BATI_BIRTH_MODEL, batiAcOn, canLookStep, canLookStepBack, eggMark, EMPTY_LOOK_STEPS, foodNameByRules, LOOK_STEP_MAX, LOOK_STEP_MODEL, LookStepBody, lookStepChoices, lookStepsLeft, lookStepsLeftLabel, lookStepsMana, lookStepView, type LookStepState } from './lookSteps';
 import { CUT_CHECK_USD, DEFAULT_COST_RATES, estimateJpy, lookGachaPullEstimate, MAKE_COST, MAKE_COST_ESTIMATE, manaFor10, pictureUsd, textUsd } from './manaPrice';
 
 describe('the step counter (進化 / 変身 あと◯回)', () => {
@@ -122,4 +122,18 @@ describe('the step body', () => {
     expect(LookStepBody.parse({ who: 'self', image: { mime: 'image/jpeg', data: 'x'.repeat(200) }, part: ' この髪型 ' }).part).toBe('この髪型');
     expect(() => LookStepBody.parse({ who: 'self', part: 'x'.repeat(61) })).toThrow();
   });
+});
+
+describe('client 2026-12-11: the AC births switch (batiAcOn)', () => {
+  it('off by default, on for everyone with BATI_LOOK=ac', () => {
+    expect(batiAcOn({ tester: false }, undefined)).toBe(false);
+    expect(batiAcOn({ tester: false }, 'classic')).toBe(false);
+    expect(batiAcOn({ tester: false }, 'ac')).toBe(true);
+  });
+  it("a tester's own switch counts only for a tester", () => {
+    expect(batiAcOn({ tester: true, flag: '1' }, 'classic')).toBe(true);
+    expect(batiAcOn({ tester: true, flag: null }, 'classic')).toBe(false);
+    expect(batiAcOn({ tester: false, flag: '1' }, 'classic')).toBe(false);
+  });
+  it('the key is shown in Me.story (sys.)', () => expect(BATI_AC_KEY.startsWith('sys.')).toBe(true));
 });

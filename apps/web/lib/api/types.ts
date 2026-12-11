@@ -371,6 +371,8 @@ export interface Api {
   testerReset(): Promise<Me>;
   /** 〔N章〕 / 〔コスモス後〕 (shared/chapters.ts): this account as if played up to just before chapter N */
   testerChapter(chapter: number | 'cosmos'): Promise<Me>;
+  /** 〔バティを新しい絵で〕 (client 2026-12-11): this tester's own {bati} / {bati2} births in the AC world touch (Me.story['sys.batiAc']) */
+  testerBatiAc(on: boolean): Promise<Me>;
   /** Start the next day (skip = "明日まで待てへん"). */
   advanceJourney(skip: boolean): Promise<Me>;
   /** Day 9 Eclipse payment: Stripe Embedded Checkout, or demo mode when billing is not configured. */

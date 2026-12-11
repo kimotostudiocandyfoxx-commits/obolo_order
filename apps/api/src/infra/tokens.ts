@@ -12,6 +12,9 @@ export const LOOK_STEP_IMAGES = Symbol('LOOK_STEP_IMAGES');
 /** client 2026-12-01: the own-look planet gacha's painter (shared LOOK_GACHA_MODEL at LOOK_GACHA_SIZE, 3:4) */
 export const LOOK_GACHA_IMAGES = Symbol('LOOK_GACHA_IMAGES');
 export const BATI_BIRTH_IMAGES = Symbol('BATI_BIRTH_IMAGES');
+/** client 2026-12-11: the AC world births behind the switch (shared BATI_AC_MODEL / BATI2_AC_MODEL, batiAcOn) */
+export const BATI_AC_IMAGES = Symbol('BATI_AC_IMAGES');
+export const BATI2_AC_IMAGES = Symbol('BATI2_AC_IMAGES');
 /** client 2026-11-25: the member's planet figures — the Saturn chibi (SATURN_CHIBI_MODEL), the Saturn ball (SATURN_BALL_MODEL), the seven planets' chibis (PLANET_CHIBI_MODEL) */
 export const SATURN_CHIBI_IMAGES = Symbol('SATURN_CHIBI_IMAGES');
 export const SATURN_BALL_IMAGES = Symbol('SATURN_BALL_IMAGES');

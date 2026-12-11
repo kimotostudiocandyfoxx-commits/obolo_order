@@ -1,6 +1,6 @@
 import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { decideBatiPersona, decideBatiWish, moderateLookWish, rewriteBatiLines, withAgeBand, withTouch, batiPrompt, batiFormPrompt, batiFormPromptV2, decideBatiForms, decideBatiFormsV2, type BatiFormPlan, type BatiFormPlanV2, foodNameOf, keyedBackground, batiRestylePrompt, batiSeedRule, butterflyPrompt, stickerArtPrompt, type GeneratedImage, type ImageProvider, type LlmProvider, moderateText, neoFromPhotoPrompt, neoFromReferencePrompt, neoAnimalPrompt, neoLookPrompt, neoMorePrompt, neoOmakasePrompt, neoWordsPrompt, kororinPicPrompt, refineLookPrompt } from '@obolo/ai';
+import { decideBatiPersona, decideBatiWish, moderateLookWish, rewriteBatiLines, withAgeBand, withTouch, batiPrompt, batiFormPrompt, batiFormPromptAc, batiFormPromptV2, decideBatiForms, decideBatiFormsV2, type BatiFormPlan, type BatiFormPlanV2, foodNameOf, keyedBackground, batiRestylePrompt, batiSeedRule, butterflyPrompt, stickerArtPrompt, type GeneratedImage, type ImageProvider, type LlmProvider, moderateText, neoFromPhotoPrompt, neoFromReferencePrompt, neoAnimalPrompt, neoLookPrompt, neoMorePrompt, neoOmakasePrompt, neoWordsPrompt, kororinPicPrompt, refineLookPrompt } from '@obolo/ai';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
@@ -17,7 +17,7 @@ import { alreadyStarted } from '../wallet/confirmed';
 import { buddyProfiles, users } from '../db/schema';
 import type { KvStore } from '../infra/kv';
 import type { JobQueue } from '../infra/queue';
-import { BATI_BIRTH_IMAGES, BATI_IMAGES, BUDDY_LLM, CUTOUT_MODEL, IMAGES, KORORIN_IMAGES, KV, LLM, LOOK_GACHA_IMAGES, LOOK_IMAGES, QUEUE } from '../infra/tokens';
+import { BATI2_AC_IMAGES, BATI_AC_IMAGES, BATI_BIRTH_IMAGES, BATI_IMAGES, BUDDY_LLM, CUTOUT_MODEL, IMAGES, KORORIN_IMAGES, KV, LLM, LOOK_GACHA_IMAGES, LOOK_IMAGES, QUEUE } from '../infra/tokens';
 import { CONFIG, type AppConfig } from '../config';
 import { activeBati, batiList, columnsOf, keepLook, lookHistory, type BatiRecord } from './batis';
 import { countTry, keepSet, keptOf, keptSet, keptUses, mayPaintSet, pruneKept, restoreSlots, seedFromSlots, SET_TRIES, urlsOf, type LookSet } from './kept';
@@ -32,9 +32,10 @@ import { MarsRiderService } from './mars-rider.service';
 import { MercuryShipService } from './mercury-ship.service';
 import type { FigureStore } from './figures';
 import { batiLookLocked, batiLookLockedOf, firstLookKey, LOOK_CONFIRMED_KEY, lookConfirmedOf, lookLocked, lookLockedOf } from './lock';
-import { bati2CardName, bati2Plans, bati2Prompt, bati2Style } from './bati2';
+import { bati2AcStyle, bati2CardName, bati2Plans, bati2Prompt, bati2PromptAc, bati2Style } from './bati2';
+import { isTester } from '../users/tester';
 import { HALF_KEY, readHalfJson } from '../half/half.service';
-import { BATI2_VOICE_LOOK_PROMPT, bati2StyleFallback, bati2StyleOf, bati2VoiceKey, batiPersonalityFromSeed, type Bati2VoiceStyle, type HalfBati2Body } from '@obolo/shared';
+import { BATI_AC_KEY, batiAcOn, BATI2_VOICE_LOOK_PROMPT, bati2StyleFallback, bati2StyleOf, bati2VoiceKey, batiPersonalityFromSeed, type Bati2VoiceStyle, type HalfBati2Body } from '@obolo/shared';
 import { halfOpen } from '../half/half.service';
 
 /**
@@ -217,6 +218,9 @@ export class LookService {
      * Neo backs dropped the long coats and capes (2 of 3 in design/cast/back-check); the Neo portraits keep LOOK_MODEL
      */
     @Optional() @Inject(LOOK_GACHA_IMAGES) private readonly gachaPainter?: ImageProvider,
+    /** client 2026-12-11: the AC world births (BATI_AC_MODEL / BATI2_AC_MODEL), used only when batiAcOn says so */
+    @Optional() @Inject(BATI_AC_IMAGES) private readonly batiAcPainter?: ImageProvider,
+    @Optional() @Inject(BATI2_AC_IMAGES) private readonly bati2AcPainter?: ImageProvider,
   ) {
     this.queue.register('bati.lines', ({ userId, batiId }) => this.writeLines(userId, batiId));
     this.queue.register('bati.paint', ({ userId, origin }) => this.paintBati(userId, origin).then(() => undefined));
@@ -228,6 +232,15 @@ export class LookService {
   /** client 2026-11-27: the painter of a {bati}'s birth picture (BATI_BIRTH_MODEL) */
   private get birth(): ImageProvider {
     return this.birthPainter ?? this.bati;
+  }
+  /**
+   * client 2026-12-11: the AC world births for this member? (BATI_LOOK=ac for everyone, or a tester's own switch) — the
+   * painter there too: without the AC painter (a test, a server without it) the classic birth stays
+   */
+  private batiAc(u: typeof users.$inferSelect, which: 'bati' | 'bati2'): ImageProvider | null {
+    const flag = ((u.onboardingJson ?? {}) as Record<string, unknown>)[BATI_AC_KEY];
+    if (!batiAcOn({ tester: isTester(u), flag: typeof flag === 'string' ? flag : null }, this.cfg?.BATI_LOOK)) return null;
+    return (which === 'bati' ? this.batiAcPainter : this.bati2AcPainter) ?? null;
   }
   /** R17: {bati}'s painter (BATI_MODEL) */
   private get bati(): ImageProvider {
@@ -1124,7 +1137,10 @@ export class LookService {
     if (had?.forms?.length && had.half2?.animal === body.animal && had.half2.season === body.egg) return toMe(u);
     if (!had && list.length >= BATI_MAX) throw apiError(HttpStatus.CONFLICT, 'BATI_FULL', '相方は、3体まで');
     await this.clean(body.animal);
-    const style = await bati2Style(body.egg);
+    // client 2026-12-11: the AC world birth (behind its switch): the AC touch and its references, the same plans
+    const acPainter = this.batiAc(u, 'bati2');
+    const style = acPainter ? await bati2AcStyle() : [await bati2Style(body.egg)];
+    const promptOf = acPainter ? bati2PromptAc : bati2Prompt;
     const plans = bati2Plans(body.egg);
     // client 2026-12-11: each form's look is read once (its voice: cute / cool / mystic / genki of the egg's season)
     const formVoices: Record<string, Bati2VoiceStyle> = {};
@@ -1132,7 +1148,7 @@ export class LookService {
       plans.map(async (p, i): Promise<BatiFormView | null> => {
         for (let k = 0; k < 2; k++) {
           try {
-            const img = await this.birth.generate(bati2Prompt(body.animal, body.egg, p, KEY_WORDS.green), i + plans.length * k, [style]);
+            const img = await (acPainter ?? this.birth).generate(promptOf(body.animal, body.egg, p, KEY_WORDS.green), i + plans.length * k, style);
             const cut = await this.cutOrNothing(img, 768, 'green', `bati2 form ${p.id} of ${userId}`);
             if (!cut.png) throw new Error(`cut-out failed (${cut.record})`);
             const png = cut.png;
@@ -1325,16 +1341,20 @@ export class LookService {
     const kind = paintKind(activeBati(u)?.seedKind);
     const t0 = Date.now();
     // client 2026-12-08 (BATI_GEN=v2): the same food-born forms, each with its vibe and the moon familiar's marks
-    const v2 = this.cfg?.BATI_GEN === 'v2';
+    // client 2026-12-11: the AC world birth (behind its switch) — always the v2 plans, the AC touch and its references
+    const acPainter = kind === 'food' ? this.batiAc(u, 'bati') : null;
+    const acRefs = acPainter ? await bati2AcStyle() : [];
+    const v2 = this.cfg?.BATI_GEN === 'v2' || !!acPainter;
     // round 2: the egg's familiar marks (moon / sun), the member's look colour and planet, accessories drawn per member
     const { forms: plans, by }: { forms: (BatiFormPlan | BatiFormPlanV2)[]; by: string } = v2 ? await decideBatiFormsV2(this.llm, seed, kind, userId) : await decideBatiForms(this.llm, seed, kind);
     const touch = { ...batiTouchOf(u.onboardingJson as Record<string, unknown> | null), egg: activeBati(u)?.egg === 'sun' ? ('sun' as const) : ('moon' as const) };
-    const promptOf = (p: BatiFormPlan | BatiFormPlanV2) => ('vibe' in p ? batiFormPromptV2(seed, p, KEY_WORDS[p.key], kind, touch) : batiFormPrompt(seed, p, KEY_WORDS[p.key], kind));
+    const promptOf = (p: BatiFormPlan | BatiFormPlanV2) =>
+      'vibe' in p ? (acPainter ? batiFormPromptAc : batiFormPromptV2)(seed, p, KEY_WORDS[p.key], kind, touch) : batiFormPrompt(seed, p, KEY_WORDS[p.key], kind);
     const made = await Promise.all(
       plans.map(async (p, i): Promise<BatiFormView | null> => {
         for (let k = 0; k < 2; k++) {
           try {
-            const img = await this.birth.generate(promptOf(p), i + BATI_BIRTH_FORMS * k, []);
+            const img = await (acPainter ?? this.birth).generate(promptOf(p), i + BATI_BIRTH_FORMS * k, acRefs);
             const cut = await this.cutOrNothing(img, 768, p.key, `bati form ${p.id} of ${userId}`);
             if (!cut.png) throw new Error(`cut-out failed (${cut.record})`);
             const m = await this.media.storeImage(userId, 'bati', 'image/png', cut.png, origin);
