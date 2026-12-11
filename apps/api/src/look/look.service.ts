@@ -32,6 +32,7 @@ import { MarsRiderService } from './mars-rider.service';
 import { MercuryShipService } from './mercury-ship.service';
 import type { FigureStore } from './figures';
 import { batiLookLocked, batiLookLockedOf, firstLookKey, LOOK_CONFIRMED_KEY, lookConfirmedOf, lookLocked, lookLockedOf } from './lock';
+import { bati2CanonSpecies, bati2PresetOfSpecies, bati2PresetOfWord } from './bati2-species';
 import { BATI2_SPECIES_SYSTEM, bati2AcStyle, bati2BasePromptAc, bati2CardName, bati2EditPromptAc, bati2Plans, bati2Prompt, bati2PromptAc, bati2PromptAcLocked, bati2Style, parseBati2Species, type Bati2Species } from './bati2';
 import { isTester } from '../users/tester';
 import { HALF_KEY, readHalfJson } from '../half/half.service';
@@ -74,6 +75,8 @@ let kororinSheet: Promise<GeneratedImage> | null = null;
 /** The client's パタパタ butterflies (cut from the Jupiter mock), the style to follow. */
 /** client 2026-11-27: the neutral stand-in of a newborn {bati} (a food character of the style test, cut out; assets/bati-stand-food.png) */
 let batiStand: Promise<Buffer> | undefined;
+/** client 2026-12-11: the popular {bati2} species' bases chosen ahead (bati2-species.ts BATI2_SPECIES_PRESETS) */
+const BATI2_BASES_DIR = resolve(__dirname, '../../assets/bati2-bases');
 const batiStandIn = () => (batiStand ??= readFile(resolve(__dirname, '../../assets/bati-stand-food.png')));
 /*
  * Cut-out review (2026-11-23): every picture that is cut out is painted on a flat key colour chosen far from the
@@ -1226,6 +1229,9 @@ export class LookService {
    * make it that animal (the cheap language model; kept a month per word). null: not read (the prompt keeps the word).
    */
   private async bati2Species(animal: string): Promise<Bati2Species | null> {
+    // client 2026-12-11 (the popular animals' bases painted ahead): a word the presets know skips the language model
+    const preset = bati2PresetOfWord(animal);
+    if (preset) return { en: preset.en, features: preset.features };
     const key = `bati2:species:${animal.trim().toLowerCase()}`;
     const kept = await this.kv.get(key).catch(() => null);
     if (kept) return parseBati2Species(kept);
@@ -1234,7 +1240,9 @@ export class LookService {
         this.llm.chat({ system: BATI2_SPECIES_SYSTEM, history: [{ role: 'user', text: animal }], json: true, temperature: 0 }),
         new Promise<string>((_, no) => setTimeout(() => no(new Error('slow')), 8000)),
       ]);
-      const sp = parseBati2Species(raw);
+      const read = parseBati2Species(raw);
+      // its English name moved onto a preset's when it is one of that preset's names (so it finds the bundled base)
+      const sp = read && bati2CanonSpecies(read);
       if (sp) await this.kv.set(key, JSON.stringify(sp), 30 * 24 * 3600).catch(() => undefined);
       return sp;
     } catch (e) {
@@ -1251,6 +1259,13 @@ export class LookService {
   private async bati2Base(sp: Bati2Species, style: { data: Buffer; mime: string }[]): Promise<{ data: Buffer; mime: string } | null> {
     const key = `bati2-base:${sp.en}`;
     try {
+      // client 2026-12-11: the ~30 popular species' bases chosen ahead and shipped with the app
+      // (apps/api/assets/bati2-bases/<file>.jpg) — first, before any painted at a birth
+      const bundled = bati2PresetOfSpecies(sp.en);
+      if (bundled) {
+        const data = await readFile(resolve(BATI2_BASES_DIR, `${bundled.file}.jpg`)).catch(() => null);
+        if (data) return { data, mime: 'image/jpeg' };
+      }
       const [row] = await this.db.write.select().from(appSettings).where(eq(appSettings.key, key));
       if (row) return { data: Buffer.from(row.value, 'base64'), mime: 'image/jpeg' };
       if (!this.bati2BasePainter) return null;
