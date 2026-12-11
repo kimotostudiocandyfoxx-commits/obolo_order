@@ -14,13 +14,13 @@ CUTS = {
                     "the window three schoolgirls at a window table.", [C('yui'), C('friend-a'), C('friend-b')] + CF),
  'c6-3girls': (EVE + CAFE + "HIGH ANGLE MEDIUM-WIDE: " + YU + ", " + FA + " and " + FB + " at a window table, each with " + DRINK + ", phones on the table.",
                [C('yui'), C('friend-a'), C('friend-b')] + CF),
- 's7-03-friendA-b': (EVE + CAFE + "CLOSE-UP: " + FA + " holding up " + DRINK + " toward camera, bubbly, talking excitedly.", [C('friend-a')] + CF),
+ 's7-03-friendA-b': (EVE + CAFE + "CLOSE-UP: " + FA + ", sitting on a wooden CHAIR across the table from Yui (NOT on the teal booth; behind her the counter and bottle shelves), holding up " + DRINK + " toward camera, bubbly, talking excitedly.", [C('friend-a')] + CF),
  'p1-06-wince': (EVE + CAFE + "CLOSE-UP: " + YU + " sipping through the straw, her face twisting for a split second at the sour taste.", [C('yui')] + CF),
  'p1-06-oishii-w': (EVE + CAFE + "MEDIUM SHOT across the table: " + YU + " forcing a bright smile, talking, holding the drink; the two friends' shoulders "
                     "soft in the foreground.", [C('yui'), C('friend-a'), C('friend-b')] + CF),
  'p1-06-feed-f': (EVE + CAFE + "OVER THE PHONE: in the foreground " + FB + "'s hand holding out a phone (screen shows only a colourful hand-drawn picture, "
-                  "no text), talking; " + YU + " and " + FA + " leaning in to look.", [C('friend-b'), C('yui'), C('friend-a')] + CF),
- 'p1-06-friendA-laugh': (EVE + CAFE + "MEDIUM CLOSE-UP: " + FA + " laughing with a hand over her mouth, a little mean, talking.", [C('friend-a')] + CF),
+                  "no text), talking; " + YU + " alone on her teal booth and " + FA + " on a wooden chair across the table, both leaning in to look (the two friends sit on chairs opposite Yui).", [C('friend-b'), C('yui'), C('friend-a')] + CF),
+ 'p1-06-friendA-laugh': (EVE + CAFE + "MEDIUM CLOSE-UP: " + FA + ", sitting on a wooden CHAIR across from Yui (NOT on the booth; counter and shelves behind her), laughing with a hand over her mouth, a little mean, talking.", [C('friend-a')] + CF),
  'p1-06-yui-forced': (EVE + CAFE + "SIDE PROFILE CLOSE-UP: " + YU + " laughing along a beat too late, talking, her eyes not laughing.", [C('yui')] + CF),
  'c6-leave-g': (EVE + CAFE + "MEDIUM-WIDE: " + FA + " and " + FB + " standing up with their bags, waving, talking; " + YU + " still sitting, waving back.",
                 [C('friend-a'), C('friend-b'), C('yui')] + CF),
@@ -42,19 +42,18 @@ CUTS = {
  'c6-r06-yui-cup': (EVE + CAFE + "CLOSE-UP: " + YU + " holding the drink with both hands, looking down at it, talking defensively, sulky.", [C('yui')] + CF),
  'c6-sit-side': (EVE + CAFE + "STRICT SIDE VIEW of the window table: " + MI + " sitting down in the seat opposite " + YU + ", her gatling gauntlet resting "
                  "on the table; Yui leaning back, wary; window light between them.", [C('mikie'), C('yui')] + CF),
- 's7-24-mikiefront': (EVE + CAFE + "OVER " + "Yui's shoulder (blurred ponytail in the near foreground): " + MI + " sitting opposite, pushing the drink toward "
+ 's7-24-mikiefront': (EVE + CAFE + "OVER " + "Yui's shoulder (blurred ponytail and shoulder in the near foreground, covering the lower half of Mikie's face so her mouth is NOT visible): " + MI + " sitting opposite on a wooden CHAIR (no booth behind her; the counter and shelves behind her), pushing the drink toward "
                       "her with the curve of her chrome J-hook; strong backlight from the window puts Mikie's lower face in shadow; sunglasses glint.",
                       [C('yui'), C('mikie')] + CF),
  's7-27-soften': (EVE + CAFE + "CLOSE-UP: " + YU + " thinking, then her face softening into an honest little smile, talking.", [C('yui')] + CF),
- 's7-26-lenses': (EVE + CAFE + "EXTREME CLOSE-UP of " + MI + "'s round black sunglasses from the nose up only: in each dark lens a tiny reflection of Yui "
+ 's7-26-lenses': (EVE + CAFE + "EXTREME CLOSE-UP of " + MI + "'s round black sunglasses, the frame cropped from the tip of her nose up to her eyebrows (her mouth and chin are OUT of frame): in each dark lens a tiny reflection of Yui "
                   "across the table.", [C('mikie'), C('yui')] + CF),
  'c6-r01-ots-yui': (EVE + CAFE + "OVER " + "Mikie's shoulder (navy blazer and wavy hair dark in the foreground, face not visible): " + YU + " across the "
                     "table, listening, eyes widening slightly.", [C('mikie'), C('yui')] + CF),
- 'c6-r02-two-window': (EVE + "FROM OUTSIDE THE CAFE WINDOW: through the glass with golden street reflections, " + MI + " and " + YU + " facing each other "
+ 'c6-r02-two-window': (EVE + "FROM OUTSIDE ON THE STREET, looking in through the big cafe window with golden street reflections, " + MI + " and " + YU + " facing each other "
                        "at the window table, Mikie in profile; the scene framed like a painting.", [C('mikie'), C('yui')] + CF),
  'p1-06-here': (EVE + CAFE + "CLOSE-UP: " + YU + " hugging her sketchbook to her chest, talking shyly, eyes lowered, then lifting.", [C('yui')] + CF),
- 'c6-r04-low-drink': (EVE + CAFE + "TABLE-LEVEL CAMERA: the pastel drink sharp in the foreground; beyond it " + MI + " (left, sunglasses, profile) and " +
-                      YU + " (right) soft.", [C('mikie'), C('yui')] + CF),
+ 'c6-r04-low-drink': (EVE + CAFE + "TABLE-LEVEL CAMERA: the pastel drink sharp in the foreground; beyond it " + YU + " on her teal booth at frame LEFT and " + MI + " on a wooden chair at frame RIGHT (sunglasses, profile), both soft.", [C('mikie'), C('yui')] + CF),
  'c6-r09-mikie-med-side': (EVE + CAFE + "MEDIUM SHOT STRICT PROFILE: " + MI + " sitting at the table, looking at Yui, lips closed, calm; sunglasses; "
                            "window light rimming her hair.", [C('mikie')] + CF),
  'c6-yui-listen': (EVE + CAFE + "MEDIUM CLOSE-UP: " + YU + " listening intently, her hand resting on the open sketchbook, light coming back into her face.",
@@ -70,7 +69,7 @@ CUTS = {
                       " tilting her head, puzzled, talking.", [C('mikie'), C('yui')] + CF),
  'p1-06-envelope': (EVE + "CLOSE INSERT: Mikie's chrome J-hook laying a large plain SILVER ENVELOPE with a red wax seal (no writing) on top of the open "
                     "sketchbook; the envelope gleams in the sun.", [C('mikie'), L + 'prop-envelope.jpg'] + CF),
- 'c6-mikie-exit': (EVE + CAFE + "WIDE from behind Yui's table: " + MI + " seen FROM BEHIND walking out through the glass door into the blazing low sun, "
+ 'c6-mikie-exit': (EVE + CAFE + "WIDE from behind Yui's table: " + MI + " seen FROM BEHIND (so her gatling is on frame RIGHT, hook on frame LEFT) walking out through the glass door into the blazing low sun, "
                    "gatling on her right side, hook on her left, drill leg; the door swinging; Yui small in the foreground.", [C('mikie'), C('yui')] + CF),
  'p1-06-mazu': (EVE + CAFE + "CLOSE-UP: " + YU + " taking another sip and scrunching her face, sticking her tongue out a little, talking, then half-smiling.",
                 [C('yui')] + CF),
