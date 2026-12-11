@@ -200,7 +200,14 @@ function crowdSpots(stage: AcStage, wide: boolean): Spot[] {
   const fl = !!stage.floaters;
   // the riders are tall figures: a little taller than the round minis at the same depth
   const t = stage.figures === 'dedicated' && crowdAspect(stage) < 1 ? 1.3 : 1;
-  const row = (tier: number, xs: number[], feet: number, h: number): Spot[] => xs.map((cx) => ({ role: 'stand', tier, cx, feet, h: h * t }));
+  // client 2026-12-11 (ホームを整える): a row is not a line of one size — each spot a little nearer or farther (its feet
+  // lower or higher, its size to match), so the ones side by side read at different depths
+  const STAGGER = [0, 0.032, -0.022, 0.045, -0.03, 0.018, -0.012];
+  const row = (tier: number, xs: number[], feet: number, h: number): Spot[] =>
+    xs.map((cx, i) => {
+      const d = tier === 0 ? 0 : STAGGER[i % STAGGER.length] * (tier === 1 ? 1 : 0.6);
+      return { role: 'stand', tier, cx, feet: feet + d, h: h * t * (1 + d * (tier === 1 ? 3.2 : 4)) };
+    });
   const sky = (xs: readonly { cx: number; cy: number }[], h: number, tier = 1): Spot[] => (fl ? xs.map((f) => ({ role: 'fly' as const, tier, cx: f.cx, feet: f.cy + (h * t) / 2, h: h * t })) : []);
   if (wide)
     return [
@@ -273,4 +280,27 @@ export function acShownCount(n: number, lastHasPersona: boolean, stage?: AcStage
 export function poseSize(slot: { h: number }, aspect: number, _W: number, H: number): { w: number; h: number } {
   const h = slot.h * H;
   return { w: h * aspect, h };
+}
+
+/**
+ * Client 2026-12-11 (ホームを整える): a crowd home's name tags — each sits at its figure's feet; one that would overlap a
+ * tag placed before it (two figures side by side in a row) moves up, past it, a step at a time (at most three).
+ * `tags`: each figure's foot point (px) and name. Returns each tag's shift up (px).
+ */
+export function tagShifts(tags: { x: number; y: number; name: string }[]): number[] {
+  const width = (n: string) => 24 + [...n].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e80 ? 11 : 7), 0);
+  const placed: { l: number; r: number; t: number; b: number }[] = [];
+  return tags.map((t) => {
+    const w = width(t.name);
+    let dy = 0;
+    for (let k = 0; k < 4; k++) {
+      const box = { l: t.x - w / 2, r: t.x + w / 2, t: t.y - dy, b: t.y - dy + 18 };
+      if (!placed.some((p) => box.l < p.r && box.r > p.l && box.t < p.b && box.b > p.t) || k === 3) {
+        placed.push(box);
+        return dy;
+      }
+      dy += 20;
+    }
+    return dy;
+  });
 }
