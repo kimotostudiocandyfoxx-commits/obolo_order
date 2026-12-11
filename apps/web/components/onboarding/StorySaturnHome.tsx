@@ -16,6 +16,8 @@ const SEAT_SHOW_MS = 16000;
 /** M-R421: a ride that never says it caught anything goes on all the same after this long */
 /** a resumed ride: how long the home needs to be up before it takes the story's 'vehicle' command */
 const HOME_SETTLE_MS = 1600;
+/** the homes the story shows only in the first visits after joining (no tap hints there: M-R435) */
+const FIRST_VISIT_HOMES: ReadonlySet<string> = new Set(['pluto', 'neptune', 'uranus']);
 const RACE_FALLBACK_MS = 60000;
 /** how long the story shows a picture-only sky before it goes on (ms) */
 const ART_SKY_MS = 3500;
@@ -162,9 +164,19 @@ export function StorySaturnHome({ stage, waiting, front = waiting, pops = 6, neo
       const t = setTimeout(go, pops > 0 ? raceFallback : 0);
       return () => (clearTimeout(r), clearTimeout(t));
     }
-    if (stage === 'raceland') {
-      const t = setTimeout(go, raceFallback * 2);
-      return () => clearTimeout(t);
+    if (stage === 'raceland' || stage === 'skybtn') {
+      // resumed straight into the cloud button or the landing (a reload): the ride is not up, so it is opened again (its
+      // cloud button is the way up)
+      let r: ReturnType<typeof setTimeout> | undefined;
+      if (!rideOpen.current) {
+        const wait = Math.max(60, HOME_SETTLE_MS - (Date.now() - mountedAt.current));
+        r = setTimeout(() => {
+          rideOpen.current = true;
+          setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'vehicle' }));
+        }, wait);
+      }
+      const t = stage === 'raceland' ? setTimeout(go, raceFallback * 2) : undefined;
+      return () => (clearTimeout(r), clearTimeout(t));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, waiting]);
@@ -275,8 +287,12 @@ export function StorySaturnHome({ stage, waiting, front = waiting, pops = 6, neo
   }, [showtime, cypher]);
   // client 2026-12-03 (M-R405): on Neptune the works are games — 〔ゲームを3つ、さわってみよう〕
   const games = planet === 'neptune';
+  // M-R435: the first visits after joining (Pluto, Neptune, Uranus — the only story homes there) show no tap hints
+  const quietPop = FIRST_VISIT_HOMES.has(planet);
   const hint =
-    waiting && stage === 'pop' && popped === 0
+    waiting && stage === 'pop' && quietPop
+      ? null
+      : waiting && stage === 'pop' && popped === 0
       ? games
         ? `ゲームを${pops}つ、さわってみよう`
         : 'タップしてみよう'
