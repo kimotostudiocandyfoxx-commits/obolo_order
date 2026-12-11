@@ -64,8 +64,10 @@ CUTS = {
  'r06c-glasses-on': ("HERO MEDIUM CLOSE-UP, three-quarter front, standing at the fence, wind in her hair: " + MI + " putting " + GL + " back ON with her chrome "
                      "hook, the dark lenses now fully covering her eyes (eyes NOT visible), a cool confident slight smile, gatling gauntlet lowered at her side; "
                      "sun flare behind her, light shafts, dust. Iconic poster moment.", [CM]),
- '16-envelope-g': ("TIGHT TWO-SHOT in profile, side by side, camera at shoulder height: " + MI + " wearing " + GL + " presses a plain SILVER ENVELOPE with a "
-                   "red wax seal (no writing) against " + SO + "'s chest with the flat of her chrome hook; he looks down at it, surprised; rim light on both.", [CM, CSo]),
+ '16-envelope-g': ("CLOSE TWO-SHOT, camera at chest height between them, the envelope as the hero of the frame: " + MI + " wearing " + GL + " (frame left) "
+                   "holds a large plain SILVER ENVELOPE with a red wax seal (no writing) pinned flat against " + SO + "'s chest (frame right) with the curve of her "
+                   "chrome J-hook; the silver envelope is big, sharp and gleaming in the sun in the centre of the frame; he looks down at it, surprised, his hands "
+                   "rising to take it; rim light on both.", [CM, CSo]),
  '17-leave': ("MEDIUM-WIDE, camera at waist height behind the boy: in the blurred near foreground Souta's shoulder and the silver envelope in his hand; in focus, "
               + MI + " seen FROM BEHIND walking away toward the grey stair hut door, gatling at her right side, hook at her left, drill leg and white sneaker, "
               "long shadow stretching back toward camera; light shafts.", [CM, CSo]),
