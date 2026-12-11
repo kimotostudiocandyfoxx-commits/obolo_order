@@ -1,0 +1,50 @@
+name: Half moon Seedance probe
+
+# 半月編 中級ムービー魔法 (client 2026-12-11, M-D001): a one-off check of Runware's cheap image-to-video (Seedance 1
+# class) — at most two 5-second clips from one still. Dispatch only. Small cost (cents).
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: 'Runware AIR ids to try (comma separated, at most two are run)'
+        required: false
+        default: ''
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Probe
+        env:
+          SEEDANCE_MODEL: ${{ github.event.inputs.model }}
+        run: |
+          # the Runware key the API already has (LOOK_RUNWARE_KEY = obolo-seedream-api-key)
+          RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          echo "::add-mask::$RUNWARE_API_KEY"
+          export RUNWARE_API_KEY
+          node scripts/half-probe/seedance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seedance-clips
+          path: out/seedance/
+          if-no-files-found: ignore
