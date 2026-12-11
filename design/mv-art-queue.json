@@ -72428,11 +72428,7 @@
       "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. Keep the character design (face, hair, build, costume, colours) of the FIRST reference image exactly, only redrawn in the style. No text, no labels, no letters, no numbers, no logos. CONTESTANT No.5: a slim, athletic 19-year-old K-pop trainee with silvery lavender-grey swept hair, handsome sharp idol face, black sleeveless top, thin silver chain necklace, black skinny trousers, black boots; a blank white contestant badge clipped on (nothing written on it). NOT a school uniform."
     }
   ],
-  "redo": [
-    "mikiemv/look/cs-friend-a",
-    "mikiemv/look/cs-friend-b",
-    "mikiemv/look/cs-no5"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/look/cs-friend-a",
     "mikiemv/look/cs-friend-b",
