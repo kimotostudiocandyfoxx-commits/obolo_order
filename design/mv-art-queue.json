@@ -73369,9 +73369,7 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: bright midday, high white-gold sun through the windows, fresh green leaves outside reflecting soft green light, EXTREME CLOSE-UP INSERT: a neat Japanese bento box on a school desk; from a small tank on Mikie's gunmetal gatling gauntlet a thick white ribbon of mayonnaise squeezes out onto the rice in a spiral (no bottle, no brand, the tank is part of the gauntlet); glossy highlights. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/p1-04-mayo-c2"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/p1-04-mayo-c2"
   ]
