@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { lineOf, PLANET_JA, showLine, showRuleAct, type AssistPlanet, type BatiAct, type BatiAssistResponse, type BatiChoice, type HomePlanet, type ShowCmd } from '@obolo/shared';
 import { getApi } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { hear, type Hearing } from '@/lib/mic/hear';
 import { micAdvice, nextMisses, offerTyping, type MicFault } from '@/lib/mic/core';
 import { currentEnv } from '@/lib/mic/env';
@@ -14,7 +15,7 @@ import { batiVoiceUrl } from '@/lib/atelier/batiSpeak';
 import { STAGE } from '@/lib/player/stage';
 import { Warp, warpFromEl, type WarpFrom } from '@/components/player/stage';
 import { assistScreen, cmdOfGo, popBack, pushBack, sendNav, useAnyFullscreen, type NavCmd } from '@/lib/bati/assistNav';
-import { AUTO_SEND_MS, dragOf, firstTime, levelTip, MIC_TIPS, nameHints, placeholderOf, quickIntentOf, recentAsks, rememberAsk, screenChips, withName, type MicTip } from '@/lib/bati/assistUi';
+import { AUTO_SEND_MS, dragOf, firstTime, levelTip, MIC_TIPS, nameHints, placeholderOf, quickIntentOf, recentAsks, rememberAsk, screenChips, withName, bornPartners, partnerSwap, PARTNER_SWAP_CHIP, type MicTip } from '@/lib/bati/assistUi';
 import { currentShow, holdShow, onBatiSays, realTimeOfDay, runShowCmd, setShowTime, showChips, showIn, useShowLook, useShowOpen, type ShowChip, type ShowReg } from '@/lib/bati/showBati';
 import { ShowLookLayer } from './ShowLookLayer';
 import { activeQualities } from '@/lib/player/adaptiveQuality';
@@ -54,6 +55,7 @@ let skySpoken = false;
 export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { planet: AssistPlanet; fixed?: boolean; lift?: number }) {
   const setup = useContext(BatiAssistContext);
   const router = useRouter();
+  const { me, setMe } = useAuth();
   const fullscreen = useAnyFullscreen();
   // client 2026-12-08: inside a show / ride / the sky, Bati stands over it (its own layer) and speaks for it
   const show = useShowOpen();
@@ -217,6 +219,20 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
       let res: BatiAssistResponse;
       // step 4 (時間帯): on a home, 「夜にして」「朝にして」 are answered here (no request) — the home turns to that band
       const homeTime = !currentShow() ? showRuleAct(t, { can: ['time'] }) : null;
+      // 半月編 HALF-S001: 「相方を入れかえて」 — the existing switch (no Bati room any more; {bati} does it)
+      const swap = partnerSwap(t, me?.batis);
+      if (swap) {
+        res = { act: { kind: 'help', topic: 'what_bati_can' }, say: swap.say, quick: 'show', heard: t, by: 'rule' };
+        if (my !== talk.current) return;
+        setAnswer(res);
+        setMode('answer');
+        void speakChain({ egg: setup?.bati.egg, intent: quickIntentOf(res.quick), reply: res.say, said: t, parts: voiceParts(res.say).map((w) => batiVoiceUrl(w)), alive: () => my === talk.current });
+        void getApi()
+          .batiSwitch(swap.to.id)
+          .then(setMe)
+          .catch(() => undefined);
+        return;
+      }
       if (homeTime?.kind === 'show' && homeTime.cmd.do === 'time') {
         res = { act: homeTime, say: showLine(homeTime.cmd), quick: 'show', heard: t, by: 'rule' };
       } else try {
@@ -245,7 +261,7 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
       });
       setTimeout(() => run(res.act), res.act.kind === 'go' || res.act.kind === 'travel' || (res.act.kind === 'show' && res.act.cmd.do === 'maker') ? 450 : 0);
     },
-    [planet, run, setup?.bati.egg],
+    [planet, run, setup?.bati.egg, me?.batis, setMe],
   );
 
   // --- the mic ------------------------------------------------------------------------------------------------
@@ -650,6 +666,7 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
           onMic={() => setMode('idle')}
           onClose={close}
           showChips={chipRow}
+          partners={bornPartners(me?.batis).length > 1}
         />
       )}
 
@@ -728,12 +745,12 @@ function CloseX({ onClose }: { onClose: () => void }) {
   );
 }
 
-function TypingBar({ planet, initial, onSend, onMic, onClose, showChips }: { planet: AssistPlanet; initial: string; onSend: (t: string) => void; onMic: () => void; onClose: () => void; /** inside a show: its chips instead of the planet's */ showChips?: ReactNode }) {
+function TypingBar({ planet, initial, onSend, onMic, onClose, showChips, partners }: { planet: AssistPlanet; initial: string; onSend: (t: string) => void; onMic: () => void; onClose: () => void; /** inside a show: its chips instead of the planet's */ showChips?: ReactNode; /** 半月編: two partners born — 〔相方を入れかえる〕 */ partners?: boolean }) {
   const [v, setV] = useState(initial);
   const ref = useRef<HTMLInputElement | null>(null);
   useEffect(() => ref.current?.focus(), []);
   const scr = assistScreen();
-  const chips = screenChips(planet, !!scr.viewing);
+  const chips = [...(partners ? [PARTNER_SWAP_CHIP] : []), ...screenChips(planet, !!scr.viewing)].slice(0, 5);
   const recent = recentAsks().filter((r) => !chips.includes(r)).slice(0, 3);
   return (
     <div className={`${s.panel} ${s.closable}`} style={{ width: 'min(330px, calc(100vw - 32px))' }} data-testid="bati-typing">
