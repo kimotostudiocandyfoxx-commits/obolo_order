@@ -57,7 +57,8 @@ export interface Issue {
   msg: string;
 }
 
-const SCENE_HEAD = /^###\s+([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-S\d+[a-z]?)\s*[｜|]\s*(.*)$/;
+// 半月編 (P06, H6): HALF-CLOCK — a shared scene with no number (「次の魔法まで（共通）」) is a scene of its own too
+const SCENE_HEAD = /^###\s+([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-(?:S\d+[a-z]?|CLOCK))\s*[｜|]\s*(.*)$/;
 /** a joint speaker (M-R458: OBOLON・KIMORIN「…」 — both say the line together): its names, else the one name */
 export function jointSpeakers(who: string): string[] {
   // M-R458 (D07V): also ボスG・KIMORIN「…」 (KIMORIN dubs the gorillas word for word) and ボスG・ハットG・ロングG「…」 — 2 or 3 names, each with a latin letter (朝・KIMORIN is KIMORIN after a word)

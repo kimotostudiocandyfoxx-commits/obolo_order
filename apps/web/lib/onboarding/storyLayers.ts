@@ -92,3 +92,46 @@ export function goldenAt(steps: readonly Step[], i: number): boolean {
   }
   return false;
 }
+
+/** 半月編 HALF-S010 (M-R500, H6): the golden page open at step i is the half-legible one */
+export function goldenHalfAt(steps: readonly Step[], i: number): boolean {
+  for (let k = Math.min(i, steps.length - 1); k >= 0; k--) {
+    const s = steps[k];
+    if (s.t === 'golden') return s.open && !!s.half;
+    if (s.t === 'scene') return false;
+  }
+  return false;
+}
+
+/** 半月編 HALF-S010 (H6): the eight silver pages open at step i (a resume opens them again) */
+export function silverBookAt(steps: readonly Step[], i: number): boolean {
+  for (let k = Math.min(i, steps.length - 1); k >= 0; k--) {
+    const s = steps[k];
+    if (s.t === 'silverbook') return s.open;
+    if (s.t === 'scene') return false;
+  }
+  return false;
+}
+
+/** 半月編 HALF-S010 (H6): the moon gem shown at step i — its phase and the one it fills from (the 'moongem' before it, else new) */
+export function moonGemAt(steps: readonly Step[], i: number): { to: 'new' | 'half' | 'full'; from: 'new' | 'half' | 'full' } | null {
+  let to: 'new' | 'half' | 'full' | null = null;
+  let k = Math.min(i, steps.length - 1);
+  for (; k >= 0; k--) {
+    const s = steps[k];
+    if (s.t === 'scene') return null;
+    // the gem gives way to the golden page (it does not come back in the scene)
+    if (s.t === 'golden') return null;
+    if (s.t === 'moongem') {
+      to = s.to;
+      break;
+    }
+  }
+  if (!to) return null;
+  for (k--; k >= 0; k--) {
+    const s = steps[k];
+    if (s.t === 'scene') break;
+    if (s.t === 'moongem') return { to, from: s.to };
+  }
+  return { to, from: to === 'full' ? 'half' : 'new' };
+}

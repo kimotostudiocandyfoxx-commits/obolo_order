@@ -7,7 +7,7 @@
  */
 import type { MotionId } from './media';
 import { batiLine } from './batiLine';
-import { isRealInviterName, NO_INVITER_NAME } from '@obolo/shared';
+import { bati2Line, isRealInviterName, NO_INVITER_NAME } from '@obolo/shared';
 
 export type Speaker =
   | 'MONBAN'
@@ -29,6 +29,8 @@ export type Speaker =
   | 'ハットG'
   | 'ボスG'
   | 'バティ'
+  /** 半月編 (P06): the second companion {bati2} — its name and its egg's tone (winter / summer) at render time */
+  | 'バティ2'
   | 'うんちピンポンくん'
   | 'コロリン'
   /** Pluto's resident since M-R341 (Uranus's before: M-R195, the client's own design) */
@@ -255,7 +257,11 @@ export type Step =
   /** M-R422: {bati}'s warp (the right-bottom {bati}'s own warp, unchanged) — a flash into `to`'s light, then on */
   | { t: 'warp'; to: 'moon' }
   /** story plan WP3 (M-R478, D07-S007): the spellbook opens by itself on its golden, unreadable last page (GoldenPage, big) — `open: false` closes it */
-  | { t: 'golden'; open: boolean }
+  | { t: 'golden'; open: boolean; /** 半月編 HALF-S010 (M-R500): half of its pattern almost turns into letters, wavering */ half?: boolean }
+  /** 半月編 HALF-S010 (H6): the moon in the member's mana gem fills to `to` (art half-gem-moon-phases-1) */
+  | { t: 'moongem'; to: 'new' | 'half' | 'full' }
+  /** 半月編 HALF-S010 (H6): the spellbook opens by itself — each of the eight pages' lower half in silver letters (`open: false` closes it) */
+  | { t: 'silverbook'; open: boolean }
   /**
    * Story plan WP4 (M-R460, M-FAST-S002): the fast-forward through Pluto, Neptune and Uranus — plays by itself (no taps,
    * no skip; components/story/FastForward, cuts in lib/onboarding/fast.ts), then the story goes on.
@@ -576,6 +582,9 @@ export interface StoryVars {
   inviter: string;
   /** {neo}: the name in the society — since M-R350 the name told on day 1 (missing → {name}). */
   neo?: string;
+  /** 半月編: the second companion's name ({bati2}) and its egg's tone (H1 sets them; missing → 'バティ2', the middle tone) */
+  bati2?: string;
+  bati2Tone?: import('@obolo/shared').Bati2Tone;
   /** The Bati's name ({bati}) and pictures used by the '@bati' / '@egg' / '@me' sprites. */
   bati?: string;
   batiImage?: string;
@@ -629,6 +638,7 @@ export function fill(text: string, v: StoryVars): string {
     .replaceAll('{me}', v.neo || v.name || '…')
     // M-R350 (client 2026-11-29): no NEO name is asked any more — {neo} is the name told on day 1 unless one was set
     .replaceAll('{neo}', v.neo || v.name || '…')
+    .replaceAll('{bati2}', v.bati2 || 'バティ2')
     .replaceAll('{bati}', v.bati || 'バティ')
     .replaceAll('{food}', v.batiFood || '…')
     .replaceAll('{age}', v.age || '…')
@@ -641,12 +651,13 @@ export function fill(text: string, v: StoryVars): string {
  * script and the sync check keep the words as written), then the names filled in.
  */
 export function sayText(who: Speaker, text: string, v: StoryVars): string {
-  return fill(who === 'バティ' ? batiLine(text, v.batiSpeech) : text, v);
+  return fill(who === 'バティ' ? batiLine(text, v.batiSpeech) : who === 'バティ2' ? bati2Line(text, v.bati2Tone) : text, v);
 }
 
 /** The name shown on a line: the Bati's own name, KIMORIN⭐︎ after his naming. */
 export function speakerName(who: Speaker, v: StoryVars): string {
   if (who === 'バティ') return v.bati || 'バティ';
+  if (who === 'バティ2') return v.bati2 || 'バティ2';
   if (who === 'KIMORIN' && v.kimorinStar) return 'KIMORIN⭐︎';
   if (who === '{inviter}') return inviterShown(v); // M-R407: MIKIE⭐︎DRILL
   if (who.includes('・')) return who.split('・').map((w) => (w === 'KIMORIN' && v.kimorinStar ? 'KIMORIN⭐︎' : w)).join('・');

@@ -310,18 +310,64 @@ export function SilverHalf({ spells }: { spells: SavedSpell[] }) {
  * to come (Obolo Order). Its letters are runes that do not make words; a light passes over it. `big`: the story's close-up.
  * (The story's placeholder still moon-spellbook-golden-1 is not needed: the page is drawn here.)
  */
-export function GoldenPage({ big = false }: { big?: boolean }) {
+export function GoldenPage({ big = false, half = false }: { big?: boolean; /** 半月編 HALF-S010 (M-R500, H6): exactly half of the shining pattern almost turns into letters, wavering — still not readable */ half?: boolean }) {
   const rows = 7;
   const glyphs = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
+  // the letters it is becoming (never a word: they only flicker in and out of the runes)
+  const kana = 'つきみちひらくものはなかぜほしうたこころ';
   return (
-    <div className={`relative mx-auto my-4 overflow-hidden rounded-[6px] ${big ? 'w-[min(84vw,340px)] p-6' : 'w-[88%] p-4'}`} style={{ background: 'linear-gradient(160deg, #fff4c9 0%, #f0c95a 30%, #fff0b8 55%, #c8932c 85%, #f6dc93 100%)', boxShadow: '0 0 0 1px rgba(120,80,10,.5), 0 0 24px rgba(255,210,110,.75), 0 0 60px rgba(255,190,70,.35)' }} data-testid="spellbook-golden" aria-label="金色のページ（読めない）">
+    <div className={`relative mx-auto my-4 overflow-hidden rounded-[6px] ${big ? 'w-[min(84vw,340px)] p-6' : 'w-[88%] p-4'}`} style={{ background: 'linear-gradient(160deg, #fff4c9 0%, #f0c95a 30%, #fff0b8 55%, #c8932c 85%, #f6dc93 100%)', boxShadow: '0 0 0 1px rgba(120,80,10,.5), 0 0 24px rgba(255,210,110,.75), 0 0 60px rgba(255,190,70,.35)' }} data-testid="spellbook-golden" data-half={half ? '1' : '0'} aria-label={half ? '金色のページ（半分だけ、読めそう）' : '金色のページ（読めない）'}>
       <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(110deg, transparent 35%, rgba(255,255,255,.85) 50%, transparent 65%)', backgroundSize: '260% 100%', mixBlendMode: 'overlay', animation: 'goldenSheen 4.8s ease-in-out infinite' }} />
-      <style>{'@keyframes goldenSheen{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}@media (prefers-reduced-motion: reduce){[data-testid=spellbook-golden] span{animation:none!important}}'}</style>
-      {Array.from({ length: rows }, (_, r) => (
-        <p key={r} aria-hidden className={`relative text-center tracking-[0.3em] ${big ? 'text-[18px] leading-[2]' : 'text-[14px] leading-[1.9]'}`} style={{ color: 'rgba(110,70,8,.55)', filter: 'blur(.6px)', textShadow: '0 0 6px rgba(255,250,220,.9)' }}>
-          {Array.from({ length: 9 - (r % 3) }, (_, k) => glyphs[(r * 7 + k * 5) % glyphs.length]).join('')}
-        </p>
+      <style>{'@keyframes goldenSheen{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}@keyframes goldenAlmost{0%,100%{opacity:.15;transform:translateY(0)}45%,60%{opacity:.95;transform:translateY(-1px)}}@keyframes goldenRune{0%,100%{opacity:1}45%,60%{opacity:.1}}@media (prefers-reduced-motion: reduce){[data-testid=spellbook-golden] span{animation:none!important}}'}</style>
+      {Array.from({ length: rows }, (_, r) => {
+        const n = 9 - (r % 3);
+        return (
+          <p key={r} aria-hidden className={`relative text-center tracking-[0.3em] ${big ? 'text-[18px] leading-[2]' : 'text-[14px] leading-[1.9]'}`} style={{ color: 'rgba(110,70,8,.55)', textShadow: '0 0 6px rgba(255,250,220,.9)' }}>
+            {Array.from({ length: n }, (_, k) => {
+              const rune = glyphs[(r * 7 + k * 5) % glyphs.length];
+              // the left half of each row (exactly half the pattern) wavers between the rune and a letter
+              if (!half || k >= Math.floor(n / 2))
+                return (
+                  <span key={k} style={{ filter: 'blur(.6px)' }}>
+                    {rune}
+                  </span>
+                );
+              const d = `${((r * 3 + k) % 7) * 0.37}s`;
+              return (
+                <span key={k} className="relative inline-block" style={{ minWidth: '1em' }}>
+                  <span style={{ filter: 'blur(.4px)', display: 'inline-block', animation: `goldenRune 3.2s ease-in-out ${d} infinite` }}>{rune}</span>
+                  <span className="absolute inset-0 text-center" style={{ color: 'rgba(92,52,0,.9)', filter: 'blur(.35px)', textShadow: '0 0 8px rgba(255,248,210,1)', animation: `goldenAlmost 3.2s ease-in-out ${d} infinite`, opacity: 0.15 }}>
+                    {kana[(r * 5 + k * 3) % kana.length]}
+                  </span>
+                </span>
+              );
+            })}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * 半月編 HALF-S010 (H6): the spellbook opens by itself — the eight 中級 pages, each lower half printed in silver
+ * (the story's close-up; the member's own book shows their spells — SpellBookSheet's `half`)
+ */
+export function SilverPages({ magics }: { magics: readonly string[] }) {
+  return (
+    <div className="mx-auto grid w-[min(88vw,360px)] grid-cols-4 gap-2" data-testid="story-silver-book">
+      {magics.map((m, i) => (
+        <div key={m} className="relative overflow-hidden rounded-[4px] px-1.5 pb-2 pt-3" style={{ background: 'linear-gradient(180deg,#fbf6e6 0%,#f1e7c8 48%,#e7ecf6 52%,#dde4f2 100%)', boxShadow: '0 0 0 1px rgba(120,100,60,.35), 0 0 14px rgba(220,230,255,.55)', animation: `silverPage .6s ease-out ${0.12 * i}s both` }}>
+          <span className={`block text-center text-[9px] tracking-[0.2em] ${SERIF}`} style={{ color: 'rgba(120,80,20,.75)' }}>
+            {m}
+          </span>
+          <span aria-hidden className="mt-3 block h-px" style={{ background: 'linear-gradient(90deg,transparent,rgba(150,165,195,.8),transparent)' }} />
+          <span aria-hidden className={`mt-1.5 block text-center text-[10px] tracking-[0.15em] ${SERIF}`} style={{ color: '#8d97ad', textShadow: '0 0 6px rgba(235,242,255,.95)' }}>
+            ✦ 中級 ✦
+          </span>
+        </div>
       ))}
+      <style>{'@keyframes silverPage{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){[data-testid=story-silver-book] div{animation:none!important}}'}</style>
     </div>
   );
 }

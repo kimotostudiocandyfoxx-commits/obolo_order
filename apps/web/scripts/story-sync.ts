@@ -15,7 +15,7 @@ import { SYS004 } from '../lib/onboarding/sys004';
 import { MVS } from '../lib/onboarding/mv';
 import { FIRST_VISITS } from '../lib/onboarding/firstVisit';
 import { HALF_STORIES } from '../lib/onboarding/half';
-import { HALF_SCENES, SKIPPED_DAYS } from '@obolo/shared';
+import { HALF_READY_LINE, HALF_SCENES, SKIPPED_DAYS } from '@obolo/shared';
 
 const ROOT = resolve(__dirname, '../../..');
 const PUB = join(ROOT, 'apps/web/public/story');
@@ -109,7 +109,7 @@ function section(title: string, inSection: (id: string) => boolean, app: L[]) {
       // M-R352/M-R353: the script names {neo}'s Bati {bati} as a speaker too (the app's 'バティ'); 住人の「今、月から飛ばした〜」
       // is a note on which resident lines a 'mine' send leaves out, not a line of its own. 「KIMORIN⭐︎」 (the script's
       // label from day 6, M-R351) is the app's 'KIMORIN' — the star is shown by lib/story/kimorinStar.ts from the caption on
-      if (l.k === 'say' && l.who !== '住人の') script.push({ who: l.who === '{bati}' ? 'バティ' : l.who === 'KIMORIN⭐︎' ? 'KIMORIN' : l.who, text: l.text, scene: s.id });
+      if (l.k === 'say' && l.who !== '住人の') script.push({ who: l.who === '{bati}' ? 'バティ' : l.who === '{bati2}' ? 'バティ2' : l.who === 'KIMORIN⭐︎' ? 'KIMORIN' : l.who, text: l.text, scene: s.id });
     });
   }
   const key = (l: L) => `${l.who}|${norm(l.text)}`;
@@ -170,7 +170,10 @@ section('招待状を、贈る（SYS-S004）', (id) => id === 'SYS-S004', sayLin
 const halfPending: string[] = [];
 for (const id of HALF_SCENES) {
   const steps = HALF_STORIES[id];
-  if (steps) section(`半月編 ${id}`, (sid) => sid === id, sayLines(steps));
+  // HALF-CLOCK: {bati2}'s 「次の魔法、覚えられるよ。」 is said by the clock itself (the notice and the glowing card —
+  // components/half/HalfClock, HALF_READY_LINE), not by a step
+  const extra = id === 'HALF-CLOCK' ? [{ who: 'バティ2', text: HALF_READY_LINE }] : [];
+  if (steps) section(`半月編 ${id}`, (sid) => sid === id, [...sayLines(steps), ...extra]);
   else {
     const sc = scenes.find((x) => x.id === id);
     let n = 0;
