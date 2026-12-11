@@ -500,13 +500,13 @@ function Phrases({ text, target, onTarget }: { text: string; target: RefineTarge
  * M-R497 (D07V-S003): the story's first show — the four-button sheet opens by itself; 〔あとで〕 closes it (the card keeps
  * 〔ラジオブースをひらく〕 to come back: the script's 途中で閉じた時). A take that could not be kept opens it again from the start.
  */
-function StoryRadioCard({ w, radio4, song, onRecorded }: { w: Work; radio4: NonNullable<Parameters<typeof WorkCard>[0]['radio4']>; song?: { url: string; title: string }; onRecorded: (blob: Blob, seconds: number, voice?: RadioVoice) => void }) {
+export function StoryRadioCard({ w, radio4, song, onRecorded }: { w: Work; radio4: NonNullable<Parameters<typeof WorkCard>[0]['radio4']>; song?: { url: string; title: string }; onRecorded: (blob: Blob, seconds: number, voice?: RadioVoice) => void }) {
   const [open, setOpen] = useState(true);
   const [n, setN] = useState(0);
   return (
     <>
       {!open && (
-        <div className="py-1.5 text-center">
+        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+132px)] z-[60] text-center">
           <button type="button" onClick={() => setOpen(true)} className="mx-auto rounded-2xl px-5 py-2.5 text-[15px] font-black" style={{ background: 'linear-gradient(135deg, #fbe9b7, #d79d45)', color: '#2b1b06' }} data-testid="open-radio4">
             ラジオブースをひらく
           </button>

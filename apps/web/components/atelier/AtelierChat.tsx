@@ -60,7 +60,7 @@ import { cues, withWords, type StoryMode } from './story';
 import { contentOf } from './intent';
 import { toggleAudio } from '@/lib/audio';
 import { Teach } from './Teach';
-import { KindMark, WorkCard, WorkThumb } from './WorkCard';
+import { KindMark, StoryRadioCard, WorkCard, WorkThumb } from './WorkCard';
 import { ChangePreview } from './ChangePreview';
 import { DeviceButton } from './DeviceButton';
 import { SpellBookButton, SpellBookSheet } from '@/components/bati/SpellBook';
@@ -372,7 +372,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   const start = useCallback(
     async (kind: AtelierKind, prompt: string, prev?: Work, opts: MakeOpts = {}) => {
       // M-R497 / M-R498: no remake of a made work on the first trip (a free change of a video's motion included)
-      if (prev && oneShot) return void say(ONE_SHOT_LINE);
+      if (prev && oneShot && prev.status !== 'failed') return void say(ONE_SHOT_LINE);
       setBusy(true);
       if (story) {
         line(prev ? 'refine' : 'react');
@@ -432,8 +432,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
    * under them) and asks; a yes in words (「OK」「いいよ」「作って」) casts it, other words change it — no buttons.
    */
   const run = (kind: AtelierKind, prompt: string, prev?: Work, opts: MakeOpts = {}) => {
-    // M-R497 / M-R498 (client 2026-12-11): the first trip makes each magic once — no remakes (the tutorial takes no mana)
-    if (prev && oneShot) return void say(ONE_SHOT_LINE);
+    // M-R497 / M-R498 (client 2026-12-11): the first trip makes each magic once — no remakes
+    if (prev && oneShot && prev.status !== 'failed') return void say(ONE_SHOT_LINE);
     // story 2026-11-25: グッズ is asked in words (which kind, which art), then made at once
     if (kind === 'goods' && !opts.goods && !story) return void goodsStart(prompt);
     const cost = story?.test ? null : atelierMakeCost(kind, day, kind === 'game' && !!prev, manaPricesNow());
@@ -2447,7 +2447,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
 
   const again = async (w: Work) => {
     // M-R497 / M-R498: no remakes on the first trip
-    if (oneShot) return void say(ONE_SHOT_LINE);
+    // (a making that failed was never made: it may be tried again)
+    if (oneShot && w.status !== 'failed') return void say(ONE_SHOT_LINE);
     if (story) line('again');
     if (w.kind === 'radio') {
       if (w.ref?.showId) await getApi().removeRadioShow(w.ref.showId).catch(() => undefined);
@@ -2499,6 +2500,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     // a story step asks at once (the review page plays it with no account)
     if (started.current || !first || (!me && !story)) return;
     started.current = true;
+    // M-R497 (D07V-S003): the four-button radio asks nothing — its card (and the four buttons) comes at once
+    if (story?.radio4 && first === 'radio') return void run('radio', '');
     ask(first, '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [first, me]);
@@ -2777,12 +2780,11 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     <WorkCard
       w={w}
       busy={busy}
-      onAgain={oneShot ? undefined : () => void again(w)}
+      onAgain={oneShot && w.status !== 'failed' ? undefined : () => void again(w)}
       onFly={(s) => void flyIt(w, s)}
       onWear={() => void wearIt(w)}
       onPick={(id) => put({ ...w, pick: id, image: w.candidates?.find((c) => c.id === id)?.url, worn: false })}
       onRecorded={(blob, sec, voice) => void recorded(w, blob, sec, voice)}
-      {...(story?.radio4 && w.kind === 'radio' ? { radio4: { guide: radioGuide((story.lines ?? []).map((l) => story.fill(story.voice(l.who, l.text)))), kororinWords: story.radio4.kororinWords, bati: partner.face ?? null } } : {})}
       onRing={(at) => ring.open(workMarkRef(w).kind, workMarkRef(w).id, at)}
       onFace={(i) => faceIt(w, i)}
       onDropTry={(i) => void dropIt(w, i)}
@@ -2809,6 +2811,22 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
     <Cards.Provider value={cards}>
     <div className="relative flex min-h-0 flex-1 flex-col" style={{ fontFamily: SERIF }}>
       {launch && <FlyLaunch kind={launch} />}
+      {/* M-R497 (D07V-S003): the story's first show — the four buttons laid over the chat as soon as its card asks to be recorded */}
+      {story?.radio4 &&
+        (() => {
+          const rw = msgs.find((m): m is Extract<Msg, { who: 'work' }> => m.who === 'work' && m.work.kind === 'radio' && m.work.status === 'record')?.work;
+          if (!rw) return null;
+          const sm = rw.materials?.find((x) => x.kind === 'song' && x.audio);
+          return (
+            <StoryRadioCard
+              key={rw.id}
+              w={rw}
+              radio4={{ guide: radioGuide((story.lines ?? []).map((l) => story.fill(story.voice(l.who, l.text)))), kororinWords: story.radio4.kororinWords, bati: partner.face ?? null }}
+              song={sm ? { url: sm.audio!, title: sm.title } : undefined}
+              onRecorded={(blob, sec, voice) => void recorded(rw, blob, sec, voice)}
+            />
+          );
+        })()}
       {circle && (
         <RenseiCircle
           key={circle.id}

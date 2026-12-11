@@ -110,8 +110,8 @@ export function StoryBatiChat({ bati, neo, image, faces, me, lines, talkingBati,
                 {micOn && (
                   <>
                     {bowl.example && made === 0 && !r.recording && (
-                      <p className="max-w-[320px] px-4 text-center text-[12px] leading-relaxed text-[#dfe4ff]/70 [text-shadow:0_1px_4px_#000]" data-testid="bowl-example">
-                        たとえば：{bowl.example}
+                      <p className="max-w-[320px] whitespace-pre-line px-4 text-center text-[12px] leading-relaxed text-[#dfe4ff]/70 [text-shadow:0_1px_4px_#000]" data-testid="bowl-example">
+                        {`たとえば\n${bowl.example}`}
                       </p>
                     )}
                     {r.advice ? (

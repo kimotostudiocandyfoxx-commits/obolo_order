@@ -171,7 +171,8 @@ export function StoryRadio4({
     void mixer.current?.sampler.play(id, 0.45);
   };
 
-  const now = step === 0 ? guide.start : step === 1 ? guide.left : step === 2 ? guide.right : step === 3 ? guide.stop : null;
+  // 録音停止's line once the song is over (while it plays, the pads have the floor)
+  const now = step === 0 ? guide.start : step === 1 ? guide.left : step === 2 ? guide.right : step === 3 && songOver ? guide.stop : null;
   const said = step === 0 && !err ? (guide.intro ? `${guide.intro}\n${guide.start ?? ''}` : guide.start) : now;
   const lit = (n: Step) => step === n && !playing && loaded;
   const padsOn = playing === 'right';
@@ -180,8 +181,10 @@ export function StoryRadio4({
   return (
     <div className="fixed inset-0 z-[70] flex flex-col bg-[radial-gradient(120%_70%_at_50%_0%,#1d2a52_0%,#0b1027_60%,#05060f_100%)] text-amber-50" data-testid="story-radio4" data-step={step}>
       <div className="pt-safe mx-auto flex w-full max-w-[520px] flex-1 flex-col px-4 pb-[calc(env(safe-area-inset-bottom)+18px)]">
+        {/* room for the story's corner buttons (the day, ←) */}
+        <div className="h-16 shrink-0" />
         {onLater && step === 0 && (
-          <button type="button" onClick={onLater} className="mt-3 self-start rounded-full border border-white/20 px-4 py-2 text-[13px] tracking-[.1em] text-white/75" data-testid="radio4-later">
+          <button type="button" onClick={onLater} className="self-end rounded-full border border-white/20 px-4 py-2 text-[13px] tracking-[.1em] text-white/75" data-testid="radio4-later">
             あとで
           </button>
         )}

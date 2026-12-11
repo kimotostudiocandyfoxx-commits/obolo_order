@@ -619,7 +619,7 @@ export const DAY3_LIGHT: Step[] = [
     // M-R497: 声のたねは最初の旅からなくした（入会後の中級ボイス魔法へ：M-R494）。歌のあと、{bati}がほめて、飛ばす
     praise: { t: 'say', who: 'バティ', text: '{name}の声、いいね！　{food}への愛、伝わってきた！' },
     // 〔小さく例〕(M-R497): under the mic until the first kororin is made
-    example: '「甘くて、とろけるところ！」「食べると、元気が出るところ！」',
+    example: '「甘くて、とろけるところ！」\n「食べると、元気が出るところ！」',
     retry: { t: 'say', who: 'バティ', text: 'うまく聞こえなかった！　もう一回、話してみて！' },
     sing: { t: 'say', who: 'コロリン', text: '〈{name}が吹き込んだ言葉、そのまま〉' },
     made: { t: 'say', who: 'バティ', text: 'コロリン、土星に、飛ばすよ！' },

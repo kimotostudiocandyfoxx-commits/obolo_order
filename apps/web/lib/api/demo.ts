@@ -2106,8 +2106,6 @@ export class DemoApi implements Api {
   private chargeWhole(kind: MakeKind) {
     const w = this.s.wallets[this.uid()];
     if (!w) return;
-    // M-R497: the first trip (the day-2 look is the tutorial's) takes no mana
-    if (onFirstTrip(this.s.users[this.uid()])) return;
     const part = splitMana(MAKE_COST[kind]);
     const taken = Math.max(0, Math.min(part.whole, w.mana));
     w.mana -= taken;
@@ -2200,12 +2198,6 @@ export class DemoApi implements Api {
     if (d.do === 'repeat') {
       if (repeatOk) return key;
       throw new ApiError(409, 'ALREADY_STARTED', 'もう作り始めているよ');
-    }
-    // M-R497 (client 2026-12-11): like the API — the first trip (the tutorial) takes no mana
-    if (onFirstTrip(this.s.users[this.uid()])) {
-      if (key) this.s.paidYes = { ...(this.s.paidYes ?? {}), [key]: '' };
-      this.save();
-      return key;
     }
     const amount = d.amount;
     // R17: like the API — the whole mana now, the tenths wait and are taken a whole mana at a time

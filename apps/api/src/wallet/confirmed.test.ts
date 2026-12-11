@@ -298,40 +298,6 @@ describe('client 2026-12-03: the first trip is never stopped for lack of mana (t
     expect(l.balance).toBe(2);
     expect(l.tenths.pendingTenths).toBe(0);
   });
-  it('M-R497 / M-R498: the tutorial takes no mana — a first-trip making with its free uses left costs nothing', async () => {
-    class FreeTrip extends TripLedger {
-      free = true;
-      protected override async tripFree() {
-        return this.free;
-      }
-    }
-    const l = new FreeTrip();
-    l.balance = 30;
-    const fee = await l.charge(db, 'u1', 'song');
-    expect(fee.repeat).toBe(false);
-    expect(l.balance).toBe(30);
-    expect(l.tenths.pendingTenths).toBe(0);
-    await fee.refund();
-    expect(l.balance).toBe(30);
-    // the free uses spent (or not the first trip): the usual rule again
-    l.free = false;
-    await l.charge(db, 'u1', 'song');
-    expect(l.balance).toBeLessThan(30);
-    const w = await l.chargeWhole(db, 'u1', 'profileLook', 'look-key');
-    expect(w.taken).toBeGreaterThanOrEqual(0);
-  });
-  it('M-R497: the day-2 look on the first trip (chargeWhole) takes no mana while free uses are left', async () => {
-    class FreeTrip extends TripLedger {
-      protected override async tripFree() {
-        return true;
-      }
-    }
-    const l = new FreeTrip();
-    l.balance = 30;
-    const w = await l.chargeWhole(db, 'u1', 'profileLook', 'look-key-2');
-    expect(w).toMatchObject({ taken: 0, waiting: 0, repeat: false });
-    expect(l.balance).toBe(30);
-  });
   it('an Obolo Order (not on the first trip) with 0 mana is still refused (402 NO_MANA)', async () => {
     const l = new TripLedger();
     l.trip = false;

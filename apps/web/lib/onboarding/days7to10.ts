@@ -30,8 +30,8 @@ const secondOn = (mine: string, kind: string): Step[] => {
  * joint line). On Venus he dubs the three gorillas the same way (ボスG・KIMORIN …); the first radio station is ボスGたち's
  * own (M-R437; MIKIE⭐︎DRILL's show and her lines are gone). {bati}'s chat: the ラジオ魔法 (OBOLON's one line + the caption),
  * the DJ booth comes down — M-R497: the four buttons (components/story/StoryRadio4): 録音開始, the left disc (the first
- * Saturn kororin), the right disc (the Mercury song), 録音停止 (the 錬成陣 draws itself). No mana for radio; 〔作り直す〕
- * once (M-R469).
+ * Saturn kororin), the right disc (the Mercury song), 録音停止 (the 錬成陣 draws itself). No mana; no remake on the first
+ * trip (M-R498).
  */
 export const DAY7_LIGHT: Step[] = [
   // D07V-S001 月の朝／ラジオ雲
@@ -115,7 +115,7 @@ export const DAY7_LIGHT: Step[] = [
     autoFirst: true,
     // M-R497（依頼主 2026-12-11）：4ステップ — 録音開始 → 左のディスク＝土星で作った{name}のはじめてのコロリン（ない人は
     // {bati}が「次の曲は、〇〇です！」と読む）→ 右のディスク＝水星の曲 → 録音停止（小さな錬成陣が、ひとりでに描かれる）→
-    // 番組のカード〔このまま〕〔作り直す（1回だけ）〕。曲紹介のマイクはなし。パッドは曲の間だけ光る（components/story/StoryRadio4）
+    // 番組のカード（M-R498：最初の旅は作り直しなし）。曲紹介のマイクはなし。パッドは曲の間だけ光る（components/story/StoryRadio4）
     kind: 'radio',
     radio4: true,
     lines: [

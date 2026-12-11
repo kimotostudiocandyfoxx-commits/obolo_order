@@ -175,23 +175,6 @@ export class LedgerService {
   }
 
   /** a ledger row with this idempotency key is there already */
-  /**
-   * M-R497 / M-R498 (client 2026-12-11): the first trip (the tutorial, up to and including the eclipse) never takes mana.
-   * Each kind is free there a few times (its one making, plus retries after a failure — the story offers no remakes);
-   * past that the usual rule comes back (decideCharge's `defer`). Counted by the free rows' keys (`trip:<user>:<kind>:…`).
-   */
-  protected async tripFree(tx: Tx, userId: string, kind: MakeKind): Promise<boolean> {
-    try {
-      const [row] = await tx
-        .select({ n: sql<number>`count(*)::int` })
-        .from(manaLedger)
-        .where(and(eq(manaLedger.userId, userId), sql`${manaLedger.idempotencyKey} like ${`trip:${userId}:${kind}:%`}`));
-      return (row?.n ?? 0) < FIRST_TRIP_FREE_PER_KIND;
-    } catch {
-      return false;
-    }
-  }
-
   protected async applied(tx: Tx, key: string): Promise<boolean> {
     const [dupe] = await tx.select({ id: manaLedger.id }).from(manaLedger).where(eq(manaLedger.idempotencyKey, key)).limit(1);
     return !!dupe;
@@ -226,12 +209,6 @@ export class LedgerService {
         if ('error' in d) throw chargeRefused(d.error);
         if (d.do === 'repeat') {
           repeat = true;
-          return;
-        }
-        // M-R497: the first trip takes no mana (its free makings of this kind left): a 0 row marks the yes and the free use
-        if (defer && (await this.tripFree(tx, userId, kind))) {
-          await this.applyMana(tx, { userId, delta: 0, reason: 'generation', idempotencyKey: key, refType: kind, refId });
-          await this.applyMana(tx, { userId, delta: 0, reason: 'generation', idempotencyKey: `trip:${userId}:${kind}:${key}`, refType: kind, refId });
           return;
         }
         amount = d.amount;
@@ -278,13 +255,6 @@ export class LedgerService {
         out = { price, taken: -before, waiting: 0, repeat: true };
         return;
       }
-      // M-R497: the first trip takes no mana (the day-2 look is the tutorial's): a 0 row under the key
-      if ((await this.firstTrip(tx, userId)) && (await this.tripFree(tx, userId, kind))) {
-        await this.applyMana(tx, { userId, delta: 0, reason: 'generation', idempotencyKey: key, refType: kind, refId });
-        await this.applyMana(tx, { userId, delta: 0, reason: 'generation', idempotencyKey: `trip:${userId}:${kind}:${key}`, refType: kind, refId });
-        out = { price, taken: 0, waiting: 0, repeat: false };
-        return;
-      }
       const balance = await this.lockedBalance(tx, userId);
       const { whole, tenths } = splitMana(price);
       const taken = Math.max(0, Math.min(whole, balance));
@@ -296,9 +266,6 @@ export class LedgerService {
     return out;
   }
 }
-
-/** M-R497: how often each kind is made free on the first trip (its one making, and retries after a failure) */
-export const FIRST_TRIP_FREE_PER_KIND = 3;
 
 /** a charge refused, as the API's error (no codes on screen: the words are {bati}'s) */
 export function chargeRefused(code: ChargeError) {
