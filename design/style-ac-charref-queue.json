@@ -1,0 +1,828 @@
+{
+  "note": "依頼主 2026-12-11：AC画風のキャラ参照シート作り直し（ホームの並べ方 OK の後、次の段階）。KIMORIN・MONBAN・バティ・OBOLON は 正面（見上げる）＋向き（横・後ろ・斜め）＋バストアップの表情、星の住人は正面＋後ろ。見た目の決まり（色・服・形）は今の絵（charref/old）のまま、絵のタッチだけ AC にする。透明背景。",
+  "dir": "../../../design/style-ac/charref",
+  "png": false,
+  "always": "No text, no labels, no letters, no numbers, no logos.",
+  "quality": "medium",
+  "maxYen": 420,
+  "expectYen": 7,
+  "redo": [],
+  "ledger": "design/style-ac/costs.md",
+  "items": [
+    {
+      "id": "kimorin/front",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/kimorin.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. KIMORIN, the guide of this world: a fox-spirit character with a white fox head, tall pointed ears with blue inner markings, blue flame-like markings on the forehead, round black sunglasses, a deep-red velvet hooded cloak with intricate white embroidery and a big blue gemstone brooch, fans of black, white and red feather-like plumes at the sides and back, white fluffy hands and feet with blue jewel accents. Give KIMORIN natural, elegant proportions like a hero of an animated feature film (about 5.5 to 6 heads tall, slender, NOT chibi, NOT a baby), mysterious, wise and a little playful. Dramatic heroic LOW camera angle from about knee height looking UP at the character with clear foreshortening (wide-angle lens, strong perspective, towering like a movie poster), tasteful and dignified, the face stays legible and not too small. Full body from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "kimorin/side",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/kimorin.jpg",
+        "design/style-ac/charref/kimorin/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. KIMORIN, the guide of this world: a fox-spirit character with a white fox head, tall pointed ears with blue inner markings, blue flame-like markings on the forehead, round black sunglasses, a deep-red velvet hooded cloak with intricate white embroidery and a big blue gemstone brooch, fans of black, white and red feather-like plumes at the sides and back, white fluffy hands and feet with blue jewel accents. Give KIMORIN natural, elegant proportions like a hero of an animated feature film (about 5.5 to 6 heads tall, slender, NOT chibi, NOT a baby), mysterious, wise and a little playful. A clean character turnaround view: exact SIDE PROFILE view (facing left), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "kimorin/back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/kimorin.jpg",
+        "design/style-ac/charref/kimorin/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. KIMORIN, the guide of this world: a fox-spirit character with a white fox head, tall pointed ears with blue inner markings, blue flame-like markings on the forehead, round black sunglasses, a deep-red velvet hooded cloak with intricate white embroidery and a big blue gemstone brooch, fans of black, white and red feather-like plumes at the sides and back, white fluffy hands and feet with blue jewel accents. Give KIMORIN natural, elegant proportions like a hero of an animated feature film (about 5.5 to 6 heads tall, slender, NOT chibi, NOT a baby), mysterious, wise and a little playful. A clean character turnaround view: seen exactly from BEHIND (back view, the face not visible), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. Show the back of the outfit and hair/hood/tail details clearly. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "kimorin/q3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/kimorin.jpg",
+        "design/style-ac/charref/kimorin/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. KIMORIN, the guide of this world: a fox-spirit character with a white fox head, tall pointed ears with blue inner markings, blue flame-like markings on the forehead, round black sunglasses, a deep-red velvet hooded cloak with intricate white embroidery and a big blue gemstone brooch, fans of black, white and red feather-like plumes at the sides and back, white fluffy hands and feet with blue jewel accents. Give KIMORIN natural, elegant proportions like a hero of an animated feature film (about 5.5 to 6 heads tall, slender, NOT chibi, NOT a baby), mysterious, wise and a little playful. A clean character turnaround view: THREE-QUARTER front view (turned about 45 degrees to the left), straight eye-level camera, natural standing pose, full body from head to feet inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "kimorin/bust-1",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/kimorin.jpg",
+        "design/style-ac/charref/kimorin/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. KIMORIN, the guide of this world: a fox-spirit character with a white fox head, tall pointed ears with blue inner markings, blue flame-like markings on the forehead, round black sunglasses, a deep-red velvet hooded cloak with intricate white embroidery and a big blue gemstone brooch, fans of black, white and red feather-like plumes at the sides and back, white fluffy hands and feet with blue jewel accents. Give KIMORIN natural, elegant proportions like a hero of an animated feature film (about 5.5 to 6 heads tall, slender, NOT chibi, NOT a baby), mysterious, wise and a little playful. A chest-up BUST portrait for a story dialogue scene, the camera slightly below eye level, the head and shoulders large in the frame, a small margin above the head. Expression and gesture: calm gentle smile, mouth closed. Keep the face design exactly the same as the reference; only the expression changes. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "kimorin/bust-2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/kimorin.jpg",
+        "design/style-ac/charref/kimorin/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. KIMORIN, the guide of this world: a fox-spirit character with a white fox head, tall pointed ears with blue inner markings, blue flame-like markings on the forehead, round black sunglasses, a deep-red velvet hooded cloak with intricate white embroidery and a big blue gemstone brooch, fans of black, white and red feather-like plumes at the sides and back, white fluffy hands and feet with blue jewel accents. Give KIMORIN natural, elegant proportions like a hero of an animated feature film (about 5.5 to 6 heads tall, slender, NOT chibi, NOT a baby), mysterious, wise and a little playful. A chest-up BUST portrait for a story dialogue scene, the camera slightly below eye level, the head and shoulders large in the frame, a small margin above the head. Expression and gesture: talking warmly, mouth open mid-word, one hand raised explaining. Keep the face design exactly the same as the reference; only the expression changes. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "kimorin/bust-3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/kimorin.jpg",
+        "design/style-ac/charref/kimorin/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. KIMORIN, the guide of this world: a fox-spirit character with a white fox head, tall pointed ears with blue inner markings, blue flame-like markings on the forehead, round black sunglasses, a deep-red velvet hooded cloak with intricate white embroidery and a big blue gemstone brooch, fans of black, white and red feather-like plumes at the sides and back, white fluffy hands and feet with blue jewel accents. Give KIMORIN natural, elegant proportions like a hero of an animated feature film (about 5.5 to 6 heads tall, slender, NOT chibi, NOT a baby), mysterious, wise and a little playful. A chest-up BUST portrait for a story dialogue scene, the camera slightly below eye level, the head and shoulders large in the frame, a small margin above the head. Expression and gesture: big joyful laugh, eyes squeezed. Keep the face design exactly the same as the reference; only the expression changes. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "kimorin/bust-4",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/kimorin.jpg",
+        "design/style-ac/charref/kimorin/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. KIMORIN, the guide of this world: a fox-spirit character with a white fox head, tall pointed ears with blue inner markings, blue flame-like markings on the forehead, round black sunglasses, a deep-red velvet hooded cloak with intricate white embroidery and a big blue gemstone brooch, fans of black, white and red feather-like plumes at the sides and back, white fluffy hands and feet with blue jewel accents. Give KIMORIN natural, elegant proportions like a hero of an animated feature film (about 5.5 to 6 heads tall, slender, NOT chibi, NOT a baby), mysterious, wise and a little playful. A chest-up BUST portrait for a story dialogue scene, the camera slightly below eye level, the head and shoulders large in the frame, a small margin above the head. Expression and gesture: surprised, mouth open, ears up. Keep the face design exactly the same as the reference; only the expression changes. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "kimorin/bust-5",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/kimorin.jpg",
+        "design/style-ac/charref/kimorin/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. KIMORIN, the guide of this world: a fox-spirit character with a white fox head, tall pointed ears with blue inner markings, blue flame-like markings on the forehead, round black sunglasses, a deep-red velvet hooded cloak with intricate white embroidery and a big blue gemstone brooch, fans of black, white and red feather-like plumes at the sides and back, white fluffy hands and feet with blue jewel accents. Give KIMORIN natural, elegant proportions like a hero of an animated feature film (about 5.5 to 6 heads tall, slender, NOT chibi, NOT a baby), mysterious, wise and a little playful. A chest-up BUST portrait for a story dialogue scene, the camera slightly below eye level, the head and shoulders large in the frame, a small margin above the head. Expression and gesture: serious and thoughtful, hand at chin. Keep the face design exactly the same as the reference; only the expression changes. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "monban/front",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/monban.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. MONBAN, the gatekeeper: a tall solemn figure in a long black hooded robe with fine gold lines and magic-circle embroidery, the face covered by a dark mask under the hood with ONE metallic gold eye emblem on the forehead (not strongly glowing), black gloves and boots with gold trim. Natural tall adult proportions, imposing, rich and cool, dark fantasy but painterly. Dramatic heroic LOW camera angle from about knee height looking UP at the character with clear foreshortening (wide-angle lens, strong perspective, towering like a movie poster), tasteful and dignified, the face stays legible and not too small. Full body from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "monban/side",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/monban.jpg",
+        "design/style-ac/charref/monban/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. MONBAN, the gatekeeper: a tall solemn figure in a long black hooded robe with fine gold lines and magic-circle embroidery, the face covered by a dark mask under the hood with ONE metallic gold eye emblem on the forehead (not strongly glowing), black gloves and boots with gold trim. Natural tall adult proportions, imposing, rich and cool, dark fantasy but painterly. A clean character turnaround view: exact SIDE PROFILE view (facing left), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "monban/back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/monban.jpg",
+        "design/style-ac/charref/monban/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. MONBAN, the gatekeeper: a tall solemn figure in a long black hooded robe with fine gold lines and magic-circle embroidery, the face covered by a dark mask under the hood with ONE metallic gold eye emblem on the forehead (not strongly glowing), black gloves and boots with gold trim. Natural tall adult proportions, imposing, rich and cool, dark fantasy but painterly. A clean character turnaround view: seen exactly from BEHIND (back view, the face not visible), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. Show the back of the outfit and hair/hood/tail details clearly. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "monban/q3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/monban.jpg",
+        "design/style-ac/charref/monban/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. MONBAN, the gatekeeper: a tall solemn figure in a long black hooded robe with fine gold lines and magic-circle embroidery, the face covered by a dark mask under the hood with ONE metallic gold eye emblem on the forehead (not strongly glowing), black gloves and boots with gold trim. Natural tall adult proportions, imposing, rich and cool, dark fantasy but painterly. A clean character turnaround view: THREE-QUARTER front view (turned about 45 degrees to the left), straight eye-level camera, natural standing pose, full body from head to feet inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "monban/bust-1",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/monban.jpg",
+        "design/style-ac/charref/monban/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. MONBAN, the gatekeeper: a tall solemn figure in a long black hooded robe with fine gold lines and magic-circle embroidery, the face covered by a dark mask under the hood with ONE metallic gold eye emblem on the forehead (not strongly glowing), black gloves and boots with gold trim. Natural tall adult proportions, imposing, rich and cool, dark fantasy but painterly. A chest-up BUST portrait for a story dialogue scene, the camera slightly below eye level, the head and shoulders large in the frame, a small margin above the head. Expression and gesture: speaking solemnly, one gloved hand raised slightly. Keep the face design exactly the same as the reference; only the expression changes. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "monban/bust-2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/monban.jpg",
+        "design/style-ac/charref/monban/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. MONBAN, the gatekeeper: a tall solemn figure in a long black hooded robe with fine gold lines and magic-circle embroidery, the face covered by a dark mask under the hood with ONE metallic gold eye emblem on the forehead (not strongly glowing), black gloves and boots with gold trim. Natural tall adult proportions, imposing, rich and cool, dark fantasy but painterly. A chest-up BUST portrait for a story dialogue scene, the camera slightly below eye level, the head and shoulders large in the frame, a small margin above the head. Expression and gesture: pointing forward with one gloved hand, commanding. Keep the face design exactly the same as the reference; only the expression changes. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "monban/bust-3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/monban.jpg",
+        "design/style-ac/charref/monban/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. MONBAN, the gatekeeper: a tall solemn figure in a long black hooded robe with fine gold lines and magic-circle embroidery, the face covered by a dark mask under the hood with ONE metallic gold eye emblem on the forehead (not strongly glowing), black gloves and boots with gold trim. Natural tall adult proportions, imposing, rich and cool, dark fantasy but painterly. A chest-up BUST portrait for a story dialogue scene, the camera slightly below eye level, the head and shoulders large in the frame, a small margin above the head. Expression and gesture: holding one palm out toward the viewer: STOP, do not pass. Keep the face design exactly the same as the reference; only the expression changes. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "bati/front",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/bati.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. BATI, a small round magical creature companion: it stays a ROUND BALL creature exactly like the reference (round spiky golden-orange body, small cute face with big shiny eyes and blush), no limbs added, no human body. Soft, cute, alive. Front view, camera slightly below, the whole creature inside the frame with a margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "bati/side",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/bati.jpg",
+        "design/style-ac/charref/bati/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. BATI, a small round magical creature companion: it stays a ROUND BALL creature exactly like the reference (round spiky golden-orange body, small cute face with big shiny eyes and blush), no limbs added, no human body. Soft, cute, alive. A clean character turnaround view: exact SIDE PROFILE view (facing left), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "bati/back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/bati.jpg",
+        "design/style-ac/charref/bati/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. BATI, a small round magical creature companion: it stays a ROUND BALL creature exactly like the reference (round spiky golden-orange body, small cute face with big shiny eyes and blush), no limbs added, no human body. Soft, cute, alive. A clean character turnaround view: seen exactly from BEHIND (back view, the face not visible), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. Show the back of the outfit and hair/hood/tail details clearly. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "bati/bust-1",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/bati.jpg",
+        "design/style-ac/charref/bati/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. BATI, a small round magical creature companion: it stays a ROUND BALL creature exactly like the reference (round spiky golden-orange body, small cute face with big shiny eyes and blush), no limbs added, no human body. Soft, cute, alive. The creature only, large in the frame. Expression: happy smile, eyes curved. Keep the design exactly the same; only the expression changes. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "bati/bust-2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/bati.jpg",
+        "design/style-ac/charref/bati/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. BATI, a small round magical creature companion: it stays a ROUND BALL creature exactly like the reference (round spiky golden-orange body, small cute face with big shiny eyes and blush), no limbs added, no human body. Soft, cute, alive. The creature only, large in the frame. Expression: surprised, eyes wide, mouth round. Keep the design exactly the same; only the expression changes. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "bati/bust-3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/bati.jpg",
+        "design/style-ac/charref/bati/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. BATI, a small round magical creature companion: it stays a ROUND BALL creature exactly like the reference (round spiky golden-orange body, small cute face with big shiny eyes and blush), no limbs added, no human body. Soft, cute, alive. The creature only, large in the frame. Expression: shy, blushing, eyes looking away. Keep the design exactly the same; only the expression changes. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "bati/bust-4",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/bati.jpg",
+        "design/style-ac/charref/bati/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. BATI, a small round magical creature companion: it stays a ROUND BALL creature exactly like the reference (round spiky golden-orange body, small cute face with big shiny eyes and blush), no limbs added, no human body. Soft, cute, alive. The creature only, large in the frame. Expression: sparkling excited, stars in the eyes. Keep the design exactly the same; only the expression changes. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "obolon/front",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/obolon.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. OBOLON, the mysterious ruler of this world: a floating perfectly round pitch-BLACK orb with a thin glowing white-gold rim light around its edge (like an eclipse corona), and two white crescent eyes; no mouth unless the expression needs it, no limbs. Majestic and calm. Painterly glow, soft halo. Front view, the orb centred with generous margin for its glow. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "obolon/bust-1",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/obolon.jpg",
+        "design/style-ac/charref/obolon/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished design in the target style: match it exactly. OBOLON, the mysterious ruler of this world: a floating perfectly round pitch-BLACK orb with a thin glowing white-gold rim light around its edge (like an eclipse corona), and two white crescent eyes; no mouth unless the expression needs it, no limbs. Majestic and calm. Painterly glow, soft halo. Expression: calm and kind, crescent eyes gently curved. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "obolon/bust-2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/obolon.jpg",
+        "design/style-ac/charref/obolon/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished design in the target style: match it exactly. OBOLON, the mysterious ruler of this world: a floating perfectly round pitch-BLACK orb with a thin glowing white-gold rim light around its edge (like an eclipse corona), and two white crescent eyes; no mouth unless the expression needs it, no limbs. Majestic and calm. Painterly glow, soft halo. Expression: surprised, eyes become wide round circles. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "obolon/bust-3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/obolon.jpg",
+        "design/style-ac/charref/obolon/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished design in the target style: match it exactly. OBOLON, the mysterious ruler of this world: a floating perfectly round pitch-BLACK orb with a thin glowing white-gold rim light around its edge (like an eclipse corona), and two white crescent eyes; no mouth unless the expression needs it, no limbs. Majestic and calm. Painterly glow, soft halo. Expression: stern and serious, crescent eyes narrowed and angled. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "obolon/bust-4",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/obolon.jpg",
+        "design/style-ac/charref/obolon/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished design in the target style: match it exactly. OBOLON, the mysterious ruler of this world: a floating perfectly round pitch-BLACK orb with a thin glowing white-gold rim light around its edge (like an eclipse corona), and two white crescent eyes; no mouth unless the expression needs it, no limbs. Majestic and calm. Painterly glow, soft halo. Expression: laughing, eyes squeezed into happy arcs, corona flaring. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "takoyaki-brother/front",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/takoyaki-brother.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. TAKOYAKI BROTHER, a huge muscular sea-creature warrior with a round takoyaki-ball head (golden-brown crust) and tentacle whiskers, blue-grey scaled skin, a rope and net belt with chains. Natural proportions as in the reference, in the painted feature-film look. Dramatic heroic LOW camera angle from about knee height looking UP at the character with clear foreshortening (wide-angle lens, strong perspective, towering like a movie poster), tasteful and dignified, the face stays legible and not too small. Full body from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "takoyaki-brother/back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/takoyaki-brother.jpg",
+        "design/style-ac/charref/takoyaki-brother/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. TAKOYAKI BROTHER, a huge muscular sea-creature warrior with a round takoyaki-ball head (golden-brown crust) and tentacle whiskers, blue-grey scaled skin, a rope and net belt with chains. A clean character turnaround view: seen exactly from BEHIND (back view, the face not visible), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. Show the back of the outfit and hair/hood/tail details clearly. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "takoyaki-sister/front",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/takoyaki-sister.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. TAKOYAKI SISTER, a tall graceful creature with a smooth round takoyaki-ball head, long pale blue tentacle-like hair, and a long dark purple gown with fine gold embroidery. Natural proportions as in the reference, in the painted feature-film look. Dramatic heroic LOW camera angle from about knee height looking UP at the character with clear foreshortening (wide-angle lens, strong perspective, towering like a movie poster), tasteful and dignified, the face stays legible and not too small. Full body from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "takoyaki-sister/back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/takoyaki-sister.jpg",
+        "design/style-ac/charref/takoyaki-sister/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. TAKOYAKI SISTER, a tall graceful creature with a smooth round takoyaki-ball head, long pale blue tentacle-like hair, and a long dark purple gown with fine gold embroidery. A clean character turnaround view: seen exactly from BEHIND (back view, the face not visible), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. Show the back of the outfit and hair/hood/tail details clearly. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "kaiser/front",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/kaiser.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. DAIKON KAISER, a giant white daikon radish emperor with a stern old face, a crown of green leaves on top and long roots for legs and beard. Natural proportions as in the reference, in the painted feature-film look. Dramatic heroic LOW camera angle from about knee height looking UP at the character with clear foreshortening (wide-angle lens, strong perspective, towering like a movie poster), tasteful and dignified, the face stays legible and not too small. Full body from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "kaiser/back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/kaiser.jpg",
+        "design/style-ac/charref/kaiser/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. DAIKON KAISER, a giant white daikon radish emperor with a stern old face, a crown of green leaves on top and long roots for legs and beard. A clean character turnaround view: seen exactly from BEHIND (back view, the face not visible), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. Show the back of the outfit and hair/hood/tail details clearly. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "freezy/front",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/freezy.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. FREEZY, a shaggy creature covered in long black fur whose body is an ornate carved wooden tablet with three yellow eyes and a moustache, holding a small hand fan, faint purple wisps. Natural proportions as in the reference, in the painted feature-film look. Dramatic heroic LOW camera angle from about knee height looking UP at the character with clear foreshortening (wide-angle lens, strong perspective, towering like a movie poster), tasteful and dignified, the face stays legible and not too small. Full body from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "freezy/back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/freezy.jpg",
+        "design/style-ac/charref/freezy/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. FREEZY, a shaggy creature covered in long black fur whose body is an ornate carved wooden tablet with three yellow eyes and a moustache, holding a small hand fan, faint purple wisps. A clean character turnaround view: seen exactly from BEHIND (back view, the face not visible), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. Show the back of the outfit and hair/hood/tail details clearly. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "hipokin/front",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/hipokin.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. HIPOKIN, a hippo gentleman with a hippo head, dark three-piece suit, tie and a gold medal, dignified and dandy. Natural proportions as in the reference, in the painted feature-film look. Dramatic heroic LOW camera angle from about knee height looking UP at the character with clear foreshortening (wide-angle lens, strong perspective, towering like a movie poster), tasteful and dignified, the face stays legible and not too small. Full body from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "hipokin/back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/hipokin.jpg",
+        "design/style-ac/charref/hipokin/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. HIPOKIN, a hippo gentleman with a hippo head, dark three-piece suit, tie and a gold medal, dignified and dandy. A clean character turnaround view: seen exactly from BEHIND (back view, the face not visible), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. Show the back of the outfit and hair/hood/tail details clearly. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "bossg/front",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/bossg.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. BOSS G, a huge muscular gorilla boss in black leather with heavy gold chains and a gold medallion, glowing blue mechanical gauntlets. Natural proportions as in the reference, in the painted feature-film look. Dramatic heroic LOW camera angle from about knee height looking UP at the character with clear foreshortening (wide-angle lens, strong perspective, towering like a movie poster), tasteful and dignified, the face stays legible and not too small. Full body from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "bossg/back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/bossg.jpg",
+        "design/style-ac/charref/bossg/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. BOSS G, a huge muscular gorilla boss in black leather with heavy gold chains and a gold medallion, glowing blue mechanical gauntlets. A clean character turnaround view: seen exactly from BEHIND (back view, the face not visible), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. Show the back of the outfit and hair/hood/tail details clearly. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "mikie/front",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/mikie.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. MIKIE⭐︎DRILL, a fun rock-star woman with a black bob haircut and round black sunglasses, a hot-pink loose blouse and a colourful floral skirt, a silver pirate hook on one hand and a big toy-like gatling gun in the other. Keep her age and face exactly as the reference. Natural proportions as in the reference, in the painted feature-film look. Dramatic heroic LOW camera angle from about knee height looking UP at the character with clear foreshortening (wide-angle lens, strong perspective, towering like a movie poster), tasteful and dignified, the face stays legible and not too small. Full body from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "mikie/back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/mikie.jpg",
+        "design/style-ac/charref/mikie/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. MIKIE⭐︎DRILL, a fun rock-star woman with a black bob haircut and round black sunglasses, a hot-pink loose blouse and a colourful floral skirt, a silver pirate hook on one hand and a big toy-like gatling gun in the other. Keep her age and face exactly as the reference. A clean character turnaround view: seen exactly from BEHIND (back view, the face not visible), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. Show the back of the outfit and hair/hood/tail details clearly. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "misako/front",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/misako.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. MISAKO⭐︎, a stylish woman with black hair tied up, round black sunglasses, a long burgundy coat over black clothes and a pearl necklace, cool and elegant. Keep her age and face exactly as the reference. Natural proportions as in the reference, in the painted feature-film look. Dramatic heroic LOW camera angle from about knee height looking UP at the character with clear foreshortening (wide-angle lens, strong perspective, towering like a movie poster), tasteful and dignified, the face stays legible and not too small. Full body from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "misako/back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/misako.jpg",
+        "design/style-ac/charref/misako/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. MISAKO⭐︎, a stylish woman with black hair tied up, round black sunglasses, a long burgundy coat over black clothes and a pearl necklace, cool and elegant. Keep her age and face exactly as the reference. A clean character turnaround view: seen exactly from BEHIND (back view, the face not visible), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. Show the back of the outfit and hair/hood/tail details clearly. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "unchi/front",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/unchi.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. UNCHI PINPON-KUN, a cute golden swirl-shaped creature (like a glossy golden spiral shell) with star and heart patterns, big shiny eyes and rosy cheeks, no limbs. Natural proportions as in the reference, in the painted feature-film look. Dramatic heroic LOW camera angle from about knee height looking UP at the character with clear foreshortening (wide-angle lens, strong perspective, towering like a movie poster), tasteful and dignified, the face stays legible and not too small. Full body from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    },
+    {
+      "id": "unchi/back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/charref/old/unchi.jpg",
+        "design/style-ac/charref/unchi/front.jpg"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the CHARACTER DESIGN to keep: keep its exact identity — silhouette, species and body type, face or mask, colours, outfit, materials, motifs, accessories and props — so it is clearly and instantly the same character; only re-render it in this painting style. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the character keeps its own true colours and is NOT tinted gold. The FOURTH reference picture is the finished front design in the target style: match it exactly. UNCHI PINPON-KUN, a cute golden swirl-shaped creature (like a glossy golden spiral shell) with star and heart patterns, big shiny eyes and rosy cheeks, no limbs. A clean character turnaround view: seen exactly from BEHIND (back view, the face not visible), straight eye-level camera, neutral relaxed standing pose, full body from head to feet inside the frame with a small margin. Show the back of the outfit and hair/hood/tail details clearly. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One character only. No text."
+    }
+  ]
+}
