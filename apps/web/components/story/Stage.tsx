@@ -151,7 +151,8 @@ const CHAR: Record<string, CharSpec> = {
   '@me': { bottom: 10, height: 58, face: 0.18, tint: '#9a7ac8' },
 };
 /** the cinema close-up's background: the scene behind, blurred and dark */
-const CINE_BACK = 'blur(18px) brightness(0.4) saturate(0.8)';
+// client 2026-12-11: soft focus with the scene still there (was 18px / 40%: a dark smear)
+const CINE_BACK = 'blur(9px) brightness(0.64) saturate(0.92)';
 /** behind a bust-up on a planet's home: soft focus, the home still reads (client 2026-12-11) */
 const HOME_BACK = 'blur(4px) brightness(0.72)';
 const DEFAULT: CharSpec = { bottom: 12, height: 58, face: 0.25, tint: '#b08a4a' };
