@@ -22,7 +22,7 @@ import { LookGacha } from '@/components/look/LookGacha';
 import { PlanetHome } from '@/components/planetHome/PlanetHome';
 import { StoryNewHome, storyOwnWork } from './StoryNewHome';
 import { StorySaturnHome } from './StorySaturnHome';
-import { VoiceSeed } from '@/components/story/VoiceSeed';
+import { VOICE_SEED_MIC_OFF, VoiceSeed } from '@/components/story/VoiceSeed';
 import { VOICE_SEED } from '@/lib/onboarding/voiceSeed';
 import { Warp } from '@/components/player/stage';
 import { goldenAt, homeStageAt, layerAt } from '@/lib/onboarding/storyLayers';
@@ -2451,7 +2451,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           cards={(step.cards ?? VOICE_SEED.cards ?? []).map((c) => fill(c.text, v))}
           lines={(() => {
             const l = step.lines ?? VOICE_SEED.lines!;
-            return { prep: sayText('バティ', l.prep.text, v), noisy: sayText('バティ', l.noisy.text, v), far: sayText('バティ', l.far.text, v), done: sayText('バティ', l.done.text, v) };
+            return { prep: sayText('バティ', l.prep.text, v), noisy: sayText('バティ', l.noisy.text, v), far: sayText('バティ', l.far.text, v), done: sayText('バティ', l.done.text, v), micOff: sayText('バティ', VOICE_SEED_MIC_OFF, v) };
           })()}
           bati={v.batiFaces?.smile ?? v.batiImage}
           onDone={(media) => {
@@ -2503,7 +2503,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           cards={(seedGate.seed.step.cards ?? VOICE_SEED.cards ?? []).map((c) => fill(c.text, v))}
           lines={(() => {
             const l = seedGate.seed.step.lines ?? VOICE_SEED.lines!;
-            return { prep: sayText('バティ', l.prep.text, v), noisy: sayText('バティ', l.noisy.text, v), far: sayText('バティ', l.far.text, v), done: sayText('バティ', l.done.text, v) };
+            return { prep: sayText('バティ', l.prep.text, v), noisy: sayText('バティ', l.noisy.text, v), far: sayText('バティ', l.far.text, v), done: sayText('バティ', l.done.text, v), micOff: sayText('バティ', VOICE_SEED_MIC_OFF, v) };
           })()}
           bati={v.batiFaces?.smile ?? v.batiImage}
           onDone={(media) => {

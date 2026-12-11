@@ -3,23 +3,65 @@
 import { useEffect, useRef, useState } from 'react';
 import { getApi } from '@/lib/api';
 import { useRecorder } from '@/lib/useRecorder';
+import { SigilMicGlyph, StopGlyph } from '@/components/dachi/MoonMic';
 
 /** what the seed screen says (the script's {bati} lines, filled) */
-export type VoiceSeedLines = { prep: string; noisy: string; far: string; done: string };
+export type VoiceSeedLines = { prep: string; noisy: string; far: string; done: string; /** the mic refused / missing (app-only line, in {bati}'s style) */ micOff?: string };
 
 /** the three pictures of the preparation card (short words: M-R456) */
 const PREP = [
-  { icon: '🌙', text: '静かな部屋で' },
-  { icon: '✊', text: 'スマホは口から、こぶし一つ半' },
-  { icon: '🗣️', text: 'いつもの声で、ひとりで' },
-];
+  { icon: 'moon', text: '静かな部屋で' },
+  { icon: 'near', text: 'スマホは口から、こぶし一つ半' },
+  { icon: 'voice', text: 'いつもの声で、ひとりで' },
+] as const;
+
+/** the preparation card's pictures, drawn in the app's gold line (no emoji) */
+function PrepIcon({ id }: { id: (typeof PREP)[number]['icon'] }) {
+  const p = { fill: 'none', stroke: '#f0d48a', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <svg viewBox="0 0 32 32" className="mx-auto h-8 w-8 drop-shadow-[0_0_4px_rgba(240,212,138,.45)]" aria-hidden>
+      {id === 'moon' && (
+        <>
+          <path {...p} d="M20.5 5.5a10.5 10.5 0 1 0 6 16.2A8.5 8.5 0 0 1 20.5 5.5z" />
+          <path {...p} strokeWidth={1.2} d="M24 7.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" />
+        </>
+      )}
+      {id === 'near' && (
+        <>
+          <rect {...p} x="5" y="6" width="9" height="18" rx="2" />
+          <path {...p} d="M8.5 21h2" />
+          <path {...p} d="M17 15h9M17 15l2.5-2.5M17 15l2.5 2.5M26 15l-2.5-2.5M26 15l-2.5 2.5" strokeWidth={1.4} />
+        </>
+      )}
+      {id === 'voice' && (
+        <>
+          <circle {...p} cx="11" cy="12" r="5" />
+          <path {...p} d="M3.5 27c.8-5 3.8-7.5 7.5-7.5s6.7 2.5 7.5 7.5" />
+          <path {...p} strokeWidth={1.4} d="M20 10.5c1.2 1 1.2 3 0 4M23 8.5c2.4 2 2.4 6 0 8M26 6.5c3.6 3 3.6 9 0 12" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** the seed's flower when the twelfth card is read (drawn: no emoji) */
+function SeedFlower() {
+  return (
+    <svg viewBox="0 0 40 40" className="h-11 w-11 drop-shadow-[0_0_10px_rgba(255,190,220,.7)]" aria-hidden>
+      {[0, 72, 144, 216, 288].map((r) => (
+        <ellipse key={r} cx="20" cy="11" rx="6" ry="9" fill="#ffc6dd" stroke="#f3a0c4" strokeWidth="1" transform={`rotate(${r} 20 20)`} />
+      ))}
+      <circle cx="20" cy="20" r="4.5" fill="#ffd978" stroke="#e8b94c" strokeWidth="1" />
+    </svg>
+  );
+}
 /** the quiet check: 3 s with nothing said; louder than this all along → 「ちょっと、にぎやかだね」 */
 const QUIET_MS = 3000;
 const NOISY_LEVEL = 0.12;
 /** a card read too far from the phone (its loudest stayed under this) → 「いまの、ちょっと遠かった！」 */
 const FAR_PEAK = 0.06;
 /** what {bati} says when the mic cannot be opened */
-const MIC_OFF = 'マイクが、使えないみたい。スマホの設定でマイクを許可するか、〔あとで〕でも大丈夫だよ！';
+export const VOICE_SEED_MIC_OFF = 'マイクが、使えないみたい。スマホの設定でマイクを許可するか、〔あとで〕でも大丈夫だよ！';
 /** the karaoke's pace: a read character lights up after this long (it never stops for a misread) */
 const MS_PER_CHAR = 170;
 
@@ -113,7 +155,7 @@ export function VoiceSeed({ cards, lines, bati, onDone, onLater }: { cards: stri
     if (!rec.fault || rec.fault === 'silent') return;
     clearTimeout(quietTimer.current);
     setMicOff(true);
-    setSay(MIC_OFF);
+    setSay(lines.micOff ?? VOICE_SEED_MIC_OFF);
     setPhase('prep');
   }, [rec.fault]);
 
@@ -170,7 +212,7 @@ export function VoiceSeed({ cards, lines, bati, onDone, onLater }: { cards: stri
         <div className="absolute bottom-14 h-3 w-28 rounded-full bg-[#3a2412]" />
         <div className="absolute bottom-16 rounded-full bg-amber-200 shadow-[0_0_24px_8px_rgba(255,214,120,.65)] transition-all duration-700" style={{ width: 14 + grown * 10, height: 14 + grown * 10 }} />
         {grown > 0 && <div className="absolute bottom-[78px] w-1 origin-bottom rounded bg-emerald-400 transition-all duration-700" style={{ height: grown * 56 }} />}
-        {phase === 'done' && <div className="absolute bottom-[128px] text-4xl" style={{ animation: 'seedBloom .9s cubic-bezier(.2,1.6,.4,1) both' }}>🌸</div>}
+        {phase === 'done' && <div className="absolute bottom-[124px]" style={{ animation: 'seedBloom .9s cubic-bezier(.2,1.6,.4,1) both' }}><SeedFlower /></div>}
         <style>{'@keyframes seedBloom{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}'}</style>
       </div>
 
@@ -179,7 +221,7 @@ export function VoiceSeed({ cards, lines, bati, onDone, onLater }: { cards: stri
           <div className="grid grid-cols-3 gap-2">
             {PREP.map((p) => (
               <div key={p.text} className="rounded-xl bg-white/10 p-3 text-center text-[12px] font-bold leading-snug">
-                <div className="mb-1 text-2xl">{p.icon}</div>
+                <div className="mb-1"><PrepIcon id={p.icon} /></div>
                 {p.text}
               </div>
             ))}
@@ -230,8 +272,8 @@ export function VoiceSeed({ cards, lines, bati, onDone, onLater }: { cards: stri
             ))}
           </p>
           {!took ? (
-            <button type="button" onClick={() => void tapMic()} className={`mx-auto mt-6 flex h-24 w-24 items-center justify-center rounded-full border-2 border-amber-200/80 text-3xl ${rec.recording ? 'bg-rose-500/80' : 'bg-indigo-900/80'}`} aria-label={rec.recording ? '止める' : '読む'} data-testid="voice-seed-mic">
-              {rec.recording ? '■' : '🎙'}
+            <button type="button" onClick={() => void tapMic()} className={`mx-auto mt-6 flex h-24 w-24 items-center justify-center rounded-full border-2 border-amber-200/80 bg-[radial-gradient(circle_at_50%_35%,#2c3a8c,#0c1240_75%)] transition-shadow ${rec.recording ? 'shadow-[0_0_28px_6px_rgba(255,205,130,.55)]' : 'shadow-[0_0_14px_2px_rgba(255,205,130,.25)]'}`} aria-label={rec.recording ? '止める' : '読む'} data-testid="voice-seed-mic">
+              <span className="grid scale-[.7] place-items-center">{rec.recording ? <StopGlyph /> : <SigilMicGlyph />}</span>
             </button>
           ) : (
             <div className="mt-6 flex justify-center gap-2">
