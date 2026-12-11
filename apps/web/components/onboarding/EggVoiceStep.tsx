@@ -2,7 +2,7 @@
 
 import { BATI_VOICE_EXPLAIN, BATI_VOICE_TARGET_SECONDS } from '@obolo/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MicGlyph } from '@/components/dachi/HoldMic';
+import { MoonMic, SigilMicGlyph, StopGlyph } from '@/components/dachi/MoonMic';
 import { getApi } from '@/lib/api';
 import { afterTake, blobBase64, ringDash } from '@/lib/onboarding/eggVoice';
 import { useRecorder } from '@/lib/useRecorder';
@@ -189,8 +189,9 @@ export function EggVoiceStep({
     <div className="pb-safe absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black via-black/85 to-transparent px-6 pt-16 text-amber-50" style={{ fontFamily: SERIF }}>
       <div className="mx-auto flex max-w-sm flex-col items-center pb-6">
         <div className="relative">
-          <span aria-hidden className={`mystic-motes absolute -inset-10 rounded-full transition-opacity duration-700 ${held ? 'opacity-100' : 'opacity-40'}`} />
-          <svg viewBox="0 0 140 140" className="h-[148px] w-[148px] -rotate-90" aria-hidden>
+          <span aria-hidden className={`mystic-motes pointer-events-none absolute -inset-10 rounded-full transition-opacity duration-700 ${held ? 'opacity-100' : 'opacity-40'}`} />
+          {/* the take's length: a gold ring just outside the 魔方陣 mic */}
+          <svg viewBox="0 0 140 140" className="pointer-events-none absolute left-1/2 top-1/2 h-[184px] w-[184px] -translate-x-1/2 -translate-y-1/2 -rotate-90" aria-hidden>
             <circle cx="70" cy="70" r={R} fill="none" stroke="rgba(255,226,160,0.16)" strokeWidth="5" />
             <circle
               cx="70"
@@ -211,19 +212,17 @@ export function EggVoiceStep({
               </linearGradient>
             </defs>
           </svg>
-          <button
-            type="button"
-            aria-label={held ? 'タップで、話しおわる' : 'タップで、話しはじめる'}
-            aria-pressed={held}
-            data-testid="egg-voice-mic"
+          {/* client 2026-12-11: the 魔方陣 mic (components/dachi/MoonMic) — tapped on, tapped off */}
+          <MoonMic
+            level={held ? 0.55 : null}
+            active={held}
             disabled={done || !!trouble}
             onClick={() => (holding.current ? release() : press())}
-            onContextMenu={(e) => e.preventDefault()}
-            className={`absolute left-1/2 top-1/2 grid h-[96px] w-[96px] -translate-x-1/2 -translate-y-1/2 touch-none select-none place-items-center rounded-full border transition disabled:opacity-50 ${held ? 'scale-105 border-amber-100 shadow-[0_0_40px_rgba(255,204,120,0.75)]' : 'border-amber-200/70 shadow-[0_0_22px_rgba(255,204,120,0.3)]'}`}
-            style={{ background: held ? 'radial-gradient(circle at 50% 35%,rgba(255,214,140,0.4),rgba(40,26,8,0.92) 70%)' : 'radial-gradient(circle at 50% 30%,rgba(70,48,18,0.95),rgba(8,6,12,0.95) 72%)' }}
+            label={held ? 'タップで、話しおわる' : 'タップで、話しはじめる'}
+            testId="egg-voice-mic"
           >
-            <MicGlyph className={`h-10 w-10 ${held ? 'text-amber-50' : 'text-amber-200'}`} />
-          </button>
+            {held ? <StopGlyph /> : <SigilMicGlyph />}
+          </MoonMic>
           {/* M-R247: no explanation on the screen — a small, quiet ⓘ for those who want to know (nothing kept: none) */}
           {!listenOnly && <button type="button" onClick={() => setInfo((x) => !x)} aria-label="声の使い道" className="absolute -right-7 bottom-3 grid h-6 w-6 place-items-center rounded-full border border-white/20 text-[11px] text-white/40">
             i

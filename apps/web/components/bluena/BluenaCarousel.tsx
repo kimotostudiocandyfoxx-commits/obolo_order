@@ -12,6 +12,7 @@ import { KindMark } from '@/components/atelier/WorkCard';
 import { playSfx } from '@/components/dachi/ChatFx';
 import { SpokenVoice } from '@/components/dachi/SpokenVoice';
 import { MicGlyph } from '@/components/dachi/HoldMic';
+import { SigilKeysButton } from '@/components/dachi/ChatDock';
 import { usePartner } from '@/lib/partner';
 
 const DISPLAY = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif';
@@ -317,9 +318,8 @@ export function BluenaCarousel({ items, onSend, onView, onClose }: { items: (Fou
               </span>
             }
             right={
-              <button onClick={() => setTypingAsk(true)} aria-label="文字でさがす" className="grid h-11 w-11 place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] text-[15px] text-[#f4f1ff] backdrop-blur-[10px]">
-                ⌨
-              </button>
+              // client 2026-12-11: the 魔方陣 mic's own gold keyboard (components/dachi/ChatDock)
+              <SigilKeysButton onClick={() => setTypingAsk(true)} label="文字でさがす" />
             }
           />
         </div>

@@ -3,7 +3,7 @@
 import type { CSSProperties } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { batiTalkPlace, BowlFx } from '@/components/atelier/BowlFx';
-import { MicGlyph } from '@/components/dachi/HoldMic';
+import { MoonMic, SigilMicGlyph, StopGlyph } from '@/components/dachi/MoonMic';
 import { MicNotice } from '@/components/mic/MicCheck';
 import { Shades } from '@/components/planetTemplate/saturn/Shades';
 import { MIC_PHASE_WORDS } from '@/components/talk/TalkComposer';
@@ -121,25 +121,20 @@ export function StoryBatiChat({ bati, neo, image, faces, me, lines, talkingBati,
                         {r.recording ? `${MIC_PHASE_WORDS.listening}（${r.elapsed}秒・もう一度タップで終わる）` : phase === 'flown' ? 'もう一つ作るなら、マイクをタップして話してね' : 'マイクをタップして話してね'}
                       </p>
                     )}
-                    <div className="relative">
-                      {r.recording && <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 rounded-full border-2 border-cyan-100/70 bg-cyan-200/10" style={{ width: 70, height: 70, transform: `translate(-50%,-50%) scale(${(1.15 + loud * 0.8).toFixed(3)})`, transition: 'transform 90ms linear' }} />}
-                      <button
-                        type="button"
-                        data-testid="bowl-mic"
-                        aria-label={r.recording ? '録音を終える' : '録音する'}
-                        aria-pressed={r.recording}
-                        onClick={() => {
-                          if (r.recording) return r.release();
-                          bargeIn({ mic: true });
-                          r.press();
-                        }}
-                        onContextMenu={(e) => e.preventDefault()}
-                        className={`relative grid h-[70px] w-[70px] touch-none select-none place-items-center rounded-full text-[#070b24] transition ${r.recording ? 'scale-105' : ''}`}
-                        style={{ background: 'radial-gradient(circle at 35% 30%,#ffffff,#d4f4ff 55%,#8fd3ff)', boxShadow: r.recording ? '0 0 0 14px rgba(150,230,255,.16),0 0 48px rgba(140,220,255,.85)' : '0 0 0 6px rgba(210,240,255,.16),0 0 32px rgba(140,210,255,.55)' }}
-                      >
-                        <MicGlyph className="h-[28px] w-[28px]" />
-                      </button>
-                    </div>
+                    {/* client 2026-12-11: the 魔方陣 mic (components/dachi/MoonMic) — tapped on, tapped off */}
+                    <MoonMic
+                      level={r.recording ? loud : null}
+                      active={r.recording}
+                      onClick={() => {
+                        if (r.recording) return r.release();
+                        bargeIn({ mic: true });
+                        r.press();
+                      }}
+                      label={r.recording ? '録音を終える' : '録音する'}
+                      testId="bowl-mic"
+                    >
+                      {r.recording ? <StopGlyph /> : <SigilMicGlyph />}
+                    </MoonMic>
                   </>
                 )}
                 {phase === 'making' && (

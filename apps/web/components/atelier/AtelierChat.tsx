@@ -1,5 +1,6 @@
 'use client';
 
+import { SigilKeysButton } from '@/components/dachi/ChatDock';
 import { planTalk } from '@/lib/talk/director';
 import { ReactionBar } from '@/components/talk/StageFx';
 import { addTalkReaction, type TalkReaction, type TalkReactionKind } from '@obolo/shared';
@@ -2980,9 +2981,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
                 }}
                 left={batiLeft}
                 right={
-                  <button onClick={() => setTypingBati(true)} aria-label="文字で頼む" className="grid h-11 w-11 place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] text-[15px] text-[#f4f1ff] backdrop-blur-[10px]">
-                    ⌨
-                  </button>
+                  // client 2026-12-11: the 魔方陣 mic's own gold keyboard (components/dachi/ChatDock)
+                  <SigilKeysButton onClick={() => setTypingBati(true)} label="文字で頼む" />
                 }
               />
             </div>

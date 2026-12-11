@@ -3,7 +3,7 @@
 import type { DachiThreadView } from '@obolo/shared';
 import { useEffect, useState } from 'react';
 import { DachiThread } from '@/components/dachi/DachiThread';
-import { HoldMic } from '@/components/dachi/HoldMic';
+import { TapVoice } from '@/components/dachi/TapVoice';
 import { TalkComposer } from '@/components/talk/TalkComposer';
 import { getApi } from '@/lib/api';
 
@@ -68,7 +68,8 @@ export function DachiVoiceStep({ fallback, onDone, onOpen, test = false, prompt,
         thread === null &&
         (test || !fallback) && (
           <div className="mt-auto">
-            <HoldMic onSend={async () => onDone('reply')} />
+            {/* client 2026-12-11: the 魔方陣 mic, tapped on and tapped off — the same mic as every talk (no holding) */}
+            <TapVoice onSend={async () => onDone('reply')} />
           </div>
         )
       )}

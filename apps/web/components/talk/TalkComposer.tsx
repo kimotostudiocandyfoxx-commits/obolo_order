@@ -1,9 +1,10 @@
 'use client';
 
-import { MicAura } from '@/components/mic/MicAura';
 import { SpeakingDots } from '@/components/story/SpeakingDots';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MicGlyph, SendGlyph } from '@/components/dachi/HoldMic';
+import { MOON_SMALL, MoonMic, SigilMicGlyph, StopGlyph } from '@/components/dachi/MoonMic';
+import { SigilKeysButton } from '@/components/dachi/ChatDock';
 import { MicNotice } from '@/components/mic/MicCheck';
 import { useVoiceEdit, VoiceText } from '@/components/mic/VoiceText';
 import { EDIT_WORDS } from '@/lib/mic/edit';
@@ -119,9 +120,12 @@ export function TalkComposer({
   if (hint)
     return (
       <div className="pb-safe flex flex-col items-center px-4 pb-[18px] pt-1" data-testid="composer-rest">
-        <div aria-disabled="true" className="grid h-[74px] w-[74px] place-items-center rounded-full text-[#070b24] opacity-30" style={{ background: 'radial-gradient(circle at 35% 30%,#ffffff,#cdd8ff 55%,#9fb2ff)' }}>
-          <MicGlyph className="h-[30px] w-[30px]" />
-        </div>
+        {/* client 2026-12-11: the 魔方陣 mic at rest (not yet the member's turn) */}
+        <span aria-disabled="true" className="pointer-events-none opacity-40">
+          <MoonMic level={null} active={false} disabled onClick={() => undefined} label="話す" testId="talk-mic-rest">
+            <SigilMicGlyph />
+          </MoonMic>
+        </span>
         <p className="mt-2 max-w-sm text-center text-[12px] leading-relaxed text-[#cdd3f5]/80">{hint}</p>
       </div>
     );
@@ -137,7 +141,7 @@ export function TalkComposer({
       >
         {lead}
         {!lead && (
-          <button type="button" onClick={() => (onVoice ? onVoice() : setTyping(false))} aria-label="声で話す" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] backdrop-blur-[10px] text-[#f4f1ff]">
+          <button type="button" onClick={() => (onVoice ? onVoice() : setTyping(false))} aria-label="声で話す" className={MOON_SMALL}>
             <MicGlyph />
           </button>
         )}
@@ -159,7 +163,7 @@ export function TalkComposer({
             className={`h-11 min-w-0 flex-1 rounded-full border border-[rgba(240,215,150,.28)] bg-[rgba(16,22,64,.5)] backdrop-blur-[10px] pl-4 ${lead ? 'pr-11' : 'pr-4'} text-[16px] font-bold text-[#f4f1ff] outline-none placeholder:text-[#b9bde6]/60 focus:border-[rgba(240,215,150,.55)]`}
           />
           {lead && (
-            <button type="button" onClick={() => (onVoice ? onVoice() : setTyping(false))} aria-label="声で話す" className="absolute right-0 top-0 grid h-11 w-11 place-items-center rounded-full text-[#dfe6ff]" data-testid="composer-voice">
+            <button type="button" onClick={() => (onVoice ? onVoice() : setTyping(false))} aria-label="声で話す" className="absolute right-0 top-0 grid h-11 w-11 place-items-center rounded-full text-[#f1dfae]" data-testid="composer-voice">
               <MicGlyph />
             </button>
           )}
@@ -264,27 +268,25 @@ export function TalkComposer({
         {side && <div className="absolute left-0 top-1/2 -translate-y-1/2">{side}</div>}
         {/* the hidden field the dictation writes into */}
         <input ref={field} value={text} onChange={(e) => setText(e.target.value)} className="sr-only" tabIndex={-1} aria-hidden />
-        {/* the prototype's big glowing mic (design/talk/proto.html .mic) */}
-        <button
-          data-testid="talk-mic"
+        {/* client 2026-12-11: the 魔方陣 mic (components/dachi/MoonMic) — tapped on, tapped off, as every mic of the app */}
+        <MoonMic
+          level={mic.listening && mic.phase !== 'thinking' ? loud : null}
+          active={mic.listening}
+          disabled={disabled}
           onClick={() => {
             // R14 (client 2026-11-25): the mic pressed while {bati} speaks — {bati} stops, its words show whole, you talk
             if (!mic.listening) bargeIn({ mic: true });
             if (mic.supported) mic.toggle();
             else setNoMic(true);
           }}
-          disabled={disabled}
-          aria-label={mic.listening ? '話し終わる' : '話す'}
-          className="relative grid h-[74px] w-[74px] place-items-center rounded-full text-[#070b24] transition active:scale-95 disabled:opacity-40"
-          style={{ background: 'radial-gradient(circle at 35% 30%,#ffffff,#cdd8ff 55%,#9fb2ff)', boxShadow: '0 0 0 6px rgba(223,230,255,.16),0 0 32px rgba(160,180,255,.55)', animation: mic.listening ? 'talk-pulse 1.2s ease-in-out infinite' : undefined }}
+          label={mic.listening ? '話し終わる' : '話す'}
+          testId="talk-mic"
         >
-          {/* it hears you: the voice's light swells with the loudness (client 2026-12-01, components/mic/MicAura.tsx) */}
-          <MicAura level={loud} active={mic.listening && mic.phase !== 'thinking'} testId="mic-ring" />
-          <MicGlyph className="relative h-[30px] w-[30px]" />
-        </button>
-        <button onClick={() => (bargeIn(), setTyping(true))} aria-label="文字で答える" className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[rgba(210,220,255,.22)] bg-[rgba(16,22,64,.46)] backdrop-blur-[10px] text-[15px] text-[#f4f1ff]">
-          ⌨
-        </button>
+          {mic.listening ? <StopGlyph /> : <SigilMicGlyph />}
+        </MoonMic>
+        <span className="absolute right-0 top-1/2 -translate-y-1/2">
+          <SigilKeysButton onClick={() => (bargeIn(), setTyping(true))} label="文字で答える" />
+        </span>
       </div>
     </div>
   );
