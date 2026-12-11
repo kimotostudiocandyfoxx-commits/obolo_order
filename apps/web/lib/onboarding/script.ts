@@ -236,7 +236,13 @@ export type Step =
    * (M-FAST-S003, M-R475–M-R477) — saved as 'fizzle'. Two misses → the circle draws itself (RenseiCircle's assist).
    * Until WP1's RenseiCircle lands, the player casts at once (saves 'cast' / 'fizzle') so the days stay playable.
    */
-  | { t: 'cast'; key: string; magic: string; cancel?: string; fizzle?: boolean }
+  | { t: 'cast'; key: string; magic: string; cancel?: string; fizzle?: boolean; /** 半月編 (P06 note 8): the 中級 circle shines silver */ tone?: 'silver' }
+  /**
+   * 半月編 H2 (P06, M-R494 / M-R502): a 中級 making of the tutorial (components/half/HalfMake): the art (HALF-S003), the
+   * movie and its one or two cuts (HALF-S005), the book (HALF-S007) — each made once, charged as usual (the server's
+   * HalfMakeService); 'learn' tells the server the magic is learned (POST /me/half/learned/:n). Results go to answers.
+   */
+  | { t: 'halfmake'; what: 'art' | 'movie' | 'cutpick' | 'cutangle' | 'cuts' | 'bookbase' | 'book' | 'bookpick' | 'bookpage' | 'learn'; n?: number }
   /**
    * Story plan WP0 → WP5 (M-R473): a long piece of music the client supplies, started here and left playing under the
    * story (the voices duck it) for up to `s` seconds or until a later 'track' with src null. A missing file is silent.
@@ -257,7 +263,11 @@ export type Step =
   /** M-R422: {bati}'s warp (the right-bottom {bati}'s own warp, unchanged) — a flash into `to`'s light, then on */
   | { t: 'warp'; to: 'moon' }
   /** story plan WP3 (M-R478, D07-S007): the spellbook opens by itself on its golden, unreadable last page (GoldenPage, big) — `open: false` closes it */
-  | { t: 'golden'; open: boolean }
+  | { t: 'golden'; open: boolean; /** 半月編 HALF-S010 (M-R500): half of its pattern almost turns into letters, wavering */ half?: boolean }
+  /** 半月編 HALF-S010 (H6): the moon in the member's mana gem fills to `to` (art half-gem-moon-phases-1) */
+  | { t: 'moongem'; to: 'new' | 'half' | 'full' }
+  /** 半月編 HALF-S010 (H6): the spellbook opens by itself — each of the eight pages' lower half in silver letters (`open: false` closes it) */
+  | { t: 'silverbook'; open: boolean }
   /**
    * Story plan WP4 (M-R460, M-FAST-S002): the fast-forward through Pluto, Neptune and Uranus — plays by itself (no taps,
    * no skip; components/story/FastForward, cuts in lib/onboarding/fast.ts), then the story goes on.
@@ -600,6 +610,8 @@ export interface StoryVars {
   /** 半月編 (P06): the second companion's name ({bati2}) and its egg (winter / summer: its manner, shared bati2Line) */
   bati2?: string;
   bati2Tone?: import('@obolo/shared').Bati2Tone;
+  /** its picture (one of the member's own files: the 中級 art's second reference, HALF-S003) */
+  bati2Image?: string;
   /** M-R217: the newborn {bati}'s card */
   batiCard?: import('@obolo/shared').BatiCard;
   look?: string;

@@ -16,6 +16,7 @@ import { InAppGuide } from '@/components/InAppGuide';
 import { OboloCardHost } from '@/components/dachi/OboloCardPanel';
 import { SessionLostHost } from '@/components/SessionLostHost';
 import { NewPlanetClock } from '@/components/onboarding/NewPlanetClock';
+import { HalfClock } from '@/components/half/HalfClock';
 import { FpsMeter } from '@/components/player/stage/FpsMeter';
 
 export const metadata: Metadata = {
@@ -66,6 +67,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <OboloCardHost />
             {/* M-R366: day 3's countdown to the new planet, at the top right until day 4 opens */}
             <NewPlanetClock />
+            {/* 半月編 HALF-CLOCK: 88 minutes between the 中級 magics, then {bati2}'s glowing card */}
+            <HalfClock />
             <SessionLostHost />
             <FpsMeter />
             <JobToasts />

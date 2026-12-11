@@ -136,7 +136,24 @@ export const BATI2_VARIANTS: Record<string, Bati2VariantSet> = {
   '僕の名前は、{bati2}。これから、よろしく。': { winter: '僕の名前は、{bati2}。……これから、よろしく。', summer: '僕の名前は、{bati2}！　これから、よろしく！' },
   'よろしく、先輩。': { winter: '……よろしく、先輩。', summer: 'よろしく、先輩！' },
   '8つ覚えたら、ハーフムーン。一緒に行こう。': { winter: '8つ覚えたら、ハーフムーン。……一緒に行こう。', summer: '8つ覚えたら、ハーフムーン！　一緒に行こう！' },
+  // H2 (HALF-S003 / S005 / S007): the praise and the promises in each tone (the rest: bati2RuleTone)
+  'いいね。じゃあ、そこに、僕と{name}を描こう。': { winter: '……いいね。じゃあ、そこに、僕と{name}を描こう。', summer: '最高！　じゃあ、そこに、僕と{name}を描こう！' },
+  '……ここ、いつか、本当に行こう。': { winter: '……ここ、いつか、本当に行こう。', summer: 'ここ、いつか、本当に行こう！' },
+  '……ここ。ここが、いちばん、いい。': { winter: '……ここ。ここが、いちばん、いい。', summer: 'ここ！　ここが、いちばん、最高！' },
+  '……続きが、読みたくなる本だ。': { winter: '……続きが、読みたくなる本だ。', summer: '続きが、めちゃくちゃ読みたくなる本だ！' },
+  '〈スペル〉——ここに、けしきを。': { winter: '〈スペル〉——ここに、けしきを。', summer: '〈スペル〉——ここに、けしきを。' },
+  '〈スペル〉——ここに、しゅんかんを。': { winter: '〈スペル〉——ここに、しゅんかんを。', summer: '〈スペル〉——ここに、しゅんかんを。' },
+  '〈スペル〉——ここに、つづきを。': { winter: '〈スペル〉——ここに、つづきを。', summer: '〈スペル〉——ここに、つづきを。' },
+  // H6: HALF-S010 (ハーフムーンになった, M-R500) and HALF-CLOCK
+  '……あのページ、半分だけ、読めそうだ。': { winter: '……あのページ、半分だけ、読めそうだ。', summer: 'あのページ、半分だけ、読めそうだ！' },
+  '……ここまで、早かったね。': { winter: '……ここまで、早かったね。', summer: 'ここまで、早かったね！' },
+  'その前に……3つ目のたまごが、待ってるみたいだ。': { winter: 'その前に……3つ目のたまごが、待ってるみたいだ。', summer: 'その前に……3つ目のたまごが、待ってるみたいだ！' },
+  '水盤の時計が0になったら、教えるよ。それまで、好きな星で遊ぼう。': { winter: '水盤の時計が0になったら、教える。……それまで、好きな星で遊ぼう。', summer: '水盤の時計が0になったら、教えるよ！　それまで、好きな星で遊ぼう！' },
+  '次の魔法、覚えられるよ。': { winter: '……次の魔法、覚えられるよ。', summer: '次の魔法、覚えられるよ！' },
 };
+
+/** HALF-CLOCK: {bati2}'s words when the next magic opens (the notice and the glowing card, H6) */
+export const HALF_READY_LINE = '次の魔法、覚えられるよ。';
 
 /** a {bati2} line in its egg's tone (a line without its pair: by the small rule below, never changed in meaning) */
 export function bati2Line(text: string, tone: Bati2Tone | null | undefined): string {
@@ -162,3 +179,33 @@ export const HALF_REF_ART = {
   gemPhases: 'half-gem-moon-phases-1',
   voiceSeeds: 'half-voice-seeds-2',
 } as const;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// H6: the clock between the magics (HALF-CLOCK) and the moon in the mana gem (the rank)
+
+/** the moon's shape in the mana gem: none (not a member yet), new, half, full (art: half-gem-moon-phases-1, M-R499) */
+export type MoonPhase = 'new' | 'half' | 'full';
+export const moonPhaseOf = (rank: Rank | null | undefined): MoonPhase | null => (rank === 'half' || rank === 'full' || rank === 'new' ? rank : null);
+
+/**
+ * What the clock shows at `now` (ms, already on the server's time — see halfSkew):
+ *  - 'none': nothing to wait for (not a member, {bati2} not born, all eight learned)
+ *  - 'wait': the next magic opens in `left` ms
+ *  - 'ready': the next magic can be learned (the glowing card; the notice once it turns)
+ * `next` is the magic that comes next (1-based step), null when all eight are learned.
+ */
+export type HalfClockFace = { mode: 'none' | 'wait' | 'ready'; left: number; next: number | null; magic: HalfMagic | null };
+export function halfClockFace(s: Pick<HalfState, 'rank' | 'born' | 'step' | 'nextAt'> | null | undefined, now: number): HalfClockFace {
+  if (!s || !s.rank || !s.born || s.step >= HALF_STEPS) return { mode: 'none', left: 0, next: null, magic: null };
+  const next = s.step + 1;
+  const magic = HALF_MAGICS[s.step];
+  const at = s.nextAt ? Date.parse(s.nextAt) : NaN;
+  if (Number.isFinite(at) && at > now) return { mode: 'wait', left: at - now, next, magic };
+  return { mode: 'ready', left: 0, next, magic };
+}
+
+/** the server's clock minus this phone's, from a state just read (so the count follows the server: client decision 7) */
+export const halfSkew = (s: Pick<HalfState, 'now'>, readAt = Date.now()): number => {
+  const t = Date.parse(s.now);
+  return Number.isFinite(t) ? t - readAt : 0;
+};
