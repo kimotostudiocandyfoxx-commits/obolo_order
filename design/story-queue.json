@@ -1205,7 +1205,16 @@
     "design/story/refs/egg-bowl-float.jpg"
    ],
    "prompt": "Vertical 9:16 shot looking down into the deepest crater on the dark far side of the Moon: cold grey rock walls, long shadows, faint ghostly blue wisps. At the bottom of the crater, two magical eggs float side by side just above the ground, the same size and the same yin-yang swirl shape as the eggs in the reference: LEFT a FIRE egg — one half glowing magma and dancing flames, the other half dark charcoal with ember sparks, warm red-orange glow; RIGHT a WATER egg — one half deep ocean blue with curling waves and bubbles, the other half clear aqua with light ripples, cool blue glow. Their red and blue light paints the dark crater walls. Mysterious and awe-inspiring. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "farside-line",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/out/farside-arrive-1.jpg"
+   ],
+   "prompt": "Vertical 9:16 wide shot on the same grey cratered lunar landscape as the reference. A clear straight boundary between bright silver sunlight (left side) and deep blue shadow (right side) runs across the ground from the foreground into the distance. On that boundary, seen from far behind and very small, the same two tiny figures as in the reference stand side by side. Above them floats the same black round sphere as in the reference, its left half softly lit and its right half dark. Starry black sky, no planet in the sky. Calm and beautiful. Figures stay above the bottom quarter. No text, no letters, no speech bubbles, no logos."
   }
  ],
- "run": 3
+ "run": 4
 }
