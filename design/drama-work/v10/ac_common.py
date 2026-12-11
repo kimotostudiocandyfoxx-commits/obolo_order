@@ -65,3 +65,21 @@ def queue_board(cuts, only=()):
         q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
     q['only'] = ids; q['redo'] = ids
     open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(len(ids), 'queued (board-locked)')
+
+# ---- SET BIBLE (M-R510): fixed geography taken from the approved storyboard frames. Every cut must agree with it, whatever the camera angle.
+CLS_GEO = ("CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves "
+           "outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) "
+           "wall, next to the chalkboard; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a "
+           "middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is "
+           "Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). ")
+def cam(direction):
+    """Spell out which side everything lands on for a camera looking in `direction` (front / back / windows / corridor)."""
+    return {
+     'front': "Camera looks toward the FRONT: chalkboard ahead, windows on frame LEFT, corridor wall and door on frame RIGHT, students seen from behind. ",
+     'back': "Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, "
+             "students seen from the front, facing camera. ",
+     'windows': "Camera looks toward the WINDOWS (from the corridor side): windows ahead, chalkboard/front on frame RIGHT, back wall on frame LEFT, students "
+                "seen in profile facing frame right. ",
+     'corridor': "Camera looks toward the CORRIDOR WALL (from the window side): corridor wall ahead, chalkboard/front and the door on frame LEFT, back wall "
+                 "on frame RIGHT, students seen in profile facing frame left. ",
+    }[direction]
