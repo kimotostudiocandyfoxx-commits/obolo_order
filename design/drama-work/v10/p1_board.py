@@ -103,7 +103,7 @@ b('p1-05-r06c-glasses-on', ('Mi','ナガレに、流されないで'), sfx='glas
 b('p1-05-r06c-glasses-on', d=1.2)
 b('p1-05-16-envelope-g', ('Mi','……これ、受け取って'), sfx='shine', note='銀色の封筒を、ソウタの胸に押しつける')
 b('p1-05-17-leave', d=1.8, note='無言で立ち去る。ガシャン、ガシャン', sfx='gasha')
-b('p1-05-18-souta-envelope-b', d=2.2, bgm=('roof', 'stop'))
+b('p1-05-18-souta-envelope-c', d=2.2, bgm=('roof', 'stop'))
 # 6 cafe
 b('c6-00-exterior', d=1.8, note='放課後のカフェ')
 b('c6-3girls', d=1.2)
