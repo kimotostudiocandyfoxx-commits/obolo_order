@@ -1,0 +1,104 @@
+{
+  "spentUsd": 0.32981775000000013,
+  "results": [
+    {
+      "id": "octopus-b1",
+      "file": "octopus",
+      "en": "octopus",
+      "usd": 0.034311,
+      "ms": 21892,
+      "cutOk": true,
+      "borderKey": 0.9998565691336776,
+      "speciesOk": true,
+      "qa": "```json\n{\n  \"animal\": \"octopus\",\n  \"anatomy_ok\": true,\n  \"one_creature\": true,\n  \"touch\": \"painterly\",\n  \"gender_feel\": \"neutral\",\n  \"size_feel\": \"small\",\n  \"vibe\": \"cheerful, friendly, curious\",\n  \"voice_fit\": \"cute\",\n  \"fit_score\": 4,\n  \"missing_voice\": \"\"\n}\n```"
+    },
+    {
+      "id": "axolotl-b1",
+      "file": "axolotl",
+      "en": "axolotl",
+      "usd": 0.034401,
+      "ms": 22112,
+      "cutOk": true,
+      "borderKey": 0.9997131382673551,
+      "speciesOk": true,
+      "qa": "```json\n{\n  \"animal\": \"axolotl\",\n  \"anatomy_ok\": true,\n  \"one_creature\": true,\n  \"touch\": \"painterly\",\n  \"gender_feel\": \"neutral\",\n  \"size_feel\": \"small\",\n  \"vibe\": \"cheerful friendly energetic cute\",\n  \"voice_fit\": \"genki\",\n  \"fit_score\": 4,\n  \"missing_voice\": \"\"\n}\n```"
+    },
+    {
+      "id": "dragon-b1",
+      "file": "dragon",
+      "en": "dragon",
+      "usd": 0.034336,
+      "ms": 23448,
+      "cutOk": true,
+      "borderKey": 0.9939759036144579,
+      "speciesOk": true,
+      "qa": "```json\n{\n  \"animal\": \"dragon\",\n  \"anatomy_ok\": true,\n  \"one_creature\": true,\n  \"touch\": \"painterly\",\n  \"gender_feel\": \"boyish\",\n  \"size_feel\": \"small\",\n  \"vibe\": \"playful cheerful friendly curious\",\n  \"voice_fit\": \"genki\",\n  \"fit_score\": 4,\n  \"missing_voice\": \"\"\n}\n```"
+    },
+    {
+      "id": "owl-b1",
+      "file": "owl",
+      "en": "owl",
+      "usd": 0.034336,
+      "ms": 20513,
+      "cutOk": true,
+      "borderKey": 0.9997131382673551,
+      "speciesOk": true,
+      "qa": "```json\n{\n  \"animal\": \"owl\",\n  \"anatomy_ok\": true,\n  \"one_creature\": true,\n  \"touch\": \"painterly\",\n  \"gender_feel\": \"neutral\",\n  \"size_feel\": \"small\",\n  \"vibe\": \"cheerful curious friendly\",\n  \"voice_fit\": \"cute\",\n  \"fit_score\": 4,\n  \"missing_voice\": \"\"\n}\n```"
+    },
+    {
+      "id": "snake-b1",
+      "file": "snake",
+      "en": "snake",
+      "usd": 0.034296,
+      "ms": 21634,
+      "cutOk": true,
+      "borderKey": 0.9967010900745841,
+      "speciesOk": true,
+      "qa": "```json\n{\n  \"animal\": \"snake\",\n  \"anatomy_ok\": true,\n  \"one_creature\": true,\n  \"touch\": \"painterly\",\n  \"gender_feel\": \"neutral\",\n  \"size_feel\": \"small\",\n  \"vibe\": \"cheerful, friendly, curious\",\n  \"voice_fit\": \"cute\",\n  \"fit_score\": 3,\n  \"missing_voice\": \"playful raspy hiss\"\n}\n```"
+    },
+    {
+      "id": "shark-b1",
+      "file": "shark",
+      "en": "shark",
+      "usd": 0.034341,
+      "ms": 24355,
+      "cutOk": true,
+      "borderKey": 1,
+      "speciesOk": true,
+      "qa": "```json\n{\n  \"animal\": \"shark\",\n  \"anatomy_ok\": true,\n  \"one_creature\": true,\n  \"touch\": \"painterly\",\n  \"gender_feel\": \"boyish\",\n  \"size_feel\": \"small\",\n  \"vibe\": \"cheerful, playful, energetic\",\n  \"voice_fit\": \"genki\",\n  \"fit_score\": 4,\n  \"missing_voice\": \"\"\n}\n```"
+    },
+    {
+      "id": "gorilla-b1",
+      "file": "gorilla",
+      "en": "gorilla",
+      "usd": 0.034326,
+      "ms": 19417,
+      "cutOk": true,
+      "borderKey": 0.9913941480206541,
+      "speciesOk": true,
+      "qa": "```json\n{\n  \"animal\": \"gorilla\",\n  \"anatomy_ok\": true,\n  \"one_creature\": true,\n  \"touch\": \"painterly\",\n  \"gender_feel\": \"boyish\",\n  \"size_feel\": \"medium\",\n  \"vibe\": \"friendly cheerful sturdy curious\",\n  \"voice_fit\": \"genki\",\n  \"fit_score\": 3,\n  \"missing_voice\": \"husky cheerful youthful\"\n}\n```"
+    },
+    {
+      "id": "beetle-b1",
+      "file": "beetle",
+      "en": "rhinoceros beetle",
+      "usd": 0.034361,
+      "ms": 20726,
+      "cutOk": true,
+      "borderKey": 0.9913941480206541,
+      "speciesOk": true,
+      "qa": "```json\n{\n  \"animal\": \"rhinoceros beetle\",\n  \"anatomy_ok\": true,\n  \"one_creature\": true,\n  \"touch\": \"painterly\",\n  \"gender_feel\": \"boyish\",\n  \"size_feel\": \"small\",\n  \"vibe\": \"cheerful friendly curious sturdy\",\n  \"voice_fit\": \"genki\",\n  \"fit_score\": 4,\n  \"missing_voice\": \"\"\n}\n```"
+    },
+    {
+      "id": "elephant-b1",
+      "file": "elephant",
+      "en": "elephant",
+      "usd": 0.034301,
+      "ms": 22939,
+      "cutOk": true,
+      "borderKey": 0.9945496270797476,
+      "speciesOk": true,
+      "qa": "```json\n{\n  \"animal\": \"baby elephant\",\n  \"anatomy_ok\": true,\n  \"one_creature\": true,\n  \"touch\": \"painterly\",\n  \"gender_feel\": \"boyish\",\n  \"size_feel\": \"small\",\n  \"vibe\": \"cheerful, playful, curious\",\n  \"voice_fit\": \"genki\",\n  \"fit_score\": 3,\n  \"missing_voice\": \"bouncy youthful trumpet\"\n}\n```"
+    }
+  ]
+}
