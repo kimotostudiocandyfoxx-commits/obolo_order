@@ -10,7 +10,7 @@ describe('R11: nothing that spends mana starts without a yes', () => {
   it('the price shown is the price in the config; free things have none', () => {
     expect(atelierMakeCost('song', 5)).toEqual({ kind: 'song', mana: MAKE_COST.song });
     expect(atelierMakeCost('art', 5)).toEqual({ kind: 'jacketArt', mana: MAKE_COST.jacketArt });
-    expect(atelierMakeCost('video', 5)).toEqual({ kind: 'mv', mana: MAKE_COST.mv });
+    expect(atelierMakeCost('video', 5)).toEqual({ kind: 'mvCuts', mana: MAKE_COST.mvCuts });
     for (const k of ['voice', 'radio', 'lookup', 'image']) expect(atelierMakeCost(k, JOURNEY_DONE)).toBeNull();
     // the dress-up: free on the first journey, the look's mana after it; your own look: free until it is confirmed at
     // the end of day 2, a full profileLook after it (client 2026-11-25)

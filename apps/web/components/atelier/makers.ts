@@ -51,6 +51,8 @@ export type MakeOpts = {
   edit?: { params: VideoParams; order: number[] };
   /** R13: a video's scenes to paint again (in its own order), from the small spell said yes to */
   redraw?: number[];
+  /** M-D001: the ムービー魔法 — the painted cuts of the card before moved (nothing painted: mvPictures) */
+  move?: boolean;
   /** R17: a game's tier (the trial from a template, the cheap chain, the full one) — what the price was quoted for */
   game?: { tier: GameTier; template?: GameTemplateId };
   /** R17: the secret spell's grant (only after a member said its passphrase; the server checks it) and its price */
@@ -88,7 +90,7 @@ export async function make(kind: AtelierKind, prompt: string, ctx: Ctx, prev?: W
   const sk = spellKindOf(kind);
   const paid = { confirm: opts.confirm, spell };
   const lyrics = kind === 'song' && opts.confirm ? opts.plan?.lyrics : undefined;
-  const pay = (m: 'song' | 'songPremium' | 'jacketArt' | 'mv' | 'mvPictures' | 'mvRedraw') => (opts.confirm ? { kind: m, confirm: opts.confirm, spell: spell && sk ? { kind: sk, tags: spell, ...(lyrics ? { lyrics } : {}) } : undefined } : undefined);
+  const pay = (m: 'song' | 'songPremium' | 'jacketArt' | 'mv' | 'mvCuts' | 'mvPictures' | 'mvRedraw') => (opts.confirm ? { kind: m, confirm: opts.confirm, spell: spell && sk ? { kind: sk, tags: spell, ...(lyrics ? { lyrics } : {}) } : undefined } : undefined);
   const base: Work = { id: uid(), kind, prompt, status: 'ready' };
   const done = (w: Work): Work => {
     const out = { ...w, saved: true };
@@ -193,6 +195,16 @@ export async function make(kind: AtelierKind, prompt: string, ctx: Ctx, prev?: W
         const job = await api.mvEdit(mvId, { params: opts.edit.params, order: opts.edit.order, from: 'atelier' });
         return { ...base, prompt: prev.prompt, status: 'making', ref: prev.ref, spell: prev.spell, home, started: { job, what: 'video', words: prev.prompt } };
       }
+      // M-D001: the ムービー魔法 — the painted cuts moved (cut-outs, motion, light, lyrics, camera); nothing painted
+      if (opts.move && prev?.cuts && prev.reel) {
+        if (!ctx.live) {
+          const job = await api.demoJob({ seconds: DEMO_SECONDS.videoEdit!, failTimes: 0, pay: pay('mvPictures') });
+          return { ...base, prompt: prev.prompt, status: 'making', spell: prev.spell, home, started: { job, what: 'video', words: prev.prompt, extra: { reel: prev.reel as VideoReel, songTitle: prev.title?.replace(/（MVのカット）$/, '') } } };
+        }
+        if (!mvId || !opts.confirm) throw new ApiError(400, 'NO_CUTS', 'not kept');
+        const job = await api.mvMove(mvId, { confirm: opts.confirm, from: 'atelier' });
+        return { ...base, prompt: prev.prompt, status: 'making', ref: prev.ref, spell: prev.spell, home, started: { job, what: 'video', words: prev.prompt } };
+      }
       const tags = opts.plan?.tags;
       // scenes painted again from the small spell said yes to
       if (opts.redraw?.length && prev?.reel && tags && opts.confirm) {
@@ -212,8 +224,8 @@ export async function make(kind: AtelierKind, prompt: string, ctx: Ctx, prev?: W
       const songName = tags?.find((t) => t.group === 'source')?.ja ?? songMat?.title;
       if (!ctx.live) {
         // the review page: a stand-in job, then a canned storyboard moved in the card
-        const job = await api.demoJob({ seconds: DEMO_SECONDS.video!, failTimes: 0, pay: pay(own ? 'mvPictures' : 'mv') });
-        return { ...base, prompt: words, status: 'making', spell: tags, home, started: { job, what: 'video', words, extra: { still: art?.image ?? null, songTitle: songName, reel: tags ? demoReel(tags) : undefined } } };
+        const job = await api.demoJob({ seconds: DEMO_SECONDS.video!, failTimes: 0, pay: pay(own ? 'mvPictures' : 'mvCuts') });
+        return { ...base, prompt: words, status: 'making', spell: tags, home, started: { job, what: 'video', words, extra: { still: art?.image ?? null, songTitle: songName, reel: tags ? demoReel(tags) : undefined, cuts: !own } } };
       }
       const songId = params?.songId ?? songMat?.ref?.songId ?? ctx.lastSongId ?? (await api.savedSongs())[0]?.id;
       if (!songId) return { ...base, status: 'failed', note: VIDEO_LINES.noSong };
@@ -223,8 +235,14 @@ export async function make(kind: AtelierKind, prompt: string, ctx: Ctx, prev?: W
         const mediaId = m.ref?.mediaId ?? (await fetch(m.image!).then((x) => x.blob()).then((b) => api.uploadPhoto(b)).then((x) => x.id).catch(() => null));
         if (mediaId) await api.mvAddMaterial(mv.id, { mediaId, kind: 'photo' }).catch(() => undefined);
       }
-      const job = own && tags && opts.confirm ? await api.mvPictures(mv.id, { spell: tags, confirm: opts.confirm, from: 'atelier' }) : await api.mvStory(mv.id, words, 'atelier', paid);
-      return { ...base, prompt: words, status: 'making', ref: { mvId: mv.id }, spell: tags, home, started: { job, what: 'video', words } };
+      // M-D001: painted scenes are the アート魔法 first (the cuts, shown), then the ムービー魔法 (opts.move)
+      const job =
+        own && tags && opts.confirm
+          ? await api.mvPictures(mv.id, { spell: tags, confirm: opts.confirm, from: 'atelier' })
+          : tags && opts.confirm
+            ? await api.mvCuts(mv.id, { spell: tags, confirm: opts.confirm, from: 'atelier' })
+            : await api.mvStory(mv.id, words, 'atelier', paid);
+      return { ...base, prompt: words, status: 'making', ref: { mvId: mv.id }, spell: tags, home, started: { job, what: 'video', words, extra: { cuts: !own && !!(tags && opts.confirm) } } };
     }
     case 'radio':
       // a recorded show: the card records it (your songs + your voice), then it is kept
@@ -282,10 +300,18 @@ export async function finishJob(w: Watched, job: JobView, live = getApi().mode =
     const p = job.result?.mv;
     // R13: the video and what it is made of (its later words change how it moves, for free)
     const reel = p?.cut ? ({ ...p.cut, seconds: p.seconds ?? 30 } as VideoReel) : w.extra?.reel;
+    // M-D001: only the cuts are painted (the アート魔法): shown as they are, not kept as a video yet
+    const cutsOnly = p ? p.status === 'cuts' : !!w.extra?.cuts;
+    if (cutsOnly && reel) {
+      const title = `${p?.songTitle ?? w.extra?.songTitle ?? 'MV'}（MVのカット）`.slice(0, 40);
+      const out: Work = { ...base, title, reel, cuts: true, video: undefined, image: undefined, note: undefined, poster: reel.scenes[reel.order[0] ?? 0]?.url ?? null, ref: p ? { mvId: p.id } : c.ref, home: KIND_HOME_PLANET.video, settled: { job: job.id } };
+      patchTalkWork(w.talkId, out);
+      return out;
+    }
     made = p
-      ? { ...base, title: `${p.songTitle}（MV）`.slice(0, 40), text: p.note ?? undefined, video: p.videoUrl ?? undefined, poster: p.posterUrl, image: undefined, note: undefined, reel, ref: { backstageId: p.backstageId ?? undefined, mvId: p.id }, home: KIND_HOME_PLANET.video }
+      ? { ...base, cuts: undefined, title: `${p.songTitle}（MV）`.slice(0, 40), text: p.note ?? undefined, video: p.videoUrl ?? undefined, poster: p.posterUrl, image: undefined, note: undefined, reel, ref: { backstageId: p.backstageId ?? undefined, mvId: p.id }, home: KIND_HOME_PLANET.video }
       : reel
-        ? { ...base, title: `${w.extra?.songTitle ?? 'MV'}（MV）`.slice(0, 40), reel, poster: reel.scenes[reel.order[0] ?? 0]?.url ?? null, image: undefined, video: undefined, note: undefined, home: KIND_HOME_PLANET.video }
+        ? { ...base, title: `${w.extra?.songTitle ?? 'MV'}（MV）`.slice(0, 40), reel, cuts: undefined, poster: reel.scenes[reel.order[0] ?? 0]?.url ?? null, image: undefined, video: undefined, note: undefined, home: KIND_HOME_PLANET.video }
         : { ...base, title: `${w.extra?.songTitle ?? 'MV'}（MV・おためし）`.slice(0, 40), image: w.extra?.still ?? demoStickerArt(w.words.slice(0, 60)), note: 'おためしでは映像は作らず、場面の絵を置いています' };
   } else if (w.what === 'art') {
     // the review's stand-in picture, put into Bluena's Jupiter folder as the real one is

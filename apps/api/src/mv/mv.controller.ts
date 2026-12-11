@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
-import { AddMvMaterialBody, CreateMvBody, jstDay, MakeConfirm, MvEditBody, MvPicturesBody, MvRedrawBody, SpellTags, spellKey, spellPrompt, VIDEO_EDITS_PER_DAY, videoParams } from '@obolo/shared';
+import { AddMvMaterialBody, CreateMvBody, jstDay, MakeConfirm, MvCutsBody, MvEditBody, MvMoveBody, MvPicturesBody, MvRedrawBody, SpellTags, spellKey, spellPrompt, VIDEO_EDITS_PER_DAY, videoParams } from '@obolo/shared';
 import { apiError } from '../common/errors';
 import { HttpStatus } from '@nestjs/common';
 import { z } from 'zod';
@@ -96,6 +96,55 @@ export class MvController {
           ...(b.spell ? { tags: b.spell } : {}),
           ...(b.confirm ? { confirm: b.confirm, pay: 'mv' as const } : {}),
         }),
+    });
+  }
+
+  /**
+   * client 2026-12-11 (M-D001): アート魔法 — the MV's storyboard and every cut painted and kept (MAKE_COST.mvCuts, with
+   * the yes); nothing moves yet (the project waits in 'cuts' for the ムービー魔法)
+   */
+  @Post(':id/cuts')
+  @HttpCode(202)
+  async cuts(@UserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: unknown, @Req() req: Request) {
+    await rateLimit(this.kv, `mv-render:${userId}`, 6, 3600);
+    await this.mv.get(userId, id);
+    const b = parseBody(MvCutsBody, body);
+    if (videoParams(b.spell).purpose === 'pictures') throw apiError(HttpStatus.BAD_REQUEST, 'PICTURES', 'This spell moves your own pictures');
+    return startConfirmed({
+      ledger: this.ledger,
+      db: this.db,
+      kv: this.kv,
+      jobs: this.jobs,
+      userId,
+      kind: 'mvCuts',
+      refId: id,
+      confirm: b.confirm,
+      spell: spellKey('video', b.spell),
+      required: true,
+      create: () => this.jobs.create(userId, 'mv-story', { mvId: id, mood: spellPrompt('video', b.spell).slice(0, 200), origin: origin(req), from: b.from, step: 'cuts', tags: b.spell, confirm: b.confirm, pay: 'mvCuts' }),
+    });
+  }
+
+  /** M-D001: ムービー魔法 — the painted cuts moved (cut-outs, motion, light, lyrics, camera): nothing painted (mvPictures) */
+  @Post(':id/move')
+  @HttpCode(202)
+  async move(@UserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: unknown, @Req() req: Request) {
+    await rateLimit(this.kv, `mv-render:${userId}`, 6, 3600);
+    const p = await this.mv.get(userId, id);
+    if (p.status !== 'cuts' || !p.cut?.scenes?.length) throw apiError(HttpStatus.BAD_REQUEST, 'NO_CUTS', 'Paint the cuts first');
+    const b = parseBody(MvMoveBody, body);
+    return startConfirmed({
+      ledger: this.ledger,
+      db: this.db,
+      kv: this.kv,
+      jobs: this.jobs,
+      userId,
+      kind: 'mvPictures',
+      refId: id,
+      confirm: b.confirm,
+      spell: null,
+      required: true,
+      create: () => this.jobs.create(userId, 'mv-edit', { mvId: id, origin: origin(req), from: b.from, mode: 'move', confirm: b.confirm, pay: 'mvPictures' }),
     });
   }
 

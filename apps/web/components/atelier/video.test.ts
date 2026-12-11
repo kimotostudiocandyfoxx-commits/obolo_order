@@ -29,8 +29,8 @@ describe('R13: 映像 in the Moon chat (pictures that move)', () => {
     // a change that names another song moves the talisman
     expect(fixVideoSpell(view('MV'), '曲はネオンの帰り道にして').tags.filter((t) => t.group === 'source').map((t) => t.ja)).toEqual(['ネオンの帰り道']);
   });
-  it('the price: painted scenes 8, your own pictures moved 2, a scene painted again 2', () => {
-    expect(videoPrice(spellFrom('video', '夏の海'))).toBe(MAKE_COST.mv);
+  it('the price (M-D001): painted scenes are the アート魔法 cuts, your own pictures moved (the ムービー魔法) 2, a scene painted again 2', () => {
+    expect(videoPrice(spellFrom('video', '夏の海'))).toBe(MAKE_COST.mvCuts);
     expect(videoPrice(spellFrom('video', '自分の絵をつないで'))).toBe(MAKE_COST.mvPictures);
     expect(videoPrice(spellFrom('video', '夏の海'), [2])).toBe(MAKE_COST.mvRedraw);
   });

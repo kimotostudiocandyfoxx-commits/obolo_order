@@ -373,9 +373,11 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   const start = useCallback(
     async (kind: AtelierKind, prompt: string, prev?: Work, opts: MakeOpts = {}) => {
       // M-R497 / M-R498: no remake of a made work on the first trip (a free change of a video's motion included)
-      if (prev && oneShot && prev.status !== 'failed') return void say(ONE_SHOT_LINE);
+      // M-D001: the ムービー魔法 after the アート魔法's cuts is the second step of one making, not a remake
+      const moving = !!opts.move && !!prev?.cuts;
+      if (prev && oneShot && prev.status !== 'failed' && !moving) return void say(ONE_SHOT_LINE);
       setBusy(true);
-      if (story) {
+      if (story && !moving) {
         line(prev ? 'refine' : 'react');
         // M-R497: the four-button radio says its spell once 録音停止's 錬成陣 has turned (recorded)
         if (!(story.radio4 && kind === 'radio')) line('spell', prompt);
@@ -434,7 +436,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
    */
   const run = (kind: AtelierKind, prompt: string, prev?: Work, opts: MakeOpts = {}) => {
     // M-R497 / M-R498 (client 2026-12-11): the first trip makes each magic once — no remakes
-    if (prev && oneShot && prev.status !== 'failed') return void say(ONE_SHOT_LINE);
+    if (prev && oneShot && prev.status !== 'failed' && !(opts.move && prev.cuts)) return void say(ONE_SHOT_LINE);
     // story 2026-11-25: グッズ is asked in words (which kind, which art), then made at once
     if (kind === 'goods' && !opts.goods && !story) return void goodsStart(prompt);
     const cost = story?.test ? null : atelierMakeCost(kind, day, kind === 'game' && !!prev, manaPricesNow());
@@ -529,7 +531,7 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
       const tier: GameTier = opts.game?.tier === 'full' || before?.opts.game?.tier === 'full' ? 'full' : gameTierFor({ recast: !!prev, firstGame: !!template && !prev, template, said: plan0.words || said, tags: vv.tags, escalate: false });
       opts = { ...opts, game: { tier, ...(template ? { template } : {}) } };
     }
-    const price = prem ? prem.price : kind === 'video' ? videoPrice(vv.tags, opts.redraw, manaPricesNow()) : kind === 'game' ? (manaPricesNow()[gameMakeKind(!!prev, opts.game!.tier)] ?? cost.mana) : cost.mana;
+    const price = prem ? prem.price : kind === 'video' && opts.move ? manaPricesNow().mvPictures : kind === 'video' ? videoPrice(vv.tags, opts.redraw, manaPricesNow()) : kind === 'game' ? (manaPricesNow()[gameMakeKind(!!prev, opts.game!.tier)] ?? cost.mana) : cost.mana;
     // R13: the lyrics carry over a change of the style talismans; a fresh song gets them written for its style
     const plan: Plan = twoPart && before?.plan.lyrics ? { ...plan0, lyrics: before.plan.lyrics } : plan0;
     const id = uid();
@@ -923,6 +925,12 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
 
   /** what is said once a card is made */
   const afterMade = (w: Work, prompt: string) => {
+    // M-D001: the アート魔法 painted the MV's cuts — now its ムービー魔法, a small spell of its own (almost no mana)
+    if (w.kind === 'video' && w.cuts && w.status === 'ready') {
+      sayT(VIDEO_LINES.cutsDone);
+      void proposeRef.current('video', prompt, w, { move: true }, undefined, w.spell?.length ? { tags: w.spell, added: [], removed: [] } : undefined, { lead: [VIDEO_LINES.moveSpell] });
+      return;
+    }
     if (story) {
       // the card sings (a kororin), then the script's own words after it
       if (line('sing', w.text ?? prompt) && w.audio) void toggleAudio(w.audio).catch(() => undefined);
@@ -3079,7 +3087,8 @@ function PicRow({ pics }: { pics: NonNullable<Extract<Msg, { who: 'bati' }>['pic
 /** 〔次へ〕 once something was made (or could not be), or 〔今は飛ばさない〕 on the fly choice */
 function StoryButton({ story, msgs, busy }: { story: StoryMode; msgs: Msg[]; busy: boolean }) {
   // anything on the table counts (a show not recorded yet too: no mic must not stop the day)
-  const works = msgs.flatMap((m) => (m.who === 'work' && m.work.status !== 'making' ? [m.work] : []));
+  // M-D001: an MV's cuts alone (the ムービー魔法 not cast yet) are not the work the day waits for
+  const works = msgs.flatMap((m) => (m.who === 'work' && m.work.status !== 'making' && !m.work.cuts ? [m.work] : []));
   const fly = story.mode === 'fly';
   const ok = fly || works.length > 0;
   // M-R352: a made work is always sent somewhere (no 〔今は飛ばさない〕): the cards' three buttons go on

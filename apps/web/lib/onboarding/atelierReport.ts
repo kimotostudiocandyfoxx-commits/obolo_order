@@ -20,7 +20,8 @@ export const FEAT_SONG_KEY = 'f_d06_song_id';
 export const FEAT_READY_KEY = 'f_d06_feat_ready';
 
 export function readyOf(kind: string, works: readonly Work[]): Work | undefined {
-  return works.find((w) => w.kind === kind && w.status === 'ready');
+  // M-D001: an MV's cuts (the アート魔法's step, before its ムービー魔法) are not the MV yet
+  return works.find((w) => w.kind === kind && w.status === 'ready' && !w.cuts);
 }
 
 const madeFrom = (w: Work, kind: string) => (w.materials ?? []).some((m) => m.kind === kind);

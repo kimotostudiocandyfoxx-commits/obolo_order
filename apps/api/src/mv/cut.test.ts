@@ -96,11 +96,18 @@ async function sources(dir: string): Promise<string[]> {
   return out;
 }
 
+/**
+ * the one exception, by the client's decision (2026-12-11, M-D001): the 半月編's 中級ムービー魔法 turns ONE painted cut
+ * into a few seconds of real film on Runware's cheap image-to-video — only in this file; every other ムービー魔法 stays
+ * pictures that move
+ */
+const ALLOWED = [/[\\/]half[\\/]half-motion\.ts$/];
+
 describe('R13: no video-generation model in the user path', () => {
-  it('nothing the API or the app runs names one (dev-only art scripts under scripts/ are not deployed)', async () => {
+  it('nothing the API or the app runs names one (dev-only art scripts under scripts/ are not deployed; M-D001: half-motion.ts only)', async () => {
     const roots = ['src', '../web/lib', '../web/components', '../web/app', '../../packages/shared/src', '../../packages/ai/src'];
     const hits: string[] = [];
-    for (const r of roots) for (const f of await sources(join(__dirname, '..', '..', r))) for (const [i, l] of (await readFile(f, 'utf8')).split('\n').entries()) if ((VIDEO_MODEL.test(l) || SORA_MODEL.test(l)) && !COMMENT.test(l)) hits.push(`${f}:${i + 1}: ${l.trim().slice(0, 120)}`);
+    for (const r of roots) for (const f of (await sources(join(__dirname, '..', '..', r))).filter((x) => !ALLOWED.some((re) => re.test(x)))) for (const [i, l] of (await readFile(f, 'utf8')).split('\n').entries()) if ((VIDEO_MODEL.test(l) || SORA_MODEL.test(l)) && !COMMENT.test(l)) hits.push(`${f}:${i + 1}: ${l.trim().slice(0, 120)}`);
     expect(hits).toEqual([]);
   }, 60_000); // it reads every source file of the API and the app: slow on a busy machine
 

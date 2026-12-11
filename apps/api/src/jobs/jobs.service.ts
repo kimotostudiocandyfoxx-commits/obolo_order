@@ -21,9 +21,9 @@ type Inputs = {
   /** R16: `confirm` = the yes a Moon atelier song was charged with (its mana goes back when it fails for good) */
   song: { body: FullSongBody; origin: string; confirm?: MakeConfirm };
   /** R13: `tags` = the video's spell; `confirm` + `pay` = the yes it was charged with (the mana goes back when it fails for good) */
-  'mv-story': { mvId: string; mood: string; origin: string; from?: 'atelier'; tags?: SpellTag[]; confirm?: MakeConfirm; pay?: MakeKind; /** 半月編: the tutorial's once-key it was made under (given back with the mana on a failure) */ half?: HalfTrial };
+  'mv-story': { mvId: string; mood: string; origin: string; from?: 'atelier'; /** M-D001: 'cuts' = only the アート魔法 (the cuts painted) */ step?: 'cuts'; tags?: SpellTag[]; confirm?: MakeConfirm; pay?: MakeKind; /** 半月編: the tutorial's once-key it was made under (given back with the mana on a failure) */ half?: HalfTrial };
   /** R13: a video of the member's own pictures, a free re-render (edit), or scenes painted again (redraw) */
-  'mv-edit': { mvId: string; origin: string; from?: 'atelier'; mode: 'pictures' | 'edit' | 'redraw' | 'half'; tags?: SpellTag[]; edit?: MvEditBody; scenes?: number[]; /** 半月編 H2: the 中級 cuts' angles (mode 'half') */ angles?: HalfAngle[]; confirm?: MakeConfirm; pay?: MakeKind; /** 半月編: the tutorial's once-key (given back on a failure) */ half?: HalfTrial };
+  'mv-edit': { mvId: string; origin: string; from?: 'atelier'; mode: 'pictures' | 'edit' | 'redraw' | 'half' | 'move' | 'animate'; tags?: SpellTag[]; edit?: MvEditBody; scenes?: number[]; /** 半月編 H2: the 中級 cuts' angles (mode 'half') */ angles?: HalfAngle[]; confirm?: MakeConfirm; pay?: MakeKind; /** 半月編: the tutorial's once-key (given back on a failure) */ half?: HalfTrial };
   'mv-lyrics': { mvId: string; origin: string };
   /** M-R253: the review page's stand-in (it only waits) */
   demo: DemoJobBody;
@@ -292,12 +292,15 @@ export class JobsService implements OnModuleInit {
       case 'mv-story': {
         const input = row.inputJson as unknown as Inputs['mv-story'];
         await this.stage(row.id, 'painting');
+        if (input.step === 'cuts') return { mv: await this.mv.cuts(row.userId, input.mvId, input.origin, input.mood, input.tags) };
         return { mv: await this.mv.story(row.userId, input.mvId, input.origin, input.mood, input.tags) };
       }
       case 'mv-edit': {
         const input = row.inputJson as unknown as Inputs['mv-edit'];
         await this.stage(row.id, input.mode === 'redraw' || input.mode === 'half' ? 'painting' : 'moving');
         if (input.mode === 'half') return { mv: await this.mv.halfRedraw(row.userId, input.mvId, input.origin, { scenes: input.scenes ?? [], angles: input.angles ?? [] }) };
+        if (input.mode === 'animate') return { mv: await this.mv.halfAnimate(row.userId, input.mvId, input.origin, input.scenes?.[0] ?? 0) };
+        if (input.mode === 'move') return { mv: await this.mv.move(row.userId, input.mvId, input.origin) };
         if (input.mode === 'pictures') return { mv: await this.mv.pictures(row.userId, input.mvId, input.origin, input.tags ?? []) };
         if (input.mode === 'redraw') return { mv: await this.mv.redraw(row.userId, input.mvId, input.origin, { scenes: input.scenes ?? [], spell: input.tags ?? [] }) };
         return { mv: await this.mv.edit(row.userId, input.mvId, input.origin, input.edit!) };

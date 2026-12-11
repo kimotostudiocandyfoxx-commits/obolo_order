@@ -1180,6 +1180,10 @@ export class DemoApi implements Api {
     await sleep(700);
     return this.halfDone(this.halfMv(body.scenes));
   }
+  async halfAnimate(_mvId: string, body: { scene: number }) {
+    await sleep(900);
+    return this.halfDone(this.halfMv([body.scene]));
+  }
   async halfBook(body: { side: 'before' | 'after'; said: string }) {
     await sleep(900);
     const pics = ['arr-neptune', 'arr-pluto'];
@@ -3261,6 +3265,12 @@ export class DemoApi implements Api {
     throw new ApiError(501, 'DEMO', 'demo');
   }
   // R13: the review page's video is made by the stand-in job (canned frames moved in the card: makers.ts)
+  async mvCuts(): Promise<never> {
+    throw new ApiError(501, 'DEMO', 'demo');
+  }
+  async mvMove(): Promise<never> {
+    throw new ApiError(501, 'DEMO', 'demo');
+  }
   async mvPictures(): Promise<never> {
     throw new ApiError(501, 'DEMO', 'demo');
   }
