@@ -160,7 +160,14 @@ function level(file: string): boolean {
 }
 const seconds = (file: string) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).toString().trim());
 
-async function gemini(model: string, s: Spec, brief: string, act: string | undefined, text: string, out: string) {
+/**
+ * client 2026-12-11: Runware's Gemini Flash TTS against the older Google Pro TTS takes, median speaking rate over each
+ * speaker's lines (silence trimmed): OBOLON 4.84 vs 4.65 chars/s → 0.96 so he does not speed up mid-story; MONBAN,
+ * たこ焼きブラザー/シスター came out no faster (left at 1). Only the Runware path is matched.
+ */
+const RUNWARE_TEMPO_BY_WHO: Record<string, number> = { OBOLON: 0.96 };
+const RUNWARE_TEMPO: Record<string, number> = {};
+async function gemini(model: string, s: Spec, brief: string, act: string | undefined, text: string, out: string, who = '') {
   const prompt = storyVoicePrompt(s.brief ?? brief, act, text);
   // client 2026-12-11: Runware first — the same prebuilt voice and style brief, then the same finish (pitch / echo / growl / tempo / slow)
   if (RW) {
@@ -172,7 +179,8 @@ async function gemini(model: string, s: Spec, brief: string, act: string | undef
         const raw = `${out}.rw.mp3`;
         mkdirSync(join(out, '..'), { recursive: true });
         writeFileSync(raw, got.data);
-        finish(raw, [], s, out);
+        const rt = RUNWARE_TEMPO[s.voice ?? ''] ?? RUNWARE_TEMPO_BY_WHO[who.replace(/:.*$/, '')] ?? 1;
+        finish(raw, [], rt === 1 ? s : { ...s, tempo: (s.tempo ?? 1) * rt }, out);
         rmSync(raw);
         return;
       } catch (e) {
@@ -383,7 +391,7 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
     if (s.fish) {
       await fishModel(s, name, names);
       await fishSpeak(s, text, out);
-    } else await gemini(tts, s, brief, act, text, out);
+    } else await gemini(tts, s, brief, act, text, out, name);
   };
 
   // --- auditions --- (not in a run limited to listed lines)
