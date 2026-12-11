@@ -236,7 +236,13 @@ export type Step =
    * (M-FAST-S003, M-R475–M-R477) — saved as 'fizzle'. Two misses → the circle draws itself (RenseiCircle's assist).
    * Until WP1's RenseiCircle lands, the player casts at once (saves 'cast' / 'fizzle') so the days stay playable.
    */
-  | { t: 'cast'; key: string; magic: string; cancel?: string; fizzle?: boolean }
+  | { t: 'cast'; key: string; magic: string; cancel?: string; fizzle?: boolean; /** 半月編 (P06 note 8): the 中級 circle shines silver */ tone?: 'silver' }
+  /**
+   * 半月編 H2 (P06, M-R494 / M-R502): a 中級 making of the tutorial (components/half/HalfMake): the art (HALF-S003), the
+   * movie and its one or two cuts (HALF-S005), the book (HALF-S007) — each made once, charged as usual (the server's
+   * HalfMakeService); 'learn' tells the server the magic is learned (POST /me/half/learned/:n). Results go to answers.
+   */
+  | { t: 'halfmake'; what: 'art' | 'movie' | 'cutpick' | 'cutangle' | 'cuts' | 'bookbase' | 'book' | 'bookpick' | 'bookpage' | 'learn'; n?: number }
   /**
    * Story plan WP0 → WP5 (M-R473): a long piece of music the client supplies, started here and left playing under the
    * story (the voices duck it) for up to `s` seconds or until a later 'track' with src null. A missing file is silent.
@@ -589,6 +595,8 @@ export interface StoryVars {
   /** 半月編 (P06): the second companion's name ({bati2}) and its egg (winter / summer: its manner, shared bati2Line) */
   bati2?: string;
   bati2Tone?: import('@obolo/shared').Bati2Tone;
+  /** its picture (one of the member's own files: the 中級 art's second reference, HALF-S003) */
+  bati2Image?: string;
   /** M-R217: the newborn {bati}'s card */
   batiCard?: import('@obolo/shared').BatiCard;
   look?: string;

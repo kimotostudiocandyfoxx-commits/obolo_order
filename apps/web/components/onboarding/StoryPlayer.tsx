@@ -114,6 +114,7 @@ import {
 } from './StoryExtras';
 import { ownBack } from '@/lib/talk/ownBack';
 import { RenseiCircle } from '@/components/spell/RenseiCircle';
+import { HalfMake } from '@/components/half/HalfMake';
 
 /**
  * Full-screen story player used by the invite-only onboarding.
@@ -643,6 +644,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         if (s.t === 'label') n++;
         // story plan WP1 (M-R454): the 錬成陣 — the member draws the circle (RenseiCircle below)
         else if (s.t === 'cast') {
+          setI(n);
+          return;
+        }
+        // 半月編 H2: a 中級 making (HalfMake below) — it saves its results and goes on by itself
+        else if (s.t === 'halfmake') {
           setI(n);
           return;
         }
@@ -2152,10 +2158,24 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           <GoldenPage big />
         </div>
       )}
+      {started && step?.t === 'halfmake' && (
+        <HalfMake
+          key={i}
+          what={step.what}
+          n={step.n}
+          answers={answers}
+          vars={v}
+          onDone={(saved) => {
+            for (const [k, x] of Object.entries(saved)) remember(k, x);
+            run(iRef.current + 1);
+          }}
+        />
+      )}
       {started && step?.t === 'cast' && (
         <RenseiCircle
           key={i}
           fizzle={step.fizzle}
+          tone={step.tone ?? 'gold'}
           onCancel={
             step.cancel
               ? () => {

@@ -219,7 +219,7 @@ import {
   wordsAndLinks,
   onFirstTrip,
 } from '@obolo/shared';
-import { findOrderPass, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
+import { findOrderPass, VIDEO_DEFAULTS, type MvProjectView, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import { applyVoiceFixes, fixRules, mergeFixPairs, type VoiceFixAiBody, type VoiceFixAiResult, type VoiceFixPair } from '@obolo/shared';
 import { afterLearning, canLearnHalf, halfState } from '@obolo/shared';
@@ -1131,6 +1131,36 @@ export class DemoApi implements Api {
   async halfSkipWait() {
     this.halfRow = { ...this.halfRow, halfNextAt: null };
     return this.halfView();
+  }
+  // 半月編 H2: the demo paints nothing — story stills stand in (the MV studio needs the server: a still-only MV)
+  private halfMv(changed: number[] = []): MvProjectView {
+    const pics = ['arr-jupiter-canopy', 'arr-mars-city', 'arr-mercury-sea', 'arr-neptune', 'arr-pluto'];
+    return { id: 'demo-half-mv', songId: 'demo-song', songTitle: '中級の曲', status: 'done', materials: [], videoUrl: null, lyricsVideoUrl: null, posterUrl: `/onboarding/s/${pics[0]}.jpg`, hasLyrics: false, note: null, backstageId: null, seconds: 20, cut: { params: VIDEO_DEFAULTS, order: pics.map((_, k) => k), scenes: pics.map((p, k) => ({ url: `/onboarding/s/${changed.includes(k) ? 'arr-uranus' : p}.jpg`, tags: p.replace('arr-', '').replace('-', ' '), dur: 4 })) } };
+  }
+  private halfDone(mv: MvProjectView): JobView {
+    const at = new Date().toISOString();
+    return { id: `demo-half-${Date.now()}`, kind: 'mv-edit', status: 'done', stage: 'waiting', result: { mv }, errorCode: null, error: null, createdAt: at, etaAt: at, startedAt: at, attempts: 1, late: false, retrying: false } as JobView;
+  }
+  async halfArt(body: { place: string; angle: 'low' | 'aerial' | 'wide' }) {
+    await sleep(900);
+    return { url: '/onboarding/s/arr-jupiter-canopy.jpg', place: body.place, angle: body.angle };
+  }
+  async halfMovie() {
+    await sleep(700);
+    return { mvId: 'demo-half-mv', job: this.halfDone(this.halfMv()) };
+  }
+  async halfCuts(_mvId: string, body: { scenes: number[] }) {
+    await sleep(700);
+    return this.halfDone(this.halfMv(body.scenes));
+  }
+  async halfBook(body: { side: 'before' | 'after'; said: string }) {
+    await sleep(900);
+    const pics = ['arr-neptune', 'arr-pluto'];
+    return { pages: pics.map((p, i) => ({ kind: 'manga' as const, image: `/onboarding/s/${p}.jpg`, caption: i === 0 ? body.said.slice(0, 30) : undefined, bubbles: [{ who: (i ? 'bati2' : 'me') as 'me' | 'bati2', text: i ? 'つづく。' : body.side === 'before' ? 'はじまりは、ここから。' : 'まだ、終わらない！' }], sfx: i ? 'キラッ' : 'ドン', prompt: p })) };
+  }
+  async halfBookPage() {
+    await sleep(700);
+    return { url: '/onboarding/s/arr-uranus.jpg' };
   }
 
   async registerVoice(body: { slot: 'self' | 'bati' | 'kororin' }) {

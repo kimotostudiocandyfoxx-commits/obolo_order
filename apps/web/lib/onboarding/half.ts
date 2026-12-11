@@ -1,4 +1,5 @@
 import type { HalfScene } from '@obolo/shared';
+import { HALF_S003, HALF_S005, HALF_S007 } from './halfMagics';
 import type { Step } from './script';
 
 /**
@@ -9,7 +10,12 @@ import type { Step } from './script';
  * its scene here, story-sync checks that scene's lines word for word like the first trip's days (and counts them).
  * Each package adds only its own scenes (append only).
  */
-export const HALF_STORIES: Partial<Record<HalfScene, Step[]>> = {};
+export const HALF_STORIES: Partial<Record<HalfScene, Step[]>> = {
+  // H2: the 中級 art, movie and book (lib/onboarding/halfMagics.ts)
+  'HALF-S003': HALF_S003,
+  'HALF-S005': HALF_S005,
+  'HALF-S007': HALF_S007,
+};
 
 /** the scenes built so far (story-sync checks these; the rest are pending) */
 export const halfBuilt = (): HalfScene[] => Object.keys(HALF_STORIES) as HalfScene[];
