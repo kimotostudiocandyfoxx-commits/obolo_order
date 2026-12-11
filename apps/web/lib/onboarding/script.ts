@@ -7,7 +7,7 @@
  */
 import type { MotionId } from './media';
 import { batiLine } from './batiLine';
-import { isRealInviterName, NO_INVITER_NAME } from '@obolo/shared';
+import { bati2Line, isRealInviterName, NO_INVITER_NAME } from '@obolo/shared';
 
 export type Speaker =
   | 'MONBAN'
@@ -29,6 +29,8 @@ export type Speaker =
   | 'ハットG'
   | 'ボスG'
   | 'バティ'
+  /** 半月編 (P06): the second companion {bati2} — the script's speaker 「{bati2}」; its name plate is its own name */
+  | 'バティ2'
   | 'うんちピンポンくん'
   | 'コロリン'
   /** Pluto's resident since M-R341 (Uranus's before: M-R195, the client's own design) */
@@ -584,6 +586,9 @@ export interface StoryVars {
   batiFood?: string;
   /** M-R215/M-R216: how this {bati} talks ({bati} lines are said in its manner; the script's words are the 元気な子's) */
   batiSpeech?: import('./batiLine').BatiLineVoice;
+  /** 半月編 (P06): the second companion's name ({bati2}) and its egg (winter / summer: its manner, shared bati2Line) */
+  bati2?: string;
+  bati2Tone?: import('@obolo/shared').Bati2Tone;
   /** M-R217: the newborn {bati}'s card */
   batiCard?: import('@obolo/shared').BatiCard;
   look?: string;
@@ -629,6 +634,7 @@ export function fill(text: string, v: StoryVars): string {
     .replaceAll('{me}', v.neo || v.name || '…')
     // M-R350 (client 2026-11-29): no NEO name is asked any more — {neo} is the name told on day 1 unless one was set
     .replaceAll('{neo}', v.neo || v.name || '…')
+    .replaceAll('{bati2}', v.bati2 || '相方')
     .replaceAll('{bati}', v.bati || 'バティ')
     .replaceAll('{food}', v.batiFood || '…')
     .replaceAll('{age}', v.age || '…')
@@ -641,12 +647,13 @@ export function fill(text: string, v: StoryVars): string {
  * script and the sync check keep the words as written), then the names filled in.
  */
 export function sayText(who: Speaker, text: string, v: StoryVars): string {
-  return fill(who === 'バティ' ? batiLine(text, v.batiSpeech) : text, v);
+  return fill(who === 'バティ' ? batiLine(text, v.batiSpeech) : who === 'バティ2' ? bati2Line(text, v.bati2Tone) : text, v);
 }
 
 /** The name shown on a line: the Bati's own name, KIMORIN⭐︎ after his naming. */
 export function speakerName(who: Speaker, v: StoryVars): string {
   if (who === 'バティ') return v.bati || 'バティ';
+  if (who === 'バティ2') return v.bati2 || '相方';
   if (who === 'KIMORIN' && v.kimorinStar) return 'KIMORIN⭐︎';
   if (who === '{inviter}') return inviterShown(v); // M-R407: MIKIE⭐︎DRILL
   if (who.includes('・')) return who.split('・').map((w) => (w === 'KIMORIN' && v.kimorinStar ? 'KIMORIN⭐︎' : w)).join('・');
