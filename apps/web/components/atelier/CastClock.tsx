@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { clockFace, clockOrder, ringDash, type ClockFace, type ClockJob } from '@/lib/atelier/castClock';
+import { clockFace, clockOrder, ringDash, type ClockFace } from '@/lib/atelier/castClock';
 import { jobView, onJobs } from '@/lib/atelier/jobs';
 import { clockSize, kindTouch } from '@/lib/atelier/waitShow';
 import type { AtelierKind } from '@/lib/atelier/unlock';
@@ -21,9 +21,7 @@ import type { Msg, Work } from './work';
  * with reduced motion (the numerals still change once a second); everything pauses while the tab is hidden.
  */
 
-/** `job`: a wait that is not a job (client 2026-12-11: the 半月編's 88 minutes — components/half/HalfClock) gives its time itself */
-export type CastEntry = { id: string; kind: AtelierKind; jobId: string; long: boolean; job?: ClockJob };
-const entryJob = (e: CastEntry): ClockJob | undefined => e.job ?? jobView(e.jobId);
+export type CastEntry = { id: string; kind: AtelierKind; jobId: string; long: boolean };
 export type CastPalette = { ring: string; glow: string; accent: string; disc: string; num: string };
 
 /** the five talisman looks' light (D 光符 cyan, B 天符 gold on indigo, C ルーン violet and parchment, A 霊符 vermilion, E 呪符 red on black) */
@@ -120,7 +118,7 @@ export function useCastWait(msgs: Msg[], reduced: boolean) {
     const t = setInterval(() => setTick(Date.now()), 2000);
     return () => clearInterval(t);
   }, [entries.length, hidden]);
-  const leadJob = lead ? entryJob(lead) : undefined;
+  const leadJob = lead ? jobView(lead.jobId) : undefined;
   const leadFace = lead ? clockFace(leadJob, tick, lead.long) : null;
   const since = leadJob ? Date.parse(leadJob.startedAt ?? leadJob.createdAt) : tick;
   return { active: entries.length > 0, showing: active, stage, palette: lead ? castPalette(lead.kind) : undefined, rise, hidden, lead: lead ? { id: lead.id, kind: lead.kind, fill: leadFace?.fill ?? 0, elapsed: Math.max(0, tick - since) } : null };
@@ -333,7 +331,7 @@ function Astrolabe({ f, pal, reduced, look, kind, size }: { f: ClockFace; pal: C
 /** a small sigil for another work being made: its kind, its own thin ring */
 function Sigil({ e, now, size }: { e: CastEntry; now: number; size: number }) {
   const pal = castPalette(e.kind);
-  const f = clockFace(entryJob(e), now, e.long);
+  const f = clockFace(jobView(e.jobId), now, e.long);
   const dash = ringDash(f.fill, 42);
   const g = `rgba(${pal.glow},`;
   return (
@@ -351,10 +349,10 @@ function Sigil({ e, now, size }: { e: CastEntry; now: number; size: number }) {
   );
 }
 
-export function CastClock({ list, ending, reduced, hidden, cx, cy, size, label = 'つくっているよ' }: { list: CastEntry[]; ending: Ending | null; reduced: boolean; hidden: boolean; cx: number; cy: number; size: number; label?: string }) {
+export function CastClock({ list, ending, reduced, hidden, cx, cy, size }: { list: CastEntry[]; ending: Ending | null; reduced: boolean; hidden: boolean; cx: number; cy: number; size: number }) {
   const now = useNow(hidden);
   const ordered = useMemo(() => {
-    const xs = list.map((e) => ({ e, job: entryJob(e) }));
+    const xs = list.map((e) => ({ e, job: jobView(e.jobId) }));
     // the one finishing leads while it collapses; otherwise the soonest to finish
     return ending ? xs : clockOrder(xs, now);
   }, [list, ending, now]);
@@ -371,7 +369,7 @@ export function CastClock({ list, ending, reduced, hidden, cx, cy, size, label =
   const orbit = size * 0.66;
   const g = `rgba(${pal.glow},`;
   return (
-    <div className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate3d(${cx}px, ${cy}px, 0)` }} data-cast-clock={look} data-cast-state={ending ? (ending.done ? 'burst' : 'fade') : f.overdue ? 'overdue' : 'counting'} data-cast-paused={hidden ? '' : undefined} aria-label={f.numerals ? `${label}　${f.numerals}` : label} role="timer">
+    <div className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate3d(${cx}px, ${cy}px, 0)` }} data-cast-clock={look} data-cast-state={ending ? (ending.done ? 'burst' : 'fade') : f.overdue ? 'overdue' : 'counting'} data-cast-paused={hidden ? '' : undefined} aria-label={f.numerals ? `つくっているよ　${f.numerals}` : 'つくっているよ'} role="timer">
       <style>{CSS}</style>
       <div
         key={main.id}

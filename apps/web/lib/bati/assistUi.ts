@@ -71,6 +71,31 @@ export function screenChips(planet: AssistPlanet | null, viewing: boolean): stri
   ].slice(0, 5);
 }
 
+/**
+ * 半月編 (HALF-S001, client 2026-12-11): 「〔相方を入れかえる〕で、いつでも替えられます」 — the latest app has no Bati room any more
+ * (the Moon's バティ tab + the corner {bati}), so the swap is a request to {bati}: the chip shows once a second partner
+ * is born, and 「相方を入れかえて」「〇〇に交代」 switch to it (the existing POST /me/bati/switch)
+ */
+export const PARTNER_SWAP_CHIP = '相方を入れかえる';
+type Partner = { id: string; name: string | null; imageUrl: string | null; active: boolean };
+const SWAP_WORDS = /(相方|あいかた).*(入れか|いれか|入れ替|交代|こうたい|替え|かえて|かえたい|チェンジ|ちぇんじ)|(相方|あいかた|バティ|ばてぃ)(を|の)?(交代|こうたい|入れか|いれか|入れ替|チェンジ)/u;
+export function bornPartners(batis: readonly Partner[] | null | undefined): Partner[] {
+  return (batis ?? []).filter((b) => !!b.imageUrl && !!b.name);
+}
+export function partnerSwap(text: string, batis: readonly Partner[] | null | undefined): { to: Partner; say: string } | null {
+  const t = text.normalize('NFKC').replace(/[\s、。！!？?]/g, '');
+  const born = bornPartners(batis);
+  if (born.length < 2) return null;
+  // a partner named in the request (「ルカに交代」) — else the next one after the active
+  const named = born.find((b) => b.name && t.includes(b.name.normalize('NFKC')) && !b.active);
+  if (!named && !SWAP_WORDS.test(t)) return null;
+  if (named && !/(交代|こうたい|入れか|いれか|入れ替|かえ|替え|チェンジ|ちぇんじ|話したい|はなしたい)/u.test(t)) return null;
+  const i = Math.max(0, born.findIndex((b) => b.active));
+  const to = named ?? born[(i + 1) % born.length];
+  if (to.active) return null;
+  return { to, say: `${to.name}に交代するね！` };
+}
+
 /** the planet's name for the bar's placeholder */
 export const placeholderOf = (planet: AssistPlanet | null) => (planet ? `${PLANET_JA[planet]}で、どこに行く？` : 'どこに行く？');
 
