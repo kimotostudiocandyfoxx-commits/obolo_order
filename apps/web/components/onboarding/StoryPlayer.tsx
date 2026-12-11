@@ -12,7 +12,7 @@ import { viewsOf } from '@/lib/story/views';
 import { Bgm } from '@/lib/onboarding/bgm';
 import { MIC_BUSY_EVENT } from '@/lib/onboarding/audio';
 import { DualVideo, LOOP_XFADE, type LoopMode } from '@/lib/onboarding/dualVideo';
-import { hasKanji, nameCharsOk, nameWithReadingOk, neoForm, talkPlain } from '@obolo/shared';
+import { HALF_MAGIC_JA, HALF_MAGICS, hasKanji, nameCharsOk, nameWithReadingOk, neoForm, talkPlain } from '@obolo/shared';
 import { eggSvg } from '@/lib/look';
 import { EggStep, HatchStep, type HatchResult } from './BatiSteps';
 import { EclipsePay, type OrderApi } from './EclipsePay';
@@ -25,7 +25,7 @@ import { StorySaturnHome } from './StorySaturnHome';
 import { VOICE_SEED_MIC_OFF, VoiceSeed } from '@/components/story/VoiceSeed';
 import { VOICE_SEED } from '@/lib/onboarding/voiceSeed';
 import { Warp } from '@/components/player/stage';
-import { goldenAt, homeStageAt, layerAt } from '@/lib/onboarding/storyLayers';
+import { goldenAt, goldenHalfAt, homeStageAt, layerAt, moonGemAt, silverBookAt } from '@/lib/onboarding/storyLayers';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '@/lib/planetHomes';
 import { getApi } from '@/lib/api';
 import { neoRecord, takoyakiRecord, TAKOYAKI_BACKDROP } from '@/lib/planetHome/storyHomes';
@@ -36,7 +36,8 @@ import { EggVoiceStep } from './EggVoiceStep';
 import { isDemoMode } from '@/lib/onboarding/demoMode';
 import { BatiCardStep } from '@/components/bati/BatiCard';
 import { keepWordSpell } from '@/lib/spellKeep';
-import { GoldenPage, SPELLBOOK_INTRO_MS, SpellBookIntro, SpellBookStep, type SpellBookIntroPhase } from '@/components/bati/SpellBook';
+import { GoldenPage, SilverPages, SPELLBOOK_INTRO_MS, SpellBookIntro, SpellBookStep, type SpellBookIntroPhase } from '@/components/bati/SpellBook';
+import { MoonPhaseGem } from '@/components/half/MoonPhaseGem';
 import { BatiRoleStep, NewBatiStep } from '@/components/bati/NewBatiSteps';
 import { batiLine, batiLineVaried } from '@/lib/onboarding/batiLine';
 import { eggOf } from '@/lib/onboarding/egg';
@@ -675,7 +676,9 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         else if (s.t === 'golden') {
           setGolden(s.open);
           n++;
-        } else if (s.t === 'set') {
+        }
+        // 半月編 HALF-S010 (H6): the moon gem fills / the silver pages open — drawn from the steps (moonGemAt, silverBookAt), so a resume finds them too
+        else if (s.t === 'moongem' || s.t === 'silverbook') n++; else if (s.t === 'set') {
           remember(s.key, s.value);
           n++;
         } else if (s.t === 'feat') {
@@ -2155,7 +2158,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       )}
       {started && (golden || goldenAt(steps, i)) && (
         <div className="pointer-events-none absolute inset-x-0 top-[12%] z-[35] flex justify-center" data-testid="story-golden-page">
-          <GoldenPage big />
+          <GoldenPage big half={goldenHalfAt(steps, i)} />
         </div>
       )}
       {started && step?.t === 'halfmake' && (
@@ -2171,6 +2174,19 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           }}
         />
       )}
+      {started && silverBookAt(steps, i) && !goldenAt(steps, i) && (
+        <div className="pointer-events-none absolute inset-x-0 top-[14%] z-[35] flex justify-center" data-testid="story-silver-pages">
+          <SilverPages magics={HALF_MAGICS.map((m) => HALF_MAGIC_JA[m])} />
+        </div>
+      )}
+      {started && (() => {
+        const g = moonGemAt(steps, i);
+        return g ? (
+          <div className="pointer-events-none absolute inset-x-0 top-[10%] z-[34] flex justify-center" data-testid="story-moon-gem">
+            <MoonPhaseGem key={`${g.from}-${g.to}`} phase={g.to} from={g.from} size={92} label />
+          </div>
+        ) : null;
+      })()}
       {started && step?.t === 'cast' && (
         <RenseiCircle
           key={i}

@@ -1,5 +1,6 @@
 import type { HalfScene } from '@obolo/shared';
 import { HALF_S003, HALF_S005, HALF_S007 } from './halfMagics';
+import { HALF_CLOCK_FIRST, HALF_S010 } from './halfEnd';
 import type { Step } from './script';
 
 /**
@@ -15,6 +16,9 @@ export const HALF_STORIES: Partial<Record<HalfScene, Step[]>> = {
   'HALF-S003': HALF_S003,
   'HALF-S005': HALF_S005,
   'HALF-S007': HALF_S007,
+  // H6: ハーフムーンになった, and the clock's first words
+  'HALF-S010': HALF_S010,
+  'HALF-CLOCK': HALF_CLOCK_FIRST,
 };
 
 /** the scenes built so far (story-sync checks these; the rest are pending) */

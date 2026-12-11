@@ -121,6 +121,7 @@ import { VoiceFixController } from './users/voice-fix.controller';
 import { HalfController } from './half/half.controller';
 import { HalfMakeController } from './half/half-make.controller';
 import { HalfMakeService } from './half/half-make.service';
+import { HalfNotifyService } from './half/half-notify.service';
 import { HalfService } from './half/half.service';
 import { VoiceFixService } from './users/voice-fix.service';
 import { AccountController } from './users/account.controller';
@@ -217,6 +218,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     VoiceFixService,
     HalfService,
     HalfMakeService,
+    HalfNotifyService,
     TesterService,
     LedgerService,
     ManaCheckService,
