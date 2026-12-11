@@ -9,7 +9,7 @@ import { VenusDj } from '@/components/dj/VenusDj';
 import { MercuryWorld } from '@/components/mercury/MercuryWorld';
 import { KororinWorld } from '@/components/saturn/KororinWorld';
 import { DemoDay, previewMade } from '@/components/onboarding/DemoDay';
-import { neoForm, JOURNEY_PAYMENT, NO_INVITER_NAME } from '@obolo/shared';
+import { neoForm, JOURNEY_PAYMENT, NO_INVITER_NAME, journeyStraightOn, nextJourneyDay } from '@obolo/shared';
 import { getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { demoBati } from '@/lib/look';
@@ -135,7 +135,11 @@ function PreviewPlay() {
   const thru = Number(q.get('thru') ?? 0);
   // every day that has a next one ends on the countdown (client 2026-10-29: also from day 2 to day 3); thru=N stops at day N
   const upTo = thru || 99;
-  const nextDay = !afterN && !firstVisit && upTo > day && STORIES[day + 1] ? `/kakunin-5798f28713/play?day=${day + 1}${thru ? `&thru=${thru}` : ''}` : null;
+  // the skipped days (9, 10) are passed over like the real app (nextJourneyDay)
+  const next = nextJourneyDay(day);
+  const nextDay = !afterN && !firstVisit && upTo >= next && STORIES[next] ? `/kakunin-5798f28713/play?day=${next}${thru ? `&thru=${thru}` : ''}` : null;
+  // client 2026-12-11: day 8 (the fast-forward) goes straight on to day 11 with no 24-hour countdown, as in the app (M-R461)
+  if (ended && nextDay && journeyStraightOn(day)) return <GoOn href={nextDay} />;
   if (ended && nextDay)
     return (
       <>
@@ -297,4 +301,12 @@ function saveReviewStory(a: Record<string, string>) {
   } catch {
     /* private window */
   }
+}
+
+/** the straight-on days' end: the next day at once (StoryDay does the same in the app) */
+function GoOn({ href }: { href: string }) {
+  useEffect(() => {
+    window.location.assign(href);
+  }, [href]);
+  return <div className="fixed inset-0 bg-black" />;
 }
