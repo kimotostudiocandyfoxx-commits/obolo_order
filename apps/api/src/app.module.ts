@@ -119,6 +119,8 @@ import { BatiMemoryService } from './look/memory.service';
 import { UsersController } from './users/users.controller';
 import { VoiceFixController } from './users/voice-fix.controller';
 import { HalfController } from './half/half.controller';
+import { HalfMakeController } from './half/half-make.controller';
+import { HalfMakeService } from './half/half-make.service';
 import { HalfService } from './half/half.service';
 import { VoiceFixService } from './users/voice-fix.service';
 import { AccountController } from './users/account.controller';
@@ -149,6 +151,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     UsersController,
     VoiceFixController,
     HalfController,
+    HalfMakeController,
     AccountController,
     TesterController,
     WalletController,
@@ -213,6 +216,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     UsersService,
     VoiceFixService,
     HalfService,
+    HalfMakeService,
     TesterService,
     LedgerService,
     ManaCheckService,

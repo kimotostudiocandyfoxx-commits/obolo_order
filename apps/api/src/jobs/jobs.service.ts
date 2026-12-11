@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { meterSeconds } from '@obolo/ai';
-import { batiSay, estimateEtaMs, fillLine, lateEta, MOON_LINES, shouldRetry, type DemoJobBody, type EtaKind, type FullSongBody, type JobKind, type JobView, type MakeConfirm, type MakeKind, type MvEditBody, type SpellTag } from '@obolo/shared';
+import { batiSay, estimateEtaMs, fillLine, lateEta, MOON_LINES, shouldRetry, type DemoJobBody, type EtaKind, type FullSongBody, type HalfAngle, type JobKind, type JobView, type MakeConfirm, type MakeKind, type MvEditBody, type SpellTag } from '@obolo/shared';
 import { and, count, desc, eq, inArray, isNotNull } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { SongService } from '../compose/song.service';
@@ -22,7 +22,7 @@ type Inputs = {
   /** R13: `tags` = the video's spell; `confirm` + `pay` = the yes it was charged with (the mana goes back when it fails for good) */
   'mv-story': { mvId: string; mood: string; origin: string; from?: 'atelier'; tags?: SpellTag[]; confirm?: MakeConfirm; pay?: MakeKind };
   /** R13: a video of the member's own pictures, a free re-render (edit), or scenes painted again (redraw) */
-  'mv-edit': { mvId: string; origin: string; from?: 'atelier'; mode: 'pictures' | 'edit' | 'redraw'; tags?: SpellTag[]; edit?: MvEditBody; scenes?: number[]; confirm?: MakeConfirm; pay?: MakeKind };
+  'mv-edit': { mvId: string; origin: string; from?: 'atelier'; mode: 'pictures' | 'edit' | 'redraw' | 'half'; tags?: SpellTag[]; edit?: MvEditBody; scenes?: number[]; /** 半月編 H2: the 中級 cuts' angles (mode 'half') */ angles?: HalfAngle[]; confirm?: MakeConfirm; pay?: MakeKind };
   'mv-lyrics': { mvId: string; origin: string };
   /** M-R253: the review page's stand-in (it only waits) */
   demo: DemoJobBody;
@@ -292,7 +292,8 @@ export class JobsService implements OnModuleInit {
       }
       case 'mv-edit': {
         const input = row.inputJson as unknown as Inputs['mv-edit'];
-        await this.stage(row.id, input.mode === 'redraw' ? 'painting' : 'moving');
+        await this.stage(row.id, input.mode === 'redraw' || input.mode === 'half' ? 'painting' : 'moving');
+        if (input.mode === 'half') return { mv: await this.mv.halfRedraw(row.userId, input.mvId, input.origin, { scenes: input.scenes ?? [], angles: input.angles ?? [] }) };
         if (input.mode === 'pictures') return { mv: await this.mv.pictures(row.userId, input.mvId, input.origin, input.tags ?? []) };
         if (input.mode === 'redraw') return { mv: await this.mv.redraw(row.userId, input.mvId, input.origin, { scenes: input.scenes ?? [], spell: input.tags ?? [] }) };
         return { mv: await this.mv.edit(row.userId, input.mvId, input.origin, input.edit!) };
