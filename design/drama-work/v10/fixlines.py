@@ -17,5 +17,5 @@ for sp, tx, say, tag in FIX:
         if sc >= 0.97: break
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', best[1], '-af', TRIM + (',' + FX[sp] if sp in FX else ''), '-ac', '1', '-ar', '44100', f'{O}/{k}.wav'], check=True)
     d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'{O}/{k}.wav'], capture_output=True, text=True).stdout)
-    idx[k].update(dur=d, match=round(best[0], 2), heard=best[2]); print(sp, round(best[0], 2), tx, '|', best[2])
+    idx.setdefault(k, dict(sp=sp, text=tx)); idx[k].update(dur=d, match=round(best[0], 2), heard=best[2]); print(sp, round(best[0], 2), tx, '|', best[2])
 json.dump(idx, open(O + '/index.json', 'w'), ensure_ascii=False, indent=1)
