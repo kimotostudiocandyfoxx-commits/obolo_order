@@ -14,6 +14,8 @@ import { setSkyGate, SKY_NUDGE_EVERY_MS, SKY_NUDGE_FIRST_MS, STORY_PLAY_EVENT, t
 /** M-R429: how long the seat's show plays before its lines (about four works) */
 const SEAT_SHOW_MS = 16000;
 /** M-R421: a ride that never says it caught anything goes on all the same after this long */
+/** a resumed ride: how long the home needs to be up before it takes the story's 'vehicle' command */
+const HOME_SETTLE_MS = 1600;
 const RACE_FALLBACK_MS = 60000;
 /** how long the story shows a picture-only sky before it goes on (ms) */
 const ART_SKY_MS = 3500;
@@ -104,6 +106,7 @@ export function StorySaturnHome({ stage, waiting, front = waiting, pops = 6, neo
   const raceFallback = planet === 'mercury' ? 20000 : RACE_FALLBACK_MS;
   /** M-R421: the vehicle's ride was opened by the story (lines said over it keep it running) */
   const rideOpen = useRef(false);
+  const mountedAt = useRef(Date.now());
   const said = useRef(false);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
@@ -146,9 +149,15 @@ export function StorySaturnHome({ stage, waiting, front = waiting, pops = 6, neo
       // once: a second 'race' (after a line said over it) keeps counting on the same ride
       let r: ReturnType<typeof setTimeout> | undefined;
       if (!rideOpen.current) {
-        rideOpen.current = true;
         setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'close' }));
-        r = setTimeout(() => setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'vehicle' })), 60);
+        // resumed straight into the ride (a reload mid-race): the home is still dropping in and would miss the command, so
+        // it waits until the home has been up ~1.6 s. Marked open only once sent: an effect run cut short (its timer
+        // cleared) must not leave the ride unopened.
+        const wait = Math.max(60, HOME_SETTLE_MS - (Date.now() - mountedAt.current));
+        r = setTimeout(() => {
+          rideOpen.current = true;
+          setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'vehicle' }));
+        }, wait);
       }
       const t = setTimeout(go, pops > 0 ? raceFallback : 0);
       return () => (clearTimeout(r), clearTimeout(t));

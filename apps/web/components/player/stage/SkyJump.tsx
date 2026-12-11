@@ -202,7 +202,7 @@ export function SkyButton({ planet, onPress, beckon = false }: { planet: HomePla
 
 /**
  * M-R421 (D04-S003): the spotlight on the cloud button — black 55% over the screen but a ~45 px hole round the button,
- * the button pulsing, two gold rings going out, a finger poking it from the left, 「タップ！」 under it. It takes every
+ * the button pulsing, two gold rings going out, a drawn gold arrow poking it from the left, 「タップ！」 under it. It takes every
  * touch but the button's (the button sits above it).
  */
 function SkySpotlight() {
@@ -219,8 +219,18 @@ function SkySpotlight() {
       {[0, 0.6].map((d) => (
         <span key={d} className="absolute rounded-full" style={{ right: 'calc(env(safe-area-inset-right) + 10px)', top: 'calc(38% - 32px)', width: 64, height: 64, border: '2px solid rgba(255,214,120,.95)', animation: `skyspot-ring 1.4s ${d}s ease-out infinite` }} />
       ))}
-      <span className="absolute text-[30px]" style={{ right: 'calc(env(safe-area-inset-right) + 80px)', top: 'calc(38% - 18px)', animation: 'skyspot-poke .6s ease-in-out infinite alternate' }}>
-        👉
+      {/* a drawn gold pointer (no emoji): an arrow with a soft glow, poking towards the button */}
+      <span className="absolute" style={{ right: 'calc(env(safe-area-inset-right) + 78px)', top: 'calc(38% - 15px)', width: 34, height: 30, animation: 'skyspot-poke .6s ease-in-out infinite alternate', filter: 'drop-shadow(0 0 6px rgba(255,214,120,.75)) drop-shadow(0 1px 2px rgba(0,0,0,.6))' }}>
+        <svg viewBox="0 0 34 30" width="34" height="30">
+          <defs>
+            <linearGradient id="skyspot-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#fff1c4" />
+              <stop offset=".5" stopColor="#e9c46f" />
+              <stop offset="1" stopColor="#a8742a" />
+            </linearGradient>
+          </defs>
+          <path d="M2 11h17V3.5L32 15 19 26.5V19H2z" fill="url(#skyspot-gold)" stroke="#5a3a10" strokeWidth="1.2" strokeLinejoin="round" />
+        </svg>
       </span>
       <span className="absolute text-[13px] font-black text-white" style={{ right: 'calc(env(safe-area-inset-right) + 22px)', top: 'calc(38% + 40px)', textShadow: '0 1px 4px #000' }}>
         タップ！
