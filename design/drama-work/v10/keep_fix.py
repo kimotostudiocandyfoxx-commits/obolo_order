@@ -1,0 +1,24 @@
+# Composition-locked fix: edit the production still itself, keep everything, change one thing. Usage: python3 keep_fix.py name...
+import json, sys
+Q = '/home/user/obolo_order/design/mv-art-queue.json'
+O = 'design/mv-art/out/mikiemv/'; L = O + 'look/'; R = O + 'ac/raw/'
+KEEP = ("Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, "
+        "faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: ")
+END = " No text, no letters, no numbers, no logos, no watermark."
+CM = L + 'cs-mikie.jpg'
+FIX = {
+ 'p1-03-three': ("the dark green board on the back wall behind the three people becomes a plain BROWN CORK bulletin board in a wooden frame (empty, no papers with text). "
+                 "Nothing else changes.", []),
+ 'p1-03-gap-g3': ("the metal forearm in the lower-right foreground (the woman's RIGHT arm, seen from behind) is NOT a hook: replace it with her big black multi-barrel "
+                  "GATLING-GUN GAUNTLET seen from behind, its six barrels pointing into the room at the gap between the boy's desk and the ponytail girl's desk, "
+                  "with three small glass sauce bottles (dark soy) mounted on top of it. No hook anywhere in the frame. Her hair and shoulder stay as they are.", [CM]),
+}
+only = sys.argv[1:] or list(FIX)
+q = json.load(open(Q)); ids = []
+for k in only:
+    p, refs = FIX[k]
+    it = {"id": f"mikiemv/ac/raw/{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
+          "refs": [R + k + '.jpg'] + refs, "prompt": KEEP + p + END}
+    q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
+q['only'] = ids; q['redo'] = ids
+open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(ids)
