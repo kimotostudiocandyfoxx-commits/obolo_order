@@ -56,7 +56,9 @@ const json = <T>(p: string, d: T): T => (existsSync(p) ? (JSON.parse(readFileSyn
  */
 const ONLY_FILE = process.env.STORY_VOICES_ONLY?.trim() || '';
 if (ONLY_FILE && !/^design\/[\w.-]+\.json$/.test(ONLY_FILE)) throw new Error('STORY_VOICES_ONLY must be design/<name>.json');
-const ONLY = ONLY_FILE ? json<{ lines: { who: string; text: string; act?: string; redo?: boolean }[] }>(join(ROOT, ONLY_FILE), { lines: [] }).lines : null;
+const ONLY = ONLY_FILE ? json<{ lines: { who: string; text: string; act?: string; redo?: boolean; slow?: number }[] }>(join(ROOT, ONLY_FILE), { lines: [] }).lines : null;
+/** M-R487: a listed line read slower than its speaker's usual pace (`slow` 0.8 = 80% of the usual speed; same voice) */
+const ONLY_SLOW = new Map((ONLY ?? []).filter((x) => x.slow && x.slow > 0 && x.slow < 1).map((x) => [`${x.who}|${x.text}`, x.slow as number]));
 // client 2026-12-02 (「陰と陽」 still かげとよう after round25): a listed line with "redo": true is said again even though it
 // has a file (a reading fixed in STORY_READINGS does not change the line's key, so the old take stayed)
 const ONLY_REDO = new Set((ONLY ?? []).filter((x) => x.redo).map((x) => x.text));
@@ -444,6 +446,10 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
   // a run limited to listed lines: only those ({bati}'s under its egg voice, "バティ:moon", are listed as バティ)
   const onlySet = ONLY && new Set(ONLY.map((x) => `${x.who}|${x.text}`));
   const picked = onlySet ? jobs.filter((j) => onlySet.has(`${j.name.replace(/:.*$/, '')}|${j.text}`)) : jobs;
+  for (const j of picked) {
+    const slow = ONLY_SLOW.get(`${j.name.replace(/:.*$/, '')}|${j.text}`);
+    if (slow) j.s = { ...j.s, tempo: (j.s.tempo ?? 1) * slow };
+  }
   if (onlySet) log.push(`- 🎯 ${ONLY_FILE} の ${ONLY!.length}行だけ（声のない ${picked.length}個を作る）`);
   // a batch takes lines from everyone in turn, so each chosen voice can be heard early
   const byName = new Map<string, typeof jobs>();
