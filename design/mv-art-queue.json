@@ -71909,10 +71909,124 @@
         "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Match the rendering of the style reference frames exactly. Use the character model sheets for faces, hair, costumes and gear. Setting: a Japanese school rooftop at lunchtime, sun high behind the characters giving strong warm backlight: green chain-link fence, concrete ledge, a small grey stair hut with a steel door, a sprawling town and soft blue mountains beyond, deep blue sky with towering white clouds. CLOSE TWO-SHOT, camera at chest height between them, the envelope as the hero of the frame: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet, her LEFT forearm ends in a chrome J-HOOK on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) wearing her ROUND BLACK SUNGLASSES (small perfectly round dark lenses, thin black frame) (frame left) holds a large plain SILVER ENVELOPE with a red wax seal (no writing) pinned flat against SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers; no gear, normal human hands)'s chest (frame right) with the curve of her chrome J-hook; the silver envelope is big, sharp and gleaming in the sun in the centre of the frame; he looks down at it, surprised, his hands rising to take it; rim light on both. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/look/self-1-hoodie",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-me-1.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) combined with blockbuster cinematography: dramatic lighting, volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, the composition of a movie poster. Match the rendering of the style reference frames. Clearly an illustration, never a photograph. The man is EXACTLY the person in the FIRST reference photo, a recognisable likeness, drawn flattering and heroic: Japanese man around thirty, very short cropped black hair, thick straight dark eyebrows, calm dark eyes, broad face, small stud earrings; confident, composed expression. He wears an OVERSIZED WINE-RED (burgundy) hoodie with a big hood up over his head, the hood casting a soft shadow on his brow, hands in the front pocket; a Tokyo backstreet at golden hour, warm sun flaring between buildings, neon just starting to glow. Upper body to mid-thigh, three-quarter view, he is the clear hero of the frame. No text, no letters, no runes, no symbols, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/look/self-2-wizard",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-me-1.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) combined with blockbuster cinematography: dramatic lighting, volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, the composition of a movie poster. Match the rendering of the style reference frames. Clearly an illustration, never a photograph. The man is EXACTLY the person in the FIRST reference photo, a recognisable likeness, drawn flattering and heroic: Japanese man around thirty, very short cropped black hair, thick straight dark eyebrows, calm dark eyes, broad face, small stud earrings; confident, composed expression. A powerful WIZARD: long deep wine-red robe with a high collar and gold embroidery patterns (no letters), a dark hooded mantle pushed back, a tall gnarled wooden staff topped with a glowing amber crystal; standing on a windswept cliff at dusk, swirling sparks of magic light around his hand. Upper body to mid-thigh, three-quarter view, he is the clear hero of the frame. No text, no letters, no runes, no symbols, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/look/self-3-monk",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-me-1.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) combined with blockbuster cinematography: dramatic lighting, volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, the composition of a movie poster. Match the rendering of the style reference frames. Clearly an illustration, never a photograph. The man is EXACTLY the person in the FIRST reference photo, a recognisable likeness, drawn flattering and heroic: Japanese man around thirty, very short cropped black hair, thick straight dark eyebrows, calm dark eyes, broad face, small stud earrings; confident, composed expression. A serene MONK / friar: simple hooded habit of rough brown wool with a rope belt and wooden prayer beads, hood lowered on his shoulders; in a quiet stone cloister, candlelight and a shaft of morning sun through a high arch, incense smoke curling. Upper body to mid-thigh, three-quarter view, he is the clear hero of the frame. No text, no letters, no runes, no symbols, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/look/self-4-battlemage",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-me-1.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) combined with blockbuster cinematography: dramatic lighting, volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, the composition of a movie poster. Match the rendering of the style reference frames. Clearly an illustration, never a photograph. The man is EXACTLY the person in the FIRST reference photo, a recognisable likeness, drawn flattering and heroic: Japanese man around thirty, very short cropped black hair, thick straight dark eyebrows, calm dark eyes, broad face, small stud earrings; confident, composed expression. A BATTLE MAGE: dark leather armour with wine-red hooded cloak billowing, bracers, one hand raised with a sphere of crackling blue-white arcane light; ruined fortress at night, embers flying, storm clouds lit from within. Upper body to mid-thigh, three-quarter view, he is the clear hero of the frame. No text, no letters, no runes, no symbols, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/look/self-5-alchemist",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-me-1.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) combined with blockbuster cinematography: dramatic lighting, volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, the composition of a movie poster. Match the rendering of the style reference frames. Clearly an illustration, never a photograph. The man is EXACTLY the person in the FIRST reference photo, a recognisable likeness, drawn flattering and heroic: Japanese man around thirty, very short cropped black hair, thick straight dark eyebrows, calm dark eyes, broad face, small stud earrings; confident, composed expression. An ALCHEMIST-SCHOLAR: layered wine-red waistcoat and long dark coat, rolled sleeves, leather satchel and brass instruments, holding a glowing glass flask; a cluttered tower library with floating open books (blank pages) and warm lamplight, dust in the light. Upper body to mid-thigh, three-quarter view, he is the clear hero of the frame. No text, no letters, no runes, no symbols, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/look/self-6-priest",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "/tmp/mv-me-1.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) combined with blockbuster cinematography: dramatic lighting, volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, the composition of a movie poster. Match the rendering of the style reference frames. Clearly an illustration, never a photograph. The man is EXACTLY the person in the FIRST reference photo, a recognisable likeness, drawn flattering and heroic: Japanese man around thirty, very short cropped black hair, thick straight dark eyebrows, calm dark eyes, broad face, small stud earrings; confident, composed expression. A HIGH PRIEST / oracle: flowing white and ivory robes with gold trim and a long wine-red stole, a simple gold circlet, open palm emitting soft golden light; a vast sunlit temple of white stone with tall columns, light shafts and drifting petals. Upper body to mid-thigh, three-quarter view, he is the clear hero of the frame. No text, no letters, no runes, no symbols, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/look/self-1-hoodie",
+    "mikiemv/look/self-2-wizard",
+    "mikiemv/look/self-3-monk",
+    "mikiemv/look/self-4-battlemage",
+    "mikiemv/look/self-5-alchemist",
+    "mikiemv/look/self-6-priest"
+  ],
   "only": [
-    "mikiemv/ac/raw/p1-05-16-envelope-g"
+    "mikiemv/look/self-1-hoodie",
+    "mikiemv/look/self-2-wizard",
+    "mikiemv/look/self-3-monk",
+    "mikiemv/look/self-4-battlemage",
+    "mikiemv/look/self-5-alchemist",
+    "mikiemv/look/self-6-priest"
   ]
 }
