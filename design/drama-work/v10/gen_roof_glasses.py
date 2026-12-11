@@ -53,6 +53,26 @@ ids = []
 def put(i, prompt, refs):
     it = {"id": f"mikiemv/h/{i}", "model": "bytedance:seedream@5.0-flash", "w": 2560, "h": 1440, "size": [1920, 1080], "always": False, "refs": refs[:6], "prompt": f"{STYLE} {prompt}"}
     q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
+REDO = {
+    'p1-05-r01b-ots-rev': ("OVER-THE-SHOULDER SHOT from BEHIND a woman: only the back of her shoulder-length wavy black hair and her navy blazer shoulder, out of focus, fill the "
+                           "left third of the frame (no arms of hers visible). In sharp focus beyond her, " + SO + " sits on the concrete ledge facing camera, one eyebrow raised, "
+                           "a small half-amused deadpan smile. SOUTA is a completely ordinary schoolboy: two normal human arms and hands resting on his knees, navy school "
+                           "trousers, black school shoes; NO metal, NO gatling, NO hook, NO drill, NO skirt on him. Sunlight from the side, sky and clouds behind him.",
+                           R('p1-05-r11-souta-smile', 'ch-souta')),
+    'p1-05-r02b-silhouette': ("EXTREME CLOSE-UP SIDE PROFILE, framed tightly from the shoulders up (no arms, no legs, no hands in frame), of " + MI.split(';')[0] + "): "
+                              "low angle, the noon sun DIRECTLY BEHIND her head: strong backlight, a big anamorphic lens flare and god rays; her face falls into deep warm "
+                              "shadow, only a thin bright rim light traces her hair, forehead, nose, lips and chin; thick strands of wind-blown hair fall across her eye so "
+                              "the eye is completely hidden. Lips slightly parted, speaking a secret. Mysterious, cool, cinematic." + NOEYE,
+                              R('p1-05-r02b-silhouette', 'p1-05-r06-profile')),
+    'p1-05-r04b-ots-mist': ("HIGH-ANGLE SHOT FROM BEHIND, framed from the waist up: " + MI.split(';')[0] + ") stands at the green chain-link fence with her back to camera. "
+                            "Her RIGHT forearm, on the RIGHT side of the frame, is the thick gunmetal gatling gauntlet resting on the top rail of the fence. Her LEFT arm, on "
+                            "the LEFT side of the frame, hangs relaxed at her side and ends in a single chrome J-hook. Exactly one gatling and one hook. Her wavy hair blows in "
+                            "the wind. Below, a thick river of black smoky mist with blue electric glints flows over the whole town (exactly like the mist in the reference). "
+                            "Vast, ominous, epic scale; the sky still bright above." + NOEYE,
+                            R('p1-05-14-city-fog', 'p1-05-r05-backwide')),
+}
+if __import__('os').environ.get('REDO'):
+    ITEMS = REDO; EDITS = {}
 for k, (p, r) in ITEMS.items():
     put(k, p, r); put(k + '-v2', p + " Alternative take: slightly different lens and framing.", r)
 for k, (p, r) in EDITS.items(): put(k, p, r)
