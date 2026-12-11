@@ -1,44 +1,25 @@
-# UI art — 2026-12-11T15:33:24.279Z
+# UI art — 2026-12-11T15:52:05.023Z
 
-openai:gpt-image@2.5-sunburst / 40枚 / 約865円
+openai:gpt-image@2.5-sunburst / 21枚 / 約408円
 
-- ✅ mikiemv/ac/raw/c6-leave-g
-- ✅ mikiemv/ac/raw/c6-mikie-exit
-- ✅ mikiemv/ac/raw/c6-r01-ots-yui
 - ✅ mikiemv/ac/raw/c6-r02-two-window
-- ✅ mikiemv/ac/raw/c6-r03-mikie-profile
-- ✅ mikiemv/ac/raw/c6-r04-low-drink
-- ✅ mikiemv/ac/raw/c6-r07-ots-mikie
-- ✅ mikiemv/ac/raw/c6-r09-mikie-med-side
-- ✅ mikiemv/ac/raw/c6-yui-alone
-- ✅ mikiemv/ac/raw/c6-yui-resolve
-- ✅ mikiemv/ac/raw/c6-yui-sketch
-- ✅ mikiemv/ac/raw/p1-05-03-souta-up
+- ✅ mikiemv/ac/raw/intro-b
+- ✅ mikiemv/ac/raw/p1-00-living
+- ✅ mikiemv/ac/raw/p1-00-smoke
+- ✅ mikiemv/ac/raw/p1-04-follow
+- ✅ mikiemv/ac/raw/p1-05-10-ramen
 - ✅ mikiemv/ac/raw/p1-05-13-glasses-crop-g
 - ✅ mikiemv/ac/raw/p1-05-14-city-fog
-- ✅ mikiemv/ac/raw/p1-05-15-souta-shock
-- ✅ mikiemv/ac/raw/p1-05-16-envelope-g
-- ✅ mikiemv/ac/raw/p1-05-17-leave
-- ✅ mikiemv/ac/raw/p1-05-18-souta-envelope-c
 - ✅ mikiemv/ac/raw/p1-05-r01c-profile-sit
-- ✅ mikiemv/ac/raw/p1-05-r03-hook-b
 - ✅ mikiemv/ac/raw/p1-05-r04b-ots-mist
 - ✅ mikiemv/ac/raw/p1-05-r05-backwide
 - ✅ mikiemv/ac/raw/p1-05-r06b-glasses-back
-- ✅ mikiemv/ac/raw/p1-05-r06c-glasses-on
 - ✅ mikiemv/ac/raw/p1-05-r07b-two
-- ✅ mikiemv/ac/raw/p1-05-r08-souta-cu
-- ✅ mikiemv/ac/raw/p1-05-r11-souta-smile
-- ✅ mikiemv/ac/raw/p1-06-envelope
-- ✅ mikiemv/ac/raw/p1-06-here
 - ✅ mikiemv/ac/raw/p1-06-hook-point-b
-- ✅ mikiemv/ac/raw/p1-06-mazu
-- ✅ mikiemv/ac/raw/p1-06-monster-g
-- ✅ mikiemv/ac/raw/p1-06-yui-forced
-- ✅ mikiemv/ac/raw/p1-08-yui-desk
-- ✅ mikiemv/ac/raw/s1-d19-drill
-- ✅ mikiemv/ac/raw/s7-12-drawface
-- ✅ mikiemv/ac/raw/s7-26-lenses
-- ✅ mikiemv/ac/raw/s7-27-soften
-- ✅ mikiemv/ac/raw/s8-10-mikie
-- ❌ mikiemv/ac/raw/p1-05-13c-glasses-off: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_75130214e6e64e80b2bd299afa159722. safety_violation
+- ✅ mikiemv/ac/raw/p1-08-bed
+- ✅ mikiemv/ac/raw/p1-08-yui-tv
+- ✅ mikiemv/ac/raw/s0-07-sleep
+- ✅ mikiemv/ac/raw/s0-08-phone
+- ✅ mikiemv/ac/raw/s0-09-eyes
+- ✅ mikiemv/ac/raw/s8-09-earpiece
+- ✅ mikiemv/ac/raw/s8-12-mikieclose

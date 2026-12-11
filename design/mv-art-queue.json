@@ -74943,29 +74943,7 @@
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: warm golden late-afternoon sun through the cafe windows, cosy amber interior. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); YUI's two school friends from their model sheets; ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/s0-08-phone",
-    "mikiemv/ac/raw/intro-b",
-    "mikiemv/ac/raw/p1-00-smoke",
-    "mikiemv/ac/raw/s0-07-sleep",
-    "mikiemv/ac/raw/s0-09-eyes",
-    "mikiemv/ac/raw/p1-05-10-ramen",
-    "mikiemv/ac/raw/s8-09-earpiece",
-    "mikiemv/ac/raw/s8-12-mikieclose",
-    "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
-    "mikiemv/ac/raw/p1-05-14-city-fog",
-    "mikiemv/ac/raw/p1-05-r06b-glasses-back",
-    "mikiemv/ac/raw/p1-06-hook-point-b",
-    "mikiemv/ac/raw/p1-05-r01c-profile-sit",
-    "mikiemv/ac/raw/p1-05-r07b-two",
-    "mikiemv/ac/raw/p1-05-r04b-ots-mist",
-    "mikiemv/ac/raw/p1-05-r05-backwide",
-    "mikiemv/ac/raw/p1-00-living",
-    "mikiemv/ac/raw/p1-04-follow",
-    "mikiemv/ac/raw/p1-08-bed",
-    "mikiemv/ac/raw/p1-08-yui-tv",
-    "mikiemv/ac/raw/c6-r02-two-window"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/s0-08-phone",
     "mikiemv/ac/raw/intro-b",
