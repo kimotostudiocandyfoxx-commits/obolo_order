@@ -1,5 +1,6 @@
 import type { HalfScene } from '@obolo/shared';
 import { HALF_CLOCK_FIRST, HALF_S010 } from './halfEnd';
+import { HALF_S008, HALF_S009 } from './halfGameCraft';
 import type { Step } from './script';
 
 /**
@@ -11,6 +12,9 @@ import type { Step } from './script';
  * Each package adds only its own scenes (append only).
  */
 export const HALF_STORIES: Partial<Record<HalfScene, Step[]>> = {
+  // H5: the 中級 game (Neptune) and craft (Uranus)
+  'HALF-S008': HALF_S008,
+  'HALF-S009': HALF_S009,
   // H6: ハーフムーンになった, and the clock's first words
   'HALF-S010': HALF_S010,
   'HALF-CLOCK': HALF_CLOCK_FIRST,

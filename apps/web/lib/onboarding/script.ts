@@ -236,7 +236,7 @@ export type Step =
    * (M-FAST-S003, M-R475–M-R477) — saved as 'fizzle'. Two misses → the circle draws itself (RenseiCircle's assist).
    * Until WP1's RenseiCircle lands, the player casts at once (saves 'cast' / 'fizzle') so the days stay playable.
    */
-  | { t: 'cast'; key: string; magic: string; cancel?: string; fizzle?: boolean }
+  | { t: 'cast'; key: string; magic: string; cancel?: string; fizzle?: boolean; /** 半月編 (P06 note 8): the 中級 circle — its lines shine silver */ silver?: boolean }
   /**
    * Story plan WP0 → WP5 (M-R473): a long piece of music the client supplies, started here and left playing under the
    * story (the voices duck it) for up to `s` seconds or until a later 'track' with src null. A missing file is silent.
@@ -262,6 +262,14 @@ export type Step =
   | { t: 'moongem'; to: 'new' | 'half' | 'full' }
   /** 半月編 HALF-S010 (H6): the spellbook opens by itself — each of the eight pages' lower half in silver letters (`open: false` closes it) */
   | { t: 'silverbook'; open: boolean }
+  /**
+   * 半月編 H5 (HALF-S008 / HALF-S009, components/half/HalfMake): the 中級 game or craft made from the answers saved under
+   * `answers` (game: [world, mode]; craft: [what, animal]) — paid with the 〔使う〕 just said (HALF_MAKE_MANA, the server's
+   * quote), made once (no remake). Game: its card, then the member's own songs played as a rhythm game (stage 1 the first
+   * trip's song, stage 2 the 中級 one); craft: the item turning with no background, then 〔マイショップに並べる〕. When it
+   * is done the magic is marked learned (POST /me/half/learned/:n) and `key` keeps 'made' (else 'failed').
+   */
+  | { t: 'halfmake'; what: 'game' | 'craft'; key: string; answers: [string, string] }
   /**
    * Story plan WP4 (M-R460, M-FAST-S002): the fast-forward through Pluto, Neptune and Uranus — plays by itself (no taps,
    * no skip; components/story/FastForward, cuts in lib/onboarding/fast.ts), then the story goes on.
@@ -593,6 +601,8 @@ export interface StoryVars {
   /** 半月編 (P06): the second companion's name ({bati2}) and its egg (winter / summer: its manner, shared bati2Line) */
   bati2?: string;
   bati2Tone?: import('@obolo/shared').Bati2Tone;
+  /** 半月編: {bati2}'s animal as the member said it ({animal}; H1 keeps it with {bati2}) */
+  animal?: string;
   /** M-R217: the newborn {bati}'s card */
   batiCard?: import('@obolo/shared').BatiCard;
   look?: string;
@@ -639,6 +649,7 @@ export function fill(text: string, v: StoryVars): string {
     // M-R350 (client 2026-11-29): no NEO name is asked any more — {neo} is the name told on day 1 unless one was set
     .replaceAll('{neo}', v.neo || v.name || '…')
     .replaceAll('{bati2}', v.bati2 || '相方')
+    .replaceAll('{animal}', v.animal || '動物')
     .replaceAll('{bati}', v.bati || 'バティ')
     .replaceAll('{food}', v.batiFood || '…')
     .replaceAll('{age}', v.age || '…')

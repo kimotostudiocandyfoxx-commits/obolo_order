@@ -209,6 +209,12 @@ export class HttpApi implements Api {
   halfSkipWait() {
     return this.req<Awaited<ReturnType<Api['halfSkipWait']>>>('POST', '/me/half/skip-wait', {});
   }
+  halfMakeGame(body: Parameters<Api['halfMakeGame']>[0]) {
+    return this.req<Awaited<ReturnType<Api['halfMakeGame']>>>('POST', '/me/half/make/game', body);
+  }
+  halfMakeCraft(body: Parameters<Api['halfMakeCraft']>[0]) {
+    return this.req<Awaited<ReturnType<Api['halfMakeCraft']>>>('POST', '/me/half/make/craft', body);
+  }
   getJob(id: string) {
     return this.req<Awaited<ReturnType<Api['getJob']>>>('GET', `/jobs/${id}`);
   }

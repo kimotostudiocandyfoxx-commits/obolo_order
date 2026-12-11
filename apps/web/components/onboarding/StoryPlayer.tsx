@@ -5,6 +5,7 @@ import { BatiChat } from './BatiChat';
 import { MikieDrillMv } from '@/components/lap2/MikieDrillMv';
 import { loadMvSong, MvPlayer } from '@/components/story/MvPlayer';
 import { FastForward } from '@/components/story/FastForward';
+import { HalfMake } from '@/components/half/HalfMake';
 import { MVS, mvImage, type MvId } from '@/lib/onboarding/mv';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hasMotion, isCutStill, MONBAN_HEARD_STILLS, motionUrl, OBOLON_HEARD_STILLS, spriteUrl, STILL_MOUTH, stillMouthUrl, stillShows, stillUrl, type MotionId } from '@/lib/onboarding/media';
@@ -663,6 +664,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         else if (s.t === 'fast') {
           setSprite(null);
           clearLog();
+          setI(n);
+          return;
+        }
+        // 半月編 H5 (HALF-S008 / S009): the 中級 game / craft made and played over the talk (HalfMake below), then on
+        else if (s.t === 'halfmake') {
           setI(n);
           return;
         }
@@ -2172,6 +2178,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         <RenseiCircle
           key={i}
           fizzle={step.fizzle}
+          tone={step.silver ? 'silver' : 'gold'}
           onCancel={
             step.cancel
               ? () => {
@@ -2227,6 +2234,20 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         />
       )}
       {started && step?.t === 'fast' && <FastForward key={i} muted={muted} onDone={() => run(iRef.current + 1)} />}
+      {started && step?.t === 'halfmake' && (
+        <HalfMake
+          key={i}
+          what={step.what}
+          // the words as said when the answer was spoken (VoiceChoice keeps them as `${key}Words`), else the card's label
+          said={[answers[`${step.answers[0]}Words`] || answers[step.answers[0]] || '', answers[`${step.answers[1]}Words`] || answers[step.answers[1]] || '']}
+          vars={v}
+          muted={muted}
+          onDone={(r) => {
+            remember(step.key, r);
+            run(iRef.current + 1);
+          }}
+        />
+      )}
       {started && step?.t === 'saturn' && (
         <SaturnLesson
           bati={v.bati || 'バティ'}

@@ -1132,6 +1132,23 @@ export class DemoApi implements Api {
     this.halfRow = { ...this.halfRow, halfNextAt: null };
     return this.halfView();
   }
+  // 半月編 H5: the demo's 中級 game and craft (made once; no mana here, nothing painted)
+  private halfGame: import('@obolo/shared').HalfGameView | null = null;
+  private halfCraft: import('@obolo/shared').HalfCraftView | null = null;
+  async halfMakeGame(body: import('@obolo/shared').HalfGameMakeBody) {
+    await sleep(900);
+    if (this.halfGame) return { ...this.halfGame, again: true };
+    const colors = { forest: { bg: '#10261a', accent: '#9be37a', good: '#fff2a8' }, sea: { bg: '#061a33', accent: '#5ad1ff', good: '#c8f7ff' }, sky: { bg: '#2a5ea8', accent: '#ffffff', good: '#ffe58a' }, space: { bg: '#0b0a24', accent: '#c7a6ff', good: '#fff1b0' } }[body.world];
+    this.halfGame = { gameId: 'demo-half-game', title: 'ほしのリズム', howTo: '線に来たら、タップ', world: body.world, mode: body.mode, colors, again: false };
+    return this.halfGame;
+  }
+  async halfMakeCraft(body: import('@obolo/shared').HalfCraftMakeBody) {
+    await sleep(1200);
+    if (this.halfCraft) return { ...this.halfCraft, again: true };
+    const what = body.said.trim() || 'ランプ';
+    this.halfCraft = { goodsId: 'demo-half-goods', title: (body.animal ? `${body.animal}の${what}` : what).slice(0, 24), url: '/half/gem-full.webp', again: false };
+    return this.halfCraft;
+  }
 
   async registerVoice(body: { slot: 'self' | 'bati' | 'kororin' }) {
     await sleep(800);

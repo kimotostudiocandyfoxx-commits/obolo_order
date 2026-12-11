@@ -161,6 +161,10 @@ export interface Api {
   halfResume(scene: import('@obolo/shared').HalfScene | null): Promise<HalfView>;
   /** the review page: the wait over now (testers only) */
   halfSkipWait(): Promise<HalfView>;
+  /** 半月編 H5 (HALF-S008): the 中級 rhythm game — paid with the yes (HALF_MAKE_MANA.game), made once (again: the same) */
+  halfMakeGame(body: import('@obolo/shared').HalfGameMakeBody): Promise<import('@obolo/shared').HalfGameView>;
+  /** 半月編 H5 (HALF-S009): one item for the shop, cut out — paid with the yes (HALF_MAKE_MANA.craft), made once */
+  halfMakeCraft(body: import('@obolo/shared').HalfCraftMakeBody): Promise<import('@obolo/shared').HalfCraftView>;
   /** M-R246: the day-2 recording (the takes, appended) → the member's own voice model (queued; M-R342: not {bati}'s voice, no pitch change) */
   batiVoice(body: import('@obolo/shared').BatiVoiceBody): Promise<Me>;
   /** 〔声を消す〕: the recording and the voice model deleted; {bati} speaks in the default voice */
