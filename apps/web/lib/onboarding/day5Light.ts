@@ -99,20 +99,12 @@ export const DAY5_LIGHT: Step[] = [
   ...learnWith('song', say('OBOLON', '、、、言葉を、、、一曲の歌に、変える魔法だ。')),
   say('バティ', 'よし、曲を作ろう！'),
   say('バティ', 'きのうのアート、歌にしちゃおう！'),
-  // 声のたねを〔あとで〕にした人だけ（d3.f_voice_seed = later）：もう一度だけ誘う（M-R456）
-  { t: 'branch', key: 'd3.f_voice_seed', cases: { later: 'd6-seed-ask' }, otherwise: 'd6-seed-end' },
-  { t: 'label', id: 'd6-seed-ask' },
-  say('バティ', '声のたね、いま、作っておく？　いつか、{name}の声で、歌えるようになるよ！'),
-  { t: 'choice', key: 'f_d06_seed_ask', options: [{ label: '声のたねを作る', goto: 'd6-seed' }, { label: 'あとで', goto: 'd6-seed-end' }] },
-  { t: 'label', id: 'd6-seed' },
-  { t: 'bgm', track: null, fade: 0.4 },
-  // 作る時は、土星と同じ流れ（the same cards and lines: lib/onboarding/voiceSeed — not repeated here）
-  { t: 'voiceseed', key: 'f_voice_seed' },
-  { t: 'bgm', track: 'moon' },
-  { t: 'label', id: 'd6-seed-end' },
+  // M-R497: 声のたねの誘いは、最初の旅からなくした（入会後の中級ボイス魔法へ：M-R494）
   {
     t: 'atelier',
     autoFirst: true,
+    // M-R497: 水星の曲は BPM 135 で作る（入会後の中級ラジオで、中級の曲とつなぐため。ゆっくりの曲調は135のハーフタイム）
+    bpm: 135,
     // ジャケットは4日目のアート（〔ほかのアートにする〕）→ 〈{food}〉（金）→ 3つの問い（緑の歌詞の札）→ 曲調（ピンク）→ 飾り（白）→ 錬成陣
     kind: 'song',
     lines: [
@@ -123,7 +115,6 @@ export const DAY5_LIGHT: Step[] = [
       { t: 'say', who: 'バティ', text: 'よし、ソング魔法、唱えちゃおう！　指で、まるを描いて！　錬成陣が、発動するよ！' },
       { t: 'say', who: 'バティ', text: 'スペルは、ここに残しておくね！' },
       { t: 'say', who: 'バティ', text: '〈{food}〉〈……〉〈……〉——ここに、ふしを。' },
-      { t: 'say', who: 'バティ', text: 'どこを変える？' },
       { t: 'say', who: 'バティ', text: '錬成陣、ちょっと凍っちゃった……。もう1回やる？' },
       { t: 'say', who: 'バティ', text: 'マナジェムが、光らなくなっちゃった……。歌詞は、とっておくね！' },
     ],

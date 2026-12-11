@@ -235,6 +235,10 @@ export interface BatiSummary {
   card: BatiCard;
   role?: BatiRole;
   createdAt: string;
+  /** H1 (半月編 HALF-S001): {bati2}, born of the winter / summer egg and an animal */
+  half2?: 'winter' | 'summer';
+  /** the four forms of {bati2}'s egg until one is picked (H1) */
+  half2Forms?: { id: string; name: string; url: string }[];
 }
 export const BATI_FACES = ['smile', 'sparkle', 'surprise', 'think', 'sad', 'yawn'] as const;
 /**

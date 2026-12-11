@@ -1,172 +1,315 @@
 'use client';
 
-import { HALF_GAME_STAGE_SECONDS, HALF_MAKE_MANA, HALF_MAKE_STEP, halfGameModeOf, halfGameStages, halfGameWorldOf, type HalfCraftView, type HalfGameView } from '@obolo/shared';
-import { useEffect, useRef, useState } from 'react';
+import { HALF_ANGLE_JA, HALF_ANGLES, HALF_MOVIE_CUTS_MAX, HALF_PLACE_OMAKASE, halfAngleOf, type HalfAngle, type HalfBookPage, type JobView, type MvProjectView } from '@obolo/shared';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { getApi } from '@/lib/api';
+import { ApiError } from '@/lib/api/types';
 import type { StoryVars } from '@/lib/onboarding/script';
-import { HalfRhythm, type HalfRhythmStage } from './HalfRhythm';
 
-const uuid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : '00000000-0000-4000-8000-' + String(Date.now()).padStart(12, '0').slice(-12));
-/** the magic marked learned once it is made (the server keeps the order and the 88 minutes; a resend is a no-op) */
-const learn = (n: number) => getApi().halfLearned(n).catch(() => undefined);
+type What = 'art' | 'movie' | 'cutpick' | 'cutangle' | 'cuts' | 'bookbase' | 'book' | 'bookpick' | 'bookpage' | 'learn';
+type Scene = { url: string; tags?: string };
 
-function Making({ label }: { label: string }) {
+/**
+ * 半月編 H2 (story P06, M-R494 / M-R502): the tutorial's 中級 makings as steps of the story — the art (HALF-S003), the
+ * movie and its cuts (HALF-S005), the book (HALF-S007). Each is made once (the server keeps it: no 作り直す) and charged
+ * as usual; what it made is kept in the story's answers (strings), so a resumed scene finds it. 'learn' tells the server
+ * the magic is learned (its order and 88-minute clock are the server's).
+ */
+export function HalfMake({ what, n, answers, vars, onDone }: { what: What; n?: number; answers: Record<string, string>; vars: StoryVars; onDone: (saved: Record<string, string>) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [card, setCard] = useState<ReactNode>(null);
+  const [next, setNext] = useState<Record<string, string> | null>(null);
+  const started = useRef(false);
+  const json = <T,>(k: string, dflt: T): T => {
+    try {
+      return answers[k] ? (JSON.parse(answers[k]) as T) : dflt;
+    } catch {
+      return dflt;
+    }
+  };
+  const scenes = json<Scene[]>('f_half_scenes', []);
+  const pages = json<HalfBookPage[]>('f_book_pages', []);
+
+  const fail = (e: unknown) => {
+    const code = e instanceof ApiError ? e.code : '';
+    setErr(
+      code === 'NO_MANA'
+        ? 'マナが足りないみたい。マナジェムが光ったら、また続きから。'
+        : code === 'HALF_MADE'
+          ? 'この中級は、1回だけ。もう作ってあるよ。'
+          : code === 'HALF_WAIT'
+            ? 'まだ、次の魔法の時間じゃないみたい。'
+            : 'うまく作れなかった……。もう一回、やってみよう。',
+    );
+    setBusy(false);
+  };
+
+  /** a background job (the MV) until it is done */
+  const waitJob = async (job: JobView): Promise<MvProjectView> => {
+    let j = job;
+    for (let k = 0; k < 400 && j.status !== 'done' && j.status !== 'failed'; k++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      j = await getApi().getJob(j.id);
+    }
+    const mv = (j.result as { mv?: MvProjectView } | null)?.mv;
+    if (j.status !== 'done' || !mv || mv.status === 'failed') throw new Error('mv failed');
+    return mv;
+  };
+  const scenesOf = (mv: MvProjectView): Scene[] => (mv.cut?.scenes ?? []).map((s) => ({ url: s.url, ...(s.tags ? { tags: s.tags } : {}) }));
+  const absolute = (u: string) => (typeof window !== 'undefined' ? new URL(u, window.location.origin).toString() : u);
+  /** kept in Bluena (a Moon work); a failure here never stops the story */
+  const keep = (kind: 'art' | 'novel', image: string, title: string, text?: string) =>
+    getApi()
+      .createMoonWork({ kind, version: { ref: null, prompt: '', title, ...(text ? { text } : {}), image: absolute(image), at: new Date().toISOString() }, materials: [] } as never)
+      .catch(() => undefined);
+
+  const go = async () => {
+    setErr(null);
+    setBusy(true);
+    const api = getApi();
+    try {
+      if (what === 'learn') {
+        await api.halfLearned(n ?? 0).catch(() => undefined);
+        return onDone({});
+      }
+      if (what === 'art') {
+        const said = (answers.f_place ?? '').trim();
+        const place = !said || said === 'おまかせ' ? HALF_PLACE_OMAKASE[Math.floor(Math.random() * HALF_PLACE_OMAKASE.length)] : said.slice(0, 120);
+        const a = halfAngleOf(answers.f_angle);
+        const angle = a === 'low' || a === 'aerial' ? a : 'wide';
+        const r = await api.halfArt({ place, angle, bati2Image: vars.bati2Image ?? null });
+        void keep('art', r.url, place);
+        setCard(<Picture src={r.url} caption={`〈${place}〉〈${HALF_ANGLE_JA[angle]}〉`} />);
+        setNext({ f_place_made: place, f_half_art: r.url });
+      } else if (what === 'movie') {
+        const songId = answers.f_half_song || (await api.savedSongs().catch(() => []))[0]?.id;
+        if (!songId) throw new ApiError(409, 'NO_SONG', 'no song');
+        const r = await api.halfMovie(songId);
+        const mv = await waitJob(r.job);
+        setCard(<Movie mv={mv} />);
+        setNext({ f_half_mv: r.mvId, f_half_scenes: JSON.stringify(scenesOf(mv)) });
+      } else if (what === 'cuts') {
+        const ks = json<number[]>('f_half_cuts', []);
+        const angles = json<HalfAngle[]>('f_half_angles', []);
+        const mv = await waitJob(await api.halfCuts(answers.f_half_mv ?? '', { scenes: ks, angles }));
+        setCard(<Movie mv={mv} mark={ks} />);
+        setNext({ f_half_scenes: JSON.stringify(scenesOf(mv)) });
+      } else if (what === 'book') {
+        const side = (answers.f_book_side ?? '').startsWith('前') ? 'before' : 'after';
+        const raw = (answers.f_book_said ?? '').trim();
+        const said = !raw || raw === 'おまかせ' ? 'ふたりの、ちいさな冒険' : raw.slice(0, 400);
+        const base = json<HalfBookPage[]>('f_book_base', []);
+        const r = await api.halfBook({ side, said, context: base.map((p) => p.caption ?? '').filter(Boolean).slice(0, 8) });
+        const all = side === 'before' ? [...r.pages, ...base] : [...base, ...r.pages];
+        void keep('novel', all[0]?.image ?? '', said.slice(0, 40), JSON.stringify(all));
+        setCard(<Book pages={all} />);
+        setNext({ f_book_pages: JSON.stringify(all) });
+      } else if (what === 'bookpage') {
+        const k = Number(answers.f_book_page ?? '0');
+        const p = pages[k];
+        const prompt = p?.prompt ?? `A page of a picture book, the same scene drawn again with rich detail: ${p?.caption ?? 'the main character and their companion'}`;
+        const r = await api.halfBookPage(prompt);
+        const all = pages.map((x, i) => (i === k ? { ...x, image: r.url } : x));
+        setCard(<Book pages={all} start={k} />);
+        setNext({ f_book_pages: JSON.stringify(all) });
+      }
+      setBusy(false);
+    } catch (e) {
+      fail(e);
+    }
+  };
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    if (what === 'bookbase') {
+      // the MV's cuts are the book's pages as they are (no mana); no MV: the 中級 art
+      const base: HalfBookPage[] = scenes.length ? scenes.map((s) => ({ kind: 'mv', image: s.url, ...(s.tags ? { caption: '', prompt: s.tags } : {}) })) : answers.f_half_art ? [{ kind: 'mv', image: answers.f_half_art }] : [];
+      setCard(<Book pages={base} />);
+      setNext({ f_book_base: JSON.stringify(base) });
+      return;
+    }
+    if (what === 'cutpick' || what === 'cutangle' || what === 'bookpick') return;
+    void go();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (what === 'cutpick') return <CutPick scenes={scenes} onDone={(ks) => onDone({ f_half_cuts: JSON.stringify(ks), f_half_cuts_n: String(ks.length) })} />;
+  if (what === 'cutangle') return <CutAngle scenes={scenes} picked={json<number[]>('f_half_cuts', [])} onDone={(as) => onDone({ f_half_angles: JSON.stringify(as) })} />;
+  if (what === 'bookpick') return <PagePick pages={pages} onDone={(k) => onDone({ f_book_page: String(k) })} />;
+  if (what === 'learn') return null;
+
   return (
-    <div className="fixed inset-0 z-[61] grid place-items-center bg-[radial-gradient(ellipse_at_center,rgba(40,48,96,.55),rgba(4,6,20,.88))]" data-testid="half-making">
-      <div className="text-center">
-        <span className="mx-auto block h-24 w-24 animate-spin rounded-full border-2 border-slate-200/70 border-t-transparent [animation-duration:2.4s]" />
-        <p className="mt-5 text-[13px] tracking-[.2em] text-slate-100/85">{label}</p>
-      </div>
-    </div>
-  );
-}
-
-function Failed({ onRetry, onLater }: { onRetry: () => void; onLater: () => void }) {
-  return (
-    <div className="fixed inset-0 z-[61] grid place-items-center bg-black/70 px-6" data-testid="half-make-failed">
-      <div className="w-full max-w-xs rounded-2xl border border-slate-200/30 bg-[#0d1230]/95 p-5 text-center text-slate-100">
-        <p className="text-[14px] leading-relaxed">うまく作れなかった……。使ったマナは、もどしてあるよ。</p>
-        <div className="mt-4 flex justify-center gap-2">
-          <button type="button" onClick={onRetry} className="rounded-full bg-slate-100 px-5 py-2 text-[13px] font-bold text-slate-900">
-            もう一度
-          </button>
-          <button type="button" onClick={onLater} className="rounded-full border border-slate-200/40 px-5 py-2 text-[13px]">
-            あとで
+    <Panel>
+      {busy && <p className="py-6 text-center text-sm text-[#e8ddb8]" data-testid="half-making">{what === 'art' ? '描いています……' : what === 'book' || what === 'bookpage' ? 'ページを描いています……' : 'MVを作っています……'}</p>}
+      {err && (
+        <div className="py-3 text-center" data-testid="half-error">
+          <p className="text-sm text-white/85">{err}</p>
+          <button type="button" className="mt-3 rounded-full border border-[rgba(240,215,150,.45)] px-5 py-2 text-sm text-[#f3e3b4]" onClick={() => void go()}>
+            もう一回
           </button>
         </div>
+      )}
+      {card}
+      {next && !busy && (
+        <div className="mt-3 flex justify-center">
+          <button type="button" data-testid="half-next" className="rounded-full bg-[linear-gradient(180deg,#f6dc93,#c9963f)] px-7 py-2.5 text-sm font-semibold text-[#1b1530] shadow-[0_2px_12px_rgba(240,200,120,.35)]" onClick={() => onDone(next)}>
+            つぎへ
+          </button>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+function Panel({ children }: { children: ReactNode }) {
+  return (
+    <div className="absolute inset-x-0 bottom-0 z-[40] flex justify-center px-4 pb-[calc(20px+env(safe-area-inset-bottom))]">
+      <div className="w-full max-w-[420px] rounded-2xl border border-[rgba(240,215,150,.35)] bg-[rgba(14,18,52,.86)] p-3 shadow-[0_10px_40px_rgba(0,0,0,.5)] backdrop-blur-md" data-testid="half-panel">
+        {children}
       </div>
     </div>
   );
 }
 
-/** HALF-S008: made (paid once), its card, then the member's songs played (stage 1 the first trip's, stage 2 the 中級 one) */
-function GameMake({ said, muted, onDone }: { said: [string, string]; muted?: boolean; onDone: (r: string) => void }) {
-  const [view, setView] = useState<HalfGameView | null>(null);
-  const [stages, setStages] = useState<HalfRhythmStage[] | null>(null);
-  const [phase, setPhase] = useState<'making' | 'card' | 'play' | 'failed'>('making');
-  const [tries, setTries] = useState(0);
-  const world = halfGameWorldOf(said[0], said[0].length);
-  const mode = halfGameModeOf(said[1]);
-  useEffect(() => {
-    let off = false;
-    setPhase('making');
-    void Promise.all([
-      getApi().halfMakeGame({ world, mode, confirm: { id: uuid(), price: HALF_MAKE_MANA.game } }),
-      getApi()
-        .savedSongs()
-        .catch(() => []),
-    ])
-      .then(([v, songs]) => {
-        if (off) return;
-        const st = halfGameStages(songs).map(({ song, seconds }) => ({ url: song.url, bpm: song.bpm, seconds, title: song.title }));
-        // a member with no song yet: one silent stage on the 中級 tempo
-        setStages(st.length ? st : [{ url: null, bpm: 135, seconds: HALF_GAME_STAGE_SECONDS[1], title: '' }]);
-        setView(v);
-        setPhase('card');
-      })
-      .catch(() => !off && setPhase('failed'));
-    return () => {
-      off = true;
-    };
-  }, [world, mode, tries]);
-  if (phase === 'failed') return <Failed onRetry={() => setTries((n) => n + 1)} onLater={() => onDone('failed')} />;
-  if (phase === 'making' || !view || !stages) return <Making label="リズムを、ここに……" />;
-  if (phase === 'play')
-    return (
-      <HalfRhythm
-        stages={stages}
-        mode={mode}
-        view={view}
-        muted={muted}
-        onDone={() => {
-          void learn(HALF_MAKE_STEP.game);
-          onDone('made');
-        }}
-      />
-    );
+function Picture({ src, caption }: { src: string; caption?: string }) {
   return (
-    <div className="fixed inset-0 z-[61] grid place-items-center bg-black/55 px-6" data-testid="half-game-card">
-      <div className="w-full max-w-xs animate-[fadeUp_0.5s_ease-out] rounded-3xl border border-slate-200/40 p-5 text-center text-white shadow-[0_0_40px_rgba(200,210,255,.35)]" style={{ background: `linear-gradient(160deg, ${view.colors.bg}, #05061a)` }}>
-        <p className="text-[11px] tracking-[.24em] text-slate-200/70">中級ゲーム</p>
-        <p className="mt-2 text-[20px] font-bold" style={{ color: view.colors.good }}>
-          {view.title}
-        </p>
-        <p className="mt-2 text-[12px] leading-relaxed text-slate-100/80">{view.howTo}</p>
-        <p className="mt-1 text-[11px] text-slate-200/60">{stages.length}面</p>
-        <p className="mt-5 text-[13px] tracking-[.2em] text-slate-100">遊んでみよう</p>
-        <button type="button" onClick={() => setPhase('play')} className="mt-3 rounded-full px-8 py-2.5 text-[14px] font-bold text-slate-900" style={{ background: view.colors.good }} data-testid="half-game-play">
-          遊ぶ
+    <figure data-testid="half-art">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" className="mx-auto max-h-[52vh] w-auto rounded-xl object-contain" />
+      {caption && <figcaption className="mt-2 text-center text-xs text-[#cfd3f5]">{caption}</figcaption>}
+    </figure>
+  );
+}
+
+function Strip({ scenes, mark = [], picked = [], onTap }: { scenes: Scene[]; mark?: number[]; picked?: number[]; onTap?: (k: number) => void }) {
+  return (
+    <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1" data-testid="half-strip">
+      {scenes.map((s, k) => (
+        <button
+          key={k}
+          type="button"
+          disabled={!onTap}
+          onClick={() => onTap?.(k)}
+          className={`relative h-[68px] w-[48px] shrink-0 overflow-hidden rounded-md border ${picked.includes(k) ? 'border-[#f3e3b4] ring-2 ring-[#f3e3b4]' : mark.includes(k) ? 'border-[#c9d4ff] ring-2 ring-[#c9d4ff]' : 'border-white/15'}`}
+          aria-label={`カット ${k + 1}`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={s.url} alt="" className="h-full w-full object-cover" />
+          {picked.includes(k) && <span className="absolute inset-x-0 bottom-0 bg-black/55 text-center text-[10px] text-[#f3e3b4]">{picked.indexOf(k) + 1}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Movie({ mv, mark }: { mv: MvProjectView; mark?: number[] }) {
+  const scenes: Scene[] = (mv.cut?.scenes ?? []).map((s) => ({ url: s.url }));
+  return (
+    <div data-testid="half-movie">
+      {mv.videoUrl ? <video src={mv.videoUrl} poster={mv.posterUrl ?? undefined} controls playsInline className="mx-auto max-h-[44vh] w-auto rounded-xl" /> : mv.posterUrl ? <Picture src={mv.posterUrl} /> : null}
+      <Strip scenes={scenes} mark={mark} />
+    </div>
+  );
+}
+
+function CutPick({ scenes, onDone }: { scenes: Scene[]; onDone: (ks: number[]) => void }) {
+  const [picked, setPicked] = useState<number[]>([]);
+  const tap = (k: number) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : p.length >= HALF_MOVIE_CUTS_MAX ? [...p.slice(1), k] : [...p, k]));
+  return (
+    <Panel>
+      <p className="text-center text-xs text-[#cfd3f5]">中級に変えるカットを、タップで選ぼう（{HALF_MOVIE_CUTS_MAX}つまで）</p>
+      <Strip scenes={scenes} picked={picked} onTap={tap} />
+      <div className="mt-3 flex justify-center gap-2">
+        <button type="button" className="rounded-full border border-white/25 px-5 py-2 text-sm text-white/85" onClick={() => onDone([])} data-testid="half-keep">
+          このまま
+        </button>
+        <button type="button" disabled={!picked.length} className="rounded-full bg-[linear-gradient(180deg,#f6dc93,#c9963f)] px-6 py-2 text-sm font-semibold text-[#1b1530] disabled:opacity-40" onClick={() => onDone(picked)} data-testid="half-pick">
+          これにする
+        </button>
+      </div>
+    </Panel>
+  );
+}
+
+function CutAngle({ scenes, picked, onDone }: { scenes: Scene[]; picked: number[]; onDone: (as: HalfAngle[]) => void }) {
+  const [as, setAs] = useState<(HalfAngle | null)[]>(picked.map(() => null));
+  return (
+    <Panel>
+      {picked.map((k, j) => (
+        <div key={k} className="mb-2 flex items-center gap-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={scenes[k]?.url} alt="" className="h-[60px] w-[42px] shrink-0 rounded object-cover" />
+          <div className="flex flex-wrap gap-1.5">
+            {HALF_ANGLES.map((a) => (
+              <button key={a} type="button" onClick={() => setAs((x) => x.map((y, i) => (i === j ? a : y)))} className={`rounded-full border px-3 py-1.5 text-xs ${as[j] === a ? 'border-[#9db4ff] bg-[rgba(110,140,255,.25)] text-white' : 'border-white/20 text-white/80'}`}>
+                {HALF_ANGLE_JA[a]}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div className="mt-2 flex justify-center">
+        <button type="button" disabled={as.some((a) => !a)} className="rounded-full bg-[linear-gradient(180deg,#f6dc93,#c9963f)] px-7 py-2.5 text-sm font-semibold text-[#1b1530] disabled:opacity-40" onClick={() => onDone(as as HalfAngle[])} data-testid="half-angles">
+          これにする
+        </button>
+      </div>
+    </Panel>
+  );
+}
+
+/** a page: the picture, its narration box and the balloons laid on by the app (never painted: HALF-S007's note) */
+function Page({ p }: { p: HalfBookPage }) {
+  return (
+    <div className="relative mx-auto aspect-[2/3] max-h-[50vh] overflow-hidden rounded-lg bg-black" data-testid={`half-page-${p.kind}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={p.image} alt="" className="h-full w-full object-cover" />
+      {p.caption && <div className="absolute left-2 top-2 max-w-[70%] rounded-sm bg-white/90 px-2 py-1 text-[11px] leading-snug text-black">{p.caption}</div>}
+      {p.bubbles?.map((b, i) => (
+        <div key={i} className={`absolute max-w-[60%] rounded-[50%] border-2 border-black bg-white px-3 py-2 text-center text-[11px] font-semibold leading-snug text-black ${i % 2 ? 'right-2' : 'left-2'}`} style={{ bottom: `${12 + i * 22}%` }}>
+          {b.text}
+        </div>
+      ))}
+      {p.sfx && <div className="absolute right-3 top-3 rotate-[-8deg] text-2xl font-black text-[#ffef7a] [-webkit-text-stroke:1.5px_#000]">{p.sfx}</div>}
+    </div>
+  );
+}
+
+function Book({ pages, start = 0 }: { pages: HalfBookPage[]; start?: number }) {
+  const [k, setK] = useState(start);
+  if (!pages.length) return null;
+  const p = pages[Math.min(k, pages.length - 1)];
+  return (
+    <div data-testid="half-book">
+      <Page p={p} />
+      <div className="mt-2 flex items-center justify-center gap-3 text-sm text-[#e8ddb8]">
+        <button type="button" disabled={k <= 0} onClick={() => setK(k - 1)} className="px-3 disabled:opacity-30" aria-label="まえのページ">
+          ‹
+        </button>
+        <span className="text-xs">
+          {k + 1} / {pages.length}
+        </span>
+        <button type="button" disabled={k >= pages.length - 1} onClick={() => setK(k + 1)} className="px-3 disabled:opacity-30" aria-label="つぎのページ">
+          ›
         </button>
       </div>
     </div>
   );
 }
 
-/** HALF-S009: made (paid once) and cut out — turning on its own with no background — then 〔マイショップに並べる〕 */
-function CraftMake({ said, vars, onDone }: { said: [string, string]; vars: StoryVars; onDone: (r: string) => void }) {
-  const [view, setView] = useState<HalfCraftView | null>(null);
-  const [phase, setPhase] = useState<'making' | 'item' | 'shelved' | 'failed'>('making');
-  const [tries, setTries] = useState(0);
-  const done = useRef(false);
-  const what = /^(話してみる|おまかせ)$/.test(said[0].trim()) ? '' : said[0];
-  const animal = /する/.test(said[1]) && !/しない/.test(said[1]) ? vars.animal : undefined;
-  useEffect(() => {
-    let off = false;
-    setPhase('making');
-    void getApi()
-      .halfMakeCraft({ said: what, ...(animal ? { animal } : {}), confirm: { id: uuid(), price: HALF_MAKE_MANA.craft } })
-      .then((v) => {
-        if (off) return;
-        setView(v);
-        setPhase('item');
-      })
-      .catch(() => !off && setPhase('failed'));
-    return () => {
-      off = true;
-    };
-  }, [what, animal, tries]);
-  if (phase === 'failed') return <Failed onRetry={() => setTries((n) => n + 1)} onLater={() => onDone('failed')} />;
-  if (phase === 'making' || !view) return <Making label="かたちを、ここに……" />;
-  const shelve = () => {
-    if (done.current) return;
-    done.current = true;
-    setPhase('shelved');
-    void getApi()
-      .flyGoods(view.goodsId, true)
-      .catch(() => undefined)
-      .finally(() => {
-        void learn(HALF_MAKE_STEP.craft);
-        setTimeout(() => onDone('made'), 2200);
-      });
-  };
+function PagePick({ pages, onDone }: { pages: HalfBookPage[]; onDone: (k: number) => void }) {
   return (
-    <div className="fixed inset-0 z-[61] flex flex-col items-center justify-center bg-[radial-gradient(ellipse_at_center,rgba(255,236,250,.22),rgba(10,8,30,.9))] px-6" data-testid="half-craft" data-phase={phase}>
-      <div className="relative h-56 w-56 [perspective:700px]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={view.url} alt={view.title} className={`absolute inset-0 h-full w-full object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,.45)] ${phase === 'item' ? 'animate-[halfTurn_5s_linear_infinite]' : 'transition-all duration-700 [transform:translateY(80px)_scale(.55)]'}`} />
-      </div>
-      {phase === 'shelved' && <div className="mt-[-30px] h-3 w-64 rounded bg-gradient-to-b from-amber-200/90 to-amber-700/90 shadow-[0_8px_18px_rgba(0,0,0,.5)]" />}
-      <p className="mt-4 text-[16px] font-bold text-white">{view.title}</p>
-      {phase === 'item' ? (
-        <>
-          <p className="mt-4 text-[13px] tracking-[.2em] text-slate-100">お店に並べてみよう</p>
-          <button type="button" onClick={shelve} className="mt-3 rounded-full bg-amber-100 px-7 py-2.5 text-[14px] font-bold text-amber-950" data-testid="half-craft-shelve">
-            マイショップに並べる
+    <Panel>
+      <p className="text-center text-xs text-[#cfd3f5]">中級の絵にしたいページを、1つ選ぼう</p>
+      <div className="mt-2 grid grid-cols-4 gap-1.5" data-testid="half-pages">
+        {pages.map((p, k) => (
+          <button key={k} type="button" onClick={() => onDone(k)} className="overflow-hidden rounded-md border border-white/15" aria-label={`ページ ${k + 1}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.image} alt="" className="aspect-[2/3] w-full object-cover" />
           </button>
-        </>
-      ) : (
-        <p className="mt-4 text-[12px] text-slate-200/80">マイショップの棚に、並んだ</p>
-      )}
-      <style>{'@keyframes halfTurn{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}'}</style>
-    </div>
+        ))}
+      </div>
+    </Panel>
   );
-}
-
-/**
- * 半月編 H5 (HALF-S008 / HALF-S009; step 'halfmake'): the 中級 game or craft, after the member's 〔使う〕 and the silver
- * circle. Paid with the server's quote (HALF_MAKE_MANA) and made once — a replay gets the same work back. A making that
- * failed was given back; the member may try again (nothing was made) or leave it for later ('failed').
- */
-export function HalfMake({ what, said, vars, muted, onDone }: { what: 'game' | 'craft'; said: [string, string]; vars: StoryVars; muted?: boolean; onDone: (r: 'made' | 'failed' | string) => void }) {
-  return what === 'game' ? <GameMake said={said} muted={muted} onDone={onDone} /> : <CraftMake said={said} vars={vars} onDone={onDone} />;
 }

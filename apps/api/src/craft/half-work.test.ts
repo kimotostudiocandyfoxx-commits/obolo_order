@@ -1,6 +1,6 @@
 import { HALF_MAKE_MANA } from '@obolo/shared';
 import { describe, expect, it, vi } from 'vitest';
-import { HalfMakeService } from './half-make.service';
+import { HalfWorkService } from './half-work.service';
 
 /** 半月編 H5: the 中級 game / craft — paid with the confirm (M-R502), made once, given back when the making fails */
 function svc(o: { state?: Record<string, unknown>; made?: unknown; game?: () => Promise<unknown>; painted?: boolean } = {}) {
@@ -9,19 +9,19 @@ function svc(o: { state?: Record<string, unknown>; made?: unknown; game?: () => 
   const half = { get: vi.fn(async () => ({ rank: 'new', born: true, step: 6, nextAt: null, ...o.state })) };
   const games = { makeHalfRhythm: vi.fn(o.game ?? (async () => ({ id: 'g1', title: 'リズム', active: 0, versionsJson: [{ title: 'リズム', howTo: 'タップ' }] }))) };
   const media = { storeImage: vi.fn(async () => ({ url: 'https://m/x.png' })) };
-  const s = new HalfMakeService({} as never, half as never, { charge } as never, games as never, media as never, { name: 'mock' } as never, { LOOK_RUNWARE_KEY: o.painted === false ? '' : 'rw' } as never, { name: 'cut', remove: vi.fn(async (i: unknown) => i) } as never);
+  const s = new HalfWorkService({} as never, half as never, { charge } as never, games as never, media as never, { name: 'mock' } as never, { LOOK_RUNWARE_KEY: o.painted === false ? '' : 'rw' } as never, { name: 'cut', remove: vi.fn(async (i: unknown) => i) } as never);
   const made = vi.fn(async () => o.made ?? null);
   Object.assign(s, { madeGame: made, madeCraft: made });
   return { s, charge, refund, half, games };
 }
 const confirm = { id: '00000000-0000-4000-8000-000000000001', price: HALF_MAKE_MANA.game };
 
-describe('HalfMakeService (HALF-S008 / S009)', () => {
+describe('HalfWorkService (HALF-S008 / S009)', () => {
   it('the game: charged at the script estimate with the yes, then made from the two answers', async () => {
     const { s, charge, games } = svc();
     const v = await s.game('u1', { world: 'sea', mode: 'tap', confirm });
     expect(charge).toHaveBeenCalledWith(expect.anything(), 'u1', 'gameTrial', undefined, expect.objectContaining({ confirm, required: true, price: HALF_MAKE_MANA.game }));
-    expect(games.makeHalfRhythm.mock.calls[0][2]).toContain('海の中');
+    expect((games.makeHalfRhythm.mock.calls[0] as unknown[])[2]).toContain('海の中');
     expect(v).toMatchObject({ gameId: 'g1', world: 'sea', mode: 'tap', again: false });
   });
 

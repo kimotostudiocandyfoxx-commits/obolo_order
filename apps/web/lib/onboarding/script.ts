@@ -236,7 +236,13 @@ export type Step =
    * (M-FAST-S003, M-R475–M-R477) — saved as 'fizzle'. Two misses → the circle draws itself (RenseiCircle's assist).
    * Until WP1's RenseiCircle lands, the player casts at once (saves 'cast' / 'fizzle') so the days stay playable.
    */
-  | { t: 'cast'; key: string; magic: string; cancel?: string; fizzle?: boolean; /** 半月編 (P06 note 8): the 中級 circle — its lines shine silver */ silver?: boolean }
+  | { t: 'cast'; key: string; magic: string; cancel?: string; fizzle?: boolean; /** 半月編 (P06 note 8): the 中級 circle shines silver */ tone?: 'silver' }
+  /**
+   * 半月編 H2 (P06, M-R494 / M-R502): a 中級 making of the tutorial (components/half/HalfMake): the art (HALF-S003), the
+   * movie and its one or two cuts (HALF-S005), the book (HALF-S007) — each made once, charged as usual (the server's
+   * HalfMakeService); 'learn' tells the server the magic is learned (POST /me/half/learned/:n). Results go to answers.
+   */
+  | { t: 'halfmake'; what: 'art' | 'movie' | 'cutpick' | 'cutangle' | 'cuts' | 'bookbase' | 'book' | 'bookpick' | 'bookpage' | 'learn'; n?: number }
   /**
    * Story plan WP0 → WP5 (M-R473): a long piece of music the client supplies, started here and left playing under the
    * story (the voices duck it) for up to `s` seconds or until a later 'track' with src null. A missing file is silent.
@@ -263,13 +269,13 @@ export type Step =
   /** 半月編 HALF-S010 (H6): the spellbook opens by itself — each of the eight pages' lower half in silver letters (`open: false` closes it) */
   | { t: 'silverbook'; open: boolean }
   /**
-   * 半月編 H5 (HALF-S008 / HALF-S009, components/half/HalfMake): the 中級 game or craft made from the answers saved under
+   * 半月編 H5 (HALF-S008 / HALF-S009, components/half/HalfGameCraft): the 中級 game or craft made from the answers saved under
    * `answers` (game: [world, mode]; craft: [what, animal]) — paid with the 〔使う〕 just said (HALF_MAKE_MANA, the server's
    * quote), made once (no remake). Game: its card, then the member's own songs played as a rhythm game (stage 1 the first
    * trip's song, stage 2 the 中級 one); craft: the item turning with no background, then 〔マイショップに並べる〕. When it
    * is done the magic is marked learned (POST /me/half/learned/:n) and `key` keeps 'made' (else 'failed').
    */
-  | { t: 'halfmake'; what: 'game' | 'craft'; key: string; answers: [string, string] }
+  | { t: 'halfwork'; what: 'game' | 'craft'; key: string; answers: [string, string] }
   /**
    * Story plan WP4 (M-R460, M-FAST-S002): the fast-forward through Pluto, Neptune and Uranus — plays by itself (no taps,
    * no skip; components/story/FastForward, cuts in lib/onboarding/fast.ts), then the story goes on.
@@ -355,6 +361,14 @@ export type Step =
   /** Name the newborn Bati. */
   | { t: 'batiname'; placeholder: string; submit: string }
   /**
+   * H1 (半月編 HALF-S001): {bati2}'s birth — the favourite animal by voice (the words as said in the bubble, {animal} the
+   * name only), the egg chosen before (answers.half_egg) glows and cracks, its four forms float over the water and one
+   * is tapped (components/half/Bati2Birth). Saves answers.animal and answers.bati2Image.
+   */
+  | { t: 'bati2'; mode: 'ask' | 'hatch' }
+  /** H1: {bati2}'s name (then the birth is kept: POST /me/half/born) */
+  | { t: 'bati2name'; placeholder: string; submit: string }
+  /**
    * The Eclipse day (7): the payment (¥88/month, Stripe inside the story). Continues once paid;
    * "もう少し考える" jumps to the `cancel` label.
    */
@@ -396,6 +410,10 @@ export type Step =
        * what was made is told to the story (lib/onboarding/atelierReport.ts: made / none and the branches' flags)
        */
       autoFirst?: boolean;
+      /** M-R497 (D06-S006): a song made here is sung at exactly this BPM (135: the post-join intermediate radio mixes it) */
+      bpm?: number;
+      /** M-R497 (D07V-S003): the radio in four buttons (録音開始 → 左＝コロリン → 右＝水星の曲 → 録音停止), not the DJ booth */
+      radio4?: boolean;
     }
   /**
    * D04-S005c (M-R212): the first voice message — the inviter's ダチ thread full screen (components/dachi/DachiThread),
@@ -452,6 +470,13 @@ export type Step =
        * lines and 〔声のたねを作る〕〔あとで〕 (saved under `key`: done / later), then the voice seed (`step`)
        */
       seed?: { ask: ScriptLine[]; key: string; step: Extract<Step, { t: 'voiceseed' }> };
+      /**
+       * M-R497 (D04-S004, client 2026-12-11): {bati}'s praise after the first kororin's song, before `made` and the flight
+       * (the voice seed left the first trip: it is the post-join intermediate voice magic now, M-R494)
+       */
+      praise?: ScriptLine;
+      /** M-R497: the small examples shown under the mic until the first kororin is made */
+      example?: string;
     }
   /**
    * M-R395 (client 2026-12-02, D04-S003): {neo}'s first Saturn home, up behind the script's lines (lib/onboarding/
@@ -554,6 +579,8 @@ export interface TimedCaption {
 
 export interface StoryVars {
   name: string;
+  /** H1 (半月編): the animal {bati2} was born of ({animal}) — its name, tone and picture: bati2 / bati2Tone / bati2Image below */
+  animal?: string;
   /** The inviter's own words on the invitation ({inviter_message}); empty = not shown. */
   inviterMessage?: string;
   /** M-R352 (D04-S007): the inviter's own space look, walking across the Moon plaza (the '@inviter' sprite) */
@@ -601,8 +628,8 @@ export interface StoryVars {
   /** 半月編 (P06): the second companion's name ({bati2}) and its egg (winter / summer: its manner, shared bati2Line) */
   bati2?: string;
   bati2Tone?: import('@obolo/shared').Bati2Tone;
-  /** 半月編: {bati2}'s animal as the member said it ({animal}; H1 keeps it with {bati2}) */
-  animal?: string;
+  /** its picture (one of the member's own files: the 中級 art's second reference, HALF-S003) */
+  bati2Image?: string;
   /** M-R217: the newborn {bati}'s card */
   batiCard?: import('@obolo/shared').BatiCard;
   look?: string;
@@ -649,7 +676,7 @@ export function fill(text: string, v: StoryVars): string {
     // M-R350 (client 2026-11-29): no NEO name is asked any more — {neo} is the name told on day 1 unless one was set
     .replaceAll('{neo}', v.neo || v.name || '…')
     .replaceAll('{bati2}', v.bati2 || '相方')
-    .replaceAll('{animal}', v.animal || '動物')
+    .replaceAll('{animal}', v.animal || '…')
     .replaceAll('{bati}', v.bati || 'バティ')
     .replaceAll('{food}', v.batiFood || '…')
     .replaceAll('{age}', v.age || '…')

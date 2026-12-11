@@ -59,6 +59,8 @@ export type MakeOpts = {
   goods?: { kind: GoodsKind; rootId: string; image?: string; title?: string };
   /** story 2026-11-25: an art painted for a game's case (it goes on that game once made) */
   coverFor?: string;
+  /** M-R497 (D06-S006, the story's first song): sung at exactly this BPM — the design's own BPM is not used, nor the delivery speed-up */
+  bpm?: number;
 };
 
 /** the review page's stand-in times (M-R253 §4): a 2-minute one (said up front) and a 20-second one (waited in place) */
@@ -159,12 +161,14 @@ export async function make(kind: AtelierKind, prompt: string, ctx: Ctx, prev?: W
         title: (lyrics?.title || d.title).slice(0, 40),
         genre: d.genre,
         mood: d.mood.slice(0, 30),
-        bpm: d.bpm,
+        bpm: opts.bpm ?? d.bpm,
+        ...(opts.bpm ? { exactBpm: true as const } : {}),
         keyRoot: d.keyRoot,
         scale: d.scale,
         sections: lyrics ? lyricsSections(lyrics) : d.sections.map((s) => ({ name: s.name, lines: s.lines.map((l) => ({ text: l.text.slice(0, 40), beats: l.notes.reduce((a, n) => a + n.beats, 0) })) })),
         ...(lyrics ? { lyrics } : {}),
-        instrumentalPrompt: d.instrumentalPrompt,
+        // M-R497: at a fixed BPM a slow design is played as its half-time feel (135 felt as 67.5)
+        instrumentalPrompt: opts.bpm && d.bpm < opts.bpm * 0.75 ? `${d.instrumentalPrompt}, half-time feel`.slice(0, 500) : d.instrumentalPrompt,
         progression: d.progression,
         seconds: Math.max(10, Math.min(180, d.seconds)),
         from: 'atelier',

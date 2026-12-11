@@ -22,10 +22,12 @@ describe('atelier story lines', () => {
     expect(c.saved).toBeUndefined();
     expect(c.fail?.[0].text).toBe('錬成陣、ちょっと焦げちゃった……。もう1回やる？');
   });
-  it('day 7 (M-R403): the song question and the mic are {bati}\'s chat lines before it; the spell, again, the fail', () => {
-    const c = cues(atelier(DAY7)[0].lines);
+  it('day 7 (M-R497 / M-R498): the four-button radio — the spell, no remake, the fail', () => {
+    const step = atelier(DAY7)[0];
+    expect(step.radio4).toBe(true);
+    const c = cues(step.lines);
     expect(c.spell?.[0].text).toBe('〈スペル〉——ここに、こえを。');
-    expect(c.again?.[0].text).toBe('もう一回、いこう！'); // story plan WP3 (M-R469(5)): 〔作り直す〕 once
+    expect(c.again).toBeUndefined(); // M-R498: no 〔作り直す〕 on the first trip
     expect(c.fail?.[0].text).toBe('電波が、ちょっと乱れちゃった……。もう1回やる？');
     expect(DAY7.some((s) => s.t === 'say' && s.text.includes('水星で作った曲を、紹介して、流そう！'))).toBe(true);
   });

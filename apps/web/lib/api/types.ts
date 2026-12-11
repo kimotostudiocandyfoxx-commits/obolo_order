@@ -156,6 +156,12 @@ export interface Api {
   /** 半月編 (story P06, shared/halfMoon.ts): the rank, the 中級 step and the 88-minute clock (server time) */
   half(): Promise<HalfView>;
   halfBorn(body: import('@obolo/shared').HalfBornBody): Promise<HalfView>;
+  /** H1 (半月編 HALF-S001): {bati2}'s egg cracks — four forms of the winter / summer egg × the animal (on Me.batis, half2Forms) */
+  bati2Forms(body: import('@obolo/shared').HalfBati2Body): Promise<Me>;
+  /** H1: the form tapped becomes {bati2} */
+  bati2Pick(form: string): Promise<Me>;
+  /** H1: {bati2}'s name */
+  bati2Name(name: string): Promise<Me>;
   /** a 中級 magic learned (1 = voice … 8 = craft) — the server checks the order and the wait */
   halfLearned(n: number): Promise<HalfView>;
   halfResume(scene: import('@obolo/shared').HalfScene | null): Promise<HalfView>;
@@ -165,6 +171,12 @@ export interface Api {
   halfMakeGame(body: import('@obolo/shared').HalfGameMakeBody): Promise<import('@obolo/shared').HalfGameView>;
   /** 半月編 H5 (HALF-S009): one item for the shop, cut out — paid with the yes (HALF_MAKE_MANA.craft), made once */
   halfMakeCraft(body: import('@obolo/shared').HalfCraftMakeBody): Promise<import('@obolo/shared').HalfCraftView>;
+  /** 半月編 H2: the 中級 art / movie / cuts / book / one page again — each made once (no 作り直す), charged as usual */
+  halfArt(body: import('@obolo/shared').HalfArtBody & { bati2Image?: string | null }): Promise<import('@obolo/shared').HalfArtView>;
+  halfMovie(songId: string): Promise<{ mvId: string; job: JobView }>;
+  halfCuts(mvId: string, body: import('@obolo/shared').HalfCutsBody): Promise<JobView>;
+  halfBook(body: import('@obolo/shared').HalfBookBody): Promise<import('@obolo/shared').HalfBookView>;
+  halfBookPage(prompt: string): Promise<{ url: string }>;
   /** M-R246: the day-2 recording (the takes, appended) → the member's own voice model (queued; M-R342: not {bati}'s voice, no pitch change) */
   batiVoice(body: import('@obolo/shared').BatiVoiceBody): Promise<Me>;
   /** 〔声を消す〕: the recording and the voice model deleted; {bati} speaks in the default voice */

@@ -51,8 +51,8 @@ const theme: Record<HalfGameView['world'], HalfGameView['colors']> = {
  * its own step of the eight (the member born, the step before learned, its 88 minutes over: HalfService's state).
  */
 @Injectable()
-export class HalfMakeService {
-  private readonly log = new Logger('HalfMake');
+export class HalfWorkService {
+  private readonly log = new Logger('HalfWork');
   private painter: ImageProvider | null = null;
 
   constructor(

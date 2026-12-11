@@ -1,5 +1,8 @@
 import { timed } from '@obolo/ai';
-import { HttpException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { halfCutPrompt, type ImageProvider } from '@obolo/ai';
+import type { HalfAngle } from '@obolo/shared';
+import { MARS_RIDER_IMAGES } from '../infra/tokens';
 import { MV_MAX_MATERIALS, MV_MAX_SECONDS, spellPrompt, VIDEO_DEFAULTS, videoParams, videoWindow, type AddMvMaterialBody, type MvEditBody, type MvMaterial, type MvProjectView, type SongMix, type SongPhrase, type SpellTag, type VideoCut, type VideoParams } from '@obolo/shared';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -45,6 +48,8 @@ export class MvService {
     private readonly db: Database,
     private readonly media: MediaService,
     @Inject(CONFIG) private readonly cfg: AppConfig,
+    /** 半月編 H2 (HALF-S005): the 中級 cuts on GPT-Image-2.5 Sunburst (medium) — the Mars rider's painter, the same model */
+    @Optional() @Inject(MARS_RIDER_IMAGES) private readonly sunburst?: ImageProvider,
   ) {
     const gpu = cfg.MV_GPU_PAINT && cfg.MUSIC_URL ? cfg.MUSIC_URL.replace(/\/$/, '') : undefined;
     this.keyArtist = new KeyArtist({
@@ -473,6 +478,51 @@ export class MvService {
         const [url] = await this.keepPictures(userId, [f], origin);
         scenes[k] = { ...scenes[k], url, parallax: null };
       }
+      return await this.renderCut(userId, p, s, { ...cut, scenes }, origin, dir, { note: p.note ?? undefined, replace: true });
+    } catch (e) {
+      return this.failed(id, e);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  /**
+   * 半月編 H2 (HALF-S005, M-R494): one or two cuts of the member's MV painted again at the 中級 quality — GPT-Image-2.5
+   * Sunburst (medium) from the cut's own words and the chosen angle, the member's picture as the reference — then the MV
+   * rendered again with them. The tutorial's trial: never charged (the caller makes sure the step is open).
+   */
+  async halfRedraw(userId: string, id: string, origin: string, body: { scenes: number[]; angles: HalfAngle[] }): Promise<MvProjectView> {
+    return timed('cpu', 'mv:half', () => this.halfRedrawOnCpu(userId, id, origin, body));
+  }
+
+  private async halfRedrawOnCpu(userId: string, id: string, origin: string, body: { scenes: number[]; angles: HalfAngle[] }): Promise<MvProjectView> {
+    const p0 = await this.row(userId, id);
+    const cut = this.cutOf(p0);
+    const pairs = body.scenes.map((k, j) => ({ k, angle: body.angles[j] ?? 'wide' })).filter((x) => x.k >= 0 && x.k < cut.scenes.length);
+    if (!pairs.length) throw apiError(HttpStatus.BAD_REQUEST, 'NO_SCENES', 'Which scene?');
+    if (!this.sunburst) throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'NO_PAINTER', 'The 中級 painter is not set up');
+    const p = await this.begin(userId, id);
+    const s = await this.song(userId, p.songId);
+    const dir = await mkdtemp(join(tmpdir(), 'obolo-mvh-'));
+    try {
+      const picture = await this.heroPicture(userId);
+      const hero = ((p.planJson ?? {}) as { hero?: string }).hero ?? (await describeHero(picture, this.cfg.GEMINI_API_KEY, this.cfg.MV_PLAN_MODEL));
+      const refs = picture ? [{ data: picture, mime: 'image/png' }] : [];
+      const scenes = [...cut.scenes];
+      let painted = 0;
+      for (const { k, angle } of pairs) {
+        const img = await this.sunburst.generate(halfCutPrompt(cut.scenes[k].tags || hero, angle, hero), undefined, refs).catch((e: unknown) => {
+          this.log.warn(`half cut ${k}: ${(e as Error).message}`);
+          return null;
+        });
+        if (!img) continue;
+        const f = join(dir, `half-${k}.jpg`);
+        await sharp(img.data).jpeg({ quality: 92 }).toFile(f);
+        const [url] = await this.keepPictures(userId, [f], origin);
+        scenes[k] = { ...scenes[k], url, parallax: null };
+        painted++;
+      }
+      if (!painted) throw new Error('nothing painted');
       return await this.renderCut(userId, p, s, { ...cut, scenes }, origin, dir, { note: p.note ?? undefined, replace: true });
     } catch (e) {
       return this.failed(id, e);

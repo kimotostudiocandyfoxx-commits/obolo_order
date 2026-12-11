@@ -6,14 +6,14 @@ import { rateLimit } from '../common/rate-limit';
 import { parseBody } from '../common/validate';
 import type { KvStore } from '../infra/kv';
 import { KV } from '../infra/tokens';
-import { HalfMakeService } from './half-make.service';
+import { HalfWorkService } from './half-work.service';
 
 /** 半月編 H5 (HALF-S008 / HALF-S009): the 中級 game and craft — paid with the member's 〔使う〕, made once each */
-@Controller('me/half/make')
+@Controller('me/half')
 @UseGuards(AuthGuard)
-export class HalfMakeController {
+export class HalfWorkController {
   constructor(
-    private readonly make: HalfMakeService,
+    private readonly make: HalfWorkService,
     @Inject(KV) private readonly kv: KvStore,
   ) {}
 

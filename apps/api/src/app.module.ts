@@ -69,8 +69,8 @@ import { CraftController } from './craft/craft.controller';
 import { GameService } from './craft/game.service';
 import { GoodsService } from './craft/goods.service';
 import { NovelService } from './craft/novel.service';
-import { HalfMakeController } from './craft/half-make.controller';
-import { HalfMakeService } from './craft/half-make.service';
+import { HalfWorkController } from './craft/half-work.controller';
+import { HalfWorkService } from './craft/half-work.service';
 import { StoryFirstController } from './craft/story-first.controller';
 import { StoryFirstService } from './craft/story-first.service';
 import { CastChoicesController, CastChoicesService } from './planets/cast-choices.service';
@@ -121,6 +121,8 @@ import { BatiMemoryService } from './look/memory.service';
 import { UsersController } from './users/users.controller';
 import { VoiceFixController } from './users/voice-fix.controller';
 import { HalfController } from './half/half.controller';
+import { HalfMakeController } from './half/half-make.controller';
+import { HalfMakeService } from './half/half-make.service';
 import { HalfNotifyService } from './half/half-notify.service';
 import { HalfService } from './half/half.service';
 import { VoiceFixService } from './users/voice-fix.service';
@@ -152,6 +154,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     UsersController,
     VoiceFixController,
     HalfController,
+    HalfMakeController,
     AccountController,
     TesterController,
     WalletController,
@@ -205,7 +208,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     RepaintR75Controller,
     CraftController,
     StoryFirstController,
-    HalfMakeController,
+    HalfWorkController,
     CastChoicesController,
     LinksController,
     ManaPricesController,
@@ -217,7 +220,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     UsersService,
     VoiceFixService,
     HalfService,
-    HalfMakeService,
+    HalfWorkService,
     HalfNotifyService,
     TesterService,
     LedgerService,

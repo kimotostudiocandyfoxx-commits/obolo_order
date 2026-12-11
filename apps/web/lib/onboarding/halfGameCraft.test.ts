@@ -18,8 +18,8 @@ describe('半月編 H5: HALF-S008 (game) / HALF-S009 (craft)', () => {
     const use = steps.find((s) => s.t === 'choice' && s.options.some((o) => o.label === '使う'));
     expect(use && use.t === 'choice' && use.options.map((o) => o.label)).toEqual(['使う', 'やめる']);
     expect(use && use.t === 'choice' && use.options[0].short).toBeTruthy();
-    expect(steps.find((s) => s.t === 'cast')).toMatchObject({ silver: true, magic: what });
-    expect(steps.filter((s) => s.t === 'halfmake')).toHaveLength(1);
+    expect(steps.find((s) => s.t === 'cast')).toMatchObject({ tone: 'silver', magic: what });
+    expect(steps.filter((s) => s.t === 'halfwork')).toHaveLength(1);
     expect(steps).toContainEqual({ t: 'set', key: 'f_half', value: n });
     // every jump lands on a label of the scene
     const ls = labels(steps);

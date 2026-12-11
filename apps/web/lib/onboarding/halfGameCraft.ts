@@ -6,7 +6,7 @@ const say = (who: 'OBOLON' | 'バティ2', text: string): Step => ({ t: 'say', w
  * 半月編 H5 (story P06/c01.md, M-R494 / M-R496 / M-R502): the 中級 game (HALF-S008, Neptune) and craft (HALF-S009,
  * Uranus). Each: {bati2} glows silver, OBOLON names the magic, the telop and the silver letters in the spellbook, the
  * answers, the spell card with 〔使う〕〔やめる〕 (no numbers; no mana left → M-R401's way: it waits, the scene paused), the
- * silver circle, then the work (step 'halfmake': paid once with the server's quote, no remake, the magic marked learned).
+ * silver circle, then the work (step 'halfwork': paid once with the server's quote, no remake, the magic marked learned).
  * The craft goes straight on to HALF-S010 (no 88 minutes: components/half/HalfStory).
  */
 export const HALF_S008: Step[] = [
@@ -37,10 +37,10 @@ export const HALF_S008: Step[] = [
   { t: 'notice', text: 'マナジェムが、光っていない。マナがたまったら、ここから続けよう' },
   { t: 'pause', resume: 'half-game-ask' },
   { t: 'label', id: 'half-game-cast' },
-  { t: 'cast', key: 'f_half_game_cast', magic: 'game', silver: true },
+  { t: 'cast', key: 'f_half_game_cast', magic: 'game', tone: 'silver' },
   say('バティ2', '〈スペル〉——ここに、リズムを。'),
   // チャットに、ゲームのカード → テロップ：遊んでみよう → 1面：最初の旅の曲（約30秒）。2面：中級の曲（約20秒）
-  { t: 'halfmake', what: 'game', key: 'f_half_game', answers: ['half_game_world', 'half_game_mode'] },
+  { t: 'halfwork', what: 'game', key: 'f_half_game', answers: ['half_game_world', 'half_game_mode'] },
   { t: 'branch', key: 'f_half_game', cases: { made: 'half-game-made' }, otherwise: 'half-game-later' },
   { t: 'label', id: 'half-game-later' },
   { t: 'pause', resume: 'half-game-cast' },
@@ -83,10 +83,10 @@ export const HALF_S009: Step[] = [
   { t: 'notice', text: 'マナジェムが、光っていない。マナがたまったら、ここから続けよう' },
   { t: 'pause', resume: 'half-craft-ask' },
   { t: 'label', id: 'half-craft-cast' },
-  { t: 'cast', key: 'f_half_craft_cast', magic: 'craft', silver: true },
+  { t: 'cast', key: 'f_half_craft_cast', magic: 'craft', tone: 'silver' },
   say('バティ2', '〈スペル〉——ここに、かたちを。'),
   // チャットに、グッズのカード（背景は無く、品物だけが、くるりと回る）→ テロップ：お店に並べてみよう → 〔マイショップに並べる〕
-  { t: 'halfmake', what: 'craft', key: 'f_half_craft', answers: ['half_craft_what', 'half_craft_animal'] },
+  { t: 'halfwork', what: 'craft', key: 'f_half_craft', answers: ['half_craft_what', 'half_craft_animal'] },
   { t: 'branch', key: 'f_half_craft', cases: { made: 'half-craft-made' }, otherwise: 'half-craft-later' },
   { t: 'label', id: 'half-craft-later' },
   { t: 'pause', resume: 'half-craft-cast' },

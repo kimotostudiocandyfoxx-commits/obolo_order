@@ -1,7 +1,6 @@
 import type { Step } from './script';
 import { learnMagic } from './magics';
 import { D4_PLAY } from './storyPlay';
-import { VOICE_SEED } from './voiceSeed';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '../planetHomes';
 import { journeyNotes } from './newHomeScenes';
 import { OBOLO_CARD_CHOICE } from './dachiChat';
@@ -609,22 +608,18 @@ export const DAY3_LIGHT: Step[] = [
   { t: 'spellbook', learn: 'voice', glow: true },
   { t: 'say', who: 'バティ', text: 'ボイス魔法を、覚えた！' },
   { t: 'caption', text: '{bati}が『ボイス魔法』を覚えた' },
-  { t: 'say', who: 'バティ', text: 'なんでもいいから、つぶやいて！　それを、コロリンにするよ！', live: true },
-  { t: 'say', who: 'バティ', text: 'なんてつぶやけばいいか、わかんなかったら、「なんてつぶやけばいいかわかんない」って、つぶやいちゃおう！', live: true },
+  // M-R497（依頼主 2026-12-11）：はじめてのコロリンは「{food}のどんなところが好きか」を話してもらう（小さな例つき）
+  { t: 'say', who: 'バティ', text: '{name}の好きな食べ物、{food}のこと、しゃべっちゃおう！　それを、コロリンにするよ！', live: true },
+  { t: 'say', who: 'バティ', text: '{food}の、どんなところが好き？　声にしてみて！', live: true },
   {
     t: 'bowl',
     chat: true,
     // はじめてのコロリンは、飛ばし先を選ばない（土星へ、ひとりでに飛ぶ）。選べるのは2回目から
     autoFirst: true,
-    // M-R456 声のたね: after the song, before the first flight (review pass 1: the script's order)
-    seed: {
-      ask: [
-        { t: 'say', who: 'バティ', text: '{name}の声、いいね！　もっと、聞かせて！' },
-        { t: 'say', who: 'バティ', text: '{name}の『声のたね』を、作っておこう！　いつか、{name}の声で、歌えるようになるよ！' },
-      ],
-      key: 'f_voice_seed_ask',
-      step: VOICE_SEED,
-    },
+    // M-R497: 声のたねは最初の旅からなくした（入会後の中級ボイス魔法へ：M-R494）。歌のあと、{bati}がほめて、飛ばす
+    praise: { t: 'say', who: 'バティ', text: '{name}の声、いいね！　{food}への愛、伝わってきた！' },
+    // 〔小さく例〕(M-R497): under the mic until the first kororin is made
+    example: '「甘くて、とろけるところ！」\n「食べると、元気が出るところ！」',
     retry: { t: 'say', who: 'バティ', text: 'うまく聞こえなかった！　もう一回、話してみて！' },
     sing: { t: 'say', who: 'コロリン', text: '〈{name}が吹き込んだ言葉、そのまま〉' },
     made: { t: 'say', who: 'バティ', text: 'コロリン、土星に、飛ばすよ！' },

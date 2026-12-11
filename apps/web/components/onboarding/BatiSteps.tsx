@@ -72,7 +72,7 @@ const BURST_GAP_MS = 650;
  * fade, it comes to the middle in a soft flash, and that is {bati} (〔タップ〕 goes on, as before).
  * `forms` null = still painting. `onPick` makes the tapped one {bati} (the API's pick) and resolves with its picture.
  */
-export function BatiGacha({ egg, forms, onPick, onDone, light }: { egg?: BatiEggKind; forms: BatiFormView[] | null; onPick: (id: string) => Promise<string>; onDone: (url: string) => void; /** the ball of light's height (percent from the top) */ light?: number }) {
+export function BatiGacha({ egg, forms, onPick, onDone, light, bg }: { egg?: BatiEggKind; forms: BatiFormView[] | null; onPick: (id: string) => Promise<string>; onDone: (url: string) => void; /** the ball of light's height (percent from the top) */ light?: number; /** H1 (半月編): the picture behind (default: the egg's burst shell at the bowl) */ bg?: string }) {
   const [risen, setRisen] = useState(false);
   const [minDone, setMinDone] = useState(false);
   const [burst, setBurst] = useState(0);
@@ -113,7 +113,7 @@ export function BatiGacha({ egg, forms, onPick, onDone, light }: { egg?: BatiEgg
     <div className="absolute inset-0 z-20 overflow-hidden bg-black animate-[fadeIn_0.3s_ease-out]" data-testid="bati-gacha">
       {egg && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/onboarding/s/egg-bowl-hatch-${egg}.jpg`} alt="" className={`absolute inset-0 h-full w-full object-cover transition-[opacity,filter] duration-1000 ${all ? 'opacity-45 blur-[2px]' : ''}`} />
+        <img src={bg ?? `/onboarding/s/egg-bowl-hatch-${egg}.jpg`} alt="" className={`absolute inset-0 h-full w-full object-cover transition-[opacity,filter] duration-1000 ${all ? 'opacity-45 blur-[2px]' : ''}`} />
       )}
       <span className="mystic-motes absolute inset-0" />
       {/* the four orbs: out of the ball of light, up to their places; breathing while the forms are painted */}
