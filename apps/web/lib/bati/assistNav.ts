@@ -14,7 +14,7 @@ import type { AssistPersonIn, AssistPlanet, BatiAct, HomePlanet } from '@obolo/s
  * five place planets, their theater / island / マイレコード elsewhere); `profile` = their profile. A person Bati found
  * beyond this screen comes with their name (the home loads them).
  */
-export type NavCmd = { kind: 'home' } | { kind: 'sky' } | { kind: 'my' } | { kind: 'place'; personId: string; name: string } | { kind: 'profile'; personId: string; name?: string } | { kind: 'close' } | { kind: 'watch' } | { kind: 'play' };
+export type NavCmd = { kind: 'home' } | { kind: 'sky' } | { kind: 'my' } | { kind: 'place'; personId: string; name: string } | { kind: 'profile'; personId: string; name?: string } | { kind: 'close' } | { kind: 'watch' } | { kind: 'play' } | { kind: 'tour' };
 
 const NAV_WAIT_MS = 15_000;
 const listeners = new Map<string, (c: NavCmd) => void>();

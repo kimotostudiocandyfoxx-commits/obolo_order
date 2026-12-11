@@ -962,7 +962,7 @@ export class DemoApi implements Api {
   async batiAssist(body: Parameters<Api['batiAssist']>[0]) {
     const b = BatiAssistBody.parse(body);
     // client 2026-12-08: inside a show, its plain requests (「アゲて」「夜にして」「次の人」) first
-    const act: BatiAct = showRuleAct(b.text, b.here.show) ?? ruleAct(b.text) ?? { kind: 'cannot', later: true };
+    const act: BatiAct = showRuleAct(b.text, b.here.show) ?? ruleAct(b.text, { here: b.here.planet, people: b.people }) ?? { kind: 'cannot', later: true };
     const base = { heard: b.text, by: 'rule' as const };
     // client 2026-12-10: a talk's sending as the server makes it ready — words asked first; a translation from the demo's
     // small phrasebook (no model offline)

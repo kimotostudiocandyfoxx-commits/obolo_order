@@ -876,6 +876,7 @@ export function PlanetTemplateHome({
   };
   // client 2026-12-07 (the {bati} button, phase 1): Bati's commands for this planet, and what the screen shows for 「この人」
   const batiOn = !firstVisit && !story;
+  const [tourAsk, setTourAsk] = useState(0);
   useBatiNav(
     planet,
     (c) => {
@@ -891,6 +892,14 @@ export function PlanetTemplateHome({
         setProfile(null);
         setSky(false);
         actObject(c.kind === "watch" ? "seat" : "ride");
+      } else if (c.kind === "tour") {
+        // client 2026-12-11 (no 〔?〕 button): Bati's 「使い方」 — the home's tour of the seat, the vehicle and your place
+        setOpened(null);
+        setPlaying(null);
+        setProfile(null);
+        setSky(false);
+        setBatiPlace(null);
+        setTourAsk((n) => n + 1);
       } else if (c.kind === "sky") {
         setProfile(null);
         if (skyOn) openSky();
@@ -1165,6 +1174,7 @@ export function PlanetTemplateHome({
                 place={Object.fromEntries(plan.things.map((t) => [t.kind, thingBox(planet, t, W, H)]))}
                 artOf={(k) => acThingArt(planet, k)}
                 magic
+                tourAsk={tourAsk}
               />
             ) : null
           }
@@ -1182,6 +1192,7 @@ export function PlanetTemplateHome({
           // the story drives the three itself (its counts wait on its own commands): on screen, not pressed
           onAct={actObject}
           still={!!story || firstVisit}
+          tourAsk={tourAsk}
         />
       )}
       {/* the figures in one layer (Saturn's depth stacking stays under the play view and the profile) */}

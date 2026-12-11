@@ -34,6 +34,7 @@ describe('the {bati} button: after hearing', () => {
   });
   it('the keyboard chips and the recent asks', () => {
     expect(screenChips('mars', false)).toContain('マイシアターを開いて');
+    expect(screenChips('mars', false)).toContain('使い方おしえて');
     expect(screenChips('venus', true)[0]).toBe('この人のプロフィール');
     const s = mem();
     rememberAsk('水星に行きたい', s);

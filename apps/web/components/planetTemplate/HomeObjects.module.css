@@ -178,36 +178,12 @@
   transform: translateY(-100%);
 }
 
-/* 〔？〕: the tour again — small, in the top right corner where the pills were */
-.help {
-  position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 14px * var(--ui, 1));
-  right: calc(env(safe-area-inset-right, 0px) + 12px);
-  z-index: 30;
-  width: calc(36px * var(--ui, 1));
-  height: calc(36px * var(--ui, 1));
-  min-width: 44px;
-  min-height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(14, 10, 30, 0.38);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: rgba(255, 255, 255, 0.92);
-  font: 900 calc(16px * var(--ui, 1)) / 1 'M PLUS Rounded 1c', var(--font-rounded, system-ui), sans-serif;
-  cursor: pointer;
-}
-.help:active {
-  transform: scale(0.94);
-}
-
 /* the tour: the screen dims except a ring of light round one thing, a short line beside it */
 .tour {
   position: absolute;
   inset: 0;
-  z-index: 70;
+  /* above the AC home's name tags (60 + their slot's layer) */
+  z-index: 200;
   cursor: pointer;
   animation: nameIn 0.3s ease-out both;
 }

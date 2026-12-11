@@ -66,8 +66,8 @@ export const ASSIST_TOOLS: Anthropic.Tool[] = [
       properties: {
         topic: {
           type: 'string',
-          enum: ['overview', 'what_bati_can', 'planet', 'oshi', 'dachi_invite', 'mana', 'mana_get', '88h', 'report', 'block', 'goods_buy', 'now_playing'],
-          description: 'overview=使い方 / what_bati_can=バティに何ができるか / planet=ここ何？ / oshi=推し / dachi_invite=ダチの増やし方 / mana=マナとは / mana_get=マナを増やしたい / 88h=88時間・作品が消えた / report=通報 / block=ブロック / goods_buy=グッズを買いたい / now_playing=今の曲・作品の名前',
+          enum: ['overview', 'what_bati_can', 'planet', 'oshi', 'dachi_invite', 'mana', 'mana_get', '88h', 'report', 'block', 'goods_buy', 'now_playing', 'home_tour'],
+          description: 'overview=使い方 / what_bati_can=バティに何ができるか / planet=ここ何？ / oshi=推し / dachi_invite=ダチの増やし方 / mana=マナとは / mana_get=マナを増やしたい / 88h=88時間・作品が消えた / report=通報 / block=ブロック / goods_buy=グッズを買いたい / now_playing=今の曲・作品の名前 / home_tour=星のホームで「ここ何？」「使い方」「この星で何ができる？」「どうやって遊ぶの？」（ホームの案内を始める）',
         },
       },
       required: ['topic'],
@@ -194,7 +194,8 @@ export const ASSIST_SYSTEM = `あなたは、アプリ「OBOLO ORDER」の相棒
 - 「オニモンクどこ」→ open_profile {person: オニモンク}
 - 「この人のプロフィール」→ open_profile {person: この人}
 - 「何ができるの？」→ help {topic: what_bati_can}
-- 「ここ何？」→ help {topic: planet}
+- 「ここ何？」「使い方おしえて」「この星で何ができる？」（星のホームにいるとき）→ help {topic: home_tour}
+- 「ここ何？」（月や星のホーム以外）→ help {topic: planet}
 - 「ドライブ向けのアゲアゲな曲」→ cannot {why: not_yet}
 - 「YouTube開いて」→ cannot {why: outside}
 - 「マナ買って」→ cannot {why: not_allowed}
