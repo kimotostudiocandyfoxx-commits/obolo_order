@@ -71491,96 +71491,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Alternative take: a different bold camera angle and lens. Clearly an illustrated / animated film frame, never a photograph. Wide cinematic frame. No text, no letters, no numbers, no logos, no watermark, no border. Anatomically correct, heads fully inside the frame with headroom. MEDIUM CLOSE-UP on a sunny school rooftop at noon (green chain-link fence, big white clouds, the town beyond): MIKIE, the elegant woman of about fifty from the references, drawn flattering like an elegant actress, never saggy or masculine: shoulder-length wavy black hair, open navy school blazer over a pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT forearm ends in a chrome J-hook on a gunmetal cuff (NO human hands); her RIGHT lower leg is a big silver spiral DRILL, her LEFT leg a navy sock and white sneaker; shoulders relaxed and naturally lowered, long elegant neck has just lifted her ROUND BLACK SUNGLASSES up with her chrome hook; for the first time her eyes are visible: kind, deep, calm, a quiet confident smile. Wind in her hair. Beside her at the edge of frame, SOUTA (messy black hair, navy blazer, red tie, an ordinary 16-year-old boy with natural eyes) looks at her, stunned."
     },
     {
-      "id": "mikiemv/look/cs-mikie",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. No text, no labels, no letters, no numbers, no logos. MIKIE: an elegant woman of about fifty drawn flattering like an elegant actress, never saggy or masculine; shoulder-length wavy black hair; ROUND BLACK SUNGLASSES in the front full-body and back views, and in the close-ups one WITH the sunglasses and one WITHOUT them showing kind, deep, calm eyes; open navy school blazer over a pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet, her LEFT forearm ends in a chrome J-hook on a gunmetal cuff (NO human hands at all); her RIGHT lower leg is a big silver spiral DRILL, her LEFT leg a navy sock and a white sneaker; shoulders relaxed and naturally lowered, long elegant neck, upright graceful posture."
-    },
-    {
-      "id": "mikiemv/look/cs-souta",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
-        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. No text, no labels, no letters, no numbers, no logos. SOUTA: an ordinary 16-year-old Japanese high-school boy, slim, messy black hair falling over his forehead, natural-sized dark eyes (no shoujo-manga sparkle), straight brows; navy school blazer, white shirt, loose red tie, grey plaid school trousers, black school shoes; a little slouched, kind and unsure."
-    },
-    {
-      "id": "mikiemv/look/cs-yui",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
-        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. No text, no labels, no letters, no numbers, no logos. YUI: a 16-year-old Japanese high-school girl, brown hair in a ponytail, natural eyes, a sharp-tongued but warm face; navy school blazer over a beige cardigan, white shirt, red ribbon, modest plaid pleated skirt reaching just above the knee (not short), navy socks, brown loafers; carries a small sketchbook."
-    },
-    {
-      "id": "mikiemv/look/cs-misako",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
-        "design/mv-art/out/mikiemv/d/ch-misako-a.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. No text, no labels, no letters, no numbers, no logos. MISAKO: an elegant, powerful 98-year-old woman with total stage presence, dignified and stylish, never frail; silver-black hair in a neat high bun, black cat-eye sunglasses (in the close-ups, one WITH the sunglasses and one with them lowered showing sharp, kind eyes), long burgundy wool coat over black clothes, several long pearl necklaces, a gold brooch."
-    },
-    {
-      "id": "mikiemv/look/cs-rina",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. No text, no labels, no letters, no numbers, no logos. RINA: an 18-year-old K-POP idol trainee, slim and athletic, long dark brown hair in a high ponytail, bright eager eyes; grey zip-up hoodie over a white top with a contestant badge, black track pants, white sneakers."
-    },
-    {
       "id": "mikiemv/ac/raw/p1-05-13c-glasses-off",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -72426,12 +72336,102 @@
         "design/mv-art/out/mikiemv/look/cs-rina.jpg"
       ],
       "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. Keep the character design (face, hair, build, costume, colours) of the FIRST reference image exactly, only redrawn in the style. No text, no labels, no letters, no numbers, no logos. CONTESTANT No.5: a slim, athletic 19-year-old K-pop trainee with silvery lavender-grey swept hair, handsome sharp idol face, black sleeveless top, thin silver chain necklace, black skinny trousers, black boots; a blank white contestant badge clipped on (nothing written on it). NOT a school uniform."
+    },
+    {
+      "id": "mikiemv/look/cs-mikie",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-gear.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. No text, no labels, no letters, no numbers, no logos. MIKIE: an elegant woman of about fifty drawn flattering like an elegant actress, never saggy or masculine; shoulder-length wavy black hair; ROUND BLACK SUNGLASSES in the front full-body and back views, and in the close-ups one WITH the sunglasses and one WITHOUT them showing kind, deep, calm eyes; open navy school blazer over a pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet, her LEFT forearm ends in a chrome J-hook on a gunmetal cuff (NO human hands at all); her RIGHT lower leg is a big silver spiral DRILL, her LEFT leg a navy sock and a white sneaker; shoulders relaxed and naturally lowered, long elegant neck, upright graceful posture."
+    },
+    {
+      "id": "mikiemv/look/cs-souta",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta-face.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. No text, no labels, no letters, no numbers, no logos. SOUTA: an ordinary 16-year-old Japanese high-school boy, slim, messy black hair falling over his forehead, natural-sized dark eyes (no shoujo-manga sparkle), straight brows; navy school blazer, white shirt, loose red tie, grey plaid school trousers, black school shoes; a little slouched, kind and unsure."
+    },
+    {
+      "id": "mikiemv/look/cs-yui",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-yui.jpg",
+        "design/mv-art/out/mikiemv/d/ch-yui-face.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. No text, no labels, no letters, no numbers, no logos. YUI: a 16-year-old Japanese high-school girl, brown hair in a ponytail, natural eyes, a sharp-tongued but warm face; navy school blazer over a beige cardigan, white shirt, red ribbon, modest plaid pleated skirt whose hem reaches the KNEES, covering the thighs completely (a long, conservative school skirt), navy socks, brown loafers; carries a small sketchbook."
+    },
+    {
+      "id": "mikiemv/look/cs-misako",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-a.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. No text, no labels, no letters, no numbers, no logos. MISAKO: an elegant, powerful 98-year-old woman with total stage presence, dignified and stylish, never frail; silver-black hair in a neat high bun, black cat-eye sunglasses (in the close-ups, one WITH the sunglasses and one with them lowered showing sharp, kind eyes), long burgundy wool coat over black clothes, several long pearl necklaces, a gold brooch."
+    },
+    {
+      "id": "mikiemv/look/cs-rina",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. No text, no labels, no letters, no numbers, no logos. RINA: an 18-year-old K-POP idol trainee, slim and athletic, long dark brown hair in a high ponytail, bright eager eyes; grey zip-up hoodie over a white top with a contestant badge, black track pants, white sneakers."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/look/cs-yui"
+  ],
   "only": [
-    "mikiemv/look/cs-friend-a",
-    "mikiemv/look/cs-friend-b",
-    "mikiemv/look/cs-no5"
+    "mikiemv/look/cs-yui"
   ]
 }
