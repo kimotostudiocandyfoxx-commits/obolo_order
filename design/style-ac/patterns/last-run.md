@@ -1,0 +1,27 @@
+# UI art — 2026-12-11T11:07:36.682Z
+
+openai:gpt-image@2.5-sunburst / 23枚 / 約150円
+
+- ✅ a/p1-oracle (23.3s, 約5.5円)
+- ✅ a/p2-street (22.3s, 約5.5円)
+- ✅ a/p3-navigator (22.3s, 約5.5円)
+- ✅ a/p4-battlemage (25.1s, 約5.5円)
+- ✅ a/p5-alchemist (21.3s, 約5.5円)
+- ✅ a/p6-archmage (23.6s, 約5.5円)
+- ✅ a/p7-monk (21.7s, 約5.5円)
+- ✅ a/p8-bard (23.7s, 約5.5円)
+- ✅ b/p1-oracle (22.8s, 約5.5円)
+- ✅ b/p2-street (23.3s, 約5.5円)
+- ✅ b/p3-navigator (25.0s, 約5.5円)
+- ✅ b/p4-battlemage (23.1s, 約5.5円)
+- ✅ b/p5-alchemist (24.6s, 約5.5円)
+- ✅ b/p6-archmage (25.1s, 約5.5円)
+- ✅ b/p7-monk (23.8s, 約5.5円)
+- ✅ b/p8-bard (26.7s, 約5.5円)
+- ✅ d/jupiter-frames (28.8s, 約10.0円)
+- ✅ d/moon-banners (32.9s, 約11.8円)
+- ✅ d/moon-windows (29.4s, 約10.0円)
+- ✅ e/jupiter-group (32.7s, 約11.8円)
+- ✅ e/moon-group (32.7s, 約11.8円)
+- ✅ stage/jupiter-forest (20.7s, 約3.4円)
+- ✅ stage/moon-temple (20.6s, 約3.4円)
