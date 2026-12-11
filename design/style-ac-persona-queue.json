@@ -1,0 +1,1125 @@
+{
+ "note": "依頼主 2026-12-11：ACの世界に合うユーザーのペルソナ8つ × 架空の人8人。人は全部架空。画風の手本は design/style-ac/refs の人の入らない2枚。依頼主の見本画像（実在の人）は使わない。",
+ "dir": "../../../design/style-ac/personas",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 600,
+ "expectYen": 6,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "people/p1-teen-girl",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "A neutral studio head-and-shoulders portrait photograph, like an ID or profile photo, of a 16-year-old East Asian (Japanese) girl with long straight black hair and a fringe, round face, dark brown eyes. This is a fictional, synthetic person who does not exist; not any real individual. Plain light-grey background, soft even front light, relaxed neutral expression, looking at the camera, plain dark crew-neck top. Photorealistic photograph. One person only."
+  },
+  {
+   "id": "people/p2-teen-boy",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "A neutral studio head-and-shoulders portrait photograph, like an ID or profile photo, of a 17-year-old Black boy with short curly black hair, warm brown skin, slim face, dark eyes. This is a fictional, synthetic person who does not exist; not any real individual. Plain light-grey background, soft even front light, relaxed neutral expression, looking at the camera, plain dark crew-neck top. Photorealistic photograph. One person only."
+  },
+  {
+   "id": "people/p3-woman-20s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "A neutral studio head-and-shoulders portrait photograph, like an ID or profile photo, of a 26-year-old Southeast Asian (Filipino) woman with a chin-length dark brown bob, tan skin, almond eyes. This is a fictional, synthetic person who does not exist; not any real individual. Plain light-grey background, soft even front light, relaxed neutral expression, looking at the camera, plain dark crew-neck top. Photorealistic photograph. One person only."
+  },
+  {
+   "id": "people/p4-man-20s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "A neutral studio head-and-shoulders portrait photograph, like an ID or profile photo, of a 24-year-old East Asian (Japanese) man with short spiky black hair, light skin, narrow eyes, clean-shaven. This is a fictional, synthetic person who does not exist; not any real individual. Plain light-grey background, soft even front light, relaxed neutral expression, looking at the camera, plain dark crew-neck top. Photorealistic photograph. One person only."
+  },
+  {
+   "id": "people/p5-woman-40s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "A neutral studio head-and-shoulders portrait photograph, like an ID or profile photo, of a 45-year-old Latina woman with shoulder-length wavy dark-brown hair with a few grey strands, olive skin, laugh lines. This is a fictional, synthetic person who does not exist; not any real individual. Plain light-grey background, soft even front light, relaxed neutral expression, looking at the camera, plain dark crew-neck top. Photorealistic photograph. One person only."
+  },
+  {
+   "id": "people/p6-man-50s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "A neutral studio head-and-shoulders portrait photograph, like an ID or profile photo, of a 55-year-old white European man with short grey hair, a neatly trimmed grey beard, blue eyes, fair skin with wrinkles. This is a fictional, synthetic person who does not exist; not any real individual. Plain light-grey background, soft even front light, relaxed neutral expression, looking at the camera, plain dark crew-neck top. Photorealistic photograph. One person only."
+  },
+  {
+   "id": "people/p7-woman-70s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "A neutral studio head-and-shoulders portrait photograph, like an ID or profile photo, of a 74-year-old East Asian (Japanese) woman with short silver-white hair, thin round glasses, gentle wrinkled face. This is a fictional, synthetic person who does not exist; not any real individual. Plain light-grey background, soft even front light, relaxed neutral expression, looking at the camera, plain dark crew-neck top. Photorealistic photograph. One person only."
+  },
+  {
+   "id": "people/p8-nb-20s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "prompt": "A neutral studio head-and-shoulders portrait photograph, like an ID or profile photo, of a 22-year-old South Asian non-binary young adult with an undercut, the top dyed deep teal, brown skin, a small nose stud, androgynous features. This is a fictional, synthetic person who does not exist; not any real individual. Plain light-grey background, soft even front light, relaxed neutral expression, looking at the camera, plain dark crew-neck top. Photorealistic photograph. One person only."
+  },
+  {
+   "id": "grid/p1-teen-girl__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p1-teen-girl.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an oversized deep-red hooded sweatshirt and dark trousers, hands in the front pocket, leaning on a wall in a golden-hour city street with lanterns and long sunbeams. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p1-teen-girl__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p1-teen-girl.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an ornate crimson-and-gold wizard robe with a high collar, holding a twisted wooden staff topped with a glowing amber crystal, swirling ribbons of golden magic around the free hand, a sunset castle on cliffs behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p1-teen-girl__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p1-teen-girl.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a simple brown hooded monk robe with a rope belt and wooden prayer beads, hands calmly folded, standing in a sunlit stone cloister with candles and drifting incense smoke. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p1-teen-girl__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p1-teen-girl.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing dark layered leather armour with bracers and a long tattered red cape blowing in the wind, one hand holding a crackling blue lightning orb, a stormy ruined fortress with embers behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p1-teen-girl__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p1-teen-girl.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a burgundy waistcoat over a white shirt, a long dark coat with leather straps and brass vials, holding up a glowing golden potion flask, open books flying in a golden library with brass instruments. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p1-teen-girl__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p1-teen-girl.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a flowing white-and-gold priestly robe with a crimson embroidered stole and a thin golden circlet, one palm extended with a soft glowing light, petals drifting in a sunlit marble temple. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p1-teen-girl__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p1-teen-girl.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a long midnight-blue coat embroidered with silver constellations, a brass astrolabe on the belt and a rolled star chart, standing on a moonlit observatory balcony under a huge starry sky with a giant planet. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p1-teen-girl__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p1-teen-girl.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a violet performer's jacket with gold trim and a short half-cape, playing a glowing crystal lute, visible glowing music-note light trails curling around, a twilight floating stage with lanterns and a ringed planet in the sky. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p2-teen-boy__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p2-teen-boy.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an oversized deep-red hooded sweatshirt and dark trousers, hands in the front pocket, leaning on a wall in a golden-hour city street with lanterns and long sunbeams. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p2-teen-boy__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p2-teen-boy.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an ornate crimson-and-gold wizard robe with a high collar, holding a twisted wooden staff topped with a glowing amber crystal, swirling ribbons of golden magic around the free hand, a sunset castle on cliffs behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p2-teen-boy__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p2-teen-boy.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a simple brown hooded monk robe with a rope belt and wooden prayer beads, hands calmly folded, standing in a sunlit stone cloister with candles and drifting incense smoke. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p2-teen-boy__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p2-teen-boy.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing dark layered leather armour with bracers and a long tattered red cape blowing in the wind, one hand holding a crackling blue lightning orb, a stormy ruined fortress with embers behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p2-teen-boy__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p2-teen-boy.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a burgundy waistcoat over a white shirt, a long dark coat with leather straps and brass vials, holding up a glowing golden potion flask, open books flying in a golden library with brass instruments. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p2-teen-boy__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p2-teen-boy.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a flowing white-and-gold priestly robe with a crimson embroidered stole and a thin golden circlet, one palm extended with a soft glowing light, petals drifting in a sunlit marble temple. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p2-teen-boy__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p2-teen-boy.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a long midnight-blue coat embroidered with silver constellations, a brass astrolabe on the belt and a rolled star chart, standing on a moonlit observatory balcony under a huge starry sky with a giant planet. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p2-teen-boy__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p2-teen-boy.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a violet performer's jacket with gold trim and a short half-cape, playing a glowing crystal lute, visible glowing music-note light trails curling around, a twilight floating stage with lanterns and a ringed planet in the sky. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p3-woman-20s__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an oversized deep-red hooded sweatshirt and dark trousers, hands in the front pocket, leaning on a wall in a golden-hour city street with lanterns and long sunbeams. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p3-woman-20s__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an ornate crimson-and-gold wizard robe with a high collar, holding a twisted wooden staff topped with a glowing amber crystal, swirling ribbons of golden magic around the free hand, a sunset castle on cliffs behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p3-woman-20s__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a simple brown hooded monk robe with a rope belt and wooden prayer beads, hands calmly folded, standing in a sunlit stone cloister with candles and drifting incense smoke. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p3-woman-20s__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing dark layered leather armour with bracers and a long tattered red cape blowing in the wind, one hand holding a crackling blue lightning orb, a stormy ruined fortress with embers behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p3-woman-20s__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a burgundy waistcoat over a white shirt, a long dark coat with leather straps and brass vials, holding up a glowing golden potion flask, open books flying in a golden library with brass instruments. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p3-woman-20s__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a flowing white-and-gold priestly robe with a crimson embroidered stole and a thin golden circlet, one palm extended with a soft glowing light, petals drifting in a sunlit marble temple. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p3-woman-20s__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a long midnight-blue coat embroidered with silver constellations, a brass astrolabe on the belt and a rolled star chart, standing on a moonlit observatory balcony under a huge starry sky with a giant planet. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p3-woman-20s__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a violet performer's jacket with gold trim and a short half-cape, playing a glowing crystal lute, visible glowing music-note light trails curling around, a twilight floating stage with lanterns and a ringed planet in the sky. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p4-man-20s__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p4-man-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an oversized deep-red hooded sweatshirt and dark trousers, hands in the front pocket, leaning on a wall in a golden-hour city street with lanterns and long sunbeams. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p4-man-20s__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p4-man-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an ornate crimson-and-gold wizard robe with a high collar, holding a twisted wooden staff topped with a glowing amber crystal, swirling ribbons of golden magic around the free hand, a sunset castle on cliffs behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p4-man-20s__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p4-man-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a simple brown hooded monk robe with a rope belt and wooden prayer beads, hands calmly folded, standing in a sunlit stone cloister with candles and drifting incense smoke. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p4-man-20s__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p4-man-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing dark layered leather armour with bracers and a long tattered red cape blowing in the wind, one hand holding a crackling blue lightning orb, a stormy ruined fortress with embers behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p4-man-20s__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p4-man-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a burgundy waistcoat over a white shirt, a long dark coat with leather straps and brass vials, holding up a glowing golden potion flask, open books flying in a golden library with brass instruments. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p4-man-20s__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p4-man-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a flowing white-and-gold priestly robe with a crimson embroidered stole and a thin golden circlet, one palm extended with a soft glowing light, petals drifting in a sunlit marble temple. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p4-man-20s__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p4-man-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a long midnight-blue coat embroidered with silver constellations, a brass astrolabe on the belt and a rolled star chart, standing on a moonlit observatory balcony under a huge starry sky with a giant planet. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p4-man-20s__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p4-man-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a violet performer's jacket with gold trim and a short half-cape, playing a glowing crystal lute, visible glowing music-note light trails curling around, a twilight floating stage with lanterns and a ringed planet in the sky. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p5-woman-40s__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p5-woman-40s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an oversized deep-red hooded sweatshirt and dark trousers, hands in the front pocket, leaning on a wall in a golden-hour city street with lanterns and long sunbeams. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p5-woman-40s__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p5-woman-40s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an ornate crimson-and-gold wizard robe with a high collar, holding a twisted wooden staff topped with a glowing amber crystal, swirling ribbons of golden magic around the free hand, a sunset castle on cliffs behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p5-woman-40s__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p5-woman-40s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a simple brown hooded monk robe with a rope belt and wooden prayer beads, hands calmly folded, standing in a sunlit stone cloister with candles and drifting incense smoke. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p5-woman-40s__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p5-woman-40s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing dark layered leather armour with bracers and a long tattered red cape blowing in the wind, one hand holding a crackling blue lightning orb, a stormy ruined fortress with embers behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p5-woman-40s__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p5-woman-40s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a burgundy waistcoat over a white shirt, a long dark coat with leather straps and brass vials, holding up a glowing golden potion flask, open books flying in a golden library with brass instruments. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p5-woman-40s__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p5-woman-40s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a flowing white-and-gold priestly robe with a crimson embroidered stole and a thin golden circlet, one palm extended with a soft glowing light, petals drifting in a sunlit marble temple. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p5-woman-40s__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p5-woman-40s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a long midnight-blue coat embroidered with silver constellations, a brass astrolabe on the belt and a rolled star chart, standing on a moonlit observatory balcony under a huge starry sky with a giant planet. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p5-woman-40s__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p5-woman-40s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a violet performer's jacket with gold trim and a short half-cape, playing a glowing crystal lute, visible glowing music-note light trails curling around, a twilight floating stage with lanterns and a ringed planet in the sky. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p6-man-50s__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p6-man-50s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an oversized deep-red hooded sweatshirt and dark trousers, hands in the front pocket, leaning on a wall in a golden-hour city street with lanterns and long sunbeams. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p6-man-50s__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p6-man-50s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an ornate crimson-and-gold wizard robe with a high collar, holding a twisted wooden staff topped with a glowing amber crystal, swirling ribbons of golden magic around the free hand, a sunset castle on cliffs behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p6-man-50s__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p6-man-50s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a simple brown hooded monk robe with a rope belt and wooden prayer beads, hands calmly folded, standing in a sunlit stone cloister with candles and drifting incense smoke. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p6-man-50s__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p6-man-50s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing dark layered leather armour with bracers and a long tattered red cape blowing in the wind, one hand holding a crackling blue lightning orb, a stormy ruined fortress with embers behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p6-man-50s__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p6-man-50s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a burgundy waistcoat over a white shirt, a long dark coat with leather straps and brass vials, holding up a glowing golden potion flask, open books flying in a golden library with brass instruments. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p6-man-50s__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p6-man-50s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a flowing white-and-gold priestly robe with a crimson embroidered stole and a thin golden circlet, one palm extended with a soft glowing light, petals drifting in a sunlit marble temple. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p6-man-50s__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p6-man-50s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a long midnight-blue coat embroidered with silver constellations, a brass astrolabe on the belt and a rolled star chart, standing on a moonlit observatory balcony under a huge starry sky with a giant planet. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p6-man-50s__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p6-man-50s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a violet performer's jacket with gold trim and a short half-cape, playing a glowing crystal lute, visible glowing music-note light trails curling around, a twilight floating stage with lanterns and a ringed planet in the sky. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p7-woman-70s__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p7-woman-70s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an oversized deep-red hooded sweatshirt and dark trousers, hands in the front pocket, leaning on a wall in a golden-hour city street with lanterns and long sunbeams. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p7-woman-70s__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p7-woman-70s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an ornate crimson-and-gold wizard robe with a high collar, holding a twisted wooden staff topped with a glowing amber crystal, swirling ribbons of golden magic around the free hand, a sunset castle on cliffs behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p7-woman-70s__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p7-woman-70s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a simple brown hooded monk robe with a rope belt and wooden prayer beads, hands calmly folded, standing in a sunlit stone cloister with candles and drifting incense smoke. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p7-woman-70s__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p7-woman-70s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing dark layered leather armour with bracers and a long tattered red cape blowing in the wind, one hand holding a crackling blue lightning orb, a stormy ruined fortress with embers behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p7-woman-70s__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p7-woman-70s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a burgundy waistcoat over a white shirt, a long dark coat with leather straps and brass vials, holding up a glowing golden potion flask, open books flying in a golden library with brass instruments. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p7-woman-70s__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p7-woman-70s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a flowing white-and-gold priestly robe with a crimson embroidered stole and a thin golden circlet, one palm extended with a soft glowing light, petals drifting in a sunlit marble temple. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p7-woman-70s__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p7-woman-70s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a long midnight-blue coat embroidered with silver constellations, a brass astrolabe on the belt and a rolled star chart, standing on a moonlit observatory balcony under a huge starry sky with a giant planet. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p7-woman-70s__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p7-woman-70s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a violet performer's jacket with gold trim and a short half-cape, playing a glowing crystal lute, visible glowing music-note light trails curling around, a twilight floating stage with lanterns and a ringed planet in the sky. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p8-nb-20s__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p8-nb-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an oversized deep-red hooded sweatshirt and dark trousers, hands in the front pocket, leaning on a wall in a golden-hour city street with lanterns and long sunbeams. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p8-nb-20s__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p8-nb-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing an ornate crimson-and-gold wizard robe with a high collar, holding a twisted wooden staff topped with a glowing amber crystal, swirling ribbons of golden magic around the free hand, a sunset castle on cliffs behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p8-nb-20s__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p8-nb-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a simple brown hooded monk robe with a rope belt and wooden prayer beads, hands calmly folded, standing in a sunlit stone cloister with candles and drifting incense smoke. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p8-nb-20s__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p8-nb-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing dark layered leather armour with bracers and a long tattered red cape blowing in the wind, one hand holding a crackling blue lightning orb, a stormy ruined fortress with embers behind. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p8-nb-20s__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p8-nb-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a burgundy waistcoat over a white shirt, a long dark coat with leather straps and brass vials, holding up a glowing golden potion flask, open books flying in a golden library with brass instruments. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p8-nb-20s__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p8-nb-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a flowing white-and-gold priestly robe with a crimson embroidered stole and a thin golden circlet, one palm extended with a soft glowing light, petals drifting in a sunlit marble temple. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p8-nb-20s__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p8-nb-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a long midnight-blue coat embroidered with silver constellations, a brass astrolabe on the belt and a rolled star chart, standing on a moonlit observatory balcony under a huge starry sky with a giant planet. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  },
+  {
+   "id": "grid/p8-nb-20s__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p8-nb-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera angle looking slightly UP at the subject, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; camera never lower than the knees. The person, as a heroic fantasy character, wearing a violet performer's jacket with gold trim and a short half-cape, playing a glowing crystal lute, visible glowing music-note light trails curling around, a twilight floating stage with lanterns and a ringed planet in the sky. Three-quarter body shot, the face clearly visible and well lit. One person only."
+  }
+ ]
+}
