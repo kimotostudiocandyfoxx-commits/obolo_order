@@ -73267,6 +73267,90 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: bright midday, high white-gold sun through the windows, fresh green leaves outside reflecting soft green light, WAIST-HEIGHT SHOT in the sunny school corridor (school location sheet), from behind: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) walking away after him, gatling arm swinging, drill leg striding, white sneaker, long shadow; light shafts through the windows. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
+      "id": "mikiemv/ac/raw/p1-05-13b-eyes-k",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: At the bottom right, the chrome hook must be a single clean J-shaped hook: a straight chrome shaft coming out of the gunmetal cuff, then ONE smooth curve ending in a point, like a classic pirate hook (no S-curve, no double bend, no spiral). The gatling gauntlet on the other side stays as it is. Her face and eyes must stay exactly the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-13-glasses-crop-g.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: the chrome hook must be a single clean J-shaped hook: a straight chrome shaft coming out of the gunmetal cuff, then ONE smooth curve ending in a point, like a classic pirate hook (no S-curve, no double bend, no spiral); the round black sunglasses hang from the tip of the J-hook by one temple arm while the boy's fingers lift them off. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-r02c-lens",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-r02c-lens.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: the metal forearm on the right is ONLY a plain gunmetal cuff with the chrome J-hook: remove the glass bottles / ammunition tubes attached to it (those belong to her gatling on the OTHER arm, which is not in this frame). No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-14-city-fog",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-14-city-fog.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: the two round lenses must be DARK TINTED SUNGLASS LENSES: everything seen through the lenses is darkened and tinted smoky grey-green, while the area outside the lenses (around the rims) is out-of-focus and nearly black; the black mist river stays clearly visible and even more menacing. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-03-souta-up",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-03-souta-up.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: the boy is now STANDING at the rooftop chain-link fence instead of sitting (upper body framing, same face, same hand lowering the round black sunglasses, same look toward the woman at frame left); behind him the fence and the town far below, no concrete step under him. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
       "id": "mikiemv/ac/raw/p1-05-01-wide",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -73573,90 +73657,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: midday, sun high behind the characters giving strong warm backlight, volumetric light shafts and dust. Setting: a Japanese school rooftop: green chain-link fence, concrete ledge, a small grey stair hut with a steel door, a sprawling town and soft blue mountains beyond, deep blue sky with towering white clouds. OVER Mikie's shoulder (her wavy black hair and navy blazer large and dark in the foreground, face not visible): her chrome J-hook points sharply at SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers), the sharp focus on the gleaming hook tip, the boy slightly soft, blinking in surprise. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/p1-05-13b-eyes-k",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/raw/p1-05-13b-eyes-k.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: At the bottom right, the chrome hook must be a single clean J-shaped hook: a straight chrome shaft coming out of the gunmetal cuff, then ONE smooth curve ending in a point, like a classic pirate hook (no S-curve, no double bend, no spiral). The gatling gauntlet on the other side stays as it is. Her face and eyes must stay exactly the same. No text, no letters, no numbers, no logos, no watermark."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/raw/p1-05-13-glasses-crop-g.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: the chrome hook must be a single clean J-shaped hook: a straight chrome shaft coming out of the gunmetal cuff, then ONE smooth curve ending in a point, like a classic pirate hook (no S-curve, no double bend, no spiral); the round black sunglasses hang from the tip of the J-hook by one temple arm while the boy's fingers lift them off. No text, no letters, no numbers, no logos, no watermark."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-05-r02c-lens",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/raw/p1-05-r02c-lens.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: the metal forearm on the right is ONLY a plain gunmetal cuff with the chrome J-hook: remove the glass bottles / ammunition tubes attached to it (those belong to her gatling on the OTHER arm, which is not in this frame). No text, no letters, no numbers, no logos, no watermark."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-05-14-city-fog",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/raw/p1-05-14-city-fog.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: the two round lenses must be DARK TINTED SUNGLASS LENSES: everything seen through the lenses is darkened and tinted smoky grey-green, while the area outside the lenses (around the rims) is out-of-focus and nearly black; the black mist river stays clearly visible and even more menacing. No text, no letters, no numbers, no logos, no watermark."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-05-03-souta-up",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/raw/p1-05-03-souta-up.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: the boy is now STANDING at the rooftop chain-link fence instead of sitting (upper body framing, same face, same hand lowering the round black sunglasses, same look toward the woman at frame left); behind him the fence and the town far below, no concrete step under him. No text, no letters, no numbers, no logos, no watermark."
-    },
-    {
       "id": "mikiemv/ac/raw/p1-04-mayo-c2",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -73670,23 +73670,49 @@
         "design/mv-art/out/mikiemv/ac/raw/p1-04-mayo-c2.jpg",
         "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
       ],
-      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: her LEFT arm (frame right, holding the bento box) has NO human hand: her left forearm is a gunmetal cuff ending in a chrome J-hook whose curve hooks over the edge of the bento box to steady it; the chrome hook must be a single clean J-shaped hook: a straight chrome shaft coming out of the gunmetal cuff, then ONE smooth curve ending in a point, like a classic pirate hook (no S-curve, no double bend, no spiral). The gatling gauntlet with its sauce tanks and the mayonnaise stays exactly as is. No text, no letters, no numbers, no logos, no watermark."
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: her LEFT arm (frame right, holding the bento box) has NO human hand: her left forearm is a gunmetal cuff ending in a chrome J-hook whose curve hooks over the edge of the bento box to steady it; the chrome hook must be a single clean J-shaped hook: a straight chrome shaft coming out of the gunmetal cuff, then ONE smooth curve ending in a point, like a classic pirate hook (no S-curve, no double bend, no spiral). The gatling gauntlet with its sauce tanks and the mayonnaise stays exactly as is. No text, no letters, no logos, no watermark."
     }
   ],
   "redo": [
-    "mikiemv/ac/raw/p1-05-13b-eyes-k",
-    "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
-    "mikiemv/ac/raw/p1-05-r02c-lens",
-    "mikiemv/ac/raw/p1-05-14-city-fog",
-    "mikiemv/ac/raw/p1-05-03-souta-up",
+    "mikiemv/ac/raw/p1-05-01-wide",
+    "mikiemv/ac/raw/p1-05-01b-listen",
+    "mikiemv/ac/raw/p1-05-02-door",
+    "mikiemv/ac/raw/p1-05-12-mikie-front-f",
+    "mikiemv/ac/raw/p1-05-r07-souta-side",
+    "mikiemv/ac/raw/p1-05-04-sit-f",
+    "mikiemv/ac/raw/p1-05-05-souta-talk",
+    "mikiemv/ac/raw/p1-05-06-mikie-side-f",
+    "mikiemv/ac/raw/p1-05-11-souta-grin",
+    "mikiemv/ac/raw/p1-05-r10-sky",
+    "mikiemv/ac/raw/p1-05-07-souta-dream",
+    "mikiemv/ac/raw/p1-05-08-souta-down",
+    "mikiemv/ac/raw/p1-05-09-curry",
+    "mikiemv/ac/raw/p1-05-09b-fortune",
+    "mikiemv/ac/raw/p1-05-09c-data",
+    "mikiemv/ac/raw/p1-05-09d-world",
+    "mikiemv/ac/raw/p1-05-10-ramen",
+    "mikiemv/ac/raw/p1-05-r09-point-b",
     "mikiemv/ac/raw/p1-04-mayo-c2"
   ],
   "only": [
-    "mikiemv/ac/raw/p1-05-13b-eyes-k",
-    "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
-    "mikiemv/ac/raw/p1-05-r02c-lens",
-    "mikiemv/ac/raw/p1-05-14-city-fog",
-    "mikiemv/ac/raw/p1-05-03-souta-up",
+    "mikiemv/ac/raw/p1-05-01-wide",
+    "mikiemv/ac/raw/p1-05-01b-listen",
+    "mikiemv/ac/raw/p1-05-02-door",
+    "mikiemv/ac/raw/p1-05-12-mikie-front-f",
+    "mikiemv/ac/raw/p1-05-r07-souta-side",
+    "mikiemv/ac/raw/p1-05-04-sit-f",
+    "mikiemv/ac/raw/p1-05-05-souta-talk",
+    "mikiemv/ac/raw/p1-05-06-mikie-side-f",
+    "mikiemv/ac/raw/p1-05-11-souta-grin",
+    "mikiemv/ac/raw/p1-05-r10-sky",
+    "mikiemv/ac/raw/p1-05-07-souta-dream",
+    "mikiemv/ac/raw/p1-05-08-souta-down",
+    "mikiemv/ac/raw/p1-05-09-curry",
+    "mikiemv/ac/raw/p1-05-09b-fortune",
+    "mikiemv/ac/raw/p1-05-09c-data",
+    "mikiemv/ac/raw/p1-05-09d-world",
+    "mikiemv/ac/raw/p1-05-10-ramen",
+    "mikiemv/ac/raw/p1-05-r09-point-b",
     "mikiemv/ac/raw/p1-04-mayo-c2"
   ]
 }
