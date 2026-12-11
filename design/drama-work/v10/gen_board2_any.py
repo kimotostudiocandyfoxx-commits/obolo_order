@@ -8,7 +8,8 @@ O = 'design/mv-art/out/mikiemv/'; B = '/home/user/obolo_order/' + O
 REPAINT = ("REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera "
            "position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout "
            "of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. "
-           "Keep every face recognisably the same person as in the first reference. Change only the rendering: ")
+           "Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours "
+           "(a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: ")
 AC = ("Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal "
       "line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. "
       "Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. ")
@@ -28,7 +29,7 @@ def build(part, names):
         refs = [r for r in src.get('refs', []) if any(t in r for t in ('/ch-', '/cs-', 'plate/', 'look/')) and os.path.exists('/home/user/obolo_order/' + r)][:4]
         if ('mikie' in src.get('prompt', '').lower() or part == 'op') and not any('mikie' in r for r in refs): refs = refs[:3] + [O + 'look/cs-mikie.jpg']
         from ac_common import IMPACT
-        p = REPAINT + AC + IMPACT + chars_of(src.get('prompt', '')) + (MIKIE if 'MIKIE' in src.get('prompt', '') or part == 'op' else '') + END
+        p = REPAINT + AC + IMPACT.replace('strong dramatic backlight', 'strong dramatic backlight in the storyboard\'s own light colours') + chars_of(src.get('prompt', '')) + (MIKIE if 'MIKIE' in src.get('prompt', '') or part == 'op' else '') + END
         it = {"id": f"mikiemv/ac/raw/{n}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
               "refs": [b] + refs + [STYLE], "prompt": p}
         q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
