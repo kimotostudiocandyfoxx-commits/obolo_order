@@ -164,7 +164,7 @@ export const CHAPTERS: readonly Chapter[] = [
     summary: '火星で中級ムービー魔法（いつものMVから、いちばんの場面を1つ選び、中級アート魔法で描き直して、画像から動画で本当に動かす：M-D001）。',
     scenes: ['HALF-S005'],
     opens: ['中級ムービー魔法'],
-    parts: ['MVの仕組み', '作品カード', '画像→動画（Seedance 1.0 Pro Fast）'],
+    parts: ['MVの仕組み', '作品カード', '画像→動画（中級ムービー魔法：half-motion）'],
     wait: W88,
     status: 'partly',
     todo: '参考MVを読む手順（M-R503）',
