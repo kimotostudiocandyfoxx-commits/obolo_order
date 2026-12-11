@@ -1,0 +1,549 @@
+{
+  "spentUsd": 0.10258500000000004,
+  "rows": [
+    {
+      "set": "a31",
+      "seed": "タコ",
+      "season": "winter",
+      "plan": "winter-4",
+      "round1": "cute",
+      "round2": [
+        "cute",
+        "cute",
+        "cute"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 5, \"cool\": 2, \"mystic\": 4, \"genki\": 1}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 2, \"mystic\": 4, \"genki\": 1}\n```",
+        "{\"cute\": 5, \"cool\": 2, \"mystic\": 4, \"genki\": 1}"
+      ]
+    },
+    {
+      "set": "a05",
+      "seed": "ねこ",
+      "season": "winter",
+      "plan": "winter-3",
+      "round1": "cute",
+      "round2": [
+        "cute",
+        "cute",
+        "cute"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 5, \"cool\": 2, \"mystic\": 4, \"genki\": 1}\n```",
+        "{\"cute\":5,\"cool\":3,\"mystic\":4,\"genki\":1}",
+        "{\"cute\":5,\"cool\":2,\"mystic\":4,\"genki\":1}"
+      ]
+    },
+    {
+      "set": "a01",
+      "seed": "ハムスター",
+      "season": "winter",
+      "plan": "winter-1",
+      "round1": "cute",
+      "round2": [
+        "cute",
+        "cute",
+        "cute"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 5, \"cool\": 1, \"mystic\": 2, \"genki\": 2}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 1, \"mystic\": 2, \"genki\": 2}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 1, \"mystic\": 2, \"genki\": 2}\n```"
+      ]
+    },
+    {
+      "set": "a10",
+      "seed": "ペンギン",
+      "season": "summer",
+      "plan": "summer-3",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```"
+      ]
+    },
+    {
+      "set": "a17",
+      "seed": "ゴリラ",
+      "season": "winter",
+      "plan": "winter-1",
+      "round1": "cute",
+      "round2": [
+        "cute",
+        "cute",
+        "cute"
+      ],
+      "answers": [
+        "{\"cute\":5,\"cool\":2,\"mystic\":1,\"genki\":3}",
+        "{\"cute\":5,\"cool\":2,\"mystic\":2,\"genki\":2}",
+        "```json\n{\"cute\": 5, \"cool\": 2, \"mystic\": 2, \"genki\": 2}\n```"
+      ]
+    },
+    {
+      "set": "a07",
+      "seed": "いぬ",
+      "season": "winter",
+      "plan": "winter-4",
+      "round1": "cute",
+      "round2": [
+        "cute",
+        "cute",
+        "cute"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 5, \"cool\": 2, \"mystic\": 4, \"genki\": 2}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 2, \"mystic\": 4, \"genki\": 1}\n```",
+        "{\"cute\":5,\"cool\":3,\"mystic\":4,\"genki\":1}"
+      ]
+    },
+    {
+      "set": "a02",
+      "seed": "ハムスター",
+      "season": "summer",
+      "plan": "summer-3",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "{\"cute\":4,\"cool\":1,\"mystic\":1,\"genki\":5}",
+        "{\"cute\":4,\"cool\":1,\"mystic\":1,\"genki\":5}",
+        "{\"cute\":4,\"cool\":1,\"mystic\":1,\"genki\":5}"
+      ]
+    },
+    {
+      "set": "a03",
+      "seed": "うさぎ",
+      "season": "winter",
+      "plan": "winter-2",
+      "round1": "cute",
+      "round2": [
+        "mystic",
+        "mystic",
+        "mystic"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 4, \"cool\": 2, \"mystic\": 5, \"genki\": 1}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 3, \"mystic\": 5, \"genki\": 1}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 2, \"mystic\": 5, \"genki\": 1}\n```"
+      ]
+    },
+    {
+      "set": "a25",
+      "seed": "ヘビ",
+      "season": "winter",
+      "plan": "winter-1",
+      "round1": "cute",
+      "round2": [
+        "cute",
+        "cute",
+        "cute"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 5, \"cool\": 1, \"mystic\": 3, \"genki\": 2}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 1, \"mystic\": 2, \"genki\": 1}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 1, \"mystic\": 3, \"genki\": 1}\n```"
+      ]
+    },
+    {
+      "set": "a06",
+      "seed": "ねこ",
+      "season": "summer",
+      "plan": "summer-1",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 4, \"cool\": 2, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 3, \"cool\": 2, \"mystic\": 2, \"genki\": 5}\n```",
+        "{\"cute\": 4, \"cool\": 2, \"mystic\": 2, \"genki\": 5}"
+      ]
+    },
+    {
+      "set": "a24",
+      "seed": "サメ",
+      "season": "summer",
+      "plan": "summer-2",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 3, \"cool\": 1, \"mystic\": 1, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```"
+      ]
+    },
+    {
+      "set": "a14",
+      "seed": "キツネ",
+      "season": "summer",
+      "plan": "summer-1",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 4, \"cool\": 2, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 2, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 3, \"cool\": 2, \"mystic\": 1, \"genki\": 5}\n```"
+      ]
+    },
+    {
+      "set": "a09",
+      "seed": "ペンギン",
+      "season": "winter",
+      "plan": "winter-1",
+      "round1": "cute",
+      "round2": [
+        "cute",
+        "cute",
+        "cute"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 5, \"cool\": 1, \"mystic\": 2, \"genki\": 2}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 1, \"mystic\": 2, \"genki\": 2}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 1, \"mystic\": 2, \"genki\": 2}\n```"
+      ]
+    },
+    {
+      "set": "a22",
+      "seed": "クマ",
+      "season": "summer",
+      "plan": "summer-1",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 4, \"cool\": 2, \"mystic\": 2, \"genki\": 5}\n```",
+        "{\"cute\": 4, \"cool\": 2, \"mystic\": 1, \"genki\": 5}",
+        "```json\n{\"cute\": 4, \"cool\": 2, \"mystic\": 1, \"genki\": 5}\n```"
+      ]
+    },
+    {
+      "set": "a29",
+      "seed": "カブトムシ",
+      "season": "winter",
+      "plan": "winter-3",
+      "round1": "cute",
+      "round2": [
+        "cute",
+        "cute",
+        "cute"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 5, \"cool\": 3, \"mystic\": 2, \"genki\": 1}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 3, \"mystic\": 2, \"genki\": 1}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 3, \"mystic\": 2, \"genki\": 2}\n```"
+      ]
+    },
+    {
+      "set": "a18",
+      "seed": "ゴリラ",
+      "season": "summer",
+      "plan": "summer-3",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 3, \"cool\": 2, \"mystic\": 1, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 3, \"cool\": 2, \"mystic\": 1, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 3, \"cool\": 2, \"mystic\": 1, \"genki\": 5}\n```"
+      ]
+    },
+    {
+      "set": "a15",
+      "seed": "ドラゴン",
+      "season": "winter",
+      "plan": "winter-4",
+      "round1": "cute",
+      "round2": [
+        "cute",
+        "cute",
+        "cute"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 5, \"cool\": 2, \"mystic\": 4, \"genki\": 2}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 2, \"mystic\": 4, \"genki\": 2}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 2, \"mystic\": 4, \"genki\": 1}\n```"
+      ]
+    },
+    {
+      "set": "a04",
+      "seed": "うさぎ",
+      "season": "summer",
+      "plan": "summer-4",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 3, \"cool\": 1, \"mystic\": 1, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 1, \"genki\": 5}\n```"
+      ]
+    },
+    {
+      "set": "a21",
+      "seed": "クマ",
+      "season": "winter",
+      "plan": "winter-3",
+      "round1": "cute",
+      "round2": [
+        "cute",
+        "cute",
+        "cute"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 5, \"cool\": 3, \"mystic\": 3, \"genki\": 1}\n```",
+        "{\"cute\":5,\"cool\":3,\"mystic\":3,\"genki\":1}",
+        "```json\n{\"cute\": 5, \"cool\": 2, \"mystic\": 3, \"genki\": 2}\n```"
+      ]
+    },
+    {
+      "set": "a26",
+      "seed": "ヘビ",
+      "season": "summer",
+      "plan": "summer-3",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```"
+      ]
+    },
+    {
+      "set": "a30",
+      "seed": "カブトムシ",
+      "season": "summer",
+      "plan": "summer-1",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 4, \"cool\": 3, \"mystic\": 1, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 2, \"mystic\": 1, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 3, \"mystic\": 1, \"genki\": 5}\n```"
+      ]
+    },
+    {
+      "set": "a11",
+      "seed": "オオカミ",
+      "season": "winter",
+      "plan": "winter-2",
+      "round1": "cute",
+      "round2": [
+        "mystic",
+        "mystic",
+        "cute"
+      ],
+      "answers": [
+        "{\"cute\":4,\"cool\":2,\"mystic\":5,\"genki\":1}",
+        "{\"cute\":4,\"cool\":2,\"mystic\":5,\"genki\":1}",
+        "{\"cute\":5,\"cool\":2,\"mystic\":4,\"genki\":2}"
+      ]
+    },
+    {
+      "set": "a19",
+      "seed": "ゾウ",
+      "season": "winter",
+      "plan": "winter-2",
+      "round1": "cute",
+      "round2": [
+        "cute",
+        "cute",
+        "cute"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 5, \"cool\": 1, \"mystic\": 4, \"genki\": 1}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 1, \"mystic\": 4, \"genki\": 2}\n```",
+        "{\"cute\":5,\"cool\":1,\"mystic\":4,\"genki\":1}"
+      ]
+    },
+    {
+      "set": "a28",
+      "seed": "フクロウ",
+      "season": "summer",
+      "plan": "summer-4",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 3, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 1, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 1, \"genki\": 5}\n```"
+      ]
+    },
+    {
+      "set": "a32",
+      "seed": "タコ",
+      "season": "summer",
+      "plan": "summer-2",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 3, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```",
+        "{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}"
+      ]
+    },
+    {
+      "set": "a16",
+      "seed": "ドラゴン",
+      "season": "summer",
+      "plan": "summer-2",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 1, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 1, \"genki\": 5}\n```"
+      ]
+    },
+    {
+      "set": "a08",
+      "seed": "いぬ",
+      "season": "summer",
+      "plan": "summer-2",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```"
+      ]
+    },
+    {
+      "set": "a13",
+      "seed": "キツネ",
+      "season": "winter",
+      "plan": "winter-3",
+      "round1": "cute",
+      "round2": [
+        "cute",
+        "cute",
+        "cute"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 5, \"cool\": 3, \"mystic\": 4, \"genki\": 1}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 2, \"mystic\": 4, \"genki\": 1}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 2, \"mystic\": 4, \"genki\": 1}\n```"
+      ]
+    },
+    {
+      "set": "a27",
+      "seed": "フクロウ",
+      "season": "winter",
+      "plan": "winter-2",
+      "round1": "cute",
+      "round2": [
+        "mystic",
+        "mystic",
+        "mystic"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 4, \"cool\": 2, \"mystic\": 5, \"genki\": 1}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 2, \"mystic\": 5, \"genki\": 1}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 2, \"mystic\": 5, \"genki\": 1}\n```"
+      ]
+    },
+    {
+      "set": "a12",
+      "seed": "オオカミ",
+      "season": "summer",
+      "plan": "summer-4",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 3, \"cool\": 2, \"mystic\": 1, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 3, \"cool\": 2, \"mystic\": 1, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 2, \"mystic\": 1, \"genki\": 5}\n```"
+      ]
+    },
+    {
+      "set": "a20",
+      "seed": "ゾウ",
+      "season": "summer",
+      "plan": "summer-4",
+      "round1": "genki",
+      "round2": [
+        "genki",
+        "genki",
+        "genki"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```",
+        "```json\n{\"cute\": 4, \"cool\": 1, \"mystic\": 2, \"genki\": 5}\n```",
+        "{\"cute\":4,\"cool\":1,\"mystic\":2,\"genki\":5}"
+      ]
+    },
+    {
+      "set": "a23",
+      "seed": "サメ",
+      "season": "winter",
+      "plan": "winter-4",
+      "round1": "cute",
+      "round2": [
+        "cute",
+        "cute",
+        "cute"
+      ],
+      "answers": [
+        "```json\n{\"cute\": 5, \"cool\": 1, \"mystic\": 3, \"genki\": 2}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 1, \"mystic\": 4, \"genki\": 3}\n```",
+        "```json\n{\"cute\": 5, \"cool\": 1, \"mystic\": 3, \"genki\": 2}\n```"
+      ]
+    }
+  ]
+}
