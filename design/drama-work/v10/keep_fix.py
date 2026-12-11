@@ -7,6 +7,7 @@ KEEP = ("Edit the FIRST reference image. Keep EVERYTHING identical - the same pa
 END = " No text, no letters, no numbers, no logos, no watermark."
 CM = L + 'cs-mikie.jpg'
 FIX = {
+ 's8-12-mikieclose': ("her mouth is CLOSED, lips gently together, a calm knowing expression (she is not speaking in this frame). Everything else stays identical.", []),
  'p2-19-02-yui-tvoff': ("the girl's clothes: she wears the soft pastel pajamas from the second reference image (the storyboard), NOT a school uniform "
                         "(no blazer, no ribbon). Her face, hair, pose and the room stay the same.", [O + 'h/p2-19-02-yui-tvoff.jpg']),
  'p2-19-04-souta-haze': ("the boy's clothes: he wears the plain grey T-shirt and shorts from the second reference image (the storyboard), NOT a school "
