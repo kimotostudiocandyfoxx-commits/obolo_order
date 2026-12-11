@@ -83,7 +83,7 @@ import { isPlacePlanet } from "@/lib/player/places";
 import { registerShowOpener } from "@/lib/player/showOpener";
 import { HomeObjects } from "./HomeObjects";
 import { setLayout, setStageBox } from "@/lib/planetTemplate/homeSet";
-import { homeBand, objectLight, pinnedBand, setBackgroundAt, useRealBand } from "@/lib/planetTemplate/homeTime";
+import { HOME_NATIVE, homeBand, objectLight, pinnedBand, setBackgroundAt, useRealBand } from "@/lib/planetTemplate/homeTime";
 import { useShowLook } from "@/lib/bati/showBati";
 import { applySetMode } from "@/lib/planetTemplate/setMode";
 import type { HomeObjectKind } from "@/lib/planetTemplate/homeObjects";
@@ -987,13 +987,15 @@ export function PlanetTemplateHome({
   useEffect(() => setBandPin(pinnedBand(window.location.search)), []);
   const realBand = useRealBand(bandPin);
   const lookTime = useShowLook().time;
-  const setLay = !story && !firstVisit ? setLayout(planet, size.W, size.H) : null;
+  // client 2026-12-11 (iPad playtest: 「最新の作ったやつじゃない」): the story and the first visits show the newest home too —
+  // the stage set with its seat, vehicle and place — in the day's light (the story's own lines say the time)
+  const setLay = setLayout(planet, size.W, size.H);
   // the residents keep off the painted three (rows / marsSky / mercury set tables) while the set is on screen
   applySetMode(!!setLay);
   const setBox = setLay ? setStageBox(planet, setLay, size.W, size.H) : null;
   // step 4 (時間帯): the set home in the real time's band (朝・昼・夕・夜) — or the band Bati was asked for — crossfading
   // when it turns; the story keeps its own picture
-  const band = homeBand(realBand, lookTime);
+  const band = story || firstVisit ? HOME_NATIVE[planet] : homeBand(realBand, lookTime);
   const homeArt = setLay ? setBackgroundAt(planet, setLay, band) : cfg.art.home;
   const fadeFrom = useFadeFrom(homeArt);
   // Saturn sideways keeps its old picture: the band as a light wash over it
@@ -1115,7 +1117,7 @@ export function PlanetTemplateHome({
       </div>
 
       {/* client 2026-12-08 (ホームの設計): the seat, the vehicle and your place — the same three on every planet */}
-      {!firstVisit && !story && measured && (
+      {measured && (
         <HomeObjects
           planet={planet}
           W={stage?.W ?? size.W}
@@ -1123,7 +1125,9 @@ export function PlanetTemplateHome({
           me={me.chibi ?? me.dance ?? me.figure ?? null}
           light={objectLight(planet, band)}
           hidden={!!(opened || playing || profile || sky || cypher || planetShow || showtime || batiPlace)}
+          // the story drives the three itself (its counts wait on its own commands): on screen, not pressed
           onAct={actObject}
+          still={!!story || firstVisit}
         />
       )}
       {/* the figures in one layer (Saturn's depth stacking stays under the play view and the profile) */}
@@ -1329,7 +1333,7 @@ export function PlanetTemplateHome({
       {story?.playOnly && !playing && <div className={s.storyBlock} data-testid="story-block" onPointerDown={(e) => e.stopPropagation()} />}
       {/* client 2026-12-04 (M-R412): ▶ only on Saturn, Jupiter and Uranus (lib/planetTemplate/playShow.ts) */}
       {/* client 2026-12-08: ▶ stays for the story's steps (and to stop a play already going); the seat replaces it */}
-      {hasPlayShow(planet) && (!!story || !!playing) && !(playing && hooks.playStageFullscreen) && (
+      {hasPlayShow(planet) && (!!story?.playOnly || !!playing) && !(playing && hooks.playStageFullscreen) && (
       <button
         type="button"
         className={`${s.play} ${playing ? s.on : ""} ${story?.playOnly && !playing ? s.beckon : ""}`}

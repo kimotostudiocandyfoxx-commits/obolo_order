@@ -133,11 +133,17 @@ export function StorySaturnHome({ stage, waiting, front = waiting, pops = 6, neo
       const t = setTimeout(() => setSkyButton(true), SKY_BUTTON_MS);
       return () => clearTimeout(t);
     }
-    // M-R421: ▶ starts by itself (no button) once the pops are done — the cypher of before, counted the same way
+    // M-R421: the cypher starts by itself (no button) once the pops are done. client 2026-12-11 (「古いサイファー」): it is
+    // the newest cypher now — the DJ sofa's (seat), as on the real home — closed again once `pops` have sung
     if (stage === 'cypher') {
       setCypher(true);
-      setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'play' }));
-      return;
+      const wait = Math.max(60, HOME_SETTLE_MS - (Date.now() - mountedAt.current));
+      const open = setTimeout(() => setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'seat' })), wait);
+      const done = setTimeout(() => {
+        setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'close' }));
+        setTimeout(go, 600);
+      }, wait + cypherHeardMs(pops));
+      return () => (clearTimeout(open), clearTimeout(done));
     }
     // M-R429: the seat's show by itself (no tap needed), going on after a while (the show stays under the lines)
     if (stage === 'seat') {
@@ -245,7 +251,7 @@ export function StorySaturnHome({ stage, waiting, front = waiting, pops = 6, neo
   }, [waiting, stage, landed, open, inTheater]);
   // play: ▶ → once `pops` have sung in the cypher, its view closes (the story goes on when it has closed)
   useEffect(() => {
-    if (!waiting || (stage !== 'play' && stage !== 'cypher') || !cypher) return;
+    if (!waiting || stage !== 'play' || !cypher) return;
     const t = setTimeout(() => setCommand((c) => ({ n: (c?.n ?? 0) + 1, go: 'stop' })), cypherHeardMs(pops));
     return () => clearTimeout(t);
   }, [waiting, stage, cypher, pops]);

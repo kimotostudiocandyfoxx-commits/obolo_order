@@ -35,6 +35,7 @@ export function HomeObjects({
   hidden,
   onAct,
   light = null,
+  still = false,
 }: {
   planet: HomePlanet;
   W: number;
@@ -47,6 +48,8 @@ export function HomeObjects({
   onAct: (kind: HomeObjectKind) => void;
   /** step 4 (時間帯): the band's light on the painted cut-outs (homeTime objectLight; null: as painted) */
   light?: ObjectLight | null;
+  /** client 2026-12-11: the story's home — the three on screen as painted, not pressed (the story opens them itself), no tour */
+  still?: boolean;
 }) {
   const [scene, setScene] = useState<HomeObjectKind | null>(null);
   const [named, setNamed] = useState<HomeObjectKind | null>(null);
@@ -56,10 +59,10 @@ export function HomeObjects({
 
   // the first visit: the three, one after another (once on this device)
   useEffect(() => {
-    if (hidden || introSeen()) return;
+    if (hidden || still || introSeen()) return;
     const id = setTimeout(() => setTour(0), 900);
     return () => clearTimeout(id);
-  }, [hidden]);
+  }, [hidden, still]);
   useEffect(() => () => {
     if (sceneTimer.current) clearTimeout(sceneTimer.current);
     if (press.current) clearTimeout(press.current.timer);
@@ -143,12 +146,13 @@ export function HomeObjects({
           key={kind}
           type="button"
           className={s.obj}
+          tabIndex={still ? -1 : undefined}
           data-kind={kind}
           data-planet={planet}
           data-scene={scene === kind ? '1' : scene ? 'other' : undefined}
           data-tour={tourKind === kind ? '1' : undefined}
           data-set={b.set ? '1' : undefined}
-          style={{ left: b.l, top: b.t, width: b.w, height: b.h, '--i': i } as CSSProperties}
+          style={{ left: b.l, top: b.t, width: b.w, height: b.h, '--i': i, ...(still ? { pointerEvents: 'none' } : {}) } as CSSProperties}
           aria-label={kind === 'mine' ? OBJECT_NAME[planet].mine : `${OBJECT_NAME[planet][kind]}（${OBJECT_WHAT[planet][kind]}）`}
           data-testid={`home-object-${kind}`}
           {...pressOf(kind)}
@@ -197,7 +201,7 @@ export function HomeObjects({
         </button>
       ))}
       {/* each thing's core, above the residents and their name tags (a tag drifting over the boat must not take its tap) */}
-      {!hidden && !scene && tour === null &&
+      {!hidden && !scene && tour === null && !still &&
         boxes.map(({ kind, b }) => (
           <button
             key={`core-${kind}`}
@@ -210,7 +214,7 @@ export function HomeObjects({
             {...pressOf(kind)}
           />
         ))}
-      {!hidden && !scene && tour === null && (
+      {!hidden && !scene && tour === null && !still && (
         <button type="button" className={s.help} onClick={() => (playSample('tap', 0.5), setTour(0))} aria-label="つかいかた" data-testid="home-objects-help">
           ?
         </button>
