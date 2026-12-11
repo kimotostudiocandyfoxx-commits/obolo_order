@@ -21,32 +21,33 @@ def f0(p):
         k = lo + int(np.argmax(c[lo:hi]))
         if c[k] > 0.3 * c[0]: vals.append(16000 / k)
     return round(float(np.median(vals)), 1) if vals else 0
-designed = json.load(open(W + '/designed.json')) if os.path.exists(W + '/designed.json') else {}
-# 1) designed voices: 3 previews each, keep all as candidates
-for r, desc in DESIGN.items():
-    if r in designed: continue
-    sys.path.insert(0, os.path.dirname(__file__) + '/../mk9'); from p2_board import B as B2
-    txt = '。'.join(SAY.get(t, t) for bt in B2 for sp, t in bt['lines'] if sp == r)
-    while len(txt) < 110: txt += '。' + txt
-    prev = el.design(desc, txt[:400], W, f'design-{r}')
-    designed[r] = [dict(gid=g, preview=p) for g, p in prev]
-    json.dump(designed, open(W + '/designed.json', 'w'), ensure_ascii=False, indent=1)
-jobs = []
-for r, cands in CAND.items():
-    for ci, v in enumerate(cands):
-        if v.startswith('design:'): continue
-        for li, line in enumerate(AUD[r]):
-            jobs.append((r, ci, v, li, line))
-def one(j):
-    r, ci, v, li, line = j; o = f'{W}/{r}-c{ci}-l{li}.mp3'
-    tag = TAG.get(line, DEFAULT[r])
-    if not os.path.exists(o):
-        try: el.tts(f'{tag} {SAY.get(line, line)}', v, o, seed=7)
-        except Exception as e: return dict(role=r, ci=ci, voice=v, li=li, err=str(e)[:200])
-    t = stt(o); sc = difflib.SequenceMatcher(None, norm(SAY.get(line, line)), norm(t)).ratio()
-    return dict(role=r, ci=ci, voice=v, li=li, file=o, stt=t, match=round(sc, 2), f0=f0(o))
-with cf.ThreadPoolExecutor(4) as ex: res = list(ex.map(one, jobs))
-for r, lst in designed.items():
-    for pi, d in enumerate(lst): res.append(dict(role=r, ci=f'd{pi}', voice='design', gid=d['gid'], file=d['preview'], stt=stt(d['preview']), f0=f0(d['preview'])))
-json.dump(res, open(W + '/audition.json', 'w'), ensure_ascii=False, indent=1)
-for x in res: print(x['role'], x['ci'], x.get('li', ''), x.get('match', ''), x.get('f0', ''), (x.get('stt') or x.get('err', ''))[:40])
+if __name__ == '__main__':
+    designed = json.load(open(W + '/designed.json')) if os.path.exists(W + '/designed.json') else {}
+    # 1) designed voices: 3 previews each, keep all as candidates
+    for r, desc in DESIGN.items():
+        if r in designed: continue
+        sys.path.insert(0, os.path.dirname(__file__) + '/../mk9'); from p2_board import B as B2
+        txt = '。'.join(SAY.get(t, t) for bt in B2 for sp, t in bt['lines'] if sp == r)
+        while len(txt) < 110: txt += '。' + txt
+        prev = el.design(desc, txt[:400], W, f'design-{r}')
+        designed[r] = [dict(gid=g, preview=p) for g, p in prev]
+        json.dump(designed, open(W + '/designed.json', 'w'), ensure_ascii=False, indent=1)
+    jobs = []
+    for r, cands in CAND.items():
+        for ci, v in enumerate(cands):
+            if v.startswith('design:'): continue
+            for li, line in enumerate(AUD[r]):
+                jobs.append((r, ci, v, li, line))
+    def one(j):
+        r, ci, v, li, line = j; o = f'{W}/{r}-c{ci}-l{li}.mp3'
+        tag = TAG.get(line, DEFAULT[r])
+        if not os.path.exists(o):
+            try: el.tts(f'{tag} {SAY.get(line, line)}', v, o, seed=7)
+            except Exception as e: return dict(role=r, ci=ci, voice=v, li=li, err=str(e)[:200])
+        t = stt(o); sc = difflib.SequenceMatcher(None, norm(SAY.get(line, line)), norm(t)).ratio()
+        return dict(role=r, ci=ci, voice=v, li=li, file=o, stt=t, match=round(sc, 2), f0=f0(o))
+    with cf.ThreadPoolExecutor(4) as ex: res = list(ex.map(one, jobs))
+    for r, lst in designed.items():
+        for pi, d in enumerate(lst): res.append(dict(role=r, ci=f'd{pi}', voice='design', gid=d['gid'], file=d['preview'], stt=stt(d['preview']), f0=f0(d['preview'])))
+    json.dump(res, open(W + '/audition.json', 'w'), ensure_ascii=False, indent=1)
+    for x in res: print(x['role'], x['ci'], x.get('li', ''), x.get('match', ''), x.get('f0', ''), (x.get('stt') or x.get('err', ''))[:40])

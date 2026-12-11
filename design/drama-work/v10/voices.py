@@ -27,7 +27,7 @@ FX = {  # post effects
 def one(k):
     sp, tx = lines[k]; out = f'{O}/{k}.wav'
     if os.path.exists(out): return k, None
-    say = SAY.get(tx, tx).replace('ミキエドリル', 'ミキエ・ドリル'); best = None
+    say = SAY.get(tx, tx).replace('ミキエドリル', 'ミキエ、ドリル'); best = None
     for s in range(2):
         raw = f'{O}/{k}.t{s}.raw'
         if sp == 'Mi':
@@ -35,19 +35,20 @@ def one(k):
         else:
             tag = TAG.get(tx, DEFAULT.get(sp, ''))
             import re; txt = tag if re.search(r'\][^\[]*[ぁ-んァ-ン一-龥]', tag) else f'{tag} {say}'
-            el.tts(txt, role_voice(sp), raw + '.mp3', seed=11 + s); src = raw + '.mp3'
+            el.tts(txt, role_voice(sp), raw + '.mp3', seed=int(os.environ.get('SEED', 11)) + s); src = raw + '.mp3'
         t = stt(src); sc = difflib.SequenceMatcher(None, norm(say), norm(t)).ratio()
         if best is None or sc > best[0]: best = (sc, src, t)
         if sc >= 0.97: break
     af = TRIM + (',' + FX[sp] if sp in FX else '')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', best[1], '-af', af, '-ac', '1', '-ar', '44100', out], check=True)
     return k, best
-idx = json.load(open(O + '/index.json')) if os.path.exists(O + '/index.json') else {}
-with cf.ThreadPoolExecutor(3) as ex:
-    for k, best in ex.map(one, list(lines)):
-        sp, tx = lines[k]
-        d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'{O}/{k}.wav'], capture_output=True, text=True).stdout)
-        e = idx.get(k, {}); e.update(sp=sp, text=tx, dur=d)
-        if best: e.update(match=round(best[0], 2), heard=best[2])
-        idx[k] = e; print(sp, e.get('match'), tx[:24], '|', (e.get('heard') or '')[:24], flush=True)
-json.dump(idx, open(O + '/index.json', 'w'), ensure_ascii=False, indent=1)
+if __name__ == '__main__':
+    idx = json.load(open(O + '/index.json')) if os.path.exists(O + '/index.json') else {}
+    with cf.ThreadPoolExecutor(3) as ex:
+        for k, best in ex.map(one, list(lines)):
+            sp, tx = lines[k]
+            d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'{O}/{k}.wav'], capture_output=True, text=True).stdout)
+            e = idx.get(k, {}); e.update(sp=sp, text=tx, dur=d)
+            if best: e.update(match=round(best[0], 2), heard=best[2])
+            idx[k] = e; print(sp, e.get('match'), tx[:24], '|', (e.get('heard') or '')[:24], flush=True)
+    json.dump(idx, open(O + '/index.json', 'w'), ensure_ascii=False, indent=1)

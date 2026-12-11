@@ -1,0 +1,290 @@
+# Drama animatic builder (16:9, no burned subtitles, SRT beside it). Private outputs in the scratchpad only.
+# usage: python3 build.py p1|p2|all
+# Edit by chat: change the boards (p1_board.py / p2_board.py), direction.py (acting), cast.json (voices) or the
+# tables below (SE gains, BGM levels, screen texts), regenerate any changed line with fixlines.py, then re-run.
+# Beat clips are cached by content, so only changed beats are re-rendered.
+import json, hashlib, os, subprocess, sys, wave, numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
+H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
+R = '/tmp/claude-0/s/988217262007/scratchpad/drama'
+D = '/home/user/obolo_order/design/mv-art/out/mikiemv/d/'; DH = '/home/user/obolo_order/design/mv-art/out/mikiemv/h/'
+VO, SE, BGM, SONG, OUT, CACHE = (R + x for x in ('/vo', '/se', '/bgm', '/song', '/out', '/cache'))
+for x in (OUT, CACHE, SONG): os.makedirs(x, exist_ok=True)
+WW, HH, SQ, FPS, SR = 1920, 1080, 1080, 30, 44100
+LEAD, TAIL = 0.10, 0.32
+def F(n): return ImageFont.truetype(R + '/fonts/ZenKakuGothicNew-Bold.ttf', n)
+def FK(n): return ImageFont.truetype(R + '/fonts/NotoSansKR-Bold.ttf', n)
+def key(sp, tx): return hashlib.md5(f'{sp}|{tx}'.encode()).hexdigest()[:10]
+NAME = {'Mi': 'ミキエ', 'S': 'ソウタ', 'SN': 'ソウタ（ナレーション）', 'Y': 'ユイ', 'T': '先生', 'FA': '友だちA', 'FB': '友だちB', 'AI': 'AI音声',
+        'MS': 'MISAKO（通信）', 'M': 'MISAKO', 'R': 'リナ', 'Rn': 'リナ（心の声）', 'A': '審査員A', 'B': '審査員B', 'C': '司会（審査員C）', 'N5': 'No.19', 'K': '門番'}
+PROG = 'New Generation K-POP'
+# ---------- levels (edit here)
+VGAIN = {'Rn': 1.15, 'K': 1.2, 'MS': 1.05, 'AI': 1.1}
+SEGAIN = {'drone': 0.55, 'hall': 0.45, 'notifs': 0.9, 'news': 0.75, 'shutter': 0.7, 'whisper': 0.7, 'zawa': 0.8, 'heart': 1.1, 'slam': 1.2, 'zun': 1.2,
+          'applause': 0.7, 'murmur': 0.7, 'gasha': 0.8, 'chime': 0.7, 'pop': 0.8, 'whoosh': 0.8, 'glasses': 0.8}
+BGMGAIN = {'intro': 0.55, 'demo': 0.42, 'roof': 0.34, 'cafe': 0.34, 'gate': 0.42, 'stage_rina': 0.6, 'stage_n19': 0.65}
+# ---------- live comments in 4 languages (JP / EN / KO / ES), rotated per comment
+TR = {'うまっ': ('so good', '대박', 'qué bien'), 'この子推せる': ('stan her', '최애 확정', 'la amo'), '声きれい': ('that voice', '목소리 미쳤다', 'qué voz'),
+      'がんばれ！': ('go girl!', '화이팅!', '¡vamos!'), '応援してる': ('rooting for you', '응원해요', 'te apoyo'), '顔面国宝': ('visual king', '얼굴 천재', 'guapísimo'),
+      '優勝': ('winner', '우승', 'ganador'), 'レベチ': ('next level', '클라스 다름', 'otro nivel'), 'え？': ('wait what', '뭐야?', '¿qué?'),
+      'おばあちゃん？？': ('grandma??', '할머니??', '¿abuela??'), 'スタッフさん？': ('staff?', '스태프?', '¿staff?'), '98歳！？': ('98?!', '98세?!', '¿98?!'),
+      '放送事故？': ('is this live??', '방송사고?', '¿error?'), '名前強すぎww': ('that NAME lol', '이름 뭐야ㅋㅋ', 'ese nombre jaja'), '鳥肌': ('chills', '소름', 'escalofríos'),
+      'なにこれ': ('what is this', '이게 뭐야', '¿qué es esto?'), '音やばい': ('this sound!!', '사운드 미쳤다', 'qué sonido'), 'イヤホン推奨': ('use headphones', '이어폰 필수', 'usa audífonos'),
+      '……': ('...', '...', '...'), '拍手': ('👏', '👏', '👏'), '拍手拍手拍手': ('👏👏👏', '👏👏👏', '👏👏👏'), '92%ｗｗｗ': ('92% lol', '92%ㅋㅋㅋ', '92% jaja'),
+      '強すぎる': ('too strong', '너무 세다', 'demasiado fuerte'), '恋愛は自由': ('dating is free', '연애는 자유', 'amor libre'), 'おめでとう！': ('congrats!', '축하해!', '¡felicidades!'),
+      'この2人は納得': ('these two, fair', '인정', 'merecido'), 'この子好き': ('love her', '이 사람 좋아', 'me encanta'), '応援する': ('supporting her', '응원할게', 'la apoyo')}
+_ci = [0]
+def lang(t):
+    i = _ci[0] % 4; _ci[0] += 1
+    return t if i == 0 or t not in TR else TR[t][i - 1]
+# ---------- images
+def wide(im):
+    im = im.convert('RGB')
+    if im.size == (WW, HH): return im
+    if abs(im.width / im.height - 16 / 9) < 0.02: return im.resize((WW, HH), Image.LANCZOS)
+    sq = im.resize((round(HH * im.width / im.height), HH), Image.LANCZOS)
+    bg = ImageEnhance.Brightness(im.resize((WW, HH)).filter(ImageFilter.GaussianBlur(40))).enhance(0.45)
+    bg.paste(sq, ((WW - sq.width) // 2, 0)); return bg
+def find(name, part):
+    names = [name[3:]] if name.startswith('P1:') else ([name, 'p2-' + name] if part == 'p2' else [name])
+    for n in names:
+        for d in (DH, D):
+            if os.path.exists(d + n + '.jpg'): return d + n + '.jpg'
+    raise FileNotFoundError(name)
+def screen_rect(im, th=200):
+    a = np.asarray(im).astype(int); m = a.min(axis=2) > th; ys, xs = np.where(m)
+    return [int(np.percentile(v, p)) for v, p in ((xs, 1), (ys, 1), (xs, 99), (ys, 99))], m
+def phone_ui(kind):
+    im = Image.new('RGB', (SQ, SQ), (14, 15, 22)); d = ImageDraw.Draw(im)
+    px0, py0, px1, py1 = 250, 30, 830, 1050
+    d.rounded_rectangle([px0 - 14, py0 - 14, px1 + 14, py1 + 14], 70, fill=(30, 30, 36)); d.rounded_rectangle([px0, py0, px1, py1], 58, fill=(248, 248, 250))
+    d.rounded_rectangle([490, py0 + 14, 590, py0 + 42], 14, fill=(30, 30, 36)); d.text((px0 + 40, py0 + 16), '12:34', font=F(26), fill=(30, 30, 40))
+    if kind == 'ai':
+        d.rectangle([px0, py0 + 60, px1, py1 - 20], fill=(40, 60, 110))
+        d.text((px0 + 150, py0 + 150), '12:34', font=F(110), fill=(240, 244, 255))
+        d.rounded_rectangle([px0 + 24, py0 + 330, px1 - 24, py0 + 560], 34, fill=(250, 250, 252))
+        d.rounded_rectangle([px0 + 50, py0 + 360, px0 + 110, py0 + 420], 14, fill=(120, 80, 230)); d.text((px0 + 64, py0 + 368), '♪', font=F(40), fill='white')
+        d.text((px0 + 128, py0 + 366), 'Song AI', font=F(28), fill=(90, 90, 100)); d.text((px1 - 110, py0 + 366), 'now', font=F(24), fill=(140, 140, 150))
+        d.text((px0 + 50, py0 + 438), 'demo_07: analysis done', font=F(32), fill=(20, 20, 30))
+        d.text((px0 + 50, py0 + 486), 'Hit chance', font=F(36), fill=(20, 20, 30)); d.text((px0 + 260, py0 + 476), '2%', font=F(50), fill=(220, 40, 50))
+    elif kind == 'msg':
+        d.text((px0 + 36, py0 + 70), 'Messages', font=F(44), fill=(20, 20, 30))
+        y = py0 + 140
+        for nm, tx, n in [('Class', 'did you see the news?', 99), ('Mom', 'running late', 3), ('Club', 'URGENT: time changed', 12), ('Kenta', 'lol watch this', 5),
+                          ('Work', 'about your shift', 2), ('Yuki', 'hey', 8), ('News', 'BREAKING', 1)]:
+            d.ellipse([px0 + 30, y + 8, px0 + 100, y + 78], fill=(180, 200, 230)); d.text((px0 + 118, y + 8), nm, font=F(30), fill=(20, 20, 30))
+            d.text((px0 + 118, y + 46), tx, font=F(24), fill=(120, 120, 130))
+            bx = px1 - 80; d.ellipse([bx, y + 22, bx + 52, y + 74], fill=(230, 40, 50)); t = str(n); tw = d.textlength(t, font=F(24)); d.text((bx + 26 - tw / 2, y + 34), t, font=F(24), fill='white')
+            y += 118
+    return im
+def phone_shot(kind):
+    im = Image.open(D + 'p1-08-phone.jpg').convert('RGB').resize((SQ, SQ)); (x0, y0, x1, y1), m = screen_rect(im)
+    a = np.asarray(im).copy(); a[m] = (10, 10, 14); im = Image.fromarray(a); d = ImageDraw.Draw(im); w, h = x1 - x0, y1 - y0
+    if kind == 'notify':
+        d.rounded_rectangle([x0 + w * .05, y0 + h * .12, x1 - w * .05, y0 + h * .30], int(w * .05), fill=(245, 245, 250))
+        d.rounded_rectangle([x0 + w * .09, y0 + h * .15, x0 + w * .32, y0 + h * .20], 6, fill=(230, 30, 50)); d.text((x0 + w * .11, y0 + h * .152), '● LIVE', font=F(max(10, int(w * .055))), fill='white')
+        d.text((x0 + w * .09, y0 + h * .225), PROG, font=F(max(10, int(w * .07))), fill=(20, 20, 30))
+    else:
+        sh = Image.open(find('10-02-sing-st', 'p2')).convert('RGB'); sh = sh.resize((w, round(w * sh.height / sh.width))); top = y0 + int((h - sh.height) * .3)
+        im.paste(sh, (x0, top)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle([x0 + 8, top + 8, x0 + 8 + w * .26, top + 8 + w * .09], 5, fill=(230, 30, 50)); d.text((x0 + 14, top + 10), '● LIVE', font=F(max(10, int(w * .06))), fill='white')
+        yy = top + sh.height + 10
+        for nm, c in [('mii_22', 'so good'), ('kpop_ok', '대박'), ('yuzu', 'うまっ')]:
+            d.text((x0 + 10, yy), nm, font=FK(max(9, int(w * .045))), fill=(140, 200, 255)); d.text((x0 + 10 + w * .3, yy - 2), c, font=FK(max(10, int(w * .06))), fill='white'); yy += w * .09
+    return im
+def live_ui(viewers, comments):
+    im = Image.new('RGBA', (WW, HH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, WW, 86], fill=(0, 0, 0, 150))
+    d.rounded_rectangle([20, 22, 150, 66], 10, fill=(230, 30, 50, 255)); d.text((34, 24), '● LIVE', font=F(30), fill='white')
+    d.text((172, 26), PROG, font=F(30), fill='white')
+    t = f'{viewers:,} watching'; tw = d.textlength(t, font=F(30)); d.text((WW - tw - 24, 26), t, font=F(30), fill='white')
+    y = HH - 120 - len(comments) * 66
+    for name, c in comments:
+        c = lang(c); w = d.textlength(c, font=FK(32)) + d.textlength(name + '  ', font=FK(22)) + 40
+        d.rounded_rectangle([24, y, 24 + w, y + 54], 27, fill=(0, 0, 0, 150))
+        d.text((44, y + 14), name, font=FK(22), fill=(160, 220, 255, 255)); d.text((44 + d.textlength(name + '  ', font=FK(22)), y + 5), c, font=FK(32), fill='white'); y += 66
+    return im
+def results(kind):
+    im = Image.new('RGB', (WW, HH), (12, 10, 20)); d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, WW, 110], fill=(24, 20, 38)); d.text((60, 28), PROG + '  ·  LIVE RESULTS', font=F(46), fill='white')
+    ppl = [('MISAKO', (255, 90, 160)), ('No.19', (150, 160, 255)), ('No.5', (120, 200, 255))]
+    if kind == 'graph':
+        for gi, (lab, vals) in enumerate([('Views', (64812, 31020, 18420)), ('Comments', (28430, 9210, 6105)), ('Votes', (41220, 12010, 7330))]):
+            x = 120 + gi * 590; d.text((x, 170), lab, font=F(44), fill=(220, 220, 230)); mx = max(vals)
+            for i, ((nm, col), v) in enumerate(zip(ppl, vals)):
+                bh = int(620 * v / mx); bx = x + i * 150; d.rectangle([bx, 900 - bh, bx + 110, 900], fill=col)
+                d.text((bx, 910), nm, font=F(28), fill='white'); d.text((bx, 900 - bh - 44), f'{v:,}', font=F(28), fill=col)
+    elif kind == 'rank':
+        d.text((120, 160), 'Ranking', font=F(56), fill='white')
+        for i, (nm, col) in enumerate(ppl):
+            y = 280 + i * 220; d.rounded_rectangle([120, y, 1800, y + 180], 24, fill=(30, 26, 46))
+            d.text((170, y + 40), f'#{i + 1}', font=F(90), fill=col); d.text((420, y + 50), nm, font=F(80), fill='white')
+    else:
+        d.text((120, 160), 'Viewer vote', font=F(56), fill='white')
+        for i, ((nm, col), p) in enumerate(zip(ppl, (71, 18, 11))):
+            y = 300 + i * 200; d.text((120, y + 30), nm, font=F(56), fill='white')
+            d.rounded_rectangle([520, y + 20, 1780, y + 120], 18, fill=(40, 36, 58)); d.rounded_rectangle([520, y + 20, 520 + int(1260 * p / 100), y + 120], 18, fill=col)
+            d.text((540 + int(1260 * p / 100), y + 36), f'{p}%', font=F(60), fill='white')
+    return im
+def trending():
+    im = Image.open(find('17-07-phone', 'p2')).convert('RGB'); (x0, y0, x1, y1), m = screen_rect(im, 235)
+    d = ImageDraw.Draw(im); w = x1 - x0
+    d.rectangle([x0, y0, x1, y1], fill=(250, 250, 252)); d.text((x0 + 20, y0 + 30), 'TRENDING', font=F(int(w / 9)), fill=(20, 20, 30))
+    d.rounded_rectangle([x0 + 16, y0 + 130, x1 - 16, y0 + 130 + w * 0.62], 16, fill=(30, 20, 45)); d.text((x0 + 30, y0 + 140), '#1', font=F(int(w / 5)), fill=(255, 90, 176))
+    yy = y0 + 150 + w * 0.62
+    for line in ['MISAKO, 98', 'No singing. No dancing.']: d.text((x0 + 20, yy), line, font=F(int(w / 12)), fill=(20, 20, 30)); yy += w / 10
+    d.text((x0 + 20, yy + 10), PROG, font=F(int(w / 17)), fill=(120, 120, 140)); return im
+def endcard():
+    im = Image.new('RGB', (WW, HH), (8, 8, 12)); d = ImageDraw.Draw(im)
+    for t, y, s, c in [('MIKIE☆DRILL', 330, 90, (255, 255, 255)), ('×', 450, 54, (180, 180, 190)), ('MISAKO☆FANFARE・HARD・TRANCE', 530, 66, (255, 90, 160)), ('obolo', 700, 84, (255, 255, 255))]:
+        tw = d.textlength(t, font=F(s)); d.text(((WW - tw) / 2, y), t, font=F(s), fill=c)
+    return im
+def base(img, part):
+    if img == 'black': return Image.new('RGB', (WW, HH)), None
+    if img == 'end': return endcard(), None
+    if img in ('graph', 'rank', 'vote'): return results(img), None
+    if img == 'phone': return wide(trending()), None
+    if isinstance(img, tuple): return wide(Image.open(find(img[1], part))), live_ui(img[2], img[3])
+    if img.startswith('UI:'): return wide(phone_ui(img[3:])), None
+    if img.startswith('PH:'): return wide(phone_shot(img[3:])), None
+    if img.startswith('PAN:'): img = img[4:]
+    return wide(Image.open(find(img, part))), None
+# ---------- OP shot list (edit time, 16:9 stills h/op-*)
+OPLEN = 45.976
+OPSHOTS = [(0.0, 'op9-g01-car-aerial'), (2.40, 'op9-g01-car'), (4.43, 'op7-f1-face-crop'), (5.10, 'op7-f2-face-crop'), (5.77, 'op7-f3-face-crop'), (6.37, 'op9-g07-bust-qa'),
+           (7.90, 'op9-g09-gateout'), (10.75, 'op6-g05-sit'), (12.20, 'op9-g07-face-qb'), (14.16, 'op6-g11-necklace-crop'), (16.63, 'op7-k-car'), (18.93, 'op7-k-phone'),
+           (21.36, 'op6-k5-change'), (23.00, 'op8-k6-run'), (24.00, 'op6-c4-bust'), (26.63, 'op9-c4-wide'), (28.10, 'op9-c-gym'), (29.50, 'op9-c-field'), (31.30, 'op3-c4b-feet'),
+           (33.10, 'op9-c5-park-kids'), (34.73, 'op9-c6-gym-wide-b'), (36.90, 'op6-c9-face'), (38.28, 'op9-c10-pose-b'), (40.10, 'op7-c8-solo'), (43.20, 'op9-g07-face-qb')]
+# ---------- timeline
+def timeline(part):
+    B = __import__(f'{part}_board').B; idx = json.load(open(VO + '/index.json')); segs = []; t = 0.0
+    for bi, bt in enumerate(B):
+        if bt['img'] == 'op':
+            segs.append(dict(bi=bi, bt=bt, t=t, dur=OPLEN, lines=[])); t += OPLEN; continue
+        lines = []; d = 0.0
+        for sp, tx in bt['lines']:
+            v = idx[key(sp, tx)]; lines.append((sp, tx, t + d + LEAD, v['dur'])); d += LEAD + v['dur'] + TAIL
+        if not lines: d = bt['d'] or 1.5
+        segs.append(dict(bi=bi, bt=bt, t=t, dur=d, lines=lines)); t += d
+    return segs, t
+# ---------- video
+def ff(args): subprocess.run(['ffmpeg', '-v', 'error', '-y'] + args, check=True)
+def still_clip(im, ov, n, out, shake=False, zoomin=None, fadein=False, fadeout=False, zoom=0.07):
+    bp = out[:-4] + '.jpg'; im.resize((2880, 1620), Image.LANCZOS).save(bp, quality=92); ins = ['-loop', '1', '-i', bp]
+    vf = f"[0]zoompan=z='1+{zoom}*on/{n}':d={n}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={WW}x{HH}:fps={FPS}"
+    if zoomin:
+        cx, cy, zf = zoomin; vf = f"[0]zoompan=z='1+({zf}-1)*pow(on/{n},2)':d={n}:x='{cx}-iw/zoom/2':y='{cy}-ih/zoom/2':s={WW}x{HH}:fps={FPS}"
+    if shake: vf += f",crop=1880:1040:'20+14*sin(n*2.3)':'20+14*cos(n*1.9)',scale={WW}:{HH}"
+    if ov is not None:
+        op = out[:-4] + '.png'; ov.save(op); ins += ['-loop', '1', '-i', op]; vf += "[bg];[bg][1]overlay=0:0"
+    if fadein: vf += ",fade=t=in:st=0:d=0.6"
+    if fadeout: vf += f",fade=t=out:st={max(0, n / FPS - 1.0)}:d=1.0"
+    ff(ins + ['-filter_complex', vf + ',format=yuv420p', '-frames:v', str(n), '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', out])
+def beat_clips(s, part, f0, f1, first):
+    bt = s['bt']; spec = json.dumps([bt['img'], bt.get('seq'), bt.get('shake'), bt.get('zoomin'), f1 - f0, first, part, OPSHOTS if bt['img'] == 'op' else 0, 3], ensure_ascii=False)
+    h = hashlib.md5(spec.encode()).hexdigest()[:12]; out = f'{CACHE}/{h}.mp4'
+    if os.path.exists(out): return out
+    if bt['img'] == 'op':
+        parts = []
+        for i, (st, nm) in enumerate(OPSHOTS):
+            en = OPSHOTS[i + 1][0] if i + 1 < len(OPSHOTS) else OPLEN; n = round(en * FPS) - round(st * FPS); p = f'{CACHE}/{h}_{i}.mp4'
+            still_clip(wide(Image.open(find('op-' + nm, part) if os.path.exists(DH + 'op-' + nm + '.jpg') else find(nm, part))), None, n, p, zoom=0.05); parts.append(p)
+        concat(parts, out); return out
+    imgs = [bt['img']] + list(bt.get('seq') or []); n = f1 - f0; parts = []
+    for i, img in enumerate(imgs):
+        a, b = round(n * i / len(imgs)), round(n * (i + 1) / len(imgs)); im, ov = base(img, part); p = f'{CACHE}/{h}_{i}.mp4'; zi = None
+        if bt.get('zoomin'):
+            (x0, y0, x1, y1), _ = screen_rect(Image.open(D + 'p1-08-phone.jpg').convert('RGB').resize((SQ, SQ)))
+            zi = (((x0 + x1) / 2 + (WW - SQ) / 2) * 1.5, (y0 + y1) / 2 * 1.5, SQ / (x1 - x0))
+        still_clip(im, ov, b - a, p, shake=bt.get('shake', False), zoomin=zi, fadein=first and i == 0, fadeout=bt['img'] == 'end',
+                   zoom=0.0 if img in ('graph', 'rank', 'vote', 'end', 'black') else 0.07)
+        parts.append(p)
+    concat(parts, out); return out
+def concat(parts, out):
+    lst = out + '.txt'; open(lst, 'w').write(''.join(f"file '{p}'\n" for p in parts))
+    ff(['-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', out])
+# ---------- audio
+def load(p):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True).stdout
+    return np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+def rmsnorm(x, target):
+    a = x[np.abs(x) > 0.01]; r = np.sqrt((a ** 2).mean()) if len(a) else 1
+    y = x * (target / (r + 1e-9)); pk = np.abs(y).max() + 1e-9
+    return y * (0.95 / pk) if pk > 0.95 else y
+def add(mix, x, t, g=1.0):
+    i = max(0, int(t * SR)); x = x[:max(0, len(mix) - i)]; mix[i:i + len(x)] += x * g
+def reverb(x, sec=1.8, dec=0.45):
+    from scipy.signal import fftconvolve
+    x = np.concatenate([x, np.zeros(SR * 2, np.float32)])
+    ir = np.random.default_rng(5).standard_normal(int(sec * SR)) * np.exp(-np.arange(int(sec * SR)) / SR / dec); ir /= np.sqrt((ir ** 2).sum())
+    w = fftconvolve(x, ir)[:len(x)]; w = np.convolve(w, np.ones(6) / 6, 'same'); return x * .25 + w * .75
+def misako_track():
+    p = SONG + '/misako.mp3'
+    if os.path.exists(p): return load(p), 223.35
+    x = load(BGM + '/misako_temp.mp3'); hop = SR // 10; r = np.array([np.sqrt((x[i * hop:(i + 1) * hop] ** 2).mean()) for i in range(len(x) // hop)])
+    return x, float(np.argmax((np.arange(len(r)) > 250) & (r > 0.8 * r.max())) / 10)
+def audio(part, segs, total):
+    N = int(total * SR) + SR; vox = np.zeros(N, np.float32); fx = np.zeros(N, np.float32); mus = np.zeros(N, np.float32)
+    for s in segs:
+        for sp, tx, t0, du in s['lines']: add(vox, rmsnorm(load(f'{VO}/{key(sp, tx)}.wav'), 0.11), t0, VGAIN.get(sp, 1.0))
+        bt = s['bt']; sf = bt.get('sfx') or []
+        for k in ([sf] if isinstance(sf, str) else sf):
+            if os.path.exists(f'{SE}/{k}.mp3'): add(fx, rmsnorm(load(f'{SE}/{k}.mp3'), 0.07), s['t'], SEGAIN.get(k, 0.6))
+            else: print('missing se', k)
+        if bt.get('echo'):
+            y = reverb(load(f'{VO}/{key(*bt["echo"])}.wav')); add(vox, y * 0.42 / (np.abs(y).max() + 1e-6), s['t'] + 0.1)
+        if bt['img'] == 'op' and os.path.exists(SONG + '/op.mp3'):
+            y = load(SONG + '/op.mp3')[:int(OPLEN * SR)]; y = y * np.clip((len(y) - np.arange(len(y))) / (1.2 * SR), 0, 1); add(mus, y, s['t'])
+    # BGM cues
+    state = {}
+    def place(cue, a, b, off, g, fi=0.5, fo=0.5):
+        x = load(f'{BGM}/{cue}.mp3'); x = rmsnorm(x, 0.1); L = int((b - a) * SR); y = x[int(off * SR):int(off * SR) + L]
+        tt = np.arange(len(y)) / SR; env = np.clip(tt / fi, 0, 1) * np.clip((len(y) / SR - tt) / fo, 0, 1); add(mus, y * env, a, g)
+    for s in segs:
+        c = s['bt'].get('bgm')
+        if not c: continue
+        cue, act = c[0], c[1]; g = (c[2] if len(c) > 2 else 1.0) * BGMGAIN.get(cue, 0.4); st = state.setdefault(cue, {})
+        if act == 'start': st.update(t=s['t'], off=0.0, g=g, fi=0.8)
+        elif act == 'resume': st.update(t=s['t'], fi=1.2)
+        elif act in ('pause', 'stop', 'duck'):
+            end = s['t'] + (min(s['dur'], 1.5) if act == 'stop' else 0.4)
+            if act == 'stop': end = s['t'] + s['dur']
+            place(cue, st['t'], end, st['off'], st['g'], st.get('fi', 0.5), 1.5 if act == 'stop' else 0.4)
+            st['off'] += end - st['t']; st['t'] = end
+            if act == 'duck': st.update(g=st['g'] * 0.3, fi=0.4)
+    # MISAKO track markers
+    mk = {s['bt'].get('music'): s for s in segs if s['bt'].get('music')}
+    if 'start' in mk:
+        song, DROP = misako_track(); ms, md, me = mk['start']['t'], mk['drop']['t'], mk['end']['t'] + mk['end']['dur']
+        p0 = max(0.0, DROP - (md - ms)); L = int((me - ms) * SR); seg = song[int(p0 * SR):int(p0 * SR) + L]
+        if len(seg) < L: seg = np.concatenate([seg, np.tile(song[int(DROP * SR):], L // max(1, len(song) - int(DROP * SR)) + 1)])[:L]
+        seg = rmsnorm(seg, 0.12); tt = np.arange(L) / SR + ms; g = np.where(tt < md, 0.42, 0.32).astype(np.float32); g[(tt >= md) & (tt < md + 4.2)] = 1.0
+        k = int(0.25 * SR); g = np.convolve(g, np.ones(k) / k, 'same'); g *= np.clip((tt - ms) / 1.0, 0, 1) * np.clip((me - tt) / 0.6, 0, 1); add(mus, seg * g, ms)
+    # duck music + ambience under voices
+    e = np.convolve(np.abs(vox), np.ones(int(0.3 * SR)) / (0.3 * SR), 'same'); duck = 1 - 0.45 * np.clip(e / 0.03, 0, 1)
+    mix = vox + fx * (0.6 + 0.4 * duck) + mus * duck
+    pk = np.abs(mix).max(); mix = mix * (0.98 / pk) if pk > 0.98 else mix
+    return mix
+# ---------- main
+def ts(x): return f"{int(x // 3600):02d}:{int(x % 3600 // 60):02d}:{int(x % 60):02d},{int(round((x % 1) * 1000)) % 1000:03d}"
+def build(part):
+    segs, total = timeline(part); print(part, 'total', round(total, 1), 'beats', len(segs), flush=True)
+    clips = []
+    for i, s in enumerate(segs):
+        f0, f1 = round(s['t'] * FPS), round((s['t'] + s['dur']) * FPS); clips.append(beat_clips(s, part, f0, f1, i == 0))
+    tag = {'p1': 'MIKIE編', 'p2': 'MISAKO編'}[part]; v = f'{CACHE}/{part}_video.mp4'; concat(clips, v)
+    VD = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout)
+    mix = audio(part, segs, total); a = f'{CACHE}/{part}_audio.wav'
+    with wave.open(a, 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix[:int(VD * SR)] * 32767).astype(np.int16).tobytes())
+    out = f'{OUT}/{tag}_絵コンテ動画_v10.mp4'
+    ff(['-i', v, '-i', a, '-c:v', 'copy', '-af', 'volume=-1dB,alimiter=limit=0.89:level=false', '-c:a', 'aac', '-b:a', '192k', '-shortest', out])
+    with open(out[:-4] + '.srt', 'w') as f:
+        n = 0
+        for s in segs:
+            for sp, tx, t0, du in s['lines']:
+                n += 1; f.write(f"{n}\n{ts(t0)} --> {ts(t0 + du + 0.15)}\n{NAME[sp]}：{tx.replace('⭐︎', '☆')}\n\n")
+    json.dump([dict(t=round(s['t'], 2), beat=s['bi'], img=s['bt']['img'] if isinstance(s['bt']['img'], str) else s['bt']['img'][1],
+                    lines=[f'{sp}:{tx}' for sp, tx, *_ in s['lines']]) for s in segs], open(out[:-4] + '_timeline.json', 'w'), ensure_ascii=False, indent=0)
+    print('done', out, round(VD, 1), flush=True); return out
+if __name__ == '__main__':
+    for p in (['p1', 'p2'] if sys.argv[1] == 'all' else [sys.argv[1]]): build(p)
