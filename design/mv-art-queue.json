@@ -71581,9 +71581,7 @@
       "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. No text, no labels, no letters, no numbers, no logos. RINA: an 18-year-old K-POP idol trainee, slim and athletic, long dark brown hair in a high ponytail, bright eager eyes; grey zip-up hoodie over a white top with a contestant badge, black track pants, white sneakers."
     }
   ],
-  "redo": [
-    "mikiemv/look/cs-yui"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/look/cs-yui"
   ]
