@@ -1,0 +1,700 @@
+{
+  "note": "依頼主 2026-12-11：惑星ごとの人の見せ方（月＝等身大／土星＝コロリン／水星・火星＝専用の船と台／ほか＝ミニ＋なじませ加工）の見本。試しの8人（架空）。水星は夜とオーロラのステージ。",
+  "dir": "../../../design/style-ac/figmodes",
+  "png": true,
+  "always": "No text, no labels, no letters, no numbers, no logos.",
+  "maxYen": 220,
+  "expectYen": 4,
+  "redo": [],
+  "ledger": "design/style-ac/costs.md",
+  "items": [
+    {
+      "id": "stage/mercury-night-a",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/patterns/stage/jupiter-forest-c.jpg"
+      ],
+      "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Mercury, a sea world of music. A small sacred island with one palm tree and a little wooden house with a jetty, in the middle distance, on a vast luminous turquoise sea; the camera is low just above a shallow glassy lagoon in the foreground with white sand, so the foreground is a wide calm sand-and-shallow-water floor. It is NIGHT: a deep indigo and violet starry night sky filled with a huge, bright, flowing AURORA (curtains of emerald green, cyan and soft violet light) reflected in the sea, a big glowing moon low on the horizon, faraway tiny islands with warm lantern lights, small glowing sailing ships made of light far away like music notes, bioluminescent sparkles on the water. On the right side of the foreground lagoon there is a large area of perfectly STILL mirror water that reflects the sky (a reflection portrait will be placed there later; keep it empty). Colours: deep indigo night, aurora emerald and cyan, violet, with small warm lantern-gold accents; the island house windows glow warmly. The foreground sand and shallow water are softly lit by the aurora and moonlight so figures standing there still read clearly, and glowing boats on the water will stand out against the dark sea. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "id": "stage/mercury-night-b",
+      "refs": [
+        "design/style-ac/patterns/stage/jupiter-forest-c.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Mercury, a sea world of music. A small sacred island with one palm tree and a little wooden house with a jetty, in the middle distance, on a vast luminous turquoise sea; the camera is low just above a shallow glassy lagoon in the foreground with white sand, so the foreground is a wide calm sand-and-shallow-water floor. It is NIGHT: a deep indigo and violet starry night sky filled with a huge, bright, flowing AURORA (curtains of emerald green, cyan and soft violet light) reflected in the sea, a big glowing moon low on the horizon, faraway tiny islands with warm lantern lights, small glowing sailing ships made of light far away like music notes, bioluminescent sparkles on the water. On the right side of the foreground lagoon there is a large area of perfectly STILL mirror water that reflects the sky (a reflection portrait will be placed there later; keep it empty). Colours: deep indigo night, aurora emerald and cyan, violet, with small warm lantern-gold accents; the island house windows glow warmly. The foreground sand and shallow water are softly lit by the aurora and moonlight so figures standing there still read clearly, and glowing boats on the water will stand out against the dark sea. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "id": "rider/p1-teen-girl",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg"
+      ],
+      "prompt": "Draw THE CHARACTER from the reference picture as a stylish performer standing confidently on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim glass disc only a few centimetres thick with a CRISP, BRIGHT, GLOWING soft candy pink RIM (a clear unbroken glowing ellipse) and a faint soft candy pink glow inside and underneath, minimal and elegant, NOT a big saucer. A NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi). Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams in soft candy pink). One arm raised, a cool stage pose. CAMERA: a dramatic WORM'S-EYE VIEW: the camera is BELOW the disc, looking steeply UP at the performer (about 30-40 degrees upward). We see the UNDERSIDE of the disc as a glowing ellipse seen from beneath (its bottom face, not its top), strong upward perspective and foreshortening: the boots and legs large and close, the head smaller and higher, the figure TOWERING heroically against the sky, three-quarter view. Full body and the whole disc in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "fig/p1-teen-girl__saturnBall",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+        "apps/api/assets/kororin-style-dot.jpg"
+      ],
+      "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, coloured and patterned from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p1-teen-girl__venus",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), working as a radio DJ: sitting at a tiny cute radio DJ booth desk (with a little mixer and an ON AIR lamp) whose colours and patterns are designed from the character's outfit, wearing headphones and talking happily into a microphone on a desk arm that pops up in front, the whole little booth floating on a small fluffy cloud. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p1-teen-girl__pluto",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding on a big open flying book whose cover colours and patterns are designed from the character's outfit, little glowing letters floating. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p1-teen-girl__neptune",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), floating inside a big transparent bubble holding a game controller whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "rider/p2-teen-boy",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg"
+      ],
+      "prompt": "Draw THE CHARACTER from the reference picture as a stylish performer standing confidently on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim glass disc only a few centimetres thick with a CRISP, BRIGHT, GLOWING bright strawberry red RIM (a clear unbroken glowing ellipse) and a faint bright strawberry red glow inside and underneath, minimal and elegant, NOT a big saucer. A NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi). Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams in bright strawberry red). One arm raised, a cool stage pose. CAMERA: a dramatic WORM'S-EYE VIEW: the camera is BELOW the disc, looking steeply UP at the performer (about 30-40 degrees upward). We see the UNDERSIDE of the disc as a glowing ellipse seen from beneath (its bottom face, not its top), strong upward perspective and foreshortening: the boots and legs large and close, the head smaller and higher, the figure TOWERING heroically against the sky, three-quarter view. Full body and the whole disc in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "fig/p2-teen-boy__saturnBall",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+        "apps/api/assets/kororin-style-dot.jpg"
+      ],
+      "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, coloured and patterned from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p2-teen-boy__venus",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), working as a radio DJ: sitting at a tiny cute radio DJ booth desk (with a little mixer and an ON AIR lamp) whose colours and patterns are designed from the character's outfit, wearing headphones and talking happily into a microphone on a desk arm that pops up in front, the whole little booth floating on a small fluffy cloud. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p2-teen-boy__pluto",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding on a big open flying book whose cover colours and patterns are designed from the character's outfit, little glowing letters floating. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p2-teen-boy__neptune",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), floating inside a big transparent bubble holding a game controller whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "rider/p3-woman-20s",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg"
+      ],
+      "prompt": "Draw THE CHARACTER from the reference picture as a stylish performer standing confidently on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim glass disc only a few centimetres thick with a CRISP, BRIGHT, GLOWING clear sky blue RIM (a clear unbroken glowing ellipse) and a faint clear sky blue glow inside and underneath, minimal and elegant, NOT a big saucer. A NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi). Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams in clear sky blue). One arm raised, a cool stage pose. CAMERA: a dramatic WORM'S-EYE VIEW: the camera is BELOW the disc, looking steeply UP at the performer (about 30-40 degrees upward). We see the UNDERSIDE of the disc as a glowing ellipse seen from beneath (its bottom face, not its top), strong upward perspective and foreshortening: the boots and legs large and close, the head smaller and higher, the figure TOWERING heroically against the sky, three-quarter view. Full body and the whole disc in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "fig/p3-woman-20s__saturnBall",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+        "apps/api/assets/kororin-style-dot.jpg"
+      ],
+      "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, coloured and patterned from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p3-woman-20s__venus",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), working as a radio DJ: sitting at a tiny cute radio DJ booth desk (with a little mixer and an ON AIR lamp) whose colours and patterns are designed from the character's outfit, wearing headphones and talking happily into a microphone on a desk arm that pops up in front, the whole little booth floating on a small fluffy cloud. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p3-woman-20s__pluto",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding on a big open flying book whose cover colours and patterns are designed from the character's outfit, little glowing letters floating. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p3-woman-20s__neptune",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), floating inside a big transparent bubble holding a game controller whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "rider/p4-man-20s",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p4-man-20s.jpg"
+      ],
+      "prompt": "Draw THE CHARACTER from the reference picture as a stylish performer standing confidently on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim glass disc only a few centimetres thick with a CRISP, BRIGHT, GLOWING fresh leaf green RIM (a clear unbroken glowing ellipse) and a faint fresh leaf green glow inside and underneath, minimal and elegant, NOT a big saucer. A NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi). Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams in fresh leaf green). One arm raised, a cool stage pose. CAMERA: a dramatic WORM'S-EYE VIEW: the camera is BELOW the disc, looking steeply UP at the performer (about 30-40 degrees upward). We see the UNDERSIDE of the disc as a glowing ellipse seen from beneath (its bottom face, not its top), strong upward perspective and foreshortening: the boots and legs large and close, the head smaller and higher, the figure TOWERING heroically against the sky, three-quarter view. Full body and the whole disc in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "fig/p4-man-20s__saturnBall",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+        "apps/api/assets/kororin-style-dot.jpg"
+      ],
+      "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, coloured and patterned from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p4-man-20s__venus",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), working as a radio DJ: sitting at a tiny cute radio DJ booth desk (with a little mixer and an ON AIR lamp) whose colours and patterns are designed from the character's outfit, wearing headphones and talking happily into a microphone on a desk arm that pops up in front, the whole little booth floating on a small fluffy cloud. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p4-man-20s__pluto",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding on a big open flying book whose cover colours and patterns are designed from the character's outfit, little glowing letters floating. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p4-man-20s__neptune",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), floating inside a big transparent bubble holding a game controller whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "rider/p5-woman-40s",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg"
+      ],
+      "prompt": "Draw THE CHARACTER from the reference picture as a stylish performer standing confidently on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim glass disc only a few centimetres thick with a CRISP, BRIGHT, GLOWING rich violet purple RIM (a clear unbroken glowing ellipse) and a faint rich violet purple glow inside and underneath, minimal and elegant, NOT a big saucer. A NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi). Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams in rich violet purple). One arm raised, a cool stage pose. CAMERA: a dramatic WORM'S-EYE VIEW: the camera is BELOW the disc, looking steeply UP at the performer (about 30-40 degrees upward). We see the UNDERSIDE of the disc as a glowing ellipse seen from beneath (its bottom face, not its top), strong upward perspective and foreshortening: the boots and legs large and close, the head smaller and higher, the figure TOWERING heroically against the sky, three-quarter view. Full body and the whole disc in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "fig/p5-woman-40s__saturnBall",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+        "apps/api/assets/kororin-style-dot.jpg"
+      ],
+      "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, coloured and patterned from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p5-woman-40s__venus",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), working as a radio DJ: sitting at a tiny cute radio DJ booth desk (with a little mixer and an ON AIR lamp) whose colours and patterns are designed from the character's outfit, wearing headphones and talking happily into a microphone on a desk arm that pops up in front, the whole little booth floating on a small fluffy cloud. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p5-woman-40s__pluto",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding on a big open flying book whose cover colours and patterns are designed from the character's outfit, little glowing letters floating. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p5-woman-40s__neptune",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), floating inside a big transparent bubble holding a game controller whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "rider/p6-man-50s",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p6-man-50s.jpg"
+      ],
+      "prompt": "Draw THE CHARACTER from the reference picture as a stylish performer standing confidently on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim glass disc only a few centimetres thick with a CRISP, BRIGHT, GLOWING warm tangerine orange RIM (a clear unbroken glowing ellipse) and a faint warm tangerine orange glow inside and underneath, minimal and elegant, NOT a big saucer. A NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi). Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams in warm tangerine orange). One arm raised, a cool stage pose. CAMERA: a dramatic WORM'S-EYE VIEW: the camera is BELOW the disc, looking steeply UP at the performer (about 30-40 degrees upward). We see the UNDERSIDE of the disc as a glowing ellipse seen from beneath (its bottom face, not its top), strong upward perspective and foreshortening: the boots and legs large and close, the head smaller and higher, the figure TOWERING heroically against the sky, three-quarter view. Full body and the whole disc in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "fig/p6-man-50s__saturnBall",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+        "apps/api/assets/kororin-style-dot.jpg"
+      ],
+      "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, coloured and patterned from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p6-man-50s__venus",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), working as a radio DJ: sitting at a tiny cute radio DJ booth desk (with a little mixer and an ON AIR lamp) whose colours and patterns are designed from the character's outfit, wearing headphones and talking happily into a microphone on a desk arm that pops up in front, the whole little booth floating on a small fluffy cloud. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p6-man-50s__pluto",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding on a big open flying book whose cover colours and patterns are designed from the character's outfit, little glowing letters floating. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p6-man-50s__neptune",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), floating inside a big transparent bubble holding a game controller whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "rider/p7-woman-70s",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg"
+      ],
+      "prompt": "Draw THE CHARACTER from the reference picture as a stylish performer standing confidently on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim glass disc only a few centimetres thick with a CRISP, BRIGHT, GLOWING sunny lemon yellow RIM (a clear unbroken glowing ellipse) and a faint sunny lemon yellow glow inside and underneath, minimal and elegant, NOT a big saucer. A NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi). Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams in sunny lemon yellow). One arm raised, a cool stage pose. CAMERA: a dramatic WORM'S-EYE VIEW: the camera is BELOW the disc, looking steeply UP at the performer (about 30-40 degrees upward). We see the UNDERSIDE of the disc as a glowing ellipse seen from beneath (its bottom face, not its top), strong upward perspective and foreshortening: the boots and legs large and close, the head smaller and higher, the figure TOWERING heroically against the sky, three-quarter view. Full body and the whole disc in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "fig/p7-woman-70s__saturnBall",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+        "apps/api/assets/kororin-style-dot.jpg"
+      ],
+      "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, coloured and patterned from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p7-woman-70s__venus",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), working as a radio DJ: sitting at a tiny cute radio DJ booth desk (with a little mixer and an ON AIR lamp) whose colours and patterns are designed from the character's outfit, wearing headphones and talking happily into a microphone on a desk arm that pops up in front, the whole little booth floating on a small fluffy cloud. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p7-woman-70s__pluto",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding on a big open flying book whose cover colours and patterns are designed from the character's outfit, little glowing letters floating. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p7-woman-70s__neptune",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), floating inside a big transparent bubble holding a game controller whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "rider/p8-nb-20s",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg"
+      ],
+      "prompt": "Draw THE CHARACTER from the reference picture as a stylish performer standing confidently on a THIN, SMART, SEMI-TRANSPARENT CIRCULAR DISC that floats in the air: a slim glass disc only a few centimetres thick with a CRISP, BRIGHT, GLOWING deep royal blue RIM (a clear unbroken glowing ellipse) and a faint deep royal blue glow inside and underneath, minimal and elegant, NOT a big saucer. A NEAR-REALISTIC ADULT (about 7-8 heads tall, tall and slim, NOT chibi). Keep the character's identity exactly: the same face, hood, ears, sunglasses, hair, AND their OWN OUTFIT and its colours from the reference (do not turn it into a generic suit); add only small near-future touches (thin glowing seams in deep royal blue). One arm raised, a cool stage pose. CAMERA: a dramatic WORM'S-EYE VIEW: the camera is BELOW the disc, looking steeply UP at the performer (about 30-40 degrees upward). We see the UNDERSIDE of the disc as a glowing ellipse seen from beneath (its bottom face, not its top), strong upward perspective and foreshortening: the boots and legs large and close, the head smaller and higher, the figure TOWERING heroically against the sky, three-quarter view. Full body and the whole disc in frame, centred, empty margin all around. Plain flat light-grey background (#C8C8C8), nothing else in the picture, no shadow on the background. Polished semi-realistic anime key-art illustration, high-end anime film / game cinematic quality, rich painterly lighting, intricate detail, NOT photoreal, NOT a 3D render. No text, no letters, no logos, no watermark, no UI.",
+      "cut": true
+    },
+    {
+      "id": "fig/p8-nb-20s__saturnBall",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+        "apps/api/assets/kororin-style-dot.jpg"
+      ],
+      "prompt": "A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). The body is still a ROUND BALL first, about 62% of the frame wide, coloured and patterned from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p8-nb-20s__venus",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), working as a radio DJ: sitting at a tiny cute radio DJ booth desk (with a little mixer and an ON AIR lamp) whose colours and patterns are designed from the character's outfit, wearing headphones and talking happily into a microphone on a desk arm that pops up in front, the whole little booth floating on a small fluffy cloud. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p8-nb-20s__pluto",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding on a big open flying book whose cover colours and patterns are designed from the character's outfit, little glowing letters floating. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p8-nb-20s__neptune",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), floating inside a big transparent bubble holding a game controller whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    }
+  ]
+}
