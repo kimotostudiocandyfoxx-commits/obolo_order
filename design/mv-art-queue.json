@@ -71543,7 +71543,7 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
         "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
       ],
-      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. No text, no labels, no letters, no numbers, no logos. YUI: a 16-year-old Japanese high-school girl, brown hair in a ponytail, natural eyes, a sharp-tongued but warm face; navy school blazer over a beige cardigan, white shirt, red ribbon, plaid pleated skirt, navy socks, brown loafers; carries a small sketchbook."
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. No text, no labels, no letters, no numbers, no logos. YUI: a 16-year-old Japanese high-school girl, brown hair in a ponytail, natural eyes, a sharp-tongued but warm face; navy school blazer over a beige cardigan, white shirt, red ribbon, modest plaid pleated skirt reaching just above the knee (not short), navy socks, brown loafers; carries a small sketchbook."
     },
     {
       "id": "mikiemv/look/cs-misako",
@@ -71581,12 +71581,10 @@
       "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. No text, no labels, no letters, no numbers, no logos. RINA: an 18-year-old K-POP idol trainee, slim and athletic, long dark brown hair in a high ponytail, bright eager eyes; grey zip-up hoodie over a white top with a contestant badge, black track pants, white sneakers."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/look/cs-yui"
+  ],
   "only": [
-    "mikiemv/look/cs-mikie",
-    "mikiemv/look/cs-souta",
-    "mikiemv/look/cs-yui",
-    "mikiemv/look/cs-misako",
-    "mikiemv/look/cs-rina"
+    "mikiemv/look/cs-yui"
   ]
 }

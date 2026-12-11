@@ -19,7 +19,7 @@ C = {
               "straight brows; navy school blazer, white shirt, loose red tie, grey plaid school trousers, black school shoes; a little slouched, kind and unsure.",
               [D + 'ch-souta.jpg', D + 'ch-souta-face.jpg']),
     'yui': ("YUI: a 16-year-old Japanese high-school girl, brown hair in a ponytail, natural eyes, a sharp-tongued but warm face; navy school blazer over a beige cardigan, "
-            "white shirt, red ribbon, plaid pleated skirt, navy socks, brown loafers; carries a small sketchbook.",
+            "white shirt, red ribbon, modest plaid pleated skirt reaching just above the knee (not short), navy socks, brown loafers; carries a small sketchbook.",
             [D + 'ch-yui.jpg', D + 'ch-yui-face.jpg']),
     'misako': ("MISAKO: an elegant, powerful 98-year-old woman with total stage presence, dignified and stylish, never frail; silver-black hair in a neat high bun, black "
                "cat-eye sunglasses (in the close-ups, one WITH the sunglasses and one with them lowered showing sharp, kind eyes), long burgundy wool coat over black clothes, "
