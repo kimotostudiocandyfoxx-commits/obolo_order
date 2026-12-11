@@ -22,6 +22,8 @@ EXTRA = {
  'p1-05-13-glasses-crop-g': "Only the chrome J-hook holds the sunglasses, as in the storyboard; no human hand. ",
  'c6-mikie-exit': "Seen from behind, the silver DRILL is her RIGHT lower leg (on the viewer's right), the navy sock and white sneaker on her left leg. ",
  's8-12-mikieclose': "Her face is seen as in the storyboard, wearing the round black sunglasses. ",
+ 'p1-00-living': "Keep the black smoke clouds gathering under the ceiling exactly as in the storyboard. ",
+ 'p1-04-follow': "Keep the purple and blue cosmic smoke swirling above the chalkboard exactly as in the storyboard. ",
 }
 A.queue_board2(CUTS, names, EXTRA)
 q = json.load(open(A.Q)); F = [A.L + 'cs-friend-a.jpg', A.L + 'cs-friend-b.jpg']
@@ -30,4 +32,10 @@ for it in q['items']:
     if k in names and k.startswith(('c6', 's7', 'p1-06')) and F[0] not in it['refs']:
         it['refs'] = it['refs'][:-1] + F + it['refs'][-1:]
         it['prompt'] = it['prompt'].replace('; ordinary classmates', '; YUI\'s two school friends from their model sheets; ordinary classmates')
+# NOSTYLE=1: drop the style reference frame (dark/simple boards made the model copy it instead of repainting the board).
+if os.environ.get('NOSTYLE'):
+    for it in q['items']:
+        if it['id'].rsplit('/', 1)[-1] in names:
+            it['refs'] = [r for r in it['refs'] if r not in A.SR]
+            it['prompt'] = it['prompt'].replace('Match the rendering of the style reference frames exactly. ', '')
 open(A.Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n')
