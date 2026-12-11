@@ -33,3 +33,9 @@
 | 2026-12-11T09:11 | mock-jupiter-mini | 約5.8円 |
 | 2026-12-11T09:11 | mock-story-bust | 約6.2円 |
 | 2026-12-11T09:11 | mock-jupiter-normal | 約5.8円 |
+| 2026-12-11T09:17 | char-obolon-normal-2 | 約4.7円 |
+| 2026-12-11T09:17 | char-obolon-normal | 約4.7円 |
+| 2026-12-11T09:17 | char-kaiser-normal-2 | 約3.7円 |
+| 2026-12-11T09:17 | char-kimorin-normal-2 | 約4.6円 |
+| 2026-12-11T09:17 | planet-jupiter-3 | 約3.5円 |
+| 2026-12-11T09:17 | char-member-mini-2 | 約4.2円 |
