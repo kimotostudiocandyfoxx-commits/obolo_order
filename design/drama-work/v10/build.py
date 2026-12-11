@@ -211,6 +211,23 @@ def rmsnorm(x, target):
     a = x[np.abs(x) > 0.01]; r = np.sqrt((a ** 2).mean()) if len(a) else 1
     y = x * (target / (r + 1e-9)); pk = np.abs(y).max() + 1e-9
     return y * (0.95 / pk) if pk > 0.95 else y
+# MIKIE's Fish voice carries the reverb of her reference recording, but each take stops while the reverb is still
+# ringing. Continue it: reverb the last 0.5 s with the same decay (RT60 measured on the reference, about 0.9 s),
+# overlap it at the cut and let it decay to silence.
+TAILS = {'Mi': 0.9}
+def add_tail(x, rt60):
+    n, ov = int(0.5 * SR), int(0.04 * SR); L = int(rt60 * 1.6 * SR)
+    t = np.arange(L) / SR; ir = np.random.default_rng(7).standard_normal(L) * 10 ** (-3 * t / rt60)
+    ir = np.convolve(ir, np.ones(8) / 8, 'same')  # darker tail
+    from scipy.signal import fftconvolve
+    w = fftconvolve(x[-n:], ir)[n - ov:n - ov + L]
+    ref = np.sqrt((x[-ov:] ** 2).mean()); w *= ref / (np.sqrt((w[:ov] ** 2).mean()) + 1e-9)
+    w *= np.clip((L - np.arange(L)) / (0.25 * SR), 0, 1); w[:ov] *= np.linspace(0, 1, ov)
+    y = np.concatenate([x, np.zeros(L - ov, np.float32)]).astype(np.float32); y[len(x) - ov:len(x)] *= np.linspace(1, 0, ov)
+    y[len(x) - ov:] += w.astype(np.float32); return y
+def voice(sp, tx):
+    x = load(f'{VO}/{key(sp, tx)}.wav')
+    return add_tail(x, TAILS[sp]) if sp in TAILS else x
 def add(mix, x, t, g=1.0):
     i = max(0, int(t * SR)); x = x[:max(0, len(mix) - i)]; mix[i:i + len(x)] += x * g
 def reverb(x, sec=1.8, dec=0.45):
@@ -226,13 +243,13 @@ def misako_track():
 def audio(part, segs, total):
     N = int(total * SR) + SR; vox = np.zeros(N, np.float32); fx = np.zeros(N, np.float32); mus = np.zeros(N, np.float32)
     for s in segs:
-        for sp, tx, t0, du in s['lines']: add(vox, rmsnorm(load(f'{VO}/{key(sp, tx)}.wav'), 0.11), t0, VGAIN.get(sp, 1.0))
+        for sp, tx, t0, du in s['lines']: add(vox, rmsnorm(voice(sp, tx), 0.11), t0, VGAIN.get(sp, 1.0))
         bt = s['bt']; sf = bt.get('sfx') or []
         for k in ([sf] if isinstance(sf, str) else sf):
             if os.path.exists(f'{SE}/{k}.mp3'): add(fx, rmsnorm(load(f'{SE}/{k}.mp3'), 0.07), s['t'], SEGAIN.get(k, 0.6))
             else: print('missing se', k)
         if bt.get('echo'):
-            y = reverb(load(f'{VO}/{key(*bt["echo"])}.wav')); add(vox, y * 0.42 / (np.abs(y).max() + 1e-6), s['t'] + 0.1)
+            y = reverb(voice(*bt['echo'])); add(vox, y * 0.42 / (np.abs(y).max() + 1e-6), s['t'] + 0.1)
         if bt['img'] == 'op' and os.path.exists(SONG + '/op.mp3'):
             y = load(SONG + '/op.mp3')[:int(OPLEN * SR)]; y = y * np.clip((len(y) - np.arange(len(y))) / (1.2 * SR), 0, 1); add(mus, y, s['t'])
     # BGM cues
@@ -277,7 +294,7 @@ def build(part):
     mix = audio(part, segs, total); a = f'{CACHE}/{part}_audio.wav'
     with wave.open(a, 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix[:int(VD * SR)] * 32767).astype(np.int16).tobytes())
     out = f'{OUT}/{tag}_絵コンテ動画_v10.mp4'
-    ff(['-i', v, '-i', a, '-c:v', 'copy', '-af', 'volume=-1dB,alimiter=limit=0.89:level=false', '-c:a', 'aac', '-b:a', '192k', '-shortest', out])
+    ff(['-i', v, '-i', a, '-c:v', 'copy', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100', '-c:a', 'aac', '-b:a', '192k', '-shortest', out])
     with open(out[:-4] + '.srt', 'w') as f:
         n = 0
         for s in segs:
