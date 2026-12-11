@@ -192,7 +192,7 @@ function AcFigure({
         data-testid="ac-tap"
       />
       <span
-        className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[rgba(10,14,44,.62)] px-2 py-[3px] text-[12px] font-bold text-[#f4f1ff] shadow-[0_0_10px_rgba(0,0,0,.35)] backdrop-blur-[4px]"
+        className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(240,215,150,.32)] bg-[rgba(10,14,44,.62)] px-2 py-[3px] text-[12px] font-bold text-[#f4f1ff] shadow-[0_0_10px_rgba(0,0,0,.35)] backdrop-blur-[4px]"
         style={{ left: nameLeft, top: nameTop, zIndex: 60 + slot.z }}
         data-testid="ac-name"
       >
@@ -294,7 +294,7 @@ function AcCrowdFigure({
         data-testid="ac-tap"
       />
       <span
-        className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[rgba(10,14,44,.62)] px-2 py-[2px] text-[11px] font-bold text-[#f4f1ff] shadow-[0_0_10px_rgba(0,0,0,.35)] backdrop-blur-[4px]"
+        className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(240,215,150,.32)] bg-[rgba(10,14,44,.62)] px-2 py-[2px] text-[11px] font-bold text-[#f4f1ff] shadow-[0_0_10px_rgba(0,0,0,.35)] backdrop-blur-[4px]"
         style={{ left: slot.cx * W, top: Math.min(top + h - 6, H - 22) - tagDy, zIndex: 60 + slot.z }}
         data-testid="ac-name"
       >

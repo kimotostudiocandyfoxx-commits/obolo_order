@@ -200,7 +200,14 @@ function crowdSpots(stage: AcStage, wide: boolean): Spot[] {
   const fl = !!stage.floaters;
   // the riders are tall figures: a little taller than the round minis at the same depth
   const t = stage.figures === 'dedicated' && crowdAspect(stage) < 1 ? 1.3 : 1;
-  const row = (tier: number, xs: number[], feet: number, h: number): Spot[] => xs.map((cx) => ({ role: 'stand', tier, cx, feet, h: h * t }));
+  // client 2026-12-11 (ホームを整える): a row is not a line of one size — each spot a little nearer or farther (its feet
+  // lower or higher, its size to match), so the ones side by side read at different depths
+  const STAGGER = [0, 0.032, -0.022, 0.045, -0.03, 0.018, -0.012];
+  const row = (tier: number, xs: number[], feet: number, h: number): Spot[] =>
+    xs.map((cx, i) => {
+      const d = tier === 0 ? 0 : STAGGER[i % STAGGER.length] * (tier === 1 ? 1 : 0.6);
+      return { role: 'stand', tier, cx, feet: feet + d, h: h * t * (1 + d * (tier === 1 ? 3.2 : 4)) };
+    });
   const sky = (xs: readonly { cx: number; cy: number }[], h: number, tier = 1): Spot[] => (fl ? xs.map((f) => ({ role: 'fly' as const, tier, cx: f.cx, feet: f.cy + (h * t) / 2, h: h * t })) : []);
   if (wide)
     return [
