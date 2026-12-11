@@ -74675,10 +74675,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the metal forearm in the lower-right foreground (the woman's RIGHT arm, seen from behind) is NOT a hook: replace it with her big black multi-barrel GATLING-GUN GAUNTLET seen from behind, its six barrels pointing into the room at the gap between the boy's desk and the ponytail girl's desk, with three small glass sauce bottles (dark soy) mounted on top of it. No hook anywhere in the frame. Her hair and shoulder stay as they are. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/p1-03-three",
-    "mikiemv/ac/raw/p1-03-gap-g3"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/p1-03-three",
     "mikiemv/ac/raw/p1-03-gap-g3"
