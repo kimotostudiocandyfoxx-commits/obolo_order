@@ -53,11 +53,13 @@ export function HalfClock() {
   }, [face.mode]);
   if (!half || face.mode === 'none' || QUIET.test(path)) return null;
   if (face.mode === 'wait') {
-    const big = MOON.test(path);
+    // audit C (client 2026-12-11): /moon is the talk place now (ダチ / バティ tabs, R78) — a big clock in the middle of
+    // the screen sat on the talk's own hint and figures; the small one, under the talk's top row, never covers them
+    const big = false as boolean;
     return (
       <div
         className={`pointer-events-none fixed z-[40] text-right ${big ? 'left-1/2 top-[18%] -translate-x-1/2 text-center' : 'right-3'}`}
-        style={{ top: big ? undefined : 'calc(env(safe-area-inset-top) + 58px)', fontFamily: SERIF }}
+        style={{ top: big ? undefined : `calc(env(safe-area-inset-top) + ${MOON.test(path) ? 176 : 58}px)`, fontFamily: SERIF }}
         data-testid="half-clock"
         data-big={big ? '1' : '0'}
         aria-live="off"
@@ -80,8 +82,9 @@ export function HalfClock() {
     <button
       type="button"
       onClick={() => router.push(`/half?scene=${scene}`)}
-      className={`fixed bottom-[calc(env(safe-area-inset-bottom)+96px)] right-3 z-[40] max-w-[min(78vw,300px)] rounded-2xl px-4 py-3 text-left ${fresh ? 'half-card-in' : ''}`}
-      style={{ background: 'linear-gradient(160deg, rgba(24,30,72,.92), rgba(12,14,40,.94))', boxShadow: '0 0 0 1px rgba(205,218,255,.55), 0 0 22px rgba(170,190,255,.5)', fontFamily: SERIF }}
+      className={`fixed right-3 z-[40] max-w-[min(78vw,300px)] rounded-2xl px-4 py-3 text-left ${fresh ? 'half-card-in' : ''}`}
+      // audit C: up under the top row — the bottom right is the talk's dock (keyboard + {bati}) and the corner {bati}
+      style={{ top: `calc(env(safe-area-inset-top) + ${MOON.test(path) ? 176 : 96}px)`, background: 'linear-gradient(160deg, rgba(24,30,72,.92), rgba(12,14,40,.94))', boxShadow: '0 0 0 1px rgba(205,218,255,.55), 0 0 22px rgba(170,190,255,.5)', fontFamily: SERIF }}
       data-testid="half-ready-card"
     >
       <span aria-hidden className="half-card-glow pointer-events-none absolute inset-0 rounded-2xl" />
