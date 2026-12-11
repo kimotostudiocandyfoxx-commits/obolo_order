@@ -94,9 +94,25 @@ def queue_geo(cuts, dirs, only=()):
         if only and k not in only: continue
         b = board(k); assert b, k
         mi = CM in refs
-        geo = (CLS_GEO + cam(dirs[k])) if k in dirs else ''
+        v = dirs.get(k, '')
+        geo = (CLS_GEO + cam(v)) if v in ('front', 'back', 'windows', 'corridor') else v
         it = {"id": f"mikiemv/ac/raw/{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
               "refs": [b] + refs + (SR if mi else SRX), "prompt": AC + GEOREF + geo + p + ('' if mi else NOMI) + END}
         q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
     q['only'] = ids; q['redo'] = ids
     open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(len(ids), 'queued (geo)')
+
+CAFE_GEO = ("CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back "
+            "against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, "
+            "an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the "
+            "other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon "
+            "sun streams in through the windows. ")
+def cam_cafe(direction):
+    return CAFE_GEO + {
+     'yui': "Camera looks at YUI across the table: she faces camera with the teal booth behind her, the windows on frame RIGHT. ",
+     'opp': "Camera looks from Yui's booth toward the seat opposite her: whoever sits there faces camera, the windows on frame LEFT, the counter and shelves behind her. ",
+     'side': "Camera is inside looking along the table toward the windows: the windows fill the background, YUI on the booth at frame LEFT, the seat "
+             "opposite her at frame RIGHT. ",
+     'street': "Camera is OUTSIDE on the street looking in through the windows. ",
+     'room': "Camera looks across the cafe from the counter side toward the windows and Yui's booth: windows on frame RIGHT, entrance glass door at frame LEFT. ",
+    }[direction]

@@ -32,13 +32,13 @@ CUTS = {
                     [C('yui')] + CF),
  'p1-06-monster-g': (EVE + "TOP-DOWN INSERT of an open sketchbook page: a lively pencil-and-marker drawing of a funny little DRINK MONSTER (a pastel cup "
                      "with a straw, arms and a hilariously sour puckered face); her pencil at the edge; warm sunlight across the paper. No text.", []),
- 'c6-mikie-back2': (EVE + CAFE + "BACK-TO-BACK BOOTHS, camera behind them: in the foreground the back of " + YU + "'s ponytail; directly behind her, in the "
-                    "next booth facing the other way, the back of " + MI + "'s wavy black head and navy blazer shoulders (face NOT visible); the two "
+ 'c6-mikie-back2': (EVE + CAFE + "BACK-TO-BACK BOOTHS: " + YU + " facing camera on her booth, sketching, and directly behind her, over the high "
+                    "booth back, the back of " + MI + "'s wavy black head (she sits in the next booth facing the other way, face NOT visible); the two "
                     "sit back to back; amber light.", [C('yui'), C('mikie')] + CF),
  'c6-mikie-turn': (EVE + CAFE + "MEDIUM CLOSE-UP over the booth back: " + MI + " slowly turning her head over her shoulder toward camera, round black "
                    "sunglasses catching the sun, lips closed.", [C('mikie')] + CF),
- 'c6-r08-mikie-backcu': (EVE + CAFE + "OVER " + "Mikie's shoulder (her dark wavy hair large in the near foreground, face not visible): " + YU + " in the "
-                         "next booth turned around, startled, sketchbook clutched.", [C('mikie'), C('yui')] + CF),
+ 'c6-r08-mikie-backcu': (EVE + CAFE + "OVER " + "Yui's shoulder (her brown ponytail large and soft in the near foreground): " + MI + " turned around "
+                         "over the high booth back behind her, gatling arm and chrome hook resting on the booth top, round black sunglasses, lips closed.", [C('mikie'), C('yui')] + CF),
  'c6-r06-yui-cup': (EVE + CAFE + "CLOSE-UP: " + YU + " holding the drink with both hands, looking down at it, talking defensively, sulky.", [C('yui')] + CF),
  'c6-sit-side': (EVE + CAFE + "STRICT SIDE VIEW of the window table: " + MI + " sitting down in the seat opposite " + YU + ", her gatling gauntlet resting "
                  "on the table; Yui leaning back, wary; window light between them.", [C('mikie'), C('yui')] + CF),
@@ -91,4 +91,13 @@ CUTS = {
                   "pointing a remote control, her face lit up by the screen; the silver envelope on the desk behind her.",
                   [C('yui'), LO('yui-room'), L + 'prop-envelope.jpg']),
 }
-(queue_board if os.environ.get('FREE') is None else queue)(CUTS, os.environ.get('ONLY', '').split())
+D = {'c6-00-exterior': 'street', 'c6-3girls': 'yui', 's7-03-friendA-b': 'opp', 'p1-06-wince': 'yui', 'p1-06-oishii-w': 'yui', 'p1-06-feed-f': 'yui',
+     'p1-06-friendA-laugh': 'opp', 'p1-06-yui-forced': 'side', 'c6-leave-g': 'yui', 'c6-yui-alone': 'yui', 'c6-yui-sketch': 'yui', 's7-12-drawface': 'side',
+     'c6-mikie-back2': 'yui', 'c6-mikie-turn': 'yui', 'c6-r06-yui-cup': 'yui', 'c6-sit-side': 'side', 's7-24-mikiefront': 'opp', 's7-27-soften': 'yui',
+     'c6-r01-ots-yui': 'yui', 'c6-r02-two-window': 'street', 'p1-06-here': 'yui', 'c6-r04-low-drink': 'side', 'c6-r09-mikie-med-side': 'side',
+     'c6-yui-listen': 'yui', 'p1-06-yui-laugh-b': 'yui', 'c6-r03-mikie-profile': 'side', 'c6-r07-ots-mikie': 'yui', 'c6-mikie-exit': 'room',
+     'p1-06-mazu': 'yui'}
+DIRS = {k: cam_cafe(v) for k, v in D.items()}
+from ac_common import queue_geo
+_m = os.environ.get('MODE', 'geo'); _o = os.environ.get('ONLY', '').split()
+queue_geo(CUTS, DIRS, _o) if _m == 'geo' else queue_board(CUTS, _o) if _m == 'board' else queue(CUTS, _o)
