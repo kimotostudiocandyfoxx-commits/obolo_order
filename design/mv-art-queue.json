@@ -76685,19 +76685,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: remove the three judges seen from behind in the foreground: the foreground becomes the empty dark stage floor, exactly like the second reference image (the storyboard); the silhouette in the doorway and the rest stay as they are. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/op-op6-k5-change",
-    "mikiemv/ac/raw/op-op8-k6-run",
-    "mikiemv/ac/raw/op-op6-c4-bust",
-    "mikiemv/ac/raw/op-op9-c-gym",
-    "mikiemv/ac/raw/op-op9-c-field",
-    "mikiemv/ac/raw/op-op3-c4b-feet",
-    "mikiemv/ac/raw/op-op9-c5-park-kids",
-    "mikiemv/ac/raw/op-op9-c6-gym-wide-b",
-    "mikiemv/ac/raw/op-op6-c9-face",
-    "mikiemv/ac/raw/op-op9-c10-pose-b",
-    "mikiemv/ac/raw/p2-11-05-door"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/op-op6-k5-change",
     "mikiemv/ac/raw/op-op8-k6-run",
