@@ -63,7 +63,7 @@ jobs:
         run: |
           git config user.name "bati-ac-lab"
           git config user.email "bati-ac-lab@users.noreply.github.com"
-          git add -f design/style-ac/bati2-lab design/style-ac/bati2-audit 2>/dev/null || true
+          for d in design/style-ac/bati2-lab design/style-ac/bati2-audit; do [ -d "$d" ] && git add -f "$d"; done
           git diff --cached --quiet && exit 0
           git commit -m "Bati AC lab: ${{ inputs.mode }} ${{ inputs.method }} [skip ci]"
           for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
