@@ -546,6 +546,11 @@ export const FullSongBody = SingBody.omit({ melody: true, instrumentalUrl: true,
   sections: SingBody.shape.sections.element.array().min(1).max(16),
   /** R17: the grant the passphrase gave (POST /moon/incant): sung by the 上級魔法 engine, at its own price */
   premium: z.string().uuid().optional(),
+  /**
+   * M-R497 (D06-S006): `bpm` is exact — sung at it and delivered as sung (no SONG_DEFAULT_TEMPO speed-up), so the song
+   * mixes with others at that BPM (the story's Mercury song: 135)
+   */
+  exactBpm: z.literal(true).optional(),
 });
 export type FullSongBody = z.infer<typeof FullSongBody>;
 

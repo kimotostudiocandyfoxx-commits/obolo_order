@@ -312,3 +312,16 @@ Lines of days 3–12 and SYS-S004 that have no recorded take in public/story/voi
 - M-URANUS-S002 MONBAN「……天王星さんぽだ…。」
 - M-URANUS-S002 KIMORIN「あの空き棚。……私も、何か、並べてみたいです。」
 - M-URANUS-S003 バティ「できたー！　天王星に、飛ばすよ！」
+
+## M-R497 / M-R498 / M-R500 (story b76d7a6d → 34a9a928, 2026-12-11): new {bati} lines
+
+- D04-S004 バティ「{name}の好きな食べ物、{food}のこと、しゃべっちゃおう！　それを、コロリンにするよ！」（live: voiced at once in {bati}'s own voice）
+- D04-S004 バティ「{food}の、どんなところが好き？　声にしてみて！」（live）
+- D04-S004 バティ「{name}の声、いいね！　{food}への愛、伝わってきた！」
+- D07V-S003 バティ「{name}の番組、ボタン4つで、できちゃうよ！」
+- D07V-S003 バティ「まず、右上の、録音開始！」
+- D07V-S003 バティ「左のディスクを、再生！」
+- D07V-S003 バティ「つぎ、右のディスクを、再生！」
+- D07V-S003 バティ「最後に、録音停止！」
+
+Removed (no takes needed any more): the voice seed's lines and cards (D04-S004, D06-S006), D07V-S003's song-intro lines and 〔作り直す〕 line, KIMORIN「……暗い星。……懐中電灯を、持っていきます。」 (D07V-S004), KIMORIN「……ここは、思ったより、明るいですね。」 (M-PLUTO-S001), the days 4–6 「どこを変える？」.

@@ -167,6 +167,12 @@ export interface Api {
   halfResume(scene: import('@obolo/shared').HalfScene | null): Promise<HalfView>;
   /** the review page: the wait over now (testers only) */
   halfSkipWait(): Promise<HalfView>;
+  /** 半月編 H2: the 中級 art / movie / cuts / book / one page again — each made once (no 作り直す), charged as usual */
+  halfArt(body: import('@obolo/shared').HalfArtBody & { bati2Image?: string | null }): Promise<import('@obolo/shared').HalfArtView>;
+  halfMovie(songId: string): Promise<{ mvId: string; job: JobView }>;
+  halfCuts(mvId: string, body: import('@obolo/shared').HalfCutsBody): Promise<JobView>;
+  halfBook(body: import('@obolo/shared').HalfBookBody): Promise<import('@obolo/shared').HalfBookView>;
+  halfBookPage(prompt: string): Promise<{ url: string }>;
   /** M-R246: the day-2 recording (the takes, appended) → the member's own voice model (queued; M-R342: not {bati}'s voice, no pitch change) */
   batiVoice(body: import('@obolo/shared').BatiVoiceBody): Promise<Me>;
   /** 〔声を消す〕: the recording and the voice model deleted; {bati} speaks in the default voice */

@@ -27,7 +27,7 @@ const FORM_MS = 1900;
 export type BowlPhase = 'idle' | 'making' | 'forming' | 'closed' | 'singing' | 'ready' | 'flying' | 'flown';
 /** what the step says at each moment (the script's lines, kept in the 'bowl' step) */
 /** M-R386: 'dachi' to the one dachi (the inviter), 'dachis' when several dachi were chosen */
-export type BowlSay = 'retry' | 'sing' | 'made' | 'planet' | 'mine' | 'dachi' | 'dachis';
+export type BowlSay = 'retry' | 'sing' | 'praise' | 'made' | 'planet' | 'mine' | 'dachi' | 'dachis';
 export interface BowlLine {
   name: string;
   text: string;
@@ -159,6 +159,8 @@ export function MagicButton({ label, kind, onClick, disabled }: { label: string;
 /** what the making needs from the story (the 'bowl' step's lines and what is done with the kororin) */
 /** the first kororin flies by itself this long after it has sung (client 2026-12-03) */
 const AUTO_FLY_MS = 1800;
+/** M-R497: {bati}'s praise after the first kororin's song is up this long before 「コロリン、土星に、飛ばすよ！」 */
+const PRAISE_MS = 2600;
 
 export interface BowlMakingProps {
   test?: boolean;
@@ -182,6 +184,13 @@ export interface BowlMakingProps {
    * flight — the voice seed. {bati}'s 「コロリン、土星に、飛ばすよ！」 (`made`) and the flight wait for it to resolve.
    */
   beforeFirstFly?: () => Promise<void>;
+  /**
+   * M-R497 (D04-S004, client 2026-12-11): with autoFirst, {bati}'s praise (`praise`: 「{food}への愛、伝わってきた！」) is said
+   * after the first kororin's song, before `made` and the flight
+   */
+  praise?: boolean;
+  /** M-R497: small examples under the mic until the first kororin is made (the chat's composer) */
+  example?: string;
 }
 
 /**
@@ -191,7 +200,7 @@ export interface BowlMakingProps {
  * (lib/saturn/sing), and a fly button flies it for real (POST /saturn/posts/:id/publish). `onLine`: the line of the
  * moment to show (null: none now).
  */
-export function useBowlMaking({ test = false, manyDachi = false, autoFirst = false, tapToOpen = false, say, lineOf, onWords, onFlown, onLine, beforeFirstFly }: Omit<BowlMakingProps, 'onDone'> & { onLine: (l: BowlLine | null) => void; /** made → 'closed' until open() (the chat's 〔タップしてみよう〕) */ tapToOpen?: boolean }) {
+export function useBowlMaking({ test = false, manyDachi = false, autoFirst = false, tapToOpen = false, praise = false, say, lineOf, onWords, onFlown, onLine, beforeFirstFly }: Omit<BowlMakingProps, 'onDone'> & { onLine: (l: BowlLine | null) => void; /** made → 'closed' until open() (the chat's 〔タップしてみよう〕) */ tapToOpen?: boolean }) {
   const setBubble = onLine;
   const { me } = useAuth();
   const r = useHoldRecorder(BOWL_MAX_SEC, 'kororin');
@@ -285,8 +294,15 @@ export function useBowlMaking({ test = false, manyDachi = false, autoFirst = fal
             if (over) return;
             over = true;
             setPhase((p) => (p === 'singing' ? 'ready' : p));
-            // the first one with a gate (the voice seed): 「飛ばすよ！」 is said once the gate opens
-            if (!(autoFirst && madeRef.current <= 1 && gateRef.current)) sayRef.current('made');
+            // the first one with a gate: 「飛ばすよ！」 is said once the gate opens
+            if (autoFirst && madeRef.current <= 1 && gateRef.current) return;
+            // M-R497: the first one's praise, then 「飛ばすよ！」
+            if (autoFirst && madeRef.current <= 1 && praise) {
+              sayRef.current('praise');
+              later(() => sayRef.current('made'), PRAISE_MS);
+              return;
+            }
+            sayRef.current('made');
           };
           a.onended = done;
           a.onerror = done;
@@ -330,7 +346,7 @@ export function useBowlMaking({ test = false, manyDachi = false, autoFirst = fal
     if (choose || phase !== 'ready') return;
     const gate = gateRef.current;
     if (!gate) {
-      const t = setTimeout(() => void flyRef.current('planet'), AUTO_FLY_MS);
+      const t = setTimeout(() => void flyRef.current('planet'), (praise ? PRAISE_MS : 0) + AUTO_FLY_MS);
       return () => clearTimeout(t);
     }
     let live = true;
@@ -346,7 +362,7 @@ export function useBowlMaking({ test = false, manyDachi = false, autoFirst = fal
       live = false;
       if (t) clearTimeout(t);
     };
-  }, [choose, phase]);
+  }, [choose, phase, praise]);
 
   /** a tap on the closed kororin: it opens, your mini comes out and says the words (in your voice, as the song) */
   const open = () => {
@@ -379,6 +395,7 @@ export function BowlKororin({
   say,
   lineOf,
   intro,
+  praise,
   onWords,
   onFlown,
   onDone,
@@ -391,7 +408,7 @@ export function BowlKororin({
   intro?: BowlLine;
 }) {
   const [bubble, setBubble] = useState<BowlLine | null>(intro ?? null);
-  const { r, loud, phase, made, words, scope, figure, fly, choose } = useBowlMaking({ test, manyDachi, autoFirst, say, lineOf, onWords, onFlown, onLine: setBubble });
+  const { r, loud, phase, made, words, scope, figure, fly, choose } = useBowlMaking({ test, manyDachi, autoFirst, praise, say, lineOf, onWords, onFlown, onLine: setBubble });
   const stage = stageOf(phase);
   const ball = phase === 'forming' || phase === 'singing' || phase === 'ready' || phase === 'flying';
   const micOn = phase === 'idle' || phase === 'flown';

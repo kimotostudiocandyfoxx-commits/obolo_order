@@ -71,7 +71,7 @@ function pattern(seed: number) {
  * 中級 (note 6, M-R498; shared HALF_TRIAL_LABEL). The first trip shows no mana words (M-R455): leave it out there.
  */
 export type RenseiTone = 'gold' | 'silver';
-export function RenseiCircle({ onDone, onCancel, fizzle, seed: seedIn, tone = 'gold', note }: { onDone: (r: RenseiResult) => void; onCancel?: () => void; fizzle?: boolean; seed?: number; tone?: RenseiTone; note?: string | null }) {
+export function RenseiCircle({ onDone, onCancel, fizzle, seed: seedIn, tone = 'gold', note, auto = false }: { onDone: (r: RenseiResult) => void; onCancel?: () => void; fizzle?: boolean; seed?: number; tone?: RenseiTone; note?: string | null; /** M-R497 (D07V-S003): it draws itself (no finger, no 〔やめる〕) — the radio's 録音停止 */ auto?: boolean }) {
   const [seed] = useState(() => seedIn ?? Math.floor(Math.random() * 100000));
   const silver = tone === 'silver';
   const gold = useMemo(() => !fizzle && !silver && (seed % 1000) / 1000 < GOLD_ODDS, [seed, fizzle, silver]);
@@ -111,6 +111,14 @@ export function RenseiCircle({ onDone, onCancel, fizzle, seed: seedIn, tone = 'g
     setPhase('assist');
     later(1300, light);
   };
+
+  // M-R497: drawn by itself at once (the radio's 録音停止)
+  useEffect(() => {
+    if (!auto) return;
+    const t = setTimeout(assist, 250);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto]);
 
   const at = (e: RPointerEvent<SVGSVGElement>) => {
     const r = box.current!.getBoundingClientRect();

@@ -116,6 +116,7 @@ import {
 } from './StoryExtras';
 import { ownBack } from '@/lib/talk/ownBack';
 import { RenseiCircle } from '@/components/spell/RenseiCircle';
+import { HalfMake } from '@/components/half/HalfMake';
 
 /**
  * Full-screen story player used by the invite-only onboarding.
@@ -650,6 +651,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         if (s.t === 'label') n++;
         // story plan WP1 (M-R454): the 錬成陣 — the member draws the circle (RenseiCircle below)
         else if (s.t === 'cast') {
+          setI(n);
+          return;
+        }
+        // 半月編 H2: a 中級 making (HalfMake below) — it saves its results and goes on by itself
+        else if (s.t === 'halfmake') {
           setI(n);
           return;
         }
@@ -1806,13 +1812,15 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const lineMode = linesOf(sceneNow, stage, subsFlag);
   /** the 'bowl' step's making, drawn at the water bowl (BowlKororin) or in {bati}'s chat (StoryBatiChat, M-R395) */
   const bowlProps = (b: Extract<Step, { t: 'bowl' }>): BowlMakingProps => {
-    const line = (w: BowlSay) => (w === 'retry' ? b.retry : w === 'sing' ? b.sing : w === 'made' ? b.made : b.flown[w]);
+    const line = (w: BowlSay) => (w === 'retry' ? b.retry : w === 'sing' ? b.sing : w === 'praise' ? (b.praise ?? b.made) : w === 'made' ? b.made : b.flown[w]);
     const face = (who: Speaker) => (who === 'バティ' ? (v.batiFaces?.smile ?? v.batiImage) : spriteUrl(who === 'OBOLON' ? 'obolon' : 'kimorin-sun'));
     return {
       test: atelierTest,
       // M-R386: several dachi chosen (story value f_dachi_count) → OBOLON's 「ダチのもとへ」, else 「{inviter}のもとへ」
       manyDachi: Number(answers.f_dachi_count ?? v.story?.f_dachi_count ?? 0) > 1,
       autoFirst: !!b.autoFirst,
+      praise: !!b.praise,
+      ...(b.example ? { example: sayText('バティ', b.example, v) } : {}),
       ...(b.seed
         ? {
             beforeFirstFly: () =>
@@ -2162,6 +2170,19 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           <GoldenPage big half={goldenHalfAt(steps, i)} />
         </div>
       )}
+      {started && step?.t === 'halfmake' && (
+        <HalfMake
+          key={i}
+          what={step.what}
+          n={step.n}
+          answers={answers}
+          vars={v}
+          onDone={(saved) => {
+            for (const [k, x] of Object.entries(saved)) remember(k, x);
+            run(iRef.current + 1);
+          }}
+        />
+      )}
       {started && silverBookAt(steps, i) && !goldenAt(steps, i) && (
         <div className="pointer-events-none absolute inset-x-0 top-[14%] z-[35] flex justify-center" data-testid="story-silver-pages">
           <SilverPages magics={HALF_MAGICS.map((m) => HALF_MAGIC_JA[m])} />
@@ -2179,6 +2200,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         <RenseiCircle
           key={i}
           fizzle={step.fizzle}
+          tone={step.tone ?? 'gold'}
           onCancel={
             step.cancel
               ? () => {
@@ -2358,6 +2380,9 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
               first={step.kind}
               story={atelierStory('make', {
                 lines: step.lines,
+                ...(step.bpm ? { bpm: step.bpm } : {}),
+                // M-R497: the first kororin (day 3) is the radio's left disc — found by its words
+                ...(step.radio4 ? { radio4: { kororinWords: String(v.story?.['d3.kororinWords'] ?? '') || undefined } } : {}),
                 // M-R401: no mana for the yes — {bati}'s line, then on without the work (its flag none, f_mana_out)
                 onShort: (works) => {
                   atelierWorks.current = [...atelierWorks.current, ...works];
