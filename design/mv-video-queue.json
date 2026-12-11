@@ -1660,15 +1660,5 @@
    "height": 720
   }
  ],
- "redo": [
-  "roof-ac-test-eyes-s1",
-  "roof-ac-test-eyes-s25f",
-  "roof-ac-test-eyes-k4",
-  "roof-ac-test-glasses-s1",
-  "roof-ac-test-glasses-s25f",
-  "roof-ac-test-glasses-k4",
-  "roof-ac-test-wide-s1",
-  "roof-ac-test-wide-s25f",
-  "roof-ac-test-wide-k4"
- ]
+ "redo": []
 }
