@@ -28,7 +28,8 @@ from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib'))
 import keying  # noqa: E402
 
-RAW = 'design/kimorin'
+# KIMORIN_RAW: another folder of raws (the AC repaint, client 2026-12-11: design/style-ac/chars/kimorin)
+RAW = os.environ.get('KIMORIN_RAW', 'design/kimorin')
 OUT = 'apps/web/public/onboarding'
 LAYERS = 'apps/web/lib/story/sprite-layers.json'
 MOUTHS = 'apps/web/lib/story/sprite-mouths.json'
