@@ -1,8 +1,8 @@
-# UI art — 2026-12-09T03:57:37.231Z
+# UI art — 2026-12-11T06:44:14.778Z
 
 bytedance:seedream@5.0-flash / 4枚 / 約12円
 
-- ✅ appsb/kaiser-bust
-- ✅ appsb/kaiser-calm
-- ✅ appsb/kaiser-sheet
-- ✅ appsb/kaiser-talk
+- ✅ mikiemv/h/p1-04-mayo-c1
+- ✅ mikiemv/h/p1-04-mayo-c2
+- ✅ mikiemv/h/p1-04-soy-c1
+- ✅ mikiemv/h/p1-04-soy-c2
