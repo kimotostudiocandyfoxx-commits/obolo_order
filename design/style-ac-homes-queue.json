@@ -1,0 +1,301 @@
+{
+ "note": "依頼主 2026-12-11：全惑星のホームを AC 画風で作り直し（見上げる・神秘的・奥行きの段つき・惑星ごとの D の置き場所入り）。月は B（水晶）。人は入れない（合成は後で）。",
+ "dir": "../../../design/style-ac/homes",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 200,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "stage/moon-a",
+   "refs": [
+    "design/style-ac/temple2/stage/crystal-b.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "always": false,
+   "prompt": "The FIRST reference picture is the place: keep this exact crystal temple, its composition, low upward camera, tall star-filled crystal columns, gothic arches, quartz clusters, the mirror floor with glowing grid lines, the Earth through the arches and the empty crystal window frame high on the left. The other references are only for the painting style. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render). Keep the cool, dark, mystical violet-silver mood. Change only this: make the FOREGROUND and MID-GROUND FLOOR a little brighter — a soft pale moon-white glow pooled on the mirror floor in the lower half, light reflecting up, silver light shafts landing on the floor where figures will stand, so figures placed there will read clearly; the upper part stays deep and mysterious. Keep the very bottom 20% calm and simple. Everything stays empty: no people, no figures, no creatures. No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/moon-b",
+   "refs": [
+    "design/style-ac/temple2/stage/crystal-b2.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "always": false,
+   "prompt": "The FIRST reference picture is the place: keep this exact crystal temple, its composition, low upward camera, tall star-filled crystal columns, gothic arches, quartz clusters, the mirror floor with glowing grid lines, the Earth through the arches and the empty crystal window frame high on the left. The other references are only for the painting style. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render). Keep the cool, dark, mystical violet-silver mood. Change only this: make the FOREGROUND and MID-GROUND FLOOR a little brighter — a soft pale moon-white glow pooled on the mirror floor in the lower half, light reflecting up, silver light shafts landing on the floor where figures will stand, so figures placed there will read clearly; the upper part stays deep and mysterious. Keep the very bottom 20% calm and simple. Everything stays empty: no people, no figures, no creatures. No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/saturn-a",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Saturn, a dreamy pastel sky world. The member's home is a COLOSSAL black vinyl RECORD lying flat like a vast round stage: the camera is low on the record's surface, its glossy grooves sweeping toward the viewer and catching rainbow light, the tone-arm of a giant turntable rising into the sky. Huge Saturn with luminous rainbow-pastel rings arcs across the sky, pastel candy clouds and soft glowing pebble-bubbles around the record's edge, sparkles drifting. High in the sky to the right floats a SECOND smaller vinyl record standing upright like a moon, its round centre label EMPTY and softly glowing (a portrait will be placed there later; leave it plain). Colours: pastel pink, lavender, mint and gold with deep black record surfaces. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/saturn-b",
+   "refs": [
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Saturn, a dreamy pastel sky world. The member's home is a COLOSSAL black vinyl RECORD lying flat like a vast round stage: the camera is low on the record's surface, its glossy grooves sweeping toward the viewer and catching rainbow light, the tone-arm of a giant turntable rising into the sky. Huge Saturn with luminous rainbow-pastel rings arcs across the sky, pastel candy clouds and soft glowing pebble-bubbles around the record's edge, sparkles drifting. High in the sky to the right floats a SECOND smaller vinyl record standing upright like a moon, its round centre label EMPTY and softly glowing (a portrait will be placed there later; leave it plain). Colours: pastel pink, lavender, mint and gold with deep black record surfaces. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/jupiter-a",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member in a colossal ancient forest on Jupiter. In the middle distance stands ONE gigantic sacred tree with a small round wooden door glowing warmly in its trunk (an atelier inside), its trunk and branches rising to the top of the frame. Huge banded Jupiter in the sky between the branches, floating rock islands with thin waterfalls, a carved root bridge, glowing lanterns hanging from roots, drifting glowing spores, art-like glowing butterflies far away, soft moss, blue and amber glowing mushrooms. Leave a WIDE clear area of deep starry twilight sky in the upper middle, free of branches, where a constellation will be drawn later. Colours: warm amber and gold light with deep teal-green shadows and a violet twilight sky. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/jupiter-b",
+   "refs": [
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member in a colossal ancient forest on Jupiter. In the middle distance stands ONE gigantic sacred tree with a small round wooden door glowing warmly in its trunk (an atelier inside), its trunk and branches rising to the top of the frame. Huge banded Jupiter in the sky between the branches, floating rock islands with thin waterfalls, a carved root bridge, glowing lanterns hanging from roots, drifting glowing spores, art-like glowing butterflies far away, soft moss, blue and amber glowing mushrooms. Leave a WIDE clear area of deep starry twilight sky in the upper middle, free of branches, where a constellation will be drawn later. Colours: warm amber and gold light with deep teal-green shadows and a violet twilight sky. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/mercury-a",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Mercury, a sea world of music. A small sacred island with one palm tree and a little wooden house with a jetty, in the middle distance, on a vast luminous turquoise sea; the camera is low just above a shallow glassy lagoon in the foreground with white sand, so the foreground is a wide calm sand-and-shallow-water floor. Huge bright sun haze, an aurora ribbon in the sky, tall towering clouds, faraway tiny islands, small glowing sailing ships made of light far away like music notes. On the right side of the foreground lagoon there is a large area of perfectly STILL mirror water that reflects the sky (a reflection portrait will be placed there later; keep it empty). Colours: turquoise, aquamarine, white and warm sunlight gold. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/mercury-b",
+   "refs": [
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Mercury, a sea world of music. A small sacred island with one palm tree and a little wooden house with a jetty, in the middle distance, on a vast luminous turquoise sea; the camera is low just above a shallow glassy lagoon in the foreground with white sand, so the foreground is a wide calm sand-and-shallow-water floor. Huge bright sun haze, an aurora ribbon in the sky, tall towering clouds, faraway tiny islands, small glowing sailing ships made of light far away like music notes. On the right side of the foreground lagoon there is a large area of perfectly STILL mirror water that reflects the sky (a reflection portrait will be placed there later; keep it empty). Colours: turquoise, aquamarine, white and warm sunlight gold. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/mars-a",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Mars, a movie world. A grand mysterious THEATER building stands in the middle distance on red desert ground: dark stone and bronze, with a huge round lens like a camera eye and glowing magenta neon trim. Above and behind it, a GIANT empty outdoor cinema SCREEN stands tall against the sky, glowing softly white-violet and BLANK (a portrait will be projected on it later; keep it plain). A crimson-magenta sky with two small moons, a faraway skyline of towers, beams of projector light sweeping the sky, glowing disc-shaped light ships tiny in the distance. Foreground: smooth red stone plaza. Colours: crimson, magenta, violet and warm bronze with cool cyan accents. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/mars-b",
+   "refs": [
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Mars, a movie world. A grand mysterious THEATER building stands in the middle distance on red desert ground: dark stone and bronze, with a huge round lens like a camera eye and glowing magenta neon trim. Above and behind it, a GIANT empty outdoor cinema SCREEN stands tall against the sky, glowing softly white-violet and BLANK (a portrait will be projected on it later; keep it plain). A crimson-magenta sky with two small moons, a faraway skyline of towers, beams of projector light sweeping the sky, glowing disc-shaped light ships tiny in the distance. Foreground: smooth red stone plaza. Colours: crimson, magenta, violet and warm bronze with cool cyan accents. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/venus-a",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Venus, a radio world above the clouds. A round glass dome BROADCAST BOOTH with a brass roof, a tall antenna and a warm glowing lamp, standing on a round platform floating on a golden sea of clouds in the middle distance. Rings of glowing radio waves ripple outward through the air, other tiny booths float far away on the clouds. A huge golden sunset sun low in the sky. In the upper sky the clouds open into a wide luminous area of soft light where a giant glowing light-figure will appear later (keep it empty, just bright golden haze and wave rings). Foreground: the edge of a warm stone platform with soft clouds. Colours: peach, gold, apricot and soft rose with lavender shadows. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/venus-b",
+   "refs": [
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Venus, a radio world above the clouds. A round glass dome BROADCAST BOOTH with a brass roof, a tall antenna and a warm glowing lamp, standing on a round platform floating on a golden sea of clouds in the middle distance. Rings of glowing radio waves ripple outward through the air, other tiny booths float far away on the clouds. A huge golden sunset sun low in the sky. In the upper sky the clouds open into a wide luminous area of soft light where a giant glowing light-figure will appear later (keep it empty, just bright golden haze and wave rings). Foreground: the edge of a warm stone platform with soft clouds. Colours: peach, gold, apricot and soft rose with lavender shadows. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/uranus-a",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Uranus, a world of shops and goods. A charming pastel SHOP building with a striped pink awning, round windows glowing warmly and shelves of goods inside, on a soft green meadow hill in the middle distance, wildflowers and lavender around. Many small hot-air BALLOONS with baskets float in the pale mint-turquoise sky carrying packages. ONE large hot-air balloon floats prominently in the upper left, with a big EMPTY round emblem panel on its envelope, softly glowing (a portrait will be printed there later; keep it plain). A ringed ice-blue Uranus tilted in the sky. Foreground: a wide flat cobbled path and grass. Colours: mint, pale turquoise, pink, cream and soft gold. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/uranus-b",
+   "refs": [
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Uranus, a world of shops and goods. A charming pastel SHOP building with a striped pink awning, round windows glowing warmly and shelves of goods inside, on a soft green meadow hill in the middle distance, wildflowers and lavender around. Many small hot-air BALLOONS with baskets float in the pale mint-turquoise sky carrying packages. ONE large hot-air balloon floats prominently in the upper left, with a big EMPTY round emblem panel on its envelope, softly glowing (a portrait will be printed there later; keep it plain). A ringed ice-blue Uranus tilted in the sky. Foreground: a wide flat cobbled path and grass. Colours: mint, pale turquoise, pink, cream and soft gold. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/pluto-a",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Pluto, a world of stories. A cozy stone LIBRARY cottage with glowing windows and stacks of books at its door, on a small snowy island in a vast plain of soft white snow and mist, in the middle distance. A deep blue night sky with stars and a soft aurora; many small GLOWING BOOKS fly like birds through the sky. ONE GIANT OPEN BOOK floats in the upper sky, its two big pages EMPTY and softly glowing warm white (an illustration portrait will appear on the pages later; keep the pages blank). Foreground: a wide flat snowy path with lantern posts. Colours: deep navy, ice blue, snow white and warm candle gold. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/pluto-b",
+   "refs": [
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Pluto, a world of stories. A cozy stone LIBRARY cottage with glowing windows and stacks of books at its door, on a small snowy island in a vast plain of soft white snow and mist, in the middle distance. A deep blue night sky with stars and a soft aurora; many small GLOWING BOOKS fly like birds through the sky. ONE GIANT OPEN BOOK floats in the upper sky, its two big pages EMPTY and softly glowing warm white (an illustration portrait will appear on the pages later; keep the pages blank). Foreground: a wide flat snowy path with lantern posts. Colours: deep navy, ice blue, snow white and warm candle gold. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/neptune-a",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Neptune, a world of games. A glowing ARCADE GAME cabinet hut on a dark rocky island in a deep luminous blue sea, in the middle distance, its screen showing swirling starry light. A dramatic violet storm sky with cyan lightning bolts, glowing bubbles of all sizes rising from the sea and floating in the air. ONE HUGE transparent BUBBLE floats in the upper sky, clear and EMPTY inside, rimmed with iridescent light (a portrait will be placed inside it later; keep it empty). Foreground: a wide flat wet rock ledge with glowing cyan tide pools. Colours: deep blue, violet, cyan and magenta neon glow. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/neptune-b",
+   "refs": [
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Neptune, a world of games. A glowing ARCADE GAME cabinet hut on a dark rocky island in a deep luminous blue sea, in the middle distance, its screen showing swirling starry light. A dramatic violet storm sky with cyan lightning bolts, glowing bubbles of all sizes rising from the sea and floating in the air. ONE HUGE transparent BUBBLE floats in the upper sky, clear and EMPTY inside, rimmed with iridescent light (a portrait will be placed inside it later; keep it empty). Foreground: a wide flat wet rock ledge with glowing cyan tide pools. Colours: deep blue, violet, cyan and magenta neon glow. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  }
+ ]
+}
