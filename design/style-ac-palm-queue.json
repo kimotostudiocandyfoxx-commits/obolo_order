@@ -1,0 +1,285 @@
+{
+ "note": "依頼主 2026-12-11：ユーザーのペルソナは必ず片手の手のひらを上に向ける（各惑星の魔法をその上に置いて入れ替えるため）。両手で持つ楽器などは片手か背中へ。手は本人の左手（絵の右側）。立ち8人＋飛ぶ8人。人は全部架空。",
+ "dir": "../../../design/style-ac/palm",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 160,
+ "expectYen": 7,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "stand/p1-teen-girl__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p1-teen-girl.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. The person, as a heroic fantasy character, wearing a flowing pure WHITE priestly robe with gold trim and a thin golden circlet (main colours: white and gold), the RIGHT hand holding a slender golden staff, a few petals drifting. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "stand/p2-teen-boy__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p2-teen-boy.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. The person, as a heroic fantasy character, wearing an oversized vivid RED hooded sweatshirt (main colour: strong red), dark charcoal trousers and dark boots, the right hand casually in the front pocket, a confident relaxed stance. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "stand/p3-woman-20s__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. The person, as a heroic fantasy character, wearing a long NAVY BLUE coat embroidered with SILVER constellations, silver buttons, a silver astrolabe on the belt (main colours: navy and silver), the RIGHT hand holding a rolled star chart. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "stand/p4-man-20s__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p4-man-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. The person, as a heroic fantasy character, wearing dark layered BLACK and OXBLOOD leather armour with bracers and a long tattered oxblood-red cape (main colours: black and dark oxblood red), the RIGHT fist crackling with small ELECTRIC BLUE lightning. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "stand/p5-woman-40s__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p5-woman-40s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. The person, as a heroic fantasy character, wearing a long DEEP FOREST-GREEN coat over a brown leather waistcoat and a cream shirt, brown leather straps with small brass vials on the belt (main colours: deep green and brown leather), the RIGHT hand holding a glowing potion flask. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "stand/p6-man-50s__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p6-man-50s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. The person, as a heroic fantasy character, wearing an ornate CRIMSON wizard robe with gold embroidery and a high collar (main colour: deep crimson, accents gold), the RIGHT hand holding a tall twisted wooden staff topped with a glowing amber crystal. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "stand/p7-woman-70s__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p7-woman-70s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. The person, as a heroic fantasy character, wearing a simple EARTHY BROWN monk robe with the hood resting down on the shoulders so the hair shows (main colour: warm earth brown, undyed wool), a rope belt, wooden prayer beads hanging from the right hand. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "stand/p8-nb-20s__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas/people/p8-nb-20s.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. The person, as a heroic fantasy character, wearing a VIOLET performer's jacket with a short violet half-cape and light silver trim (main colour: rich violet), a glowing crystal lute slung across the back on a strap (NOT being played), the right hand resting on the strap at the chest. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "fly/p1-teen-girl__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/palm/stand/p1-teen-girl__oracle.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a flowing pure WHITE priestly robe with gold trim and a thin golden circlet (main colours: white and gold), the RIGHT hand holding a slender golden staff, a few petals drifting. POSE: the person is FLYING through the air by magic, body gently diagonal, robe, coat, cape and hair streaming in the wind, feet not touching any ground, graceful and heroic, not comical. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "fly/p2-teen-boy__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/palm/stand/p2-teen-boy__street.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing an oversized vivid RED hooded sweatshirt (main colour: strong red), dark charcoal trousers and dark boots, the right hand casually in the front pocket, a confident relaxed stance. POSE: the person is FLYING through the air by magic, body gently diagonal, robe, coat, cape and hair streaming in the wind, feet not touching any ground, graceful and heroic, not comical. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "fly/p3-woman-20s__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/palm/stand/p3-woman-20s__navigator.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a long NAVY BLUE coat embroidered with SILVER constellations, silver buttons, a silver astrolabe on the belt (main colours: navy and silver), the RIGHT hand holding a rolled star chart. POSE: the person is FLYING through the air by magic, body gently diagonal, robe, coat, cape and hair streaming in the wind, feet not touching any ground, graceful and heroic, not comical. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "fly/p4-man-20s__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/palm/stand/p4-man-20s__battlemage.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing dark layered BLACK and OXBLOOD leather armour with bracers and a long tattered oxblood-red cape (main colours: black and dark oxblood red), the RIGHT fist crackling with small ELECTRIC BLUE lightning. POSE: the person is FLYING through the air by magic, body gently diagonal, robe, coat, cape and hair streaming in the wind, feet not touching any ground, graceful and heroic, not comical. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "fly/p5-woman-40s__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/palm/stand/p5-woman-40s__alchemist.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a long DEEP FOREST-GREEN coat over a brown leather waistcoat and a cream shirt, brown leather straps with small brass vials on the belt (main colours: deep green and brown leather), the RIGHT hand holding a glowing potion flask. POSE: the person is FLYING through the air by magic, body gently diagonal, robe, coat, cape and hair streaming in the wind, feet not touching any ground, graceful and heroic, not comical. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "fly/p6-man-50s__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/palm/stand/p6-man-50s__archmage.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing an ornate CRIMSON wizard robe with gold embroidery and a high collar (main colour: deep crimson, accents gold), the RIGHT hand holding a tall twisted wooden staff topped with a glowing amber crystal. POSE: the person is FLYING through the air by magic, body gently diagonal, robe, coat, cape and hair streaming in the wind, feet not touching any ground, graceful and heroic, not comical. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "fly/p7-woman-70s__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/palm/stand/p7-woman-70s__monk.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a simple EARTHY BROWN monk robe with the hood resting down on the shoulders so the hair shows (main colour: warm earth brown, undyed wool), a rope belt, wooden prayer beads hanging from the right hand. POSE: the person is FLYING through the air by magic, body gently diagonal, robe, coat, cape and hair streaming in the wind, feet not touching any ground, graceful and heroic, not comical. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  },
+  {
+   "id": "fly/p8-nb-20s__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/palm/stand/p8-nb-20s__bard.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a VIOLET performer's jacket with a short violet half-cape and light silver trim (main colour: rich violet), a glowing crystal lute slung across the back on a strap (NOT being played), the right hand resting on the strap at the chest. POSE: the person is FLYING through the air by magic, body gently diagonal, robe, coat, cape and hair streaming in the wind, feet not touching any ground, graceful and heroic, not comical. HAND RULE (most important): the character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side and slightly forward at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, the whole palm clearly visible from the camera, well away from the body, the face and the outfit — never covered, never cropped. The palm is EMPTY: nothing held, nothing floating above it, no glow, no light, no object on it (an item will be added later). Everything the character carries is in the OTHER (right) hand, on the belt or on the back. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow has clean soft edges that fade straight into transparency, with NO dark outline or dark fringe. One person only."
+  }
+ ]
+}
