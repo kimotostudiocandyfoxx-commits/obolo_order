@@ -1,0 +1,41 @@
+name: Half moon bati2 voice candidates
+
+# 半月編: {bati2}'s voice candidates, round 2 (client 2026-12-11 — round 1 sounded too human). ElevenLabs Voice Design
+# → 4 winter + 4 summer voices kept on the account (obolo-bati2-cand-…), two lines each with a light non-human finish,
+# uploaded as an artifact. Dispatch only. Small cost (well within the plan's monthly characters).
+# `keep`: when set (comma-separated voice ids), deletes every other candidate voice instead.
+on:
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: 'delete all bati2 candidate voices except these ids (empty = make the candidates)'
+        required: false
+        default: ''
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg rubberband-cli >/dev/null
+      - name: Make
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          KEEP: ${{ github.event.inputs.keep }}
+        run: |
+          if [ -n "$KEEP" ]; then node scripts/half-probe/bati2-voices.mjs --delete-except "$KEEP"; else node scripts/half-probe/bati2-voices.mjs; fi
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event.inputs.keep == ''
+        with:
+          name: bati2-voices
+          path: out/
+          if-no-files-found: warn
