@@ -1889,7 +1889,9 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       {/* motions and stills fill a phone the same way (cover); on wider screens (iPad) both sit whole over the blurred
           backdrop — the picture no longer changes size between a motion and a still (QA 5 N6). Any phone counts as a
           phone: Safari's bars make its screen wider than 9:16, which left a gap on both sides (client 2026-10-29) */}
-      <style>{'.story-fit{object-fit:cover}@media (min-aspect-ratio: 3/4){.story-fit{object-fit:contain}}'}</style>
+      {/* chapter check (client 2026-12-11): on a wide screen a still sat whole over the blurred backdrop with hard straight
+          edges — the picture's own box now, centred, its sides feathered into the backdrop (as the rocket films, R81) */}
+      <style>{'.story-fit{object-fit:cover}@media (min-aspect-ratio: 3/4){.story-fit{object-fit:contain}img.story-still{left:0;right:0;width:auto;max-width:100%;margin:0 auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}'}</style>
       {/* blurred backdrop so 9:16 motions fill wider screens (iPad) without cropping */}
       {backdrop && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -1940,14 +1942,14 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             </div>
           );
         // eslint-disable-next-line @next/next/no-img-element
-        return <img key={img} src={stillUrl(cleanStill(img))} alt="" className="story-fit pointer-events-none absolute inset-0 z-[2] h-full w-full" style={img === still ? { animation: stillAnim } : undefined} aria-hidden />;
+        return <img key={img} src={stillUrl(cleanStill(img))} alt="" className="story-fit story-still pointer-events-none absolute inset-0 z-[2] h-full w-full" style={img === still ? { animation: stillAnim } : undefined} aria-hidden />;
       })}
       {still && STILL_MOUTH[still] && !sprite && !(ownStage && shotSpec(still)) && (
         <StillMouth
           url={stillMouthUrl(still)}
           talking={talking && sayStep?.who === STILL_MOUTH[still]}
           level={voiceLevel}
-          className="story-fit pointer-events-none absolute inset-0 z-[2] h-full w-full"
+          className="story-fit story-still pointer-events-none absolute inset-0 z-[2] h-full w-full"
         />
       )}
       {stillOut && (
@@ -1961,7 +1963,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             <ShotView src={stillUrl(stillOut.image)} spec={shotSpec(stillOut.image)!} resolve={shotSrc} under />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={stillUrl(cleanStill(stillOut.image))} alt="" className="story-fit absolute inset-0 h-full w-full" />
+            <img src={stillUrl(cleanStill(stillOut.image))} alt="" className="story-fit story-still absolute inset-0 h-full w-full" />
           )}
         </div>
       )}
