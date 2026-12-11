@@ -10,14 +10,18 @@ import { useId, type Ref } from 'react';
  */
 export function ChatDock({ onKeys, batiRef }: { onKeys: () => void; batiRef: Ref<HTMLSpanElement> }) {
   return (
-    <span className="flex origin-right items-center gap-1 md:scale-[1.18]" data-testid="chat-dock">
+    <span className="flex origin-right items-center gap-1 max-[374px]:scale-[.9] md:scale-[1.18]" data-testid="chat-dock">
       <SigilKeysButton onClick={onKeys} />
       <span ref={batiRef} className="relative block h-[76px] w-[54px]" data-testid="bati-dock" />
     </span>
   );
 }
 
-/** the keyboard: a small lapis stone in a gold rim, its keys engraved in gold (matches MoonMic) */
+/**
+ * the keyboard: a small lapis stone in a gold rim, its keys engraved in gold (matches MoonMic). It looks 34 px, but an
+ * invisible ring makes the place to press 44 px (client 2026-12-11); on a phone under 375 px the dock is a little smaller so
+ * it clears the mic's rune ring.
+ */
 export function SigilKeysButton({ onClick, label = '文字で送る' }: { onClick: () => void; label?: string }) {
   const id = useId().replace(/:/g, '');
   return (
@@ -26,7 +30,7 @@ export function SigilKeysButton({ onClick, label = '文字で送る' }: { onClic
       onClick={onClick}
       aria-label={label}
       data-testid="chat-keys"
-      className="relative grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full transition-transform duration-200 active:scale-90 [-webkit-tap-highlight-color:transparent]"
+      className="relative grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full transition-transform duration-200 before:absolute before:-inset-[5px] before:rounded-full before:content-[''] active:scale-90 [-webkit-tap-highlight-color:transparent]"
     >
       <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full drop-shadow-[0_2px_6px_rgba(0,0,0,.55)]" aria-hidden>
         <defs>
