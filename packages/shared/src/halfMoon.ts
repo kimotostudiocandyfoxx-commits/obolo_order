@@ -198,6 +198,19 @@ export function animalOf(said: string): string {
  * scratchpad bati2-voices). Until a pick is filled here, {bati2}'s lines play as text (no voice) — never a guess.
  */
 export const BATI2_VOICE: Record<Bati2Season, string | null> = { winter: null, summer: null };
+/** the six candidates the client listens to (ElevenLabs shared voices, eleven_multilingual_v2): pick one per season */
+export const BATI2_VOICE_CANDIDATES: Record<Bati2Season, { name: string; id: string }[]> = {
+  winter: [
+    { name: 'Yoru', id: 'JfRHpy2MoZGsfv5QZJWO' },
+    { name: 'Sora', id: '4sirbXwrtRlmPV80MJkQ' },
+    { name: 'Nayuta', id: 'ZcX76PwFSkrkyI78RBTK' },
+  ],
+  summer: [
+    { name: 'Nagi', id: 'XyteuzpsRwhuNEnFiQlX' },
+    { name: 'Minto', id: 'lfG6BR3yQRoBrnUm4Z8N' },
+    { name: 'Masaki', id: 'WgK8RclhnOEJ7ks32p7h' },
+  ],
+};
 
 /**
  * HALF-S001 plays when an Obolo Order first enters the Moon temple on a day after the one he joined (the script:
