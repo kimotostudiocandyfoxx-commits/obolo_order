@@ -21,6 +21,7 @@ import { BATI2_VOICE_LOOK_PROMPT, BATI2_VOICE_LOOK_PROMPT_V2, bati2StyleOf, bati
 import sharp from 'sharp';
 import { BATI2_SPECIES_SYSTEM, bati2AcStyle, bati2BasePromptAc, bati2EditPromptAc, bati2Plans, bati2Prompt, bati2PromptAc, bati2PromptAcLocked, bati2Style, parseBati2Species, type Bati2Species } from '../src/look/bati2';
 import { KEY_WORDS, KEYS, type KeyName } from '../src/media/keying';
+import { BATI2_SPECIES_PRESETS } from '../src/look/bati2-species';
 
 const ROOT = resolve(__dirname, '../../..');
 const MODE = process.env.LAB_MODE === 'audit' || process.env.LAB_MODE === 'classify' ? 'audit' : process.env.LAB_MODE === 'lab2' ? 'lab2' : 'lab';
@@ -345,10 +346,92 @@ async function lab2() {
   console.log(`spent ≈ $${spent.toFixed(3)}`);
 }
 
+/**
+ * client 2026-12-11 ({bati2} N3 approved): the ~30 popular animals' bases painted ahead (BATI2_SPECIES_PRESETS), the
+ * production prompt (bati2BasePromptAc) on Sunburst with the AC refs, BASES_N candidates each (BASES_ONLY: a comma list
+ * of preset files, for redos; BASES_TAG: the candidates' suffix). → design/style-ac/bati2-bases/cand/<file>-<tag><n>.jpg
+ * (+ .png cut, results-<tag>.json with the checks)
+ */
+async function bases() {
+  const out = resolve(ROOT, 'design/style-ac/bati2-bases/cand');
+  await mkdir(out, { recursive: true });
+  const llm = new RunwareGeminiProvider(KEY);
+  const ac = await bati2AcStyle();
+  const only = (process.env.BASES_ONLY ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  const n = Math.max(1, Math.min(3, Number(process.env.BASES_N ?? 2) || 2));
+  const tag = (process.env.BASES_TAG ?? 'a').replace(/[^a-z0-9]/gi, '').slice(0, 4) || 'a';
+  const presets = BATI2_SPECIES_PRESETS.filter((p) => !only.length || only.includes(p.file));
+  const results: Record<string, unknown>[] = [];
+  const isIt = async (png: Buffer, en: string) =>
+    (await llm.perceive({ mime: 'image/png', data: png }, `Is the creature in this picture clearly a ${en} at a glance (not another animal)? Answer only "yes" or "no".`).catch(() => '')).trim().toLowerCase().startsWith('y');
+  const queue = presets.flatMap((p) => Array.from({ length: n }, (_, k) => ({ p, k })));
+  const work = async () => {
+    for (let j = queue.shift(); j; j = queue.shift()) {
+      const { p, k } = j;
+      const id = `${p.file}-${tag}${k + 1}`;
+      const row: Record<string, unknown> = { id, file: p.file, en: p.en };
+      try {
+        const o = await paint(SUNBURST, bati2BasePromptAc(p, GREEN), ac);
+        await writeFile(resolve(out, `${id}.jpg`), o.img.data);
+        const cut = await keyCut(o.img.data, 'green').catch(() => null);
+        if (cut) await writeFile(resolve(out, `${id}.png`), cut);
+        const qa = await llm.perceive({ mime: 'image/png', data: cut ?? o.img.data }, QA_PROMPT).catch((e) => `ERR ${String(e)}`);
+        Object.assign(row, { usd: o.usd, ms: o.ms, cutOk: !!cut, borderKey: await borderKey(o.img.data, 'green'), speciesOk: await isIt(cut ?? o.img.data, p.en), qa });
+      } catch (e) {
+        row.error = String(e).slice(0, 300);
+      }
+      results.push(row);
+      console.log(JSON.stringify(row));
+      await writeFile(resolve(out, `results-${tag}.json`), JSON.stringify({ spentUsd: spent, results }, null, 2));
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, work));
+  console.log(`spent ≈ $${spent.toFixed(3)}`);
+}
+
+/**
+ * the chosen bases checked in a whole birth: BIRTHS = "file:season,…" — the four forms as the app makes them (N3:
+ * bati2EditPromptAc on Seedream, the base 768 px JPEG first + two AC refs) from apps/api/assets/bati2-bases/<file>.jpg.
+ * → design/style-ac/bati2-bases/births/
+ */
+async function births() {
+  const out = resolve(ROOT, 'design/style-ac/bati2-bases/births');
+  await mkdir(out, { recursive: true });
+  const ac = await bati2AcStyle();
+  const list = (process.env.BIRTHS || 'cat:summer,penguin:winter,fox:winter').split(',').map((x) => x.trim().split(':') as [string, Bati2Season]);
+  const results: Record<string, unknown>[] = [];
+  await Promise.all(
+    list.flatMap(([file, season]) => {
+      const p = BATI2_SPECIES_PRESETS.find((x) => x.file === file)!;
+      return [0, 1, 2, 3].map(async (f) => {
+        const plan = bati2Plans(season)[f];
+        const id = `${file}-${season}-${f + 1}`;
+        const row: Record<string, unknown> = { id, file, season, plan: plan.id };
+        try {
+          const base = { data: await readFile(resolve(__dirname, `../assets/bati2-bases/${file}.jpg`)), mime: 'image/jpeg' };
+          const o = await paint(SEEDREAM, bati2EditPromptAc(p.words[0], season, plan, GREEN, p), [base, ...ac.slice(0, 2)]);
+          await writeFile(resolve(out, `${id}.jpg`), o.img.data);
+          const cut = await keyCut(o.img.data, 'green').catch(() => null);
+          if (cut) await writeFile(resolve(out, `${id}.png`), cut);
+          Object.assign(row, { usd: o.usd, ms: o.ms, cutOk: !!cut, borderKey: await borderKey(o.img.data, 'green') });
+        } catch (e) {
+          row.error = String(e).slice(0, 300);
+        }
+        results.push(row);
+        console.log(JSON.stringify(row));
+      });
+    }),
+  );
+  await writeFile(resolve(out, 'results.json'), JSON.stringify({ spentUsd: spent, results }, null, 2));
+  console.log(`spent ≈ $${spent.toFixed(3)}`);
+}
+
 async function main() {
   if (!KEY) throw new Error('RUNWARE_API_KEY is needed');
   if (process.env.LAB_MODE === 'classify') return classify();
   if (process.env.LAB_MODE === 'lab2') return lab2();
+  if (process.env.LAB_MODE === 'bases') return bases();
+  if (process.env.LAB_MODE === 'births') return births();
   await mkdir(OUT, { recursive: true });
   const llm = new RunwareGeminiProvider(KEY);
   const ac = await bati2AcStyle();

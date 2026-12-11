@@ -9,11 +9,20 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'lab (all methods, 8+8 sets), lab2 ({bati2} ≤ ¥12: 10 whole births × N1–N4 + species bases), audit ({bati2}, 32 sets, one method) or classify (the voice question again on the audit pictures)'
+        description: 'bases (the popular bati2 species bases ahead), births (whole N3 births from bundled bases), lab (all methods, 8+8 sets), lab2 ({bati2} ≤ ¥12: 10 whole births × N1–N4 + species bases), audit ({bati2}, 32 sets, one method) or classify (the voice question again on the audit pictures)'
         default: 'lab'
       method:
         description: 'audit only: OLD / M0 / M1a / M1b / M2a / M2b / M3'
         default: 'M0'
+      only:
+        description: 'bases: comma list of preset files (empty = all); births: file:season,... (empty = cat:summer,penguin:winter,fox:winter)'
+        default: ''
+      n:
+        description: 'bases only: candidates per animal (1-3)'
+        default: '2'
+      tag:
+        description: 'bases only: candidate suffix (a, b, c... a new one for a redo round)'
+        default: 'a'
 
 env:
   WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
@@ -49,6 +58,10 @@ jobs:
         env:
           LAB_MODE: ${{ inputs.mode }}
           AUDIT_METHOD: ${{ inputs.method }}
+          BASES_ONLY: ${{ inputs.mode == 'bases' && inputs.only || '' }}
+          BIRTHS: ${{ inputs.mode == 'births' && inputs.only || '' }}
+          BASES_N: ${{ inputs.n }}
+          BASES_TAG: ${{ inputs.tag }}
         run: |
           export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
           cd apps/api && npx --yes tsx@4.19.2 scripts/bati2-ac-lab.ts
@@ -57,13 +70,13 @@ jobs:
         run: |
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchvision
           pip install -q open_clip_torch pillow numpy
-          [ "${{ inputs.mode }}" = classify ] || python3 scripts/half-probe/bati-ac-clip.py "${{ inputs.mode }}" || true
+          [ "${{ inputs.mode }}" = classify ] || [ "${{ inputs.mode }}" = bases ] || [ "${{ inputs.mode }}" = births ] || python3 scripts/half-probe/bati-ac-clip.py "${{ inputs.mode }}" || true
       - name: Save to the branch
         if: always()
         run: |
           git config user.name "bati-ac-lab"
           git config user.email "bati-ac-lab@users.noreply.github.com"
-          for d in design/style-ac/bati2-lab design/style-ac/bati2-lab2 design/style-ac/bati2-audit; do [ -d "$d" ] && git add -f "$d"; done
+          for d in design/style-ac/bati2-lab design/style-ac/bati2-lab2 design/style-ac/bati2-audit design/style-ac/bati2-bases; do [ -d "$d" ] && git add -f "$d"; done
           git diff --cached --quiet && exit 0
           git commit -m "Bati AC lab: ${{ inputs.mode }} ${{ inputs.method }} [skip ci]"
           for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
