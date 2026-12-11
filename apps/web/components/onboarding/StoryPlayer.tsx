@@ -24,8 +24,6 @@ import { LookGacha } from '@/components/look/LookGacha';
 import { PlanetHome } from '@/components/planetHome/PlanetHome';
 import { StoryNewHome, storyOwnWork } from './StoryNewHome';
 import { StorySaturnHome } from './StorySaturnHome';
-import { VOICE_SEED_MIC_OFF, VoiceSeed } from '@/components/story/VoiceSeed';
-import { VOICE_SEED } from '@/lib/onboarding/voiceSeed';
 import { Warp } from '@/components/player/stage';
 import { goldenAt, goldenHalfAt, homeStageAt, layerAt, moonGemAt, silverBookAt } from '@/lib/onboarding/storyLayers';
 import { PLANET_HOMES_ENV, planetHomeIsNew } from '@/lib/planetHomes';
@@ -593,7 +591,6 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
    * review pass 1 (D04-S004, M-R456): the voice seed between the first kororin's song and its flight — the bowl waits on
    * it (beforeFirstFly); `ask`: {bati}'s two lines and 〔声のたねを作る〕〔あとで〕, `record`: the twelve cards
    */
-  const [seedGate, setSeedGate] = useState<null | { stage: 'ask' | 'record'; seed: NonNullable<Extract<Step, { t: 'bowl' }>['seed']>; open: () => void }>(null);
   /** Remember an answer (saved with the progress) without moving on. */
   const remember = (key: string, value: string) => {
     const a = { ...stateRef.current.answers, [key]: value };
@@ -1835,19 +1832,6 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       autoFirst: !!b.autoFirst,
       praise: !!b.praise,
       ...(b.example ? { example: sayText('バティ', b.example, v) } : {}),
-      ...(b.seed
-        ? {
-            beforeFirstFly: () =>
-              new Promise<void>((open) => {
-                const seed = b.seed!;
-                // asked once: a resumed day that already answered goes straight on
-                const had = stateRef.current.answers[seed.step.key];
-                if (had === 'done' || had === 'later') return open();
-                setSeedGate({ stage: 'ask', seed, open });
-                seed.ask.forEach((l, n) => setTimeout(() => speakLine(l, true), n * 2600));
-              }),
-          }
-        : {}),
       lineOf: (w) => {
         const l = line(w);
         return { name: speakerName(l.who, v), text: sayText(l.who, l.text, v), face: face(l.who), bati: l.who === 'バティ' };
@@ -1907,7 +1891,9 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       {/* motions and stills fill a phone the same way (cover); on wider screens (iPad) both sit whole over the blurred
           backdrop — the picture no longer changes size between a motion and a still (QA 5 N6). Any phone counts as a
           phone: Safari's bars make its screen wider than 9:16, which left a gap on both sides (client 2026-10-29) */}
-      <style>{'.story-fit{object-fit:cover}@media (min-aspect-ratio: 3/4){.story-fit{object-fit:contain}}'}</style>
+      {/* chapter check (client 2026-12-11): on a wide screen a still sat whole over the blurred backdrop with hard straight
+          edges — the picture's own box now, centred, its sides feathered into the backdrop (as the rocket films, R81) */}
+      <style>{'.story-fit{object-fit:cover}@media (min-aspect-ratio: 3/4){.story-fit{object-fit:contain}img.story-still{left:0;right:0;width:auto;max-width:100%;margin:0 auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}'}</style>
       {/* blurred backdrop so 9:16 motions fill wider screens (iPad) without cropping */}
       {backdrop && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -1958,14 +1944,14 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             </div>
           );
         // eslint-disable-next-line @next/next/no-img-element
-        return <img key={img} src={stillUrl(cleanStill(img))} alt="" className="story-fit pointer-events-none absolute inset-0 z-[2] h-full w-full" style={img === still ? { animation: stillAnim } : undefined} aria-hidden />;
+        return <img key={img} src={stillUrl(cleanStill(img))} alt="" className="story-fit story-still pointer-events-none absolute inset-0 z-[2] h-full w-full" style={img === still ? { animation: stillAnim } : undefined} aria-hidden />;
       })}
       {still && STILL_MOUTH[still] && !sprite && !(ownStage && shotSpec(still)) && (
         <StillMouth
           url={stillMouthUrl(still)}
           talking={talking && sayStep?.who === STILL_MOUTH[still]}
           level={voiceLevel}
-          className="story-fit pointer-events-none absolute inset-0 z-[2] h-full w-full"
+          className="story-fit story-still pointer-events-none absolute inset-0 z-[2] h-full w-full"
         />
       )}
       {stillOut && (
@@ -1979,7 +1965,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             <ShotView src={stillUrl(stillOut.image)} spec={shotSpec(stillOut.image)!} resolve={shotSrc} under />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={stillUrl(cleanStill(stillOut.image))} alt="" className="story-fit absolute inset-0 h-full w-full" />
+            <img src={stillUrl(cleanStill(stillOut.image))} alt="" className="story-fit story-still absolute inset-0 h-full w-full" />
           )}
         </div>
       )}
@@ -2539,86 +2525,6 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           fly={sendScopeOf('saturn', stateRef.current.answers, v.story) !== null}
           words={stateRef.current.answers.kororinWords ?? v.story?.['d3.kororinWords']}
           onDone={() => run(iRef.current + 1)}
-        />
-      )}
-      {/* M-R456 (D04-S004): the voice seed — twelve cards read aloud, kept (first trip: recorded only) */}
-      {started && step?.t === 'voiceseed' && (
-        <VoiceSeed
-          key={i}
-          cards={(step.cards ?? VOICE_SEED.cards ?? []).map((c) => fill(c.text, v))}
-          lines={(() => {
-            const l = step.lines ?? VOICE_SEED.lines!;
-            return { prep: sayText('バティ', l.prep.text, v), noisy: sayText('バティ', l.noisy.text, v), far: sayText('バティ', l.far.text, v), done: sayText('バティ', l.done.text, v), micOff: sayText('バティ', VOICE_SEED_MIC_OFF, v) };
-          })()}
-          bati={v.batiFaces?.smile ?? v.batiImage}
-          onDone={(media) => {
-            remember(step.key, 'done');
-            if (media.length) remember(`${step.key}_cards`, media.join(','));
-            run(iRef.current + 1);
-          }}
-          onLater={() => {
-            remember(step.key, 'later');
-            run(iRef.current + 1);
-          }}
-        />
-      )}
-      {/* review pass 1 (D04-S004): the voice seed before the first kororin flies */}
-      {started && seedGate?.stage === 'ask' && (
-        <div className="absolute inset-x-0 bottom-0 z-[58] flex flex-col items-center gap-3 bg-gradient-to-t from-[#05060f] via-[#05060f]/90 to-transparent px-5 pb-[calc(env(safe-area-inset-bottom)+28px)] pt-16" data-testid="seed-ask">
-          {seedGate.seed.ask.map((l, n) => (
-            <p key={n} className="max-w-[340px] rounded-2xl border border-amber-200/25 bg-[#101a40]/80 px-4 py-2.5 text-center text-[14.5px] leading-relaxed text-amber-50">
-              {sayText(l.who, l.text, v)}
-            </p>
-          ))}
-          <div className="mt-1 flex gap-3">
-            <button type="button" data-testid="seed-make" onClick={() => {
-                // 録音中は BGM・効果音を止める (M-R456)
-                bgm.current?.fadeOut(0.4);
-                setSeedGate((g) => (g ? { ...g, stage: 'record' } : g));
-              }} className="rounded-full border border-amber-200/70 bg-amber-200/20 px-6 py-2.5 text-[15px] tracking-wider text-amber-50 shadow-[0_0_18px_rgba(255,210,130,.35)]">
-              声のたねを作る
-            </button>
-            <button
-              type="button"
-              data-testid="seed-later"
-              onClick={() => {
-                remember(seedGate.seed.key, 'あとで');
-                remember(seedGate.seed.step.key, 'later');
-                const go = seedGate.open;
-                setSeedGate(null);
-                go();
-              }}
-              className="rounded-full border border-white/30 px-6 py-2.5 text-[15px] tracking-wider text-white/80"
-            >
-              あとで
-            </button>
-          </div>
-        </div>
-      )}
-      {started && seedGate?.stage === 'record' && (
-        <VoiceSeed
-          cards={(seedGate.seed.step.cards ?? VOICE_SEED.cards ?? []).map((c) => fill(c.text, v))}
-          lines={(() => {
-            const l = seedGate.seed.step.lines ?? VOICE_SEED.lines!;
-            return { prep: sayText('バティ', l.prep.text, v), noisy: sayText('バティ', l.noisy.text, v), far: sayText('バティ', l.far.text, v), done: sayText('バティ', l.done.text, v), micOff: sayText('バティ', VOICE_SEED_MIC_OFF, v) };
-          })()}
-          bati={v.batiFaces?.smile ?? v.batiImage}
-          onDone={(media) => {
-            remember(seedGate.seed.key, '声のたねを作る');
-            remember(seedGate.seed.step.key, 'done');
-            if (media.length) remember(`${seedGate.seed.step.key}_cards`, media.join(','));
-            bgm.current?.set('moon');
-            const go = seedGate.open;
-            setSeedGate(null);
-            go();
-          }}
-          onLater={() => {
-            remember(seedGate.seed.step.key, 'later');
-            bgm.current?.set('moon');
-            const go = seedGate.open;
-            setSeedGate(null);
-            go();
-          }}
         />
       )}
       {/* M-R422: {bati}'s warp — the right-bottom {bati}'s own (a dive into the light), then on */}

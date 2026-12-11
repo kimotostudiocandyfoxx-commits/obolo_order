@@ -254,18 +254,6 @@ export type Step =
    * story (the voices duck it) for up to `s` seconds or until a later 'track' with src null. A missing file is silent.
    */
   | { t: 'track'; src: string | null; s?: number; duck?: number }
-  /**
-   * M-R456 (D04-S004 声のたね): the voice seed screen (components/story/VoiceSeed) — the preparation card, the quiet check,
-   * the twelve cards read aloud karaoke-like (①〜⑫: cards, not speakers), the seed sprouting. Saves `key` = done / later and
-   * the kept takes' media ids under `${key}_cards`. The {bati} lines are the screen's (said in it, not as steps).
-   */
-  | {
-      t: 'voiceseed';
-      key: string;
-      /** none: the same as day 3's (lib/onboarding/voiceSeed VOICE_SEED) */
-      cards?: { t: 'say'; who: string; text: string }[];
-      lines?: { prep: { t: 'say'; who: 'バティ'; text: string }; noisy: { t: 'say'; who: 'バティ'; text: string }; far: { t: 'say'; who: 'バティ'; text: string }; done: { t: 'say'; who: 'バティ'; text: string } };
-    }
   /** M-R422: {bati}'s warp (the right-bottom {bati}'s own warp, unchanged) — a flash into `to`'s light, then on */
   | { t: 'warp'; to: 'moon' }
   /** story plan WP3 (M-R478, D07-S007): the spellbook opens by itself on its golden, unreadable last page (GoldenPage, big) — `open: false` closes it */
@@ -471,11 +459,6 @@ export type Step =
       chat?: boolean;
       /** client 2026-12-03: the first kororin flies to Saturn by itself (no fly buttons); the choice from the second on */
       autoFirst?: boolean;
-      /**
-       * review pass 1 (script a1c383a6 D04-S004, M-R456): between the first kororin's song and its flight, {bati}'s `ask`
-       * lines and 〔声のたねを作る〕〔あとで〕 (saved under `key`: done / later), then the voice seed (`step`)
-       */
-      seed?: { ask: ScriptLine[]; key: string; step: Extract<Step, { t: 'voiceseed' }> };
       /**
        * M-R497 (D04-S004, client 2026-12-11): {bati}'s praise after the first kororin's song, before `made` and the flight
        * (the voice seed left the first trip: it is the post-join intermediate voice magic now, M-R494)
