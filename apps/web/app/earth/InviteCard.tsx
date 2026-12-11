@@ -222,7 +222,7 @@ export function InviteCard() {
                 <div className="-mx-3">
                   <HoldMic
                     sendLabel="つける"
-                    hint="押している間だけ録音。届いた人が土星でダチになった時に聞けます"
+                    hint="マイクをタップして話してね（もう一度タップで終わる）。届いた人が土星でダチになった時に聞けます"
                     onSend={async (blob, seconds) => {
                       const up = await getApi().uploadVoice(blob);
                       setVoice({ mediaId: up.id, seconds: Math.max(0.1, Math.round(seconds * 10) / 10) });

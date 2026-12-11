@@ -1,91 +1,116 @@
 'use client';
 
-import { JOURNEY_WAIT_MS } from '@obolo/shared';
+import { JOURNEY_DONE, JOURNEY_WAIT_MS, journeyStraightOn, journeyWaitSkippable } from '@obolo/shared';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { STORIES } from '@/lib/onboarding/stories';
+import { WAIT_SKIP_LABEL } from '@/lib/onboarding/waitWords';
+import { clockText, SigilClock, SigilGlyph, useLeft, waitProgress } from './SigilClock';
+
+export { clockText } from './SigilClock';
 
 const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
 
-/** 24:00:00 — hours, minutes, seconds left (never below 0) */
-export function clockText(ms: number): string {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+/** when the story's own countdown step last surfaced in the middle (so the gate does not play the farewell twice) */
+const INTRO_AT = 'obolo.waitIntroAt';
+function markIntro() {
+  try {
+    localStorage.setItem(INTRO_AT, String(Date.now()));
+  } catch {
+    /* ignore */
+  }
 }
-
-/** the time left to `target`, ticking each second */
-function useLeft(target: number): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  return target - now;
+function introShownSince(t: number): boolean {
+  try {
+    return Number(localStorage.getItem(INTRO_AT) ?? 0) >= t - 60_000;
+  } catch {
+    return true;
+  }
 }
 
 /**
- * M-R366 (D04-S007): 「新しい惑星まで　24:00:00」 — text only, unlike days 1–2's countdown: it surfaces out of a blur in
- * the middle of the screen (`corner` false), then glides to the top right and shrinks (`corner` true), where it keeps
- * counting. The same words and place in the story (StoryPlayer's 'countdown' step) and on the Moon home afterwards.
+ * The story's countdown step (D04-S007, M-R366): the day's wait surfaces in the middle, then glides to the top right.
+ * client 2026-12-11: no longer a big number — the quiet 魔方陣 seal (SigilClock) with the time under it; in the corner it
+ * is the same seal the gate keeps there afterwards (NewPlanetClock).
  */
 export function NewPlanetCountdown({ target, text, corner }: { target: number; text: string; corner: boolean }) {
   const left = useLeft(target);
+  const once = useRef(false);
+  if (!corner && !once.current) {
+    once.current = true;
+    markIntro();
+  }
   return (
     <div
-      className={`clock-glide pointer-events-none fixed z-[260] text-right ${corner ? '' : 'clock-surface'}`}
+      className="pointer-events-none fixed z-[260] flex flex-col items-center"
       style={{
-        top: corner ? 'calc(env(safe-area-inset-top) + 58px)' : '42%',
-        right: corner ? 12 : '50%',
-        transform: corner ? 'none' : 'translate(50%, -50%)',
+        top: corner ? 'calc(env(safe-area-inset-top) + 58px)' : '44%',
+        right: corner ? 10 : '50%',
+        transform: corner ? 'none' : 'translate(50%, -50%) scale(2.4)',
         fontFamily: SERIF,
+        transition: 'top 1.4s cubic-bezier(.6,0,.2,1), right 1.4s cubic-bezier(.6,0,.2,1), transform 1.4s cubic-bezier(.6,0,.2,1)',
       }}
       data-testid="new-planet-clock"
       data-corner={corner ? '1' : '0'}
       aria-live="off"
     >
-      <p className="clock-breath whitespace-nowrap text-[#e9edff]" style={{ fontSize: corner ? 10 : 15, letterSpacing: '0.32em', textAlign: corner ? 'right' : 'center' }}>
-        {text}
-      </p>
-      <p className="clock-breath whitespace-nowrap tabular-nums text-white" style={{ fontSize: corner ? 15 : 40, letterSpacing: corner ? '0.12em' : '0.16em', textAlign: corner ? 'right' : 'center', lineHeight: 1.15 }}>
+      <SigilGlyph progress={waitProgress(target, JOURNEY_WAIT_MS, Date.now())} size={40} />
+      <span className="mt-0.5 whitespace-nowrap tabular-nums text-[9.5px] tracking-[0.12em] text-[#f1e3b8]" style={{ textShadow: '0 0 6px rgba(0,0,0,.9)' }}>
         {clockText(left)}
-      </p>
+      </span>
+      {!corner && (
+        <span className="mt-1 whitespace-nowrap text-[5px] tracking-[0.3em] text-[#e9edff]" style={{ textShadow: '0 0 4px rgba(0,0,0,.9)' }}>
+          {text}
+        </span>
+      )}
     </div>
   );
 }
 
-/** the words of day 3's countdown (D04-S007) */
+/** the words of the countdown to a new planet (D04-S007) */
 export const NEW_PLANET_TEXT = '新しい惑星まで';
 
+/** the words under the seal for the wait after `day` */
+export function waitLabel(day: number): string {
+  return STORIES[day]?.untilText ?? (day <= 6 ? NEW_PLANET_TEXT : 'つぎの扉が ひらくまで');
+}
+
+/** the days whose wait is the quiet seal (from day 2, when {bati} and the Moon home exist; day 1 keeps its own screen) */
+export function quietWaitDay(day: number, completedAt: string | null | undefined): boolean {
+  return !!completedAt && day >= 2 && day < JOURNEY_DONE && !journeyStraightOn(day);
+}
+
 /**
- * After day 3 (M-R366): its 24 hours run at the top right wherever the member is (the Moon home: {bati}'s chat, the
- * great hall of the ダチ) — mounted once in the root layout. At 0 the journey moves on (POST /me/journey/advance, no skip:
- * day 3 → 4 is always waited out, NO_SKIP_INTO_DAYS) and day 4 opens at the start (D05-S001: 「よし、、、それでは、新しい
- * 惑星に、行くぞ。」). Opened after the 24 hours, it moves on at once.
+ * The wait between chapters (client 2026-12-11, replacing the full-screen countdowns of M-R366 / M-R383): the member is
+ * on the Moon home — talking with {bati} and the ダチ, free to visit the planets — and the time runs in a small seal at
+ * the top right, wherever they are (mounted once in the root layout). A tap opens the temple's water bowl with the time
+ * and 〔明日まで待てない〕 where the wait may be skipped. At 0 the seal glows — the next chapter waits for the member's
+ * tap (no jump out of a talk).
  */
 export function NewPlanetClock() {
   const { me, setMe } = useAuth();
   const router = useRouter();
   const path = usePathname() ?? '/';
-  const on = !!me && me.journeyDay === 3 && !!me.journeyCompletedAt && !path.startsWith('/kakunin') && !path.startsWith('/tameshi');
-  const target = on ? Date.parse(me!.journeyCompletedAt!) + JOURNEY_WAIT_MS : 0;
-  const [due, setDue] = useState(false);
-  useEffect(() => {
-    if (!on) return;
-    const check = () => Date.now() >= target && setDue(true);
-    check();
-    const id = setInterval(check, 1000);
-    return () => clearInterval(id);
-  }, [on, target]);
+  const day = me?.journeyDay ?? 0;
+  const on = !!me && quietWaitDay(day, me.journeyCompletedAt) && !path.startsWith('/kakunin') && !path.startsWith('/tameshi');
+  const completed = on ? Date.parse(me!.journeyCompletedAt!) : 0;
+  const target = completed + JOURNEY_WAIT_MS;
+  // the farewell, once: when the day's own story did not already surface the seal in the middle
+  const [intro] = useState(() => {
+    if (!on || Date.now() - completed > 10 * 60_000 || introShownSince(completed)) return undefined;
+    const done = STORIES[day]?.doneText;
+    return { lines: [`${me!.displayName}、また明日。`, ...(done ? [done] : [])] };
+  });
   const going = useRef(false);
-  useEffect(() => {
-    if (!due || going.current) return;
+  const advance = (skip: boolean) => {
+    if (going.current) return;
     going.current = true;
     void (async () => {
       for (let k = 0; k < 5; k++) {
         try {
-          setMe(await getApi().advanceJourney(false));
+          setMe(await getApi().advanceJourney(skip));
           router.push('/');
           return;
         } catch {
@@ -95,7 +120,19 @@ export function NewPlanetClock() {
       }
       going.current = false;
     })();
-  }, [due, setMe, router]);
+  };
   if (!on) return null;
-  return <NewPlanetCountdown target={target} text={NEW_PLANET_TEXT} corner />;
+  return (
+    <SigilClock
+      key={me!.journeyCompletedAt!}
+      target={target}
+      total={JOURNEY_WAIT_MS}
+      label={waitLabel(day)}
+      skipLabel={journeyWaitSkippable(day) ? (STORIES[day]?.skipLabel ?? WAIT_SKIP_LABEL) : undefined}
+      onSkip={() => advance(true)}
+      onGo={() => advance(false)}
+      intro={intro ? (markIntro(), intro) : undefined}
+      testId="journey-clock"
+    />
+  );
 }

@@ -449,7 +449,7 @@ describe('days 3–7: the planet first, then made in the Moon workshop, sent wit
       expect(stamp).toBeGreaterThan(wall);
       expect(gone).toBeGreaterThan(stamp);
       expect(steps[gone + 1]).toMatchObject({ t: 'notice', text: expect.stringContaining(`${own}には、ホームの地図から、いつでも遊びに行けます`) });
-      expect(steps.slice(gone).some((s) => s.t === 'still' && s.image === 's/moon-night')).toBe(true);
+      expect(steps.slice(gone).some((s) => s.t === 'still' && s.image === 's/moon-night-new')).toBe(true);
       // no rocket home any more (M-R352)
       expect(steps.slice(fly).some((s) => s.t === 'se' && s.sound === 'rocket')).toBe(false);
       for (const p of ['saturn', 'jupiter', 'mercury', 'mars', 'venus']) expect(t).not.toContain(p);
@@ -471,7 +471,7 @@ describe('Venus (day 7, before M-R403)', () => {
     expect(booth).toBeGreaterThan(steps.findIndex((s) => s.t === 'atelier'));
     const stamp = steps.findIndex((s) => s.t === 'ticket' && s.stamp === 'venus');
     expect(stamp).toBeGreaterThan(booth);
-    expect(steps.slice(stamp).some((s) => s.t === 'still' && s.image === 's/moon-night')).toBe(true);
+    expect(steps.slice(stamp).some((s) => s.t === 'still' && s.image === 's/moon-night-new')).toBe(true);
     expect(steps.slice(stamp).some((s) => s.t === 'still' && s.image === 's/venus-night')).toBe(false);
   });
 });

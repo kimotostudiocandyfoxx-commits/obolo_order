@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, type Ref } from 'react';
+import { SigilMicGlyph, StopGlyph } from './MoonMic';
 
 /**
  * client 2026-12-10 (キーボードとバティ): the talk's bottom-right dock — a small keyboard in the 魔方陣 mic's gold and lapis,
@@ -56,6 +57,51 @@ export function SigilKeysButton({ onClick, label = '文字で送る' }: { onClic
           <path d="M15.2 24h9.6" />
         </g>
       </svg>
+    </button>
+  );
+}
+
+/**
+ * client 2026-12-11 (every mic is the 魔方陣 one): the small inline mic — the same lapis stone in a gold rim as the
+ * keyboard beside it, holding the big mic's engraved glyph (the seal while listening). Tap on, tap off. The press area is
+ * at least 44 px whatever `size` it is drawn at.
+ */
+export function SigilMicSmall({ onClick, active = false, label, size = 40, testId, disabled }: { onClick: () => void; active?: boolean; label: string; size?: number; testId?: string; disabled?: boolean }) {
+  const id = useId().replace(/:/g, '');
+  const scale = (size * 0.62) / 76;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      aria-pressed={active}
+      data-testid={testId}
+      style={{ width: size, height: size }}
+      className="relative grid shrink-0 place-items-center rounded-full transition-transform duration-200 before:absolute before:-inset-[max(0px,calc((44px-100%)/2))] before:rounded-full before:content-[''] active:scale-90 disabled:opacity-40 [-webkit-tap-highlight-color:transparent]"
+    >
+      <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full drop-shadow-[0_2px_6px_rgba(0,0,0,.55)]" aria-hidden>
+        <defs>
+          <linearGradient id={`sg${id}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff1c4" />
+            <stop offset=".35" stopColor="#e9c46f" />
+            <stop offset=".7" stopColor="#a8742a" />
+            <stop offset="1" stopColor="#f6dc93" />
+          </linearGradient>
+          <radialGradient id={`sl${id}`} cx=".38" cy=".3" r=".85">
+            <stop offset="0" stopColor={active ? '#5a4aa8' : '#3b4aa8'} />
+            <stop offset=".55" stopColor="#1a2266" />
+            <stop offset="1" stopColor="#0a0f36" />
+          </radialGradient>
+        </defs>
+        <circle cx="20" cy="20" r="18.6" fill={`url(#sl${id})`} stroke={`url(#sg${id})`} strokeWidth="1.8" />
+        <circle cx="20" cy="20" r="15.9" fill="none" stroke="#f3d48a" strokeOpacity={active ? '.7' : '.35'} strokeWidth=".6" />
+        <path d="M8.5 15.5 A13 13 0 0 1 31.5 15.5" fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+      {active && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-[rgba(240,205,130,.22)] motion-reduce:animate-none" />}
+      <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 block leading-[0]" style={{ transform: `translate(-50%,-50%) scale(${scale.toFixed(3)})` }}>
+        {active ? <StopGlyph /> : <SigilMicGlyph />}
+      </span>
     </button>
   );
 }

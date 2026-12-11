@@ -24,7 +24,7 @@ export function readHalfJson(raw: string | undefined): HalfJson {
   }
 }
 
-/** client 2026-12-11: the 半月編 is closed to the members until it is finished — testers only, unless HALF_OPEN=on */
+/** client 2026-12-11: the 半月編 is open by default (no members yet); HALF_OPEN=off closes it to all but the testers */
 export function halfOpen(u: typeof users.$inferSelect): boolean {
   return halfOpenFor({ tester: isTester(u) }, process.env.HALF_OPEN);
 }

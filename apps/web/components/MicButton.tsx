@@ -1,6 +1,6 @@
 'use client';
 
-import { MicAura } from '@/components/mic/MicAura';
+import { MoonMic, SigilMicGlyph, StopGlyph } from '@/components/dachi/MoonMic';
 
 /**
  * The big mic of every text box (client decision 2026-10-07: mic first). Tap = start / stop.
@@ -35,26 +35,12 @@ export function MicButton({
 }) {
   return (
     <div className="flex flex-col items-center">
-      <button
-        type="button"
-        onClick={onToggle}
-        disabled={!supported}
-        aria-label={listening ? '録音をとめる' : '話して入力'}
-        className={`relative flex items-center justify-center rounded-full text-white shadow-[0_6px_0_rgba(150,80,190,.35)] transition active:translate-y-0.5 disabled:opacity-40 ${
-          listening ? 'bg-gradient-to-br from-rose-400 to-pink-500' : 'bg-gradient-to-br from-[#f39bd0] to-[#b58cff]'
-        }`}
-        style={{ width: size, height: size }}
-      >
-        <MicAura level={level ?? null} active={listening && !thinking} spread={0.7} light />
-        {listening ? (
-          <span className="relative block rounded-md bg-white" style={{ width: size * 0.3, height: size * 0.3 }} />
-        ) : (
-          <svg className="relative" width={size * 0.46} height={size * 0.46} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
-            <rect x="8.5" y="3" width="7" height="12" rx="3.5" fill="currentColor" />
-            <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-          </svg>
-        )}
-      </button>
+      {/* client 2026-12-11: the 魔方陣 mic (components/dachi/MoonMic) — every mic of the app is the same one; `size` scales it */}
+      <span style={{ transform: `scale(${(size / 104).toFixed(3)})`, margin: `${((size / 104 - 1) * 78).toFixed(0)}px` }}>
+        <MoonMic level={listening && !thinking ? (level ?? null) : null} active={listening} disabled={!supported} onClick={onToggle} label={listening ? '録音をとめる' : '話して入力'} testId="mic-button">
+          {listening ? <StopGlyph /> : <SigilMicGlyph />}
+        </MoonMic>
+      </span>
       <p className="mt-2 min-h-[1.25rem] text-center text-xs font-black text-violet-500">
         {caption ??
           (!supported

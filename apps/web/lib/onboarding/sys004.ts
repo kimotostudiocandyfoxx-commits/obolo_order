@@ -16,7 +16,7 @@ export const SYS004: Step[] = [
   { t: 'scene', id: 'SYS-S004' },
   { t: 'bgm', track: 'moon' },
   // 月の神殿。光の柱の中に、黒い球のOBOLON。となりで、KIMORINが、招待状の画面をのぞきこんでいる
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-hall' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'notice', text: `招待状を贈る｜${INVITE_GIFT_JPY}円（または ${INVITE_GIFT_MANA}マナ）` },
   { t: 'say', who: 'KIMORIN', text: '……招待するのに、88円？' },
@@ -38,7 +38,7 @@ export const SYS004: Step[] = [
   // しばらく、だれも、何も言わない
   { t: 'wait', s: 2 },
   { t: 'say', who: 'KIMORIN', text: '…………。' },
-  { t: 'still', image: 's/moon-temple', fade: 0.3 },
+  { t: 'still', image: 's/moon-hall', fade: 0.3 },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: '……88円で、恩を着せようとしても、無駄ですからね。' },
   // そう言いながら、KIMORINは、マナジェムを、そっとポケットに戻す。扇の尾が、ほんの少しだけ、ぱたりと揺れる

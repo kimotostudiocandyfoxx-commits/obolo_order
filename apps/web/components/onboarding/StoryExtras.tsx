@@ -1,6 +1,6 @@
 'use client';
 
-import { MicAura } from '@/components/mic/MicAura';
+import { MoonMic, SigilMicGlyph, StopGlyph } from '@/components/dachi/MoonMic';
 import { CardGlyph } from '@/components/dachi/CardScan';
 import { ShellEggFx, SmallEgg } from '@/components/bati/SmallEgg';
 import { isDemoMode } from '@/lib/onboarding/demoMode';
@@ -281,27 +281,11 @@ export function VoiceField({
       </button>
     </div>
   );
+  // client 2026-12-11: the voice answers use the 魔方陣 mic (components/dachi/MoonMic), as every mic of the app
   const micButton = (
-    <button
-      type="button"
-      onClick={micTap}
-      disabled={!mic.supported}
-      aria-label={mic.listening ? '録音をとめる' : '話してみよう'}
-      data-testid="voice-mic"
-      className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-40"
-    >
-      {/* the gold mic of the voice answers (client 2026-10-29): a slow breath while it waits; while it listens the voice's
-          own light swells with the voice (client 2026-12-01, components/mic/MicAura.tsx) */}
-      {!mic.listening && <span className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,206,120,0.28),transparent_70%)]" style={{ animation: 'micBreath 2.6s ease-in-out infinite' }} />}
-      <MicAura level={mic.level} active={mic.listening} light={light} />
-      <span className={`absolute inset-0 rounded-full border transition-colors duration-300 ${mic.listening ? 'border-amber-100 bg-[radial-gradient(circle_at_50%_35%,rgba(255,214,140,0.35),rgba(40,26,8,0.92)_70%)] shadow-[0_0_34px_rgba(255,204,120,0.65)]' : 'border-amber-200/70 bg-[radial-gradient(circle_at_50%_30%,rgba(70,48,18,0.95),rgba(8,6,12,0.95)_72%)] shadow-[0_0_22px_rgba(255,204,120,0.3)]'}`} />
-      <span className="absolute inset-[7px] rounded-full border border-amber-200/25" />
-      <svg viewBox="0 0 24 24" className={`relative h-9 w-9 ${mic.listening ? 'text-amber-50' : 'text-amber-200'}`} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <rect x="9" y="3" width="6" height="11" rx="3" fill={mic.listening ? 'currentColor' : 'none'} />
-        <path d="M5.5 11a6.5 6.5 0 0 0 13 0" />
-        <path d="M12 17.5V21M9 21h6" />
-      </svg>
-    </button>
+    <MoonMic level={mic.listening ? mic.level : null} active={mic.listening} disabled={!mic.supported} onClick={micTap} label={mic.listening ? '録音をとめる' : '話してみよう'} testId="voice-mic">
+      {mic.listening ? <StopGlyph /> : <SigilMicGlyph />}
+    </MoonMic>
   );
   // client 2026-11-30: while the take is being written into words, the characters' three bouncing dots — in the line
   // that said 「話しおわったら、もう一度タップ」 (the same height: nothing moves). Client 2026-12-01: only the recorder's last

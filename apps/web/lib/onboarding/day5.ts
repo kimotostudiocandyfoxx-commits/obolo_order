@@ -29,7 +29,7 @@ const DAY5_OLD: Step[] = [
   { t: 'scene', id: 'D06-S001' },
   { t: 'bgm', track: 'moon' },
   { t: 'caption', text: '5日目' },
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-hall' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……今日は、水星ですね。' },
   { t: 'say', who: 'OBOLON', text: '、、、水星へ、遊びに行け。' },
@@ -104,7 +104,7 @@ const DAY5_OLD: Step[] = [
   { t: 'still', image: 's/bluena' }, // Bluenaの上の青い光の球に、小さな棚が、もう一つ。棚の右下に、音符の記号
   { t: 'se', sound: 'sparkle' },
   { t: 'notice', text: 'Bluenaに、新しい棚（音符）が増えた。作った曲は、できたらすぐ、ここにしまわれます' },
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-hall' },
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
   { t: 'say', who: 'KIMORIN', text: 'お待ちを。きのうのアートで。……天才の手本です。' },
   { t: 'say', who: 'KIMORIN', text: 'このアートで、泣ける曲を、お願いします。' },

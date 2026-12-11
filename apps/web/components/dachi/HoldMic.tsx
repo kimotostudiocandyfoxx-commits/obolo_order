@@ -6,6 +6,7 @@ import { useHoldRecorder } from '@/lib/dachi/useHoldRecorder';
 import { playClip, type Clip } from '@/lib/voice/webVoice';
 import { bargeIn } from '@/lib/voice/barge';
 import { MicNotice } from '@/components/mic/MicCheck';
+import { MOON_SMALL, MoonMic, SigilMicGlyph, StopGlyph } from './MoonMic';
 
 const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
 
@@ -29,7 +30,7 @@ export function SendGlyph() {
 }
 
 /**
- * Hold-to-record voice (M-R212): records only while pressed; on release the take can be heard back, then 〔送る〕 or
+ * Tap-to-record voice (M-R212; client 2026-12-11: tapped on and tapped off, the 魔方陣 mic): records between two taps; on release the take can be heard back, then 〔送る〕 or
  * 〔けす〕. Used in the ダチ threads and for the invitation's voice note. `onSend` gets the take (throw to keep it).
  *
  * Client 2026-11-27 (phones: 「マイクが反応しないことが多い」): while it records, a ring around the mic follows the
@@ -42,7 +43,7 @@ export function HoldMic({
   onSend,
   sendLabel = '送る',
   disabled,
-  hint = '押している間だけ、録音されます',
+  hint = 'マイクをタップして話してね。もう一度タップで終わる',
   left,
   right,
   big = false,
@@ -64,17 +65,20 @@ export function HoldMic({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  // a pointer that leaves the button (or the page losing focus) also lets go
+  // client 2026-12-11: tapped on, tapped off (as every mic of the app); leaving the page still ends the take
   useEffect(() => {
     if (!r.recording) return;
     const up = () => r.release();
-    window.addEventListener('pointerup', up);
     window.addEventListener('blur', up);
-    return () => {
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('blur', up);
-    };
+    return () => window.removeEventListener('blur', up);
   }, [r.recording, r.release]);
+  const toggle = () => {
+    if (r.recording) return r.release();
+    setErr(null);
+    // R14: the member takes the turn — a voice still speaking stops (its words show whole)
+    bargeIn({ mic: true });
+    r.press();
+  };
 
   const send = async () => {
     if (!r.take) return;
@@ -95,11 +99,11 @@ export function HoldMic({
     : r.advice
       ? null
       : r.asked
-        ? 'マイクが使えるようになったよ。もう一度、押したまま話してね'
+        ? 'マイクが使えるようになったよ。もう一度、タップして話してね'
         : r.recording
-          ? `録音中… ${r.elapsed}秒（最長${r.maxSec}秒）`
+          ? `録音中… ${r.elapsed}秒（もう一度タップで終わる・最長${r.maxSec}秒）`
           : r.tooShort
-            ? 'もう少し長く、押したまま話してね'
+            ? 'もう少し長く、話してね'
             : r.take
               ? '聞き直してから、送れます'
               : hint;
@@ -134,28 +138,10 @@ export function HoldMic({
           <div className="relative flex items-center justify-center pb-1 pt-1">
             <div className="absolute left-1 top-1/2 -translate-y-1/2">{left}</div>
             {right && <div className="absolute right-1 top-1/2 -translate-y-1/2">{right}</div>}
-            <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[74px] w-[74px] -translate-x-1/2 -translate-y-1/2"><MicAura level={loud} active={r.recording} testId="mic-ring" /></span>
-            <button
-              data-testid="hold-mic"
-              type="button"
-              disabled={disabled}
-              aria-label="押している間、録音"
-              onPointerDown={(e) => {
-                e.preventDefault();
-                (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-                setErr(null);
-                // R14: the member takes the turn — a voice still speaking stops (its words show whole)
-                bargeIn({ mic: true });
-                r.press();
-              }}
-              onPointerUp={r.release}
-              onPointerCancel={r.release}
-              onContextMenu={(e) => e.preventDefault()}
-              className={`relative grid h-[74px] w-[74px] touch-none select-none place-items-center rounded-full text-[#070b24] transition disabled:opacity-35 ${r.recording ? 'scale-105' : ''}`}
-              style={{ background: 'radial-gradient(circle at 35% 30%,#ffffff,#cdd8ff 55%,#9fb2ff)', boxShadow: r.recording ? '0 0 0 14px rgba(255,170,190,.14),0 0 48px rgba(255,150,180,.8)' : '0 0 0 6px rgba(223,230,255,.16),0 0 32px rgba(160,180,255,.55)' }}
-            >
-              <MicGlyph className="h-[30px] w-[30px]" />
-            </button>
+            {/* client 2026-12-11: the 魔方陣 mic (components/dachi/MoonMic) */}
+            <MoonMic level={r.recording ? loud : null} active={r.recording} disabled={disabled} onClick={toggle} label={r.recording ? '録音をおわる' : '録音をはじめる'} testId="hold-mic">
+              {r.recording ? <StopGlyph /> : <SigilMicGlyph />}
+            </MoonMic>
           </div>
         ) : (
           <div className="flex items-center gap-2 rounded-full border border-amber-200/30 bg-[rgba(16,11,26,0.72)] p-1.5 pl-2 shadow-[0_10px_30px_rgba(0,0,0,0.45)] backdrop-blur-xl">
@@ -163,19 +149,11 @@ export function HoldMic({
             <button
               type="button"
               disabled={disabled}
-              aria-label="押している間、録音"
-              onPointerDown={(e) => {
-                e.preventDefault();
-                (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-                setErr(null);
-                // R14: the member takes the turn — a voice still speaking stops (its words show whole)
-                bargeIn({ mic: true });
-                r.press();
-              }}
-              onPointerUp={r.release}
-              onPointerCancel={r.release}
-              onContextMenu={(e) => e.preventDefault()}
-              className={`relative flex h-12 w-12 shrink-0 touch-none select-none items-center justify-center rounded-full border text-amber-100 transition disabled:opacity-35 ${r.recording ? 'scale-110 border-rose-300 bg-rose-400/30' : 'border-amber-200/40 bg-white/5'}`}
+              aria-label={r.recording ? '録音をおわる' : '録音をはじめる'}
+              aria-pressed={r.recording}
+              onClick={toggle}
+              data-testid="hold-mic"
+              className={`relative ${MOON_SMALL} ${r.recording ? 'shadow-[0_0_22px_rgba(255,205,130,.55)]' : ''}`}
             >
               <MicAura level={loud} active={r.recording} spread={0.7} testId="mic-ring" />
               <MicGlyph className="relative h-6 w-6" />

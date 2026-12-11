@@ -1,5 +1,6 @@
 'use client';
 
+import { MoonMic, SigilMicGlyph, StopGlyph } from '@/components/dachi/MoonMic';
 import { KORORIN_VOICE_STYLE, neoVoiceUrl, type SaturnPostView } from '@obolo/shared';
 import { useEffect, useRef, useState } from 'react';
 import { DecisionButton } from '@/components/story/parts';
@@ -611,27 +612,16 @@ export function SaturnLesson({
                   )}
                 </p>
                 {(
-                  // a big, plain mic: tap to talk, tap again to stop ({bati} listens from its shoulder)
-                  <button
-                    onClick={() => void tapBati()}
-                    disabled={busy}
-                    className={`relative flex h-32 w-32 items-center justify-center rounded-full border-4 shadow-[0_8px_30px_rgba(60,20,90,0.45)] transition active:scale-95 disabled:opacity-60 ${rec.on ? 'border-rose-200 bg-gradient-to-b from-rose-400 to-rose-600' : 'border-amber-100 bg-gradient-to-b from-amber-300 to-orange-500'} ${!rec.on && !busy ? 'animate-[hintGlow_2.2s_ease-in-out_infinite]' : ''}`}
-                    aria-label={rec.on ? '録音をとめる' : '録音する'}
-                  >
-                    {rec.on && <span className="absolute inset-0 animate-ping rounded-full bg-rose-300/50" />}
-                    {rec.on ? (
-                      <span className="relative h-11 w-11 rounded-lg bg-white" />
-                    ) : (
-                      <svg viewBox="0 0 24 24" className="relative h-16 w-16 fill-white drop-shadow" aria-hidden>
-                        <path d="M12 14.5a3.5 3.5 0 0 0 3.5-3.5V5a3.5 3.5 0 0 0-7 0v6a3.5 3.5 0 0 0 3.5 3.5Z" />
-                        <path d="M18.5 11a.9.9 0 0 0-1.8 0 4.7 4.7 0 0 1-9.4 0 .9.9 0 0 0-1.8 0 6.5 6.5 0 0 0 5.6 6.4V20H8.8a.9.9 0 0 0 0 1.8h6.4a.9.9 0 0 0 0-1.8H12.9v-2.6a6.5 6.5 0 0 0 5.6-6.4Z" />
-                      </svg>
-                    )}
+                  // client 2026-12-11: the 魔方陣 mic (components/dachi/MoonMic) — tap to talk, tap again to stop ({bati} listens from its shoulder)
+                  <span className="relative inline-block">
+                    <MoonMic level={null} active={rec.on} busy={busy} onClick={() => void tapBati()} label={rec.on ? '録音をとめる' : '録音する'} testId="saturn-lesson-mic">
+                      {rec.on ? <StopGlyph /> : <SigilMicGlyph />}
+                    </MoonMic>
                     {batiImage && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={batiImage} alt="" className="absolute -left-3 -top-3 h-12 w-12 rounded-full border-2 border-white object-cover shadow" />
+                      <img src={batiImage} alt="" className="pointer-events-none absolute left-2 top-2 h-12 w-12 rounded-full border-2 border-white object-cover shadow" />
                     )}
-                  </button>
+                  </span>
                 )}
                 {(
                   <p className="mt-3 rounded-full bg-[rgba(20,12,36,0.72)] px-4 py-1.5 text-[14px] font-bold text-white">

@@ -3,7 +3,7 @@
 import type { SaturnPostView, WorkScope } from '@obolo/shared';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { TemplePlate } from '@/components/look/LookSteps';
-import { MicGlyph } from '@/components/dachi/HoldMic';
+import { MoonMic, SigilMicGlyph, StopGlyph } from '@/components/dachi/MoonMic';
 import { MicNotice } from '@/components/mic/MicCheck';
 import { Shades } from '@/components/planetTemplate/saturn/Shades';
 import { getApi } from '@/lib/api';
@@ -569,24 +569,21 @@ export function BowlKororin({
               {r.recording ? `ことばを、水に吹きこんでいる… ${r.elapsed}秒（もう一度タップで終わる）` : phase === 'flown' ? 'もう一つ作るなら、マイクをタップして水に話しかけてね' : r.asked ? 'もう一度、マイクをタップして水に話しかけてね' : 'マイクをタップして、水に話しかけてね'}
             </p>
           )}
-          <div className="relative flex items-center gap-5">
-            {r.recording && <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 rounded-full border-2 border-cyan-100/70 bg-cyan-200/10" style={{ width: phase === 'flown' ? 60 : 78, height: phase === 'flown' ? 60 : 78, transform: `translate(-50%,-50%) scale(${(1.15 + loud * 0.8).toFixed(3)})`, transition: 'transform 90ms linear' }} />}
-            <button
-              type="button"
-              data-testid="bowl-mic"
-              aria-label={r.recording ? '話しおえる' : '水に話しかける'}
-              aria-pressed={r.recording}
+          {/* client 2026-12-11: the 魔方陣 mic (components/dachi/MoonMic) — tapped on, tapped off; a little smaller once one has flown */}
+          <div className={phase === 'flown' ? 'origin-bottom scale-[0.8]' : ''}>
+            <MoonMic
+              level={r.recording ? loud : null}
+              active={r.recording}
               onClick={() => {
                 if (r.recording) return r.release();
                 bargeIn({ mic: true });
                 r.press();
               }}
-              onContextMenu={(e) => e.preventDefault()}
-              className={`relative grid touch-none select-none place-items-center rounded-full text-[#070b24] transition ${r.recording ? 'scale-105' : ''}`}
-              style={{ width: phase === 'flown' ? 60 : 78, height: phase === 'flown' ? 60 : 78, background: 'radial-gradient(circle at 35% 30%,#ffffff,#d4f4ff 55%,#8fd3ff)', boxShadow: r.recording ? '0 0 0 14px rgba(150,230,255,.16),0 0 48px rgba(140,220,255,.85)' : '0 0 0 6px rgba(210,240,255,.16),0 0 32px rgba(140,210,255,.55)' }}
+              label={r.recording ? '話しおえる' : '水に話しかける'}
+              testId="bowl-mic"
             >
-              <MicGlyph className={phase === 'flown' ? 'h-[24px] w-[24px]' : 'h-[30px] w-[30px]'} />
-            </button>
+              {r.recording ? <StopGlyph /> : <SigilMicGlyph />}
+            </MoonMic>
           </div>
         </div>
       )}

@@ -29,7 +29,7 @@ const DAY7_OLD: Step[] = [
   { t: 'scene', id: 'D07V-S001' },
   { t: 'bgm', track: 'moon' },
   { t: 'caption', text: '7日目' },
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-hall' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……切符の欄は、あと一つですね。' },
   { t: 'say', who: 'OBOLON', text: '、、、金星へ、遊びに行け。' },
@@ -86,7 +86,7 @@ const DAY7_OLD: Step[] = [
   { t: 'still', image: 's/bluena' }, // Bluenaの上の青い光の球に、小さな棚が、もう一つ。棚の右下に、放送の電波の記号
   { t: 'se', sound: 'sparkle' },
   { t: 'notice', text: 'Bluenaに、新しい棚（放送の電波）が増えた。作った番組は、できたらすぐ、ここにしまわれます' },
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-hall' },
   { t: 'notice', text: '番組は、このチャットで録ります。〔マイクのボタン〕で話すと、話し終わったあとに、選んだ曲がかかります' },
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
   { t: 'say', who: 'KIMORIN', text: 'では、お手本を。' }, // 『プリプリ・ボカン』のカードを押し、〔マイクのボタン〕を押す

@@ -313,6 +313,8 @@ const STILL_LOOK: Record<string, string> = {
 const FILM_BACK = 'blur(5px) brightness(0.82) saturate(1.05)';
 /** behind a per-speaker plate or a clean still (painted to sit behind a medium shot): only a breath of softness */
 const FILM_BACK_SOFT = 'blur(1.5px) brightness(0.92)';
+/** stills whose people stand low in the picture (the Sun's two small backs): kept above the line box on a phone held sideways */
+const STILL_LOW = new Set(['s/sun-gold6-tree-two-1', 's/sun-gold6-tree-two-2', 's/sun-gold6-eclipse-two-2']);
 
 export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, lookApi, onEgg, onLookFixed, onHatch, onBatiName, orderApi, ordered, onNeoName, lessonApi, seals, stamps, onPause, onEnd, onScene, textOnly = false, autoStart = false, plainStart = false, showGate = false, replayFilms = false, atelierTest = false }: Props) {
   const seenFilm = (id: string) => !replayFilms && filmWatched(id);
@@ -1853,7 +1855,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   // the lines are said on a planet's home (its stage set behind the row)
   const onHomeStage = !!homeStageAt(steps, i);
   const speakerBack = !ownStage && speakerPlate;
-  const sharpBack = !!plate || cutNow || speakerBack || still === 's/moon-monban-screen-1' || (!!still && !!STILL_CLEAN[still] && !ownStage);
+  const sharpBack = !!plate || cutNow || speakerBack || still === 's/moon-wall-monban' || (!!still && !!STILL_CLEAN[still] && !ownStage);
   // (not over a one-picture cut, nor while the egg's mic fills the low half)
   const filmOn = !cutNow && step?.t !== 'eggvoice' && (!!filmShot || talkItems.length > 0);
   const ambientPlanet = !ownStage && !homeNow && !chatRoom ? planetOf(sceneNow, still) : null;
@@ -1929,8 +1931,10 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           backdrop — the picture no longer changes size between a motion and a still (QA 5 N6). Any phone counts as a
           phone: Safari's bars make its screen wider than 9:16, which left a gap on both sides (client 2026-10-29) */}
       {/* chapter check (client 2026-12-11): on a wide screen a still sat whole over the blurred backdrop with hard straight
-          edges — the picture's own box now, centred, its sides feathered into the backdrop (as the rocket films, R81) */}
-      <style>{'.story-fit{object-fit:cover}@media (min-aspect-ratio: 3/4){.story-fit{object-fit:contain}img.story-still{left:0;right:0;width:auto;max-width:100%;margin:0 auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}'}</style>
+          edges — the picture's own box now, centred, its sides feathered into the backdrop (as the rocket films, R81).
+          Client 2026-12-11: a still whose people stand low (the Sun's two small backs) keeps above the line box on a phone
+          held sideways (story-low: STILL_LOW) */}
+      <style>{'.story-fit{object-fit:cover}@media (min-aspect-ratio: 3/4){.story-fit{object-fit:contain}img.story-still{left:0;right:0;width:auto;max-width:100%;margin:0 auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}@media (orientation: landscape) and (max-height: 560px){img.story-still.story-low{height:58%;bottom:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(180deg,#000 78%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(180deg,#000 78%,transparent);mask-composite:intersect}}'}</style>
       {/* blurred backdrop so 9:16 motions fill wider screens (iPad) without cropping */}
       {backdrop && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -1981,7 +1985,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             </div>
           );
         // eslint-disable-next-line @next/next/no-img-element
-        return <img key={img} src={stillUrl(cleanStill(img))} alt="" className="story-fit story-still pointer-events-none absolute inset-0 z-[2] h-full w-full" style={img === still ? { animation: stillAnim } : undefined} aria-hidden />;
+        return <img key={img} src={stillUrl(cleanStill(img))} alt="" className={`story-fit story-still pointer-events-none absolute inset-0 z-[2] h-full w-full${STILL_LOW.has(img) ? ' story-low' : ''}`} style={img === still ? { animation: stillAnim } : undefined} aria-hidden />;
       })}
       {still && STILL_MOUTH[still] && !sprite && !(ownStage && shotSpec(still)) && (
         <StillMouth
@@ -2002,7 +2006,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             <ShotView src={stillUrl(stillOut.image)} spec={shotSpec(stillOut.image)!} resolve={shotSrc} under />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={stillUrl(cleanStill(stillOut.image))} alt="" className="story-fit story-still absolute inset-0 h-full w-full" />
+            <img src={stillUrl(cleanStill(stillOut.image))} alt="" className={`story-fit story-still absolute inset-0 h-full w-full${STILL_LOW.has(stillOut.image) ? ' story-low' : ''}`} />
           )}
         </div>
       )}

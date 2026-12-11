@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { SigilMicSmall } from '@/components/dachi/ChatDock';
 import { Artwork } from '@/components/Artwork';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -623,29 +624,22 @@ function FullSong({ song, onMade }: { song: MadeSong; onMade: (v: SongView) => v
  * them). Hidden where the browser can't listen.
  */
 export function Mic({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const btn = useRef<HTMLButtonElement>(null);
+  const wrap = useRef<HTMLSpanElement>(null);
   const field = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const mic = useDictation({ field, value, onChange, path: 'compose' });
   if (!mic.supported) return null;
+  // client 2026-12-11: the 魔方陣 mic, small (every mic of the app is the same one); tap on, tap off
   return (
-    <button
-      ref={btn}
-      onClick={() => {
-        field.current = btn.current?.parentElement?.querySelector('input, textarea') ?? null;
-        mic.toggle();
-      }}
-      className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white shadow ${mic.listening ? 'bg-gradient-to-br from-rose-400 to-pink-500' : 'bg-gradient-to-br from-[#f39bd0] to-[#b58cff]'}`}
-      aria-label={mic.listening ? '聞き取りを止める' : '話して入力'}
-    >
-      {mic.listening && <span className="absolute inset-0 animate-ping rounded-full bg-pink-400/40" />}
-      {mic.listening ? (
-        <span className="relative block h-3.5 w-3.5 rounded-sm bg-white" />
-      ) : (
-        <svg className="relative" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
-          <rect x="8.5" y="3" width="7" height="12" rx="3.5" fill="currentColor" />
-          <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-        </svg>
-      )}
-    </button>
+    <span ref={wrap} className="contents">
+      <SigilMicSmall
+        size={44}
+        active={mic.listening}
+        label={mic.listening ? '聞き取りを止める' : '話して入力'}
+        onClick={() => {
+          field.current = wrap.current?.parentElement?.querySelector('input, textarea') ?? null;
+          mic.toggle();
+        }}
+      />
+    </span>
   );
 }

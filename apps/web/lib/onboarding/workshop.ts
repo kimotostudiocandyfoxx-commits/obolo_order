@@ -36,7 +36,7 @@ export function toWorkshop(): Step[] {
     { t: 'sprite', image: null },
     { t: 'se', sound: 'portal' },
     { t: 'bgm', track: 'moon' },
-    { t: 'still', image: 's/moon-temple', fade: 0.8 },
+    { t: 'still', image: 's/moon-hall', fade: 0.8 },
     { t: 'cam', move: 'in', focus: '50% 40%' },
   ];
 }
@@ -63,7 +63,7 @@ export function moonNight(): Step[] {
     { t: 'cam', move: 'out' },
     { t: 'bgm', track: 'night' },
     { t: 'caption', text: 'その夜' },
-    { t: 'still', image: 's/moon-night', fade: 0.8 },
+    { t: 'still', image: 's/moon-night-new', fade: 0.8 },
     { t: 'sprite', image: ['kimorin-sun', '@bati'] },
     { t: 'wait', s: 1.6 },
     { t: 'sprite', image: null },

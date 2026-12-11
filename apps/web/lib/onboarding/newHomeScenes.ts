@@ -297,7 +297,7 @@ export const D6_MIKIE_MOON: Step[] = [
   { t: 'caption', text: 'KIMORINが、KIMORIN⭐︎になった' },
   { t: 'set', key: KIMORIN_STAR_FLAG, value: 'true' },
   // 光の柱の中で、黒い球の白い三日月の目が、MIKIEを見て、ほんの少しだけ細くなる。何も言わない
-  { t: 'still', image: 's/moon-temple', fade: 0.6 },
+  { t: 'still', image: 's/moon-hall', fade: 0.6 },
   { t: 'sprite', image: ['obolon'] },
   { t: 'wait', s: 1.6 },
 ];
@@ -407,7 +407,7 @@ export const D6_NIGHT: Step[] = [
   { t: 'label', id: 'night-end' },
   ...screenGone('mars'),
   // M-R354: 月の神殿。光の柱の中に、黒い球のOBOLON。KIMORINが、マナジェムを、手のひらで転がしている
-  { t: 'still', image: 's/moon-temple', fade: 0.8 },
+  { t: 'still', image: 's/moon-hall', fade: 0.8 },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: 'OBOLONさん。マナジェムのマナを、全部使い切ったら、どうなるんですか？' },
   { t: 'say', who: 'OBOLON', text: '、、、ダチと話すのも、星に遊びに行くのも、、、マナは、いらない。ずっと、できる。' },
@@ -427,7 +427,7 @@ export const D6_NIGHT: Step[] = [
   { t: 'notice', text: D6_ORDER_NOTE },
   { t: 'set', key: ORDER_TALK_HEARD, value: 'true' },
   { t: 'sprite', image: null },
-  { t: 'still', image: 's/moon-night', fade: 0.8 }, // 月の神殿のベッドで、KIMORIN⭐︎とうんちピンポンくんが、寝息を立てている
+  { t: 'still', image: 's/moon-night-new', fade: 0.8 }, // 月の神殿のベッドで、KIMORIN⭐︎とうんちピンポンくんが、寝息を立てている
   { t: 'sprite', image: ['kimorin-sun', '@bati'] },
   { t: 'wait', s: 1.6 },
   { t: 'sprite', image: null },
