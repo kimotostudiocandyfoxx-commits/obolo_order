@@ -14,10 +14,20 @@ import { say, set } from './days456Kit';
 
 export type FastPlanet = 'pluto' | 'neptune' | 'uranus';
 
+/** the planet's newest home picture (the stage set's clean plate, upright — lib/planetTemplate/homeSet) */
+export const homeSetPlate = (p: FastPlanet) => `/planets/home-set/${p}-p.webp`;
+
 /** one cut of the fast-forward: a picture and KIMORIN's 「〇〇、はい！」; `clip`: a character's line cut off behind it */
 export interface FastCut {
-  /** the picture (public/onboarding/<image>.jpg) */
+  /** the picture: a story still (public/onboarding/<image>.jpg), or a path of the app's own art (`/planets/...`) */
   image: string;
+  /**
+   * client 2026-12-11 (「最新の作ったやつに」): the planet's newest home — its stage set (lib/planetTemplate/homeSet: the
+   * clean plate with the seat, the vehicle and your place put back), the same picture the home itself shows
+   */
+  set?: FastPlanet;
+  /** a figure stood in front (the resident, from the homes' own figures: /planets/sample/fig-<planet>-<who>.webp) */
+  fig?: string;
   /** what KIMORIN names: shown and said as 「〇〇、はい！」 */
   name: string;
   clip?: { who: string; text: string };
@@ -27,11 +37,11 @@ export interface FastCut {
 const DAY = (p: {
   day: number;
   planet: string;
+  key: FastPlanet;
   arrive: string;
-  home: string;
   sky: string;
   resident: string;
-  residentPic: string;
+  residentFig: string;
   residentClip: string;
   ride: string;
   magic: string;
@@ -42,13 +52,13 @@ const DAY = (p: {
   { image: 's/rocket-space', name: 'ロケット' },
   { image: 's/d2-rocket-space', name: '宇宙' },
   { image: p.arrive, name: p.planet },
-  { image: p.home, name: '推し', clip: { who: p.resident, text: p.welcome } },
+  { image: homeSetPlate(p.key), set: p.key, name: '推し', clip: { who: p.resident, text: p.welcome } },
   { image: 's/moon-temple', name: 'お部屋' },
-  { image: p.residentPic, name: p.resident, clip: { who: p.resident, text: p.residentClip } },
-  { image: p.home, name: 'ショー' },
+  { image: homeSetPlate(p.key), fig: p.residentFig, name: p.resident, clip: { who: p.resident, text: p.residentClip } },
+  { image: homeSetPlate(p.key), set: p.key, name: 'ショー' },
   { image: p.ride, name: '旅' },
   { image: p.sky, name: '上空' },
-  { image: p.home, name: '着地' },
+  { image: homeSetPlate(p.key), set: p.key, name: '着地' },
   { image: 's/moon-surface', name: 'ワープ' },
   { image: 's/moon-altar', name: p.magic, clip: { who: 'バティ', text: `${p.magic.replace('魔法', '')}、作ろう` } },
   { image: 's/moon-bowl', name: 'はい' },
@@ -65,11 +75,11 @@ export const FAST_DAYS: Record<FastPlanet, FastCut[]> = {
   pluto: DAY({
     day: 8,
     planet: '冥王星',
+    key: 'pluto',
     arrive: 's/arr-pluto',
-    home: 's/pluto-plain',
-    sky: 's/arr-pluto',
+    sky: '/planets/continents/pluto/adventure-sky.webp',
     resident: 'クロコパトラ',
-    residentPic: 's/pluto-plain',
+    residentFig: '/planets/sample/fig-pluto-croco.webp',
     residentClip: 'わたくしの名前は、クロコ',
     ride: 's/fly-owl',
     magic: 'ブック魔法',
@@ -79,11 +89,11 @@ export const FAST_DAYS: Record<FastPlanet, FastCut[]> = {
   neptune: DAY({
     day: 9,
     planet: '海王星',
+    key: 'neptune',
     arrive: 's/arr-neptune',
-    home: 's/neptune-town',
-    sky: 's/neptune-islands',
+    sky: '/planets/continents/neptune/action-sky.webp',
     resident: 'オニモンク',
-    residentPic: 's/neptune-town',
+    residentFig: '/planets/sample/fig-neptune-onimonk.webp',
     residentClip: '拙僧の名は、オニ',
     ride: 's/fly-sub',
     magic: 'ゲーム魔法',
@@ -93,11 +103,11 @@ export const FAST_DAYS: Record<FastPlanet, FastCut[]> = {
   uranus: DAY({
     day: 10,
     planet: '天王星',
+    key: 'uranus',
     arrive: 's/arr-uranus',
-    home: 's/uranus-field',
-    sky: 's/uranus-shop',
+    sky: '/planets/continents/uranus/acst-sky.webp',
     resident: 'MONBAN',
-    residentPic: 's/monban',
+    residentFig: '/planets/sample/fig-uranus-monban.webp',
     residentClip: '……グッズの星…天王',
     ride: 's/fly-balloon',
     magic: 'クラフト魔法',

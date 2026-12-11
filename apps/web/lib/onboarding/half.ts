@@ -22,7 +22,7 @@ import type { Step } from './script';
 const S001: Step[] = [
   { t: 'scene', id: 'HALF-S001' },
   { t: 'bgm', track: 'moon' },
-  { t: 'still', image: 's/moon-temple', fade: 0.8 },
+  { t: 'still', image: 's/moon-bowl', fade: 0.8 },
   { t: 'sprite', image: ['obolon', '@bati'] },
   { t: 'say', who: 'OBOLON', text: '、、、{name}。、、、Obolo Orderに、なったな。' },
   { t: 'say', who: 'OBOLON', text: '、、、今の{name}は、新月だ。' },
@@ -72,7 +72,7 @@ const S001: Step[] = [
   { t: 'say', who: 'バティ', text: 'ボク、{bati}！　せんぱいだよ！　よろしくね！' },
   { t: 'say', who: 'バティ2', text: 'よろしく、先輩。' },
   { t: 'say', who: 'バティ', text: 'せんぱい……！　えへへ〜！' },
-  { t: 'still', image: 's/moon-temple', fade: 0.6 },
+  { t: 'still', image: 's/moon-bowl', fade: 0.6 },
   { t: 'sprite', image: 'obolon' },
   { t: 'say', who: 'OBOLON', text: '、、、相方は、いつでも、入れかえられる。' },
   { t: 'notice', text: '〔相方を入れかえる〕で、いつでも替えられます' },
