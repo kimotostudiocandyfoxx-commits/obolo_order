@@ -1,0 +1,125 @@
+{
+  "spentUsd": 0.23112,
+  "results": [
+    {
+      "id": "penguin-winter-3",
+      "file": "penguin",
+      "season": "winter",
+      "plan": "winter-3",
+      "usd": 0.01926,
+      "ms": 20364,
+      "cutOk": true,
+      "borderKey": 1
+    },
+    {
+      "id": "shark-summer-4",
+      "file": "shark",
+      "season": "summer",
+      "plan": "summer-4",
+      "usd": 0.01926,
+      "ms": 22191,
+      "cutOk": true,
+      "borderKey": 1
+    },
+    {
+      "id": "cat-summer-2",
+      "file": "cat",
+      "season": "summer",
+      "plan": "summer-2",
+      "usd": 0.01926,
+      "ms": 27507,
+      "cutOk": true,
+      "borderKey": 0.9913941480206541
+    },
+    {
+      "id": "penguin-winter-4",
+      "file": "penguin",
+      "season": "winter",
+      "plan": "winter-4",
+      "usd": 0.01926,
+      "ms": 28577,
+      "cutOk": true,
+      "borderKey": 1
+    },
+    {
+      "id": "shark-summer-2",
+      "file": "shark",
+      "season": "summer",
+      "plan": "summer-2",
+      "usd": 0.01926,
+      "ms": 33601,
+      "cutOk": true,
+      "borderKey": 0.9987091222030982
+    },
+    {
+      "id": "cat-summer-4",
+      "file": "cat",
+      "season": "summer",
+      "plan": "summer-4",
+      "usd": 0.01926,
+      "ms": 36705,
+      "cutOk": true,
+      "borderKey": 0.9964142283419392
+    },
+    {
+      "id": "shark-summer-3",
+      "file": "shark",
+      "season": "summer",
+      "plan": "summer-3",
+      "usd": 0.01926,
+      "ms": 39113,
+      "cutOk": true,
+      "borderKey": 1
+    },
+    {
+      "id": "cat-summer-1",
+      "file": "cat",
+      "season": "summer",
+      "plan": "summer-1",
+      "usd": 0.01926,
+      "ms": 301333,
+      "cutOk": true,
+      "borderKey": 0.9972748135398738
+    },
+    {
+      "id": "cat-summer-3",
+      "file": "cat",
+      "season": "summer",
+      "plan": "summer-3",
+      "usd": 0.01926,
+      "ms": 302046,
+      "cutOk": true,
+      "borderKey": 0.9919678714859438
+    },
+    {
+      "id": "penguin-winter-1",
+      "file": "penguin",
+      "season": "winter",
+      "plan": "winter-1",
+      "usd": 0.01926,
+      "ms": 310517,
+      "cutOk": true,
+      "borderKey": 1
+    },
+    {
+      "id": "shark-summer-1",
+      "file": "shark",
+      "season": "summer",
+      "plan": "summer-1",
+      "usd": 0.01926,
+      "ms": 317833,
+      "cutOk": true,
+      "borderKey": 1
+    },
+    {
+      "id": "penguin-winter-2",
+      "file": "penguin",
+      "season": "winter",
+      "plan": "winter-2",
+      "usd": 0.01926,
+      "ms": 330930,
+      "cutOk": true,
+      "borderKey": 1
+    }
+  ]
+}
