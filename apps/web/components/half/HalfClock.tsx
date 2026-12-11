@@ -1,9 +1,14 @@
 'use client';
 
-import { bati2Line, HALF_MAGIC_JA, HALF_MAGIC_PLANET, HALF_READY_LINE, halfClockFace, halfSceneOfStep } from '@obolo/shared';
+import { bati2Line, HALF_MAGIC_JA, HALF_MAGIC_PLANET, HALF_READY_LINE, HALF_WAIT_MS, halfClockFace, halfSceneOfStep, type HalfMagic } from '@obolo/shared';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { clockText } from '@/components/onboarding/NewPlanetClock';
+import { CastClock, type CastEntry } from '@/components/atelier/CastClock';
+import type { AtelierKind } from '@/lib/atelier/unlock';
+
+/** the 中級 magic → the magic room's kind (its clock takes that kind's talisman light and mark) */
+const KIND_OF: Record<HalfMagic, AtelierKind> = { voice: 'voice', art: 'art', song: 'song', movie: 'video', radio: 'radio', book: 'novel', game: 'game', craft: 'goods' };
 import { useHalf } from '@/lib/half/useHalf';
 
 const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
@@ -38,6 +43,8 @@ function useServerNow(skew: number): number {
  * notice when the app is open; the server sends the same as a push when it is closed — api half-notify) — the card
  * opens the next magic's scene. It need not start at once: the card waits there until it is opened.
  */
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 export function HalfClock() {
   const { half, skew } = useHalf();
   const path = usePathname() ?? '/';
@@ -54,6 +61,26 @@ export function HalfClock() {
   if (!half || face.mode === 'none' || QUIET.test(path)) return null;
   if (face.mode === 'wait') {
     const big = MOON.test(path);
+    if (big && half.nextAt) {
+      // client 2026-12-11 (「最新の作ったやつに」): on the Moon the wait is the magic room's own arcane clock (the water bowl's
+      // clock — components/atelier/CastClock: rings filling, glowing numerals, the next magic's talisman light), not a new one
+      const at = Date.parse(half.nextAt);
+      const entry: CastEntry = {
+        id: `half-${face.next}`,
+        kind: KIND_OF[face.magic!],
+        jobId: '',
+        long: true,
+        job: { etaAt: new Date(at - skew).toISOString(), startedAt: new Date(at - skew - HALF_WAIT_MS).toISOString(), createdAt: new Date(at - skew - HALF_WAIT_MS).toISOString(), late: false, status: 'running' },
+      };
+      return (
+        <div className="pointer-events-none fixed inset-x-0 top-[12%] z-[40] h-0" data-testid="half-clock" data-big="1" aria-live="off" style={{ fontFamily: SERIF }}>
+          <p className="absolute inset-x-0 -top-6 text-center text-[12px] tracking-[0.3em] text-[#e7ecff] [text-shadow:0_1px_4px_rgba(0,0,0,.7)]">次の魔法まで</p>
+          <div className="absolute left-1/2 top-[86px]">
+            <CastClock list={[entry]} ending={null} reduced={reducedMotion()} hidden={false} cx={0} cy={0} size={150} label="次の魔法まで" />
+          </div>
+        </div>
+      );
+    }
     return (
       <div
         className={`pointer-events-none fixed z-[40] text-right ${big ? 'left-1/2 top-[18%] -translate-x-1/2 text-center' : 'right-3'}`}
