@@ -1263,7 +1263,17 @@
     "design/story/out/farside-eggs-2.jpg"
    ],
    "prompt": "Vertical 9:16, at the root of the colossal silver-white light tree from reference 1, inside a misty black world: between the roots, on the dark reflective floor, rest two eggs exactly like those in reference 2, a burning fire egg and a swirling water egg, their red and blue glow the only color in the monochrome scene, reflected in the floor. Sacred and quiet. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "moonin-treebig",
+   "size": "1152x2048",
+   "n": 3,
+   "refs": [
+    "design/story/refs/moon-tree-big.jpg",
+    "design/story/out/moonin-tree-2.jpg"
+   ],
+   "prompt": "Vertical 9:16, the inside of the Moon, matching the scale, composition and painterly monochrome style of reference 1: a colossal tree of glowing silver-white light threads, its twisted trunk rising from the mist and its branches filling the entire upper frame and beyond, towering over everything. At the very bottom on a dark flat misty plain, two figures exactly like the two small figures in reference 2 (one in a deep red hooded robe with a fan-like feather tail, one dark-haired person), seen from behind and EXTREMELY tiny, only a few pixels tall, standing side by side at the foot of the tree. White mist, black sky, faint falling sparks of light. Silent, sacred, overwhelming scale. Monochrome silver, white and black, the only color is the small red robe. Absolutely no text, letters, logos or watermark."
   }
  ],
- "run": 5
+ "run": 6
 }
