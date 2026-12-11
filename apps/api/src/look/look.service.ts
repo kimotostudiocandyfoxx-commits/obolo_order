@@ -35,6 +35,7 @@ import { batiLookLocked, batiLookLockedOf, firstLookKey, LOOK_CONFIRMED_KEY, loo
 import { bati2CardName, bati2Plans, bati2Prompt, bati2Style } from './bati2';
 import { HALF_KEY, readHalfJson } from '../half/half.service';
 import { batiPersonalityFromSeed, type HalfBati2Body } from '@obolo/shared';
+import { halfOpen } from '../half/half.service';
 
 /**
  * Generations per OBOLO NEO. The story (2026-10-14) lets the visitor redraw "何度でも", so the screen
@@ -1112,6 +1113,8 @@ export class LookService {
 
   /** the egg cracks: the four forms (the same egg and animal asked again: the forms already made) */
   async half2Forms(userId: string, body: HalfBati2Body, origin: string): Promise<Me> {
+    // client 2026-12-11: the 半月編 is closed to the members until it is finished (nothing painted, nothing charged)
+    if (!halfOpen(await this.user(userId))) throw apiError(HttpStatus.FORBIDDEN, 'HALF_CLOSED', 'The half-moon arc is not open yet');
     const u = await this.user(userId);
     if (!u.orderedAt) throw apiError(HttpStatus.FORBIDDEN, 'ORDER_REQUIRED', 'Obolo Order only');
     if (readHalfJson(u.onboardingJson?.[HALF_KEY]).born) throw apiError(HttpStatus.CONFLICT, 'HALF_BORN', '{bati2} is born already');

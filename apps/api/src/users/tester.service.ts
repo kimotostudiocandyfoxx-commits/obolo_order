@@ -7,10 +7,12 @@ import {
   LAP2_WAIT_MS,
   MEMBERS_DAYS,
   batiPersonaByRules,
+  chapterSeed,
   lap2Applies,
   lap2Done,
   lap2OpensAt,
   type Me,
+  type TesterChapterBody,
   type TesterJumpBody,
 } from '@obolo/shared';
 import { eq } from 'drizzle-orm';
@@ -22,6 +24,7 @@ import type { KvStore } from '../infra/kv';
 import type { JobQueue } from '../infra/queue';
 import { KV, QUEUE } from '../infra/tokens';
 import type { BatiRecord } from '../look/batis';
+import { HALF_KEY } from '../half/half.service';
 import { isTester } from './tester';
 import { toMe, UsersService } from './users.service';
 
@@ -222,6 +225,58 @@ export class TesterService {
     });
     await this.kv.del(`bati:egg:${userId}`).catch(() => undefined);
     await this.kv.del(`bati:painting:${userId}`).catch(() => undefined);
+    return toMe(nu);
+  }
+
+  /**
+   * 〔N章〕 (client 2026-12-11; shared/chapters.ts chapterSeed): this account as if it had played up to just before chapter N
+   * — the journey day, {bati}, the Eclipse (a demo order, no charge) and the month's mana, the 半月編's step and {bati2},
+   * and the story flags the chapters before it leave. From 〔最初から〕's clean state every time, so a chapter is always the
+   * same start. 'cosmos': every feature open (the first trip and the 半月編 done). Works made on the way are not painted.
+   */
+  async chapter(userId: string, n: TesterChapterBody['chapter'], origin: string): Promise<Me> {
+    await this.guard(userId);
+    this.note(userId, 'chapter', `n=${n}`);
+    const seed = chapterSeed(n);
+    await this.reset(userId);
+    if (seed.bati) await this.ensureBati(userId, origin);
+    await this.users.jumpJourney(userId, seed.journeyDay);
+    if (seed.ordered) {
+      await this.users.markOrdered(userId, { subscriptionStatus: 'demo' });
+      await this.dachiVoice.markDachi(userId).catch(() => undefined);
+    }
+    const u = await this.user(userId);
+    const story = { ...((u.onboardingJson ?? {}) as Record<string, string>), ...seed.flags };
+    if (seed.bati2) story[HALF_KEY] = JSON.stringify({ egg: 'winter', born: true });
+    let batis = (u.batisJson ?? []) as BatiRecord[];
+    if (seed.bati2 && !batis.some((b) => b.half2)) {
+      batis = [
+        ...batis,
+        {
+          id: randomUUID(),
+          name: 'ルカ',
+          egg: 'moon',
+          seed: 'オオカミ',
+          seedKind: 'word',
+          personality: batiPersonaByRules('オオカミ', 'moon', 0.5, { first: false }).personality,
+          self: '僕',
+          call: '{neo}',
+          catchphrase: '',
+          trait: 'クール',
+          intro: '',
+          role: 'any',
+          imageUrl: null,
+          bornImageUrl: null,
+          createdAt: new Date().toISOString(),
+          half2: { season: 'winter', animal: 'オオカミ' },
+        } as BatiRecord,
+      ];
+    }
+    const [nu] = await this.db.write
+      .update(users)
+      .set({ onboardingJson: story, batisJson: batis, halfStep: seed.halfStep, halfNextAt: null, rank: seed.rank, updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
     return toMe(nu);
   }
 

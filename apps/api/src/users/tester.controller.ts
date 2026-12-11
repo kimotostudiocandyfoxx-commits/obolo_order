@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
-import { TesterJumpBody } from '@obolo/shared';
+import { TesterChapterBody, TesterJumpBody } from '@obolo/shared';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { parseBody } from '../common/validate';
 import { TesterService } from './tester.service';
@@ -44,6 +44,14 @@ export class TesterController {
     // who first (a non-tester gets 403 whatever the body), then the body
     await this.tester.guard(userId);
     return this.tester.jump(userId, parseBody(TesterJumpBody, body).day, origin(req));
+  }
+
+  /** 〔N章〕 / 〔コスモス後〕: { chapter: 1..16 | 'cosmos' } — shared/chapters.ts */
+  @Post('chapter')
+  @HttpCode(200)
+  async chapter(@UserId() userId: string, @Body() body: unknown, @Req() req: Request) {
+    await this.tester.guard(userId);
+    return this.tester.chapter(userId, parseBody(TesterChapterBody, body).chapter, origin(req));
   }
 
   /** 〔次の日へ〕: the next day now */

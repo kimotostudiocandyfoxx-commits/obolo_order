@@ -287,6 +287,8 @@ const Env = z.object({
    * in Secret Manager — deploy-api.yml "ElevenLabs key").
    */
   ELEVENLABS_API_KEY: secret(),
+  /** client 2026-12-11: the 半月編 (chapters 9–16) for the members — 'off' (default) testers only, 'on' everyone (read in half.service halfOpen) */
+  HALF_OPEN: z.enum(['on', 'off']).default('off'),
   /** 'elevenlabs' (default): kororin lines on ElevenLabs when the key is set; 'fish': the old path only */
   KORORIN_VOICE: z.enum(['elevenlabs', 'fish']).default('elevenlabs'),
   /** the ElevenLabs model for kororins */

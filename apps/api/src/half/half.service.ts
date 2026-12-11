@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
-import { afterLearning, canLearnHalf, halfState, type HalfBornBody, type HalfScene, type HalfState } from '@obolo/shared';
+import { afterLearning, canLearnHalf, halfOpenFor, halfState, type HalfBornBody, type HalfScene, type HalfState } from '@obolo/shared';
 import { and, eq, isNull } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
@@ -22,6 +22,14 @@ export function readHalfJson(raw: string | undefined): HalfJson {
   } catch {
     return {};
   }
+}
+
+/** client 2026-12-11: the 半月編 is closed to the members until it is finished — testers only, unless HALF_OPEN=on */
+export function halfOpen(u: typeof users.$inferSelect): boolean {
+  return halfOpenFor({ tester: isTester(u) }, process.env.HALF_OPEN);
+}
+function mustBeOpen(u: typeof users.$inferSelect) {
+  if (!halfOpen(u)) throw apiError(HttpStatus.FORBIDDEN, 'HALF_CLOSED', 'The half-moon arc is not open yet');
 }
 
 const WHY: Record<string, [HttpStatus, string]> = {
@@ -66,6 +74,7 @@ export class HalfService {
   /** HALF-S001: the egg chosen and {bati2} born (its look and name are kept by H1's companion code) */
   async born(userId: string, body: HalfBornBody, now = new Date()) {
     const u = await this.load(userId);
+    mustBeOpen(u);
     const s = this.stateOf(u, now);
     if (!s.rank) throw apiError(HttpStatus.FORBIDDEN, 'ORDER_REQUIRED', 'Obolo Order only');
     const h = readHalfJson(u.onboardingJson?.[HALF_KEY]);
@@ -77,6 +86,7 @@ export class HalfService {
   /** a 中級 magic learned: in order, and 88 minutes after the one before (the first follows the birth at once) */
   async learned(userId: string, n: number, now = new Date()) {
     const u = await this.load(userId);
+    mustBeOpen(u);
     const h = readHalfJson(u.onboardingJson?.[HALF_KEY]);
     const row = { orderedAt: u.orderedAt, rank: u.rank, halfStep: u.halfStep, halfNextAt: u.halfNextAt, born: h.born };
     // the same step sent twice (a retry): already learned, nothing changes

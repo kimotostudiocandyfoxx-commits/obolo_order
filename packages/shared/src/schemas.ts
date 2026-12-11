@@ -362,6 +362,13 @@ export type MembersDay = (typeof MEMBERS_DAYS)[number];
 export const TesterJumpBody = z.object({ day: z.union([z.number().int().min(1).max(JOURNEY_PAYMENT), z.enum(MEMBERS_DAYS)]) });
 export type TesterJumpBody = z.infer<typeof TesterJumpBody>;
 
+/**
+ * The tester's 「N章」 (client 2026-12-11, shared/chapters.ts): seed this account as if played up to just before chapter
+ * N (1–16: the chapters built so far), or 'cosmos' (every feature open). 17–24 are not written yet.
+ */
+export const TesterChapterBody = z.object({ chapter: z.union([z.number().int().min(1).max(16), z.literal('cosmos')]) });
+export type TesterChapterBody = z.infer<typeof TesterChapterBody>;
+
 /** Operator testing (/lab, admin token) to a members' day — POST /me/journey/jump with day 'm1' | 'm2' | 'm3' */
 export const AdminJumpBody = z.object({ day: z.union([z.number().int().min(1).max(JOURNEY_DONE), z.enum(MEMBERS_DAYS)]) });
 export type AdminJumpBody = z.infer<typeof AdminJumpBody>;
