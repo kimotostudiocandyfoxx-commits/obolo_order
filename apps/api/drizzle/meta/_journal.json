@@ -526,6 +526,13 @@
       "when": 1796792937550,
       "tag": "0074_bati_rooms_talks",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1796956831249,
+      "tag": "0075_half_moon",
+      "breakpoints": true
     }
   ]
 }

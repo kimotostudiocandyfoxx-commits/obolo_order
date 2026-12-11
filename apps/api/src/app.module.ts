@@ -118,6 +118,8 @@ import { MercuryShipService } from './look/mercury-ship.service';
 import { BatiMemoryService } from './look/memory.service';
 import { UsersController } from './users/users.controller';
 import { VoiceFixController } from './users/voice-fix.controller';
+import { HalfController } from './half/half.controller';
+import { HalfService } from './half/half.service';
 import { VoiceFixService } from './users/voice-fix.service';
 import { AccountController } from './users/account.controller';
 import { AccountService } from './users/account.service';
@@ -146,6 +148,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     AuthController,
     UsersController,
     VoiceFixController,
+    HalfController,
     AccountController,
     TesterController,
     WalletController,
@@ -209,6 +212,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     AuthService,
     UsersService,
     VoiceFixService,
+    HalfService,
     TesterService,
     LedgerService,
     ManaCheckService,
