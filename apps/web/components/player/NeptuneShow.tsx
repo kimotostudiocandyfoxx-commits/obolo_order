@@ -1,5 +1,6 @@
 'use client';
 
+import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
 import type { GameView, HomeWork } from '@obolo/shared';
@@ -1891,6 +1892,7 @@ function Dive({
             setCut({ k: t, i: awake, out: false });
             s.cutAt = t;
             voice.say(cabinets[awake].work);
+            storyPlay('pick'); // first visit (Neptune): the story counts the games met on the dive (nobody listens outside it)
           }
           setHint((h) => (h ? 2 : 0));
         } else setCut((c) => (c ? { ...c, out: true } : c));

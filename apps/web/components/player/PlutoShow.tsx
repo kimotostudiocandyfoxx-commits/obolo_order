@@ -1,5 +1,6 @@
 'use client';
 
+import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
 import type { HomeWork } from '@obolo/shared';
@@ -1554,6 +1555,7 @@ function SnowSled({
       buzz('cheer');
       voice.say(digests[i].nameVoice);
       setMet((m) => m + 1);
+      storyPlay('pick'); // first visit (Pluto): the story counts the books met on the sled (nobody listens outside it)
       setUp({ k: now, i, out: false });
       setHint(false);
     },

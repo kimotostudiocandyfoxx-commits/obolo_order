@@ -1,5 +1,6 @@
 'use client';
 
+import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { scaled } from '@/lib/player/spriteCache';
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { getApi } from '@/lib/api';
@@ -715,6 +716,7 @@ export function UranusWalk({
         shimmer(false);
         buzz('cheer');
         voice.say(d?.nameVoice ?? null);
+        storyPlay('pick'); // first visit (Uranus): the story counts the booths met on the walk (nobody listens outside it)
         // the cut-in names it first (the booth lights up, its maker waves), then its card comes in
         s.cardAt = now + (shortNow() ? 0.25 : 2.2);
         s.cardShown = false;
