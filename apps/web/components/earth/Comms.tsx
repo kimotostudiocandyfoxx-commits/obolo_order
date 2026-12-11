@@ -3,7 +3,7 @@
 import { neoForm, type CommsContact, type CommsFound, type CommsPerson, type CommsStatus, type DmMessage } from '@obolo/shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Mic } from '@/components/mercury/ComposeChat';
+import { TalkComposer } from '@/components/talk/TalkComposer';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { watchConversation } from '@/lib/comms/mail';
@@ -479,18 +479,9 @@ function Conversation({ status, peer, onBack, onBlocked }: { status: CommsStatus
         <div ref={end} />
       </div>
       {err && <p className="px-4 text-center text-xs text-rose-300">{err}</p>}
-      <div className="pb-safe flex items-center gap-2 border-t border-white/10 p-3">
-        <Mic value={text} onChange={(v) => setText(v.slice(0, 500))} />
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value.slice(0, 500))}
-          onKeyDown={(e) => e.key === 'Enter' && void send()}
-          placeholder="メッセージ"
-          className="h-11 min-w-0 flex-1 rounded-full bg-white/10 px-4 text-[16px] outline-none"
-        />
-        <button onClick={() => void send()} disabled={!text.trim() || busy} className="h-11 rounded-full bg-gradient-to-r from-sky-500 to-violet-600 px-4 text-sm font-bold disabled:opacity-40">
-          送る
-        </button>
+      {/* client 2026-12-11: every talk's input is the 魔方陣 mic (⌨ beside it for typing) */}
+      <div className="border-t border-white/10">
+        <TalkComposer value={text} onChange={(v) => setText(v.slice(0, 500))} onSend={() => send()} disabled={busy} placeholder="メッセージ" maxLength={500} micPath="dachi" />
       </div>
     </Overlay>
   );

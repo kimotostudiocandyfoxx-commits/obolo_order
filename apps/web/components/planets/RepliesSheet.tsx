@@ -3,7 +3,7 @@
 import { neoForm, type PlanetAuthor, type PlanetReplyView, type TimelinePlanet } from '@obolo/shared';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Mic } from '@/components/mercury/ComposeChat';
+import { TalkComposer } from '@/components/talk/TalkComposer';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 
@@ -68,18 +68,9 @@ export function RepliesSheet({ planet, postId, owner, onClose, onReplied }: { pl
         </div>
         {postId && me && (
           <>
-            <div className="mt-3 flex items-center gap-2">
-              <Mic value={text} onChange={(v) => setText(v.slice(0, 120))} />
-              <input
-                value={text}
-                onChange={(e) => setText(e.target.value.slice(0, 120))}
-                onKeyDown={(e) => e.key === 'Enter' && void send()}
-                placeholder="ひとこと返す"
-                className="h-11 min-w-0 flex-1 rounded-full bg-white/10 px-4 text-[16px] outline-none"
-              />
-              <button onClick={() => void send()} disabled={!text.trim() || busy} className="h-11 rounded-full bg-gradient-to-r from-fuchsia-500 to-violet-600 px-4 text-sm font-bold disabled:opacity-40">
-                送る
-              </button>
+            {/* client 2026-12-11: the 魔方陣 mic first (⌨ beside it for typing), as every talk */}
+            <div className="mt-2">
+              <TalkComposer value={text} onChange={(v) => setText(v.slice(0, 120))} onSend={() => send()} disabled={busy} placeholder="ひとこと返す" maxLength={120} micPath="compose" />
             </div>
             {err && <p className="mt-1 text-center text-xs text-rose-300">{err}</p>}
           </>

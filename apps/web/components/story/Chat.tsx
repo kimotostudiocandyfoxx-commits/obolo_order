@@ -1,6 +1,7 @@
 'use client';
 
-import { SigilMicSmall } from '@/components/dachi/ChatDock';
+import { SigilKeysButton, SigilMicSmall } from '@/components/dachi/ChatDock';
+import { MoonMic, SigilMicGlyph, StopGlyph } from '@/components/dachi/MoonMic';
 import { phraseBreaks } from '@/lib/story/phrases';
 import { fastTap } from '@/lib/story/fastTap';
 import { useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -366,6 +367,9 @@ export function MessageBar({
   const micOk = useContext(MicAllowed);
   const dict = useDictation({ field: input, value: v, onChange: setV, maxLength: 24, path: 'story' });
   const recordNote = useRecordNotice(dict.listening, dict.engine);
+  // client 2026-12-11 (one input for every talk): the 魔方陣 mic first; ⌨ beside it opens the field
+  const voiceFirst = micOk && dict.supported;
+  const [typing, setTyping] = useState(!voiceFirst);
   useEffect(() => {
     if (micOk) return;
     const t = setTimeout(() => input.current?.focus(), 450);
@@ -385,6 +389,57 @@ export function MessageBar({
       setBusy(false);
     }
   };
+  const readingField = kanji && (
+    <div className="mt-2 flex items-center rounded-full border border-amber-200/30 bg-[rgba(16,11,26,0.72)] py-2.5 pl-4 pr-4 shadow-[0_10px_30px_rgba(0,0,0,0.45)] backdrop-blur-xl animate-[chatIn_0.35s_cubic-bezier(.2,.8,.2,1)_both]">
+      <input
+        value={r}
+        // hiragana becomes katakana — once the IME has committed it (changing it mid-composition breaks the IME)
+        onChange={(e) => setR((e.nativeEvent as InputEvent).isComposing ? e.target.value : toKatakana(e.target.value))}
+        onCompositionEnd={(e) => setR(toKatakana(e.currentTarget.value))}
+        onBlur={(e) => setR(toKatakana(e.currentTarget.value))}
+        maxLength={NAME_READING_MAX}
+        placeholder="読み方（カタカナ）"
+        aria-label="読み方（カタカナ）"
+        enterKeyHint="send"
+        className="min-w-0 flex-1 bg-transparent text-[16px] text-amber-50 outline-none placeholder:text-white/35"
+      />
+    </div>
+  );
+  const status = err ? <p className="text-xs text-rose-300">{err}</p> : dict.advice && !dict.listening ? <p className="text-xs leading-relaxed text-amber-100/85">{dict.advice.text}</p> : recordNote ? <p className="text-xs text-amber-100/70" data-testid="mic-record-notice">{RECORD_NOTICE_POLITE}</p> : dict.listening && dict.phase === 'thinking' ? <SpeakingDots className="justify-center" dot="h-1.5 w-1.5 bg-amber-100/80" testId="voice-transcribing" /> : null;
+  if (!typing)
+    return (
+      <form onSubmit={send} className="pb-safe absolute inset-x-0 bottom-0 z-[12] px-3" style={{ fontFamily: SANS }} data-testid="name-voice">
+        <div className="mx-auto mb-3 flex max-w-md flex-col items-center animate-[chatIn_0.45s_cubic-bezier(.2,.8,.2,1)_both]">
+          {/* the name heard so far, with 〔送る〕 (the hidden field is what the dictation writes into) */}
+          <input ref={input} value={v} onChange={(e) => setV(e.target.value)} className="sr-only" tabIndex={-1} aria-hidden />
+          <div className="mb-1 min-h-[18px] px-2 text-center">{status ?? (!v ? note?.(v) : null)}</div>
+          {(v || dict.interim) && (
+            <div className="mb-2 flex w-full items-center gap-2 rounded-full border border-amber-200/30 bg-[rgba(16,11,26,0.72)] p-1.5 pl-4 backdrop-blur-xl" data-testid="name-heard">
+              <span className="min-w-0 flex-1 truncate text-[16px] font-bold text-amber-50">
+                {v}
+                {dict.listening && dict.interim ? <span className="voice-interim text-amber-50/70">{dict.interim}</span> : null}
+              </span>
+              {v && !dict.listening && (
+                <button type="submit" disabled={!ok} className="h-9 shrink-0 rounded-full px-3.5 text-[13.5px] font-black text-[#2b1b06] disabled:opacity-40" style={{ background: 'linear-gradient(135deg, #fbe9b7, #d79d45)' }}>
+                  {busy ? '…' : '送る'}
+                </button>
+              )}
+            </div>
+          )}
+          {v && note?.(v) && <div className="mb-1 px-2 text-center text-xs">{note(v)}</div>}
+          {readingField && <div className="mb-2 w-full">{readingField}</div>}
+          <div className="relative flex w-full items-center justify-center">
+            <MoonMic level={null} active={dict.listening} onClick={dict.toggle} label={dict.listening ? '話し終わった' : 'マイクで話す'} testId="name-mic">
+              {dict.listening ? <StopGlyph /> : <SigilMicGlyph />}
+            </MoonMic>
+            <span className="absolute right-0 top-1/2 -translate-y-1/2">
+              <SigilKeysButton onClick={() => (dict.listening && dict.toggle(), setTyping(true))} label="文字で入れる" />
+            </span>
+          </div>
+          <p className="mt-1 text-[12px] text-amber-50/70">{dict.listening ? '話しおわったら、もう一度タップ' : 'タップして、話してね'}</p>
+        </div>
+      </form>
+    );
   return (
     <form onSubmit={send} className="pb-safe absolute inset-x-0 bottom-0 z-[12] px-3" style={{ fontFamily: SANS }}>
       <div className="mx-auto mb-3 max-w-md animate-[chatIn_0.45s_cubic-bezier(.2,.8,.2,1)_both]">
@@ -397,11 +452,12 @@ export function MessageBar({
             maxLength={24}
             placeholder={placeholder}
             enterKeyHint="send"
+            autoFocus={voiceFirst}
             className="min-w-0 flex-1 bg-transparent text-[16px] text-amber-50 outline-none placeholder:text-white/35"
           />
-          {micOk && dict.supported && (
-            // client 2026-12-11: the 魔方陣 mic, small (every mic of the app is the same one)
-            <SigilMicSmall onClick={dict.toggle} active={dict.listening} label={dict.listening ? '話し終わった' : 'マイクで話す'} size={40} />
+          {voiceFirst && (
+            // client 2026-12-11: no mic inside the field — the small 魔方陣 sigil goes back to the voice layout
+            <SigilMicSmall onClick={() => setTyping(false)} label="声で入れる" size={40} />
           )}
           <button
             type="submit"
@@ -419,22 +475,7 @@ export function MessageBar({
             )}
           </button>
         </div>
-        {kanji && (
-          <div className="mt-2 flex items-center rounded-full border border-amber-200/30 bg-[rgba(16,11,26,0.72)] py-2.5 pl-4 pr-4 shadow-[0_10px_30px_rgba(0,0,0,0.45)] backdrop-blur-xl animate-[chatIn_0.35s_cubic-bezier(.2,.8,.2,1)_both]">
-            <input
-              value={r}
-              // hiragana becomes katakana — once the IME has committed it (changing it mid-composition breaks the IME)
-              onChange={(e) => setR((e.nativeEvent as InputEvent).isComposing ? e.target.value : toKatakana(e.target.value))}
-              onCompositionEnd={(e) => setR(toKatakana(e.currentTarget.value))}
-              onBlur={(e) => setR(toKatakana(e.currentTarget.value))}
-              maxLength={NAME_READING_MAX}
-              placeholder="読み方（カタカナ）"
-              aria-label="読み方（カタカナ）"
-              enterKeyHint="send"
-              className="min-w-0 flex-1 bg-transparent text-[16px] text-amber-50 outline-none placeholder:text-white/35"
-            />
-          </div>
-        )}
+        {readingField}
       </div>
     </form>
   );

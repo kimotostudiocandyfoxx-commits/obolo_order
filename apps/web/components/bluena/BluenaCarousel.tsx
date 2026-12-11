@@ -290,13 +290,11 @@ export function BluenaCarousel({ items, onSend, onView, onClose }: { items: (Fou
         >
           <span aria-hidden className="text-[15px] text-[#efd79a]">✦</span>
           <input autoFocus value={ask} onChange={(e) => setAsk(e.target.value)} placeholder={BLUENA_ASK_WORDS.placeholder} aria-label={BLUENA_ASK_WORDS.label} className="min-w-0 flex-1 bg-transparent text-[16px] text-[#f4f1ff] outline-none placeholder:text-[#b9bde6]/55" data-testid="bluena-ask" />
-          {ask.trim() ? (
-            <button type="submit" className="h-9 shrink-0 rounded-full bg-[rgba(240,215,150,.9)] px-3 text-[12.5px] font-black text-[#1a1430]">
-              さがす
-            </button>
-          ) : (
-            <SigilMicSmall onClick={() => setTypingAsk(false)} label="マイクでたのむ" size={36} />
-          )}
+          {/* client 2026-12-11: the field, then the small 魔方陣 sigil back to the voice layout, then 〔さがす〕 */}
+          <SigilMicSmall onClick={() => setTypingAsk(false)} label="マイクでたのむ" size={36} />
+          <button type="submit" disabled={!ask.trim()} className="h-9 shrink-0 rounded-full bg-[rgba(240,215,150,.9)] px-3 text-[12.5px] font-black text-[#1a1430] disabled:opacity-40">
+            さがす
+          </button>
         </form>
       ) : (
         <div className="shrink-0" data-testid="bluena-ask-mic">
