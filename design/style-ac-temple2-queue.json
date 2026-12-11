@@ -1,0 +1,110 @@
+{
+ "note": "依頼主 2026-12-11：月の神殿をクリスタルの神秘的な建物にするか比べたい（送られた参考画像は建物の作りだけ。月の生き物・月は使わない。画像は参照に入れず文章で説明）。A=今の金の神殿、B=クリスタル（暗く神秘的）、C=クリスタル＋金の光（中間）。D=左の窓に1人のステンドグラス肖像。人は全部架空。",
+ "dir": "../../../design/style-ac/temple2",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 120,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "stage/crystal-b",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE and quality of this app: match their brushwork and cinematic quality, but NOT their warm golden colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. A tall portrait scene: a vast sacred temple on the Moon built entirely of CRYSTAL and clear glass, in a gothic cathedral layout: rows of very tall transparent crystal columns, each column filled with tiny glittering star sparkles as if the night sky were frozen inside, rising to the top of the frame; tall pointed gothic arches receding in a long symmetrical nave toward a bright arched doorway far away; clusters of raw quartz crystal spikes growing from stepped crystal plinths along both sides; a dark MIRROR-LIKE polished floor that reflects the columns and lights, inlaid with thin softly glowing lines in a large grid; shards of glass and sparkles drifting in the air. Through gaps high between the arches the deep starry space and the huge blue Earth are visible. High on the LEFT wall there is one tall, empty pointed-arch window frame of crystal, glowing softly (it will hold a stained-glass portrait later; leave it plain, no figure in it). Colour and mood: cool, dark and mystical — deep indigo night, violet and silver light, pale moon-white glow from the far doorway, cold glittering highlights, very little warm colour. Quiet, sacred, otherworldly. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad foreground floor across the bottom edge, close to the camera; (2) a mid-ground terrace with a few low steps; (3) a far-ground stair or crystal bridge small in the distance; (4) a big open space in the upper half where figures could fly. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/crystal-b2",
+   "refs": [
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE and quality of this app: match their brushwork and cinematic quality, but NOT their warm golden colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic low camera looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. A tall portrait scene: a vast sacred temple on the Moon built entirely of CRYSTAL and clear glass, in a gothic cathedral layout: rows of very tall transparent crystal columns, each column filled with tiny glittering star sparkles as if the night sky were frozen inside, rising to the top of the frame; tall pointed gothic arches receding in a long symmetrical nave toward a bright arched doorway far away; clusters of raw quartz crystal spikes growing from stepped crystal plinths along both sides; a dark MIRROR-LIKE polished floor that reflects the columns and lights, inlaid with thin softly glowing lines in a large grid; shards of glass and sparkles drifting in the air. Through gaps high between the arches the deep starry space and the huge blue Earth are visible. High on the LEFT wall there is one tall, empty pointed-arch window frame of crystal, glowing softly (it will hold a stained-glass portrait later; leave it plain, no figure in it). Colour and mood: cool, dark and mystical — deep indigo night, violet and silver light, pale moon-white glow from the far doorway, cold glittering highlights, very little warm colour. Quiet, sacred, otherworldly. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad foreground floor across the bottom edge, close to the camera; (2) a mid-ground terrace with a few low steps; (3) a far-ground stair or crystal bridge small in the distance; (4) a big open space in the upper half where figures could fly. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/crystal-c",
+   "refs": [
+    "design/style-ac/temple2/stage/crystal-b.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "always": false,
+   "prompt": "The FIRST reference picture is the place: keep this exact place, its composition, low upward camera, crystal architecture, columns, arches, mirror floor and the empty window frame on the left. The SECOND reference is only for the painting style. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render). Change ONLY the light: keep the cool violet-silver crystal night, but add WARM accents so it feels welcoming — a warm golden moonlight glow pouring from the far doorway down the nave, soft amber candle-like lights at the bases of the crystal plinths, warm gold reflections along the glowing floor lines and a warm golden rim on the edges of the columns, golden light shafts crossing the cool air. Balance about 70% cool violet/silver and 30% warm gold. Everything stays empty: no people, no figures, no creatures. No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "d/gold-a",
+   "refs": [
+    "design/style-ac/patterns/stage/moon-temple-c.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/personas2/full/p5-woman-40s__alchemist.alpha.png"
+   ],
+   "always": false,
+   "prompt": "The FIRST reference picture is the place: keep this exact place, its composition, low upward camera, architecture and colours. The SECOND reference is only for the painting style. The THIRD reference is a member (a synthetic person in costume): keep her face, age, skin tone, hair, outfit and main colour (green) so she is clearly recognisable. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render, simplified bold shapes). Into a high arch on the left side of the temple, set ONE tall glowing STAINED-GLASS window, high on the LEFT side of the picture, is a portrait (waist-up, heroic, looking slightly down) of this member, made of luminous coloured glass in her main green colour with fine lead lines, lit from behind, casting soft green light patches onto the floor. Only one portrait window. The floor stays empty: no people standing in the scene. No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "d/crystal-b",
+   "refs": [
+    "design/style-ac/temple2/stage/crystal-b.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/personas2/full/p5-woman-40s__alchemist.alpha.png"
+   ],
+   "always": false,
+   "prompt": "The FIRST reference picture is the place: keep this exact place, its composition, low upward camera, architecture and colours. The SECOND reference is only for the painting style. The THIRD reference is a member (a synthetic person in costume): keep her face, age, skin tone, hair, outfit and main colour (green) so she is clearly recognisable. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render, simplified bold shapes). Fill the empty pointed crystal window frame on the left wall with ONE tall glowing STAINED-GLASS window, high on the LEFT side of the picture, is a portrait (waist-up, heroic, looking slightly down) of this member, made of luminous coloured glass in her main green colour with fine lead lines, lit from behind, casting soft green light patches onto the floor. Only one portrait window. The floor stays empty: no people standing in the scene. No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "d/crystal-c",
+   "refs": [
+    "design/style-ac/temple2/stage/crystal-c.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/personas2/full/p5-woman-40s__alchemist.alpha.png"
+   ],
+   "always": false,
+   "prompt": "The FIRST reference picture is the place: keep this exact place, its composition, low upward camera, architecture and colours. The SECOND reference is only for the painting style. The THIRD reference is a member (a synthetic person in costume): keep her face, age, skin tone, hair, outfit and main colour (green) so she is clearly recognisable. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render, simplified bold shapes). Fill the empty pointed crystal window frame on the left wall with ONE tall glowing STAINED-GLASS window, high on the LEFT side of the picture, is a portrait (waist-up, heroic, looking slightly down) of this member, made of luminous coloured glass in her main green colour with fine lead lines, lit from behind, casting soft green light patches onto the floor. Only one portrait window. The floor stays empty: no people standing in the scene. No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  }
+ ]
+}
