@@ -35,16 +35,24 @@ import { spokenChars, ttsText, storyVoiceFilter, storyVoicePrompt, type NameLine
 import { BATI_FIXED_VOICES, batiStoryVoice } from '../../../packages/shared/src/batiFixedVoice';
 import { OBOLON_NAME_LINES_RETIRING } from '../../../packages/shared/src/obolonNameLines';
 import { PAUSES_FILE, tightenFile } from './voice-pauses-lib';
+import { runwareGeminiSpeech, runwareKeyFromEnv } from '../../../packages/ai/src/runwareGemini';
 
 const ROOT = resolve(__dirname, '../../..');
 const PUB = join(ROOT, 'apps/web/public');
 const STORY = join(PUB, 'story');
 const CONFIG = join(ROOT, 'design/story-voices.json');
 const KEY = process.env.GEMINI_API_KEY;
+/**
+ * client 2026-12-11: Gemini voices are ALWAYS made through Runware (one bill; Google AI Studio's prepaid credit is not
+ * used). Google's own endpoint is only the last fallback, and a line it cannot make is reported, not fatal.
+ */
+const RW = runwareKeyFromEnv();
+/** Runware's returned cost of this run (USD) */
+let rwCost = 0;
 const FISH = process.env.FISH_API_KEY;
 /** --names-only: just write name-lines.json (no voices made, no key needed) */
 const NAMES_ONLY = process.argv.includes('--names-only');
-if (!KEY && !NAMES_ONLY) throw new Error('GEMINI_API_KEY is not set');
+if (!KEY && !RW && !NAMES_ONLY) throw new Error('RUNWARE_API_KEY (or GEMINI_API_KEY) is not set');
 const json = <T>(p: string, d: T): T => (existsSync(p) ? (JSON.parse(readFileSync(p, 'utf8')) as T) : d);
 /**
  * STORY_VOICES_ONLY=design/<file>.json (the workflow's `only` input): make just the lines listed there
@@ -56,7 +64,9 @@ const json = <T>(p: string, d: T): T => (existsSync(p) ? (JSON.parse(readFileSyn
  */
 const ONLY_FILE = process.env.STORY_VOICES_ONLY?.trim() || '';
 if (ONLY_FILE && !/^design\/[\w.-]+\.json$/.test(ONLY_FILE)) throw new Error('STORY_VOICES_ONLY must be design/<name>.json');
-const ONLY = ONLY_FILE ? json<{ lines: { who: string; text: string; act?: string; redo?: boolean }[] }>(join(ROOT, ONLY_FILE), { lines: [] }).lines : null;
+const ONLY = ONLY_FILE ? json<{ lines: { who: string; text: string; act?: string; redo?: boolean; slow?: number }[] }>(join(ROOT, ONLY_FILE), { lines: [] }).lines : null;
+/** M-R487: a listed line read slower than its speaker's usual pace (`slow` 0.8 = 80% of the usual speed; same voice) */
+const ONLY_SLOW = new Map((ONLY ?? []).filter((x) => x.slow && x.slow > 0 && x.slow < 1).map((x) => [`${x.who}|${x.text}`, x.slow as number]));
 // client 2026-12-02 (「陰と陽」 still かげとよう after round25): a listed line with "redo": true is said again even though it
 // has a file (a reading fixed in STORY_READINGS does not change the line's key, so the old take stayed)
 const ONLY_REDO = new Set((ONLY ?? []).filter((x) => x.redo).map((x) => x.text));
@@ -106,6 +116,7 @@ for (const l of OBOLON_NAME_LINES_RETIRING) if (!(said.get('OBOLON') ?? []).some
 
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 async function models(): Promise<string[]> {
+  if (!KEY) return ['gemini-2.5-pro-preview-tts'];
   const r = (await (await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': KEY! } })).json()) as { models?: { name: string }[] };
   return (r.models ?? []).map((m) => m.name.replace(/^models\//, ''));
 }
@@ -149,8 +160,38 @@ function level(file: string): boolean {
 }
 const seconds = (file: string) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).toString().trim());
 
-async function gemini(model: string, s: Spec, brief: string, act: string | undefined, text: string, out: string) {
+/**
+ * client 2026-12-11: Runware's Gemini Flash TTS against the older Google Pro TTS takes, median speaking rate over each
+ * speaker's lines (silence trimmed): OBOLON 4.84 vs 4.65 chars/s → 0.96 so he does not speed up mid-story; MONBAN,
+ * たこ焼きブラザー/シスター came out no faster (left at 1). Only the Runware path is matched.
+ */
+const RUNWARE_TEMPO_BY_WHO: Record<string, number> = { OBOLON: 0.96 };
+const RUNWARE_TEMPO: Record<string, number> = {};
+async function gemini(model: string, s: Spec, brief: string, act: string | undefined, text: string, out: string, who = '') {
   const prompt = storyVoicePrompt(s.brief ?? brief, act, text);
+  // client 2026-12-11: Runware first — the same prebuilt voice and style brief, then the same finish (pitch / echo / growl / tempo / slow)
+  if (RW) {
+    let last: unknown = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const got = await runwareGeminiSpeech(RW, { text: ttsText(text), style: prompt.slice(0, Math.max(0, prompt.lastIndexOf('\n\n'))).slice(0, 1500), voice: s.voice, model });
+        rwCost += got.cost ?? 0;
+        const raw = `${out}.rw.mp3`;
+        mkdirSync(join(out, '..'), { recursive: true });
+        writeFileSync(raw, got.data);
+        const rt = RUNWARE_TEMPO[s.voice ?? ''] ?? RUNWARE_TEMPO_BY_WHO[who.replace(/:.*$/, '')] ?? 1;
+        finish(raw, [], rt === 1 ? s : { ...s, tempo: (s.tempo ?? 1) * rt }, out);
+        rmSync(raw);
+        return;
+      } catch (e) {
+        last = e;
+        await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
+      }
+    }
+    if (!KEY) throw new Error(`Runware: ${String(last).slice(0, 200)}`);
+    console.warn(`runware tts failed, trying Google: ${String(last).slice(0, 200)}`);
+  }
+  if (!KEY) throw new Error('no Gemini key for the fallback');
   for (let attempt = 0; attempt < 4; attempt++) {
     const res = await fetch(`${API}/models/${model}:generateContent`, {
       method: 'POST',
@@ -350,7 +391,7 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
     if (s.fish) {
       await fishModel(s, name, names);
       await fishSpeak(s, text, out);
-    } else await gemini(tts, s, brief, act, text, out);
+    } else await gemini(tts, s, brief, act, text, out, name);
   };
 
   // --- auditions --- (not in a run limited to listed lines)
@@ -444,6 +485,10 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
   // a run limited to listed lines: only those ({bati}'s under its egg voice, "バティ:moon", are listed as バティ)
   const onlySet = ONLY && new Set(ONLY.map((x) => `${x.who}|${x.text}`));
   const picked = onlySet ? jobs.filter((j) => onlySet.has(`${j.name.replace(/:.*$/, '')}|${j.text}`)) : jobs;
+  for (const j of picked) {
+    const slow = ONLY_SLOW.get(`${j.name.replace(/:.*$/, '')}|${j.text}`);
+    if (slow) j.s = { ...j.s, tempo: (j.s.tempo ?? 1) * slow };
+  }
   if (onlySet) log.push(`- 🎯 ${ONLY_FILE} の ${ONLY!.length}行だけ（声のない ${picked.length}個を作る）`);
   // a batch takes lines from everyone in turn, so each chosen voice can be heard early
   const byName = new Map<string, typeof jobs>();
@@ -563,6 +608,7 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
     `# 物語の声 — ${new Date().toISOString()}`,
     '',
     `モデル: ${tts}${FISH ? ' ＋ Fish Audio（録音から）' : ''}`,
+    `Gemini の声: ${RW ? 'Runware 経由' : 'Google 直接'}${rwCost ? `（Runware の費用 ${rwCost.toFixed(3)} USD）` : ''}`,
     `声の候補: ${cfg.auditions.length}人 ／ 本番の声: ${Object.keys(cfg.chosen).length}人・${Object.keys(manifest).length}行（決まった人のセリフ ${total}行のうち、今回 ${made}行・残り ${Math.max(0, jobs.length - made)}行、名前の入る行 ${skipped}行は対象外）`,
     '',
     ...log,
