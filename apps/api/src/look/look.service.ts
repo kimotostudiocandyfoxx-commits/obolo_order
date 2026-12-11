@@ -35,7 +35,7 @@ import { batiLookLocked, batiLookLockedOf, firstLookKey, LOOK_CONFIRMED_KEY, loo
 import { bati2AcStyle, bati2CardName, bati2Plans, bati2Prompt, bati2PromptAc, bati2Style } from './bati2';
 import { isTester } from '../users/tester';
 import { HALF_KEY, readHalfJson } from '../half/half.service';
-import { BATI_AC_KEY, batiAcOn, BATI2_VOICE_LOOK_PROMPT, bati2StyleFallback, bati2StyleOf, bati2VoiceKey, batiPersonalityFromSeed, type Bati2VoiceStyle, type HalfBati2Body } from '@obolo/shared';
+import { BATI_AC_KEY, batiAcOn, BATI2_VOICE_LOOK_PROMPT_V2, bati2StyleFallback, bati2StyleOfScores, bati2VoiceKey, batiPersonalityFromSeed, type Bati2VoiceStyle, type HalfBati2Body } from '@obolo/shared';
 import { halfOpen } from '../half/half.service';
 
 /**
@@ -1152,7 +1152,7 @@ export class LookService {
             const cut = await this.cutOrNothing(img, 768, 'green', `bati2 form ${p.id} of ${userId}`);
             if (!cut.png) throw new Error(`cut-out failed (${cut.record})`);
             const png = cut.png;
-            const [m, look] = await Promise.all([this.media.storeImage(userId, 'bati', 'image/png', png, origin), this.bati2LookVoice(png, `${userId} ${p.id}`)]);
+            const [m, look] = await Promise.all([this.media.storeImage(userId, 'bati', 'image/png', png, origin), this.bati2LookVoice(png, `${userId} ${p.id}`, p.id)]);
             if (look) formVoices[p.id] = look;
             return { id: p.id, shape: p.id, name: bati2CardName(body.animal, p), url: m.url };
           } catch (e) {
@@ -1213,15 +1213,16 @@ export class LookService {
    * (the LLM chain's perceive: Gemini Flash-Lite through Runware) answers one word; null when it is away, slow or unclear
    * (the pick then uses bati2StyleFallback). Never blocks the birth for more than a few seconds.
    */
-  private async bati2LookVoice(png: Buffer, what: string): Promise<Bati2VoiceStyle | null> {
+  private async bati2LookVoice(png: Buffer, what: string, formId?: string): Promise<Bati2VoiceStyle | null> {
     if (!this.llm.perceive) return null;
     let timer: NodeJS.Timeout | undefined;
     try {
       const answer = await Promise.race([
-        this.llm.perceive({ mime: 'image/png', data: png }, BATI2_VOICE_LOOK_PROMPT),
+        this.llm.perceive({ mime: 'image/png', data: png }, BATI2_VOICE_LOOK_PROMPT_V2),
         new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error('timeout')), 8000))),
       ]);
-      return bati2StyleOf(answer);
+      // client 2026-12-11 (the voice audit): round 2 — a score per voice, the form's design leaning near ties
+      return bati2StyleOfScores(answer, formId);
     } catch (e) {
       this.log.warn(`bati2 voice look (${what}): ${String(e)}`);
       return null;

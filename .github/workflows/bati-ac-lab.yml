@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'lab (all methods, 8+8 sets) or audit ({bati2}, 32 sets, one method)'
+        description: 'lab (all methods, 8+8 sets), audit ({bati2}, 32 sets, one method) or classify (the voice question again on the audit pictures)'
         default: 'lab'
       method:
         description: 'audit only: OLD / M0 / M1a / M1b / M2a / M2b / M3'
@@ -57,7 +57,7 @@ jobs:
         run: |
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchvision
           pip install -q open_clip_torch pillow numpy
-          python3 scripts/half-probe/bati-ac-clip.py "${{ inputs.mode }}" || true
+          [ "${{ inputs.mode }}" = classify ] || python3 scripts/half-probe/bati-ac-clip.py "${{ inputs.mode }}" || true
       - name: Save to the branch
         if: always()
         run: |

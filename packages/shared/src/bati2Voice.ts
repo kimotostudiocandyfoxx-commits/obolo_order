@@ -141,3 +141,57 @@ export function bati2VoiceOf(r: { id: string; season: Bati2Season; voice?: strin
   return bati2VoiceKey(r.season, bati2StyleFallback(r.id));
 }
 
+
+/**
+ * client 2026-12-11 (the voice coverage audit, design/style-ac/bati2-audit): the one-word question above gave every
+ * winter form "cute" and every summer form "genki" (32 of 32) — six of the eight voices were never used. Round 2 asks
+ * for a score of each voice, tells the model to judge the face, pose and details rather than the season's colours, and
+ * the form's own design leans the pick a little (BATI2_FORM_VOICE_LEAN, +0.5 — it decides near ties).
+ */
+export const BATI2_VOICE_LOOK_PROMPT_V2 = [
+  'This is a small fantasy companion creature (a partner born from an egg). Rate how well each of four speaking voices fits how it LOOKS, from 1 to 5.',
+  'Be decisive: use the whole range, and give 5 to at most one voice.',
+  'cute = sweet, soft, round, gentle, girlish or baby-like, shy smile;',
+  'cool = composed, sharp, sleek, proud, boyish or knightly, calm eyes, cape or crown;',
+  'mystic = dreamy, ethereal, mysterious, elegant, glowing crystal / aurora / lantern / starlight details;',
+  'genki = lively, sporty, mischievous, bold, big open grin, raised fist or jumping pose.',
+  'Ignore the season colours (icy blue / white or warm orange / gold): judge the face, expression, pose, accessories and silhouette.',
+  'Answer ONLY a JSON object like {"cute":3,"cool":2,"mystic":4,"genki":1}.',
+].join(' ');
+
+/** what each of the egg's four forms (look/bati2.ts bati2Plans, by its id) leans to, from its design words */
+export const BATI2_FORM_VOICE_LEAN: Record<string, Bati2VoiceStyle> = {
+  'winter-1': 'cute', // a knitted scarf, snowflake marks
+  'winter-2': 'mystic', // frost-crystal tips, a glowing lantern
+  'winter-3': 'cool', // a winter cape with a snowflake clasp
+  'winter-4': 'mystic', // a crown of frost, white and silver-blue
+  'summer-1': 'cool', // a fluttering cream cape, a sun mark
+  'summer-2': 'cute', // sunset accents, little sparkles
+  'summer-3': 'genki', // a flame-like crest
+  'summer-4': 'genki', // a festival sash
+};
+
+/** the style out of round 2's scores (+ the form's lean); null: no readable scores */
+export function bati2StyleOfScores(answer: string | null | undefined, formId?: string): Bati2VoiceStyle | null {
+  const m = (answer ?? '').match(/\{[\s\S]*?\}/);
+  if (!m) return null;
+  let j: Record<string, unknown>;
+  try {
+    j = JSON.parse(m[0]) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+  const lean = formId ? BATI2_FORM_VOICE_LEAN[formId] : undefined;
+  let best: Bati2VoiceStyle | null = null;
+  let top = -Infinity;
+  for (const st of BATI2_VOICE_STYLES) {
+    const n = Number(j[st]);
+    if (!Number.isFinite(n)) return null;
+    const v = Math.max(1, Math.min(5, n)) + (st === lean ? 0.5 : 0);
+    if (v > top) {
+      top = v;
+      best = st;
+    }
+  }
+  return best;
+}

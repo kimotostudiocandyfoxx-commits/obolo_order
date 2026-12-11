@@ -14,16 +14,16 @@
  * AUDIT_METHOD over the 32 audit sets).
  *   RUNWARE_API_KEY=… npx tsx scripts/bati2-ac-lab.ts   (cwd apps/api)
  */
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { batiFormPromptAc, batiFormPromptV2, decideBatiFormsV2, RunwareGeminiProvider, runwareImageTask, setCostSink, type BatiFormPlanV2, type GeneratedImage } from '@obolo/ai';
-import { BATI2_VOICE_LOOK_PROMPT, bati2StyleOf, type Bati2Season, type BatiFamiliar } from '@obolo/shared';
+import { BATI2_VOICE_LOOK_PROMPT, BATI2_VOICE_LOOK_PROMPT_V2, bati2StyleOf, bati2StyleOfScores, type Bati2Season, type BatiFamiliar } from '@obolo/shared';
 import sharp from 'sharp';
 import { bati2AcStyle, bati2Plans, bati2Prompt, bati2PromptAc, bati2Style } from '../src/look/bati2';
 import { KEY_WORDS, KEYS, type KeyName } from '../src/media/keying';
 
 const ROOT = resolve(__dirname, '../../..');
-const MODE = process.env.LAB_MODE === 'audit' ? 'audit' : 'lab';
+const MODE = process.env.LAB_MODE === 'audit' || process.env.LAB_MODE === 'classify' ? 'audit' : 'lab';
 const OUT = resolve(ROOT, MODE === 'audit' ? 'design/style-ac/bati2-audit' : 'design/style-ac/bati2-lab');
 const KEY = process.env.RUNWARE_API_KEY!;
 const GREEN = 'pure chroma-key green (#00FF00)'; // apps/api/src/media/keying.ts KEY_WORDS.green
@@ -207,8 +207,34 @@ const editPrompt = (s: TraitSet) => {
 const restylePrompt = (s: TraitSet) =>
   `Repaint the creature of the FIRST reference picture exactly (same design, colours, accessories, pose and framing) in the painting style of the other reference pictures: painterly animated feature film look, thick visible brush strokes and canvas texture, a soft rim light, not flat anime cel shading, not 3D. Never copy scenery, buildings, people or other creatures from the style pictures. One character only, no text. Background: completely flat ${KEY_WORDS[keyOf(s)]}.`;
 
+/**
+ * LAB_MODE=classify: the voice question of round 2 (scores + the form's lean) asked again of the 32 audit pictures
+ * already painted (design/style-ac/bati2-audit/<method>-aNN.png), three times each to see how steady it is → classify.json
+ */
+async function classify() {
+  const llm = new RunwareGeminiProvider(KEY);
+  const res = JSON.parse(await readFile(resolve(OUT, 'results.json'), 'utf8')) as {
+    results: { set?: string; method?: string; plan?: string; season?: string; seed?: string; voice?: string; summary?: boolean }[];
+  };
+  const rows = await Promise.all(
+    res.results
+      .filter((r) => !r.summary && r.set)
+      .map(async (r) => {
+        const png = await readFile(resolve(OUT, `${r.method}-${r.set}.png`)).catch(() => readFile(resolve(OUT, `${r.method}-${r.set}.jpg`)));
+        const tries = await Promise.all([0, 1, 2].map(() => llm.perceive({ mime: 'image/png', data: png }, BATI2_VOICE_LOOK_PROMPT_V2).catch((e) => `ERR ${String(e)}`)));
+        const picks = tries.map((t) => bati2StyleOfScores(t, r.plan));
+        const row = { set: r.set, seed: r.seed, season: r.season, plan: r.plan, round1: r.voice, round2: picks, answers: tries.map((t) => t.slice(0, 80)) };
+        console.log(JSON.stringify(row));
+        return row;
+      }),
+  );
+  await writeFile(resolve(OUT, 'classify.json'), JSON.stringify({ spentUsd: spent, rows }, null, 2));
+  console.log(`spent ≈ $${spent.toFixed(3)}`);
+}
+
 async function main() {
   if (!KEY) throw new Error('RUNWARE_API_KEY is needed');
+  if (process.env.LAB_MODE === 'classify') return classify();
   await mkdir(OUT, { recursive: true });
   const llm = new RunwareGeminiProvider(KEY);
   const ac = await bati2AcStyle();
