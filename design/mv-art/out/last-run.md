@@ -1,6 +1,44 @@
-# UI art — 2026-12-11T15:09:00.952Z
+# UI art — 2026-12-11T15:20:46.470Z
 
-openai:gpt-image@2.5-sunburst / 2枚 / 約18円
+openai:gpt-image@2.5-sunburst / 40枚 / 約763円
 
-- ✅ mikiemv/ac/raw/p1-03-gap-g3
-- ✅ mikiemv/ac/raw/p1-03-three
+- ✅ mikiemv/ac/raw/c6-3girls
+- ✅ mikiemv/ac/raw/c6-mikie-turn
+- ✅ mikiemv/ac/raw/c6-r08-mikie-backcu
+- ✅ mikiemv/ac/raw/c6-sit-side
+- ✅ mikiemv/ac/raw/intro-a
+- ✅ mikiemv/ac/raw/intro-b
+- ✅ mikiemv/ac/raw/intro-c
+- ✅ mikiemv/ac/raw/p1-00-living
+- ✅ mikiemv/ac/raw/p1-00-smoke
+- ✅ mikiemv/ac/raw/p1-01-wake
+- ✅ mikiemv/ac/raw/p1-04-follow
+- ✅ mikiemv/ac/raw/p1-04-mayo-c2
+- ✅ mikiemv/ac/raw/p1-04-soy-c1
+- ✅ mikiemv/ac/raw/p1-05-02-door
+- ✅ mikiemv/ac/raw/p1-05-04-sit-f
+- ✅ mikiemv/ac/raw/p1-05-05-souta-talk
+- ✅ mikiemv/ac/raw/p1-05-08-souta-down
+- ✅ mikiemv/ac/raw/p1-05-10-ramen
+- ✅ mikiemv/ac/raw/p1-05-11-souta-grin
+- ✅ mikiemv/ac/raw/p1-05-12-mikie-front-f
+- ✅ mikiemv/ac/raw/p1-05-r09-point-b
+- ✅ mikiemv/ac/raw/p1-05-r10-sky
+- ✅ mikiemv/ac/raw/p1-06-oishii-w
+- ✅ mikiemv/ac/raw/s0-07-sleep
+- ✅ mikiemv/ac/raw/s0-08-phone
+- ✅ mikiemv/ac/raw/s0-09-eyes
+- ✅ mikiemv/ac/raw/s1-d02-gate
+- ✅ mikiemv/ac/raw/s1-d03-shoes
+- ✅ mikiemv/ac/raw/s4-09-boy
+- ✅ mikiemv/ac/raw/s8-09-earpiece
+- ✅ mikiemv/ac/raw/s8-12-mikieclose
+- ❌ mikiemv/ac/raw/c6-r06-yui-cup: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_8477c58d01a049e6a5aae191f796e80b. safety_violation
+- ❌ mikiemv/ac/raw/p1-00-crossing: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_726b8c3ecbe843daa8faaa61c24af798. safety_violation
+- ❌ mikiemv/ac/raw/p1-00-river: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_cbdfbccfdbfc4bb186f1e676b07fd770. safety_violation
+- ❌ mikiemv/ac/raw/p1-00-train: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_572789dc1a054005b7594a138c50b499. safety_violation
+- ❌ mikiemv/ac/raw/p1-05-01-wide: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_eefd19e199a44db09c84aed59e700904. safety_violation
+- ❌ mikiemv/ac/raw/p1-05-09-curry: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_f503492575414d668121dae015edd872. safety_violation
+- ❌ mikiemv/ac/raw/p1-08-bed: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_bffb7e88a7f74934830e1d5bb72ad80e. safety_violation
+- ❌ mikiemv/ac/raw/p1-08-yui-desk: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_741e304c0e3a42eaae63e7f84bb53b78. safety_violation
+- ❌ mikiemv/ac/raw/s1-d19-drill: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_4248a3ff42564008bac26978be3e437c. safety_violation
