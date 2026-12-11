@@ -150,3 +150,44 @@ export function demoBatiRole(u: Me, role: BatiRole): Partial<Me> {
   if (!u.bati) return {};
   return { bati: { ...u.bati, role }, batis: (u.batis ?? []).map((b) => (b.id === u.bati?.id ? { ...b, role } : b)) };
 }
+
+// H1 (半月編 HALF-S001): {bati2} in the demo — the four approved reference pictures stand in for the painted forms
+// (the real ones are painted in their style from the animal said; public/half/bati2-ref-*.webp)
+const BATI2_DEMO_FORMS: Record<'winter' | 'summer', { id: string; name: string; url: string }[]> = {
+  winter: [
+    { id: 'winter-1', name: 'こなゆき', url: '/half/bati2-ref-winter-wolf.webp' },
+    { id: 'winter-2', name: 'ひょうか', url: '/half/bati2-ref-winter-penguin.webp' },
+    { id: 'winter-3', name: 'オーロラ', url: '/half/bati2-ref-winter-wolf.webp' },
+    { id: 'winter-4', name: 'ふゆのよる', url: '/half/bati2-ref-winter-penguin.webp' },
+  ],
+  summer: [
+    { id: 'summer-1', name: 'ひだまり', url: '/half/bati2-ref-summer-cat.webp' },
+    { id: 'summer-2', name: 'なつぞら', url: '/half/bati2-ref-summer-dragon.webp' },
+    { id: 'summer-3', name: 'ほむら', url: '/half/bati2-ref-summer-cat.webp' },
+    { id: 'summer-4', name: 'まつり', url: '/half/bati2-ref-summer-dragon.webp' },
+  ],
+};
+
+/** the egg cracks: {bati2}'s four forms (joins the list; the chat keeps the {bati} in it) */
+export function demoBati2Forms(u: Me, egg: 'winter' | 'summer', animal: string): Partial<Me> {
+  const list = synced(u);
+  const had = list.find((r) => r.half2);
+  if (had?.imageUrl) return {};
+  if (!had && list.length >= BATI_MAX) throw new ApiError(409, 'BATI_FULL', '相方は、3体まで');
+  const { summary } = born(animal, egg === 'winter' ? 'moon' : 'sun', 1, list.map((r) => r.personality));
+  const rec: BatiSummary = { ...(had ?? summary), active: false, self: '僕', half2: egg, half2Forms: BATI2_DEMO_FORMS[egg].map((f) => ({ ...f, name: `${f.name}の${animal}`.slice(0, 16) })) };
+  return { batis: had ? list.map((r) => (r.id === had.id ? rec : r)) : [...list, rec] };
+}
+export function demoBati2Pick(u: Me, form: string): Partial<Me> {
+  const list = synced(u);
+  const r = list.find((x) => x.half2);
+  const f = r?.half2Forms?.find((x) => x.id === form);
+  if (!r || !f) throw new ApiError(404, 'NOT_FOUND', 'No such form');
+  return { batis: list.map((x) => (x.id === r.id ? { ...x, imageUrl: f.url, half2Forms: undefined, card: { ...x.card, imageUrl: f.url } } : x)) };
+}
+export function demoBati2Name(u: Me, name: string): Partial<Me> {
+  const list = synced(u);
+  const r = list.find((x) => x.half2);
+  if (!r?.imageUrl) throw new ApiError(409, 'NOT_BORN', 'Not hatched yet');
+  return { batis: list.map((x) => (x.id === r.id ? { ...x, name: name.trim(), card: { ...x.card, name: name.trim() } } : x)) };
+}

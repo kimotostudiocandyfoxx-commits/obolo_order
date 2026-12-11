@@ -2,6 +2,7 @@
 
 import { Suspense } from 'react';
 import { MoonHome } from '@/components/atelier/MoonHome';
+import { HalfBirthStory } from '@/components/half/HalfBirthStory';
 import { RequireAuth } from '@/components/RequireAuth';
 
 /**
@@ -14,6 +15,8 @@ export default function MoonPage() {
     <RequireAuth>
       <Suspense>
         <MoonHome />
+        {/* H1 (半月編 HALF-S001): {bati2}'s birth, once, the day after joining */}
+        <HalfBirthStory />
       </Suspense>
     </RequireAuth>
   );

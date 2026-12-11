@@ -5,6 +5,7 @@ import { BatiChat } from './BatiChat';
 import { MikieDrillMv } from '@/components/lap2/MikieDrillMv';
 import { loadMvSong, MvPlayer } from '@/components/story/MvPlayer';
 import { FastForward } from '@/components/story/FastForward';
+import { HalfGameCraft } from '@/components/half/HalfGameCraft';
 import { MVS, mvImage, type MvId } from '@/lib/onboarding/mv';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hasMotion, isCutStill, MONBAN_HEARD_STILLS, motionUrl, OBOLON_HEARD_STILLS, spriteUrl, STILL_MOUTH, stillMouthUrl, stillShows, stillUrl, type MotionId } from '@/lib/onboarding/media';
@@ -15,6 +16,7 @@ import { DualVideo, LOOP_XFADE, type LoopMode } from '@/lib/onboarding/dualVideo
 import { HALF_MAGIC_JA, HALF_MAGICS, hasKanji, nameCharsOk, nameWithReadingOk, neoForm, talkPlain } from '@obolo/shared';
 import { eggSvg } from '@/lib/look';
 import { EggStep, HatchStep, type HatchResult } from './BatiSteps';
+import { Bati2Birth } from '@/components/half/Bati2Birth';
 import { EclipsePay, type OrderApi } from './EclipsePay';
 import { LookMaker, type LookApi } from './LookMaker';
 import { LookStepsPanel } from '@/components/look/LookSteps';
@@ -561,6 +563,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     batiFaces: answers.batiImage && answers.batiImage !== vars.batiImage ? undefined : vars.batiFaces,
     batiTalk: answers.batiImage && answers.batiImage !== vars.batiImage ? undefined : vars.batiTalk,
     batiFood: answers.food ?? vars.batiFood,
+    // H1 (半月編 HALF-S001): {bati2} as it is born here (its egg = its tone), and the animal said
+    bati2: answers.bati2Name ?? vars.bati2,
+    bati2Image: answers.bati2Image ?? vars.bati2Image,
+    bati2Tone: answers.half_egg === 'winter' || answers.half_egg === 'summer' ? answers.half_egg : vars.bati2Tone,
+    animal: answers.animal ?? vars.animal,
     look: answers.look ?? vars.look,
     age: answers.age ?? vars.age,
   };
@@ -576,7 +583,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const stampList = [...new Set([...(stamps ?? []), ...Object.keys(answers).flatMap((k) => (k.startsWith('stamp.') ? [k.slice(6) as StampId] : []))])];
   /** '@bati' / '@egg' / '@me' sprites are the visitor's own pictures ('@bati-weak': out of mana). */
   const spriteSrc = (n: string) =>
-    !n ? null : n === '@bati' ? (expressions['@bati'] && v.batiFaces?.[expressions['@bati']]) || v.batiImage : n === '@bati-weak' ? v.batiImage : n === '@egg' ? eggSvg(v.batiFood ?? '') : n === '@me' ? v.look : n === '@inviter' ? v.inviterLook || spriteUrl('av-pen_lady') : spriteUrl(n);
+    !n ? null : n === '@bati2' ? v.bati2Image ?? null : n === '@bati' ? (expressions['@bati'] && v.batiFaces?.[expressions['@bati']]) || v.batiImage : n === '@bati-weak' ? v.batiImage : n === '@egg' ? eggSvg(v.batiFood ?? '') : n === '@me' ? v.look : n === '@inviter' ? v.inviterLook || spriteUrl('av-pen_lady') : spriteUrl(n);
   /** a shot's dynamic layers (lib/onboarding/shots.ts): '@me-back' is the visitor's look from behind (GET /me lookBack), else the talk's stand-in back */
   // client 2026-12-03: always the member's own back (their look's back view, else their own look as a silhouette) — never the stand-in's
   // '@inviter-back': theirs the same way (none when nobody invited: the layer is left out)
@@ -675,6 +682,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         else if (s.t === 'fast') {
           setSprite(null);
           clearLog();
+          setI(n);
+          return;
+        }
+        // 半月編 H5 (HALF-S008 / S009): the 中級 game / craft made and played over the talk (HalfGameCraft below), then on
+        else if (s.t === 'halfwork') {
           setI(n);
           return;
         }
@@ -1208,6 +1220,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const cinemaSprite = (who: Speaker): string | null => {
     if (talkId(who) === 'KIMORIN') return lookBefore(i - 1) ?? (kimorinRobe ? 'kimorin-sun' : 'kimorin-i');
     if (who === 'バティ') return spriteSrc('@bati') ? '@bati' : null;
+    if (who === 'バティ2') return spriteSrc('@bati2') ? '@bati2' : null;
     return defaultSprite(who);
   };
   /** the motion playing behind step k (none once a still, a black or a film replaced it) */
@@ -1662,7 +1675,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     test: atelierTest,
     speaker: (who) => ({
       name: speakerName(who as Speaker, v),
-      avatar: who === 'バティ' ? v.batiImage : ((who === 'KIMORIN' && kimorinAvatar) || AVATARS[who as Speaker])?.src,
+      avatar: who === 'バティ' ? v.batiImage : who === 'バティ2' ? v.bati2Image : ((who === 'KIMORIN' && kimorinAvatar) || AVATARS[who as Speaker])?.src,
     }),
     // Bluena is handed over on the morning of day 3 (D04-S002); a later day's answers stand for it when the flag was lost
     bluena: stateRef.current.answers.f_d04_bluena === 'true' || v.story?.['d3.f_d04_bluena'] === 'true' || Object.keys(v.story ?? {}).some((k) => /^d[4-9]\./.test(k)),
@@ -1689,7 +1702,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
 
   const interactiveTap = step && (step.t === 'caption' || step.t === 'say' || step.t === 'letter' || step.t === 'notice' || step.t === 'arrive');
   const chatOn = !!(started && log.length > 0 && step && (chatLine(step, '') || ['action', 'choice', 'name', 'batiname', 'neoname', 'eggvoice'].includes(step.t) || (step.t === 'wait' && step.keepChat)));
-  const chatEntries = log.map((e): ChatEntry => (e.kind === 'them' ? { ...e, name: speakerName(e.who, v), text: sayText(e.who, e.text, v), avatar: e.who === 'バティ' && v.batiImage ? { src: v.batiImage } : (e.who === 'KIMORIN' && kimorinAvatar) || AVATARS[e.who] } : { ...e, text: fill(e.text, v) }));
+  const chatEntries = log.map((e): ChatEntry => (e.kind === 'them' ? { ...e, name: speakerName(e.who, v), text: sayText(e.who, e.text, v), avatar: e.who === 'バティ' && v.batiImage ? { src: v.batiImage } : e.who === 'バティ2' && v.bati2Image ? { src: v.bati2Image } : (e.who === 'KIMORIN' && kimorinAvatar) || AVATARS[e.who] } : { ...e, text: fill(e.text, v) }));
   if (chatOn && step) lastChat.current = { entries: chatEntries, bottom: chatBottom(step) };
   useEffect(() => {
     if (chatWas.current && !chatOn) {
@@ -1811,13 +1824,15 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const lineMode = linesOf(sceneNow, stage, subsFlag);
   /** the 'bowl' step's making, drawn at the water bowl (BowlKororin) or in {bati}'s chat (StoryBatiChat, M-R395) */
   const bowlProps = (b: Extract<Step, { t: 'bowl' }>): BowlMakingProps => {
-    const line = (w: BowlSay) => (w === 'retry' ? b.retry : w === 'sing' ? b.sing : w === 'made' ? b.made : b.flown[w]);
+    const line = (w: BowlSay) => (w === 'retry' ? b.retry : w === 'sing' ? b.sing : w === 'praise' ? (b.praise ?? b.made) : w === 'made' ? b.made : b.flown[w]);
     const face = (who: Speaker) => (who === 'バティ' ? (v.batiFaces?.smile ?? v.batiImage) : spriteUrl(who === 'OBOLON' ? 'obolon' : 'kimorin-sun'));
     return {
       test: atelierTest,
       // M-R386: several dachi chosen (story value f_dachi_count) → OBOLON's 「ダチのもとへ」, else 「{inviter}のもとへ」
       manyDachi: Number(answers.f_dachi_count ?? v.story?.f_dachi_count ?? 0) > 1,
       autoFirst: !!b.autoFirst,
+      praise: !!b.praise,
+      ...(b.example ? { example: sayText('バティ', b.example, v) } : {}),
       ...(b.seed
         ? {
             beforeFirstFly: () =>
@@ -2266,6 +2281,20 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         />
       )}
       {started && step?.t === 'fast' && <FastForward key={i} muted={muted} onDone={() => run(iRef.current + 1)} />}
+      {started && step?.t === 'halfwork' && (
+        <HalfGameCraft
+          key={i}
+          what={step.what}
+          // the words as said when the answer was spoken (VoiceChoice keeps them as `${key}Words`), else the card's label
+          said={[answers[`${step.answers[0]}Words`] || answers[step.answers[0]] || '', answers[`${step.answers[1]}Words`] || answers[step.answers[1]] || '']}
+          vars={v}
+          muted={muted}
+          onDone={(r) => {
+            remember(step.key, r);
+            run(iRef.current + 1);
+          }}
+        />
+      )}
       {started && step?.t === 'saturn' && (
         <SaturnLesson
           bati={v.bati || 'バティ'}
@@ -2390,6 +2419,9 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
               first={step.kind}
               story={atelierStory('make', {
                 lines: step.lines,
+                ...(step.bpm ? { bpm: step.bpm } : {}),
+                // M-R497: the first kororin (day 3) is the radio's left disc — found by its words
+                ...(step.radio4 ? { radio4: { kororinWords: String(v.story?.['d3.kororinWords'] ?? '') || undefined } } : {}),
                 // M-R401: no mana for the yes — {bati}'s line, then on without the work (its flag none, f_mana_out)
                 onShort: (works) => {
                   atelierWorks.current = [...atelierWorks.current, ...works];
@@ -2872,6 +2904,51 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           member={v.story?.f_join_early === 'true'}
           onDone={() => {
             if (step.stamp) remember(`stamp.${step.stamp}`, '1');
+            run(iRef.current + 1);
+          }}
+        />
+      )}
+      {started && step?.t === 'bati2' && (
+        <Bati2Birth
+          key={i}
+          mode={step.mode}
+          animal={stateRef.current.answers.animal ?? ''}
+          egg={stateRef.current.answers.half_egg === 'summer' ? 'summer' : 'winter'}
+          onSaid={(said, animal) => {
+            addLine({ id: `an${iRef.current}`, kind: 'me', text: said });
+            remember('animal', animal);
+          }}
+          onForms={async (animal) => {
+            const egg = stateRef.current.answers.half_egg === 'summer' ? 'summer' : 'winter';
+            const me = await getApi().bati2Forms({ egg, animal });
+            const r = me.batis?.find((b) => b.half2);
+            if (r?.imageUrl && !r.half2Forms?.length) return [{ id: 'born', shape: 'born', name: r.name ?? '', url: r.imageUrl }];
+            return (r?.half2Forms ?? []).map((f) => ({ id: f.id, shape: f.id, name: f.name, url: f.url }));
+          }}
+          onPick={async (id) => {
+            if (id === 'born') return v.bati2Image ?? '';
+            const me = await getApi().bati2Pick(id);
+            return me.batis?.find((b) => b.half2)?.imageUrl ?? '';
+          }}
+          onDone={(url) => {
+            if (url) remember('bati2Image', url);
+            run(iRef.current + 1);
+          }}
+        />
+      )}
+      {started && step?.t === 'bati2name' && (
+        <MessageBar
+          key={i}
+          placeholder={step.placeholder}
+          valid={nameCharsOk}
+          note={(t) => <NameNote value={t} />}
+          onSend={async (n) => {
+            await getApi().bati2Name(n);
+            await getApi()
+              .halfBorn({ egg: stateRef.current.answers.half_egg === 'summer' ? 'summer' : 'winter' })
+              .catch(() => undefined);
+            remember('bati2Name', n);
+            addLine({ id: `n2${i}`, kind: 'me', text: n });
             run(iRef.current + 1);
           }}
         />

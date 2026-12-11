@@ -156,11 +156,21 @@ export interface Api {
   /** 半月編 (story P06, shared/halfMoon.ts): the rank, the 中級 step and the 88-minute clock (server time) */
   half(): Promise<HalfView>;
   halfBorn(body: import('@obolo/shared').HalfBornBody): Promise<HalfView>;
+  /** H1 (半月編 HALF-S001): {bati2}'s egg cracks — four forms of the winter / summer egg × the animal (on Me.batis, half2Forms) */
+  bati2Forms(body: import('@obolo/shared').HalfBati2Body): Promise<Me>;
+  /** H1: the form tapped becomes {bati2} */
+  bati2Pick(form: string): Promise<Me>;
+  /** H1: {bati2}'s name */
+  bati2Name(name: string): Promise<Me>;
   /** a 中級 magic learned (1 = voice … 8 = craft) — the server checks the order and the wait */
   halfLearned(n: number): Promise<HalfView>;
   halfResume(scene: import('@obolo/shared').HalfScene | null): Promise<HalfView>;
   /** the review page: the wait over now (testers only) */
   halfSkipWait(): Promise<HalfView>;
+  /** 半月編 H5 (HALF-S008): the 中級 rhythm game — paid with the yes (HALF_MAKE_MANA.game), made once (again: the same) */
+  halfMakeGame(body: import('@obolo/shared').HalfGameMakeBody): Promise<import('@obolo/shared').HalfGameView>;
+  /** 半月編 H5 (HALF-S009): one item for the shop, cut out — paid with the yes (HALF_MAKE_MANA.craft), made once */
+  halfMakeCraft(body: import('@obolo/shared').HalfCraftMakeBody): Promise<import('@obolo/shared').HalfCraftView>;
   /** 半月編 H2: the 中級 art / movie / cuts / book / one page again — each made once (no 作り直す), charged as usual */
   halfArt(body: import('@obolo/shared').HalfArtBody & { bati2Image?: string | null }): Promise<import('@obolo/shared').HalfArtView>;
   halfMovie(songId: string): Promise<{ mvId: string; job: JobView }>;

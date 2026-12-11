@@ -9,7 +9,8 @@ import type { Work } from '@/components/atelier/work';
  *   video (day 6, D07-S004)  f_d07_mv made / none, f_d07_song d06song (a song as its music) / other / auto, f_d07_style
  *                            misako (MISAKO⭐︎'s spell read with the compass; M-R407, was mikie) / talk / auto, f_d07_link
  *                            all / jupiter / other
- *   radio (day 7, D07V-S003) f_d07v_show made / none, f_d07v_voice voice / text / songonly
+ *   radio (day 7, D07V-S003) f_d07v_show made / none, f_d07v_voice colorin / readname (M-R497's four buttons; before:
+ *                            voice / text / songonly)
  * Nothing made (the chat closed, every try failed): the kind's flag is none and its other flags are left alone.
  */
 export type ReportKind = 'art' | 'song' | 'video' | 'radio';
@@ -48,6 +49,8 @@ export function atelierReport(kind: ReportKind, works: readonly Work[], prior: (
   }
   // radio
   if (!w) return { f_d07v_show: 'none' };
+  // M-R497: the four-button radio says which left disc it played
+  if (w.ref?.radioVoice) return { f_d07v_show: 'made', f_d07v_voice: w.ref.radioVoice };
   const said = !!(w.text?.trim() || w.prompt?.trim());
   const voice = w.voice?.using === 'own' || w.audio ? (said ? 'voice' : 'songonly') : w.text?.trim() ? 'text' : 'songonly';
   return { f_d07v_show: 'made', f_d07v_voice: voice };

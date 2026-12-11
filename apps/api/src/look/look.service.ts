@@ -32,6 +32,9 @@ import { MarsRiderService } from './mars-rider.service';
 import { MercuryShipService } from './mercury-ship.service';
 import type { FigureStore } from './figures';
 import { batiLookLocked, batiLookLockedOf, firstLookKey, LOOK_CONFIRMED_KEY, lookConfirmedOf, lookLocked, lookLockedOf } from './lock';
+import { bati2CardName, bati2Plans, bati2Prompt, bati2Style } from './bati2';
+import { HALF_KEY, readHalfJson } from '../half/half.service';
+import { batiPersonalityFromSeed, type HalfBati2Body } from '@obolo/shared';
 
 /**
  * Generations per OBOLO NEO. The story (2026-10-14) lets the visitor redraw "何度でも", so the screen
@@ -1098,6 +1101,95 @@ export class LookService {
       await this.kv.set(`bati:painting:${userId}`, String(Date.now()), 600);
       await this.queue.enqueue('bati.paint', { userId, origin }, { dedupeKey: `bati-paint-${userId}-${Date.now()}` }).catch(() => undefined);
     }
+    return toMe(nu);
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // H1 (半月編 HALF-S001): {bati2} — the winter / summer egg × the favourite animal. Four forms painted in the approved
+  // references' style (look/bati2.ts), one picked, then named. It joins the member's list (the 2nd / 3rd slot) but does
+  // not come into the chat by its birth (the scene still has {bati} speaking); 〔相方を入れかえる〕 brings it in. Its birth
+  // is not charged, like every grown egg's birth (only the first {bati}'s birth takes mana, chargeBirth).
+
+  /** the egg cracks: the four forms (the same egg and animal asked again: the forms already made) */
+  async half2Forms(userId: string, body: HalfBati2Body, origin: string): Promise<Me> {
+    const u = await this.user(userId);
+    if (!u.orderedAt) throw apiError(HttpStatus.FORBIDDEN, 'ORDER_REQUIRED', 'Obolo Order only');
+    if (readHalfJson(u.onboardingJson?.[HALF_KEY]).born) throw apiError(HttpStatus.CONFLICT, 'HALF_BORN', '{bati2} is born already');
+    const list = batiList(u);
+    const had = list.find((r) => r.half2);
+    if (had?.imageUrl) return toMe(u);
+    if (had?.forms?.length && had.half2?.animal === body.animal && had.half2.season === body.egg) return toMe(u);
+    if (!had && list.length >= BATI_MAX) throw apiError(HttpStatus.CONFLICT, 'BATI_FULL', '相方は、3体まで');
+    await this.clean(body.animal);
+    const style = await bati2Style(body.egg);
+    const plans = bati2Plans(body.egg);
+    const made = await Promise.all(
+      plans.map(async (p, i): Promise<BatiFormView | null> => {
+        for (let k = 0; k < 2; k++) {
+          try {
+            const img = await this.birth.generate(bati2Prompt(body.animal, body.egg, p, KEY_WORDS.green), i + plans.length * k, [style]);
+            const cut = await this.cutOrNothing(img, 768, 'green', `bati2 form ${p.id} of ${userId}`);
+            if (!cut.png) throw new Error(`cut-out failed (${cut.record})`);
+            const m = await this.media.storeImage(userId, 'bati', 'image/png', cut.png, origin);
+            return { id: p.id, shape: p.id, name: bati2CardName(body.animal, p), url: m.url };
+          } catch (e) {
+            this.log.warn(`bati2 form ${p.id} failed (try ${k + 1}): ${String(e)}`);
+          }
+        }
+        return null;
+      }),
+    );
+    const forms = made.filter((f): f is BatiFormView => !!f);
+    if (!forms.length) throw apiError(HttpStatus.BAD_GATEWAY, 'BATI2_FAILED', 'うまく生まれなかった……もういちど');
+    const personality = batiPersonalityFromSeed(body.animal);
+    const rec: BatiRecord = {
+      ...(had ?? {
+        id: randomUUID(),
+        name: null,
+        imageUrl: null,
+        bornImageUrl: null,
+        createdAt: new Date().toISOString(),
+        role: 'any' as const,
+      }),
+      egg: body.egg === 'winter' ? 'moon' : 'sun',
+      seed: body.animal,
+      seedKind: 'word',
+      personality,
+      self: '僕',
+      call: '{neo}',
+      catchphrase: '',
+      trait: body.egg === 'winter' ? 'クール' : 'あつい',
+      intro: '',
+      half2: { season: body.egg, animal: body.animal },
+      forms,
+    };
+    const next = had ? list.map((r) => (r.id === had.id ? rec : r)) : [...list, rec];
+    const [nu] = await this.db.write.update(users).set({ batisJson: next, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
+    return toMe(nu);
+  }
+
+  /** the form tapped becomes {bati2} (a later {bati}'s birth: not charged) */
+  async half2Pick(userId: string, formId: string): Promise<Me> {
+    const u = await this.user(userId);
+    const list = batiList(u);
+    const r = list.find((x) => x.half2);
+    if (r?.imageUrl && !r.forms?.length) return toMe(u);
+    const f = r?.forms?.find((x) => x.id === formId);
+    if (!r || !f) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'No such form');
+    const next = list.map((x) => (x.id === r.id ? { ...x, imageUrl: f.url, bornImageUrl: f.url, forms: undefined, form: { shape: f.shape, name: f.name } } : x));
+    const [nu] = await this.db.write.update(users).set({ batisJson: next, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
+    return toMe(nu);
+  }
+
+  /** {bati2}'s name (changed later like any {bati}'s) */
+  async half2Name(userId: string, name: string): Promise<Me> {
+    const u = await this.user(userId);
+    const list = batiList(u);
+    const r = list.find((x) => x.half2);
+    if (!r?.imageUrl) throw apiError(HttpStatus.CONFLICT, 'NOT_BORN', 'Not hatched yet');
+    await this.clean(name);
+    const next = list.map((x) => (x.id === r.id ? { ...x, name: name.trim() } : x));
+    const [nu] = await this.db.write.update(users).set({ batisJson: next, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
     return toMe(nu);
   }
 

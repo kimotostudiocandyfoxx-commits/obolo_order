@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Inject, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { timingSafeEqual } from 'node:crypto';
-import { BatiForgetBody, BatiMemoryBody, BatiRoleBody, BatiEggBody, BatiIdBody, BatiPickBody, BatiNameBody, BatiNewHatchBody, BatiSpeechBody, BatiRestyleBody, BatiRestyleChooseBody, ChooseLookBody, LookBaseBody, LookGachaBody, LookRestoreBody, LookStepBody, LookWhoBody, ChoosePuniPicBody, NeoLookBody, PuniPicBody, RefineLookBody, StickerArtBody } from '@obolo/shared';
+import { HalfBati2Body, HalfBati2NameBody, HalfBati2PickBody, BatiForgetBody, BatiMemoryBody, BatiRoleBody, BatiEggBody, BatiIdBody, BatiPickBody, BatiNameBody, BatiNewHatchBody, BatiSpeechBody, BatiRestyleBody, BatiRestyleChooseBody, ChooseLookBody, LookBaseBody, LookGachaBody, LookRestoreBody, LookStepBody, LookWhoBody, ChoosePuniPicBody, NeoLookBody, PuniPicBody, RefineLookBody, StickerArtBody } from '@obolo/shared';
 import type { Request, Response } from 'express';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { rateLimit } from '../common/rate-limit';
@@ -288,6 +288,28 @@ export class LookController {
   @HttpCode(200)
   speech(@UserId() userId: string, @Body() body: unknown) {
     return this.look.batiSpeech(userId, parseBody(BatiSpeechBody, body));
+  }
+
+  /** H1 (半月編 HALF-S001): {bati2}'s egg cracks — the four forms of the winter / summer egg × the animal */
+  @Post('bati/half')
+  @HttpCode(200)
+  async half2(@UserId() userId: string, @Body() body: unknown, @Req() req: Request) {
+    await rateLimit(this.kv, `hatch:${userId}`, 4, 60);
+    return this.look.half2Forms(userId, parseBody(HalfBati2Body, body), origin(req));
+  }
+
+  /** H1: the form tapped becomes {bati2} */
+  @Post('bati/half/pick')
+  @HttpCode(200)
+  half2Pick(@UserId() userId: string, @Body() body: unknown) {
+    return this.look.half2Pick(userId, parseBody(HalfBati2PickBody, body).form);
+  }
+
+  /** H1: {bati2}'s name */
+  @Post('bati/half/name')
+  @HttpCode(200)
+  half2Name(@UserId() userId: string, @Body() body: unknown) {
+    return this.look.half2Name(userId, parseBody(HalfBati2NameBody, body).name);
   }
 
   /** M-R218: the grown egg hatches in the Moon temple (refused before it is ready / once three are born) */

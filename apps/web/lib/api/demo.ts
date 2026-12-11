@@ -248,7 +248,7 @@ const DEMO_PHRASES: Record<string, string> = {
 };
 import { autoRecordColour, DAY2_COLOUR_KEY } from '@obolo/shared';
 import { asksForPicture } from '@obolo/shared';
-import { demoEggOf, demoBatiEgg, demoBatiForms, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
+import { demoBati2Forms, demoBati2Name, demoBati2Pick, demoEggOf, demoBatiEgg, demoBatiForms, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
 import { demoBati, demoFromReference, demoNeoLooks, demoRefine, demoStickerArt } from '@/lib/look';
 import { castLook } from '@/lib/talk/demoLooks';
 import { groupIdOf, groupThreadId, isGroupThread } from '@/lib/dachi/groupThread';
@@ -1112,6 +1112,16 @@ export class DemoApi implements Api {
   async half() {
     return this.halfView();
   }
+  async bati2Forms(body: { egg: 'winter' | 'summer'; animal: string }) {
+    await sleep(3000); // the real one paints ≈30 s
+    return this.patchMe((u) => demoBati2Forms(u, body.egg, body.animal));
+  }
+  async bati2Pick(form: string) {
+    return this.patchMe((u) => demoBati2Pick(u, form));
+  }
+  async bati2Name(name: string) {
+    return this.patchMe((u) => demoBati2Name(u, name));
+  }
   async halfBorn(body: { egg: 'winter' | 'summer' }) {
     if (!this.halfRow.born) this.halfRow = { ...this.halfRow, born: true, egg: body.egg };
     return this.halfView();
@@ -1131,6 +1141,23 @@ export class DemoApi implements Api {
   async halfSkipWait() {
     this.halfRow = { ...this.halfRow, halfNextAt: null };
     return this.halfView();
+  }
+  // 半月編 H5: the demo's 中級 game and craft (made once; no mana here, nothing painted)
+  private halfGame: import('@obolo/shared').HalfGameView | null = null;
+  private halfCraft: import('@obolo/shared').HalfCraftView | null = null;
+  async halfMakeGame(body: import('@obolo/shared').HalfGameMakeBody) {
+    await sleep(900);
+    if (this.halfGame) return { ...this.halfGame, again: true };
+    const colors = { forest: { bg: '#10261a', accent: '#9be37a', good: '#fff2a8' }, sea: { bg: '#061a33', accent: '#5ad1ff', good: '#c8f7ff' }, sky: { bg: '#2a5ea8', accent: '#ffffff', good: '#ffe58a' }, space: { bg: '#0b0a24', accent: '#c7a6ff', good: '#fff1b0' } }[body.world];
+    this.halfGame = { gameId: 'demo-half-game', title: 'ほしのリズム', howTo: '線に来たら、タップ', world: body.world, mode: body.mode, colors, again: false };
+    return this.halfGame;
+  }
+  async halfMakeCraft(body: import('@obolo/shared').HalfCraftMakeBody) {
+    await sleep(1200);
+    if (this.halfCraft) return { ...this.halfCraft, again: true };
+    const what = body.said.trim() || 'ランプ';
+    this.halfCraft = { goodsId: 'demo-half-goods', title: (body.animal ? `${body.animal}の${what}` : what).slice(0, 24), url: '/half/gem-full.webp', again: false };
+    return this.halfCraft;
   }
   // 半月編 H2: the demo paints nothing — story stills stand in (the MV studio needs the server: a still-only MV)
   private halfMv(changed: number[] = []): MvProjectView {

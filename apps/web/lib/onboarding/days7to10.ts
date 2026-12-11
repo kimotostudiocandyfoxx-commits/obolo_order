@@ -29,8 +29,9 @@ const secondOn = (mine: string, kind: string): Step[] => {
  * says OBOLON's 「説明するより、見た方が早い。」 and 「よし、ロケットに乗れ。」 with him, word for word (OBOLON・KIMORIN, a
  * joint line). On Venus he dubs the three gorillas the same way (ボスG・KIMORIN …); the first radio station is ボスGたち's
  * own (M-R437; MIKIE⭐︎DRILL's show and her lines are gone). {bati}'s chat: the ラジオ魔法 (OBOLON's one line + the caption),
- * the DJ booth comes down (the atelier's radio card opens the Moon DJ booth: components/dj/MoonDjBooth) — the song's intro
- * by mic, the song with the pads, the 錬成陣. No mana for radio; 〔作り直す〕 once (M-R469).
+ * the DJ booth comes down — M-R497: the four buttons (components/story/StoryRadio4): 録音開始, the left disc (the first
+ * Saturn kororin), the right disc (the Mercury song), 録音停止 (the 錬成陣 draws itself). No mana; no remake on the first
+ * trip (M-R498).
  */
 export const DAY7_LIGHT: Step[] = [
   // D07V-S001 月の朝／ラジオ雲
@@ -112,15 +113,18 @@ export const DAY7_LIGHT: Step[] = [
   {
     t: 'atelier',
     autoFirst: true,
-    // 曲の紹介（マイクでひとこと／〔曲名だけ読んでもらう〕）→ 曲（好きな所でパッド）→ 錬成陣 → 番組のカード〔このまま〕〔作り直す（1回だけ）〕
+    // M-R497（依頼主 2026-12-11）：4ステップ — 録音開始 → 左のディスク＝土星で作った{name}のはじめてのコロリン（ない人は
+    // {bati}が「次の曲は、〇〇です！」と読む）→ 右のディスク＝水星の曲 → 録音停止（小さな錬成陣が、ひとりでに描かれる）→
+    // 番組のカード（M-R498：最初の旅は作り直しなし）。曲紹介のマイクはなし。パッドは曲の間だけ光る（components/story/StoryRadio4）
     kind: 'radio',
+    radio4: true,
     lines: [
-      { t: 'say', who: 'バティ', text: 'じゃあ、まず、曲の紹介！　マイクを押して、ひとこと、しゃべって！' },
-      { t: 'say', who: 'バティ', text: '思いつかなかったら、『次の曲は、〇〇です。』だけでも、ばっちりだよ！' },
-      { t: 'say', who: 'バティ', text: 'いいね！　じゃあ、曲、いくよ！　好きな所で、パッドを押してみて！' },
-      { t: 'say', who: 'バティ', text: '曲紹介は、ここに残しておくね！' }, // 〔やめる〕：曲紹介のあとに戻る
+      { t: 'say', who: 'バティ', text: '{name}の番組、ボタン4つで、できちゃうよ！' },
+      { t: 'say', who: 'バティ', text: 'まず、右上の、録音開始！' },
+      { t: 'say', who: 'バティ', text: '左のディスクを、再生！' },
+      { t: 'say', who: 'バティ', text: 'つぎ、右のディスクを、再生！' },
+      { t: 'say', who: 'バティ', text: '最後に、録音停止！' },
       { t: 'say', who: 'バティ', text: '〈スペル〉——ここに、こえを。' },
-      { t: 'say', who: 'バティ', text: 'もう一回、いこう！' }, // 〔作り直す〕：曲紹介からやり直す
       { t: 'say', who: 'バティ', text: '電波が、ちょっと乱れちゃった……。もう1回やる？' },
     ],
   },
@@ -137,7 +141,7 @@ export const DAY7_LIGHT: Step[] = [
 
   // D07V-S004 大広間で締める
   ...toHall('D07V-S004'),
-  // 曲名だけ読んでもらった人（f_d07v_voice = readname；前の songonly / text も同じ）／声で話した人
+  // M-R497：コロリンがない人（f_d07v_voice = readname；前の songonly / text も同じ）／コロリンの人（colorin；前の voice も同じ）
   { t: 'branch', key: 'f_d07v_voice', cases: { readname: 'd7v-plain', songonly: 'd7v-plain', text: 'd7v-plain' }, otherwise: 'd7v-voice' },
   { t: 'label', id: 'd7v-voice' },
   say('KIMORIN', '{name}さんの番組、聴きました。……いい声ですね。私の、次くらいに。'),
@@ -149,7 +153,6 @@ export const DAY7_LIGHT: Step[] = [
   { t: 'label', id: 'd7v-close' },
   say('KIMORIN', '私は、まだ、番組の名前しか、決まっていません。『天才の時間』です。'),
   say('OBOLON', '、、、明日は、冥王星だ。いちばん遠くて、暗い星だ。'),
-  say('KIMORIN', '……暗い星。……懐中電灯を、持っていきます。'),
   set('f_d07v_done'),
   ...countdown, // 〔待ちきれない〕で飛ばせる（M-R418）
 ];

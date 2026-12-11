@@ -76,8 +76,13 @@ describe('R13: the spell → the edit plan (pictures that move)', () => {
 
 // --- the user path never calls a video-generation model -------------------------------------------------------------
 
-/** names of video-generation models / endpoints (text or image to video) */
-const VIDEO_MODEL = /videoInference|seedance|\bveo[-_ ]?\d|\bkling\b|image[-_ ]?to[-_ ]?video|text[-_ ]?to[-_ ]?video|img2vid|\bi2v\b|\bt2v\b|runwayml|gen-?3|dream ?machine|hailuo|wan-?2\.\d|ltx-?video|stable[-_ ]video|hunyuan[-_ ]?video|cogvideo|animatediff|\bsora\b/i;
+/**
+ * names of video-generation models / endpoints (text or image to video). Sora only as a model id (sora-2, openai:sora,
+ * 'sora': SORA_MODEL) — lowercase and case-sensitive for it, so a person's or a voice's name 「Sora」 (the 半月編 {bati2} voice
+ * candidates) is not taken for the video model
+ */
+const VIDEO_MODEL = /videoInference|seedance|\bveo[-_ ]?\d|\bkling\b|image[-_ ]?to[-_ ]?video|text[-_ ]?to[-_ ]?video|img2vid|\bi2v\b|\bt2v\b|runwayml|gen-?3|dream ?machine|hailuo|wan-?2\.\d|ltx-?video|stable[-_ ]video|hunyuan[-_ ]?video|cogvideo|animatediff/i;
+const SORA_MODEL = /\bsora[-_ ]?\d|\bsora@|[:/]sora\b|['"]sora['"]/;
 /** a comment line (a note that some story film was made by hand with a tool is not a call) */
 const COMMENT = /^\s*(\/\/|\*|\/\*)/;
 async function sources(dir: string): Promise<string[]> {
@@ -95,7 +100,7 @@ describe('R13: no video-generation model in the user path', () => {
   it('nothing the API or the app runs names one (dev-only art scripts under scripts/ are not deployed)', async () => {
     const roots = ['src', '../web/lib', '../web/components', '../web/app', '../../packages/shared/src', '../../packages/ai/src'];
     const hits: string[] = [];
-    for (const r of roots) for (const f of await sources(join(__dirname, '..', '..', r))) for (const [i, l] of (await readFile(f, 'utf8')).split('\n').entries()) if (VIDEO_MODEL.test(l) && !COMMENT.test(l)) hits.push(`${f}:${i + 1}: ${l.trim().slice(0, 120)}`);
+    for (const r of roots) for (const f of await sources(join(__dirname, '..', '..', r))) for (const [i, l] of (await readFile(f, 'utf8')).split('\n').entries()) if ((VIDEO_MODEL.test(l) || SORA_MODEL.test(l)) && !COMMENT.test(l)) hits.push(`${f}:${i + 1}: ${l.trim().slice(0, 120)}`);
     expect(hits).toEqual([]);
   }, 60_000); // it reads every source file of the API and the app: slow on a busy machine
 

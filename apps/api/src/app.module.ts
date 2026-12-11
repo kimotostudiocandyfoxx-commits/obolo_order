@@ -69,6 +69,8 @@ import { CraftController } from './craft/craft.controller';
 import { GameService } from './craft/game.service';
 import { GoodsService } from './craft/goods.service';
 import { NovelService } from './craft/novel.service';
+import { HalfWorkController } from './craft/half-work.controller';
+import { HalfWorkService } from './craft/half-work.service';
 import { StoryFirstController } from './craft/story-first.controller';
 import { StoryFirstService } from './craft/story-first.service';
 import { CastChoicesController, CastChoicesService } from './planets/cast-choices.service';
@@ -209,6 +211,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     RepaintR75Controller,
     CraftController,
     StoryFirstController,
+    HalfWorkController,
     CastChoicesController,
     LinksController,
     ManaPricesController,
@@ -222,6 +225,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     HalfService,
     HalfMakeService,
     HalfSoundService,
+    HalfWorkService,
     HalfNotifyService,
     TesterService,
     LedgerService,

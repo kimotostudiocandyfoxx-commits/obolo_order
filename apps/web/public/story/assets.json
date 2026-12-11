@@ -1,5 +1,5 @@
 {
- "made": "2026-12-10T08:44:07.755Z",
+ "made": "2026-12-11T02:40:55.167Z",
  "sheets": {
   "cast": 0,
   "places": 0
@@ -114,153 +114,9 @@
    "sheet": null
   },
   {
-   "name": "①",
-   "id": "c-1rlm0u7",
-   "uses": 1,
-   "aliases": [],
-   "status": "needs-sheet",
-   "sprite": null,
-   "client": [],
-   "candidates": [],
-   "pick": null,
-   "sheet": null
-  },
-  {
-   "name": "②",
-   "id": "c-1rbmf58",
-   "uses": 1,
-   "aliases": [],
-   "status": "needs-sheet",
-   "sprite": null,
-   "client": [],
-   "candidates": [],
-   "pick": null,
-   "sheet": null
-  },
-  {
-   "name": "③",
-   "id": "c-1s5l885",
-   "uses": 1,
-   "aliases": [],
-   "status": "needs-sheet",
-   "sprite": null,
-   "client": [],
-   "candidates": [],
-   "pick": null,
-   "sheet": null
-  },
-  {
-   "name": "④",
-   "id": "c-1rvlmj6",
-   "uses": 1,
-   "aliases": [],
-   "status": "needs-sheet",
-   "sprite": null,
-   "client": [],
-   "candidates": [],
-   "pick": null,
-   "sheet": null
-  },
-  {
-   "name": "⑤",
-   "id": "c-1qhnm2b",
-   "uses": 1,
-   "aliases": [],
-   "status": "needs-sheet",
-   "sprite": null,
-   "client": [],
-   "candidates": [],
-   "pick": null,
-   "sheet": null
-  },
-  {
-   "name": "⑥",
-   "id": "c-1q7o0dc",
-   "uses": 1,
-   "aliases": [],
-   "status": "needs-sheet",
-   "sprite": null,
-   "client": [],
-   "candidates": [],
-   "pick": null,
-   "sheet": null
-  },
-  {
-   "name": "⑦",
-   "id": "c-1r1mtg9",
-   "uses": 1,
-   "aliases": [],
-   "status": "needs-sheet",
-   "sprite": null,
-   "client": [],
-   "candidates": [],
-   "pick": null,
-   "sheet": null
-  },
-  {
-   "name": "⑧",
-   "id": "c-1qrn7ra",
-   "uses": 1,
-   "aliases": [],
-   "status": "needs-sheet",
-   "sprite": null,
-   "client": [],
-   "candidates": [],
-   "pick": null,
-   "sheet": null
-  },
-  {
-   "name": "⑨",
-   "id": "c-1ttiudz",
-   "uses": 1,
-   "aliases": [],
-   "status": "needs-sheet",
-   "sprite": null,
-   "client": [],
-   "candidates": [],
-   "pick": null,
-   "sheet": null
-  },
-  {
-   "name": "⑩",
-   "id": "c-1tjj8p0",
-   "uses": 1,
-   "aliases": [],
-   "status": "needs-sheet",
-   "sprite": null,
-   "client": [],
-   "candidates": [],
-   "pick": null,
-   "sheet": null
-  },
-  {
-   "name": "⑪",
-   "id": "c-1udi1rx",
-   "uses": 1,
-   "aliases": [],
-   "status": "needs-sheet",
-   "sprite": null,
-   "client": [],
-   "candidates": [],
-   "pick": null,
-   "sheet": null
-  },
-  {
-   "name": "⑫",
-   "id": "c-1u3ig2y",
-   "uses": 1,
-   "aliases": [],
-   "status": "needs-sheet",
-   "sprite": null,
-   "client": [],
-   "candidates": [],
-   "pick": null,
-   "sheet": null
-  },
-  {
    "name": "KIMORIN",
    "id": "kimorin",
-   "uses": 232,
+   "uses": 230,
    "aliases": [],
    "status": "ready",
    "sprite": "/onboarding/kimorin-1.webp",
@@ -284,7 +140,7 @@
   {
    "name": "バティ",
    "id": "c-1xpkc0o",
-   "uses": 92,
+   "uses": 82,
    "aliases": [],
    "status": "ready",
    "sprite": null,
@@ -314,7 +170,7 @@
    "sprite": "/story/cast/c-16ueow0.webp",
    "client": [],
    "candidates": [],
-   "pick": null,
+   "pick": "client:5",
    "sheet": null
   },
   {
@@ -386,7 +242,7 @@
    "sprite": "/story/cast/c-131ge3q.webp",
    "client": [],
    "candidates": [],
-   "pick": null,
+   "pick": "client",
    "sheet": null
   },
   {

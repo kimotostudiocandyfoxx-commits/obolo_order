@@ -200,6 +200,15 @@ export class HttpApi implements Api {
   halfBorn(body: Parameters<Api['halfBorn']>[0]) {
     return this.req<Awaited<ReturnType<Api['halfBorn']>>>('POST', '/me/half/born', body);
   }
+  bati2Forms(body: Parameters<Api['bati2Forms']>[0]) {
+    return this.req<Me>('POST', '/me/bati/half', body);
+  }
+  bati2Pick(form: string) {
+    return this.req<Me>('POST', '/me/bati/half/pick', { form });
+  }
+  bati2Name(name: string) {
+    return this.req<Me>('POST', '/me/bati/half/name', { name });
+  }
   halfLearned(n: number) {
     return this.req<Awaited<ReturnType<Api['halfLearned']>>>('POST', `/me/half/learned/${n}`, {});
   }
@@ -208,6 +217,12 @@ export class HttpApi implements Api {
   }
   halfSkipWait() {
     return this.req<Awaited<ReturnType<Api['halfSkipWait']>>>('POST', '/me/half/skip-wait', {});
+  }
+  halfMakeGame(body: Parameters<Api['halfMakeGame']>[0]) {
+    return this.req<Awaited<ReturnType<Api['halfMakeGame']>>>('POST', '/me/half/game', body);
+  }
+  halfMakeCraft(body: Parameters<Api['halfMakeCraft']>[0]) {
+    return this.req<Awaited<ReturnType<Api['halfMakeCraft']>>>('POST', '/me/half/craft', body);
   }
   halfArt(body: Parameters<Api['halfArt']>[0]) {
     return this.req<Awaited<ReturnType<Api['halfArt']>>>('POST', '/me/half/art', body);

@@ -306,7 +306,8 @@ export class SongService {
     const lyrics: SongLyrics = body.lyrics ?? { blocks: body.sections.map((s) => ({ section: s.name, hints: [], lines: s.lines.map((l) => l.text).slice(0, 8) })) };
     const style = songPrompt(body.instrumentalPrompt, body.genre);
     // R17: the length delivered (a minute unless the lyrics or the member say more), sung `tempo` longer, then made faster
-    const tempo = this.songTempo();
+    // M-R497: an exact BPM (the story's Mercury song, 135) is delivered as sung, so its BPM stays what was asked
+    const tempo = body.exactBpm ? 1 : this.songTempo();
     const seconds = songGenSeconds(songSeconds({ tags: body.spell, lyrics, bpm: body.bpm }), tempo);
     const task = premium
       ? premiumSongTask({ taskUUID: randomUUID(), prompt: style, lyrics })

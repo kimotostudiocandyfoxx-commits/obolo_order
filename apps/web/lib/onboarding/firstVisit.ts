@@ -81,7 +81,7 @@ const end = (planet: FirstVisitPlanet): Step[] => [set(firstVisitKey(planet)), {
 
 // ───────────────────────────── 冥王星 ─────────────────────────────
 export const M_PLUTO_FIRST: Step[] = [
-  // M-PLUTO-S001 月の朝／ブック鳥／冥王星へ（KIMORINの首に、大きな懐中電灯）
+  // M-PLUTO-S001 月の朝／ブック鳥／冥王星へ（M-R500：懐中電灯はなくした）
   ...hall('M-PLUTO-S001'),
   say('KIMORIN', 'おはようございます、{name}さん。準備は、万全です。'),
   say('OBOLON', '、、、来たな。今日行く惑星は、ブック鳥が飛ぶ、冥王星だ。'),
@@ -94,9 +94,8 @@ export const M_PLUTO_FIRST: Step[] = [
   { t: 'still', image: 's/pluto-plain', fade: 0.6 },
   say('クロコパトラ', '物語の星、冥王星へようこそ。'),
   say('クロコパトラ', 'わたくしの名前は、クロコパトラですわ。'),
-  { t: 'sprite', image: 'kimorin-sun' },
-  say('KIMORIN', '……ここは、思ったより、明るいですね。'), // 〔首の懐中電灯を、そっと背中へ回す〕
   say('クロコパトラ', '会えたのも、何かの縁ですわ。よろしければ、わたくしを、推してくださる？'),
+  { t: 'sprite', image: 'kimorin-sun' },
   say('KIMORIN', 'わかりました。今回は、外しません。……たぶん。'),
   say('クロコパトラ', 'あら、正直ですこと。'),
 

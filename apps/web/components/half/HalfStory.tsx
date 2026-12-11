@@ -101,6 +101,8 @@ export function HalfStory({ scene }: { scene: HalfScene }) {
               .catch(() => undefined);
           // the clock's first words, once: right after the first magic (voice)
           if (playing === 'HALF-S002' && HALF_STORIES['HALF-CLOCK']) return setPlaying('HALF-CLOCK');
+          // H5: the eighth (craft) goes straight on to ハーフムーン — no 88 minutes (P06 HALF-S009)
+          if (playing === 'HALF-S009' && answers.f_half_craft === 'made' && HALF_STORIES['HALF-S010']) return setPlaying('HALF-S010');
           setTimeout(() => router.push('/'), 800);
         }}
       />
