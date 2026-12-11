@@ -237,6 +237,8 @@ export interface BatiSummary {
   createdAt: string;
   /** H1 (半月編 HALF-S001): {bati2}, born of the winter / summer egg and an animal */
   half2?: 'winter' | 'summer';
+  /** client 2026-12-11: {bati2}'s voice once born — the one of its season's four that fits its look (Bati2VoiceKey) */
+  half2Voice?: string;
   /** the four forms of {bati2}'s egg until one is picked (H1) */
   half2Forms?: { id: string; name: string; url: string }[];
 }

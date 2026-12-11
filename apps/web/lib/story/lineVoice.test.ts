@@ -1,6 +1,6 @@
 import { batiStoryVoice as sharedStoryVoice } from '@obolo/shared';
 import { afterEach, describe, expect, it } from 'vitest';
-import { batiVoiceEgg, setBatiVoiceEgg, setSceneBatiVoiceEgg, storyVoiceFile } from './lineVoice';
+import { batiVoiceEgg, setBati2Voice, setBatiVoiceEgg, setSceneBatiVoiceEgg, storyVoiceFile } from './lineVoice';
 import { nameParts, voiceKey } from './voice';
 
 /** the eggs with a voice each (the story keeps one set of lines per distinct voice) */
@@ -67,5 +67,19 @@ describe('playtest 2026-11-28: a line with a name is never silent — its fixed 
     expect(nameParts('なるほど…。\n{inviter}から…招待されたのか…。')).toEqual(['なるほど…。\n招待されたのか…。']);
     expect(nameParts('{neo}')).toEqual([]);
     expect(nameParts('名前のない台詞。')).toEqual([]);
+  });
+});
+
+describe('{bati2} in the voice that fits its look (client 2026-12-11)', () => {
+  const m = { [voiceKey('バティ2:summer-3-mystic', undefined, 'いいね。')]: '/a.mp3', [voiceKey('バティ2:winter-1-cute', undefined, 'いいね。')]: '/b.mp3' };
+  it('its own voice’s take; nothing while the voice is not known', () => {
+    setBati2Voice(null);
+    expect(storyVoiceFile(m, 'バティ2', 'いいね。')).toBeNull();
+    setBati2Voice('summer-3-mystic');
+    expect(storyVoiceFile(m, 'バティ2', 'いいね。')).toBe('/a.mp3');
+    setBati2Voice('winter-1-cute');
+    expect(storyVoiceFile(m, 'バティ2', 'いいね。')).toBe('/b.mp3');
+    setBati2Voice('nonsense');
+    expect(storyVoiceFile(m, 'バティ2', 'いいね。')).toBeNull();
   });
 });

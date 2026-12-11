@@ -25,6 +25,9 @@ import {
   type BatiCustomStyle,
   type BatiSummary,
   type BatiView,
+  bati2VoiceOf,
+  type Bati2VoiceKey,
+  type Bati2VoiceStyle,
 } from '@obolo/shared';
 import type { users } from '../db/schema';
 
@@ -78,8 +81,12 @@ export interface BatiRecord {
    * data hook: the memory stays with the owner and nothing of the dachi's talk is brought back.
    */
   visit?: { dachiId: string; until: string } | null;
-  /** H1 (半月編 HALF-S001): {bati2} — its egg's season and the animal as kept (never put into the chat by its birth) */
-  half2?: { season: 'winter' | 'summer'; animal: string };
+  /**
+   * H1 (半月編 HALF-S001): {bati2} — its egg's season and the animal as kept (never put into the chat by its birth).
+   * client 2026-12-11: `voice`, the one of its season's four voices that fits its look (kept when the form is picked;
+   * missing: bati2VoiceOf's fallback by the record's id); `formVoices`, each form's look read while the four are shown.
+   */
+  half2?: { season: 'winter' | 'summer'; animal: string; voice?: Bati2VoiceKey; formVoices?: Record<string, Bati2VoiceStyle> };
 }
 
 export interface BatiLook {
@@ -220,6 +227,7 @@ export function batiSummaries(u: User): BatiSummary[] {
     role: r.role ?? 'any',
     createdAt: r.createdAt,
     ...(r.half2 ? { half2: r.half2.season } : {}),
+    ...(r.half2 && r.imageUrl && !r.forms?.length ? { half2Voice: bati2VoiceOf({ id: r.id, season: r.half2.season, voice: r.half2.voice }) } : {}),
     ...(r.half2 && r.forms?.length ? { half2Forms: r.forms.map((f) => ({ id: f.id, name: f.name, url: f.url })) } : {}),
   }));
 }

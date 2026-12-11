@@ -3,7 +3,7 @@
 import type { Me } from '@obolo/shared';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ApiError, getApi, tokenStore } from './api';
-import { setBatiVoiceEgg } from './story/lineVoice';
+import { setBati2Voice, setBatiVoiceEgg } from './story/lineVoice';
 
 type Status = 'loading' | 'guest' | 'authed';
 
@@ -49,6 +49,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setBatiVoiceEgg(egg ?? null);
   }, [egg]);
+  // client 2026-12-11: {bati2}'s lines in the voice that fits its look
+  const bati2Voice = me?.batis?.find((b) => b.half2)?.half2Voice;
+  useEffect(() => {
+    setBati2Voice(bati2Voice ?? null);
+  }, [bati2Voice]);
 
   const signIn = useCallback((token: string, u: Me) => {
     tokenStore.set(token);

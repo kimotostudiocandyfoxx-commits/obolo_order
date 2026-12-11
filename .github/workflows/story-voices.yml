@@ -48,6 +48,8 @@ jobs:
       - name: Voices
         env:
           STORY_VOICES_ONLY: ${{ github.event.inputs.only }}
+          # client 2026-12-11: {bati2}'s eight voices (ElevenLabs, chosen per member by its look)
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           # client 2026-12-11: Gemini voices always via Runware (Google's key is only the last fallback)
           export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"

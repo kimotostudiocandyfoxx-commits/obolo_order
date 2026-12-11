@@ -70,7 +70,7 @@ import { exprFor, reactFor } from '@/lib/story/expression';
 import { DialogueWindow, IconButton, MixerPanel, Telop } from '@/components/story/parts';
 import { filmWatched, markFilmWatched } from '@/lib/story/films';
 import { fastTap, swallowClick } from '@/lib/story/fastTap';
-import { hasNames, LineVoice, loadMix, saveMix, setSceneBatiVoiceEgg, VOICE_DIP, type Mix } from '@/lib/story/lineVoice';
+import { hasNames, LineVoice, loadMix, saveMix, setBati2Voice, setSceneBatiVoiceEgg, VOICE_DIP, type Mix } from '@/lib/story/lineVoice';
 import { useNameVoices } from '@/lib/story/useNameVoices';
 import { nameLineAfter, nameVoiceNow } from '@/lib/story/nameVoiceNow';
 import { voiceKey } from '@/lib/story/voice';
@@ -2908,7 +2908,10 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           onPick={async (id) => {
             if (id === 'born') return v.bati2Image ?? '';
             const me = await getApi().bati2Pick(id);
-            return me.batis?.find((b) => b.half2)?.imageUrl ?? '';
+            const b2 = me.batis?.find((b) => b.half2);
+            // client 2026-12-11: its first words already in the voice that fits its look
+            setBati2Voice(b2?.half2Voice ?? null);
+            return b2?.imageUrl ?? '';
           }}
           onDone={(url) => {
             if (url) remember('bati2Image', url);

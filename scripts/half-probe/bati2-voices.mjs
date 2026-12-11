@@ -6,6 +6,8 @@
 // Dispatch only (.github/workflows/half-bati2-voices.yml); the outputs go up as an artifact. Never prints the key.
 // The kept voices' ids are written to out/voices.json so the client's pick can be wired in; candidates not chosen are
 // deleted later (scripts/half-probe/bati2-voices.mjs --delete-except <id>).
+// client 2026-12-11: ALL EIGHT ARE KEPT — each {bati2} gets the one of its season that fits its look (packages/shared
+// bati2Voice.ts; apps/web/scripts/story-voices.ts makes every {bati2} line in the eight). Never run --delete-except now.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 

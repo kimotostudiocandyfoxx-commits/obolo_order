@@ -34,7 +34,7 @@ import type { FigureStore } from './figures';
 import { batiLookLocked, batiLookLockedOf, firstLookKey, LOOK_CONFIRMED_KEY, lookConfirmedOf, lookLocked, lookLockedOf } from './lock';
 import { bati2CardName, bati2Plans, bati2Prompt, bati2Style } from './bati2';
 import { HALF_KEY, readHalfJson } from '../half/half.service';
-import { batiPersonalityFromSeed, type HalfBati2Body } from '@obolo/shared';
+import { BATI2_VOICE_LOOK_PROMPT, bati2StyleFallback, bati2StyleOf, bati2VoiceKey, batiPersonalityFromSeed, type Bati2VoiceStyle, type HalfBati2Body } from '@obolo/shared';
 import { halfOpen } from '../half/half.service';
 
 /**
@@ -1126,6 +1126,8 @@ export class LookService {
     await this.clean(body.animal);
     const style = await bati2Style(body.egg);
     const plans = bati2Plans(body.egg);
+    // client 2026-12-11: each form's look is read once (its voice: cute / cool / mystic / genki of the egg's season)
+    const formVoices: Record<string, Bati2VoiceStyle> = {};
     const made = await Promise.all(
       plans.map(async (p, i): Promise<BatiFormView | null> => {
         for (let k = 0; k < 2; k++) {
@@ -1133,7 +1135,9 @@ export class LookService {
             const img = await this.birth.generate(bati2Prompt(body.animal, body.egg, p, KEY_WORDS.green), i + plans.length * k, [style]);
             const cut = await this.cutOrNothing(img, 768, 'green', `bati2 form ${p.id} of ${userId}`);
             if (!cut.png) throw new Error(`cut-out failed (${cut.record})`);
-            const m = await this.media.storeImage(userId, 'bati', 'image/png', cut.png, origin);
+            const png = cut.png;
+            const [m, look] = await Promise.all([this.media.storeImage(userId, 'bati', 'image/png', png, origin), this.bati2LookVoice(png, `${userId} ${p.id}`)]);
+            if (look) formVoices[p.id] = look;
             return { id: p.id, shape: p.id, name: bati2CardName(body.animal, p), url: m.url };
           } catch (e) {
             this.log.warn(`bati2 form ${p.id} failed (try ${k + 1}): ${String(e)}`);
@@ -1163,7 +1167,7 @@ export class LookService {
       catchphrase: '',
       trait: body.egg === 'winter' ? 'クール' : 'あつい',
       intro: '',
-      half2: { season: body.egg, animal: body.animal },
+      half2: { season: body.egg, animal: body.animal, formVoices },
       forms,
     };
     const next = had ? list.map((r) => (r.id === had.id ? rec : r)) : [...list, rec];
@@ -1179,9 +1183,35 @@ export class LookService {
     if (r?.imageUrl && !r.forms?.length) return toMe(u);
     const f = r?.forms?.find((x) => x.id === formId);
     if (!r || !f) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'No such form');
-    const next = list.map((x) => (x.id === r.id ? { ...x, imageUrl: f.url, bornImageUrl: f.url, forms: undefined, form: { shape: f.shape, name: f.name } } : x));
+    // client 2026-12-11: the voice that fits the form picked (its look read when the forms were made; else the fallback)
+    const season = r.half2!.season;
+    const voice = bati2VoiceKey(season, r.half2!.formVoices?.[f.id] ?? bati2StyleFallback(r.id));
+    const half2 = { season, animal: r.half2!.animal, voice };
+    const next = list.map((x) => (x.id === r.id ? { ...x, imageUrl: f.url, bornImageUrl: f.url, forms: undefined, form: { shape: f.shape, name: f.name }, half2 } : x));
     const [nu] = await this.db.write.update(users).set({ batisJson: next, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
     return toMe(nu);
+  }
+
+  /**
+   * client 2026-12-11: which of its season's four voices fits a {bati2} form's look — the app's cheap vision model
+   * (the LLM chain's perceive: Gemini Flash-Lite through Runware) answers one word; null when it is away, slow or unclear
+   * (the pick then uses bati2StyleFallback). Never blocks the birth for more than a few seconds.
+   */
+  private async bati2LookVoice(png: Buffer, what: string): Promise<Bati2VoiceStyle | null> {
+    if (!this.llm.perceive) return null;
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      const answer = await Promise.race([
+        this.llm.perceive({ mime: 'image/png', data: png }, BATI2_VOICE_LOOK_PROMPT),
+        new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error('timeout')), 8000))),
+      ]);
+      return bati2StyleOf(answer);
+    } catch (e) {
+      this.log.warn(`bati2 voice look (${what}): ${String(e)}`);
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   /** {bati2}'s name (changed later like any {bati}'s) */

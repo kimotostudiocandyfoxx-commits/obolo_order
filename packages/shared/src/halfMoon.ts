@@ -118,84 +118,8 @@ export type HalfResumeBody = z.infer<typeof HalfResumeBody>;
 export const HalfBornBody = z.object({ egg: z.enum(['winter', 'summer']) });
 export type HalfBornBody = z.infer<typeof HalfBornBody>;
 
-// ---------------------------------------------------------------------------------------------------------------------
-// {bati2}'s two tones (the script is written in the middle tone; M-R392's mechanism, like {bati}'s personalities)
-
-export type Bati2Tone = 'winter' | 'summer';
-export type Bati2VariantSet = Record<Bati2Tone, string>;
-
-/**
- * Keyed by the script line as written (the middle tone). Winter: calm, a little cool, short praise 「……いいね」.
- * Summer: bright and hot, praise 「最高！」. One person, 僕, short and reliable either way; the sentence count never
- * changes. H1〜H6 add the lines of their scenes here (append only).
- */
-export const BATI2_VARIANTS: Record<string, Bati2VariantSet> = {
-  '……やあ。待たせたね、{name}。': { winter: '……やあ。待たせたね、{name}。', summer: 'やあ！　待たせたね、{name}！' },
-  '僕の名前は、{bati2}。これから、よろしく。': { winter: '僕の名前は、{bati2}。……これから、よろしく。', summer: '僕の名前は、{bati2}！　これから、よろしく！' },
-  'よろしく、先輩。': { winter: '……よろしく、先輩。', summer: 'よろしく、先輩！' },
-  '8つ覚えたら、ハーフムーン。一緒に行こう。': { winter: '8つ覚えたら、ハーフムーン。……一緒に行こう。', summer: '8つ覚えたら、ハーフムーン！　一緒に行こう！' },
-  // H2 (HALF-S003 / S005 / S007): the praise and the promises in each tone (the rest: bati2RuleTone)
-  'いいね。じゃあ、そこに、僕と{name}を描こう。': { winter: '……いいね。じゃあ、そこに、僕と{name}を描こう。', summer: '最高！　じゃあ、そこに、僕と{name}を描こう！' },
-  '……ここ、いつか、本当に行こう。': { winter: '……ここ、いつか、本当に行こう。', summer: 'ここ、いつか、本当に行こう！' },
-  '……動いた。ここが、いちばん、いい。': { winter: '……動いた。ここが、いちばん、いい。', summer: '動いた！　ここが、いちばん、最高！' },
-  '中級ムービー魔法は、絵を、本当に動かせるんだ。': { winter: '……中級ムービー魔法は、絵を、本当に動かせるんだ。', summer: '中級ムービー魔法は、絵を、本当に動かせるんだ！' },
-  'でも、マナをたくさん使う。だから、いちばんの場面を、1つだけ選ぼう。': { winter: 'でも、マナをたくさん使う。……だから、いちばんの場面を、1つだけ選ぼう。', summer: 'でも、マナをたくさん使う！　だから、いちばんの場面を、1つだけ選ぼう！' },
-  'よし。中級ムービー魔法で、動かそう。': { winter: '……よし。中級ムービー魔法で、動かそう。', summer: 'よし！　中級ムービー魔法で、動かそう！' },
-  '……続きが、読みたくなる本だ。': { winter: '……続きが、読みたくなる本だ。', summer: '続きが、めちゃくちゃ読みたくなる本だ！' },
-  '〈スペル〉——ここに、けしきを。': { winter: '〈スペル〉——ここに、けしきを。', summer: '〈スペル〉——ここに、けしきを。' },
-  '〈スペル〉——ここに、しゅんかんを。': { winter: '〈スペル〉——ここに、しゅんかんを。', summer: '〈スペル〉——ここに、しゅんかんを。' },
-  '〈スペル〉——ここに、時間を。': { winter: '〈スペル〉——ここに、時間を。', summer: '〈スペル〉——ここに、時間を。' },
-  '〈スペル〉——ここに、つづきを。': { winter: '〈スペル〉——ここに、つづきを。', summer: '〈スペル〉——ここに、つづきを。' },
-  // H3 / H4 (HALF-S002 / S004 / S006): the praise in each tone (the rest: bati2RuleTone)
-  '……3つとも、いいたねだ。': { winter: '……3つとも、いいたねだ。', summer: '3つとも、最高のたねだ！' },
-  '……いいね。ちゃんと、気持ちが、のってる。': { winter: '……いいね。ちゃんと、気持ちが、のってる。', summer: '最高！　ちゃんと、気持ちが、のってる！' },
-  '……最高だ。': { winter: '……いいね。', summer: '最高だ！' },
-  '……つなぎ目、わからないくらいだ。': { winter: '……つなぎ目、わからないくらいだ。', summer: 'つなぎ目、わからないくらいだ！' },
-  '〈スペル〉——ここに、こころを。': { winter: '〈スペル〉——ここに、こころを。', summer: '〈スペル〉——ここに、こころを。' },
-  '〈スペル〉——ここに、しらべを。': { winter: '〈スペル〉——ここに、しらべを。', summer: '〈スペル〉——ここに、しらべを。' },
-  // H6: HALF-S010 (ハーフムーンになった, M-R500) and HALF-CLOCK
-  '……あのページ、半分だけ、読めそうだ。': { winter: '……あのページ、半分だけ、読めそうだ。', summer: 'あのページ、半分だけ、読めそうだ！' },
-  '……ここまで、早かったね。': { winter: '……ここまで、早かったね。', summer: 'ここまで、早かったね！' },
-  'その前に……3つ目のたまごが、待ってるみたいだ。': { winter: 'その前に……3つ目のたまごが、待ってるみたいだ。', summer: 'その前に……3つ目のたまごが、待ってるみたいだ！' },
-  '水盤の時計が0になったら、教えるよ。それまで、好きな星で遊ぼう。': { winter: '水盤の時計が0になったら、教える。……それまで、好きな星で遊ぼう。', summer: '水盤の時計が0になったら、教えるよ！　それまで、好きな星で遊ぼう！' },
-  '次の魔法、覚えられるよ。': { winter: '……次の魔法、覚えられるよ。', summer: '次の魔法、覚えられるよ！' },
-  // H5: HALF-S008 (ゲーム) and HALF-S009 (クラフト)
-  '{name}の曲で、リズムゲームを作ろう。': { winter: '{name}の曲で、リズムゲームを作ろう。', summer: '{name}の曲で、リズムゲームを作ろう！' },
-  '1面は、最初の旅の曲。2面は、この前の曲。': { winter: '1面は、最初の旅の曲。……2面は、この前の曲。', summer: '1面は、最初の旅の曲！　2面は、この前の曲！' },
-  'どんな世界で、遊ぶ？': { winter: '……どんな世界で、遊ぶ？', summer: 'どんな世界で、遊ぶ？' },
-  '遊び方は？': { winter: '遊び方は？', summer: '遊び方は、どうする？' },
-  'いいね。主役は、{name}。僕も、出るよ。': { winter: '……いいね。主役は、{name}。僕も、出るよ。', summer: '最高！　主役は、{name}。僕も、出るよ！' },
-  '〈スペル〉——ここに、リズムを。': { winter: '〈スペル〉——ここに、リズムを。', summer: '〈スペル〉——ここに、リズムを！' },
-  '……クリア。さすがだ。': { winter: '……クリア。さすがだ。', summer: 'クリア！　さすがだ！' },
-  '上級になったら、もっと自由に、どんなゲームでも作れるよ。': { winter: '上級になったら、もっと自由に、どんなゲームでも作れる。', summer: '上級になったら、もっと自由に、どんなゲームでも作れるよ！' },
-  '海王星に、飛ばそう。': { winter: '……海王星に、飛ばそう。', summer: '海王星に、飛ばそう！' },
-  '{name}のお店に並べる物を、一つ作ろう。': { winter: '{name}のお店に並べる物を、一つ作ろう。', summer: '{name}のお店に並べる物を、一つ作ろう！' },
-  '何を作る？　ペン、扇子、帽子、服……なんでもいい。': { winter: '何を作る？　ペン、扇子、帽子、服……なんでもいい。', summer: '何を作る？　ペン、扇子、帽子、服……なんでもいいよ！' },
-  '{animal}っぽくする？': { winter: '……{animal}っぽくする？', summer: '{animal}っぽくする？' },
-  '〈スペル〉——ここに、かたちを。': { winter: '〈スペル〉——ここに、かたちを。', summer: '〈スペル〉——ここに、かたちを！' },
-  '……いい店になってきた。': { winter: '……いい店になってきた。', summer: 'いい店になってきた！' },
-  '天王星に、飛ばそう。': { winter: '……天王星に、飛ばそう。', summer: '天王星に、飛ばそう！' },
-};
-
-/** HALF-CLOCK: {bati2}'s words when the next magic opens (the notice and the glowing card, H6) */
-export const HALF_READY_LINE = '次の魔法、覚えられるよ。';
-
-/** a {bati2} line in its egg's tone (a line without its pair: by the small rule below, never changed in meaning) */
-export function bati2Line(text: string, tone: Bati2Tone | null | undefined): string {
-  if (!tone) return text;
-  const v = BATI2_VARIANTS[text];
-  if (v) return v[tone];
-  return bati2RuleTone(text, tone);
-}
-
-/** the fallback: winter quiets a closing 「！」 to 「。」, summer lifts a closing 「。」 to 「！」 (only the last one) */
-export function bati2RuleTone(text: string, tone: Bati2Tone): string {
-  if (tone === 'winter') return text.replace(/！(?=[」』]?$)/u, '。');
-  return text.replace(/。(?=[」』]?$)/u, '！');
-}
-
-/** the praise word each tone uses (the script: winter 「……いいね」, summer 「最高！」) */
-export const BATI2_PRAISE: Record<Bati2Tone, string> = { winter: '……いいね', summer: '最高！' };
+// {bati2}'s two tones and its voice: ./bati2Voice (no imports there — the story's voice maker reads it by path)
+export * from './bati2Voice';
 
 /** the approved reference art for the arc (M-R499; story design/story/out/) — use only these */
 export const HALF_REF_ART = {
@@ -210,8 +134,6 @@ export const HALF_REF_ART = {
 // (the food gacha's way, M-R373), painted in the approved references' style (HALF_REF_ART.bati2: 3〜4 heads, a little
 // grander than {bati}, big eyes). Not charged, like every {bati} after the first.
 
-/** the season of a {bati2} (its egg) */
-export type Bati2Season = 'winter' | 'summer';
 /** how many forms the egg shows (the food gacha's four) */
 export const BATI2_FORMS = 4;
 /** POST /me/bati/half — the egg and the animal as said (the animal's name only, M-R334's way) */
@@ -234,25 +156,6 @@ export function animalOf(said: string): string {
   t = t.replace(/(が好き(です)?|がすき(です)?|かな|です|だよ|だね|がいい|にする|で|！)+$/u, '');
   return t.slice(0, 20) || said.trim().slice(0, 20);
 }
-
-/**
- * {bati2}'s voice: the client picks one per season among three candidates (decision 2, 2026-12-11; samples in the
- * scratchpad bati2-voices). Until a pick is filled here, {bati2}'s lines play as text (no voice) — never a guess.
- */
-export const BATI2_VOICE: Record<Bati2Season, string | null> = { winter: null, summer: null };
-/** the six candidates the client listens to (ElevenLabs shared voices, eleven_multilingual_v2): pick one per season */
-export const BATI2_VOICE_CANDIDATES: Record<Bati2Season, { name: string; id: string }[]> = {
-  winter: [
-    { name: 'Yoru', id: 'JfRHpy2MoZGsfv5QZJWO' },
-    { name: 'Sora', id: '4sirbXwrtRlmPV80MJkQ' },
-    { name: 'Nayuta', id: 'ZcX76PwFSkrkyI78RBTK' },
-  ],
-  summer: [
-    { name: 'Nagi', id: 'XyteuzpsRwhuNEnFiQlX' },
-    { name: 'Minto', id: 'lfG6BR3yQRoBrnUm4Z8N' },
-    { name: 'Masaki', id: 'WgK8RclhnOEJ7ks32p7h' },
-  ],
-};
 
 /**
  * HALF-S001 plays when an Obolo Order first enters the Moon temple on a day after the one he joined (the script:

@@ -1,6 +1,6 @@
 'use client';
 
-import { BATI_FIXED_VOICES, BATI_VOICE_DEFAULT_EGG, batiStoryVoice, type BatiEggKind } from '@obolo/shared';
+import { BATI_FIXED_VOICES, BATI_VOICE_DEFAULT_EGG, bati2StoryVoice, batiStoryVoice, isBati2VoiceKey, type Bati2VoiceKey, type BatiEggKind } from '@obolo/shared';
 import { masterBus, unlockAudio } from '@/lib/onboarding/audio';
 import { fallbackWords, voiceKey, voiceable } from './voice';
 import { jointSpeakers } from './parse';
@@ -57,11 +57,28 @@ export function setSceneBatiVoiceEgg(egg: string | null | undefined) {
   eggs.scene = anEgg(egg);
 }
 export const batiVoiceEgg = (): BatiEggKind | null => eggs.scene ?? eggs.account;
+/** the story's speaker name of {bati2} (半月編) */
+const BATI2 = 'バティ2';
 /**
- * The pre-made file of a line: {bati}'s in its egg's voice; while that file is not made yet (or the egg is not known),
+ * client 2026-12-11: {bati2} speaks in the one of its season's four voices that fits its look (kept at its birth, the
+ * account's batis[].half2Voice; set at once by the story when the form is picked). null: not known — its lines are silent.
+ */
+let bati2Voice: Bati2VoiceKey | null = null;
+export function setBati2Voice(k: string | null | undefined) {
+  bati2Voice = isBati2VoiceKey(k) ? k : null;
+}
+export const bati2VoiceNow = (): Bati2VoiceKey | null => bati2Voice;
+
+/**
+ * The pre-made file of a line: {bati}'s in its egg's voice; {bati2}'s in its own voice (nothing while it is not known); while that file is not made yet (or the egg is not known),
  * the line's old voice stands in rather than silence. Everyone else: their one file.
  */
 export function storyVoiceFile(m: Record<string, string>, who: string, text: string, act?: string, egg: BatiEggKind | null = batiVoiceEgg(), voices: Readonly<Record<BatiEggKind, string>> = BATI_FIXED_VOICES): string | null {
+  if (who === BATI2) {
+    if (!bati2Voice) return null;
+    const as2 = bati2StoryVoice(bati2Voice);
+    return m[voiceKey(as2, act, text)] ?? m[voiceKey(as2, undefined, text)] ?? null;
+  }
   // the egg not known: when every egg has the same voice, that one set is right anyway
   const all = new Set(Object.values(voices)).size === 1;
   const as = who === BATI && (egg || all) ? batiStoryVoice(egg ?? BATI_VOICE_DEFAULT_EGG, voices) : null;

@@ -33,6 +33,7 @@ import { fallbackWords, nameRest, obolonNameless, voiceKey, voiceable } from '..
 // by path: this runs without an install (the workflow); its only import is ./voicePause (by path too)
 import { spokenChars, ttsText, storyVoiceFilter, storyVoicePrompt, type NameLines } from '../../../packages/shared/src/storyVoice';
 import { BATI_FIXED_VOICES, batiStoryVoice } from '../../../packages/shared/src/batiFixedVoice';
+import { BATI2_VOICE_FINISH, BATI2_VOICE_KEYS, bati2Line, bati2StoryVoice, bati2VoiceName, bati2VoiceSeason, type Bati2VoiceKey } from '../../../packages/shared/src/bati2Voice';
 import { OBOLON_NAME_LINES_RETIRING } from '../../../packages/shared/src/obolonNameLines';
 import { PAUSES_FILE, tightenFile } from './voice-pauses-lib';
 import { runwareGeminiSpeech, runwareKeyFromEnv } from '../../../packages/ai/src/runwareGemini';
@@ -50,6 +51,8 @@ const RW = runwareKeyFromEnv();
 /** Runware's returned cost of this run (USD) */
 let rwCost = 0;
 const FISH = process.env.FISH_API_KEY;
+/** client 2026-12-11: {bati2}'s eight voices (ElevenLabs Voice Design, kept on the account) */
+const ELEVEN = process.env.ELEVENLABS_API_KEY;
 /** --names-only: just write name-lines.json (no voices made, no key needed) */
 const NAMES_ONLY = process.argv.includes('--names-only');
 if (!KEY && !RW && !NAMES_ONLY) throw new Error('RUNWARE_API_KEY (or GEMINI_API_KEY) is not set');
@@ -87,6 +90,8 @@ interface Spec {
   label?: string;
   /** this speaker's own speed on top of "tempo" (KIMORIN 0.85: calmer and slower, client 2026-10-26) */
   tempo?: number;
+  /** client 2026-12-11: one of {bati2}'s eight ElevenLabs voices (its key, e.g. summer-3-mystic) */
+  eleven?: Bati2VoiceKey;
 }
 type VoiceRef = string | Spec;
 interface Audition {
@@ -318,10 +323,64 @@ const batiSpec = (egg: (typeof EGGS)[number]): Spec => ({ fish: 'fixed', model: 
  * (the story's "tempo" 1.3 with the pitch as it is: the same atempo as every line).
  */
 function takesOf(name: string, v: { s: Spec; brief: string }): { as: string; s: Spec; brief: string }[] {
+  if (name === BATI2) return bati2Takes(v.brief);
   return name === BATI ? EGGS.map((egg) => ({ as: batiStoryVoice(egg), s: batiSpec(egg), brief: v.brief })) : [{ as: name, ...v }];
 }
-/** the names a speaker's files are kept under ({bati}: the old voice's and the egg voices') */
-const keptAs = (name: string) => (name === BATI ? [BATI, ...EGGS.map((egg) => batiStoryVoice(egg))] : [name]);
+/**
+ * client 2026-12-11: {bati2} speaks in the one of its season's four voices that fits its look (chosen at its birth), so
+ * each of its lines is made in all eight voices — kept under bati2StoryVoice(key) ("バティ2:summer-3-mystic"), keyed by
+ * the words as written; each voice reads its season's tone of the line (bati2Line) and gets the light non-human finish
+ * the client heard (BATI2_VOICE_FINISH), at the speed heard (the story's tempo is not added on top). Not in
+ * design/story-voices.json: the voices live on the ElevenLabs account (ELEVENLABS_API_KEY).
+ */
+const BATI2 = 'バティ2';
+const bati2Spec = (k: Bati2VoiceKey): Spec => ({ eleven: k, tempo: 1 / TEMPO, label: k });
+const bati2Takes = (brief = '') => BATI2_VOICE_KEYS.map((k) => ({ as: bati2StoryVoice(k), s: bati2Spec(k), brief }));
+/** the names a speaker's files are kept under ({bati}: the old voice's and the egg voices'; {bati2}: its eight voices') */
+const keptAs = (name: string) => (name === BATI ? [BATI, ...EGGS.map((egg) => batiStoryVoice(egg))] : name === BATI2 ? BATI2_VOICE_KEYS.map(bati2StoryVoice) : [name]);
+
+/** the account's voice ids by name (looked up once a run; the ids are not secrets, the key is never printed) */
+let elevenIds: Promise<Map<string, string>> | null = null;
+function elevenVoiceIds(): Promise<Map<string, string>> {
+  elevenIds ??= (async () => {
+    const r = await fetch('https://api.elevenlabs.io/v2/voices?search=obolo-bati2-cand-&page_size=100&voice_type=personal', { headers: { 'xi-api-key': ELEVEN! } });
+    if (!r.ok) throw new Error(`elevenlabs voices ${r.status}`);
+    const j = (await r.json()) as { voices?: { voice_id: string; name: string }[] };
+    return new Map((j.voices ?? []).map((v) => [v.name, v.voice_id]));
+  })();
+  return elevenIds;
+}
+async function elevenSpeak(s: Spec, text: string, out: string) {
+  if (!ELEVEN) throw new Error('ELEVENLABS_API_KEY is not set');
+  const k = s.eleven!;
+  const id = (await elevenVoiceIds()).get(bati2VoiceName(k));
+  if (!id) throw new Error(`no ElevenLabs voice ${bati2VoiceName(k)}`);
+  const season = bati2VoiceSeason(k);
+  const words = ttsText(bati2Line(text, season));
+  for (let attempt = 0; attempt < 4; attempt++) {
+    for (const model of ['eleven_v3', 'eleven_multilingual_v2']) {
+      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${id}?output_format=mp3_44100_128`, {
+        method: 'POST',
+        headers: { 'xi-api-key': ELEVEN, 'content-type': 'application/json', accept: 'audio/mpeg' },
+        body: JSON.stringify({ text: words, model_id: model, language_code: 'ja', voice_settings: { stability: 0.5, similarity_boost: 0.8 } }),
+        signal: AbortSignal.timeout(120_000),
+      });
+      if (res.status === 429 || res.status >= 500) break;
+      if (!res.ok) continue;
+      mkdirSync(join(out, '..'), { recursive: true });
+      const raw = `${out}.src.mp3`;
+      const fx = `${out}.fx.wav`;
+      writeFileSync(raw, Buffer.from(await res.arrayBuffer()));
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-af', BATI2_VOICE_FINISH[season], '-ar', '44100', fx]);
+      finish(fx, [], s, out);
+      rmSync(raw);
+      rmSync(fx);
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 5000 * (attempt + 1)));
+  }
+  throw new Error('elevenlabs kept failing');
+}
 
 /**
  * public/story/voices/name-lines.json: every line with a member's name in it ({name} {neo} {bati} …), in
@@ -388,7 +447,8 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
   const log: string[] = [];
   const redo = new Set(cfg.redo ?? []);
   const speak = async (name: string, s: Spec, brief: string, act: string | undefined, text: string, out: string) => {
-    if (s.fish) {
+    if (s.eleven) await elevenSpeak(s, text, out);
+    else if (s.fish) {
       await fishModel(s, name, names);
       await fishSpeak(s, text, out);
     } else await gemini(tts, s, brief, act, text, out, name);
@@ -452,10 +512,15 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
   const jobs: { name: string; s: Spec; brief: string; act?: string; text: string; key: string }[] = [];
   let skipped = 0;
   const voiced = new Set([...Object.keys(cfg.chosen), ...specials.map((x) => x.who)]);
+  // client 2026-12-11: {bati2}'s lines in its eight voices, from every part it speaks in (P06), once the key is there
+  if (ELEVEN) {
+    voiced.add(BATI2);
+    if (!spoken.has(BATI2)) spoken.set(BATI2, said.get(BATI2) ?? []);
+  } else if (said.has(BATI2)) log.push(`- ⏸ ${BATI2}: ElevenLabs のキー（ELEVENLABS_API_KEY）待ち。8つの声は後で作る`);
   for (const name of voiced) {
     const again = redo.has(name);
     for (const l of spoken.get(name) ?? []) {
-      const v = voiceFor(name, l);
+      const v = name === BATI2 ? { s: {}, brief: '' } : voiceFor(name, l);
       if (!v) continue;
       if (!voiceable(l.text)) skipped++;
       // M-R342: {bati}'s line once per distinct egg voice (kept under "バティ:<egg>"), everyone else's once

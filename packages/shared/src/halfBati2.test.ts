@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { animalOf, BATI2_VOICE, halfBirthDue, HalfBati2Body } from './halfMoon';
+import { animalOf, BATI2_VOICE_KEYS, bati2StoryVoice, bati2StyleFallback, bati2StyleOf, bati2VoiceKey, bati2VoiceOf, bati2VoiceSeason, halfBirthDue, HalfBati2Body } from './halfMoon';
 
 describe('H1 {bati2}: the animal as said (HALF-S001)', () => {
   it.each([
@@ -29,5 +29,31 @@ describe('H1: the body and the voice pick', () => {
     expect(HalfBati2Body.safeParse({ egg: 'moon', animal: 'ねこ' }).success).toBe(false);
     expect(HalfBati2Body.safeParse({ egg: 'summer', animal: '' }).success).toBe(false);
   });
-  it('no voice is guessed before the client picks', () => expect(BATI2_VOICE).toEqual({ winter: null, summer: null }));
+});
+
+describe('H1: the voice fits the look (client 2026-12-11)', () => {
+  it('eight voices, the round-2 candidate ids', () => {
+    expect(BATI2_VOICE_KEYS).toEqual(['winter-1-cute', 'winter-2-cool', 'winter-3-mystic', 'winter-4-genki', 'summer-1-cute', 'summer-2-cool', 'summer-3-mystic', 'summer-4-genki']);
+    expect(bati2VoiceKey('summer', 'mystic')).toBe('summer-3-mystic');
+    expect(bati2VoiceSeason('summer-2-cool')).toBe('summer');
+    expect(bati2StoryVoice('winter-4-genki')).toBe('バティ2:winter-4-genki');
+  });
+  it.each([
+    ['cool', 'cool'],
+    ['Genki.', 'genki'],
+    [' mystic\n', 'mystic'],
+    ['CUTE', 'cute'],
+    ['cute or cool', null],
+    ['', null],
+    ['cuteness', null],
+  ])('the answer %j → %s', (a, st) => expect(bati2StyleOf(a)).toBe(st));
+  it('the fallback never changes for the same seed, and spreads', () => {
+    expect(bati2StyleFallback('abc')).toBe(bati2StyleFallback('abc'));
+    expect(new Set(Array.from({ length: 40 }, (_, i) => bati2StyleFallback(`id-${i}`))).size).toBe(4);
+  });
+  it('the kept voice, never one of the other season', () => {
+    expect(bati2VoiceOf({ id: 'x', season: 'winter', voice: 'winter-2-cool' })).toBe('winter-2-cool');
+    expect(bati2VoiceSeason(bati2VoiceOf({ id: 'x', season: 'winter', voice: 'summer-2-cool' }))).toBe('winter');
+    expect(bati2VoiceOf({ id: 'x', season: 'summer' })).toBe(bati2VoiceKey('summer', bati2StyleFallback('x')));
+  });
 });
