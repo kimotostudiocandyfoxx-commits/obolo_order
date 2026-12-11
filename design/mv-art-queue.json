@@ -76938,23 +76938,6 @@
       "prompt": "An original, jaw-dropping hero shot for the opening of an animated feature: dynamic, cinematic, poster-worthy. Use the first reference image for Mikie's costume and gear and the second for her face; match the brush rendering of the LAST reference image (a style sample only, never copy its scene). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Mikie (a dignified Japanese woman in her fifties, shoulder-length wavy black hair, the face from the second reference) wears a navy blazer, a pink blouse, a sparkling necklace and a KNEE-LENGTH floral skirt; relaxed shoulders. Show her WHOLE HEAD in frame, never cropped. Camera at chest or waist height, never looking up her skirt. Inside a school gym: she stands at the centre of the polished floor in a single beam of light from the high windows, full body, a wide ring of students dancing around her in motion blur, she raises the gatling gauntlet toward the ceiling with confidence, dust glittering in the light shafts, camera at chest height slightly off-centre. MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
-      "id": "mikiemv/ac/raw/c6-r05-lens-reflect",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/raw/c6-r05-lens-reflect.jpg",
-        "design/mv-art/out/mikiemv/look/prop-sunglasses.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg"
-      ],
-      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: repair Mikie's face and her sunglasses: the visible lens is a PERFECT CIRCLE inside a clean, even, thin black round frame exactly like the second reference image (no warped, dented or doubled rim, a straight temple arm going back to her ear), and her cheek, nose and skin have correct, smooth, natural anatomy matching the third reference. The laughing girl reflected in the lens stays exactly the same. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
       "id": "mikiemv/ac/raw/p1-05-08b-souta-eh",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -77003,19 +76986,27 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Night in the boy's bedroom from the first reference, a deep blue night lit only by a desk lamp and the city glow through the window. Close-up: Souta (the boy from the second reference: messy black hair, navy blazer, red tie). now in a grey hoodie, sits on his bed and holds his smartphone up in both hands in the middle of the frame, his excited face slightly soft-focused above it, the phone's glow on his face. The smartphone's screen faces the camera squarely and flat (not tilted), in sharp focus, and the screen is PURE BLANK WHITE, evenly lit, with nothing on it.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/c6-r05-lens-reflect",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/c6-r05-lens-reflect.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: remove the small white oval pad attached to the LEFT side of the round frame (the side near her hair): the thin black round rim there is clean and unbroken, and the temple arm leaves the rim smoothly toward her ear. The lens tint is a dark smoky glass so the reflected scene of the laughing girl looks like a reflection on dark sunglasses, with the reflection itself unchanged. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/c6-r05-lens-reflect"
+  ],
   "only": [
-    "mikiemv/ac/raw/op-hero-1-gate",
-    "mikiemv/ac/raw/op-hero-2-gatling",
-    "mikiemv/ac/raw/op-hero-3-rooftop",
-    "mikiemv/ac/raw/op-hero-4-drill",
-    "mikiemv/ac/raw/op-hero-5-neon",
-    "mikiemv/ac/raw/op-hero-6-gym",
-    "mikiemv/ac/raw/c6-r05-lens-reflect",
-    "mikiemv/ac/raw/p1-05-08b-souta-eh",
-    "mikiemv/ac/raw/p1-04-ai-phone",
-    "mikiemv/ac/raw/p1-08-phone-ac"
+    "mikiemv/ac/raw/c6-r05-lens-reflect"
   ]
 }
