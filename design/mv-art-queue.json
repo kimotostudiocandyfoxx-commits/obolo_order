@@ -71324,16 +71324,7 @@
       "prompt": "Cinematic realistic anime look: anime-proportioned but grounded faces, subtle line art, filmic lighting as if shot with an anamorphic cine lens (shallow depth of field, gentle film grain, halation on highlights), restrained natural colour grade, quiet and emotional. Clearly an illustrated / animated film frame, never a photograph. Wide cinematic frame. No text, no letters, no numbers, no logos, no watermark, no border. Anatomically correct, heads fully inside the frame with headroom. MEDIUM CLOSE-UP on a sunny school rooftop at noon (green chain-link fence, big white clouds, the town beyond): MIKIE, the elegant woman of about fifty from the references, drawn flattering like an elegant actress, never saggy or masculine: shoulder-length wavy black hair, open navy school blazer over a pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a thick gunmetal multi-barrel GATLING gauntlet and her LEFT forearm ends in a chrome J-hook on a gunmetal cuff (NO human hands); her RIGHT lower leg is a big silver spiral DRILL, her LEFT leg a navy sock and white sneaker; shoulders relaxed and naturally lowered, long elegant neck has just lifted her ROUND BLACK SUNGLASSES up with her chrome hook; for the first time her eyes are visible: kind, deep, calm, a quiet confident smile. Wind in her hair. Beside her at the edge of frame, SOUTA (messy black hair, navy blazer, red tie, an ordinary 16-year-old boy with natural eyes) looks at her, stunned."
     }
   ],
-  "redo": [
-    "mikiemv/look/s1-kdrama-entrance",
-    "mikiemv/look/s1-kdrama-reveal",
-    "mikiemv/look/s2-anime-film-entrance",
-    "mikiemv/look/s2-anime-film-reveal",
-    "mikiemv/look/s3-painterly-entrance",
-    "mikiemv/look/s3-painterly-reveal",
-    "mikiemv/look/s4-cinematic-real-entrance",
-    "mikiemv/look/s4-cinematic-real-reveal"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/look/s1-kdrama-entrance",
     "mikiemv/look/s1-kdrama-reveal",
