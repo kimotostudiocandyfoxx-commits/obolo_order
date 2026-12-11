@@ -349,3 +349,5 @@
 | 2026-12-11T12:12 | stage/neptune-a | 約5.4円 |
 | 2026-12-11T12:12 | stage/neptune-b | 約5.4円 |
 | 2026-12-11T12:12 | stage/uranus-b | 約5.5円 |
+| 2026-12-11T12:22 | stage/uranus-d | 約5.5円 |
+| 2026-12-11T12:22 | stage/uranus-c | 約5.5円 |
