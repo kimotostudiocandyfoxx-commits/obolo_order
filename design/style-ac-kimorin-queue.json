@@ -1,0 +1,92 @@
+{
+ "note": "キモリンの立ち絵を AC の画風で描き直す（依頼主 2026-12-11）。見た目は design/style-ac/charref/kimorin（OK 済み）のまま。緑の背景（クロマキー）。<stem>-o は口だけ開いた絵、<stem>-notail は尾羽なし。KIMORIN_RAW=design/style-ac/chars/kimorin python3 scripts/kimorin/build.py で切り抜いて onboarding/<stem>.webp に入れる",
+ "dir": "../../../design/style-ac/chars/kimorin",
+ "png": true,
+ "always": "",
+ "quality": "high",
+ "maxYen": 400,
+ "expectYen": 9,
+ "ledger": "design/style-ac/costs.md",
+ "redo": [],
+ "items": [
+  {
+   "id": "kimorin-xs-talk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    960,
+    1440
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/kimorin/front.jpg",
+    "design/style-ac/charref/kimorin/bust-1.jpg"
+   ],
+   "prompt": "The FIRST two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich warm light, the look of a newest hand-painted anime feature film) — never copy their scenery, buildings or any person. The THIRD reference picture is KIMORIN's approved character design and the FOURTH his face close up: keep his exact identity from them — the same character in every detail. KIMORIN is a small fox-spirit character, about three and a half heads tall. His face: a smooth round pure-white porcelain fox-mask face with no nose and no muzzle, a small blue three-petal leaf mark on the forehead, a blue spiral on each cheek, a tiny thin dark ω-shaped cat mouth. Round black sunglasses with a thin silver frame sit ON his face over the eyes and hide them completely. Big pointed white fox ears with deep blue insides poke out of the hood. He wears a deep red velvet hooded robe with ornate silver-white embroidered trim and wide sleeves, the hood up between his ears, a blue jewel brooch at the collar with two blue tassels and a string of silver beads, dark baggy trousers, white furry paw hands and feet with blue paw pads. Behind him a large round fan of tail feathers: white inside, black outside with red-orange tips. NO wings of any kind. Pose: facing the viewer, one paw held out forward, open palm up, as if calmly explaining something. Mouth closed. Seen from a slightly low, heroic camera angle, full body. Background: a completely flat, solid pure chroma-key green (#00FF00) everywhere around him, no gradient, no floor, no shadow, no light spill, no glow or halo around him, no other objects. Nothing on the character is green. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline against the key colour. Painted light falls warm from the upper left. No text, no letters, no logos."
+  },
+  {
+   "id": "kimorin-xs-talk-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    960,
+    1440
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/chars/kimorin/kimorin-xs-talk.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the sunglasses, not the face marks, not the cheeks or any blush on them, not the paws. No text."
+  },
+  {
+   "id": "kimorin-xs-talk-notail",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    960,
+    1440
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/chars/kimorin/kimorin-xs-talk.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
+  },
+  {
+   "id": "kimorin-xs-talk-o.sd",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1440,
+   "h": 2160,
+   "size": [
+    960,
+    1440
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/chars/kimorin/kimorin-xs-talk.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the flat pure chroma-key green (#00FF00) background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the sunglasses, not the face marks, not the cheeks or any blush on them, not the paws. No text."
+  },
+  {
+   "id": "kimorin-xs-talk-notail.sd",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1440,
+   "h": 2160,
+   "size": [
+    960,
+    1440
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/chars/kimorin/kimorin-xs-talk.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the flat pure chroma-key green (#00FF00) background — but remove the whole fan of tail feathers behind him, so the flat green background shows where they were. Everything else stays exactly as it is. No text."
+  }
+ ]
+}

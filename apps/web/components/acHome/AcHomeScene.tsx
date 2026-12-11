@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { AC_MAX_SHOWN, acPlan, coverOf, poseSize, type AcPlan, type AcSlot } from '@/lib/acHome/layout';
+import { AC_MAX_SHOWN, acPlan, coverOf, poseSize, tagShifts, type AcPlan, type AcSlot } from '@/lib/acHome/layout';
 
 /** does the member who would be the special one (the last of the most shown) have an AC persona */
 export const specialHasPersona = (members: { persona: unknown }[], most = AC_MAX_SHOWN) => !!members[Math.min(members.length, most) - 1]?.persona;
@@ -73,6 +73,15 @@ export function AcHomeScene({
   // the portrait (the last slot when there is one) shows the last member shown
   const shown = members.slice(0, slots.length);
   const cover = W > 0 ? coverOf(stage, W, H) : null;
+  // a crowd home: name tags side by side move up past each other (tagShifts)
+  const crowd = !!stage.figures && stage.figures !== 'fullsize';
+  const shifts = crowd && W > 0
+    ? tagShifts(shown.map((m, i) => {
+        const sl = slots[i];
+        if (!sl || sl.role === 'portrait') return { x: -999, y: -999, name: '' };
+        return { x: sl.cx * W, y: Math.min((sl.top + sl.h) * H - 6, H - 22), name: m.name };
+      }))
+    : [];
   return (
     <div ref={box} className={`${className} overflow-hidden`} data-testid={testId} data-ac-count={shown.length}>
       <style>{AC_CSS}</style>
@@ -88,7 +97,7 @@ export function AcHomeScene({
           if (slot.role === 'portrait')
             return <AcPortrait key={m.id} stage={stage} at={plan.portraitAt} cover={cover} W={W} H={H} member={m} onOpen={() => onOpen(m.id)} />;
           if (stage.figures && stage.figures !== 'fullsize')
-            return <AcCrowdFigure key={m.id} slot={slot} member={m} W={W} H={H} stage={stage} onOpen={onOpen} onPeek={onPeek} />;
+            return <AcCrowdFigure key={m.id} slot={slot} member={m} W={W} H={H} stage={stage} onOpen={onOpen} onPeek={onPeek} tagDy={shifts[i] ?? 0} />;
           return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} rim={stage.rim} onOpen={onOpen} onPeek={onPeek} />;
         })}
       {plan && things?.(plan, W, H)}
@@ -183,7 +192,7 @@ function AcFigure({
         data-testid="ac-tap"
       />
       <span
-        className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[rgba(10,14,44,.62)] px-2 py-[3px] text-[12px] font-bold text-[#f4f1ff] shadow-[0_0_10px_rgba(0,0,0,.35)] backdrop-blur-[4px]"
+        className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(240,215,150,.32)] bg-[rgba(10,14,44,.62)] px-2 py-[3px] text-[12px] font-bold text-[#f4f1ff] shadow-[0_0_10px_rgba(0,0,0,.35)] backdrop-blur-[4px]"
         style={{ left: nameLeft, top: nameTop, zIndex: 60 + slot.z }}
         data-testid="ac-name"
       >
@@ -215,12 +224,15 @@ function AcCrowdFigure({
   stage,
   onOpen,
   onPeek,
+  tagDy = 0,
 }: {
   slot: Extract<AcSlot, { role: 'stand' | 'fly' }>;
   member: AcMember;
   W: number;
   H: number;
   stage: AcStage;
+  /** the name tag moved up past a neighbour's (px) */
+  tagDy?: number;
   onOpen: (id: string) => void;
   onPeek?: (id: string) => void;
 }) {
@@ -282,8 +294,8 @@ function AcCrowdFigure({
         data-testid="ac-tap"
       />
       <span
-        className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[rgba(10,14,44,.62)] px-2 py-[2px] text-[11px] font-bold text-[#f4f1ff] shadow-[0_0_10px_rgba(0,0,0,.35)] backdrop-blur-[4px]"
-        style={{ left: slot.cx * W, top: Math.min(top + h - 6, H - 22), zIndex: 60 + slot.z }}
+        className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(240,215,150,.32)] bg-[rgba(10,14,44,.62)] px-2 py-[2px] text-[11px] font-bold text-[#f4f1ff] shadow-[0_0_10px_rgba(0,0,0,.35)] backdrop-blur-[4px]"
+        style={{ left: slot.cx * W, top: Math.min(top + h - 6, H - 22) - tagDy, zIndex: 60 + slot.z }}
         data-testid="ac-name"
       >
         <i className="h-[6px] w-[6px] rounded-full" style={{ background: m.dot ?? '#f0d796' }} />

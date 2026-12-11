@@ -737,3 +737,12 @@
     opacity: 0;
   }
 }
+
+/* client 2026-12-11 (ホームを整える): your place is painted in the stage (the island hut, the tree door, the jukebox…) — on
+   it only its pulse of light shows, not a second small copy of it on top of the painting */
+.magic[data-aura='1'] .pic {
+  opacity: 0;
+}
+.magic[data-aura='1'] .glow {
+  opacity: 0;
+}

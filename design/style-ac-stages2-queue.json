@@ -1,0 +1,73 @@
+{
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "ledger": "design/style-ac/costs.md",
+ "note": "依頼主 2026-12-11（夜）：水星＝夜のオーロラのまま、手前に桟橋・海を広く（船を散らす）／火星＝前の夜のネオンに寄せる（暗く、強いネオン、光る床の円）。2案ずつ。",
+ "dir": "../../../design/style-ac/stages2",
+ "quality": "medium",
+ "maxYen": 60,
+ "expectYen": 7,
+ "redo": [],
+ "items": [
+  {
+   "id": "mercury-pier-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/figmodes/stage/mercury-night-a.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The first reference picture is the planet Mercury's home scene: keep this same world — night, a big aurora (teal, green and violet curtains) over a glowing turquoise sea, a big moon, the small island with the cosy lit hut and palm trees and a little wooden dock — the same palette and painting style. Change the composition: add a wooden pier / jetty in the near foreground that the viewer stands on, its warm lanterns glowing, running from the bottom of the picture out toward the sea, so the foreground is a pier, not sand; and make the sea wide and open across the whole middle of the picture (a broad expanse of calm, glowing water with gentle sparkles) so many small boats could float spread out over it. The island and hut sit a little farther away in the middle distance. Painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the reference. Portrait phone composition seen from low down looking up (見上げる), with clear depth planes: a near foreground floor at the bottom, a middle area, a far background and a wide open sky. Keep the bottom fifth calm and simple (an on-screen microphone button sits there). Empty scene: no people, no characters, no creatures, no animals. No text, no letters."
+  },
+  {
+   "id": "mars-neon-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/homes/stage/mars-a.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The first reference picture is the planet Mars's home scene: keep this same world and layout — the grand red theater with its huge blank glowing screen high up, the round magenta rose window, the steps, the red planet and small moon in the sky — the same painting style. Change it to a NIGHT neon look: a much darker deep crimson-to-violet night sky with stars, the theater lit by strong glowing neon — magenta, hot pink and violet neon tubes outlining the arches, columns and the screen frame, light beams sweeping up — and a dark polished floor that strongly reflects the neon, with several softly glowing round neon light discs set into the floor in the foreground and middle, like stage marks. Rich contrast, glowing, cinematic, still painterly. The screen itself stays blank and pale (an image is shown on it later). Painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the reference. Portrait phone composition seen from low down looking up (見上げる), with clear depth planes: a near foreground floor at the bottom, a middle area, a far background and a wide open sky. Keep the bottom fifth calm and simple (an on-screen microphone button sits there). Empty scene: no people, no characters, no creatures, no animals. No text, no letters."
+  },
+  {
+   "id": "mercury-pier-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/figmodes/stage/mercury-night-a.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The first reference picture is the planet Mercury's home scene: keep this same world — night, a big aurora (teal, green and violet curtains) over a glowing turquoise sea, a big moon, the small island with the cosy lit hut and palm trees and a little wooden dock — the same palette and painting style. Change the composition: add a wooden pier / jetty in the near foreground that the viewer stands on, its warm lanterns glowing, running from the bottom of the picture out toward the sea, so the foreground is a pier, not sand; and make the sea wide and open across the whole middle of the picture (a broad expanse of calm, glowing water with gentle sparkles) so many small boats could float spread out over it. The island and hut sit a little farther away in the middle distance. Painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the reference. Portrait phone composition seen from low down looking up (見上げる), with clear depth planes: a near foreground floor at the bottom, a middle area, a far background and a wide open sky. Keep the bottom fifth calm and simple (an on-screen microphone button sits there). Empty scene: no people, no characters, no creatures, no animals. No text, no letters."
+  },
+  {
+   "id": "mars-neon-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/homes/stage/mars-a.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The first reference picture is the planet Mars's home scene: keep this same world and layout — the grand red theater with its huge blank glowing screen high up, the round magenta rose window, the steps, the red planet and small moon in the sky — the same painting style. Change it to a NIGHT neon look: a much darker deep crimson-to-violet night sky with stars, the theater lit by strong glowing neon — magenta, hot pink and violet neon tubes outlining the arches, columns and the screen frame, light beams sweeping up — and a dark polished floor that strongly reflects the neon, with several softly glowing round neon light discs set into the floor in the foreground and middle, like stage marks. Rich contrast, glowing, cinematic, still painterly. The screen itself stays blank and pale (an image is shown on it later). Painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the reference. Portrait phone composition seen from low down looking up (見上げる), with clear depth planes: a near foreground floor at the bottom, a middle area, a far background and a wide open sky. Keep the bottom fifth calm and simple (an on-screen microphone button sits there). Empty scene: no people, no characters, no creatures, no animals. No text, no letters."
+  }
+ ]
+}

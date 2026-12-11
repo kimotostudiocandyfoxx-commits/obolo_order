@@ -1,0 +1,42 @@
+{
+ "saturn": {
+  "seat": "a",
+  "ride": "b",
+  "mine": "a"
+ },
+ "jupiter": {
+  "seat": "a",
+  "ride": "b",
+  "mine": "a"
+ },
+ "mercury": {
+  "seat": "a",
+  "ride": "a",
+  "mine": "a"
+ },
+ "mars": {
+  "seat": "b",
+  "ride": "a",
+  "mine": "a"
+ },
+ "venus": {
+  "seat": "a",
+  "ride": "b",
+  "mine": "a"
+ },
+ "uranus": {
+  "seat": "b",
+  "ride": "a",
+  "mine": "a"
+ },
+ "pluto": {
+  "seat": "a",
+  "ride": "b",
+  "mine": "a"
+ },
+ "neptune": {
+  "seat": "a",
+  "ride": "a",
+  "mine": "a"
+ }
+}

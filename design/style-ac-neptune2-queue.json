@@ -1,0 +1,111 @@
+{
+ "note": "依頼主 2026-12-11：海王星のホームを2方向で比べる（A 海の上と海の中の半分ずつ／B 全部海の中）。人は入れない。",
+ "dir": "../../../design/style-ac/neptune2",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 80,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "stage/split-a",
+   "refs": [
+    "design/style-ac/homes/stage/neptune-a.jpg",
+    "design/style-ac/neptune2/refs/old-underwater.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the current sky and island of this place (use its sky, storm light and giant bubble for the ABOVE-water half). The SECOND shows the old underwater home (use its underwater mood for the BELOW-water half, but repaint it richly). The other references are only for the painting style; do not copy any person. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, the composition of a movie poster. Sacred, dreamy, mysterious, magical, breathtaking for teenagers. A tall portrait scene: the home of a member on Neptune, a world of GAMES. Neptune motifs: glowing bubbles of every size, a small round yellow submarine, a glowing ARCADE game cabinet hut, giant iridescent seashells, glowing jellyfish, coral, deep blue / violet / cyan / magenta neon glow. SPLIT-LEVEL HALF-OVER / HALF-UNDER shot through the sea surface, like a camera half in the water: the waterline crosses the picture horizontally at about 42-48% height, drawn as a beautiful glowing curved meniscus with light refracting, foam sparkles and the underside of the surface shimmering. ABOVE the water (upper part): a dramatic violet night sky with cyan lightning and aurora-like light, glowing bubbles rising into the air, the giant empty bubble in the sky, a dark rocky island with the glowing arcade hut sitting right on the waterline (its top above, its glowing base and roots continuing under the water). BELOW the water (lower part): a luminous underwater garden like a dream, light rays from the surface, coral, giant seashells, glowing jellyfish, bubbles of all sizes rising, the yellow submarine, a soft sandy seabed floor in the foreground for figures. Both halves must feel like ONE continuous painted place, consistent lighting. ONE HUGE transparent BUBBLE floats in the upper part, clear and EMPTY inside, rimmed with iridescent light (a portrait will be placed in it later; keep it empty). The scene has clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom, softly lit so small figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground ledge or arch small in the distance; (4) open space in the upper part where figures could float. Keep the very bottom 20% calm and simple (quiet floor, no busy objects) because buttons sit there. All places are EMPTY: no people, no figures, no statues, no creatures except jellyfish and tiny fish. No text, no letters.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/split-b",
+   "refs": [
+    "design/style-ac/homes/stage/neptune-a.jpg",
+    "design/style-ac/neptune2/refs/old-underwater.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the current sky and island of this place (use its sky, storm light and giant bubble for the ABOVE-water half). The SECOND shows the old underwater home (use its underwater mood for the BELOW-water half, but repaint it richly). The other references are only for the painting style; do not copy any person. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, the composition of a movie poster. Sacred, dreamy, mysterious, magical, breathtaking for teenagers. A tall portrait scene: the home of a member on Neptune, a world of GAMES. Neptune motifs: glowing bubbles of every size, a small round yellow submarine, a glowing ARCADE game cabinet hut, giant iridescent seashells, glowing jellyfish, coral, deep blue / violet / cyan / magenta neon glow. SPLIT-LEVEL HALF-OVER / HALF-UNDER shot through the sea surface, like a camera half in the water: the waterline crosses the picture horizontally at about 42-48% height, drawn as a beautiful glowing curved meniscus with light refracting, foam sparkles and the underside of the surface shimmering. ABOVE the water (upper part): a dramatic violet night sky with cyan lightning and aurora-like light, glowing bubbles rising into the air, the giant empty bubble in the sky, a dark rocky island with the glowing arcade hut sitting right on the waterline (its top above, its glowing base and roots continuing under the water). BELOW the water (lower part): a luminous underwater garden like a dream, light rays from the surface, coral, giant seashells, glowing jellyfish, bubbles of all sizes rising, the yellow submarine, a soft sandy seabed floor in the foreground for figures. Both halves must feel like ONE continuous painted place, consistent lighting. ONE HUGE transparent BUBBLE floats in the upper part, clear and EMPTY inside, rimmed with iridescent light (a portrait will be placed in it later; keep it empty). The scene has clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom, softly lit so small figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground ledge or arch small in the distance; (4) open space in the upper part where figures could float. Keep the very bottom 20% calm and simple (quiet floor, no busy objects) because buttons sit there. All places are EMPTY: no people, no figures, no statues, no creatures except jellyfish and tiny fish. No text, no letters.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/split-c",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/homes/stage/neptune-a.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE and world of this app; do not copy any person. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, the composition of a movie poster. Sacred, dreamy, mysterious, magical, breathtaking for teenagers. A tall portrait scene: the home of a member on Neptune, a world of GAMES. Neptune motifs: glowing bubbles of every size, a small round yellow submarine, a glowing ARCADE game cabinet hut, giant iridescent seashells, glowing jellyfish, coral, deep blue / violet / cyan / magenta neon glow. SPLIT-LEVEL HALF-OVER / HALF-UNDER shot through the sea surface, like a camera half in the water: the waterline crosses the picture horizontally at about 35-40% height, drawn as a beautiful glowing curved meniscus with light refracting, foam sparkles and the underside of the surface shimmering. ABOVE the water (upper part): a dramatic violet night sky with cyan lightning and aurora-like light, glowing bubbles rising into the air, the giant empty bubble in the sky, a dark rocky island with the glowing arcade hut sitting right on the waterline (its top above, its glowing base and roots continuing under the water). BELOW the water (lower part): a luminous underwater garden like a dream, light rays from the surface, coral, giant seashells, glowing jellyfish, bubbles of all sizes rising, the yellow submarine, a soft sandy seabed floor in the foreground for figures. Both halves must feel like ONE continuous painted place, consistent lighting. ONE HUGE transparent BUBBLE floats in the upper part, clear and EMPTY inside, rimmed with iridescent light (a portrait will be placed in it later; keep it empty). The scene has clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom, softly lit so small figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground ledge or arch small in the distance; (4) open space in the upper part where figures could float. Keep the very bottom 20% calm and simple (quiet floor, no busy objects) because buttons sit there. All places are EMPTY: no people, no figures, no statues, no creatures except jellyfish and tiny fish. No text, no letters.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/split-d",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/neptune2/refs/old-underwater.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE and world of this app; do not copy any person. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, the composition of a movie poster. Sacred, dreamy, mysterious, magical, breathtaking for teenagers. A tall portrait scene: the home of a member on Neptune, a world of GAMES. Neptune motifs: glowing bubbles of every size, a small round yellow submarine, a glowing ARCADE game cabinet hut, giant iridescent seashells, glowing jellyfish, coral, deep blue / violet / cyan / magenta neon glow. SPLIT-LEVEL HALF-OVER / HALF-UNDER shot through the sea surface, like a camera half in the water: the waterline crosses the picture horizontally at about 50-55% height, drawn as a beautiful glowing curved meniscus with light refracting, foam sparkles and the underside of the surface shimmering. ABOVE the water (upper part): a dramatic violet night sky with cyan lightning and aurora-like light, glowing bubbles rising into the air, the giant empty bubble in the sky, a dark rocky island with the glowing arcade hut sitting right on the waterline (its top above, its glowing base and roots continuing under the water). BELOW the water (lower part): a luminous underwater garden like a dream, light rays from the surface, coral, giant seashells, glowing jellyfish, bubbles of all sizes rising, the yellow submarine, a soft sandy seabed floor in the foreground for figures. Both halves must feel like ONE continuous painted place, consistent lighting. ONE HUGE transparent BUBBLE floats in the upper part, clear and EMPTY inside, rimmed with iridescent light (a portrait will be placed in it later; keep it empty). The scene has clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom, softly lit so small figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground ledge or arch small in the distance; (4) open space in the upper part where figures could float. Keep the very bottom 20% calm and simple (quiet floor, no busy objects) because buttons sit there. All places are EMPTY: no people, no figures, no statues, no creatures except jellyfish and tiny fish. No text, no letters.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/under-a",
+   "refs": [
+    "design/style-ac/neptune2/refs/old-underwater.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the old underwater home of this place (keep its idea: underwater, bubbles, jellyfish, the arcade hut in a bubble — but repaint it far richer and more cinematic). The other references are only for the painting style; do not copy any person. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, the composition of a movie poster. Sacred, dreamy, mysterious, magical, breathtaking for teenagers. A tall portrait scene: the home of a member on Neptune, a world of GAMES. Neptune motifs: glowing bubbles of every size, a small round yellow submarine, a glowing ARCADE game cabinet hut, giant iridescent seashells, glowing jellyfish, coral, deep blue / violet / cyan / magenta neon glow. FULLY UNDERWATER: the camera is low on the sea floor looking UP toward the shimmering sea surface far above, with god-ray light shafts pouring down through the water and caustic light dancing on the sand. A dreamlike luminous underwater kingdom: towering coral arches, giant iridescent seashells, glowing jellyfish drifting, bubbles of all sizes rising toward the light, the glowing arcade cabinet hut inside a bubble dome in the mid-ground, the yellow submarine. Foreground: a soft sandy seabed terrace with glowing coral at the edges. ONE HUGE transparent BUBBLE floats in the upper part, clear and EMPTY inside, rimmed with iridescent light (a portrait will be placed in it later; keep it empty). The scene has clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom, softly lit so small figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground ledge or arch small in the distance; (4) open space in the upper part where figures could float. Keep the very bottom 20% calm and simple (quiet floor, no busy objects) because buttons sit there. All places are EMPTY: no people, no figures, no statues, no creatures except jellyfish and tiny fish. No text, no letters.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/under-b",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/neptune2/refs/old-underwater.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE and world of this app; do not copy any person. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, the composition of a movie poster. Sacred, dreamy, mysterious, magical, breathtaking for teenagers. A tall portrait scene: the home of a member on Neptune, a world of GAMES. Neptune motifs: glowing bubbles of every size, a small round yellow submarine, a glowing ARCADE game cabinet hut, giant iridescent seashells, glowing jellyfish, coral, deep blue / violet / cyan / magenta neon glow. FULLY UNDERWATER: the camera is low on the sea floor looking UP toward the shimmering sea surface far above, with god-ray light shafts pouring down through the water and caustic light dancing on the sand. A dreamlike luminous underwater kingdom: towering coral arches, giant iridescent seashells, glowing jellyfish drifting, bubbles of all sizes rising toward the light, the glowing arcade cabinet hut inside a bubble dome in the mid-ground, the yellow submarine. Foreground: a soft sandy seabed terrace with glowing coral at the edges. ONE HUGE transparent BUBBLE floats in the upper part, clear and EMPTY inside, rimmed with iridescent light (a portrait will be placed in it later; keep it empty). The scene has clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom, softly lit so small figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground ledge or arch small in the distance; (4) open space in the upper part where figures could float. Keep the very bottom 20% calm and simple (quiet floor, no busy objects) because buttons sit there. All places are EMPTY: no people, no figures, no statues, no creatures except jellyfish and tiny fish. No text, no letters.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  }
+ ]
+}
