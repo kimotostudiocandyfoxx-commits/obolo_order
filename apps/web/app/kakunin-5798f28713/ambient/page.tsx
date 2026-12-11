@@ -18,7 +18,7 @@ import { PLATES } from '@/lib/onboarding/plates';
  *   ?i=<0..1.5>      intensity      ?off=1  the still alone (compare)      ?bare=1  no panel (screenshots)
  */
 const STILL: Record<Planet, string> = {
-  moon: 's/moon-temple',
+  moon: 's/moon-hall',
   mercury: 's/mercury-ice',
   venus: 's/venus-stage',
   mars: 's/mars-screens',
@@ -33,7 +33,7 @@ const STILL: Record<Planet, string> = {
 };
 const NAME: Record<Planet, string> = { moon: '月', mercury: '水星', venus: '金星', mars: '火星', jupiter: '木星', saturn: '土星', uranus: '天王星', neptune: '海王星', sun: '太陽', pluto: '冥王星', earth: '地球', space: 'ロケット' };
 const MORE: Partial<Record<Planet, string[]>> = {
-  moon: ['s/moon-night', 's/plate-moon-temple'],
+  moon: ['s/moon-night', 's/moon-bowl'],
   mercury: ['s/mercury-port', 's/plate-mercury-port'],
   venus: ['s/venus-night'],
   mars: ['s/arr-mars-city'],

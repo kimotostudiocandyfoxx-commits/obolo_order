@@ -135,7 +135,6 @@ const REPLACED: Record<string, number> = {
   's/d2-hall-kimorin-up': 2,
   's/d2-hall-run': 2,
   's/d2-hall-sky-monban': 2,
-  's/d2-moon-in': 2,
   's/d2-moon-kimorin': 2,
   's/d2-moon-kimorin-half': 2,
   's/d2-moon-kimorin-squint': 2,

@@ -36,7 +36,7 @@ export function toWorkshop(): Step[] {
     { t: 'sprite', image: null },
     { t: 'se', sound: 'portal' },
     { t: 'bgm', track: 'moon' },
-    { t: 'still', image: 's/moon-temple', fade: 0.8 },
+    { t: 'still', image: 's/moon-hall', fade: 0.8 },
     { t: 'cam', move: 'in', focus: '50% 40%' },
   ];
 }

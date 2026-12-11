@@ -527,7 +527,7 @@ export function FixFilm({ picture, onDone }: { picture: string; onDone: () => vo
   return (
     <div data-testid="look-fix-film" className="absolute inset-0 z-[30] overflow-hidden bg-[#03040c]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/onboarding/s/d2-moon-in.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-35" />
+      <img src="/onboarding/s/moon-hall.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-35" />
       <span aria-hidden className="mystic-motes absolute inset-0" />
       {/* the water rises and wraps us */}
       <span aria-hidden className="film-water absolute inset-x-0 bottom-0 h-full" />

@@ -64,7 +64,7 @@ describe('M-R341: days 8–10 are the outer planets, before becoming Obolo Order
     expect(says(DAY8_BEFORE_MR403).filter((l) => !l.includes('母に言いましたが'))[0]).toBe('KIMORIN「おはようございます。……今日は、冥王星だそうです。」');
     expect(says(DAY9_BEFORE_MR403).filter((l) => !l.includes('母に言いましたが'))[0]).toBe('KIMORIN「おはようございます。……今日は、海王星。海の底だそうです。」');
     expect(says(DAY10_BEFORE_MR403).filter((l) => !l.includes('母に言いましたが'))[0]).toBe('KIMORIN「おはようございます。……今日は、天王星。最後の星だそうです。」');
-    for (const d of [DAY8_BEFORE_MR403, DAY9_BEFORE_MR403, DAY10_BEFORE_MR403]) expect(d.find((s) => s.t === 'still')).toMatchObject({ image: 's/moon-temple' });
+    for (const d of [DAY8_BEFORE_MR403, DAY9_BEFORE_MR403, DAY10_BEFORE_MR403]) expect(d.find((s) => s.t === 'still')).toMatchObject({ image: 's/moon-hall' });
     // the next day is told: Neptune after Pluto, Earth after Uranus
     expect(says(DAY8_BEFORE_MR403)).toContain('クロコパトラ「次は、海王星ですわ。」');
     // M-R360: OBOLON in the workshop says it (no MONBAN on the screen)
