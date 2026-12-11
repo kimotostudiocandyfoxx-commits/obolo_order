@@ -2112,6 +2112,15 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             // eslint-disable-next-line @next/next/no-img-element
             <img src={plateUrl(plate.image)} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ filter: FILM_BACK }} aria-hidden />
           )}
+          {filmOn && !plate && still && !(ownStage && shotSpec(still)) && (
+            // client 2026-12-11 (a phone on its side, an iPad): the still sits whole in its 9:16 box with dark sides —
+            // in the film it is only the soft scene behind the speaker, so it covers the screen there
+            <>
+              <style>{'.film-wide{display:none}@media (min-aspect-ratio: 3/4){.film-wide{display:block}}'}</style>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={stillUrl(cleanStill(still))} alt="" className="film-wide pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ filter: FILM_BACK }} aria-hidden />
+            </>
+          )}
           <div
             className="pointer-events-none absolute inset-0 transition-[backdrop-filter,background] duration-500"
             style={
