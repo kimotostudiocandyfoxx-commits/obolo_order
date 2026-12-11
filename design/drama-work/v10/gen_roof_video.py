@@ -2,7 +2,9 @@
 # build.py plays ac-<img>.mp4 instead of the still when it exists. Usage: python3 gen_roof_video.py [cut ...]
 import json, sys
 Q = '/home/user/obolo_order/design/mv-video-queue.json'; A = 'design/mv-art/out/mikiemv/ac/'
-MODEL = 'klingai:kling-video@4.0'
+import os
+MODEL = os.environ.get('MODEL', 'klingai:kling-video@4.0'); PREFIX = os.environ.get('PREFIX', 'ac')   # e.g. MODEL=bytedance:seedance@2.5 PREFIX=sd25 RES=1080p
+RES = os.environ.get('RES')
 STY = ("Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume "
        "and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; "
        "faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. ")
@@ -31,7 +33,9 @@ cuts = sys.argv[1:] or list(M)
 q = json.load(open(Q)); ids = []
 for c in cuts:
     pr, sec = M[c]
-    it = dict(id=f'ac-p1-05-{c}', model=MODEL, image=f'{A}p1-05-{c}.jpg', prompt=STY + pr, duration=sec, always=False, frameSize=[1280, 720], width=1280, height=720)
+    size = dict(resolution=RES) if RES else dict(width=1280, height=720)
+    it = dict(id=f'{PREFIX}-p1-05-{c}', model=MODEL, image=f'{A}p1-05-{c}.jpg', prompt=STY + pr, duration=sec, always=False,
+              frameSize=[1920, 1080] if RES == '1080p' else [1280, 720], **size)
     q['items'] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
 q['redo'] = ids
 open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=1) + '\n'); print(len(ids), 'clips queued')

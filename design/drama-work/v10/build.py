@@ -182,7 +182,7 @@ def still_clip(im, ov, n, out, shake=False, zoomin=None, fadein=False, fadeout=F
     ff(ins + ['-filter_complex', vf + ',format=yuv420p', '-frames:v', str(n), '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', out])
 VIDD = '/home/user/obolo_order/design/mv-art/video/'; VPOS = {}
 def vid_of(img):
-    v = VIDD + 'ac-' + img + '.mp4'; return v if os.path.exists(v) else None
+    v = VIDD + os.environ.get('VIDPREFIX', 'ac') + '-' + img + '.mp4'; return v if os.path.exists(v) else None
 def vlen(v): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout)
 def video_clip(v, n, out, start=0.0, fadein=False):
     # a moving shot: play from `start`; if it runs short, slow it a little (up to 1.4x) and then hold the last frame
