@@ -12,7 +12,7 @@ const say = (who: 'OBOLON' | 'バティ2', text: string): Step => ({ t: 'say', w
 export const HALF_S008: Step[] = [
   { t: 'scene', id: 'HALF-S008' },
   { t: 'bgm', track: 'moon' },
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-bowl' },
   { t: 'sprite', image: ['obolon', '@bati'] },
   // {bati2}の体が、銀色に光る
   { t: 'se', sound: 'sparkle' },
@@ -57,7 +57,7 @@ export const HALF_S008: Step[] = [
 export const HALF_S009: Step[] = [
   { t: 'scene', id: 'HALF-S009' },
   { t: 'bgm', track: 'moon' },
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-bowl' },
   { t: 'sprite', image: ['obolon', '@bati'] },
   // {bati2}の体が、銀色に光る
   { t: 'se', sound: 'sparkle' },

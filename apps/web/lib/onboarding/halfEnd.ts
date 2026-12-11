@@ -14,7 +14,7 @@ export const HALF_S010: Step[] = [
   { t: 'scene', id: 'HALF-S010' },
   { t: 'bgm', track: 'moon' },
   // ワープ。月の神殿。光の柱の中に、黒い球のOBOLON。{name}のそばに、{bati}と{bati2}
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-bowl' },
   { t: 'sprite', image: ['obolon', '@bati'] },
   { t: 'say', who: 'OBOLON', text: '、、、中級の魔法を、、、ぜんぶ、覚えたな。' },
   // スペルブックが、ひとりでに開く。8つのページの下半分に、銀の文字が並んでいる
@@ -58,7 +58,7 @@ export const HALF_S010: Step[] = [
  */
 export const HALF_CLOCK_FIRST: Step[] = [
   { t: 'scene', id: 'HALF-CLOCK' },
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-bowl' },
   { t: 'sprite', image: ['obolon', '@bati'] },
   { t: 'say', who: 'OBOLON', text: '、、、次の魔法は、、、88分後だ。' },
   { t: 'say', who: 'バティ2', text: '水盤の時計が0になったら、教えるよ。それまで、好きな星で遊ぼう。' },
