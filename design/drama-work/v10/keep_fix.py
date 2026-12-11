@@ -7,6 +7,12 @@ KEEP = ("Edit the FIRST reference image. Keep EVERYTHING identical - the same pa
 END = " No text, no letters, no numbers, no logos, no watermark."
 CM = L + 'cs-mikie.jpg'
 FIX = {
+ 'p2-19-02-yui-tvoff': ("the girl's clothes: she wears the soft pastel pajamas from the second reference image (the storyboard), NOT a school uniform "
+                        "(no blazer, no ribbon). Her face, hair, pose and the room stay the same.", [O + 'h/p2-19-02-yui-tvoff.jpg']),
+ 'p2-19-04-souta-haze': ("the boy's clothes: he wears the plain grey T-shirt and shorts from the second reference image (the storyboard), NOT a school "
+                         "uniform (no blazer, no tie). His face, hair, pose and the room stay the same.", [O + 'h/p2-19-04-souta-haze.jpg']),
+ 'p2-19-08-gate-hand': ("the time of day: it is a dark misty NIGHT exactly like the second reference image (the storyboard) - deep blue-black night sky, "
+                        "moonlight, mist; no daylight blue sky, no white clouds. Composition and figures stay the same.", [O + 'h/p2-19-08-gate-hand.jpg']),
  'p2-11-05-door': ("remove the three judges seen from behind in the foreground: the foreground becomes the empty dark stage floor, exactly like the second "
                    "reference image (the storyboard); the silhouette in the doorway and the rest stay as they are.", [O + 'h/p2-11-05-door.jpg']),
  'p1-05-r05-backwide': ("the woman seen from behind: her RIGHT forearm (on the viewer's RIGHT) becomes her big black multi-barrel GATLING gauntlet with two small sauce "
