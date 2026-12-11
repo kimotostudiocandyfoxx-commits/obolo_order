@@ -14,7 +14,7 @@ from PIL import Image
 
 mode = sys.argv[1] if len(sys.argv) > 1 else 'lab'
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-out = os.path.join(root, 'design/style-ac', 'bati2-audit' if mode == 'audit' else 'bati2-lab')
+out = os.path.join(root, 'design/style-ac', {'audit': 'bati2-audit', 'lab2': 'bati2-lab2'}.get(mode, 'bati2-lab'))
 
 model, _, pre = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
 model.eval()
@@ -57,6 +57,9 @@ for r in rows:
     e = emb([p])[0]
     scores[f"{r['method']}-{r['set']}"] = {'ac': float(e @ A), 'old': float(e @ O), 'ac_score': float(e @ A - e @ O)}
     groups.setdefault(f"{r['kind']}:{r['method']}", []).append(e)
+    # lab2: the four forms of one birth (do the four differ enough?)
+    if r.get('birth') and r['kind'] == 'b2':
+        groups.setdefault(f"birth:{r['method']}:{r['birth']}", []).append(e)
 variety = {}
 for g, es in groups.items():
     if len(es) < 2:
