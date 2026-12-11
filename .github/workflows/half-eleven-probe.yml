@@ -5,33 +5,23 @@ name: Half moon ElevenLabs probe
 on:
   workflow_dispatch:
 
-env:
-  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
-  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
-
 jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
-      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
-      - uses: google-github-actions/auth@v2
-        with:
-          workload_identity_provider: ${{ env.WIF_PROVIDER }}
-          service_account: ${{ env.DEPLOY_SA }}
-      - uses: google-github-actions/setup-gcloud@v2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Probe
+        env:
+          # the GitHub secret the API deploy writes to Secret Manager (deploy-api.yml); the deployer cannot read it back
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           command -v ffprobe >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          ELEVENLABS_API_KEY="$(gcloud secrets versions access latest --secret=obolo-elevenlabs-api-key)"
-          echo "::add-mask::$ELEVENLABS_API_KEY"
-          export ELEVENLABS_API_KEY
           node scripts/half-probe/eleven.mjs
