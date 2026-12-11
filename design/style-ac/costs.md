@@ -250,3 +250,16 @@
 | 2026-12-11T11:07 | e/moon-group | 約11.8円 |
 | 2026-12-11T11:07 | d/moon-banners | 約11.8円 |
 | 2026-12-11T11:07 | e/jupiter-group | 約11.8円 |
+| 2026-12-11T11:12 | fly/p2-street | 約6.4円 |
+| 2026-12-11T11:12 | stage/moon-temple-c | 約7.2円 |
+| 2026-12-11T11:12 | stage/jupiter-forest-c | 約7.2円 |
+| 2026-12-11T11:12 | fly/p1-oracle | 約6.4円 |
+| 2026-12-11T11:13 | fly/p3-navigator | 約6.4円 |
+| 2026-12-11T11:13 | fly/p5-alchemist | 約6.4円 |
+| 2026-12-11T11:13 | fly/p4-battlemage | 約6.4円 |
+| 2026-12-11T11:13 | fly/p6-archmage | 約6.4円 |
+| 2026-12-11T11:13 | fly/p7-monk | 約6.4円 |
+| 2026-12-11T11:13 | back/p6-archmage | 約5.4円 |
+| 2026-12-11T11:13 | fly/p8-bard | 約6.4円 |
+| 2026-12-11T11:13 | back/p3-navigator | 約5.4円 |
+| 2026-12-11T11:14 | d/jupiter-constellations | 約9.9円 |
