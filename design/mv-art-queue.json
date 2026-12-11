@@ -77005,18 +77005,7 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Night in the boy's bedroom from the first reference, a deep blue night lit only by a desk lamp and the city glow through the window. Close-up: Souta (the boy from the second reference: messy black hair, navy blazer, red tie). now in a grey hoodie, sits on his bed and holds his smartphone up in both hands in the middle of the frame, his excited face slightly soft-focused above it, the phone's glow on his face. The smartphone's screen faces the camera squarely and flat (not tilted), in sharp focus, and the screen is PURE BLANK WHITE, evenly lit, with nothing on it.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/op-hero-1-gate",
-    "mikiemv/ac/raw/op-hero-2-gatling",
-    "mikiemv/ac/raw/op-hero-3-rooftop",
-    "mikiemv/ac/raw/op-hero-4-drill",
-    "mikiemv/ac/raw/op-hero-5-neon",
-    "mikiemv/ac/raw/op-hero-6-gym",
-    "mikiemv/ac/raw/c6-r05-lens-reflect",
-    "mikiemv/ac/raw/p1-05-08b-souta-eh",
-    "mikiemv/ac/raw/p1-04-ai-phone",
-    "mikiemv/ac/raw/p1-08-phone-ac"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/op-hero-1-gate",
     "mikiemv/ac/raw/op-hero-2-gatling",
