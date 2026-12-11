@@ -1,6 +1,6 @@
 'use client';
 
-import { MicAura } from '@/components/mic/MicAura';
+import { MoonMic, SigilMicGlyph, StopGlyph } from '@/components/dachi/MoonMic';
 import { SpeakingDots } from '@/components/story/SpeakingDots';
 import { useEffect, useRef, useState } from 'react';
 import { ReplyChips } from '@/components/story/Chat';
@@ -211,20 +211,11 @@ export function VoiceChoice({ options, onPick, must }: { options: string[]; onPi
       )}
       {fixing && !on && note && <div className="mb-2 text-center text-[11px] text-amber-100/80" style={{ fontFamily: SERIF }}>{note}</div>}
       </div>
-      <button onClick={tapGuard.guard(() => (listening.current ? stopNow.current() : listen()), () => listening.current)} data-testid="voice-mic" className="relative flex h-24 w-24 items-center justify-center rounded-full active:scale-95" aria-label="話してみよう">
-        {/* rings of light going out while it listens; a slow breath while it waits */}
-        {!on && <span className="absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,206,120,0.28),transparent_70%)]" style={{ animation: 'micBreath 2.6s ease-in-out infinite' }} />}
-        {/* the voice's light (client 2026-12-01) */}
-        <MicAura level={level} active={on} />
-        <span className={`absolute inset-0 rounded-full border transition-colors duration-300 ${on ? 'border-amber-100 bg-[radial-gradient(circle_at_50%_35%,rgba(255,214,140,0.35),rgba(40,26,8,0.92)_70%)] shadow-[0_0_34px_rgba(255,204,120,0.65)]' : 'border-amber-200/70 bg-[radial-gradient(circle_at_50%_30%,rgba(70,48,18,0.95),rgba(8,6,12,0.95)_72%)] shadow-[0_0_22px_rgba(255,204,120,0.3)]'}`} />
-        <span className="absolute inset-[7px] rounded-full border border-amber-200/25" />
-        <svg viewBox="0 0 24 24" className={`relative h-9 w-9 transition-colors ${on ? 'text-amber-50' : 'text-amber-200'}`} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <rect x="9" y="3" width="6" height="11" rx="3" fill={on ? 'currentColor' : 'none'} />
-          <path d="M5.5 11a6.5 6.5 0 0 0 13 0" />
-          <path d="M12 17.5V21M9 21h6" />
-        </svg>
-      </button>
-      <p className="mt-3 text-[12px] tracking-[0.4em] text-amber-100/90" style={{ fontFamily: SERIF }}>
+      {/* the app's own mic (client 2026-12-10, 魔方陣: the same MoonMic as the talks), not a story-only button */}
+      <MoonMic level={level} active={on} onClick={tapGuard.guard(() => (listening.current ? stopNow.current() : listen()), () => listening.current)} label={on ? '話しおわる' : '話してみよう'} testId="voice-mic">
+        {on ? <StopGlyph /> : <SigilMicGlyph />}
+      </MoonMic>
+      <p className="mt-1 text-[12px] tracking-[0.4em] text-amber-100/90" style={{ fontFamily: SERIF }}>
         {on ? '話してください' : '話してみよう'}
       </p>
       {/* 〔これで答える〕's place is always kept, so it showing never lifts the mic */}
