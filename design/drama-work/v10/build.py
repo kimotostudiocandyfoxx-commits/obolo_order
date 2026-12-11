@@ -7,7 +7,7 @@ import json, hashlib, os, subprocess, sys, wave, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
 R = '/tmp/claude-0/s/988217262007/scratchpad/drama'
-D = '/home/user/obolo_order/design/mv-art/out/mikiemv/d/'; DH = '/home/user/obolo_order/design/mv-art/out/mikiemv/h/'
+D = '/home/user/obolo_order/design/mv-art/out/mikiemv/d/'; DH = '/home/user/obolo_order/design/mv-art/out/mikiemv/h/'; DA = '/home/user/obolo_order/design/mv-art/out/mikiemv/ac/'
 VO, SE, BGM, SONG, OUT, CACHE = (R + x for x in ('/vo', '/se', '/bgm', '/song', '/out', '/cache'))
 for x in (OUT, CACHE, SONG): os.makedirs(x, exist_ok=True)
 WW, HH, SQ, FPS, SR = 1920, 1080, 1080, 30, 44100
@@ -48,7 +48,7 @@ def wide(im):
 def find(name, part):
     names = [name[3:]] if name.startswith('P1:') else ([name, 'p2-' + name] if part == 'p2' else [name])
     for n in names:
-        for d in (DH, D):
+        for d in (DA, DH, D):
             if os.path.exists(d + n + '.jpg'): return d + n + '.jpg'
     raise FileNotFoundError(name)
 def screen_rect(im, th=200):
