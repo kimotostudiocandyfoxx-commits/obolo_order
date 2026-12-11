@@ -196,6 +196,10 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
           leaveShow();
           pushBack(here);
           return void sendNav(planet, { kind: 'profile', personId: act.person.id, name: act.person.name });
+        case 'help':
+          // client 2026-12-11 (no 〔?〕 button — ask Bati): on a planet home, 「使い方」 starts the home's tour
+          if (act.topic === 'home_tour' && planet !== 'moon' && !open) sendNav(planet, { kind: 'tour' });
+          return;
         case 'back': {
           const b = popBack();
           return b ? go(b.planet, b.cmd) : void sendNav(planet, { kind: 'close' });

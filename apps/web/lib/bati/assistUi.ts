@@ -66,11 +66,12 @@ export function screenChips(planet: AssistPlanet | null, viewing: boolean): stri
     // client 2026-12-11 (AC homes): the seat and the vehicle by Bati too (a second route besides tapping them)
     'すわってショーを見たい',
     'のりものに乗りたい',
+    // client 2026-12-11 (no 〔?〕 button): the home's tour is asked of Bati
+    '使い方おしえて',
     `${mine}を開いて`,
     '空から見たい',
     `${next[planet]}に行きたい`,
     '旅に出たい',
-    `ここ何？`,
   ].slice(0, 5);
 }
 

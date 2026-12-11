@@ -207,9 +207,6 @@ export function PlanetHome({
                 </div>
               </div>
               <span style={{ display: 'flex', gap: 6 }}>
-                <button type="button" className={`${s.pill} ${s.help}`} onClick={() => setSay((v) => !v)} aria-label="この星の説明" aria-expanded={say}>
-                  ？
-                </button>
                 <button type="button" className={s.pill} onClick={() => (setOshiOpen(true), h.loadOshi())}>
                   ♡ 推し
                 </button>

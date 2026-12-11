@@ -41,7 +41,7 @@ export const PLACE_OF: Record<HomePlanet, { mine: string; theirs: string }> = {
   uranus: { mine: 'マイショップ', theirs: 'お店' },
 };
 
-export const HELP_TOPICS = ['overview', 'what_bati_can', 'planet', 'oshi', 'dachi_invite', 'mana', 'mana_get', '88h', 'report', 'block', 'goods_buy', 'now_playing'] as const;
+export const HELP_TOPICS = ['overview', 'what_bati_can', 'planet', 'oshi', 'dachi_invite', 'mana', 'mana_get', '88h', 'report', 'block', 'goods_buy', 'now_playing', 'home_tour'] as const;
 export type HelpTopic = (typeof HELP_TOPICS)[number];
 
 /** the few words of help Bati says (phase 1: fixed — never the model's own words) */
@@ -73,6 +73,13 @@ export function helpText(topic: HelpTopic, o: { planet?: AssistPlanet | null; no
       return 'グッズは天王星のお店の画面で買えるよ。買うかどうかは、あなたが画面で決めてね。';
     case 'now_playing':
       return o.nowPlaying ? `今のは、${o.nowPlaying.maker}の「${o.nowPlaying.title}」だよ。` : '今は何も流れてないみたい。';
+    // client 2026-12-11 (no help buttons — ask Bati): the home's tour (the seat, the vehicle, your place), one by one
+    case 'home_tour': {
+      const p = o.planet && o.planet !== 'moon' ? o.planet : null;
+      return p
+        ? `${PLANET_JA[p]}は、${PLANET_WHAT[p]}の星。すわって見る、のりもので遊ぶ、${PLACE_OF[p].mine}。ひとつずつ見せるね！`
+        : '月は、作品を作る場所だよ。わからないことは、なんでもわたしに聞いてね！';
+    }
   }
 }
 
@@ -644,6 +651,13 @@ const GOODS_WANT = /(グッズ|ぐっず).*(買いたい|かいたい|買い方|
 const SEAT_WORDS = /(すわ(る|りたい|って|ろう)|座(る|りたい|って|ろう)|ソファ|そふぁ|いす|椅子|チェア|王座|シート|ショー(を|が)?(見|み)|見て楽しむ|みてたのしむ)/u;
 /** the home's vehicle (動かして遊ぶ): getting on, its name */
 const RIDE_WORDS = /(乗り物|のりもの|乗(る|りたい|って|ろう)|のり(たい|ます)|のって|のろう|動かして遊|うごかしてあそ|UFO|ユーフォー|潜水艦|せんすいかん|そり|ソリ|プロペラ機|飛行機|ひこうき|小舟|ボート|サーフボード|サーフィン|レコードカート|カート)/u;
+/**
+ * client 2026-12-11 (no help buttons — ask Bati): how to use this screen / what this planet is for. On a planet home
+ * it starts the home's tour (the old 〔?〕); about Bati itself (「バティは何ができる？」) is left to the model.
+ */
+const TOUR_WORDS = /(使い方|使いかた|つかいかた|遊び方|あそびかた|どうやって(遊|あそ|使|つか)|どう(遊|あそ)ぶ|(何|なに)(が|を)?(できる|すれば|したら|して遊|してあそ)|ここ(は)?(何|なに|どこ)|ここって(何|なに)|操作|そうさ|^(わからない|分からない|わかんない|どうすればいい|どうしたらいい)[?？!！ー〜…]*$)/u;
+/** about Bati itself, or another topic (マナ, 推し, ダチ, グッズ…): the model answers those */
+const ABOUT_BATI = /(バティ|ばてぃ|きみ|君|あなた|おまえ|お前|マナ|推し|ダチ|グッズ|通報|ブロック|曲|作品|招待)/u;
 /** a request that trails off: 「えっと…」「あの…」, 「…」 */
 const TRAILING = /(^(えっと|えーと|えと|あの|あのー|うーん|んー)|…|\.\.\.)/u;
 /** each planet's place word as said (「〇〇の島」…) */
@@ -685,6 +699,7 @@ export function ruleAct(text: string, ctx?: { here?: AssistPlanet | null; people
     return { kind: 'ask', choices: [...planets.map((q) => ({ label: here ? `今の星（${PLANET_JA[q]}）のホーム` : `${PLANET_JA[q]}のホーム`, act: { kind: 'go', planet: q, place: 'home' } as BatiAct })), { label: '月', act: { kind: 'go', planet: 'moon', place: 'home' } }] };
   }
   if (GOODS_WANT.test(flat)) return { kind: 'help', topic: 'goods_buy' };
+  if (TOUR_WORDS.test(flat) && !ABOUT_BATI.test(flat) && flat.length <= 24 && homePlanet(ctx?.here)) return { kind: 'help', topic: 'home_tour' };
   // client 2026-12-11 (AC homes, second route): the home's seat and vehicle — 「すわって見たい」「UFOに乗りたい」
   const obj = SEAT_WORDS.test(flat) ? 'watch' : RIDE_WORDS.test(flat) ? 'play' : null;
   if (obj && flat.length <= 24) {

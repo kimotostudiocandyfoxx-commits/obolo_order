@@ -40,6 +40,7 @@ export function HomeObjects({
   place,
   artOf,
   magic = false,
+  tourAsk = 0,
 }: {
   planet: HomePlanet;
   W: number;
@@ -61,6 +62,8 @@ export function HomeObjects({
   artOf?: (kind: HomeObjectKind) => string;
   /** client 2026-12-11 (AC homes): they float in the air with a rune circle, drifting motes and a slow bob */
   magic?: boolean;
+  /** client 2026-12-11 (no 〔?〕 button — ask Bati): counts up each time Bati is asked 「使い方」; each new count starts the tour */
+  tourAsk?: number;
 }) {
   const [scene, setScene] = useState<HomeObjectKind | null>(null);
   const [named, setNamed] = useState<HomeObjectKind | null>(null);
@@ -74,6 +77,12 @@ export function HomeObjects({
     const id = setTimeout(() => setTour(0), 900);
     return () => clearTimeout(id);
   }, [hidden, still]);
+  useEffect(() => {
+    if (!tourAsk || still) return;
+    setScene(null);
+    setNamed(null);
+    setTour(0);
+  }, [tourAsk, still]);
   useEffect(() => () => {
     if (sceneTimer.current) clearTimeout(sceneTimer.current);
     if (press.current) clearTimeout(press.current.timer);
@@ -227,11 +236,6 @@ export function HomeObjects({
             {...pressOf(kind)}
           />
         ))}
-      {!hidden && !scene && tour === null && !still && (
-        <button type="button" className={s.help} onClick={() => (playSample('tap', 0.5), setTour(0))} aria-label="つかいかた" data-testid="home-objects-help">
-          ?
-        </button>
-      )}
       {tourBox && tourKind && (
         <div className={s.tour} onClick={nextTour} role="dialog" aria-label="つかいかた" data-testid="home-objects-tour">
           <i

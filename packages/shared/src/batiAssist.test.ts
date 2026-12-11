@@ -112,6 +112,17 @@ describe('client 2026-12-07 (fix): our own rules for the eval misses', () => {
     const fromMoon = ruleAct('ほーむ', { here: 'moon' });
     expect(fromMoon?.kind === 'ask' && fromMoon.choices.length).toBe(9);
   });
+  it('client 2026-12-11 (no 〔?〕 button): 「使い方」「ここ何？」 on a planet home → the home tour; elsewhere / about Bati → the model', () => {
+    for (const t of ['使い方おしえて', 'ここ何？', 'この星で何ができる？', 'どうやって遊ぶの？', 'わからない'])
+      expect(ruleAct(t, { here: 'jupiter' })).toEqual({ kind: 'help', topic: 'home_tour' });
+    expect(ruleAct('使い方おしえて', { here: 'moon' })).toBeNull();
+    expect(ruleAct('使い方おしえて')).toBeNull();
+    expect(ruleAct('バティは何ができるの？', { here: 'jupiter' })).toBeNull();
+    expect(ruleAct('マナで何ができる？', { here: 'jupiter' })).toBeNull();
+    expect(ruleAct('マナがわからない', { here: 'jupiter' })).toBeNull();
+    expect(lineOf({ kind: 'help', topic: 'home_tour' }, { here: 'jupiter' }).say).toContain('木星');
+    expect(lineOf({ kind: 'help', topic: 'home_tour' }, { here: 'moon' }).say).toContain('月');
+  });
   it('wanting goods → how to buy (never buying); 「グッズ買って」 is not this rule', () => {
     expect(ruleAct('グッズ買いたい')).toEqual({ kind: 'help', topic: 'goods_buy' });
     expect(ruleAct('グッズほしい')).toEqual({ kind: 'help', topic: 'goods_buy' });
