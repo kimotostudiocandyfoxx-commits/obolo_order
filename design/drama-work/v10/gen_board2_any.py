@@ -27,7 +27,8 @@ def build(part, names):
         src = next((items[k] for k in ('mikiemv/h/' + n, 'mikiemv/d/' + n, 'mikiemv/d/' + n[3:], 'mikiemv/d/' + n.replace('-crop', ''), 'mikiemv/d/' + n[3:].replace('-crop', '')) if k in items), None) or items.get('mikiemv/h/p2-12-03-center' if part == 'p2' else 'mikiemv/d/op9-g07-bust-qa', {})
         refs = [r for r in src.get('refs', []) if any(t in r for t in ('/ch-', '/cs-', 'plate/', 'look/')) and os.path.exists('/home/user/obolo_order/' + r)][:4]
         if ('mikie' in src.get('prompt', '').lower() or part == 'op') and not any('mikie' in r for r in refs): refs = refs[:3] + [O + 'look/cs-mikie.jpg']
-        p = REPAINT + AC + chars_of(src.get('prompt', '')) + (MIKIE if 'MIKIE' in src.get('prompt', '') or part == 'op' else '') + END
+        from ac_common import IMPACT
+        p = REPAINT + AC + IMPACT + chars_of(src.get('prompt', '')) + (MIKIE if 'MIKIE' in src.get('prompt', '') or part == 'op' else '') + END
         it = {"id": f"mikiemv/ac/raw/{n}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
               "refs": [b] + refs + [STYLE], "prompt": p}
         q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])

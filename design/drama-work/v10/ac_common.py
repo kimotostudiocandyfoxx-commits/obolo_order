@@ -127,6 +127,9 @@ def light_of(p):
     if not p.startswith('Lighting'): return ''
     cut = min([i for i in (p.find('Setting'), p.find('. ')) if i > 0] or [len(p)])
     return p[:cut].rstrip(', ') + '. '
+# M-R512: jaw-dropping impact through light, air and effects only (no camera/layout words, so the composition stays locked).
+IMPACT = ("Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light "
+          "shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. ")
 def queue_board2(cuts, only=(), extra=None):
     extra = extra or {}
     q = json.load(open(Q)); ids = []
@@ -136,7 +139,7 @@ def queue_board2(cuts, only=(), extra=None):
         chars = [L + 'cs-' + c + '.jpg' for c in ('mikie', 'souta', 'yui', 'teacher')]
         it = {"id": f"mikiemv/ac/raw/{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
               "refs": [b] + chars + SR[:1],
-              "prompt": REPAINT + AC + light_of(p) + CAST + extra.get(k, '') + END}
+              "prompt": REPAINT + AC + IMPACT + light_of(p) + CAST + extra.get(k, '') + END}
         q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
     q['only'] = ids; q['redo'] = ids
     open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(len(ids), 'queued (board v2)')
