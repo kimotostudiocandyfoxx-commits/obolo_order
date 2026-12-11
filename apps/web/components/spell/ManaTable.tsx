@@ -14,7 +14,9 @@ export type ManaRow = { magic: string; what: string; key: keyof ManaPrices };
 export const MANA_TABLE_ROWS: ManaRow[] = [
   { magic: 'アート魔法', what: '絵を1枚', key: 'jacketArt' },
   { magic: 'ソング魔法', what: '曲を1曲', key: 'song' },
-  { magic: 'ムービー魔法', what: 'MVを1本', key: 'mv' },
+  // M-D001: an MV is two steps — its cuts are アート魔法, the movement is the ムービー魔法 (almost no mana)
+  { magic: 'アート魔法', what: 'MVのカットをぜんぶ', key: 'mvCuts' },
+  { magic: 'ムービー魔法', what: 'カットを動かして1本に', key: 'mvPictures' },
   { magic: 'ブック魔法', what: 'お話を1章', key: 'story' },
   { magic: 'ゲーム魔法', what: 'ゲームを1本', key: 'game' },
   { magic: 'ルック魔法', what: '見た目を1つ', key: 'look' },
