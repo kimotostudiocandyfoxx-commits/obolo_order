@@ -1,9 +1,9 @@
 'use client';
 
-import { bati2Line, HALF_MAGIC_JA, HALF_MAGIC_PLANET, HALF_READY_LINE, halfClockFace, halfSceneOfStep } from '@obolo/shared';
+import { bati2Line, HALF_MAGIC_JA, HALF_WAIT_MS, HALF_MAGIC_PLANET, HALF_READY_LINE, halfClockFace, halfSceneOfStep } from '@obolo/shared';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { clockText } from '@/components/onboarding/NewPlanetClock';
+import { clockText, SigilGlyph, waitProgress } from '@/components/onboarding/SigilClock';
 import { useHalf } from '@/lib/half/useHalf';
 
 const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
@@ -53,25 +53,21 @@ export function HalfClock() {
   }, [face.mode]);
   if (!half || face.mode === 'none' || QUIET.test(path)) return null;
   if (face.mode === 'wait') {
-    // audit C (client 2026-12-11): /moon is the talk place now (ダチ / バティ tabs, R78) — a big clock in the middle of
-    // the screen sat on the talk's own hint and figures; the small one, under the talk's top row, never covers them
-    const big = false as boolean;
+    // client 2026-12-11: the same quiet 魔方陣 seal as the waits between chapters (components/onboarding/SigilClock) — a
+    // moon that fills over the 88 minutes, small at the top right under the talk's top row; never over a talk
     return (
       <div
-        className={`pointer-events-none fixed z-[40] text-right ${big ? 'left-1/2 top-[18%] -translate-x-1/2 text-center' : 'right-3'}`}
-        style={{ top: big ? undefined : `calc(env(safe-area-inset-top) + ${MOON.test(path) ? 176 : 58}px)`, fontFamily: SERIF }}
+        className="pointer-events-none fixed right-[10px] z-[40] flex flex-col items-center"
+        style={{ top: `calc(env(safe-area-inset-top) + ${MOON.test(path) ? 176 : 58}px)`, fontFamily: SERIF }}
         data-testid="half-clock"
-        data-big={big ? '1' : '0'}
+        data-big="0"
+        aria-label={`次の魔法まで ${clockText(face.left)}`}
         aria-live="off"
       >
-        {big && <span aria-hidden className="half-clock-ring pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[150px] w-[150px] -translate-x-1/2 -translate-y-1/2 rounded-full" />}
-        <p className="whitespace-nowrap text-[#e7ecff]" style={{ fontSize: big ? 12 : 10, letterSpacing: '0.3em' }}>
-          次の魔法まで
-        </p>
-        <p className="whitespace-nowrap tabular-nums text-white" style={{ fontSize: big ? 30 : 15, letterSpacing: '0.14em', lineHeight: 1.2, textShadow: '0 0 12px rgba(200,215,255,.75)' }}>
+        <SigilGlyph progress={waitProgress(now + face.left, HALF_WAIT_MS, now)} size={40} />
+        <span className="mt-0.5 whitespace-nowrap tabular-nums text-[9.5px] tracking-[0.12em] text-[#f1e3b8]" style={{ textShadow: '0 0 6px rgba(0,0,0,.9)' }}>
           {clockText(face.left)}
-        </p>
-        <style>{'.half-clock-ring{background:radial-gradient(closest-side,rgba(190,205,255,.0) 62%,rgba(205,218,255,.35) 66%,rgba(205,218,255,0) 70%),radial-gradient(closest-side,rgba(120,140,220,.28),transparent);animation:halfRing 8s linear infinite}@keyframes halfRing{to{transform:translate(-50%,-50%) rotate(360deg)}}@media (prefers-reduced-motion: reduce){.half-clock-ring{animation:none}}'}</style>
+        </span>
       </div>
     );
   }
@@ -88,6 +84,7 @@ export function HalfClock() {
       data-testid="half-ready-card"
     >
       <span aria-hidden className="half-card-glow pointer-events-none absolute inset-0 rounded-2xl" />
+      <span className="relative float-right -mr-1 -mt-1 ml-2"><SigilGlyph progress={1} ready size={34} /></span>
       <span className="relative block text-[13px] leading-snug text-white">{bati2Line(HALF_READY_LINE, half.egg)}</span>
       <span className="relative mt-1 block text-[11px] tracking-[0.18em] text-[#c9d3ff]">
         中級の{HALF_MAGIC_JA[magic]}魔法｜{PLANET_JA[HALF_MAGIC_PLANET[magic]] ?? ''}
