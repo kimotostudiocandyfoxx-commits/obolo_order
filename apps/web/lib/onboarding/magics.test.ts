@@ -61,7 +61,7 @@ describe('M-R387: {bati} learns one magic on each planet', () => {
   }
   it('day 3: the ボイス魔法 in {bati}\'s chat (D04-S004) — M-R422: {bati} says it itself — before {bati}\'s 「なんでもいいから、つぶやいて！…」', () => {
     const steps = STORIES_NEW_HOMES[3].steps;
-    const go = at(steps, 'なんでもいいから、つぶやいて！　それを、コロリンにするよ！');
+    const go = at(steps, '{name}の好きな食べ物、{food}のこと、しゃべっちゃおう！　それを、コロリンにするよ！');
     expect(steps.slice(go - 5, go)).toEqual([
       { t: 'set', key: MAKE_TOLD, value: 'true' },
       { t: 'se', sound: 'sparkle' },

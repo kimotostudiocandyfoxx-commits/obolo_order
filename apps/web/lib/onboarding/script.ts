@@ -382,6 +382,10 @@ export type Step =
        * what was made is told to the story (lib/onboarding/atelierReport.ts: made / none and the branches' flags)
        */
       autoFirst?: boolean;
+      /** M-R497 (D06-S006): a song made here is sung at exactly this BPM (135: the post-join intermediate radio mixes it) */
+      bpm?: number;
+      /** M-R497 (D07V-S003): the radio in four buttons (録音開始 → 左＝コロリン → 右＝水星の曲 → 録音停止), not the DJ booth */
+      radio4?: boolean;
     }
   /**
    * D04-S005c (M-R212): the first voice message — the inviter's ダチ thread full screen (components/dachi/DachiThread),
@@ -438,6 +442,13 @@ export type Step =
        * lines and 〔声のたねを作る〕〔あとで〕 (saved under `key`: done / later), then the voice seed (`step`)
        */
       seed?: { ask: ScriptLine[]; key: string; step: Extract<Step, { t: 'voiceseed' }> };
+      /**
+       * M-R497 (D04-S004, client 2026-12-11): {bati}'s praise after the first kororin's song, before `made` and the flight
+       * (the voice seed left the first trip: it is the post-join intermediate voice magic now, M-R494)
+       */
+      praise?: ScriptLine;
+      /** M-R497: the small examples shown under the mic until the first kororin is made */
+      example?: string;
     }
   /**
    * M-R395 (client 2026-12-02, D04-S003): {neo}'s first Saturn home, up behind the script's lines (lib/onboarding/

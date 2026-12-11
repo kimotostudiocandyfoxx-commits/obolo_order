@@ -109,6 +109,11 @@ export function StoryBatiChat({ bati, neo, image, faces, me, lines, talkingBati,
                 )}
                 {micOn && (
                   <>
+                    {bowl.example && made === 0 && !r.recording && (
+                      <p className="max-w-[320px] px-4 text-center text-[12px] leading-relaxed text-[#dfe4ff]/70 [text-shadow:0_1px_4px_#000]" data-testid="bowl-example">
+                        たとえば：{bowl.example}
+                      </p>
+                    )}
                     {r.advice ? (
                       <MicNotice advice={r.advice} className="px-4 text-center text-xs text-rose-200" linkClass="ml-1 rounded-full border border-rose-200/60 px-2 py-0.5 text-[11px] font-bold text-rose-50" />
                     ) : (

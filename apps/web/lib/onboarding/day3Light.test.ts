@@ -79,7 +79,7 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(at(d, (s) => s.t === 'set' && s.key === 'f_d04_oshi')).toBeGreaterThan(bond);
     expect(d.some((s) => (s as { t: string }).t === 'clock')).toBe(false);
   });
-  it("D04-S004: back in {bati}'s chat — {bati} says the ボイス魔法 itself, the kororin made in the chat, the voice seed (or later) before it flies", () => {
+  it("D04-S004: back in {bati}'s chat — {bati} says the ボイス魔法 itself, the kororin made in the chat, {bati}'s praise before it flies (M-R497: no voice seed)", () => {
     const scene = at(d, (s) => s.t === 'scene' && s.id === 'D04-S004');
     const chat = at(d, (s, k) => k > scene && s.t === 'chatroom');
     expect(chat).toBeGreaterThan(scene);
@@ -89,13 +89,10 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(b).toMatchObject({ chat: true });
     expect(d.indexOf(b!)).toBeGreaterThan(chat);
     expect(d.slice(chat, d.indexOf(b!)).some((s) => s.t === 'still' || s.t === 'black')).toBe(false);
-    // review pass 1 (script order): the seed comes between the first kororin's song and its flight — inside the bowl
-    const seed = b?.t === 'bowl' ? b.seed : undefined;
-    expect(seed?.ask.map((l) => l.text)).toEqual(['{name}の声、いいね！　もっと、聞かせて！', '{name}の『声のたね』を、作っておこう！　いつか、{name}の声で、歌えるようになるよ！']);
-    const v = seed!.step;
-    expect(v.key).toBe('f_voice_seed');
-    expect(v.cards).toHaveLength(12);
-    expect(v.cards?.[10].text).toBe('そして、はじめて、土星に行きました。');
+    // M-R497: the voice seed left the first trip (the post-join intermediate voice magic); {bati} praises, then it flies
+    expect(b?.t === 'bowl' && b.seed).toBeFalsy();
+    expect(b?.t === 'bowl' && b.praise).toMatchObject({ who: 'バティ', text: '{name}の声、いいね！　{food}への愛、伝わってきた！' });
+    expect(b?.t === 'bowl' && b.example).toContain('甘くて、とろけるところ');
     expect(d.some((s) => s.t === 'voiceseed')).toBe(false);
   });
   it('the first kororin: made and flown for real, its lines kept in the step', () => {
@@ -108,8 +105,8 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(b.flown.mine.text).toBe('、、、無事に、マイレコードへ、飛んだな。');
     expect(b.flown.dachi.text).toBe('、、、無事に、ダチのもとへ、飛んだな。');
     const k = d.indexOf(b);
-    expect(d[k - 2]).toMatchObject({ t: 'say', who: 'バティ', text: 'なんでもいいから、つぶやいて！　それを、コロリンにするよ！', live: true });
-    expect(d[k - 1]).toMatchObject({ t: 'say', who: 'バティ', text: 'なんてつぶやけばいいか、わかんなかったら、「なんてつぶやけばいいかわかんない」って、つぶやいちゃおう！', live: true });
+    expect(d[k - 2]).toMatchObject({ t: 'say', who: 'バティ', text: '{name}の好きな食べ物、{food}のこと、しゃべっちゃおう！　それを、コロリンにするよ！', live: true });
+    expect(d[k - 1]).toMatchObject({ t: 'say', who: 'バティ', text: '{food}の、どんなところが好き？　声にしてみて！', live: true });
     expect(b.retry.who).toBe('バティ');
     expect(d.some((s) => s.t === 'atelier' || s.t === 'kororin')).toBe(false);
   });
