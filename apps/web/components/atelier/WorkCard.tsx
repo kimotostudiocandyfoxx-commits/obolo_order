@@ -13,6 +13,7 @@ import { stopAudio, subscribeAudio, toggleAudio } from '@/lib/audio';
 import { synth } from '@/lib/synth';
 import { BoothMixer } from '@/lib/venus/booth';
 import { MoonDjBooth } from '@/components/dj/MoonDjBooth';
+import { StoryRadio4, radioGuide, type RadioVoice } from '@/components/story/StoryRadio4';
 import { micFailText } from '@/lib/mic/env';
 import type { AtelierKind } from '@/lib/atelier/unlock';
 import { countdown, jobView, onJobs } from '@/lib/atelier/jobs';
@@ -104,6 +105,7 @@ export function WorkCard({
   onMaterial,
   songUrl,
   onVoice,
+  radio4,
 }: {
   w: Work;
   busy: boolean;
@@ -118,7 +120,9 @@ export function WorkCard({
   onFly?: (scope: WorkScope) => void;
   onWear: () => void;
   onPick: (id: string) => void;
-  onRecorded: (blob: Blob, seconds: number) => void;
+  onRecorded: (blob: Blob, seconds: number, voice?: RadioVoice) => void;
+  /** M-R497 (D07V-S003, the story): the radio card is recorded with the four buttons (StoryRadio4), not the DJ booth */
+  radio4?: { guide: ReturnType<typeof radioGuide>; kororinWords?: string; bati?: string | null };
   /** M-R253 §1: this try was looked at (it becomes the face) */
   onFace?: (i: number) => void;
   /** §1: throw this try away (inside the work) */
@@ -208,7 +212,8 @@ export function WorkCard({
         {showMaking && <Making w={w} />}
         {!showMaking && w.status === 'failed' && <Failed w={shown} />}
 
-        {w.kind === 'radio' && (w.status === 'record' || w.status === 'ready') && <RadioBooth w={w} onRecorded={onRecorded} song={songUrl} onFly={onFly} onAgain={onAgain} />}
+        {w.kind === 'radio' && radio4 && w.status === 'record' && <StoryRadioCard w={w} radio4={radio4} song={songUrl} onRecorded={onRecorded} />}
+        {w.kind === 'radio' && !radio4 && (w.status === 'record' || w.status === 'ready') && <RadioBooth w={w} onRecorded={onRecorded} song={songUrl} onFly={onFly} onAgain={onAgain} />}
         {w.kind !== 'radio' && w.status === 'record' && <RadioRecorder onDone={onRecorded} song={songUrl} />}
 
         {!showMaking && w.kind === 'novel' && (w.book ? <BookFace book={w.book} /> : w.ref?.bookId ? <BookById id={w.ref.bookId} load={loadBook} /> : null)}
@@ -488,6 +493,42 @@ function Phrases({ text, target, onTarget }: { text: string; target: RefineTarge
         );
       })}
     </p>
+  );
+}
+
+/**
+ * M-R497 (D07V-S003): the story's first show — the four-button sheet opens by itself; 〔あとで〕 closes it (the card keeps
+ * 〔ラジオブースをひらく〕 to come back: the script's 途中で閉じた時). A take that could not be kept opens it again from the start.
+ */
+function StoryRadioCard({ w, radio4, song, onRecorded }: { w: Work; radio4: NonNullable<Parameters<typeof WorkCard>[0]['radio4']>; song?: { url: string; title: string }; onRecorded: (blob: Blob, seconds: number, voice?: RadioVoice) => void }) {
+  const [open, setOpen] = useState(true);
+  const [n, setN] = useState(0);
+  return (
+    <>
+      {!open && (
+        <div className="py-1.5 text-center">
+          <button type="button" onClick={() => setOpen(true)} className="mx-auto rounded-2xl px-5 py-2.5 text-[15px] font-black" style={{ background: 'linear-gradient(135deg, #fbe9b7, #d79d45)', color: '#2b1b06' }} data-testid="open-radio4">
+            ラジオブースをひらく
+          </button>
+        </div>
+      )}
+      {open && (
+        <StoryRadio4
+          key={`${w.id}-${n}`}
+          guide={radio4.guide}
+          song={song}
+          kororinWords={radio4.kororinWords}
+          bati={radio4.bati}
+          test={!!w.ref?.test}
+          onLater={() => setOpen(false)}
+          onRecorded={(blob, sec, voice) => {
+            onRecorded(blob, sec, voice);
+            // still to be kept (a failure keeps the card at 録る): the four buttons again from the start
+            setN((x) => x + 1);
+          }}
+        />
+      )}
+    </>
   );
 }
 

@@ -1796,13 +1796,15 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const lineMode = linesOf(sceneNow, stage, subsFlag);
   /** the 'bowl' step's making, drawn at the water bowl (BowlKororin) or in {bati}'s chat (StoryBatiChat, M-R395) */
   const bowlProps = (b: Extract<Step, { t: 'bowl' }>): BowlMakingProps => {
-    const line = (w: BowlSay) => (w === 'retry' ? b.retry : w === 'sing' ? b.sing : w === 'made' ? b.made : b.flown[w]);
+    const line = (w: BowlSay) => (w === 'retry' ? b.retry : w === 'sing' ? b.sing : w === 'praise' ? (b.praise ?? b.made) : w === 'made' ? b.made : b.flown[w]);
     const face = (who: Speaker) => (who === 'バティ' ? (v.batiFaces?.smile ?? v.batiImage) : spriteUrl(who === 'OBOLON' ? 'obolon' : 'kimorin-sun'));
     return {
       test: atelierTest,
       // M-R386: several dachi chosen (story value f_dachi_count) → OBOLON's 「ダチのもとへ」, else 「{inviter}のもとへ」
       manyDachi: Number(answers.f_dachi_count ?? v.story?.f_dachi_count ?? 0) > 1,
       autoFirst: !!b.autoFirst,
+      praise: !!b.praise,
+      ...(b.example ? { example: sayText('バティ', b.example, v) } : {}),
       ...(b.seed
         ? {
             beforeFirstFly: () =>
@@ -2335,6 +2337,9 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
               first={step.kind}
               story={atelierStory('make', {
                 lines: step.lines,
+                ...(step.bpm ? { bpm: step.bpm } : {}),
+                // M-R497: the first kororin (day 3) is the radio's left disc — found by its words
+                ...(step.radio4 ? { radio4: { kororinWords: String(v.story?.['d3.kororinWords'] ?? '') || undefined } } : {}),
                 // M-R401: no mana for the yes — {bati}'s line, then on without the work (its flag none, f_mana_out)
                 onShort: (works) => {
                   atelierWorks.current = [...atelierWorks.current, ...works];

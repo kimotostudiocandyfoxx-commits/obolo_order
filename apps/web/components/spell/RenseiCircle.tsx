@@ -65,7 +65,7 @@ function pattern(seed: number) {
   return { star: hex ?? star.join(' '), runes, inner: R * 0.42 };
 }
 
-export function RenseiCircle({ onDone, onCancel, fizzle, seed: seedIn }: { onDone: (r: RenseiResult) => void; onCancel?: () => void; fizzle?: boolean; seed?: number }) {
+export function RenseiCircle({ onDone, onCancel, fizzle, seed: seedIn, auto = false }: { onDone: (r: RenseiResult) => void; onCancel?: () => void; fizzle?: boolean; seed?: number; /** M-R497 (D07V-S003): it draws itself (no finger, no 〔やめる〕) — the radio's 録音停止 */ auto?: boolean }) {
   const [seed] = useState(() => seedIn ?? Math.floor(Math.random() * 100000));
   const gold = useMemo(() => !fizzle && (seed % 1000) / 1000 < GOLD_ODDS, [seed, fizzle]);
   const p = useMemo(() => pattern(seed), [seed]);
@@ -104,6 +104,14 @@ export function RenseiCircle({ onDone, onCancel, fizzle, seed: seedIn }: { onDon
     setPhase('assist');
     later(1300, light);
   };
+
+  // M-R497: drawn by itself at once (the radio's 録音停止)
+  useEffect(() => {
+    if (!auto) return;
+    const t = setTimeout(assist, 250);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto]);
 
   const at = (e: RPointerEvent<SVGSVGElement>) => {
     const r = box.current!.getBoundingClientRect();
