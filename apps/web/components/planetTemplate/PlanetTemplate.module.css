@@ -383,7 +383,40 @@
   animation: toastin 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
-/* 3-4 the top bar */
+/* 3-4 (client 2026-12-11): no top bar — the side edges slide to the next planet */
+.edge {
+  position: absolute;
+  top: 18%;
+  bottom: 24%;
+  width: 22px;
+  z-index: 19;
+  touch-action: none;
+}
+.edgeL {
+  left: 0;
+}
+.edgeR {
+  right: 0;
+}
+.edgeGlow {
+  position: absolute;
+  top: 18%;
+  bottom: 24%;
+  width: 60px;
+  z-index: 19;
+  pointer-events: none;
+}
+.edgeGlow.edgeL {
+  background: radial-gradient(ellipse at left center, rgba(220, 230, 255, 0.55), transparent 70%);
+}
+.edgeGlow.edgeR {
+  background: radial-gradient(ellipse at right center, rgba(220, 230, 255, 0.55), transparent 70%);
+}
+.dim .edge {
+  pointer-events: none;
+}
+
+/* 3-4 the old top bar (kept for the strip styles below) */
 .top {
   position: absolute;
   left: calc(16px + env(safe-area-inset-left, 0px));

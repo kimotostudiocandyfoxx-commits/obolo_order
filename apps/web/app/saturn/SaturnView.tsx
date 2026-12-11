@@ -15,7 +15,7 @@ export function SaturnView() {
     <PlanetShell id="saturn" bare>
       <DemoBanner />
       <RequireAuth>
-        <div className="h-[calc(100svh-56px-env(safe-area-inset-top))]">
+        <div className="h-svh">
           <PlanetHome planet="saturn" />
         </div>
       </RequireAuth>

@@ -1,6 +1,6 @@
 'use client';
 
-import { isActiveMember, membershipEnded, onFirstTrip, passValid, type Me } from '@obolo/shared';
+import { isActiveMember, membershipEnded, moonPhaseOf, onFirstTrip, passValid, type Me } from '@obolo/shared';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { RequireAuth } from '@/components/RequireAuth';
@@ -9,6 +9,10 @@ import { openManaGems, WALLET_CHANGED } from '@/components/ManaGemSheet';
 import { useAuth } from '@/lib/auth';
 import { MicCheckRow } from '@/components/mic/MicCheck';
 import { AccountData } from '@/components/settings/AccountData';
+import { FloatingBack } from '@/components/FloatingBack';
+import { LangToggle } from '@/components/LangToggle';
+import { MoonPhaseGem } from '@/components/half/MoonPhaseGem';
+import { useHalf } from '@/lib/half/useHalf';
 
 /**
  * 〔設定〕 — for now the 〔毎月のマナ〕 part (M-R199 / M-R202): your mana and whether you are Obolo Order. (M-R433, story
@@ -26,6 +30,7 @@ export default function SettingsPage() {
 
 function Settings() {
   const { me } = useAuth();
+  const phase = moonPhaseOf(useHalf().half?.rank);
   const [mana, setMana] = useState<number | null>(null);
   useEffect(() => {
     const load = () =>
@@ -41,16 +46,17 @@ function Settings() {
   const ordered = !!me.orderedAt;
   return (
     <main className="pt-safe pb-safe mx-auto min-h-svh max-w-md px-4 py-4">
-      <header className="flex items-center gap-2">
-        <Link href="/" className="btn btn-ghost h-9 w-9 !p-0 text-lg" aria-label="もどる">
-          ←
-        </Link>
-        <h1 className="text-lg font-black">設定</h1>
-      </header>
+      {/* client 2026-12-11: no top bar — a floating back, the title in the page */}
+      <FloatingBack href="/" />
+      <h1 className="pl-14 pt-2 text-lg font-black leading-[44px]">設定</h1>
       <section className="mt-5 rounded-3xl border border-white/10 bg-white/5 p-4">
         <h2 className="text-sm font-black text-[color:var(--color-mana)]">毎月のマナ</h2>
         {/* M-R455: no mana numbers on the first trip (the Earth temple's table is the first time they are seen) */}
-        <p className="mt-2 text-3xl font-black text-[color:var(--color-mana)]">{onFirstTrip(me) ? '？' : mana === null ? '…' : mana.toLocaleString()}</p>
+        <p className="mt-2 flex items-center gap-2 text-3xl font-black text-[color:var(--color-mana)]">
+          {/* 半月編 (H6): the moon in the gem is the rank — it was on the top bar's mana chip */}
+          {phase && !onFirstTrip(me) && <MoonPhaseGem phase={phase} size={26} />}
+          {onFirstTrip(me) ? '？' : mana === null ? '…' : mana.toLocaleString()}
+        </p>
         <p className="mt-1 text-xs text-white/55">{isActiveMember(me) ? 'Obolo Order：毎月、体から88マナが湧きます（月額88円）' : '住人：マナジェムのマナで作ります'}</p>
         {isActiveMember(me) && (
           <button onClick={openManaGems} className="mt-3 w-full rounded-full border border-sky-200/40 py-2.5 text-center text-[13px] text-sky-100">
@@ -64,6 +70,14 @@ function Settings() {
         <h2 className="text-sm font-black">マイク</h2>
         <p className="mt-1 text-[11px] leading-relaxed text-white/50">バティやダチと話すときに使います。使えるかどうかと、直し方が分かります。</p>
         <MicCheckRow className="pt-3" />
+      </section>
+      {/* client 2026-12-11: the language switch moved here from the top bar */}
+      <section className="mt-4 flex items-center justify-between rounded-3xl border border-white/10 bg-white/5 p-4" data-testid="settings-lang">
+        <div>
+          <h2 className="text-sm font-black">ことば / Language</h2>
+          <p className="mt-1 text-[11px] text-white/50">日本語 ⇄ English</p>
+        </div>
+        <LangToggle />
       </section>
       <VoiceAndPhoto />
       <WorksAndTalk />

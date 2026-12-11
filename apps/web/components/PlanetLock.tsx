@@ -27,7 +27,7 @@ export function PlanetGate({ planet, name, children }: { planet: string; name: s
   const { locked, note } = usePlanetLock(planet);
   if (!locked) return <>{children}</>;
   return (
-    <div className="flex h-[calc(100svh-56px-env(safe-area-inset-top))] flex-col items-center justify-center px-8 text-center">
+    <div className="flex h-svh flex-col items-center justify-center px-8 text-center">
       <LineIcon id="lock" className="h-12 w-12" />
       <p className="mt-4 text-lg font-black">{name}は、まだひらいていない</p>
       <p className="mt-2 text-sm text-white/70">{note}</p>

@@ -15,7 +15,7 @@ export function JupiterView() {
     <PlanetShell id="jupiter" bare>
       <DemoBanner />
       <RequireAuth>
-        <div className="h-[calc(100svh-56px-env(safe-area-inset-top))]">
+        <div className="h-svh">
           <PatapataWorld live />
         </div>
       </RequireAuth>

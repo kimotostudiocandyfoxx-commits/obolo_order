@@ -18,7 +18,7 @@ export function MarsView() {
     <PlanetShell id="mars" bare>
       <DemoBanner />
       <RequireAuth>
-        <div className="h-[calc(100svh-56px-env(safe-area-inset-top))]">
+        <div className="h-svh">
           <MarsWorld live />
         </div>
       </RequireAuth>

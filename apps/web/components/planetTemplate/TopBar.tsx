@@ -2,89 +2,69 @@
 
 import type { HomePlanet } from '@obolo/shared';
 import { useRef, useState } from 'react';
-import { planetAtSlide, SWITCH_GAIN, SWITCH_MIN_PX, SWITCH_ORDER } from '@/lib/planetTemplate/layout';
-import { templateConfig } from '@/lib/planetTemplate/config';
+import { SWITCH_ORDER } from '@/lib/planetTemplate/layout';
 import s from './PlanetTemplate.module.css';
 
-const ITEM = 64;
+/** a slide from a side edge this far (px), mostly sideways, moves to the next planet */
+export const EDGE_SWIPE_PX = 64;
+
+/** the planet a side swipe leads to: from the right edge leftwards → the next one, from the left edge rightwards → the one before */
+export function planetAfterSwipe(from: HomePlanet, side: 'left' | 'right', order: readonly HomePlanet[] = SWITCH_ORDER): HomePlanet {
+  const i = order.indexOf(from);
+  if (i < 0) return from;
+  const n = order.length;
+  return order[(i + (side === 'right' ? 1 : -1) + n) % n];
+}
 
 /**
- * 3-4 the top bar: the planet's icon and name at the top left — nothing else (no explainer, no ？, no 推し: M-R291).
- * Touching the icon opens the strip of planets; sliding the finger moves it (1.6×) and the planet in its middle when the
- * finger is released is the one switched to. A touch without a slide leaves the strip open to tap a planet.
+ * 3-4 (client 2026-12-11): no name, no icon at the top — the home is only its picture, like being inside a film. Moving
+ * between planets is {bati} (「木星に行きたい」), the vehicle, or this: a slide in from the left or right edge (a thin
+ * strip on each side, so the members and things in the scene keep their own touches). A faint glow follows the finger.
  */
 export function TopBar({ planet, onSwitch }: { planet: HomePlanet; onSwitch?: (p: HomePlanet) => void }) {
-  const cfg = templateConfig(planet);
-  const [open, setOpen] = useState(false);
-  const [dx, setDx] = useState(0);
-  const [sliding, setSliding] = useState(false);
-  const drag = useRef<{ x: number; id: number } | null>(null);
-  const i0 = SWITCH_ORDER.indexOf(planet);
-  const mid = planetAtSlide(planet, dx, ITEM);
-  const offset = -(i0 * ITEM + ITEM / 2) + dx * SWITCH_GAIN;
-  const choose = (p: HomePlanet) => {
-    setOpen(false);
-    setDx(0);
-    if (p !== planet) onSwitch?.(p);
-  };
+  const drag = useRef<{ x: number; y: number; id: number; side: 'left' | 'right' } | null>(null);
+  const [pull, setPull] = useState<{ side: 'left' | 'right'; d: number } | null>(null);
+  if (!onSwitch) return null;
+  const zone = (side: 'left' | 'right') => (
+    <div
+      key={side}
+      className={`${s.edge} ${side === 'left' ? s.edgeL : s.edgeR}`}
+      aria-hidden
+      onPointerDown={(e) => {
+        drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, side };
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // a synthetic event has no capture
+        }
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current;
+        if (!d || d.id !== e.pointerId) return;
+        const inward = side === 'left' ? e.clientX - d.x : d.x - e.clientX;
+        setPull({ side, d: Math.max(0, Math.min(1, inward / EDGE_SWIPE_PX)) });
+      }}
+      onPointerUp={(e) => {
+        const d = drag.current;
+        drag.current = null;
+        setPull(null);
+        if (!d) return;
+        const dx = e.clientX - d.x;
+        const dy = e.clientY - d.y;
+        const inward = side === 'left' ? dx : -dx;
+        if (inward >= EDGE_SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.2) onSwitch(planetAfterSwipe(planet, side));
+      }}
+      onPointerCancel={() => {
+        drag.current = null;
+        setPull(null);
+      }}
+    />
+  );
   return (
     <>
-      <div className={s.top}>
-        <button
-          type="button"
-          className={s.icon}
-          aria-label={`${cfg.name}（ほかの星へ）`}
-          onPointerDown={(e) => {
-            e.preventDefault();
-            drag.current = { x: e.clientX, id: e.pointerId };
-            try {
-              e.currentTarget.setPointerCapture(e.pointerId);
-            } catch {
-              // a synthetic event has no capture
-            }
-            setDx(0);
-            setSliding(true);
-            setOpen(true);
-          }}
-          onPointerMove={(e) => {
-            if (drag.current?.id === e.pointerId) setDx(e.clientX - drag.current.x);
-          }}
-          onPointerUp={(e) => {
-            const d = drag.current;
-            drag.current = null;
-            setSliding(false);
-            if (!d) return;
-            const moved = e.clientX - d.x;
-            if (Math.abs(moved) < SWITCH_MIN_PX) return setDx(0);
-            choose(planetAtSlide(planet, moved, ITEM));
-          }}
-          onPointerCancel={() => {
-            drag.current = null;
-            setSliding(false);
-            setDx(0);
-          }}
-        >
-          <img src={cfg.icon} alt="" draggable={false} />
-        </button>
-        <span className={s.name}>{cfg.name}</span>
-      </div>
-      {open && (
-        <div className={s.stripShade} onPointerDown={(e) => e.target === e.currentTarget && setOpen(false)}>
-        <div className={s.strip}>
-          <div className={`${s.stripRow} ${sliding ? '' : s.settle}`} style={{ transform: `translateX(${offset}px)` }}>
-            {SWITCH_ORDER.map((p) => {
-              const c = templateConfig(p);
-              return (
-                <button key={p} type="button" className={`${s.stripItem} ${p === mid ? s.mid : ''}`} onClick={() => choose(p)} aria-current={p === planet}>
-                  <img src={c.icon} alt="" draggable={false} />
-                  {c.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        </div>
-      )}
+      {zone('left')}
+      {zone('right')}
+      {pull && pull.d > 0 && <div className={`${s.edgeGlow} ${pull.side === 'left' ? s.edgeL : s.edgeR}`} style={{ opacity: 0.25 + pull.d * 0.6 }} aria-hidden />}
     </>
   );
 }

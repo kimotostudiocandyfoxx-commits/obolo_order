@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { lineOf, PLANET_JA, showLine, showRuleAct, type AssistPlanet, type BatiAct, type BatiAssistResponse, type BatiChoice, type HomePlanet, type ShowCmd } from '@obolo/shared';
+import { isManaAsk, lineOf, manaLeftLine, onFirstTrip, PLANET_JA, showLine, showRuleAct, type AssistPlanet, type BatiAct, type BatiAssistResponse, type BatiChoice, type HomePlanet, type ShowCmd } from '@obolo/shared';
 import { getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { hear, type Hearing } from '@/lib/mic/hear';
@@ -231,6 +231,17 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
           .batiSwitch(swap.to.id)
           .then(setMe)
           .catch(() => undefined);
+        return;
+      }
+      // client 2026-12-11 (no top bar): 「マナはいくつ？」 — the balance, answered here (no request)
+      if (isManaAsk(t)) {
+        const first = onFirstTrip(me);
+        const mana = first ? null : await getApi().wallet().then((w) => w.manaBalance).catch(() => null);
+        if (my !== talk.current) return;
+        res = { act: { kind: 'help', topic: 'mana' }, say: manaLeftLine(mana, first), quick: 'help', heard: t, by: 'rule' };
+        setAnswer(res);
+        setMode('answer');
+        void speakChain({ egg: setup?.bati.egg, intent: quickIntentOf(res.quick), reply: res.say, said: t, parts: voiceParts(res.say).map((w) => batiVoiceUrl(w)), alive: () => my === talk.current });
         return;
       }
       if (homeTime?.kind === 'show' && homeTime.cmd.do === 'time') {

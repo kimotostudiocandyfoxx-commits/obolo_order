@@ -343,6 +343,21 @@ export function confirmSend(text: string): { act: BatiAct; say: string } {
 const REPLY_ASK =
   /(返事|返信|へんじ|へんしん|返し|かえし)(を|の)?(考|かんが|書いて|かいて|作|つく|して|お願い|おねがい|任せ|まかせ|案|あん|例|れい|どうしよ|どうする|なに|何|なんて)|(なんて|何て|なにを?|何を|どう|どうやって)(返|かえ|答|こた)(せば|したら|そう|す|える|えれば|えたら|していい|すれば)|(代わり|かわり)に(返|かえ|答|こた|書|か|送|おく|言|い)|(返|かえ)す(言葉|ことば)(を|が)?(考|かんが|ない|わから|浮かば|うかば)/u;
 export const REPLY_LINE = '返事に正解なんてないよ！キミがいま言いたいことが、いちばんの返事。思ったまま、話してみて！';
+
+/**
+ * client 2026-12-11 (no top bar): the mana chip is gone from the top of the screens, so 「マナはいくつ？」 is answered by
+ * {bati} with the balance (the app answers it on its own, no request). First trip: no numbers (M-R455).
+ */
+const MANA_LEFT = /マナ.{0,4}(いくつ|いくら|何|なん|どれ|どのくらい|残|のこ)|(残り|のこり|今|いま)の?マナ/u;
+export function isManaAsk(text: string): boolean {
+  const flat = text.normalize('NFKC').replace(/[\s、。？?！!]/g, '');
+  return flat.length <= 24 && MANA_LEFT.test(flat);
+}
+export function manaLeftLine(mana: number | null, firstTrip: boolean): string {
+  if (firstTrip) return 'マナのことは、もうすぐわかるよ！';
+  if (mana === null) return 'マナの残りは、設定の「毎月のマナ」で見られるよ。';
+  return `いまのマナは、${mana.toLocaleString()}だよ。設定でも見られるよ。`;
+}
 export function isReplyAsk(text: string): boolean {
   const t = text.normalize('NFKC').trim().replace(/[\s、。！!？?]/g, '');
   if (SAID_TAIL.test(t) && !/(代わり|かわり)に/u.test(t)) return false;

@@ -3,6 +3,7 @@
 import { BatiShelf } from '@/components/bati/BatiShelf';
 import { SATURN_LIFETIME_HOURS, type BluenaKeptView, type CastChoicesView, type JupiterRootView, type MarsBackstageVideo, type PlanetId, type RadioShowView, type SaturnPostView, type SongView } from '@obolo/shared';
 import Link from 'next/link';
+import { FloatingBack } from '@/components/FloatingBack';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BluenaComms } from '@/components/earth/Comms';
@@ -149,10 +150,9 @@ export function BluenaView() {
 
   return (
     <main className="pt-safe pb-safe mx-auto flex min-h-svh max-w-xl flex-col px-4">
-      <header className="flex items-center gap-2 py-3">
-        <Link href="/" className="btn btn-ghost h-9 w-9 !p-0 text-lg" aria-label="もどる">
-          ←
-        </Link>
+      {/* client 2026-12-11: no top bar — a floating back; the title and tabs stay in the page */}
+      <FloatingBack href="/" />
+      <header className="flex items-center gap-2 py-3 pl-14">
         <span className="h-8 w-8 overflow-hidden rounded-full border border-sky-200/40">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/ui/bluena/orb-closed.webp" alt="" className="h-full w-full object-contain drop-shadow-[0_0_6px_rgba(180,200,255,.55)]" />
