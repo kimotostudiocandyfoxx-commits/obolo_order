@@ -63,6 +63,9 @@ export function screenChips(planet: AssistPlanet | null, viewing: boolean): stri
   const next: Record<string, string> = { saturn: '木星', jupiter: '水星', mercury: '火星', mars: '金星', venus: '冥王星', pluto: '海王星', neptune: '天王星', uranus: '土星' };
   return [
     ...(viewing ? ['この人のプロフィール', '戻って'] : []),
+    // client 2026-12-11 (AC homes): the seat and the vehicle by Bati too (a second route besides tapping them)
+    'すわってショーを見たい',
+    'のりものに乗りたい',
     `${mine}を開いて`,
     '空から見たい',
     `${next[planet]}に行きたい`,

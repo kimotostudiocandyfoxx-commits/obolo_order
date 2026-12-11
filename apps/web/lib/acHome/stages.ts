@@ -1,36 +1,146 @@
 import type { HomePlanet } from '@obolo/shared';
 
 /**
- * Client 2026-12-11 (AC art, design/style-ac/LAYOUT.md): every home is one painted stage looked up at, with the members
- * on it by one rule — 3 standing in depth (very large in front, medium, small), 2–3 flying, and one special member in the
- * planet's own portrait form (the Moon: a crystal stained-glass window; Jupiter: a constellation). Each member's open
- * palm holds the planet's magic.
+ * Client 2026-12-11 (AC art, design/style-ac/LAYOUT.md): every home is one painted stage looked up at (the homes run,
+ * design/style-ac/homes — picks.json), with the members on it by one rule and the planet's things floating in it.
  *
- * This table is the only place a planet's stage is named: the finals from the homes run (design/style-ac/homes) drop in
- * here. `live`: shown to everyone (else only in the tester's sample, lib/acHome/sample.ts).
+ * Portrait phone (the slot swap, client 2026-12-11): the floor has three depth tiers — the nearest is always a member,
+ * the seat (見て楽しむ) takes the mid or the far tier and floats there; the sky has three flying slots — the vehicle
+ * (動かして遊ぶ) takes one and floats like a flyer; your own place (マイ〇〇) glows on the painted landmark it is. So a
+ * planet shows 2 on the floor, 2 in the sky and the special member in the planet's own portrait form. Wider screens add
+ * members back (lib/acHome/layout.ts) — the things stay.
+ *
+ * Geometry: `floor` / `fly` in fractions of the home's box (portrait, the 390×844 phone the mocks were made on); the
+ * portrait forms and the landmark in fractions of the painting (it covers the box, centred on `focus`).
  */
 export type AcPlace = 'moon' | HomePlanet;
 
-/** how the special member is shown: a stained-glass window, a constellation from their outline, or a glowing framed portrait (the default) */
-export type AcPortraitForm = 'stained' | 'constellation' | 'portrait';
+export type Pt = readonly [number, number];
+export type AcBox = { x: number; y: number; w: number; h: number };
+
+/** the special member's form, anchored on the painting (fractions of the picture; `r` of the picture's width) */
+export type AcForm =
+  | { form: 'stained'; box: AcBox }
+  | { form: 'label'; c: Pt; r: number }
+  | { form: 'constellation'; box: AcBox }
+  | { form: 'reflect'; c: Pt; r: number }
+  | { form: 'screen'; quad: readonly [Pt, Pt, Pt, Pt] }
+  | { form: 'light'; box: AcBox }
+  | { form: 'emblem'; c: Pt; r: number }
+  | { form: 'page'; box: AcBox }
+  | { form: 'bubble'; c: Pt; r: number };
+export type AcPortraitForm = AcForm['form'];
+
+/** a floor tier: the figure's centre across, its feet, its height (fractions of the box) */
+export type AcTier = { cx: number; feet: number; h: number };
+/** a flying slot: centre, height (fractions of the box) */
+export type AcFlySlot = { cx: number; cy: number; h: number };
 
 export type AcStage = {
   src: string;
+  /** the painting's size (px) */
+  iw: number;
+  ih: number;
+  /** where the painting is centred when it covers the box (CSS object-position, 0–1); `focusWide`: sideways — high enough
+   * that the portrait form's painted place is in view (layout.test.ts checks it) */
+  focus: Pt;
+  focusWide: Pt;
   live: boolean;
-  portrait: AcPortraitForm;
+  portrait: AcForm;
   /** the planet's magic over each open palm (a placeholder glyph and glow until the items are designed — step 4) */
   item: { glyph: AcGlyph; glow: string };
-  /** where the special member's portrait sits on the stage (fractions of the stage box): a window, a patch of sky */
-  portraitBox: { x: number; y: number; w: number; h: number };
+  /** near, mid, far */
+  floor: readonly [AcTier, AcTier, AcTier];
+  /** the flying slots, nearest first */
+  fly: readonly AcFlySlot[];
+  /** the planet's three things (none: the Moon's great hall) — which floor tier the seat takes, which flying slot the
+   * vehicle takes, where your place is painted (fractions of the picture) */
+  things?: { seat: 'mid' | 'far'; ride: number; mine: Pt };
+  /** Saturn: the record the floor is (fractions of the picture: centre, radii) — it turns, a tap spins it */
+  record?: { c: Pt; rx: number; ry: number };
+  /** the rim light's colour on the figures */
+  rim: string;
 };
 
 export type AcGlyph = 'crystal' | 'leaf' | 'note' | 'star' | 'ring' | 'flame' | 'drop' | 'spark';
 
+const P = { iw: 1024, ih: 1536 } as const;
+const T = (near: AcTier, mid: AcTier, far: AcTier) => [near, mid, far] as const;
+
 export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
-  // the crystal temple (client 2026-12-11: B) — design/style-ac/temple2/stage/crystal-b.jpg
-  moon: { src: '/ac/stage/moon.webp', live: true, portrait: 'stained', item: { glyph: 'crystal', glow: '#b9c8ff' }, portraitBox: { x: 0.04, y: 0.27, w: 0.3, h: 0.3 } },
-  // the pattern run's forest stage until the homes run's final (design/style-ac/patterns/stage/jupiter-forest-c.jpg)
-  jupiter: { src: '/ac/stage/jupiter.webp', live: false, portrait: 'constellation', item: { glyph: 'leaf', glow: '#ffd889' }, portraitBox: { x: 0.03, y: 0.2, w: 0.42, h: 0.36 } },
+  // the crystal temple (client 2026-12-11: B) — design/style-ac/homes/stage/moon-a.jpg
+  moon: {
+    src: '/ac/stage/moon.webp', ...P, focus: [0, 0.4], focusWide: [0.3, 0.47], live: true,
+    portrait: { form: 'stained', box: { x: 0.025, y: 0.3, w: 0.13, h: 0.25 } },
+    item: { glyph: 'crystal', glow: '#b9c8ff' }, rim: '#c8d7ff',
+    floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.718, feet: 0.793, h: 0.189 }, { cx: 0.538, feet: 0.704, h: 0.089 }),
+    fly: [{ cx: 0.769, cy: 0.293, h: 0.148 }, { cx: 0.513, cy: 0.429, h: 0.089 }, { cx: 0.62, cy: 0.2, h: 0.07 }],
+  },
+  saturn: {
+    src: '/ac/stage/saturn.webp', ...P, focus: [1, 0.4], focusWide: [0.8, 0.15], live: true,
+    portrait: { form: 'label', c: [0.84, 0.173], r: 0.062 },
+    item: { glyph: 'ring', glow: '#ffc9ea' }, rim: '#ffd7eb',
+    floor: T({ cx: 0.756, feet: 1.089, h: 0.568 }, { cx: 0.36, feet: 0.69, h: 0.195 }, { cx: 0.62, feet: 0.575, h: 0.101 }),
+    fly: [{ cx: 0.244, cy: 0.215, h: 0.142 }, { cx: 0.5, cy: 0.29, h: 0.11 }, { cx: 0.86, cy: 0.37, h: 0.085 }],
+    things: { seat: 'mid', ride: 1, mine: [0.74, 0.47] },
+    record: { c: [1.02, 1.02], rx: 0.98, ry: 0.5 },
+  },
+  jupiter: {
+    src: '/ac/stage/jupiter.webp', ...P, focus: [0.5, 0.4], focusWide: [0.5, 0.12], live: true,
+    portrait: { form: 'constellation', box: { x: 0.44, y: 0.112, w: 0.18, h: 0.178 } },
+    item: { glyph: 'leaf', glow: '#ffd889' }, rim: '#ffd696',
+    floor: T({ cx: 0.769, feet: 1.101, h: 0.58 }, { cx: 0.33, feet: 0.86, h: 0.195 }, { cx: 0.62, feet: 0.74, h: 0.095 }),
+    fly: [{ cx: 0.821, cy: 0.42, h: 0.124 }, { cx: 0.3, cy: 0.4, h: 0.11 }, { cx: 0.2, cy: 0.6, h: 0.08 }],
+    things: { seat: 'mid', ride: 1, mine: [0.24, 0.49] },
+  },
+  mercury: {
+    src: '/ac/stage/mercury.webp', ...P, focus: [0.6, 0.4], focusWide: [0.5, 0.65], live: true,
+    portrait: { form: 'reflect', c: [0.717, 0.6], r: 0.15 },
+    item: { glyph: 'note', glow: '#aef0ff' }, rim: '#fff5d7',
+    floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.7, feet: 0.78, h: 0.189 }, { cx: 0.42, feet: 0.66, h: 0.089 }),
+    fly: [{ cx: 0.3, cy: 0.215, h: 0.136 }, { cx: 0.74, cy: 0.3, h: 0.11 }, { cx: 0.52, cy: 0.37, h: 0.075 }],
+    things: { seat: 'mid', ride: 1, mine: [0.48, 0.42] },
+  },
+  mars: {
+    src: '/ac/stage/mars.webp', ...P, focus: [0.7, 0.4], focusWide: [0.6, 0.19], live: true,
+    portrait: { form: 'screen', quad: [[0.422, 0.221], [0.83, 0.15], [0.843, 0.439], [0.428, 0.414]] },
+    item: { glyph: 'star', glow: '#ff9ed2' }, rim: '#ff9bb8',
+    floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.8, h: 0.189 }, { cx: 0.45, feet: 0.69, h: 0.095 }),
+    fly: [{ cx: 0.16, cy: 0.33, h: 0.12 }, { cx: 0.8, cy: 0.56, h: 0.083 }, { cx: 0.15, cy: 0.52, h: 0.08 }],
+    things: { seat: 'mid', ride: 0, mine: [0.57, 0.55] },
+  },
+  venus: {
+    src: '/ac/stage/venus.webp', ...P, focus: [0.6, 0.4], focusWide: [0.5, 0.13], live: true,
+    portrait: { form: 'light', box: { x: 0.31, y: 0.118, w: 0.2, h: 0.33 } },
+    item: { glyph: 'spark', glow: '#ffd39a' }, rim: '#ffdca0',
+    floor: T({ cx: 0.244, feet: 1.101, h: 0.568 }, { cx: 0.76, feet: 0.83, h: 0.178 }, { cx: 0.56, feet: 0.79, h: 0.08 }),
+    fly: [{ cx: 0.72, cy: 0.21, h: 0.112 }, { cx: 0.82, cy: 0.55, h: 0.1 }, { cx: 0.6, cy: 0.4, h: 0.08 }],
+    things: { seat: 'mid', ride: 1, mine: [0.71, 0.5] },
+  },
+  uranus: {
+    src: '/ac/stage/uranus.webp', ...P, focus: [0.1, 0.4], focusWide: [0.2, 0.18], live: true,
+    portrait: { form: 'emblem', c: [0.286, 0.201], r: 0.085 },
+    item: { glyph: 'ring', glow: '#ffd6e8' }, rim: '#ffecd2',
+    floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.79, h: 0.189 }, { cx: 0.5, feet: 0.69, h: 0.083 }),
+    fly: [{ cx: 0.8, cy: 0.39, h: 0.118 }, { cx: 0.6, cy: 0.3, h: 0.077 }, { cx: 0.14, cy: 0.45, h: 0.08 }],
+    things: { seat: 'mid', ride: 0, mine: [0.62, 0.62] },
+  },
+  pluto: {
+    src: '/ac/stage/pluto.webp', ...P, focus: [0.3, 0.4], focusWide: [0.3, 0.2], live: true,
+    portrait: { form: 'page', box: { x: 0.399, y: 0.16, w: 0.226, h: 0.154 } },
+    item: { glyph: 'star', glow: '#c9d8ff' }, rim: '#d2e1ff',
+    floor: T({ cx: 0.769, feet: 1.095, h: 0.568 }, { cx: 0.3, feet: 0.8, h: 0.189 }, { cx: 0.6, feet: 0.71, h: 0.089 }),
+    fly: [{ cx: 0.18, cy: 0.4, h: 0.12 }, { cx: 0.85, cy: 0.39, h: 0.089 }, { cx: 0.5, cy: 0.43, h: 0.075 }],
+    things: { seat: 'mid', ride: 0, mine: [0.45, 0.5] },
+  },
+  neptune: {
+    src: '/ac/stage/neptune.webp', ...P, focus: [0.8, 0.4], focusWide: [0.7, 0.07], live: true,
+    portrait: { form: 'bubble', c: [0.654, 0.221], r: 0.2 },
+    item: { glyph: 'drop', glow: '#8fe6ff' }, rim: '#96e6ff',
+    floor: T({ cx: 0.244, feet: 1.095, h: 0.568 }, { cx: 0.77, feet: 0.82, h: 0.178 }, { cx: 0.36, feet: 0.75, h: 0.089 }),
+    fly: [{ cx: 0.17, cy: 0.37, h: 0.118 }, { cx: 0.82, cy: 0.46, h: 0.11 }, { cx: 0.55, cy: 0.5, h: 0.075 }],
+    things: { seat: 'mid', ride: 1, mine: [0.53, 0.38] },
+  },
 };
 
 /** the item for a planet without its own yet */

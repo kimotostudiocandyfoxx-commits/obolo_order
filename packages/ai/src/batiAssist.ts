@@ -41,7 +41,7 @@ export const ASSIST_TOOLS: Anthropic.Tool[] = [
       type: 'object',
       properties: {
         planet: { type: 'string', enum: PLANETS, description: '行き先の星。言っていなければ省く（場所の言葉から分かるなら入れる）' },
-        place: { type: 'string', enum: ['home', 'sky', 'my', 'person'], description: 'home=星のホーム / sky=空から見る / my=自分の部屋 / person=だれかの部屋' },
+        place: { type: 'string', enum: ['home', 'sky', 'my', 'person', 'watch', 'play'], description: 'home=星のホーム / sky=空から見る / my=自分の部屋 / person=だれかの部屋 / watch=ホームのいすにすわってショーを見る / play=ホームの乗り物に乗って遊ぶ' },
         person: { type: 'string', description: 'だれかの部屋のときの名前。聞こえたとおりに（例：みきえどりる、三木家ドリル）。自分なら「自分」、さっき見た人なら「さっきの人」、今見ている人なら「この人」' },
       },
       additionalProperties: false,

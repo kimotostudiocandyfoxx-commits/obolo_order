@@ -176,7 +176,7 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
   const acStage = acStageFor('moon', acSample);
   const hallAll: AcMember[] = front.hall.map((t) => ({ id: t.id, name: t.name, persona: t.acPersona ?? null, fallback: standOf(t), unread: !!t.unread }));
   // the AC hall shows at most 7 (6 without a portrait): the ones it cannot show walk on the plain with everyone else
-  const acN = acShownCount(hallAll.length, specialHasPersona(hallAll));
+  const acN = acShownCount(hallAll.length, specialHasPersona(hallAll), acStage);
   const hall = acStage ? front.hall.slice(0, acN) : front.hall;
   const outside = acStage ? [...front.hall.slice(acN), ...front.outside] : front.outside;
   const acMembers: AcMember[] = acSample ? SAMPLE_AC_PEOPLE.map((p) => ({ id: p.id, name: p.name, persona: p.persona })) : hallAll.slice(0, acN);

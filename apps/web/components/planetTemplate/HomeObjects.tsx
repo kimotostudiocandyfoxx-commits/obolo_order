@@ -15,6 +15,7 @@ import {
   objectBox,
   SIT_MS,
   type HomeObjectKind,
+  type ObjectBox,
 } from '@/lib/planetTemplate/homeObjects';
 import { playSample } from '@/lib/planetTemplate/sfx';
 import type { ObjectLight } from '@/lib/planetTemplate/homeTime';
@@ -36,6 +37,9 @@ export function HomeObjects({
   onAct,
   light = null,
   still = false,
+  place,
+  artOf,
+  magic = false,
 }: {
   planet: HomePlanet;
   W: number;
@@ -50,6 +54,13 @@ export function HomeObjects({
   light?: ObjectLight | null;
   /** client 2026-12-11: the story's home — the three on screen as painted, not pressed (the story opens them itself), no tour */
   still?: boolean;
+  /** client 2026-12-11 (AC homes): where each one is on this home (px) and its layer — the AC plan (lib/acHome/layout.ts);
+   * `aura`: your place stands on its painted landmark — a small one there, a pulse of light under it */
+  place?: Partial<Record<HomeObjectKind, ObjectBox & { z?: number; aura?: boolean }>>;
+  /** client 2026-12-11 (AC homes): the things' own pictures (the AC repaint) */
+  artOf?: (kind: HomeObjectKind) => string;
+  /** client 2026-12-11 (AC homes): they float in the air with a rune circle, drifting motes and a slow bob */
+  magic?: boolean;
 }) {
   const [scene, setScene] = useState<HomeObjectKind | null>(null);
   const [named, setNamed] = useState<HomeObjectKind | null>(null);
@@ -135,7 +146,8 @@ export function HomeObjects({
   });
 
   if (hidden && !scene) return null;
-  const boxes = HOME_OBJECT_KINDS.map((k) => ({ kind: k, b: objectBox(planet, k, W, H) }));
+  const boxes = HOME_OBJECT_KINDS.map((k) => ({ kind: k, b: place?.[k] ?? objectBox(planet, k, W, H) }));
+  const pic = (kind: HomeObjectKind) => artOf?.(kind) ?? objectArt(planet, kind, W, H);
   const tourKind = tour === null ? null : HOME_OBJECT_KINDS[tour];
   const tourBox = tourKind ? boxes.find((x) => x.kind === tourKind)!.b : null;
 
@@ -145,34 +157,35 @@ export function HomeObjects({
         <button
           key={kind}
           type="button"
-          className={s.obj}
+          className={magic ? `${s.obj} ${s.magic}` : s.obj}
           tabIndex={still ? -1 : undefined}
+          data-aura={'aura' in b && b.aura ? '1' : undefined}
           data-kind={kind}
           data-planet={planet}
           data-scene={scene === kind ? '1' : scene ? 'other' : undefined}
           data-tour={tourKind === kind ? '1' : undefined}
           data-set={b.set ? '1' : undefined}
-          style={{ left: b.l, top: b.t, width: b.w, height: b.h, '--i': i, ...(still ? { pointerEvents: 'none' } : {}) } as CSSProperties}
+          style={{ left: b.l, top: b.t, width: b.w, height: b.h, '--i': i, ...('z' in b && b.z != null ? { zIndex: b.z } : {}), ...(still ? { pointerEvents: 'none' } : {}) } as CSSProperties}
           aria-label={kind === 'mine' ? OBJECT_NAME[planet].mine : `${OBJECT_NAME[planet][kind]}（${OBJECT_WHAT[planet][kind]}）`}
           data-testid={`home-object-${kind}`}
           {...pressOf(kind)}
         >
-          {b.set ? null : b.pad ? <i className={s.pad} aria-hidden /> : <i className={s.shadow} aria-hidden />}
+          {magic ? <MagicUnder aura={'aura' in b && !!b.aura} /> : b.set ? null : b.pad ? <i className={s.pad} aria-hidden /> : <i className={s.shadow} aria-hidden />}
           <i className={s.glow} aria-hidden />
           <span className={s.bob}>
             {/* its own little life (the UFO's beam under it) */}
             {kind === 'ride' && planet === 'mars' && <i className={s.beam} aria-hidden />}
-            <img
+            {<img
               className={s.pic}
-              src={objectArt(planet, kind, W, H)}
+              src={pic(kind)}
               alt=""
               draggable={false}
               decoding="async"
               style={b.flip || light?.filter ? { ...(b.flip ? { transform: 'scaleX(-1)' } : {}), ...(light?.filter ? { filter: light.filter } : {}) } : undefined}
               onError={(e) => ((e.currentTarget.style.visibility = 'hidden'))}
-            />
+            />}
             {/* the band's light, clipped to the thing's own shape (the same picture as its mask) */}
-            {light && (
+            {light && !magic && (
               <i
                 className={s.relit}
                 data-set={b.set ? '1' : undefined}
@@ -189,7 +202,7 @@ export function HomeObjects({
             )}
             {/* you, on the seat / in the vehicle, for the moment before it starts */}
             {scene === kind && kind !== 'mine' && me && <img className={s.me} data-kind={kind} src={me} alt="" draggable={false} />}
-            <Life planet={planet} kind={kind} flip={b.flip} />
+            {!magic && <Life planet={planet} kind={kind} flip={b.flip} />}
           </span>
           <i className={s.glint} aria-hidden />
           {named === kind && (
@@ -251,6 +264,27 @@ export function HomeObjects({
           </button>
         </div>
       )}
+    </>
+  );
+}
+
+/** the AC homes' things (client 2026-12-11): a slowly turning rune circle of light under each, motes drifting up past it, a
+ * faint trail; your place (painted in the stage): a soft pulse of light on it */
+function MagicUnder({ aura }: { aura: boolean }) {
+  return (
+    <>
+      <i className={aura ? s.auraRing : s.rune} aria-hidden>
+        {!aura && (
+          <svg viewBox="0 0 100 100" aria-hidden>
+            <circle cx="50" cy="50" r="46" />
+            <circle cx="50" cy="50" r="36" strokeDasharray="3 5" />
+            <path d="M50 6 L88 72 L12 72 Z M50 94 L12 28 L88 28 Z" />
+          </svg>
+        )}
+      </i>
+      {[0, 1, 2, 3, 4].map((n) => (
+        <i key={n} className={s.mote} style={{ '--n': n } as CSSProperties} aria-hidden />
+      ))}
     </>
   );
 }
