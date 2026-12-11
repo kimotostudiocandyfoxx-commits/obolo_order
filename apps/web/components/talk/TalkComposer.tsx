@@ -2,9 +2,9 @@
 
 import { SpeakingDots } from '@/components/story/SpeakingDots';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { MicGlyph, SendGlyph } from '@/components/dachi/HoldMic';
-import { MOON_SMALL, MoonMic, SigilMicGlyph, StopGlyph } from '@/components/dachi/MoonMic';
-import { SigilKeysButton } from '@/components/dachi/ChatDock';
+import { SendGlyph } from '@/components/dachi/HoldMic';
+import { MoonMic, SigilMicGlyph, StopGlyph } from '@/components/dachi/MoonMic';
+import { SigilKeysButton, SigilMicSmall } from '@/components/dachi/ChatDock';
 import { MicNotice } from '@/components/mic/MicCheck';
 import { useVoiceEdit, VoiceText } from '@/components/mic/VoiceText';
 import { EDIT_WORDS } from '@/lib/mic/edit';
@@ -141,9 +141,7 @@ export function TalkComposer({
       >
         {lead}
         {!lead && (
-          <button type="button" onClick={() => (onVoice ? onVoice() : setTyping(false))} aria-label="声で話す" className={MOON_SMALL}>
-            <MicGlyph />
-          </button>
+          <SigilMicSmall onClick={() => (onVoice ? onVoice() : setTyping(false))} label="声で話す" size={44} />
         )}
         <span className="relative flex h-11 min-w-0 flex-1">
           <input
@@ -163,9 +161,9 @@ export function TalkComposer({
             className={`h-11 min-w-0 flex-1 rounded-full border border-[rgba(240,215,150,.28)] bg-[rgba(16,22,64,.5)] backdrop-blur-[10px] pl-4 ${lead ? 'pr-11' : 'pr-4'} text-[16px] font-bold text-[#f4f1ff] outline-none placeholder:text-[#b9bde6]/60 focus:border-[rgba(240,215,150,.55)]`}
           />
           {lead && (
-            <button type="button" onClick={() => (onVoice ? onVoice() : setTyping(false))} aria-label="声で話す" className="absolute right-0 top-0 grid h-11 w-11 place-items-center rounded-full text-[#f1dfae]" data-testid="composer-voice">
-              <MicGlyph />
-            </button>
+            <span className="absolute right-0.5 top-0.5">
+              <SigilMicSmall onClick={() => (onVoice ? onVoice() : setTyping(false))} label="声で話す" size={40} testId="composer-voice" />
+            </span>
           )}
         </span>
         {priceTag}

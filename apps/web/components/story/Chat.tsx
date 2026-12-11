@@ -1,6 +1,6 @@
 'use client';
 
-import { MicAura } from '@/components/mic/MicAura';
+import { SigilMicSmall } from '@/components/dachi/ChatDock';
 import { phraseBreaks } from '@/lib/story/phrases';
 import { fastTap } from '@/lib/story/fastTap';
 import { useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -400,18 +400,8 @@ export function MessageBar({
             className="min-w-0 flex-1 bg-transparent text-[16px] text-amber-50 outline-none placeholder:text-white/35"
           />
           {micOk && dict.supported && (
-            <button
-              type="button"
-              onClick={dict.toggle}
-              aria-label={dict.listening ? '話し終わった' : 'マイクで話す'}
-              className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition active:scale-90 ${dict.listening ? 'border-amber-100 bg-amber-300/20' : 'border-amber-200/40 bg-white/5'}`}
-            >
-              <MicAura level={dict.level} active={dict.listening} spread={0.55} />
-              <svg viewBox="0 0 24 24" className="relative h-5 w-5 fill-none stroke-amber-100" strokeWidth={1.8} strokeLinecap="round" aria-hidden>
-                <rect x="9" y="3" width="6" height="11" rx="3" />
-                <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
-              </svg>
-            </button>
+            // client 2026-12-11: the 魔方陣 mic, small (every mic of the app is the same one)
+            <SigilMicSmall onClick={dict.toggle} active={dict.listening} label={dict.listening ? '話し終わった' : 'マイクで話す'} size={40} />
           )}
           <button
             type="submit"
