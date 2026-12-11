@@ -3,7 +3,7 @@
 import { L2Step } from '@/components/lap2/L2Step';
 import { BatiChat } from './BatiChat';
 import { MikieDrillMv } from '@/components/lap2/MikieDrillMv';
-import { MvPlayer } from '@/components/story/MvPlayer';
+import { loadMvSong, MvPlayer } from '@/components/story/MvPlayer';
 import { FastForward } from '@/components/story/FastForward';
 import { MVS, mvImage, type MvId } from '@/lib/onboarding/mv';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -1339,7 +1339,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       if (s.t === 'mv') {
         const m = MVS[s.id];
         for (const c of m.cuts) new Image().src = mvImage(m, c.image);
-        void fetch(m.src).catch(() => undefined);
+        // fetched and decoded now, kept for the player (client 2026-12-11: the rocket film's song came too late on iPad)
+        void loadMvSong(m.src)?.catch(() => undefined);
       }
       const img = s.t === 'still' || s.t === 'arrive' ? s.image : null;
       if (img) void loadStill(img);
@@ -1350,6 +1351,13 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       if (s.t === 'ticket') void preloadTicketArt();
       // the hatching egg's picture is decoded before the bright motion ends (QA 14 R52: black for a frame, then the egg)
       if (s.t === 'hatch') for (const e of ['sun', 'moon']) void loadStill(`s/egg-bowl-hatch-${e}`);
+    }
+  }, [i, steps]);
+  // an MV's song, a whole scene ahead (a long download on a tablet): from the day's start
+  useEffect(() => {
+    for (let k = i + 1; k < Math.min(steps.length, i + 60); k++) {
+      const s = steps[k];
+      if (s.t === 'mv') void loadMvSong(MVS[s.id].src)?.catch(() => undefined);
     }
   }, [i, steps]);
   // the next theme is decoded ahead

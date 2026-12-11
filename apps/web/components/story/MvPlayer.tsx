@@ -25,6 +25,29 @@ const OUTRO_LEVEL = 0.35;
  * kept on the song's clock (`src` is its music alone) — and draws over it the user's and the inviter's cut-outs (`poses`;
  * none yet or failed: the video alone) and the subtitles and member cards in the MV's own look (MvVideoFrame).
  */
+/**
+ * client 2026-12-11 (iPad: the rocket's film had no sound): an MV's song, fetched and decoded once and kept — warmed up
+ * steps ahead (StoryPlayer's look-ahead calls this), so the player has it at once instead of racing a 9 s give-up on a
+ * slow first download. A failed load is forgotten, so the next try fetches again.
+ */
+const songs = new Map<string, Promise<AudioBuffer>>();
+export function loadMvSong(src: string): Promise<AudioBuffer> | null {
+  const c = audioCtx();
+  if (!c) return null;
+  let p = songs.get(src);
+  if (!p) {
+    p = fetch(src)
+      .then((r) => {
+        if (!r.ok) throw new Error(`mv song ${r.status}`);
+        return r.arrayBuffer();
+      })
+      .then((data) => c.decodeAudioData(data));
+    p.catch(() => songs.delete(src));
+    songs.set(src, p);
+  }
+  return p;
+}
+
 export function MvPlayer({
   mv,
   muted,
@@ -117,17 +140,18 @@ export function MvPlayer({
       pageClock();
       return () => cancelAnimationFrame(raf);
     }
-    // the song did not come in time: the pictures go on without it
+    // the song did not come in time: the pictures go on by the page clock, and the song joins them there when it comes
+    // (client 2026-12-11: before, a song later than 9 s was thrown away and the whole film played silent)
+    let late = false;
     const giveUp = setTimeout(() => {
       if (!buf && !cancelled) {
-        cancelled = true;
+        late = true;
         pageClock();
       }
     }, 9000);
     void (async () => {
       try {
-        const data = await (await fetch(mv.src)).arrayBuffer();
-        const decoded = await c.decodeAudioData(data);
+        const decoded = await loadMvSong(mv.src)!;
         if (cancelled) return;
         clearTimeout(giveUp);
         buf = decoded;
@@ -135,14 +159,17 @@ export function MvPlayer({
         g.gain.value = 0;
         g.connect(masterBus(c));
         gain.current = g;
-        if (c.state === 'suspended') void c.resume().catch(() => undefined);
-        play(0);
+        if (c.state !== 'running') void c.resume().catch(() => undefined);
+        const from = late ? clock.current() : 0;
+        if (from >= decoded.duration - 0.5) return;
+        cancelAnimationFrame(raf);
+        play(from);
         seekRef.current = (to) => play(to);
         setStarted(true);
         raf = requestAnimationFrame(tick);
       } catch {
-        if (!cancelled) {
-          cancelled = true;
+        if (!cancelled && !late) {
+          late = true;
           clearTimeout(giveUp);
           pageClock();
         }
@@ -261,6 +288,7 @@ interface Box {
   top: number;
 }
 const FRAME_W = 720;
+
 const FRAME_H = 1280;
 const ROUNDED = '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif';
 const DELA = '"Dela Gothic One", "M PLUS Rounded 1c", sans-serif';
@@ -291,7 +319,10 @@ function MvVideoFrame({ mv, t, started, poses, hands }: { mv: MvData; t: number;
       const W = el.clientWidth;
       const H = el.clientHeight;
       if (!W || !H) return;
-      const s = W / H <= 0.75 ? Math.max(W / FRAME_W, H / FRAME_H) : Math.min(W / FRAME_W, H / FRAME_H);
+      // client 2026-12-11 (iPad: 「画面のサイズがiPadに対応しない」): a phone (taller than 3:5) is covered — only the frame's
+      // sides go; anything squarer (an iPad upright or sideways, a computer) shows the whole frame, its edges fading into
+      // the dark around it, so neither the top's sky nor the bottom's subtitles are cut off
+      const s = W / H <= 0.6 ? Math.max(W / FRAME_W, H / FRAME_H) : Math.min(W / FRAME_W, H / FRAME_H);
       const w = FRAME_W * s;
       const h = FRAME_H * s;
       setBox({ W, H, w, h, left: (W - w) / 2, top: (H - h) / 2 });
@@ -337,7 +368,19 @@ function MvVideoFrame({ mv, t, started, poses, hands }: { mv: MvData; t: number;
     <div ref={wrap} className="pointer-events-none absolute inset-0">
       <style>{'@keyframes mvPompom{from{rotate:-9deg;scale:1}to{rotate:9deg;scale:1.08}}'}</style>
       {box && (
-        <div className="absolute" style={{ left: box.left, top: box.top, width: box.w, height: box.h }}>
+        <div
+          className="absolute"
+          style={{
+            left: box.left,
+            top: box.top,
+            width: box.w,
+            height: box.h,
+            // a contained frame (a squarer screen) melts into the dark at its sides instead of a hard edge
+            ...(box.w < box.W - 2
+              ? { WebkitMaskImage: 'linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)', maskImage: 'linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)' }
+              : {}),
+          }}
+        >
           <video ref={video} src={mv.video} muted playsInline preload="auto" disablePictureInPicture className="absolute inset-0 h-full w-full object-fill" data-testid="mv-video" />
           {cutouts.map((c, k) => {
             const held = c.o.hold === 'pompom' ? hands?.[c.o.who]?.[c.o.pose] : undefined;
