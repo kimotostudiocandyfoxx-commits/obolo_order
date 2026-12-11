@@ -22,6 +22,7 @@ import { getApi } from '@/lib/api';
 import { ApiError } from '@/lib/api/types';
 import { MoonDjBooth } from '@/components/dj/MoonDjBooth';
 import { halfRadioSteps } from '@/lib/dj/storyRadio';
+import { HalfWork, halfWork } from './HalfWork';
 import { fill, sayText, type Step, type StoryVars } from '@/lib/onboarding/script';
 import { useRecorder } from '@/lib/useRecorder';
 
@@ -475,10 +476,8 @@ function Song({ answers, vars, onDone }: { answers: Record<string, string>; vars
       {err && <Bubble text={err} pic={vars.bati2Image} />}
       {!song && !err && <p className="text-white/70">…</p>}
       {song && (
-        <div className="w-full rounded-2xl bg-white/10 p-4 text-center" data-testid="half-song-card">
-          {answers.f_half_art && <img src={answers.f_half_art} alt="" className="mx-auto mb-3 h-40 w-40 rounded-xl object-cover" />}
-          <p className="mb-2 font-black">{song.title}</p>
-          <audio src={song.url} controls autoPlay className="w-full" />
+        <div className="w-full text-center" data-testid="half-song-card">
+          <HalfWork w={halfWork('song', { id: `half-song-${song.id}`, title: song.title, audio: song.url, image: answers.f_half_art || undefined })} />
           <p className="mt-2 text-xs text-white/60">20秒・BPM {HALF_SONG_BPM}</p>
           <button type="button" onClick={() => onDone({ f_half_song: song.id, f_half_song_url: song.url, f_half_song_title: song.title })} className="mt-4 w-full rounded-full bg-amber-300 py-3 font-black text-[#2a1a05]" data-testid="half-sound-next">
             つぎへ

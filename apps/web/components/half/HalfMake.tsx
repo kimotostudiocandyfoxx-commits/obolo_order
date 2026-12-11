@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { getApi } from '@/lib/api';
 import { ApiError } from '@/lib/api/types';
 import type { StoryVars } from '@/lib/onboarding/script';
+import { HalfWork, halfWork } from './HalfWork';
 
 type What = 'art' | 'movie' | 'cutpick' | 'cutangle' | 'cuts' | 'bookbase' | 'book' | 'bookpick' | 'bookpage' | 'learn';
 type Scene = { url: string; tags?: string };
@@ -80,7 +81,7 @@ export function HalfMake({ what, n, answers, vars, onDone }: { what: What; n?: n
         const angle = a === 'low' || a === 'aerial' ? a : 'wide';
         const r = await api.halfArt({ place, angle, bati2Image: vars.bati2Image ?? null });
         void keep('art', r.url, place);
-        setCard(<Picture src={r.url} caption={`〈${place}〉〈${HALF_ANGLE_JA[angle]}〉`} />);
+        setCard(<HalfWork w={halfWork('art', { id: 'half-art', title: `〈${place}〉〈${HALF_ANGLE_JA[angle]}〉`, image: r.url, prompt: place })} />);
         setNext({ f_place_made: place, f_half_art: r.url });
       } else if (what === 'movie') {
         const songId = answers.f_half_song || (await api.savedSongs().catch(() => []))[0]?.id;
@@ -173,15 +174,6 @@ function Panel({ children }: { children: ReactNode }) {
   );
 }
 
-function Picture({ src, caption }: { src: string; caption?: string }) {
-  return (
-    <figure data-testid="half-art">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" className="mx-auto max-h-[52vh] w-auto rounded-xl object-contain" />
-      {caption && <figcaption className="mt-2 text-center text-xs text-[#cfd3f5]">{caption}</figcaption>}
-    </figure>
-  );
-}
 
 function Strip({ scenes, mark = [], picked = [], onTap }: { scenes: Scene[]; mark?: number[]; picked?: number[]; onTap?: (k: number) => void }) {
   return (
@@ -208,7 +200,7 @@ function Movie({ mv, mark }: { mv: MvProjectView; mark?: number[] }) {
   const scenes: Scene[] = (mv.cut?.scenes ?? []).map((s) => ({ url: s.url }));
   return (
     <div data-testid="half-movie">
-      {mv.videoUrl ? <video src={mv.videoUrl} poster={mv.posterUrl ?? undefined} controls playsInline className="mx-auto max-h-[44vh] w-auto rounded-xl" /> : mv.posterUrl ? <Picture src={mv.posterUrl} /> : null}
+      {mv.videoUrl || mv.posterUrl ? <HalfWork w={halfWork('video', { id: `half-mv-${mv.id}`, title: '', video: mv.videoUrl ?? undefined, poster: mv.posterUrl ?? null, image: mv.videoUrl ? undefined : (mv.posterUrl ?? undefined) })} /> : null}
       <Strip scenes={scenes} mark={mark} />
     </div>
   );
