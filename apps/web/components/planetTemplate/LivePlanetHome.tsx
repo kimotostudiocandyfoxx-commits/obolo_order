@@ -1,5 +1,6 @@
 'use client';
 
+import { batiCornerPicture } from '@/lib/onboarding/egg';
 import { demoGame, figureFor, spellFrom, type CastChoicesView, type GameView, type HomePlanet, type HomeWork, type Me, type PlanetHomeView } from '@obolo/shared';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -157,9 +158,10 @@ export function LivePlanetHome({
   const assist = useMemo<BatiAssistSetup | null>(() => {
     if (assistPreview) return { ...assistPreview, hrefOf };
     const b = batiMe?.bati;
-    if (!batiMe || !b?.imageUrl) return null;
+    const image = batiCornerPicture(b);
+    if (!batiMe || !image) return null;
     const c = marsColourOfWork(batiMe.id, data?.view.own[0] ?? null);
-    return { bati: { image: b.faces?.smile ?? b.imageUrl, egg: b.egg ?? null }, colour: (c ? marsColourHex(c) : null) ?? templateConfig(planet).accent, hrefOf };
+    return { bati: { image, egg: b?.egg ?? null }, colour: (c ? marsColourHex(c) : null) ?? templateConfig(planet).accent, hrefOf };
   }, [batiMe, data, planet, hrefOf, assistPreview]);
 
   return (

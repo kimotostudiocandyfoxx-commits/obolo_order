@@ -48,6 +48,8 @@ export function TalkComposer({
   cost,
   lead,
   stages,
+  value,
+  onChange,
 }: {
   onSend: (text: string) => void | Promise<void>;
   placeholder: string;
@@ -80,8 +82,16 @@ export function TalkComposer({
    * shown big up to each viewer's own setting. `left`: how many are left today
    */
   stages?: { left: number; onSend: (text: string, stage: 'gag' | 'drama') => void | Promise<void> };
+  /**
+   * client 2026-12-11 (one input for every talk): the words can live in the caller's own state (a plaza's chat keeps its
+   * `text` and its own `send`); without these, the composer keeps them itself
+   */
+  value?: string;
+  onChange?: (text: string) => void;
 }) {
-  const [text, setText] = useState(initial);
+  const [own, setOwn] = useState(initial);
+  const text = value ?? own;
+  const setText = onChange ?? setOwn;
   const [typing, setTyping] = useState(startTyping);
   const [focus, setFocus] = useState(false);
   const field = useRef<HTMLInputElement>(null);
@@ -102,7 +112,10 @@ export function TalkComposer({
     const t = text.trim();
     if (!t || disabled) return;
     if (mic.listening) mic.toggle();
-    setText('');
+    // the caller who keeps the words clears them itself (after its send worked)
+    if (value === undefined) setText('');
+    // client 2026-12-11: after sending typed words, back to the voice layout (the 魔方陣 mic)
+    if (typing) (onVoice ? onVoice() : setTyping(false));
     await onSend(t);
   };
   const price = text.trim() && cost ? cost(text.trim()) : null;
@@ -137,12 +150,9 @@ export function TalkComposer({
           e.preventDefault();
           void go();
         }}
-        className="pb-safe flex items-center gap-2 px-3 pb-2.5 pt-2"
+        className="pb-safe flex items-center gap-1.5 px-3 pb-2.5 pt-2"
       >
         {lead}
-        {!lead && (
-          <SigilMicSmall onClick={() => (onVoice ? onVoice() : setTyping(false))} label="声で話す" size={44} />
-        )}
         <span className="relative flex h-11 min-w-0 flex-1">
           <input
             ref={field}
@@ -158,14 +168,11 @@ export function TalkComposer({
             onFocus={() => setFocus(true)}
             onBlur={() => setFocus(false)}
             placeholder={placeholder}
-            className={`h-11 min-w-0 flex-1 rounded-full border border-[rgba(240,215,150,.28)] bg-[rgba(16,22,64,.5)] backdrop-blur-[10px] pl-4 ${lead ? 'pr-11' : 'pr-4'} text-[16px] font-bold text-[#f4f1ff] outline-none placeholder:text-[#b9bde6]/60 focus:border-[rgba(240,215,150,.55)]`}
+            className="h-11 min-w-0 flex-1 rounded-full border border-[rgba(240,215,150,.28)] bg-[rgba(16,22,64,.5)] px-4 text-[16px] font-bold text-[#f4f1ff] outline-none backdrop-blur-[10px] placeholder:text-[#b9bde6]/60 focus:border-[rgba(240,215,150,.55)]"
           />
-          {lead && (
-            <span className="absolute right-0.5 top-0.5">
-              <SigilMicSmall onClick={() => (onVoice ? onVoice() : setTyping(false))} label="声で話す" size={40} testId="composer-voice" />
-            </span>
-          )}
         </span>
+        {/* client 2026-12-11: no mic inside the field — the small 魔方陣 sigil beside it goes back to the voice layout */}
+        <SigilMicSmall onClick={() => (onVoice ? onVoice() : setTyping(false))} label="声で話す" size={40} testId="composer-voice" />
         {priceTag}
         {/* Moon UI: 〔送る〕 always there with its word (Enter sends too: this is a form); a long press: 「見せ場」 */}
         <span className="relative flex shrink-0">

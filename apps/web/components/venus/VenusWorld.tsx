@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Artwork } from '@/components/Artwork';
-import { Face, Mic } from '@/components/mercury/ComposeChat';
+import { Face } from '@/components/mercury/ComposeChat';
+import { TalkComposer } from '@/components/talk/TalkComposer';
 import { useAuth } from '@/lib/auth';
 import { usePartner } from '@/lib/partner';
 import { spriteUrl, stillUrl } from '@/lib/onboarding/media';
@@ -352,18 +353,9 @@ function MakeChat({ onList, onOpenShop }: { onList: (i: Item) => void; onOpenSho
           ))}
         </div>
       )}
-      <div className="flex items-center gap-2 border-t border-white/10 px-3 py-2">
-        <Mic value={text} onChange={setText} />
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && send()}
-          placeholder="作りたいものを話してみよう"
-          className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-sm outline-none"
-        />
-        <button onClick={() => send()} disabled={!text.trim() || busy} className="rounded-full bg-pink-600 px-4 py-2.5 text-sm font-bold disabled:opacity-40">
-          送る
-        </button>
+      {/* client 2026-12-11: every talk's input is the 魔方陣 mic (⌨ beside it for typing) */}
+      <div className="border-t border-white/10">
+        <TalkComposer value={text} onChange={setText} onSend={(t) => send(t)} disabled={busy} placeholder="作りたいものを話してみよう" micPath="compose" />
       </div>
     </div>
   );

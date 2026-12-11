@@ -1,5 +1,6 @@
 'use client';
 
+import { MoonBatiButton } from '@/components/bati/MoonBatiButton';
 import { Suspense } from 'react';
 import { BluenaView } from '@/components/bluena/BluenaView';
 import { RequireAuth } from '@/components/RequireAuth';
@@ -10,6 +11,8 @@ export default function BluenaPage() {
     <RequireAuth>
       <Suspense>
         <BluenaView />
+        {/* client 2026-12-11: {bati} always at the bottom right — 「〇〇をさがして」「〇〇に送って」 from Bluena too */}
+        <MoonBatiButton lift={8} />
       </Suspense>
     </RequireAuth>
   );

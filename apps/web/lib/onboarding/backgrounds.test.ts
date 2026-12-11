@@ -27,6 +27,14 @@ const RETIRED = new Set([
   's/moon-night',
   's/moon-wall-light-2',
   's/moon-monban-screen-1',
+  // still painted in the old white room and no longer played by any step (the bed stills nowing / sleep / awake2 were
+  // repainted in the new temple, client 2026-12-11); kept out so none comes back
+  's/d2-moon-kimorin',
+  's/d2-moon-kimorin-squint',
+  's/d2-moon-kimorin-half',
+  's/d2-moon-kimorin-v1',
+  's/d2-moon-bed',
+  's/d2-moon-bed-awake',
   // the arrivals of before that did not fit (Venus a Saturn-like record, Neptune a floating island…): s/arr-* now
   's/venus-stage',
   's/pluto-plain',

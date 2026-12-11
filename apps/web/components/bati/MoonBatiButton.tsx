@@ -1,5 +1,6 @@
 'use client';
 
+import { batiCornerPicture } from '@/lib/onboarding/egg';
 import { useEffect, useMemo, useState } from 'react';
 import { marsColourHex, type Me } from '@obolo/shared';
 import { getApi } from '@/lib/api';
@@ -17,7 +18,7 @@ const MOON_GOLD = '#f5c96b';
  * screens (they do not mount this). On the Moon the screen knows nobody: names are found by the server among the
  * member's dachi and 推し.
  */
-export function MoonBatiButton() {
+export function MoonBatiButton({ lift = MOON_BATI_LIFT }: { lift?: number } = {}) {
   const [me, setMe] = useState<Me | null>(null);
   useEffect(() => {
     let live = true;
@@ -34,14 +35,15 @@ export function MoonBatiButton() {
   }, []);
   const setup = useMemo<BatiAssistSetup | null>(() => {
     const b = me?.bati;
-    if (!me || !b?.imageUrl) return null;
+    const image = batiCornerPicture(b);
+    if (!me || !image) return null;
     const c = marsColourOfWork(me.id, null);
-    return { bati: { image: b.faces?.smile ?? b.imageUrl, egg: b.egg ?? null }, colour: (c ? marsColourHex(c) : null) ?? MOON_GOLD, hrefOf: (p) => `/${p}` };
+    return { bati: { image, egg: b?.egg ?? null }, colour: (c ? marsColourHex(c) : null) ?? MOON_GOLD, hrefOf: (p) => `/${p}` };
   }, [me]);
   if (!setup) return null;
   return (
     <BatiAssistContext.Provider value={setup}>
-      <BatiButton planet="moon" fixed lift={MOON_BATI_LIFT} />
+      <BatiButton planet="moon" fixed lift={lift} />
     </BatiAssistContext.Provider>
   );
 }

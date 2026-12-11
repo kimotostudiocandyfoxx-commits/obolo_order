@@ -1,0 +1,593 @@
+{
+ "note": "依頼主 2026-12-11：世界観を AC の画風（M-R506）で統一したらどうなるかの試し絵。アプリには入れない。人は架空の人だけ。画風の手本（/tmp/acrefs）は実行時にストーリー側のブランチから読むだけで、リポジトリには入れない。",
+ "dir": "../../../design/style-ac-test",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 600,
+ "expectYen": 8,
+ "redo": [],
+ "ledger": "design/style-ac-test/costs.md",
+ "items": [
+  {
+   "id": "moon-hall-1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/talk/moon/temple-hall.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. THE MOON TEMPLE GREAT HALL: a vast open-air temple terrace on the Moon, white marble arches and small blue domes, a deep navy starry floor inlaid with a glowing gold magic circle, Earth huge in the black starry sky, sacred awe, cool moonlight with warm gold accents."
+  },
+  {
+   "id": "moon-hall-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/talk/moon/temple-hall.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. THE MOON TEMPLE GREAT HALL seen slightly lower and wider, majestic colonnade receding, a golden light shaft falling onto the magic-circle floor, Earth rising behind the central arch, floating motes of light."
+  },
+  {
+   "id": "moon-bowl",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/talk/moon/temple-bati.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. THE WATER BOWL of the Moon temple: a large shallow white marble basin on the starry blue floor, its still water reflecting stars and a faint moon sigil glowing under the surface, arches framing a blue-domed shrine behind, quiet mystical atmosphere."
+  },
+  {
+   "id": "moon-chat-1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/talk/bg-moon-chat.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. THE MOON, a place to chat with friends: dusty silver lunar ground with soft painted craters and a faint glowing gold magic circle path, a deep starry sky with the Milky Way, Earth with a glowing blue atmospheric rim in the upper left. Calm, wide, peaceful, no buildings in the lower half."
+  },
+  {
+   "id": "moon-chat-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/talk/bg-moon-chat.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. THE MOON at blue hour: silver lunar hills, a gentle glowing gold rune path curving away, a huge luminous Earth low on the horizon casting a soft blue light, stars and a faint nebula. Calm and wide."
+  },
+  {
+   "id": "moon-plaza",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/talk/bg-moon-plaza.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. A GATHERING PLAZA ON THE MOON for friends: a round terrace with a white marble balustrade and small blue domes, a dark blue stone floor with a gold circle, Earth and stars above, inviting and festive but calm."
+  },
+  {
+   "id": "moon-home",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/talk/moon/temple-outside.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. THE MOON HOME seen from outside: the white marble temple with blue domes and a grand stair on the silver lunar surface, Earth high in the starry sky, footprints in the dust leading to the stair, sense of arrival and wonder."
+  },
+  {
+   "id": "planet-saturn",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/home-set/saturn-p.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. SATURN HOME: a pastel dream world of soft candy-coloured clouds and rainbows, a giant vinyl record turntable floating as the ground, Saturn's rings in the sky; home objects: a plush DJ sofa (the seat), a small record cart (the ride), a glowing pastel jukebox (own place)."
+  },
+  {
+   "id": "planet-jupiter",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/home-set/jupiter-p.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. JUPITER HOME: an AWE-INSPIRING ancient mystical forest: colossal glowing trees with roots like cathedrals, god rays through the canopy, floating golden spores and art-butterflies with glowing wings, waterfalls in the distance, Jupiter's swirling bands visible through a gap in the canopy; home objects: a red velvet throne grown from roots (seat), a vintage propeller plane among the trees (ride), an easel with a canvas (own place). Breathtaking, wondrous, the most magical forest imaginable."
+  },
+  {
+   "id": "planet-mercury",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/home-set/mercury-p.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. MERCURY HOME: a night sea under aurora and a full moon, a glittering bay with a wooden pier, lantern-lit islands and a sparkling city on the far shore; home objects: a beach chair on the pier (seat), a small lantern boat (ride), a tiny island with a hut (own place)."
+  },
+  {
+   "id": "planet-mars",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/home-set/mars-p.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. MARS HOME: a crimson neon city plaza under a giant red planet with rings, spires and glowing magenta rails; home objects: red velvet theatre seats (seat), a sleek UFO (ride), a carnival-like theatre booth (own place)."
+  },
+  {
+   "id": "planet-venus",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/home-set/venus-p.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. VENUS HOME: an ocean of golden-pink sunset clouds, a floating airship palace on the horizon; home objects: a cosy radio armchair (seat), a cloud surfboard (ride), an ornate little radio station (own place)."
+  },
+  {
+   "id": "planet-pluto",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/home-set/pluto-p.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. PLUTO HOME: a snowy moonlit valley with a gothic library tower, floating lanterns and pine trees; home objects: a fireside armchair (seat), a wooden sled (ride), the library (own place)."
+  },
+  {
+   "id": "planet-neptune",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/home-set/neptune-p.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. NEPTUNE HOME: a deep-sea coral garden with god rays from above, jellyfish and bubbles, glowing coral; home objects: a giant shell chair (seat), a small submarine (ride), a glowing arcade game hall (own place)."
+  },
+  {
+   "id": "planet-uranus",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/home-set/uranus-p.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. URANUS HOME: a pastel fashion fairy-tale street with candy shops, hearts and floating rings in the sky, a shiny runway path; home objects: a runway chair (seat), a bunch of balloons to hold (ride), a boutique shop (own place)."
+  },
+  {
+   "id": "planet-jupiter-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/home-set/jupiter-p.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. JUPITER HOME: an AWE-INSPIRING ancient mystical forest: colossal glowing trees with roots like cathedrals, god rays through the canopy, floating golden spores and art-butterflies with glowing wings, waterfalls in the distance, Jupiter's swirling bands visible through a gap in the canopy; home objects: a red velvet throne grown from roots (seat), a vintage propeller plane among the trees (ride), an easel with a canvas (own place). Breathtaking, wondrous, the most magical forest imaginable. Seen from a dramatic low angle looking up at the giant trees."
+  },
+  {
+   "id": "char-kimorin-mini",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/onboarding/kimorin-i-talk-body.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. KIMORIN: a white-faced fox-like mascot in a deep red hooded robe with white fur trim and blue gem clasps, blue fox ears, round dark sunglasses, blue swirl marks on the cheeks, a gentle inventor; keep this exact design. CUTE 3-4 HEADS TALL mini proportions (big head, small body), charming but still painterly and premium, not flat cartoon."
+  },
+  {
+   "id": "char-kimorin-normal",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/onboarding/kimorin-i-talk-body.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. KIMORIN: a white-faced fox-like mascot in a deep red hooded robe with white fur trim and blue gem clasps, blue fox ears, round dark sunglasses, blue swirl marks on the cheeks, a gentle inventor; keep this exact design. NORMAL character proportions (about 6-7 heads tall for people; natural believable size and shape for creatures and objects), not chibi."
+  },
+  {
+   "id": "char-obolon-mini",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/onboarding/obolon.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. OBOLON: a mysterious perfectly black sphere surrounded by a thin glowing white ring of light, with two white crescent-moon shaped eyes; a floating cosmic being, keep this exact design. CUTE 3-4 HEADS TALL mini proportions (big head, small body), charming but still painterly and premium, not flat cartoon."
+  },
+  {
+   "id": "char-obolon-normal",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/onboarding/obolon.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. OBOLON: a mysterious perfectly black sphere surrounded by a thin glowing white ring of light, with two white crescent-moon shaped eyes; a floating cosmic being, keep this exact design. NORMAL character proportions (about 6-7 heads tall for people; natural believable size and shape for creatures and objects), not chibi."
+  },
+  {
+   "id": "char-bati-mini",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/onboarding/bati-forms/curry-1.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. BATI: a small round companion creature, a cute golden dragon-like baby with a rice-white belly, tiny wings, big shiny eyes; keep this exact design. CUTE 3-4 HEADS TALL mini proportions (big head, small body), charming but still painterly and premium, not flat cartoon."
+  },
+  {
+   "id": "char-bati-normal",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/onboarding/bati-forms/curry-1.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. BATI: a small round companion creature, a cute golden dragon-like baby with a rice-white belly, tiny wings, big shiny eyes; keep this exact design. NORMAL character proportions (about 6-7 heads tall for people; natural believable size and shape for creatures and objects), not chibi."
+  },
+  {
+   "id": "char-kaiser-mini",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/sample/chibi-kaiser.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. DAIKON KAISER: a proud white daikon radish character with green leaf hair crown, regal pose; keep this exact design. CUTE 3-4 HEADS TALL mini proportions (big head, small body), charming but still painterly and premium, not flat cartoon."
+  },
+  {
+   "id": "char-kaiser-normal",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/sample/chibi-kaiser.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. DAIKON KAISER: a proud white daikon radish character with green leaf hair crown, regal pose; keep this exact design. NORMAL character proportions (about 6-7 heads tall for people; natural believable size and shape for creatures and objects), not chibi."
+  },
+  {
+   "id": "char-sapon-mini",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/sample/chibi-sapon.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. SA-PON: a cute salmon nigiri sushi character, orange salmon with white stripes on rice; keep this exact design. CUTE 3-4 HEADS TALL mini proportions (big head, small body), charming but still painterly and premium, not flat cartoon."
+  },
+  {
+   "id": "char-sapon-normal",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/sample/chibi-sapon.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. SA-PON: a cute salmon nigiri sushi character, orange salmon with white stripes on rice; keep this exact design. NORMAL character proportions (about 6-7 heads tall for people; natural believable size and shape for creatures and objects), not chibi."
+  },
+  {
+   "id": "char-member-mini",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/look/gacha/demo/earth-druid.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. A SYNTHETIC (fictional, not a real person) young member of the app in a nature-druid outfit, as in the reference; keep the outfit design. CUTE 3-4 HEADS TALL mini proportions (big head, small body), charming but still painterly and premium, not flat cartoon."
+  },
+  {
+   "id": "char-member-normal",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/look/gacha/demo/earth-druid.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. A SYNTHETIC (fictional, not a real person) young member of the app in a nature-druid outfit, as in the reference; keep the outfit design. NORMAL character proportions (about 6-7 heads tall for people; natural believable size and shape for creatures and objects), not chibi."
+  },
+  {
+   "id": "mock-jupiter-mini",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/home-set/jupiter-p.webp",
+    "apps/web/public/planets/sample/chibi-kaiser.webp",
+    "apps/web/public/planets/sample/chibi-sapon.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. JUPITER HOME: an AWE-INSPIRING ancient mystical forest: colossal glowing trees with roots like cathedrals, god rays through the canopy, floating golden spores and art-butterflies with glowing wings, waterfalls in the distance, Jupiter's swirling bands visible through a gap in the canopy; home objects: a red velvet throne grown from roots (seat), a vintage propeller plane among the trees (ride), an easel with a canvas (own place). Breathtaking, wondrous, the most magical forest imaginable. Several small CUTE 3-4-heads-tall painterly characters wander and play around the clearing (the fourth and fifth references: Daikon Kaiser and Sa-pon, plus other small sushi friends), each clearly readable at phone size."
+  },
+  {
+   "id": "mock-jupiter-normal",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/home-set/jupiter-p.webp",
+    "apps/web/public/planets/sample/chibi-kaiser.webp",
+    "apps/web/public/planets/sample/chibi-sapon.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the current version of this place in our app: keep its composition, layout and key objects, but repaint it far more gorgeous, mystical and exciting in the painterly style. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. JUPITER HOME: an AWE-INSPIRING ancient mystical forest: colossal glowing trees with roots like cathedrals, god rays through the canopy, floating golden spores and art-butterflies with glowing wings, waterfalls in the distance, Jupiter's swirling bands visible through a gap in the canopy; home objects: a red velvet throne grown from roots (seat), a vintage propeller plane among the trees (ride), an easel with a canvas (own place). Breathtaking, wondrous, the most magical forest imaginable. A few characters with NORMAL proportions walk around the clearing (the fourth and fifth references: Daikon Kaiser and Sa-pon redrawn at natural proportions), small in the distance but readable."
+  },
+  {
+   "id": "mock-story-bust",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/onboarding/kimorin-i-talk-body.webp",
+    "apps/web/public/talk/moon/temple-hall.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. An anime-film BUST-UP shot of KIMORIN (third reference: white-faced fox-like mascot in a red hooded robe, blue fox ears, round sunglasses; keep the design exactly) speaking, chest-up, centred slightly left, filling the upper-middle of a vertical frame, the Moon temple great hall (fourth reference) softly out of focus behind with golden backlight. Lower third calm and darker for subtitles."
+  },
+  {
+   "id": "char-obolon-normal-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/onboarding/obolon.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. OBOLON: a mysterious perfectly black sphere surrounded by a thin glowing white ring of light, with two white crescent-moon shaped eyes; a floating cosmic being, keep this exact design. NORMAL character proportions (about 6-7 heads tall for people; natural believable size and shape for creatures and objects), not chibi. ABSOLUTELY NO HUMAN PEOPLE in the picture; draw only the described character. OBOLON alone: a large floating black sphere with a thin glowing white ring and two white crescent eyes, majestic and mysterious, filling about half the frame."
+  },
+  {
+   "id": "char-kimorin-normal-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/onboarding/kimorin-i-talk-body.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. KIMORIN: a white-faced fox-like mascot in a deep red hooded robe with white fur trim and blue gem clasps, blue fox ears, round dark sunglasses, blue swirl marks on the cheeks, a gentle inventor; keep this exact design. NORMAL character proportions (about 6-7 heads tall for people; natural believable size and shape for creatures and objects), not chibi. Make KIMORIN clearly TALLER with slender adult proportions (about 6 heads tall, long legs), elegant and cool, NOT chibi."
+  },
+  {
+   "id": "char-kaiser-normal-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/sample/chibi-kaiser.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. DAIKON KAISER: a proud white daikon radish character with green leaf hair crown, regal pose; keep this exact design. NORMAL character proportions (about 6-7 heads tall for people; natural believable size and shape for creatures and objects), not chibi. Make Daikon Kaiser TALL with heroic adult proportions (about 6-7 heads tall, long legs, broad shoulders), a dignified emperor, NOT chibi."
+  },
+  {
+   "id": "char-member-mini-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/look/gacha/demo/earth-druid.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. A SYNTHETIC (fictional, not a real person) young member of the app in a nature-druid outfit, as in the reference; keep the outfit design. CUTE 3-4 HEADS TALL mini proportions (big head, small body), charming but still painterly and premium, not flat cartoon. Make the member clearly CHIBI: about 3 heads tall, big head, small body, very cute, NOT normal proportions."
+  },
+  {
+   "id": "planet-jupiter-3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. JUPITER HOME: an AWE-INSPIRING ancient mystical forest: colossal glowing trees with roots like cathedrals, god rays through the canopy, floating golden spores and art-butterflies with glowing wings, waterfalls in the distance, Jupiter's swirling bands visible through a gap in the canopy; home objects: a red velvet throne grown from roots (seat), a vintage propeller plane among the trees (ride), an easel with a canvas (own place). Breathtaking, wondrous, the most magical forest imaginable. Go far beyond an ordinary forest: impossibly huge ancient trees like towers, glowing roots, luminous giant mushrooms, floating islands of moss, swarms of glowing art-butterflies, a sacred atmosphere. Breathtaking."
+  }
+ ]
+}
