@@ -84,7 +84,8 @@ export function HalfMake({ what, n, answers, vars, onDone }: { what: What; n?: n
         setCard(<HalfWork w={halfWork('art', { id: 'half-art', title: `〈${place}〉〈${HALF_ANGLE_JA[angle]}〉`, image: r.url, prompt: place })} />);
         setNext({ f_place_made: place, f_half_art: r.url });
       } else if (what === 'movie') {
-        const songId = answers.f_half_song || (await api.savedSongs().catch(() => []))[0]?.id;
+        // the review page (demo) has no saved song: a stand-in id, so the scene plays on
+        const songId = answers.f_half_song || (await api.savedSongs().catch(() => []))[0]?.id || (api.mode === 'live' ? undefined : 'demo-song');
         if (!songId) throw new ApiError(409, 'NO_SONG', 'no song');
         const r = await api.halfMovie(songId);
         const mv = await waitJob(r.job);
