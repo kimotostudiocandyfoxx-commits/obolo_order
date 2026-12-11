@@ -7,7 +7,7 @@
  */
 import type { MotionId } from './media';
 import { batiLine } from './batiLine';
-import { isRealInviterName, NO_INVITER_NAME } from '@obolo/shared';
+import { bati2Line, isRealInviterName, NO_INVITER_NAME } from '@obolo/shared';
 
 export type Speaker =
   | 'MONBAN'
@@ -29,6 +29,8 @@ export type Speaker =
   | 'ハットG'
   | 'ボスG'
   | 'バティ'
+  /** H1 (半月編): {bati2}, the second partner (its name, its egg's tone — shared/halfMoon bati2Line) */
+  | 'バティ2'
   | 'うんちピンポンくん'
   | 'コロリン'
   /** Pluto's resident since M-R341 (Uranus's before: M-R195, the client's own design) */
@@ -341,6 +343,14 @@ export type Step =
   /** Name the newborn Bati. */
   | { t: 'batiname'; placeholder: string; submit: string }
   /**
+   * H1 (半月編 HALF-S001): {bati2}'s birth — the favourite animal by voice (the words as said in the bubble, {animal} the
+   * name only), the egg chosen before (answers.half_egg) glows and cracks, its four forms float over the water and one
+   * is tapped (components/half/Bati2Birth). Saves answers.animal and answers.bati2Image.
+   */
+  | { t: 'bati2'; mode: 'ask' | 'hatch' }
+  /** H1: {bati2}'s name (then the birth is kept: POST /me/half/born) */
+  | { t: 'bati2name'; placeholder: string; submit: string }
+  /**
    * The Eclipse day (7): the payment (¥88/month, Stripe inside the story). Continues once paid;
    * "もう少し考える" jumps to the `cancel` label.
    */
@@ -540,6 +550,11 @@ export interface TimedCaption {
 
 export interface StoryVars {
   name: string;
+  /** H1 (半月編): {bati2}'s name, picture and tone (its egg), and the animal it was born of ({animal}) */
+  bati2?: string;
+  bati2Image?: string;
+  bati2Tone?: 'winter' | 'summer';
+  animal?: string;
   /** The inviter's own words on the invitation ({inviter_message}); empty = not shown. */
   inviterMessage?: string;
   /** M-R352 (D04-S007): the inviter's own space look, walking across the Moon plaza (the '@inviter' sprite) */
@@ -629,6 +644,8 @@ export function fill(text: string, v: StoryVars): string {
     .replaceAll('{me}', v.neo || v.name || '…')
     // M-R350 (client 2026-11-29): no NEO name is asked any more — {neo} is the name told on day 1 unless one was set
     .replaceAll('{neo}', v.neo || v.name || '…')
+    .replaceAll('{bati2}', v.bati2 || '相方')
+    .replaceAll('{animal}', v.animal || '…')
     .replaceAll('{bati}', v.bati || 'バティ')
     .replaceAll('{food}', v.batiFood || '…')
     .replaceAll('{age}', v.age || '…')
@@ -641,12 +658,13 @@ export function fill(text: string, v: StoryVars): string {
  * script and the sync check keep the words as written), then the names filled in.
  */
 export function sayText(who: Speaker, text: string, v: StoryVars): string {
-  return fill(who === 'バティ' ? batiLine(text, v.batiSpeech) : text, v);
+  return fill(who === 'バティ' ? batiLine(text, v.batiSpeech) : who === 'バティ2' ? bati2Line(text, v.bati2Tone) : text, v);
 }
 
 /** The name shown on a line: the Bati's own name, KIMORIN⭐︎ after his naming. */
 export function speakerName(who: Speaker, v: StoryVars): string {
   if (who === 'バティ') return v.bati || 'バティ';
+  if (who === 'バティ2') return v.bati2 || '相方';
   if (who === 'KIMORIN' && v.kimorinStar) return 'KIMORIN⭐︎';
   if (who === '{inviter}') return inviterShown(v); // M-R407: MIKIE⭐︎DRILL
   if (who.includes('・')) return who.split('・').map((w) => (w === 'KIMORIN' && v.kimorinStar ? 'KIMORIN⭐︎' : w)).join('・');

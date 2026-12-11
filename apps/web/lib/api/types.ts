@@ -156,6 +156,12 @@ export interface Api {
   /** 半月編 (story P06, shared/halfMoon.ts): the rank, the 中級 step and the 88-minute clock (server time) */
   half(): Promise<HalfView>;
   halfBorn(body: import('@obolo/shared').HalfBornBody): Promise<HalfView>;
+  /** H1 (半月編 HALF-S001): {bati2}'s egg cracks — four forms of the winter / summer egg × the animal (on Me.batis, half2Forms) */
+  bati2Forms(body: import('@obolo/shared').HalfBati2Body): Promise<Me>;
+  /** H1: the form tapped becomes {bati2} */
+  bati2Pick(form: string): Promise<Me>;
+  /** H1: {bati2}'s name */
+  bati2Name(name: string): Promise<Me>;
   /** a 中級 magic learned (1 = voice … 8 = craft) — the server checks the order and the wait */
   halfLearned(n: number): Promise<HalfView>;
   halfResume(scene: import('@obolo/shared').HalfScene | null): Promise<HalfView>;

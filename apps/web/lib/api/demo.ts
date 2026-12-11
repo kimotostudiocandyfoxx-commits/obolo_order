@@ -248,7 +248,7 @@ const DEMO_PHRASES: Record<string, string> = {
 };
 import { autoRecordColour, DAY2_COLOUR_KEY } from '@obolo/shared';
 import { asksForPicture } from '@obolo/shared';
-import { demoEggOf, demoBatiEgg, demoBatiForms, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
+import { demoBati2Forms, demoBati2Name, demoBati2Pick, demoEggOf, demoBatiEgg, demoBatiForms, demoBatiForget, demoBatiMemory, demoBatiNew, demoBatiRole, demoBatiSpeech, demoBatiSwitch, demoBatiSync } from './demoBati';
 import { demoBati, demoFromReference, demoNeoLooks, demoRefine, demoStickerArt } from '@/lib/look';
 import { castLook } from '@/lib/talk/demoLooks';
 import { groupIdOf, groupThreadId, isGroupThread } from '@/lib/dachi/groupThread';
@@ -1111,6 +1111,16 @@ export class DemoApi implements Api {
   }
   async half() {
     return this.halfView();
+  }
+  async bati2Forms(body: { egg: 'winter' | 'summer'; animal: string }) {
+    await sleep(3000); // the real one paints ≈30 s
+    return this.patchMe((u) => demoBati2Forms(u, body.egg, body.animal));
+  }
+  async bati2Pick(form: string) {
+    return this.patchMe((u) => demoBati2Pick(u, form));
+  }
+  async bati2Name(name: string) {
+    return this.patchMe((u) => demoBati2Name(u, name));
   }
   async halfBorn(body: { egg: 'winter' | 'summer' }) {
     if (!this.halfRow.born) this.halfRow = { ...this.halfRow, born: true, egg: body.egg };

@@ -200,6 +200,15 @@ export class HttpApi implements Api {
   halfBorn(body: Parameters<Api['halfBorn']>[0]) {
     return this.req<Awaited<ReturnType<Api['halfBorn']>>>('POST', '/me/half/born', body);
   }
+  bati2Forms(body: Parameters<Api['bati2Forms']>[0]) {
+    return this.req<Me>('POST', '/me/bati/half', body);
+  }
+  bati2Pick(form: string) {
+    return this.req<Me>('POST', '/me/bati/half/pick', { form });
+  }
+  bati2Name(name: string) {
+    return this.req<Me>('POST', '/me/bati/half/name', { name });
+  }
   halfLearned(n: number) {
     return this.req<Awaited<ReturnType<Api['halfLearned']>>>('POST', `/me/half/learned/${n}`, {});
   }

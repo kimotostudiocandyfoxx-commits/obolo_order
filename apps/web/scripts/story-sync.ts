@@ -106,10 +106,10 @@ function section(title: string, inSection: (id: string) => boolean, app: L[]) {
   for (const s of scenes) {
     if (!inSection(s.id)) continue;
     walk(s.lines, (l) => {
-      // M-R352/M-R353: the script names {neo}'s Bati {bati} as a speaker too (the app's 'バティ'); 住人の「今、月から飛ばした〜」
+      // M-R352/M-R353: the script names {neo}'s Bati {bati} as a speaker too (the app's 'バティ'; H1: {bati2} → 'バティ2'); 住人の「今、月から飛ばした〜」
       // is a note on which resident lines a 'mine' send leaves out, not a line of its own. 「KIMORIN⭐︎」 (the script's
       // label from day 6, M-R351) is the app's 'KIMORIN' — the star is shown by lib/story/kimorinStar.ts from the caption on
-      if (l.k === 'say' && l.who !== '住人の') script.push({ who: l.who === '{bati}' ? 'バティ' : l.who === 'KIMORIN⭐︎' ? 'KIMORIN' : l.who, text: l.text, scene: s.id });
+      if (l.k === 'say' && l.who !== '住人の') script.push({ who: l.who === '{bati}' ? 'バティ' : l.who === '{bati2}' ? 'バティ2' : l.who === 'KIMORIN⭐︎' ? 'KIMORIN' : l.who, text: l.text, scene: s.id });
     });
   }
   const key = (l: L) => `${l.who}|${norm(l.text)}`;
