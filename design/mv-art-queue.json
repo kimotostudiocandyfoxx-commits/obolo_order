@@ -72013,14 +72013,7 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) combined with blockbuster cinematography: dramatic lighting, volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, the composition of a movie poster. Match the rendering of the style reference frames. Clearly an illustration, never a photograph. The man is EXACTLY the person in the FIRST reference photo, a recognisable likeness, drawn flattering and heroic: Japanese man around thirty, very short cropped black hair, thick straight dark eyebrows, calm dark eyes, broad face, small stud earrings; confident, composed expression. A HIGH PRIEST / oracle: flowing white and ivory robes with gold trim and a long wine-red stole, a simple gold circlet, open palm emitting soft golden light; a vast sunlit temple of white stone with tall columns, light shafts and drifting petals. Upper body to mid-thigh, three-quarter view, he is the clear hero of the frame. No text, no letters, no runes, no symbols, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/look/self-1-hoodie",
-    "mikiemv/look/self-2-wizard",
-    "mikiemv/look/self-3-monk",
-    "mikiemv/look/self-4-battlemage",
-    "mikiemv/look/self-5-alchemist",
-    "mikiemv/look/self-6-priest"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/look/self-1-hoodie",
     "mikiemv/look/self-2-wizard",
