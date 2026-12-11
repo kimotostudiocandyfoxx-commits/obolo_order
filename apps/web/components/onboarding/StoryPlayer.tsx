@@ -7,7 +7,7 @@ import { MvPlayer } from '@/components/story/MvPlayer';
 import { FastForward } from '@/components/story/FastForward';
 import { MVS, mvImage, type MvId } from '@/lib/onboarding/mv';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { hasMotion, isCutStill, motionUrl, OBOLON_HEARD_STILLS, spriteUrl, STILL_MOUTH, stillMouthUrl, stillShows, stillUrl, type MotionId } from '@/lib/onboarding/media';
+import { hasMotion, isCutStill, MONBAN_HEARD_STILLS, motionUrl, OBOLON_HEARD_STILLS, spriteUrl, STILL_MOUTH, stillMouthUrl, stillShows, stillUrl, type MotionId } from '@/lib/onboarding/media';
 import { viewsOf } from '@/lib/story/views';
 import { Bgm } from '@/lib/onboarding/bgm';
 import { MIC_BUSY_EVENT } from '@/lib/onboarding/audio';
@@ -1712,7 +1712,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     speakerName: (who) => speakerName(who, v),
     kimorinSprite: kimorinLook ?? (kimorinRobe ? 'kimorin-sun' : 'kimorin-i'),
     // MONBAN on the rocket's screen speaks from it (he is not in the cabin)
-    heard: [...(screen ? ['MONBAN'] : []), ...(still && OBOLON_HEARD_STILLS.has(still) ? ['OBOLON'] : [])],
+    heard: [...(screen || (still && MONBAN_HEARD_STILLS.has(still)) ? ['MONBAN'] : []), ...(still && OBOLON_HEARD_STILLS.has(still) ? ['OBOLON'] : [])],
   });
   const talkItems = storyItems({
     entries: chatOn ? threadEntries : [],
@@ -1783,7 +1783,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   // the per-speaker backgrounds (s/bg-*, M-R472) are painted to sit behind a medium shot: kept sharp, not blurred to mud
   const speakerPlate = !!still && /^s\/bg-/.test(still);
   const speakerBack = !ownStage && speakerPlate;
-  const sharpBack = !!plate || cutNow || speakerBack || (!!still && !!STILL_CLEAN[still] && !ownStage);
+  const sharpBack = !!plate || cutNow || speakerBack || still === 's/moon-monban-screen-1' || (!!still && !!STILL_CLEAN[still] && !ownStage);
   const ambientPlanet = !ownStage && !homeNow && !chatRoom ? planetOf(sceneNow, still) : null;
   const lineMode = linesOf(sceneNow, stage, subsFlag);
   /** the 'bowl' step's making, drawn at the water bowl (BowlKororin) or in {bati}'s chat (StoryBatiChat, M-R395) */
