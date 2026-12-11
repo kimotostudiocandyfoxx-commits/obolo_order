@@ -64,15 +64,17 @@ REDO = {
                               "shadow, only a thin bright rim light traces her hair, forehead, nose, lips and chin; thick strands of wind-blown hair fall across her eye so "
                               "the eye is completely hidden. Lips slightly parted, speaking a secret. Mysterious, cool, cinematic." + NOEYE,
                               R('p1-05-r02b-silhouette', 'p1-05-r06-profile')),
-    'p1-05-r04b-ots-mist': ("HIGH-ANGLE SHOT FROM BEHIND, framed from the waist up: " + MI.split(';')[0] + ") stands at the green chain-link fence with her back to camera. "
+    'p1-05-r04b-ots-mist': ("VIEW FROM DIRECTLY BEHIND HER BACK, camera behind and slightly above her, framed from the waist up. She faces AWAY from the camera, toward the town: we see "
+                            "only the BACK of her head (wavy black hair), the BACK of her navy blazer and her shoulders; her face is NOT visible at all. Like the two figures seen "
+                            "from behind in the reference. " + MI.split(';')[0] + ") stands at the green chain-link fence with her back to camera. "
                             "Her RIGHT forearm, on the RIGHT side of the frame, is the thick gunmetal gatling gauntlet resting on the top rail of the fence. Her LEFT arm, on "
                             "the LEFT side of the frame, hangs relaxed at her side and ends in a single chrome J-hook. Exactly one gatling and one hook. Her wavy hair blows in "
                             "the wind. Below, a thick river of black smoky mist with blue electric glints flows over the whole town (exactly like the mist in the reference). "
                             "Vast, ominous, epic scale; the sky still bright above." + NOEYE,
-                            R('p1-05-14-city-fog', 'p1-05-r05-backwide')),
+                            R('p1-05-r05-backwide', 'p1-05-14-city-fog')),
 }
 if __import__('os').environ.get('REDO'):
-    ITEMS = REDO; EDITS = {}
+    ITEMS = {k: v for k, v in REDO.items() if k in __import__('os').environ['REDO'].split(',')} or REDO; EDITS = {}
 for k, (p, r) in ITEMS.items():
     put(k, p, r); put(k + '-v2', p + " Alternative take: slightly different lens and framing.", r)
 for k, (p, r) in EDITS.items(): put(k, p, r)
