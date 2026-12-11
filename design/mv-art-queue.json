@@ -71598,23 +71598,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Match the rendering of the style reference frames exactly. Use the character model sheets for faces, hair, costumes and gear. Setting: a Japanese school rooftop at lunchtime, sun high behind the characters giving strong warm backlight: green chain-link fence, concrete ledge, a small grey stair hut with a steel door, a sprawling town and soft blue mountains beyond, deep blue sky with towering white clouds. MEDIUM CLOSE-UP, three-quarter front, slightly low camera at chest height, sitting on the ledge: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet, her LEFT forearm ends in a chrome J-HOOK on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) lifts her ROUND BLACK SUNGLASSES (small perfectly round dark lenses, thin black frame) off her face with her chrome hook. Her EYES ARE CLOSED, lids lowered, a calm decisive breath; the sun flares through the lifted lenses; wind lifts her hair. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
-      "id": "mikiemv/ac/raw/p1-05-13b-eyes-k",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Match the rendering of the style reference frames exactly. Use the character model sheets for faces, hair, costumes and gear. Setting: a Japanese school rooftop at lunchtime, sun high behind the characters giving strong warm backlight: green chain-link fence, concrete ledge, a small grey stair hut with a steel door, a sprawling town and soft blue mountains beyond, deep blue sky with towering white clouds. HERO EXTREME CLOSE-UP, straight frontal, face filling the frame: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet, her LEFT forearm ends in a chrome J-HOOK on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) WITHOUT sunglasses, her bare eyes open and looking straight into the camera for the first time: kind, deep, calm and resolute, tiny sun catchlights; golden rim light through her hair, light shafts and dust behind her, background soft blue sky. A goosebump moment. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
       "id": "mikiemv/ac/raw/p1-05-r11-souta-smile",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -71668,24 +71651,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Match the rendering of the style reference frames exactly. Use the character model sheets for faces, hair, costumes and gear. Setting: a Japanese school rooftop at lunchtime, sun high behind the characters giving strong warm backlight: green chain-link fence, concrete ledge, a small grey stair hut with a steel door, a sprawling town and soft blue mountains beyond, deep blue sky with towering white clouds. OVER-THE-SHOULDER from behind Mikie (her dark wavy hair and navy blazer shoulder big and dark in the foreground, back to camera, face NOT visible): her chrome J-hook extends into the frame holding her ROUND BLACK SUNGLASSES (small perfectly round dark lenses, thin black frame) dangling from it, offered to SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers; no gear, normal human hands), who sits facing her and looks at the sunglasses, curious and wary; sun behind him. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
-      "id": "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Match the rendering of the style reference frames exactly. Use the character model sheets for faces, hair, costumes and gear. Setting: a Japanese school rooftop at lunchtime, sun high behind the characters giving strong warm backlight: green chain-link fence, concrete ledge, a small grey stair hut with a steel door, a sprawling town and soft blue mountains beyond, deep blue sky with towering white clouds. MACRO INSERT, side view: Souta's ordinary human hand (navy blazer sleeve) lifts her ROUND BLACK SUNGLASSES (small perfectly round dark lenses, thin black frame) off the tip of Mikie's chrome J-hook (gunmetal cuff and navy sleeve entering from the other side); the sun bursts through the dark lenses into a star flare; drifting dust. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
       "id": "mikiemv/ac/raw/p1-05-15-souta-shock",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -71736,23 +71701,6 @@
         "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Match the rendering of the style reference frames exactly. Use the character model sheets for faces, hair, costumes and gear. Setting: a Japanese school rooftop at lunchtime, sun high behind the characters giving strong warm backlight: green chain-link fence, concrete ledge, a small grey stair hut with a steel door, a sprawling town and soft blue mountains beyond, deep blue sky with towering white clouds. EXTREME WIDE HIGH ANGLE from above and behind: two small figures standing side by side at the rooftop fence, seen from BEHIND - the boy (navy blazer) and the woman with the gatling arm and drill leg - tiny against the enormous town flooded by a black mist river that winds to the mountains; huge sky and clouds, epic scale. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-05-03-souta-up",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Match the rendering of the style reference frames exactly. Use the character model sheets for faces, hair, costumes and gear. Setting: a Japanese school rooftop at lunchtime, sun high behind the characters giving strong warm backlight: green chain-link fence, concrete ledge, a small grey stair hut with a steel door, a sprawling town and soft blue mountains beyond, deep blue sky with towering white clouds. CLOSE-UP, three-quarter: SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers; no gear, normal human hands) slowly lowering the round black sunglasses from his eyes, turning to look at her (off frame left), searching, unsure; warm light returning on his face; shallow depth of field. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
       "id": "mikiemv/ac/raw/p1-05-r07b-two",
@@ -71840,40 +71788,6 @@
         "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Match the rendering of the style reference frames exactly. Use the character model sheets for faces, hair, costumes and gear. Setting: a Japanese school rooftop at lunchtime, sun high behind the characters giving strong warm backlight: green chain-link fence, concrete ledge, a small grey stair hut with a steel door, a sprawling town and soft blue mountains beyond, deep blue sky with towering white clouds. MEDIUM SHOT from behind and slightly to the side, LOST PROFILE: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet, her LEFT forearm ends in a chrome J-HOOK on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) sitting on the concrete ledge, NOT wearing sunglasses (her round black sunglasses dangle from her chrome hook resting on her knee), face turned up to the sky and away from camera so only the curve of her cheek, nose tip and lips show (her eye is NOT visible, hidden behind her cheek and wind-blown hair); the town and clouds below; sun flare at frame edge. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-05-r02c-lens",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Match the rendering of the style reference frames exactly. Use the character model sheets for faces, hair, costumes and gear. Setting: a Japanese school rooftop at lunchtime, sun high behind the characters giving strong warm backlight: green chain-link fence, concrete ledge, a small grey stair hut with a steel door, a sprawling town and soft blue mountains beyond, deep blue sky with towering white clouds. EXTREME CLOSE-UP INSERT: her ROUND BLACK SUNGLASSES (small perfectly round dark lenses, thin black frame) hanging by one temple arm from Mikie's chrome J-hook, filling the frame; in the curved dark lenses a tiny reflection of the boy sitting beside her; above, at the top edge and out of focus, only her chin and a slight knowing smile (NO eyes); glint of sun on chrome, bokeh of sky. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-05-14-city-fog",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Match the rendering of the style reference frames exactly. Use the character model sheets for faces, hair, costumes and gear. Setting: a Japanese school rooftop at lunchtime, sun high behind the characters giving strong warm backlight: green chain-link fence, concrete ledge, a small grey stair hut with a steel door, a sprawling town and soft blue mountains beyond, deep blue sky with towering white clouds. POINT OF VIEW THROUGH DARK TINTED ROUND SUNGLASSES: the whole frame is seen through two dark round lenses (thick black round rims at the frame edges, everything tinted darker): the town seen from the rooftop, and over it a HUGE, UNMISTAKABLE river of thick INK-BLACK MIST, billowing and coiling like smoke, flowing slowly through every street and swallowing the houses, branching into tendrils that wrap around tiny people; faint violet glints inside the black; eerie and beautiful, the sky above still bright. The black mist dominates the frame. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
       "id": "mikiemv/ac/raw/p1-05-r06b-glasses-back",
@@ -72011,15 +71925,104 @@
         "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) combined with blockbuster cinematography: dramatic lighting, volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, the composition of a movie poster. Match the rendering of the style reference frames. Clearly an illustration, never a photograph. The man is EXACTLY the person in the FIRST reference photo, a recognisable likeness, drawn flattering and heroic: Japanese man around thirty, very short cropped black hair, thick straight dark eyebrows, calm dark eyes, broad face, small stud earrings; confident, composed expression. A HIGH PRIEST / oracle: flowing white and ivory robes with gold trim and a long wine-red stole, a simple gold circlet, open palm emitting soft golden light; a vast sunlit temple of white stone with tall columns, light shafts and drifting petals. Upper body to mid-thigh, three-quarter view, he is the clear hero of the frame. No text, no letters, no runes, no symbols, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-13b-eyes-k",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-13b-eyes-k.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: At the bottom right, the chrome hook must be a single clean J-shaped hook: a straight chrome shaft coming out of the gunmetal cuff, then ONE smooth curve ending in a point, like a classic pirate hook (no S-curve, no double bend, no spiral). The gatling gauntlet on the other side stays as it is. Her face and eyes must stay exactly the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-13-glasses-crop-g.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: the chrome hook must be a single clean J-shaped hook: a straight chrome shaft coming out of the gunmetal cuff, then ONE smooth curve ending in a point, like a classic pirate hook (no S-curve, no double bend, no spiral); the round black sunglasses hang from the tip of the J-hook by one temple arm while the boy's fingers lift them off. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-r02c-lens",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-r02c-lens.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: the metal forearm on the right is ONLY a plain gunmetal cuff with the chrome J-hook: remove the glass bottles / ammunition tubes attached to it (those belong to her gatling on the OTHER arm, which is not in this frame). No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-14-city-fog",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-14-city-fog.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: the two round lenses must be DARK TINTED SUNGLASS LENSES: everything seen through the lenses is darkened and tinted smoky grey-green, while the area outside the lenses (around the rims) is out-of-focus and nearly black; the black mist river stays clearly visible and even more menacing. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-03-souta-up",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-03-souta-up.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: the boy is now STANDING at the rooftop chain-link fence instead of sitting (upper body framing, same face, same hand lowering the round black sunglasses, same look toward the woman at frame left); behind him the fence and the town far below, no concrete step under him. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/p1-05-13b-eyes-k",
+    "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
+    "mikiemv/ac/raw/p1-05-r02c-lens",
+    "mikiemv/ac/raw/p1-05-14-city-fog",
+    "mikiemv/ac/raw/p1-05-03-souta-up"
+  ],
   "only": [
-    "mikiemv/look/self-1-hoodie",
-    "mikiemv/look/self-2-wizard",
-    "mikiemv/look/self-3-monk",
-    "mikiemv/look/self-4-battlemage",
-    "mikiemv/look/self-5-alchemist",
-    "mikiemv/look/self-6-priest"
+    "mikiemv/ac/raw/p1-05-13b-eyes-k",
+    "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
+    "mikiemv/ac/raw/p1-05-r02c-lens",
+    "mikiemv/ac/raw/p1-05-14-city-fog",
+    "mikiemv/ac/raw/p1-05-03-souta-up"
   ]
 }
