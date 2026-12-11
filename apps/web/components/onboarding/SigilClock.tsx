@@ -135,7 +135,7 @@ export function SigilClock({
   return (
     <>
       {center && intro && (
-        <div className="sigil-farewell pointer-events-none fixed inset-0 z-[262] flex flex-col items-center justify-center gap-3 px-8 text-center" style={{ fontFamily: SERIF }} aria-live="polite">
+        <div className="sigil-farewell pointer-events-none fixed inset-x-0 top-[22%] z-[262] flex flex-col items-center gap-3 px-8 text-center" style={{ fontFamily: SERIF }} aria-live="polite">
           {intro.lines.map((l, i) => (
             <p key={i} className="text-[17px] tracking-[0.18em] text-[#f3ecd6]" style={{ textShadow: '0 0 14px rgba(0,0,0,.85)' }}>
               {l}
@@ -166,14 +166,14 @@ export function SigilClock({
           <button type="button" aria-label="とじる" className="absolute inset-0 bg-black/55" onClick={() => setOpen(false)} />
           <div className="sigil-sheet relative w-full max-w-[420px] overflow-hidden rounded-t-[28px] sm:rounded-[28px]" style={{ boxShadow: '0 0 0 1px rgba(240,215,150,.4), 0 -10px 40px rgba(0,0,0,.6)', fontFamily: SERIF }}>
             {/* the temple's water bowl (the new temple, talk/moon/temple-bati.webp): the seal floats on the water */}
-            <div className="relative h-[300px] w-full overflow-hidden">
+            <div className="relative h-[min(300px,42svh)] w-full overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/talk/moon/temple-bati.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 58%' }} />
+              <img src="/talk/moon/temple-bati.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 66%' }} />
               <span aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(60% 40% at 50% 62%, rgba(180,200,255,.18), transparent 70%), linear-gradient(180deg, rgba(5,8,30,.15), rgba(5,8,30,.55) 85%, rgba(8,10,34,.98))' }} />
-              <span className="sigil-float absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2">
+              <span className="sigil-float absolute left-1/2 top-[60%] -translate-x-1/2 -translate-y-1/2">
                 <SigilGlyph progress={progress} ready={ready} size={112} />
               </span>
-              <span aria-hidden className="sigil-ripple pointer-events-none absolute left-1/2 top-[70%] h-[26px] w-[180px] -translate-x-1/2 rounded-[50%]" />
+              <span aria-hidden className="sigil-ripple pointer-events-none absolute left-1/2 top-[79%] h-[22px] w-[170px] -translate-x-1/2 rounded-[50%]" />
             </div>
             <div className="relative -mt-6 bg-[#080a22] px-6 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-2 text-center">
               <p className="text-[12px] tracking-[0.32em] text-[#c9d3ff]">{ready ? readyLabel : label}</p>
