@@ -16,15 +16,19 @@ export type StoryStage = 'film' | 'cinema' | 'row';
 /** per-scene override (scene id → stage), e.g. { 'D04-S005': 'cinema' } */
 // day 3's morning in the Moon temple's hall is staged with shots (lib/onboarding/shots.ts d3m-*, client 2026-11-29)
 // client 2026-12-02: day 3's Saturn talk (D04-S003) too — the one speaking big on screen, as on day 2's Earth (not the row)
-export const SCENE_STAGE: Record<string, StoryStage> = { 'D04-S002': 'cinema', 'D04-S003': 'cinema' };
+// client 2026-12-11 (「物語はアニメ映画のように」): the cinema's shots (a small OBOLON orb by your round-framed face) give
+// way to the film view — days 2 and 3's Moon and Saturn talks are framed by components/story/StoryFilm.tsx too
+export const SCENE_STAGE: Record<string, StoryStage> = {};
 
 /** the scenes whose id starts with one of these are film / cinema (unless SCENE_STAGE says otherwise) */
 export const FILM_SCENES = /^D01-/;
 export const CINEMA_SCENES = /^D0[23]-/;
+/** client 2026-12-11: no scene is staged as the cinema any more (the film view frames every talk); kept for ?stage=cinema */
+export const CINEMA_ON = false;
 
 export function stageOf(sceneId: string | null | undefined): StoryStage {
   if (!sceneId) return 'row';
-  return SCENE_STAGE[sceneId] ?? (FILM_SCENES.test(sceneId) ? 'film' : CINEMA_SCENES.test(sceneId) ? 'cinema' : 'row');
+  return SCENE_STAGE[sceneId] ?? (FILM_SCENES.test(sceneId) ? 'film' : CINEMA_ON && CINEMA_SCENES.test(sceneId) ? 'cinema' : 'row');
 }
 
 /**
@@ -38,5 +42,8 @@ export const SCENE_LINES: Record<string, StoryLines> = { 'D04-S002': 'subtitles'
 export function linesOf(sceneId: string | null | undefined, stage: StoryStage, flag?: string | null): StoryLines {
   if (flag === '1') return 'subtitles';
   if (flag === '0') return 'bubbles';
-  return (sceneId && SCENE_LINES[sceneId]) || (stage === 'row' ? 'subtitles' : 'bubbles');
+  // client 2026-12-11 (「物語はアニメ映画のように」): the whole story speaks in film subtitles — days 1–2 too (their
+  // chat bubbles were the chats' lively look); ?subs=0 still shows the bubbles on the review pages
+  void stage;
+  return (sceneId && SCENE_LINES[sceneId]) || 'subtitles';
 }

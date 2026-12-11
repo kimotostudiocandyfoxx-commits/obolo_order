@@ -47,6 +47,7 @@ export function Figure({
   poise,
   halo,
   lit = false,
+  film = false,
   glow,
   level,
   className = '',
@@ -80,6 +81,11 @@ export function Figure({
   halo?: HaloSpec;
   /** steps forward (the one speaking in a group) */
   lit?: boolean;
+  /**
+   * the story's film (client 2026-12-11: 「カタカタした話し方は物語では安く見える」): no squash at a change of face, no bob
+   * with the mouth, no step forward, no reaction or idle poses — the mouth and the blink only, and a slow breath
+   */
+  film?: boolean;
   glow?: string;
   /** the voice's loudness 0..1 while a voice plays (else the flap runs by itself while talking) */
   level?: () => number;
@@ -131,7 +137,7 @@ export function Figure({
   // a wide one (a round creature) stands lower and, chest up, a little smaller (its whole width shows)
   height = wide ? height * (chest ? 0.72 : 0.58) : height;
   const open = useFlap(state === 'talk', level);
-  const idle = useIdle(state === 'idle' && !reduced && !calm && !poise);
+  const idle = useIdle(state === 'idle' && !reduced && !calm && !poise && !film);
   const yawn = idle === 'yawn';
   const live = !reduced;
   const still = !live || calm;
@@ -168,17 +174,17 @@ export function Figure({
           className="h-full origin-bottom"
           style={{
             ['--dir' as string]: dir,
-            animation: live && !poise && motion && motion !== 'none' && motionKey ? REACTION[motion] : undefined,
+            animation: live && !poise && !film && motion && motion !== 'none' && motionKey ? REACTION[motion] : undefined,
             // the one speaking steps a little forward and larger
-            transform: lit && live && !poise ? 'translateY(-6px) scale(1.03)' : undefined,
+            transform: lit && live && !poise && !film ? 'translateY(-6px) scale(1.03)' : undefined,
             transition: 'transform .35s ease',
             filter: glow ? `drop-shadow(0 0 10px ${glow}) drop-shadow(0 0 3px ${glow})` : undefined,
           }}
         >
-          <div className="h-full origin-bottom" style={{ ['--dir' as string]: dir, animation: pose }}>
+          <div className="h-full origin-bottom" style={{ ['--dir' as string]: dir, animation: film ? undefined : pose }}>
             <div className="h-full origin-bottom" style={{ animation: poise ? (poise === 'divine' && live ? 'talk-divine 9s ease-in-out infinite' : undefined) : still && !calm ? undefined : `talk-breath ${breath}s ease-in-out infinite` }}>
-              <div className="h-full" style={{ transform: open && live && !poise ? 'translateY(-0.8%) scaleY(1.006)' : undefined, transformOrigin: '50% 100%', transition: 'transform 70ms linear' }}>
-                <div key={prev ? `sq${prev.n}` : 'still'} className="relative h-full origin-bottom" style={prev && !poise ? { animation: 'talk-squash .32s ease-out' } : undefined}>
+              <div className="h-full" style={{ transform: open && live && !poise && !film ? 'translateY(-0.8%) scaleY(1.006)' : undefined, transformOrigin: '50% 100%', transition: 'transform 70ms linear' }}>
+                <div key={prev ? `sq${prev.n}` : 'still'} className="relative h-full origin-bottom" style={prev && !poise && !film ? { animation: 'talk-squash .32s ease-out' } : undefined}>
                   {prev && (
                     <div className="absolute bottom-0 left-1/2 h-full -translate-x-1/2" style={{ animation: 'talk-fadeout .2s linear forwards' }}>
                       <Picture faceAt={faceBox(look)} expr={prev.e} img={img} chest={chest} height={height} shut={false} open={false} sway={false} breath={breath} />

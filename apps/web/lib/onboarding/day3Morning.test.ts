@@ -57,8 +57,8 @@ describe("day 3's morning in the Moon temple's hall (D04-S002)", () => {
     for (const s of ['unchi-pinpon', '@bati']) expect(by(s).h).toBeLessThan(by('@me-back').h / 4);
     for (const l of L) if (!l.src.startsWith('@')) expect(existsSync(join(PUB, `${l.src}.webp`)), l.src).toBe(true);
   });
-  it('is staged as the cinema with the subtitles of day 3', () => {
-    expect(stageOf('D04-S002')).toBe('cinema');
-    expect(linesOf('D04-S002', 'cinema')).toBe('subtitles');
+  it('is staged as the film (client 2026-12-11: no cinema round frames) with the subtitles of day 3', () => {
+    expect(stageOf('D04-S002')).toBe('row');
+    expect(linesOf('D04-S002', 'row')).toBe('subtitles');
   });
 });

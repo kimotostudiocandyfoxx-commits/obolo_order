@@ -36,13 +36,30 @@ const STYLE: Record<SubtitleStyle, { text: CSSProperties; anim?: string }> = {
 };
 
 export const SUBTITLE_CSS = `
+@keyframes subCalm { from { opacity: 0; transform: translateY(3px) } to { opacity: 1; transform: none } }
 @keyframes subIn { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
 @keyframes subSlam { 0% { opacity: 0; transform: scale(1.5) } 60% { opacity: 1; transform: scale(.96) } 100% { transform: none } }
 @keyframes subShake { 0%,100% { translate: 0 } 25% { translate: -4px 0 } 50% { translate: 3px 0 } 75% { translate: -2px 0 } }
 `;
 
-export function Subtitle({ name, color, text, shown, style = 'plain', lineKey, dim = false }: { name?: string | null; color?: string; text: string; shown?: number; style?: SubtitleStyle; lineKey: string; dim?: boolean }) {
-  const s = STYLE[style];
+/**
+ * Client 2026-12-11 (「チャットと同じカタカタした話し方は、物語では安く見える」): the story speaks like a film — the line comes
+ * in whole with a soft fade (no letters typing in, no pop or shake); a shout is only a little bolder. The lively
+ * entrances (slam / shake, the words with the voice) are kept for the script's own gag moments: `gag` (a line with a
+ * cut-in, e.g. the 88-yen thunder).
+ */
+const CALM: Record<SubtitleStyle, { text: CSSProperties; anim: string }> = {
+  plain: { text: STYLE.plain.text, anim: 'subCalm .6s ease-out both' },
+  shout: { text: { fontSize: 20, fontWeight: 700 }, anim: 'subCalm .45s ease-out both' },
+  slam: { text: { fontSize: 21, fontWeight: 700, lineHeight: 1.45 }, anim: 'subCalm .45s ease-out both' },
+  whisper: { text: STYLE.whisper.text, anim: 'subCalm .8s ease-out both' },
+  muse: { text: STYLE.muse.text, anim: 'subCalm 1.2s ease-out both' },
+};
+
+export function Subtitle({ name, color, text, shown: typed, style = 'plain', lineKey, dim = false, gag = false }: { name?: string | null; color?: string; text: string; shown?: number; style?: SubtitleStyle; lineKey: string; dim?: boolean; gag?: boolean }) {
+  const s = gag ? STYLE[style] : CALM[style];
+  // calm: the whole line at once (the voice carries it), not typed in
+  const shown = gag ? typed : undefined;
   return (
     <div key={lineKey} className="flex flex-col items-center text-center" style={{ animation: dim ? undefined : s.anim, opacity: dim ? 0.55 : 1 }}>
       {name && (
@@ -116,9 +133,10 @@ export function TypedSubtitle({ name, color, text, lineKey, reveal, live }: { na
     setN(0);
     setPage(0);
   }, [lineKey]);
+  // calm (client 2026-12-11): a page comes in whole after a breath, not typed letter by letter
   useEffect(() => {
     if (n >= plain.length) return;
-    const t = setTimeout(() => setN((x) => x + 1), n === 0 ? 120 : 34);
+    const t = setTimeout(() => setN(plain.length), 120);
     return () => clearTimeout(t);
   }, [n, plain.length]);
   const last = at >= pages.length - 1;

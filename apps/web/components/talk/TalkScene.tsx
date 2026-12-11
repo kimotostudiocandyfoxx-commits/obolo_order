@@ -2306,6 +2306,7 @@ export function TalkScene({
                   shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined}
                   style={subtitleStyle(talkPlain(u.text), b?.shape, b?.in)}
                   dim={past && k < list.length - 1}
+                  gag={!!cutOf(it)}
                 />
               );
             })}

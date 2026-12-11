@@ -257,6 +257,27 @@ function filmZoom(spec: CharSpec): number {
   return Math.min(2.4, Math.max(1.45, fill));
 }
 
+/** where the stage's bust-up puts the face (% of the stage from the top; client 2026-12-11: the upper third) */
+const STAGE_FACE_AT = 33;
+/** the stage's bust-up zoom: a person ~90% of the stage tall (never past it), a small round one ~40% whole */
+export function stageZoom(spec: { height: number }, compact: boolean, land = false): number {
+  // a phone on its side: the stage is short, so the bust-up comes closer (a person ~130%, chest up; a round one ~55%)
+  if (compact) return Math.min(land ? 3 : 2.3, Math.max(1, (land ? 55 : 40) / spec.height));
+  return Math.min(land ? 2.2 : 1.5, Math.max(1, (land ? 130 : 90) / spec.height));
+}
+
+/** the screen on its side (a phone in landscape) */
+function useLand(): boolean {
+  const [land, setLand] = useState(false);
+  useEffect(() => {
+    const on = () => setLand(window.innerWidth > window.innerHeight * 1.2);
+    on();
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return land;
+}
+
 /** client 2026-12-02: how much bigger the one speaking is when two stand together (the camera pushes in on them too) */
 const TOGETHER_SPEAKER_SCALE = 1.35;
 
@@ -442,9 +463,15 @@ function Character({ name, url: standing, posed: inPose, lit, bust, hidden, talk
   // MOTION.cinema.faceAt % from the top (its place on screen, worked out from where it stands)
   const own = name.startsWith('@') && name !== '@egg';
   // tall figures held small in the cinema (takoyaki pair, 2026-12-03 「でかすぎる」): a waist-up bust now, face kept low
-  const zoom = bust ? (cinema ? (close ? 1 : spec.bustMax && spec.bustMax < 1.3 ? Math.min(1.75, filmZoom(spec)) : Math.min(spec.bustMax ? spec.bustMax * C.smallBoost : own ? 1.3 : C.zoom, C.zoom)) * (shot === 'punch' ? C.punch.zoom : 1) : filmZoom(spec)) : 1;
+  // client 2026-12-11 (「見切れてる・中央じゃない・でかすぎる」): the stage's bust-up framed like the film — the face at the upper
+  // third (STAGE_FACE_AT), a person the picture ~90% of the stage tall (chest up, the head never cut), a small round one
+  // (sushi, OBOLON) whole at ~40% — no longer pushed past the frame
+  const compactFig = (spec.bustMax ?? 0) >= 1.3;
+  const land = useLand();
+  const zoom = bust ? (cinema ? (close ? 1 : spec.bustMax && spec.bustMax < 1.3 ? Math.min(1.75, filmZoom(spec)) : Math.min(spec.bustMax ? spec.bustMax * C.smallBoost : own ? 1.3 : C.zoom, C.zoom)) * (shot === 'punch' ? C.punch.zoom : 1) : stageZoom(spec, compactFig, land)) : 1;
   const faceY = 100 - spec.bottom - spec.height * (1 - spec.face);
-  const lift = bust ? (cinema ? `${(((spec.bustFaceAt ?? C.faceAt) - faceY) / spec.height) * 100}%` : `${-12 - (spec.face - 0.2) * 40}%`) : '0';
+  const faceAt = cinema ? (spec.bustFaceAt ?? C.faceAt) : compactFig ? STAGE_FACE_AT + 8 : STAGE_FACE_AT;
+  const lift = bust ? `${((faceAt - faceY) / spec.height) * 100}%` : '0';
   // each time this one takes the floor in cinema: the camera pushes onto them (from the side they stood on)
   const [push, setPush] = useState(0);
   const wasBust = useRef(bust);
@@ -505,11 +532,11 @@ function Character({ name, url: standing, posed: inPose, lit, bust, hidden, talk
   return (
     <div className={`pointer-events-none absolute z-[4] aspect-auto ${className}`} style={box} aria-hidden data-bust={bust ? name : undefined}>
       <div key={`c${push}${shot ?? ''}`} className="relative h-full" style={camera}>
-      <div key={hop} className="relative h-full" style={hop && !spec.poise ? { animation: `hop ${MOTION.hop.ms}ms cubic-bezier(.3,1.5,.5,1)`, ['--hop' as string]: `${-MOTION.hop.height}%` } : undefined}>
+      <div key={hop} className="relative h-full" style={undefined /* client 2026-12-11: no hop when one takes the floor (a film, not the chats' lively look) */}>
         {/* a mouthless speaker bobs with the voice — never the poised ones (MONBAN stands still, OBOLON floats slowly) */}
-        <div className={`relative h-full ${divine ? 'divine-float' : ''}`} style={{ ...life, ...(divine ? { ['--float' as string]: `${P.divine.floatPct}%`, animationDuration: `${P.divine.floatMs}ms` } : {}), ...(talking && !lips && !spec.poise ? { animation: 'lipBob 0.22s ease-in-out infinite' } : {}) }}>
+        <div className={`relative h-full ${divine ? 'divine-float' : ''}`} style={{ ...life, ...(divine ? { ['--float' as string]: `${P.divine.floatPct}%`, animationDuration: `${P.divine.floatMs}ms` } : {}), /* client 2026-12-11: a mouthless speaker no longer bobs with the voice (the chats' lively look) */ }}>
           {divine && <DivineAura lit={lit} talking={talking} />}
-          <div key={url} className={`relative h-full ${divine ? '' : 'drop-shadow-[0_18px_40px_rgba(0,0,0,0.6)]'} ${posed && !spec.poise ? 'animate-[poseIn_0.28s_cubic-bezier(.2,1.4,.4,1)]' : ''}`} style={{ filter: dim, ...(flip ? { transform: 'scaleX(-1)' } : {}) }}>
+          <div key={url} className={`relative h-full ${divine ? '' : 'drop-shadow-[0_18px_40px_rgba(0,0,0,0.6)]'} ${posed && !spec.poise ? 'animate-[fadeIn_0.3s_ease-out]' : ''}`} style={{ filter: dim, ...(flip ? { transform: 'scaleX(-1)' } : {}) }}>
             {/* the halo: behind the picture (its place in the close-up painting is that picture's own), dimmed with him
                 when he steps back */}
             {halo && <Halo at={halo} lit={lit} />}
