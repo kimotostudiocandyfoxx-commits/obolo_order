@@ -20,6 +20,8 @@ import { joinFlags } from '@/lib/onboarding/joinFlags';
 import { kimorinStarOf } from '@/lib/story/kimorinStar';
 import { AFTER_DAYS } from '@/lib/onboarding/after';
 import { FIRST_VISITS, type FirstVisitPlanet } from '@/lib/onboarding/firstVisit';
+import { HALF_STORIES } from '@/lib/onboarding/half';
+import type { HalfScene } from '@obolo/shared';
 
 /**
  * /kakunin-5798f28713/play?day=N[&at=<step type>][&gate=1: the seal E-0 every time] — plays one day's story from the start (or from its first
@@ -47,7 +49,10 @@ function PreviewPlay() {
   // day=fv-pluto|fv-neptune|fv-uranus: an Obolo Order's first visit to that planet (lib/onboarding/firstVisit.ts), played on
   // its own for the check (the real app plays it once, over the planet's home)
   const firstVisit = (/^fv-(pluto|neptune|uranus)$/.exec(q.get('day') ?? '')?.[1] ?? null) as FirstVisitPlanet | null;
-  const day = afterN || firstVisit ? JOURNEY_PAYMENT : Number(q.get('day'));
+  // day=half-S001 … half-S010: a 半月編 scene on its own (lib/onboarding/half.ts; the 88-minute wait is skipped here, client decision 7)
+  const halfM = /^half-(S0(?:0[1-9]|10))$/.exec(q.get('day') ?? '');
+  const halfScene = (halfM ? `HALF-${halfM[1]}` : null) as HalfScene | null;
+  const day = afterN || firstVisit || halfScene ? JOURNEY_PAYMENT : Number(q.get('day'));
   const at = q.get('at');
   const [ended, setEnded] = useState(false);
   const [neo, setNeo] = useState<string | undefined>(undefined);
@@ -129,7 +134,8 @@ function PreviewPlay() {
     );
   }
 
-  const story = firstVisit ? { steps: FIRST_VISITS[firstVisit], skipLabel: DEFAULT_SKIP_LABEL } : afterN ? { steps: AFTER_DAYS[afterN - 1], skipLabel: DEFAULT_SKIP_LABEL } : (STORIES[day] ?? PREVIEW_ONLY[day]);
+  if (halfScene && !HALF_STORIES[halfScene]) return <Ended text={`${halfScene} は、まだ作っていません`} />;
+  const story = halfScene ? { steps: HALF_STORIES[halfScene]!, skipLabel: DEFAULT_SKIP_LABEL } : firstVisit ? { steps: FIRST_VISITS[firstVisit], skipLabel: DEFAULT_SKIP_LABEL } : afterN ? { steps: AFTER_DAYS[afterN - 1], skipLabel: DEFAULT_SKIP_LABEL } : (STORIES[day] ?? PREVIEW_ONLY[day]);
   if (!story) return <Ended text="その日のストーリーはまだありません" />;
   // thru=N: played straight through, each day handing over to the next up to day N (the client's check from the start to Saturn)
   const thru = Number(q.get('thru') ?? 0);
@@ -137,7 +143,7 @@ function PreviewPlay() {
   const upTo = thru || 99;
   // the skipped days (9, 10) are passed over like the real app (nextJourneyDay)
   const next = nextJourneyDay(day);
-  const nextDay = !afterN && !firstVisit && upTo >= next && STORIES[next] ? `/kakunin-5798f28713/play?day=${next}${thru ? `&thru=${thru}` : ''}` : null;
+  const nextDay = !afterN && !firstVisit && !halfScene && upTo >= next && STORIES[next] ? `/kakunin-5798f28713/play?day=${next}${thru ? `&thru=${thru}` : ''}` : null;
   // client 2026-12-11: day 8 (the fast-forward) goes straight on to day 11 with no 24-hour countdown, as in the app (M-R461)
   if (ended && nextDay && journeyStraightOn(day)) return <GoOn href={nextDay} />;
   if (ended && nextDay)
@@ -157,6 +163,7 @@ function PreviewPlay() {
         />
       </>
     );
+  if (ended && halfScene) return <Ended text={`${halfScene} おわり`} again={`/kakunin-5798f28713/play?day=${q.get('day')}`} />;
   if (ended && firstVisit) return <Ended text="はじめての訪問 おわり" again={`/kakunin-5798f28713/play?day=fv-${firstVisit}`} />;
   if (ended && afterN)
     return (

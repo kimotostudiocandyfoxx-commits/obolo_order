@@ -152,7 +152,7 @@ export type CastWay = 'again' | 'change';
  * is / to change a little) — the caller opens that magic's making with it. `spells`: the spells already in hand (a
  * preview; otherwise they are fetched).
  */
-export function SpellBookSheet({ day, told = true, onClose, onCast, spells: given, golden }: { day: number | null | undefined; told?: boolean; onClose: () => void; onCast?: (s: SavedSpell, way: CastWay) => void; spells?: SavedSpell[]; /** story plan WP1 (M-R478): the golden page has appeared (Mars's night) — it shines at the back of the book, unreadable */ golden?: boolean }) {
+export function SpellBookSheet({ day, told = true, onClose, onCast, spells: given, golden, half }: { day: number | null | undefined; told?: boolean; onClose: () => void; onCast?: (s: SavedSpell, way: CastWay) => void; spells?: SavedSpell[]; /** story plan WP1 (M-R478): the golden page has appeared (Mars's night) — it shines at the back of the book, unreadable */ golden?: boolean; /** 半月編 (story P06 note 7, client 2026-12-11): the 中級 spells of each page, printed in silver on its lower half (H2〜H5 pass them) */ half?: Partial<Record<MagicId, SavedSpell[]>> }) {
   const learned = (m: Magic) => magicLearned(m, day, told);
   const [at, setAt] = useState(() => latestLearned(learned));
   const [spells, setSpells] = useState<SavedSpell[] | null>(given ?? null);
@@ -256,6 +256,7 @@ export function SpellBookSheet({ day, told = true, onClose, onCast, spells: give
               ))}
             </ul>
           )}
+          {on && !!half?.[m.id]?.length && <SilverHalf spells={half[m.id]!} />}
           {golden && <GoldenPage />}
         </div>
       </div>
@@ -281,6 +282,26 @@ export function SpellBookSheet({ day, told = true, onClose, onCast, spells: give
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * 半月編 (story P06 note 7): a page's lower half — the 中級 spells printed in silver letters (初級 above stays gold ink).
+ */
+export function SilverHalf({ spells }: { spells: SavedSpell[] }) {
+  return (
+    <section className="relative mx-2 mt-4 rounded-[6px] px-3 pb-3 pt-2" style={{ background: 'linear-gradient(180deg, rgba(220,228,245,.0), rgba(220,228,245,.35))', boxShadow: 'inset 0 1px 0 rgba(150,160,185,.55)' }} data-testid="spellbook-silver">
+      <span className={`block text-center text-[11px] tracking-[0.3em] ${SERIF}`} style={{ color: '#6f7890' }}>
+        中級
+      </span>
+      <ul>
+        {spells.map((s) => (
+          <li key={s.id} className={`truncate py-1.5 text-center text-[15px] ${SERIF}`} style={{ color: '#8d97ad', textShadow: '0 0 6px rgba(235,242,255,.95), 0 1px 0 rgba(255,255,255,.8)' }}>
+            {s.name}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

@@ -194,6 +194,21 @@ export class HttpApi implements Api {
   voiceSeed(body: Parameters<Api['voiceSeed']>[0]) {
     return this.req<Awaited<ReturnType<Api['voiceSeed']>>>('POST', '/voice/seed', body);
   }
+  half() {
+    return this.req<Awaited<ReturnType<Api['half']>>>('GET', '/me/half');
+  }
+  halfBorn(body: Parameters<Api['halfBorn']>[0]) {
+    return this.req<Awaited<ReturnType<Api['halfBorn']>>>('POST', '/me/half/born', body);
+  }
+  halfLearned(n: number) {
+    return this.req<Awaited<ReturnType<Api['halfLearned']>>>('POST', `/me/half/learned/${n}`, {});
+  }
+  halfResume(scene: Parameters<Api['halfResume']>[0]) {
+    return this.req<Awaited<ReturnType<Api['halfResume']>>>('POST', '/me/half/resume', { scene });
+  }
+  halfSkipWait() {
+    return this.req<Awaited<ReturnType<Api['halfSkipWait']>>>('POST', '/me/half/skip-wait', {});
+  }
   getJob(id: string) {
     return this.req<Awaited<ReturnType<Api['getJob']>>>('GET', `/jobs/${id}`);
   }

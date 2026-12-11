@@ -8,6 +8,8 @@
 export function SCENE_DAY(id: string): number | null {
   // M-R460 (decision C): M-FAST (the fast-forward through Pluto, Neptune, Uranus and the 10th night) is day 8; the three
   // planets' own scenes (M-PLUTO / M-NEPTUNE / M-URANUS) are their first visits after joining, numbered 8–10 as before
+  // 半月編 (P06, client 2026-12-11): after joining, not a journey day — its scenes follow the 88-minute clock (shared/halfMoon.ts)
+  if (/^HALF-/.test(id)) return null;
   if (/^M-FAST-/.test(id)) return 8;
   const outer = id.match(/^M-(PLUTO|NEPTUNE|URANUS|END)-/);
   if (outer) return { PLUTO: 8, NEPTUNE: 9, URANUS: 10, END: 11 }[outer[1] as 'PLUTO' | 'NEPTUNE' | 'URANUS' | 'END'];

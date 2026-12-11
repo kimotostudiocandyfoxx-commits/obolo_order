@@ -1,0 +1,15 @@
+import type { HalfScene } from '@obolo/shared';
+import type { Step } from './script';
+
+/**
+ * 半月編 (story P06/c01.md, M-R493〜M-R500; shared/halfMoon.ts): the scenes' steps, one entry per HALF scene.
+ *
+ * H0 (2026-12-11) imports the script (public/story/P06.json) and leaves this empty: a scene that is not here yet is
+ * listed by story-sync as 「まだ作っていない」 and not counted. When a package (H1〜H6, the ownership map in the plan) adds
+ * its scene here, story-sync checks that scene's lines word for word like the first trip's days (and counts them).
+ * Each package adds only its own scenes (append only).
+ */
+export const HALF_STORIES: Partial<Record<HalfScene, Step[]>> = {};
+
+/** the scenes built so far (story-sync checks these; the rest are pending) */
+export const halfBuilt = (): HalfScene[] => Object.keys(HALF_STORIES) as HalfScene[];

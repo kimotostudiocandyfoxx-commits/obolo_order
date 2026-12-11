@@ -14,7 +14,8 @@ import { SCENE_DAY } from '../lib/onboarding/sceneDays';
 import { SYS004 } from '../lib/onboarding/sys004';
 import { MVS } from '../lib/onboarding/mv';
 import { FIRST_VISITS } from '../lib/onboarding/firstVisit';
-import { SKIPPED_DAYS } from '@obolo/shared';
+import { HALF_STORIES } from '../lib/onboarding/half';
+import { HALF_SCENES, SKIPPED_DAYS } from '@obolo/shared';
 
 const ROOT = resolve(__dirname, '../../..');
 const PUB = join(ROOT, 'apps/web/public/story');
@@ -164,6 +165,20 @@ for (const [planet, name] of [
 // (SYS-S003, the grown eggs, is gone: M-R415)
 // SYS-S004 (an invitation is a gift, M-R355) plays once, the first time the invitation screen is opened — lib/onboarding/sys004.ts
 section('招待状を、贈る（SYS-S004）', (id) => id === 'SYS-S004', sayLines(SYS004));
+// 半月編 (P06, client 2026-12-11): a scene is checked word for word once its package has built it (lib/onboarding/half.ts);
+// the scenes not built yet are listed below and NOT counted — honest: they are not in the app at all, not ahead of the script
+const halfPending: string[] = [];
+for (const id of HALF_SCENES) {
+  const steps = HALF_STORIES[id];
+  if (steps) section(`半月編 ${id}`, (sid) => sid === id, sayLines(steps));
+  else {
+    const sc = scenes.find((x) => x.id === id);
+    let n = 0;
+    if (sc) walk(sc.lines, (l) => void (l.k === 'say' && n++));
+    halfPending.push(`- ${id}${sc ? `（${sc.title}）` : ''}：台本 ${n}行`);
+  }
+}
+if (halfPending.length) out.push('## 半月編：まだ作っていない場面（数えない。作ったら half.ts に足すと、ここから外れて照らし合わせが始まる）', '', ...halfPending, '');
 if (aheadUsed.size)
   out.push(
     '## 画面が先（依頼主がアプリで直した台詞・台本にまだ入っていない。数えない）',

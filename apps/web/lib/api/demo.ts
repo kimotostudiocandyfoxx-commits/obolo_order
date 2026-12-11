@@ -222,6 +222,7 @@ import {
 import { findOrderPass, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import { applyVoiceFixes, fixRules, mergeFixPairs, type VoiceFixAiBody, type VoiceFixAiResult, type VoiceFixPair } from '@obolo/shared';
+import { afterLearning, canLearnHalf, halfState } from '@obolo/shared';
 import { addTalkReaction, isCharacterThread, type TalkReaction, type TalkReactionKind, type WorkScope } from '@obolo/shared';
 import { CHARACTER_MINI, DACHI_CHARACTER_NAMES, isGroupCharacter, MINI_ANIMALS, MINI_PITCHES, miniSeedOf, pickGroupRepliers, type DachiCharacter } from '@obolo/shared';
 
@@ -1101,6 +1102,35 @@ export class DemoApi implements Api {
   async voiceSeed(body: { card: number }) {
     await sleep(300);
     return { id: `demo-seed-${body.card}`, url: '', card: body.card };
+  }
+
+  // 半月編 (shared/halfMoon.ts): the demo keeps the steps in memory; the clock is the device's (no server here)
+  private halfRow: { orderedAt: string; rank: string | null; halfStep: number; halfNextAt: string | null; born: boolean; egg: 'winter' | 'summer' | null; resume: string | null } = { orderedAt: new Date().toISOString(), rank: null, halfStep: 0, halfNextAt: null, born: false, egg: null, resume: null };
+  private halfView() {
+    return { ...halfState(this.halfRow), egg: this.halfRow.egg };
+  }
+  async half() {
+    return this.halfView();
+  }
+  async halfBorn(body: { egg: 'winter' | 'summer' }) {
+    if (!this.halfRow.born) this.halfRow = { ...this.halfRow, born: true, egg: body.egg };
+    return this.halfView();
+  }
+  async halfLearned(n: number) {
+    if (n === this.halfRow.halfStep && n > 0) return this.halfView();
+    const ok = canLearnHalf(this.halfRow, n);
+    if (!ok.ok) throw new ApiError(409, `HALF_${ok.why.toUpperCase()}`, ok.why);
+    const next = afterLearning(n);
+    this.halfRow = { ...this.halfRow, halfStep: next.halfStep, halfNextAt: next.halfNextAt?.toISOString() ?? null, rank: next.rank ?? this.halfRow.rank, resume: null };
+    return this.halfView();
+  }
+  async halfResume(scene: string | null) {
+    this.halfRow = { ...this.halfRow, resume: scene };
+    return this.halfView();
+  }
+  async halfSkipWait() {
+    this.halfRow = { ...this.halfRow, halfNextAt: null };
+    return this.halfView();
   }
 
   async registerVoice(body: { slot: 'self' | 'bati' | 'kororin' }) {
