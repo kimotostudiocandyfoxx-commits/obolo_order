@@ -86,7 +86,7 @@ export function SealGate({ onOpen, knownYear }: { onOpen: () => void; /** the ac
   const ready = marked && !!year;
   const thisYear = new Date().getFullYear();
   const mark = (on: boolean, set: (v: boolean) => void, label: string, delay: number) => (
-    <button onClick={() => set(!on)} className="flex w-full items-center gap-3 text-left text-[15px] tracking-[0.1em] text-amber-50/90 opacity-0 animate-[fadeUp_0.9s_ease-out_both]" style={{ animationDelay: `${delay}s` }}>
+    <button onClick={() => set(!on)} aria-pressed={on} className="flex w-full items-center gap-3 text-left text-[15px] tracking-[0.1em] text-amber-50/90 opacity-0 animate-[fadeUp_0.9s_ease-out_both]" style={{ animationDelay: `${delay}s` }}>
       <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition ${on ? 'border-amber-200 bg-amber-200/30 shadow-[0_0_14px_rgba(255,214,140,0.8)]' : 'border-amber-200/60 bg-black/40'}`}>{on && <span className="h-2.5 w-2.5 rounded-full bg-amber-100" />}</span>
       {label}
     </button>

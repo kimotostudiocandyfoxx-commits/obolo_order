@@ -79,6 +79,36 @@ const fakes = () => {
   window.SpeechRecognition = FakeRec;
 };
 
+/**
+ * One step on: tick the start screen's checks, then a button that moves the story (a known word, or the lowest
+ * labelled button in the bottom half — 〔本部へ向かう〕, a choice …), else a tap on the line box. The review page's own
+ * chrome (back, the scene chip, スキップ only when nothing else is there) is left alone.
+ */
+async function goOn(page) {
+  for (const cb of await page.locator('input[type=checkbox]:visible:not(:checked), [role=checkbox][aria-checked=false]:visible, button[aria-pressed=false]:visible').all()) {
+    const t = ((await cb.textContent().catch(() => '')) || '').trim();
+    if (/場所|ON|音声|声を/.test(t) || !t) await cb.click({ timeout: 800 }).catch(() => {});
+  }
+  // the start screen's birth year (a 16-year-old's)
+  for (const sel of await page.locator('select:visible').all()) {
+    if (!(await sel.inputValue().catch(() => ''))) await sel.selectOption(String(new Date().getFullYear() - 16)).catch(() => {});
+  }
+  const known = page.locator('button:visible:not([disabled])', { hasText: /つぎへ|次へ|はじめる|OK|いく|行く|向かう|乗る|送る|使う|受信|ひらく|開く|うけとる|受け取る|決める|これで/ }).first();
+  if (await known.count()) return known.click({ timeout: 1500 }).catch(() => {});
+  const cands = [];
+  for (const b of await page.locator('button:visible:not([disabled])').all()) {
+    const t = ((await b.textContent().catch(() => '')) || '').trim();
+    const box = await b.boundingBox().catch(() => null);
+    if (!box || !t || /スキップ|戻る|←|D\d\d-S|場所にいる|ONにした/.test(t) || box.y < h * 0.45) continue;
+    cands.push({ b, y: box.y });
+  }
+  if (cands.length) return cands.sort((a, c) => c.y - a.y)[0].b.click({ timeout: 1500 }).catch(() => {});
+  const skip = page.locator('button:visible', { hasText: /スキップ/ }).first();
+  // a film that cannot load (no media host) waits on スキップ: the line box tap first, スキップ only when the screen is dark
+  await page.mouse.click(w / 2, h * 0.82);
+  if (await skip.count()) await skip.click({ timeout: 800 }).catch(() => {});
+}
+
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, permissions: ['microphone'] });
 await ctx.addInitScript(fakes);
@@ -99,10 +129,7 @@ for (const [si, s] of starts.entries()) {
     await page.waitForTimeout(every / 2);
     await page.screenshot({ path: join(out, `${String(si + 1).padStart(2, '0')}-${String(i + 1).padStart(3, '0')}.png`) });
     k++;
-    // go on: a big next / choice button when there is one, else a tap in the lower middle (the line box)
-    const next = page.locator('button:visible', { hasText: /つぎへ|次へ|はじめる|OK|いく|行く|乗る|送る|使う/ }).first();
-    if (await next.count()) await next.click({ timeout: 1500 }).catch(() => {});
-    else await page.mouse.click(w / 2, h * 0.82);
+    await goOn(page);
     await page.waitForTimeout(every / 2);
   }
   console.log(`chapter ${chapter} start ${si + 1}: ${s.label}`);
