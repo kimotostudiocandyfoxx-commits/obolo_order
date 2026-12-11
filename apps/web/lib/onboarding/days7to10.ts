@@ -67,13 +67,17 @@ export const DAY7_LIGHT: Step[] = [
   // 2つタップするまで、先へ進まない
   { t: 'homestage', planet: 'venus', stage: 'pop', pops: 2 },
   set('f_d07v_touched'),
-  // 左手前のラジオのいすが光る（光の輪だけ）。ショータイム（ダイヤル）と金星サーフィンは、物語の中ではまだ開けない（WP3: no
-  // seat / surf stage yet on the story's home) — the lines stay, then the sky and a station
+  // 左手前のラジオのいすが光る（光の輪だけ）→ ショータイム（ダイヤル：ダチや推しの番組が順番に鳴る）で2本 → 金星サーフィン
+  // （番組を集めよう 0/2）→ 上空ボタン（光の輪だけ。住人は何も言わない）→ 大陸を選ぼう → 番組を集めよう 0/2（review pass 3:
+  // the home's own seat show and surf ride, as on the other planets)
   say('ボスG', 'そこのいすに座ったら、ショータイムだ。'),
+  { t: 'homestage', planet: 'venus', stage: 'seat', pops: 2 },
   set('f_d07v_showtime'),
-  say('ボスG・ハットG・ロングG', '金星サーフィンだ。'),
-  { t: 'homestage', planet: 'venus', stage: 'pinch' },
-  { t: 'homestage', planet: 'venus', stage: 'land' },
+  say('ボスG・ハットG・ロングG', '金星サーフィンだ。', { play: true }),
+  { t: 'homestage', planet: 'venus', stage: 'race', pops: 2, count: '番組を集めよう' },
+  set('f_d07v_flight'),
+  { t: 'homestage', planet: 'venus', stage: 'skybtn' },
+  { t: 'homestage', planet: 'venus', stage: 'raceland', pops: 2, count: '番組を集めよう' },
   set('f_d07v_sky'),
   // 2つ集めると、ゆっくりブラックアウト → 夕方の金星のホーム（会話の画面）
   { t: 'bgm', track: null, fade: 1.2 },

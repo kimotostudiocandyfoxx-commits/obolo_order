@@ -1,5 +1,6 @@
 'use client';
 
+import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
 import type { HomeWork } from '@obolo/shared';
@@ -1573,6 +1574,7 @@ function CloudSurf({
         voice.show(stations[i], true);
       } else voice.sound(true);
       setCaughtN((c) => c + 1);
+      storyPlay('pick'); // review pass 3: the first Venus's story counts the stations caught (nobody listens outside it)
       setBurst({ k: s.burstAt, i, out: false });
       const col = colourOf(stations[i].work);
       for (let j = 0; j < 26; j++) {
