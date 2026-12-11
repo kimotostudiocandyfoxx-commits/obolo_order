@@ -21,16 +21,16 @@ export const DAY4_LIGHT: Step[] = [
   // 到着カット：緑の縞の雲が切れると、見わたすかぎりの大森林。木漏れ日の中を、光の粒が舞う
   { t: 'arrive', image: 's/arr-jupiter-canopy', caption: '木星に着いた' },
   // 森の中のひらけた所に降りると、大根カイザーが待っている（話している人だけを大きく）
-  { t: 'sprite', image: 'daikon-kaiser' },
+  { t: 'sprite', image: 'kaiser1' },
   say('大根カイザー', 'アートの星、木星へようこそ。'),
   say('大根カイザー', '私の名前は、大根カイザーだ。'),
   { t: 'sprite', image: 'kimorin-sun' },
   say('KIMORIN', '私は、発明家のKIMORINです。'),
-  { t: 'sprite', image: 'daikon-kaiser' },
+  { t: 'sprite', image: 'kaiser1' },
   say('大根カイザー', '会えたのも、何かの縁だ。よかったら、私のことを推してくれ。'),
   { t: 'sprite', image: 'kimorin-sun' },
   say('KIMORIN', 'わかりました。バレない仕組みらしいので、後で外しておきます。'),
-  { t: 'sprite', image: 'daikon-kaiser' },
+  { t: 'sprite', image: 'kaiser1' },
   say('大根カイザー', '、、、、、。'),
   { t: 'sprite', image: null },
 
@@ -40,7 +40,7 @@ export const DAY4_LIGHT: Step[] = [
   { t: 'homestage', planet: 'jupiter', stage: 'oshi' },
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: '大根カイザーが、推しになった', bond: true },
-  { t: 'sprite', image: 'daikon-kaiser' },
+  { t: 'sprite', image: 'kaiser1' },
   say('大根カイザー', '見てみろ。ホームに、ダチや推しの、アート蝶がいる。'),
   { t: 'sprite', image: 'kimorin-sun' },
   say('KIMORIN', 'まさか、これ、触ったら、、、'),
@@ -49,7 +49,7 @@ export const DAY4_LIGHT: Step[] = [
   { t: 'homestage', planet: 'jupiter', stage: 'pop', pops: 4 },
   set('f_d05_touched'),
   // ほかの蝶は押せなくなり、左手前の席（ソファー）が光る
-  { t: 'sprite', image: 'daikon-kaiser' },
+  { t: 'sprite', image: 'kaiser1' },
   say('大根カイザー', 'ここのソファーに座ったら、ショータイムが始まる。'),
   { t: 'sprite', image: null },
   // ショータイム（パーティー）：ダチや推しの蝶が、アートを持って次々にやってくる → アートが4つ出たら
