@@ -1,5 +1,5 @@
 {
-  "note": "依頼主 2026-12-11：ふつうのユーザー8人（架空）のミニを、いまの本番と同じ作り方（同じモデル・同じ文）で作り、新しいACのホームに並べて見比べる。見た目の元はACのペルソナ（決定A）。",
+  "note": "依頼主 2026-12-11：ふつうのユーザー8人（架空）のミニを、いまの本番と同じ作り方（同じモデル・同じ文）で作り、新しいACのホームに並べて見比べる。見た目の元はACのペルソナ（決定A）。 D：同じ安いモデル（FLUX.2 klein）に AC の画風の参照と文を足したミニ（ac/）。",
   "dir": "../../../design/style-ac/mini-users/figs",
   "maxYen": 150,
   "expectYen": 3,
@@ -563,6 +563,614 @@
         "design/style-ac/mini-users/refs/bstyle-2.jpg"
       ],
       "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a small cute sailboat seen from the side with a sail shaped like a music note. The boat's hull and sail colours and patterns are designed from the character: the character's outfit colours. Riding in the boat is a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), happily carrying a big boombox speaker on its shoulder. No water, no sea. Centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p1-teen-girl__saturnChibi",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi mini character (big head, small body), holding a small handheld microphone and singing happily, the other hand up with the beat, a big happy smile. Front view, centered, the whole character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p1-teen-girl__jupiter",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi dressed up as a butterfly: curly butterfly antennae on the head and butterfly wings growing from the back, wing colours and patterns designed from their outfit (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, whole character and both wings inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p1-teen-girl__mercury",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw a small cute sailboat seen from the side with a sail shaped like a music note, hull and sail colours designed from their outfit; riding in it is the member as a cute 2.5-heads-tall chibi, happily carrying a big boombox speaker on the shoulder. No water, no sea. Centered, the whole boat and character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p1-teen-girl__uranus",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi hanging from a bunch of balloons with a gift box whose colours are designed from their outfit. Centered, everything inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p2-teen-boy__saturnChibi",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi mini character (big head, small body), holding a small handheld microphone and singing happily, the other hand up with the beat, a big happy smile. Front view, centered, the whole character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p2-teen-boy__jupiter",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi dressed up as a butterfly: curly butterfly antennae on the head and butterfly wings growing from the back, wing colours and patterns designed from their outfit (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, whole character and both wings inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p2-teen-boy__mercury",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw a small cute sailboat seen from the side with a sail shaped like a music note, hull and sail colours designed from their outfit; riding in it is the member as a cute 2.5-heads-tall chibi, happily carrying a big boombox speaker on the shoulder. No water, no sea. Centered, the whole boat and character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p2-teen-boy__uranus",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi hanging from a bunch of balloons with a gift box whose colours are designed from their outfit. Centered, everything inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p3-woman-20s__saturnChibi",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi mini character (big head, small body), holding a small handheld microphone and singing happily, the other hand up with the beat, a big happy smile. Front view, centered, the whole character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p3-woman-20s__jupiter",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi dressed up as a butterfly: curly butterfly antennae on the head and butterfly wings growing from the back, wing colours and patterns designed from their outfit (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, whole character and both wings inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p3-woman-20s__mercury",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw a small cute sailboat seen from the side with a sail shaped like a music note, hull and sail colours designed from their outfit; riding in it is the member as a cute 2.5-heads-tall chibi, happily carrying a big boombox speaker on the shoulder. No water, no sea. Centered, the whole boat and character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p3-woman-20s__uranus",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi hanging from a bunch of balloons with a gift box whose colours are designed from their outfit. Centered, everything inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p4-man-20s__saturnChibi",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi mini character (big head, small body), holding a small handheld microphone and singing happily, the other hand up with the beat, a big happy smile. Front view, centered, the whole character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p4-man-20s__jupiter",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi dressed up as a butterfly: curly butterfly antennae on the head and butterfly wings growing from the back, wing colours and patterns designed from their outfit (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, whole character and both wings inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p4-man-20s__mercury",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw a small cute sailboat seen from the side with a sail shaped like a music note, hull and sail colours designed from their outfit; riding in it is the member as a cute 2.5-heads-tall chibi, happily carrying a big boombox speaker on the shoulder. No water, no sea. Centered, the whole boat and character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p4-man-20s__uranus",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi hanging from a bunch of balloons with a gift box whose colours are designed from their outfit. Centered, everything inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p5-woman-40s__saturnChibi",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi mini character (big head, small body), holding a small handheld microphone and singing happily, the other hand up with the beat, a big happy smile. Front view, centered, the whole character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p5-woman-40s__jupiter",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi dressed up as a butterfly: curly butterfly antennae on the head and butterfly wings growing from the back, wing colours and patterns designed from their outfit (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, whole character and both wings inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p5-woman-40s__mercury",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw a small cute sailboat seen from the side with a sail shaped like a music note, hull and sail colours designed from their outfit; riding in it is the member as a cute 2.5-heads-tall chibi, happily carrying a big boombox speaker on the shoulder. No water, no sea. Centered, the whole boat and character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p5-woman-40s__uranus",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi hanging from a bunch of balloons with a gift box whose colours are designed from their outfit. Centered, everything inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p6-man-50s__saturnChibi",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi mini character (big head, small body), holding a small handheld microphone and singing happily, the other hand up with the beat, a big happy smile. Front view, centered, the whole character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p6-man-50s__jupiter",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi dressed up as a butterfly: curly butterfly antennae on the head and butterfly wings growing from the back, wing colours and patterns designed from their outfit (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, whole character and both wings inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p6-man-50s__mercury",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw a small cute sailboat seen from the side with a sail shaped like a music note, hull and sail colours designed from their outfit; riding in it is the member as a cute 2.5-heads-tall chibi, happily carrying a big boombox speaker on the shoulder. No water, no sea. Centered, the whole boat and character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p6-man-50s__uranus",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi hanging from a bunch of balloons with a gift box whose colours are designed from their outfit. Centered, everything inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p7-woman-70s__saturnChibi",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi mini character (big head, small body), holding a small handheld microphone and singing happily, the other hand up with the beat, a big happy smile. Front view, centered, the whole character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p7-woman-70s__jupiter",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi dressed up as a butterfly: curly butterfly antennae on the head and butterfly wings growing from the back, wing colours and patterns designed from their outfit (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, whole character and both wings inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p7-woman-70s__mercury",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw a small cute sailboat seen from the side with a sail shaped like a music note, hull and sail colours designed from their outfit; riding in it is the member as a cute 2.5-heads-tall chibi, happily carrying a big boombox speaker on the shoulder. No water, no sea. Centered, the whole boat and character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p7-woman-70s__uranus",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi hanging from a bunch of balloons with a gift box whose colours are designed from their outfit. Centered, everything inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p8-nb-20s__saturnChibi",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi mini character (big head, small body), holding a small handheld microphone and singing happily, the other hand up with the beat, a big happy smile. Front view, centered, the whole character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p8-nb-20s__jupiter",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi dressed up as a butterfly: curly butterfly antennae on the head and butterfly wings growing from the back, wing colours and patterns designed from their outfit (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, whole character and both wings inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p8-nb-20s__mercury",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw a small cute sailboat seen from the side with a sail shaped like a music note, hull and sail colours designed from their outfit; riding in it is the member as a cute 2.5-heads-tall chibi, happily carrying a big boombox speaker on the shoulder. No water, no sea. Centered, the whole boat and character inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
+      "always": false,
+      "cut": true
+    },
+    {
+      "id": "ac/p8-nb-20s__uranus",
+      "model": "runware:400@4",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+        "design/style-ac/mini-users/refs/acstyle-member-25.jpg",
+        "design/style-ac/mini-users/refs/acstyle-kimorin-25.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The FIRST reference picture is the member: keep this exact person recognisable — same face, age, gender presentation, skin tone, hair style and hair colour, same outfit colours and signature items; do not make them younger. The 2nd and 3rd reference pictures show ONLY the art style to use (never copy their characters, clothes or colours): a painterly animated feature film look like a moving oil/gouache painting — visible brush strokes and canvas texture, soft painted light and shadow, warm rim light, minimal thin line art, rich but natural colours, NOT flat anime cel shading, NOT thick dark sticker outlines, NOT a 3D render. The 4th reference picture is only the painting texture (never copy its scenery). Draw them as a cute 2.5-heads-tall chibi hanging from a bunch of balloons with a gift box whose colours are designed from their outfit. Centered, everything inside the frame with a margin. On a flat plain pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text, no letters. Safe for children.",
       "always": false,
       "cut": true
     }
