@@ -78,6 +78,8 @@ export interface BatiRecord {
    * data hook: the memory stays with the owner and nothing of the dachi's talk is brought back.
    */
   visit?: { dachiId: string; until: string } | null;
+  /** H1 (半月編 HALF-S001): {bati2} — its egg's season and the animal as kept (never put into the chat by its birth) */
+  half2?: { season: 'winter' | 'summer'; animal: string };
 }
 
 export interface BatiLook {
@@ -217,6 +219,8 @@ export function batiSummaries(u: User): BatiSummary[] {
     card: batiCard(r),
     role: r.role ?? 'any',
     createdAt: r.createdAt,
+    ...(r.half2 ? { half2: r.half2.season } : {}),
+    ...(r.half2 && r.forms?.length ? { half2Forms: r.forms.map((f) => ({ id: f.id, name: f.name, url: f.url })) } : {}),
   }));
 }
 

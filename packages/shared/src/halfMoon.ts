@@ -162,3 +162,51 @@ export const HALF_REF_ART = {
   gemPhases: 'half-gem-moon-phases-1',
   voiceSeeds: 'half-voice-seeds-2',
 } as const;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// H1 (HALF-S001): {bati2}'s birth — the winter / summer egg × the member's favourite animal, four forms to pick from
+// (the food gacha's way, M-R373), painted in the approved references' style (HALF_REF_ART.bati2: 3〜4 heads, a little
+// grander than {bati}, big eyes). Not charged, like every {bati} after the first.
+
+/** the season of a {bati2} (its egg) */
+export type Bati2Season = 'winter' | 'summer';
+/** how many forms the egg shows (the food gacha's four) */
+export const BATI2_FORMS = 4;
+/** POST /me/bati/half — the egg and the animal as said (the animal's name only, M-R334's way) */
+export const HalfBati2Body = z.object({ egg: z.enum(['winter', 'summer']), animal: z.string().trim().min(1).max(20) });
+export type HalfBati2Body = z.infer<typeof HalfBati2Body>;
+/** POST /me/bati/half/pick — the form tapped */
+export const HalfBati2PickBody = z.object({ form: z.string().trim().min(1).max(40) });
+export type HalfBati2PickBody = z.infer<typeof HalfBati2PickBody>;
+/** POST /me/bati/half/name — {bati2}'s name */
+export const HalfBati2NameBody = z.object({ name: z.string().trim().min(1).max(20) });
+export type HalfBati2NameBody = z.infer<typeof HalfBati2NameBody>;
+
+/**
+ * The animal's name out of what was said (「ねこかな」「えっと、おおかみ！」 → ねこ / おおかみ): the words as said are shown
+ * in the bubble, {animal} is the name only. Fillers and endings are taken off; what is left is kept as said.
+ */
+export function animalOf(said: string): string {
+  let t = said.normalize('NFKC').trim().replace(/[\s　、。！!？?…・「」『』"]+/gu, '');
+  t = t.replace(/^(えっと|えーと|あの|うーん|んー|そうだな|やっぱり?|好きな動物は|すきなどうぶつは|僕は|ぼくは|私は|わたしは|俺は|おれは)+/u, '');
+  t = t.replace(/(が好き(です)?|がすき(です)?|かな|です|だよ|だね|がいい|にする|で|！)+$/u, '');
+  return t.slice(0, 20) || said.trim().slice(0, 20);
+}
+
+/**
+ * {bati2}'s voice: the client picks one per season among three candidates (decision 2, 2026-12-11; samples in the
+ * scratchpad bati2-voices). Until a pick is filled here, {bati2}'s lines play as text (no voice) — never a guess.
+ */
+export const BATI2_VOICE: Record<Bati2Season, string | null> = { winter: null, summer: null };
+
+/**
+ * HALF-S001 plays when an Obolo Order first enters the Moon temple on a day after the one he joined (the script:
+ * 「入会の次の日、招待状のくだり（SYS-S004）のあと」 — the invitation scene plays when he opens the invitation card, so
+ * the day after joining is the gate), until {bati2} is born. Days are the member's own calendar days.
+ */
+export function halfBirthDue(m: { ordered: boolean; orderedAt: string | Date | null | undefined; born: boolean }, now = new Date()): boolean {
+  if (!m.ordered || m.born || !m.orderedAt) return false;
+  const at = new Date(m.orderedAt);
+  const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  return day(now) > day(at);
+}
