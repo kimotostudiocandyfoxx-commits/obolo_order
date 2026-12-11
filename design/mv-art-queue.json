@@ -73673,27 +73673,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: her LEFT arm (frame right, holding the bento box) has NO human hand: her left forearm is a gunmetal cuff ending in a chrome J-hook whose curve hooks over the edge of the bento box to steady it; the chrome hook must be a single clean J-shaped hook: a straight chrome shaft coming out of the gunmetal cuff, then ONE smooth curve ending in a point, like a classic pirate hook (no S-curve, no double bend, no spiral). The gatling gauntlet with its sauce tanks and the mayonnaise stays exactly as is. No text, no letters, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/p1-05-01-wide",
-    "mikiemv/ac/raw/p1-05-01b-listen",
-    "mikiemv/ac/raw/p1-05-02-door",
-    "mikiemv/ac/raw/p1-05-12-mikie-front-f",
-    "mikiemv/ac/raw/p1-05-r07-souta-side",
-    "mikiemv/ac/raw/p1-05-04-sit-f",
-    "mikiemv/ac/raw/p1-05-05-souta-talk",
-    "mikiemv/ac/raw/p1-05-06-mikie-side-f",
-    "mikiemv/ac/raw/p1-05-11-souta-grin",
-    "mikiemv/ac/raw/p1-05-r10-sky",
-    "mikiemv/ac/raw/p1-05-07-souta-dream",
-    "mikiemv/ac/raw/p1-05-08-souta-down",
-    "mikiemv/ac/raw/p1-05-09-curry",
-    "mikiemv/ac/raw/p1-05-09b-fortune",
-    "mikiemv/ac/raw/p1-05-09c-data",
-    "mikiemv/ac/raw/p1-05-09d-world",
-    "mikiemv/ac/raw/p1-05-10-ramen",
-    "mikiemv/ac/raw/p1-05-r09-point-b",
-    "mikiemv/ac/raw/p1-04-mayo-c2"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/p1-05-01-wide",
     "mikiemv/ac/raw/p1-05-01b-listen",
