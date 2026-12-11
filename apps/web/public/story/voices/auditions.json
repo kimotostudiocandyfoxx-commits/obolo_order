@@ -13,90 +13,95 @@
   },
   {
    "name": "OBOLON",
-   "line": "きのうの曲に、映像をつける。MVだ。、、、カメラは、いらない。撮りたい場面を、話せばいい。",
+   "line": "、、、周りに、obolo を始めた者がいるなら、Obolo カードで、ダチになれる。",
    "takes": [
     {
      "voice": "Gacrux-+0.7st-echo-hq",
      "file": "/story/voices/audition/obolon/1-Gacrux-+0.7st-echo-hq.mp3",
-     "seconds": 6.518
+     "seconds": 5.106
+    },
+    {
+     "voice": "Gacrux-+0.7st-echo-hq",
+     "file": "/story/voices/audition/obolon/2-Gacrux-+0.7st-echo-hq.mp3",
+     "seconds": 5.178
     }
    ]
   },
   {
    "name": "MONBAN",
-   "line": "お前の店だ…。形を選んで…絵をのせて…ハンドルを回すだけだ…。作るのは…月の工房だ…。",
+   "line": "お前はObolo Orderに招待された...だから知る権利がある。",
    "takes": [
     {
      "voice": "Algenib-hq",
      "file": "/story/voices/audition/monban/1-Algenib-hq.mp3",
-     "seconds": 7.624
+     "seconds": 4.382
     },
     {
      "voice": "Orus-hq",
      "file": "/story/voices/audition/monban/2-Orus-hq.mp3",
-     "seconds": 7.371188
+     "seconds": 4.448
     },
     {
      "voice": "Iapetus-hq",
      "file": "/story/voices/audition/monban/3-Iapetus-hq.mp3",
-     "seconds": 8.74
+     "seconds": 4.948
     },
     {
      "voice": "Schedar-hq",
      "file": "/story/voices/audition/monban/4-Schedar-hq.mp3",
-     "seconds": 6.558
+     "seconds": 4.248
     }
    ]
   },
   {
    "name": "フリージー",
-   "line": "ダチや、推してる人が曲を飛ばすと、音船になって、自分の島のまわりに、やってくる。",
+   "line": "見てみろ。ホームに、ダチや推しの、ソング船が来ている。",
    "takes": [
     {
      "voice": "Schedar--3st-hq",
      "file": "/story/voices/audition/c-1l8fmea/1-Schedar--3st-hq.mp3",
-     "seconds": 5.264479
+     "seconds": 4.052271
     },
     {
      "voice": "Schedar--2st-hq",
      "file": "/story/voices/audition/c-1l8fmea/2-Schedar--2st-hq.mp3",
-     "seconds": 5.550708
+     "seconds": 3.906
     },
     {
      "voice": "Schedar--3st-big-hq",
      "file": "/story/voices/audition/c-1l8fmea/3-Schedar--3st-big-hq.mp3",
-     "seconds": 5.261042
+     "seconds": 3.844375
     },
     {
      "voice": "Schedar-nopitch",
      "file": "/story/voices/audition/c-1l8fmea/4-Schedar-nopitch.mp3",
-     "seconds": 5.53
+     "seconds": 3.656
     }
    ]
   },
   {
    "name": "ヒポキン",
-   "line": "……そうだ。今日は、MIKIE⭐︎DRILLの新曲が、公開されたんだ！",
+   "line": "そこのシートに座れ。ショータイムだ。",
    "takes": [
     {
      "voice": "Gacrux--3st-hq",
      "file": "/story/voices/audition/c-13wd9v8/1-Gacrux--3st-hq.mp3",
-     "seconds": 3.695042
+     "seconds": 2.74225
     },
     {
      "voice": "Charon--3st-hq",
      "file": "/story/voices/audition/c-13wd9v8/2-Charon--3st-hq.mp3",
-     "seconds": 3.927021
+     "seconds": 2.593583
     },
     {
      "voice": "Algieba--3st-hq",
      "file": "/story/voices/audition/c-13wd9v8/3-Algieba--3st-hq.mp3",
-     "seconds": 3.916
+     "seconds": 2.455563
     },
     {
      "voice": "Alnilam--4st-hq",
      "file": "/story/voices/audition/c-13wd9v8/4-Alnilam--4st-hq.mp3",
-     "seconds": 3.771479
+     "seconds": 2.273542
     }
    ]
   },
@@ -128,105 +133,105 @@
   },
   {
    "name": "たこ焼きシスター",
-   "line": "再生ボタンを押したら、サイファーモードに突入するワよ。",
+   "line": "ワープ魔法があれば、一度行った星には、一瞬で行けるワ。",
    "takes": [
     {
      "voice": "Kore-hq",
      "file": "/story/voices/audition/c-105b577/1-Kore-hq.mp3",
-     "seconds": 2.96
+     "seconds": 3.386
     },
     {
      "voice": "Despina-hq",
      "file": "/story/voices/audition/c-105b577/2-Despina-hq.mp3",
-     "seconds": 2.91
+     "seconds": 3.282
     },
     {
      "voice": "Erinome-hq",
      "file": "/story/voices/audition/c-105b577/3-Erinome-hq.mp3",
-     "seconds": 3.206
+     "seconds": 3.422
     },
     {
      "voice": "Vindemiatrix-hq",
      "file": "/story/voices/audition/c-105b577/4-Vindemiatrix-hq.mp3",
-     "seconds": 3.031271
+     "seconds": 3.02
     }
    ]
   },
   {
    "name": "大根カイザー",
-   "line": "ダチや、推している人がアートを飛ばすと、蝶になって、自分の木のまわりに、飛んでくるダ。",
+   "line": "会えたのも、何かの縁だ。よかったら、私のことを推してくれ。",
    "takes": [
     {
      "voice": "Gacrux--6st-growl-hq",
      "file": "/story/voices/audition/c-16ueow0/1-Gacrux--6st-growl-hq.mp3",
-     "seconds": 7.54
+     "seconds": 4.428792
     },
     {
      "voice": "Algenib--6st-growl-hq",
      "file": "/story/voices/audition/c-16ueow0/2-Algenib--6st-growl-hq.mp3",
-     "seconds": 7.226
+     "seconds": 4.523917
     },
     {
      "voice": "Charon--7st-growl-hq",
      "file": "/story/voices/audition/c-16ueow0/3-Charon--7st-growl-hq.mp3",
-     "seconds": 6.662
+     "seconds": 4.380625
     },
     {
      "voice": "Gacrux--8st-growl-hq",
      "file": "/story/voices/audition/c-16ueow0/4-Gacrux--8st-growl-hq.mp3",
-     "seconds": 8.065271
+     "seconds": 4.355604
     }
    ]
   },
   {
    "name": "うんちピンポンくん",
-   "line": "なるほど、わかった！　じゃあ、作り直すね！",
+   "line": "……うんポーン、、、",
    "takes": [
     {
      "voice": "Puck-hq",
      "file": "/story/voices/audition/c-131ge3q/1-Puck-hq.mp3",
-     "seconds": 3.006
+     "seconds": 1.976
     },
     {
      "voice": "Laomedeia-hq",
      "file": "/story/voices/audition/c-131ge3q/2-Laomedeia-hq.mp3",
-     "seconds": 2.533354
+     "seconds": 1.92
     },
     {
      "voice": "Leda-hq",
      "file": "/story/voices/audition/c-131ge3q/3-Leda-hq.mp3",
-     "seconds": 2.65
+     "seconds": 1.27
     },
     {
      "voice": "Zephyr-hq",
      "file": "/story/voices/audition/c-131ge3q/4-Zephyr-hq.mp3",
-     "seconds": 2.406
+     "seconds": 1.93
     }
    ]
   },
   {
    "name": "ボスG",
-   "line": "金星の雲の上には、一人に一つ、自分の放送ブースがある。",
+   "line": "そこのいすに座ったら、ショータイムだ。",
    "takes": [
     {
      "voice": "Gacrux-hq",
      "file": "/story/voices/audition/c-1hwam1f/1-Gacrux-hq.mp3",
-     "seconds": 4.996
+     "seconds": 2.946
     },
     {
      "voice": "Algenib-hq",
      "file": "/story/voices/audition/c-1hwam1f/2-Algenib-hq.mp3",
-     "seconds": 4.452
+     "seconds": 2.41
     },
     {
      "voice": "Alnilam-hq",
      "file": "/story/voices/audition/c-1hwam1f/3-Alnilam-hq.mp3",
-     "seconds": 4.096
+     "seconds": 2.586
     },
     {
      "voice": "Sadaltager-hq",
      "file": "/story/voices/audition/c-1hwam1f/4-Sadaltager-hq.mp3",
-     "seconds": 4.54
+     "seconds": 2.58
     }
    ]
   },

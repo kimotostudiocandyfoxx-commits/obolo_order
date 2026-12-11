@@ -123,3 +123,77 @@ export const bati2AcStyle = () => {
   if (!acSheets.length) for (const n of [1, 2, 3]) acSheets.push(readFile(resolve(__dirname, `../../assets/bati2-ac-style-${n}.jpg`)).then((data) => ({ data, mime: 'image/jpeg' })));
   return Promise.all(acSheets);
 };
+
+/**
+ * client 2026-12-11 (bati2 ≤ ¥12 a birth, design/style-ac/bati2-lab2): the member's animal word (Japanese, free text) read
+ * once by the cheap language model into an English species name and the few body features that make it that animal at a
+ * glance. The cheap painters read Japanese animal words badly (Seedream drew a カブトムシ as a sea urchin, a ゾウ as a
+ * chinchilla); naming the species in English and locking its features keeps the animal right.
+ */
+export interface Bati2Species {
+  /** the species in plain English (e.g. "shark", "axolotl"); "" when the word is not an animal we can read */
+  en: string;
+  /** 3〜5 short English features that make it that animal at a glance (e.g. "a tall dorsal fin", "gill slits") */
+  features: string[];
+}
+
+export const BATI2_SPECIES_SYSTEM = [
+  'A member named their favourite animal (Japanese or English, maybe a nickname or an imaginary creature).',
+  'Answer ONLY a JSON object: {"en": the animal or creature in plain English, 1-3 words (a real species, or a well-known fantasy creature like "dragon" or "unicorn"; "" if it is not an animal or creature),',
+  '"features": 3 to 5 short English phrases naming the body features that make it THAT animal at a glance for a painter (shape of head, ears, snout or beak, limbs or fins, tail, skin / fur / scales / shell, pattern)}.',
+  'Never add clothes or accessories.',
+].join(' ');
+
+/** the language model's answer → the species (null when it cannot be read) */
+export function parseBati2Species(raw: string): Bati2Species | null {
+  try {
+    const j = JSON.parse(raw.replace(/^```(json)?/m, '').replace(/```\s*$/m, '').trim()) as { en?: unknown; features?: unknown };
+    const en = typeof j.en === 'string' ? j.en.trim().toLowerCase().slice(0, 40) : '';
+    if (!en) return null;
+    const features = Array.isArray(j.features) ? j.features.filter((f): f is string => typeof f === 'string' && !!f.trim()).map((f) => f.trim().slice(0, 60)).slice(0, 5) : [];
+    return { en, features };
+  } catch {
+    return null;
+  }
+}
+
+/** the sentence that keeps the animal right (the cheap painters) */
+const speciesLock = (animal: string, sp: Bati2Species) =>
+  `The character is a ${sp.en} (the member called it "${animal}") — it must read as a ${sp.en} at a glance, never another animal${sp.features.length ? `; keep these ${sp.en} features clearly visible: ${sp.features.join(', ')}` : ''}.`;
+
+/** M1a with the species locked: bati2PromptAc plus the English species and its features */
+export function bati2PromptAcLocked(animal: string, season: Bati2Season, plan: Bati2Plan, keyWords: string, sp: Bati2Species): string {
+  return [bati2PromptAc(sp.en, season, plan, keyWords), speciesLock(animal, sp)].join(' ');
+}
+
+/**
+ * The species' base (painted once on the good painter, then kept for every member who names that animal): the plain
+ * companion of that species in the AC touch, no season, no clothes, a neutral friendly face — the model sheet the cheap
+ * edits work from (bati2EditPromptAc).
+ */
+export function bati2BasePromptAc(sp: Bati2Species, keyWords: string): string {
+  return [
+    'The reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling, light) — never copy their scenery, buildings, people or creatures.',
+    BATI2_AC_STYLE,
+    `The character: a small magical companion creature that is a ${sp.en} — clearly a ${sp.en} at a glance${sp.features.length ? ` (${sp.features.join(', ')})` : ''}.`,
+    'A little companion about 3 to 4 heads tall, big expressive shiny eyes, soft and lovable, like a creature sidekick in an animated fantasy film. Its natural colours, no clothes, no accessories, a friendly neutral smile.',
+    'Full body, standing, facing the viewer, camera slightly below, centred, the whole character inside the frame with some margin. One character only, no text, no logo, no frame, no floor, no cast shadow.',
+    `Background: a completely flat ${keyWords}, nothing else, and that colour appears nowhere on the character (no green rim light or glow).`,
+  ].join(' ');
+}
+
+/**
+ * One of the four forms as a cheap edit of the species' base: the base is the model of the species and of the touch; the
+ * form is a new picture of that creature in its own pose, expression, season colours and accessories (so the four differ).
+ */
+export function bati2EditPromptAc(animal: string, season: Bati2Season, plan: Bati2Plan, keyWords: string, sp: Bati2Species): string {
+  const vibe = BATI2_FORM_VOICE_LEAN[plan.id];
+  return [
+    `The FIRST reference picture is the model of this creature: a ${sp.en} companion painted in the target style. Keep its species, anatomy, proportions (3 to 4 heads tall, big shiny eyes) and EXACTLY its painting style (painterly brush strokes, canvas texture, colour handling, soft rim light).`,
+    'Any other reference pictures are style only — never copy their content.',
+    `Paint a NEW picture of this creature as one of the forms born from a ${season} egg: a NEW pose and expression — ${vibe ? VIBE_LOOK[vibe] : SEASON[season].mood} — with ${SEASON_TONE[season]}, and this variation: ${plan.look}.`,
+    speciesLock(animal, sp),
+    'Full body, facing the viewer, centred, the whole character inside the frame with some margin. One character only, no text, no logo, no frame, no floor, no cast shadow.',
+    `Background: a completely flat ${keyWords}, nothing else, and that colour appears nowhere on the character (no green rim light or glow).`,
+  ].join(' ');
+}
