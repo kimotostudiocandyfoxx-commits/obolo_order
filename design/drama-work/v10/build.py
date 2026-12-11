@@ -197,6 +197,8 @@ def beat_clips(s, part, f0, f1, first):
     vid = vid_of(bt['img']) if not bt.get('seq') else None
     vstart = VPOS.get(bt['img'], 0.0) if (vid and VPOS.get('_last') == bt['img']) else 0.0
     def src(nm):
+        if isinstance(nm, tuple): nm = nm[1]
+        if isinstance(nm, str) and nm.startswith('PAN:'): nm = nm[4:]
         try: f = find(nm, part); return [f, os.path.getmtime(f)]
         except Exception: return None
     srcs = [src(n) for n in [bt['img']] + list(bt.get('seq') or [])] + ([vid, os.path.getmtime(vid), round(vstart, 3)] if vid else [])
