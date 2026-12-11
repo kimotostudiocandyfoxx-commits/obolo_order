@@ -67,8 +67,8 @@ function pattern(seed: number) {
 
 /**
  * 半月編 (story P06 note 8, client 2026-12-11): `tone='silver'` — the 中級 circle's lines shine silver (never the rare gold).
- * `note`: the small words under the circle — 「使うマナ N」 after joining, or 「お試し（マナは使いません）」 for the tutorial's
- * 中級 (note 6, M-R498; shared HALF_TRIAL_LABEL). The first trip shows no mana words (M-R455): leave it out there.
+ * `note`: small words under the circle (optional). Client 2026-12-11 (M-R502): the 中級 of the tutorial use mana as usual — no
+ * 「お試し」 words; the spell card's 〔使う〕〔やめる〕 carry no numbers. The first trip shows no mana words (M-R455).
  */
 export type RenseiTone = 'gold' | 'silver';
 export function RenseiCircle({ onDone, onCancel, fizzle, seed: seedIn, tone = 'gold', note }: { onDone: (r: RenseiResult) => void; onCancel?: () => void; fizzle?: boolean; seed?: number; tone?: RenseiTone; note?: string | null }) {

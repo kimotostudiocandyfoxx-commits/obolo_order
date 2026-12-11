@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type CSSProperties } from 'react';
-import { formatMana, HALF_TRIAL_LABEL, type SpellTag } from '@obolo/shared';
+import { formatMana, type SpellTag } from '@obolo/shared';
 import { face, LOOK_CSS, Talisman, useSpellFont, type TalismanLook } from './spellLooks';
 import type { FloatLyrics } from './LyricSheet';
 import { CHARM_CSS, charmSize, charmTier, SpellCharm, type CharmSize } from './spellCharm';
@@ -17,7 +17,7 @@ import { canRemoveTag } from './spellRemove';
  * `stage`), so it stays while the talk scrolls; the talk keeps a small record line of it (SpellRecord).
  */
 /** `id`: the spell from its first showing through its changes (a new making is a new one) */
-export type FloatSpell = { id: string; kind: string; look: TalismanLook; tags: SpellTag[]; removed: SpellTag[]; price: number; have: number | null; casting?: boolean; /** R12: where its talismans come out of at first ({bati}'s compass, the spell book) */ from?: 'compass' | 'book'; /** R13: a song's lyrics with metatags (the sheet under the compact style talismans) */ lyrics?: FloatLyrics; /** R13 fix: called off (「やめて」): it fades away */ leaving?: boolean; /** R17: the secret spell — (story plan WP1, decision A) the talismans' glowing outline, the mana says so */ gold?: boolean; /** story plan WP1: the words that are the subject ({name}, {food}) — gold cards */ subject?: string[]; /** story plan WP1 (M-R455): the first trip — no mana numbers at all */ hideMana?: boolean; /** 半月編 (story P06 note 6, M-R498): the tutorial's 中級 — no mana, says 「お試し（マナは使いません）」 instead of the price */ trial?: boolean };
+export type FloatSpell = { id: string; kind: string; look: TalismanLook; tags: SpellTag[]; removed: SpellTag[]; price: number; have: number | null; casting?: boolean; /** R12: where its talismans come out of at first ({bati}'s compass, the spell book) */ from?: 'compass' | 'book'; /** R13: a song's lyrics with metatags (the sheet under the compact style talismans) */ lyrics?: FloatLyrics; /** R13 fix: called off (「やめて」): it fades away */ leaving?: boolean; /** R17: the secret spell — (story plan WP1, decision A) the talismans' glowing outline, the mana says so */ gold?: boolean; /** story plan WP1: the words that are the subject ({name}, {food}) — gold cards */ subject?: string[]; /** story plan WP1 (M-R455): the first trip — no mana numbers at all */ hideMana?: boolean };
 
 const seedOf = (s: string) => [...s].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7);
 /** a small steady tilt per tag (the same tag always hangs the same way) */
@@ -216,7 +216,7 @@ export function FloatingSpell({ spell, layout, cx, bottom, bowl, scale, onTap, o
   // R17: the secret spell glows gold (D 光符 in gold)
   const g = spell.gold ? GOLD_GLOW : GLOW[look];
   // story plan WP1 (M-R455): the first trip shows no mana numbers (the circle drawn is the yes)
-  const manaH = (spell.price > 0 || spell.trial) && !spell.hideMana ? MANA_H : 0;
+  const manaH = spell.price > 0 && !spell.hideMana ? MANA_H : 0;
   const top = bottom - (layout.height + (manaTop != null ? 0 : manaH)) * scale;
   // each talisman keeps the motion it came with (a change does not replay the others): its order of coming in
   const born = useRef(new Map<string, { delay: number; spell: string; first?: boolean }>());
@@ -343,14 +343,10 @@ export function FloatingSpell({ spell, layout, cx, bottom, bowl, scale, onTap, o
           style={{ left: cx, top: manaTop ?? bottom - manaH * scale + 2, fontSize: 13.5 * (manaTop != null ? 0.92 : Math.max(scale, 0.85)), color: g.ink, textShadow: `0 0 2px rgba(4,8,30,.95), 0 1px 3px rgba(4,8,30,.9), ${g.shadow}`, fontFamily: face(look), letterSpacing: '.08em', animation: spell.casting ? 'none' : `fs-mana 1.2s ease-out ${300 + spell.tags.length * 230}ms both`, opacity: spell.casting ? 0 : 1, transition: 'opacity .35s ease-in' } as CSSProperties}
           data-testid="spell-mana"
         >
-          {spell.trial ? (
-            <span data-testid="spell-trial">{HALF_TRIAL_LABEL}</span>
-          ) : (
           <span>
             {spell.gold ? '上級魔法・' : ''}使うマナ <b key={priceBump.current} style={{ fontSize: '1.45em', color: g.num, fontWeight: 400, display: 'inline-block', animation: priceBump.current ? 'fs-price 1.1s ease-out both' : undefined }} data-price-bump={priceBump.current || undefined}>{formatMana(spell.price)}</b>
           </span>
-          )}
-          {!spell.trial && spell.have != null && <span style={short ? { color: '#ffb4a0' } : { opacity: 0.8 }}>いま {spell.have}マナ</span>}
+          {spell.have != null && <span style={short ? { color: '#ffb4a0' } : { opacity: 0.8 }}>いま {spell.have}マナ</span>}
         </div>
       )}
     </div>

@@ -46,8 +46,6 @@ export const HALF_MAGIC_PLANET: Record<HalfMagic, string> = {
 export const HALF_STEPS = HALF_MAGICS.length;
 /** 88 minutes after one is learned, the next opens */
 export const HALF_WAIT_MS = 88 * 60_000;
-/** the small words under the circle for a tutorial magic (note 6, M-R498) */
-export const HALF_TRIAL_LABEL = 'お試し（マナは使いません）';
 /** the intermediate song's length in the tutorial (client decision 4) */
 export const HALF_SONG_SECONDS = 20;
 export const HALF_SONG_BPM = 135;
