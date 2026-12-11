@@ -97,3 +97,5 @@
 | 2026-12-11T10:07 | grid/p8-nb-20s__oracle | 約4.7円 |
 | 2026-12-11T10:07 | grid/p8-nb-20s__bard | 約4.7円 |
 | 2026-12-11T10:07 | grid/p8-nb-20s__navigator | 約4.7円 |
+| 2026-12-11T10:25 | full/p1-teen-girl__street | 約4.7円 |
+| 2026-12-11T10:25 | full/p1-teen-girl__archmage | 約4.7円 |
