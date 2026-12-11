@@ -325,3 +325,18 @@ Lines of days 3–12 and SYS-S004 that have no recorded take in public/story/voi
 - D07V-S003 バティ「最後に、録音停止！」
 
 Removed (no takes needed any more): the voice seed's lines and cards (D04-S004, D06-S006), D07V-S003's song-intro lines and 〔作り直す〕 line, KIMORIN「……暗い星。……懐中電灯を、持っていきます。」 (D07V-S004), KIMORIN「……ここは、思ったより、明るいですね。」 (M-PLUTO-S001), the days 4–6 「どこを変える？」.
+
+## M-D001 (dev, client 2026-12-11): the movie magic in two steps — new lines
+
+- D07-S004 バティ「まずは、アート魔法で、MVのカットを描こう！　指で、まるを描いて！　錬成陣が、発動するよ！」
+- D07-S004 バティ「カットが、ぜんぶ描けたよ！　次は、ムービー魔法で、動かそう！」（also the regular atelier: VIDEO_LINES.cutsDone）
+- D07-S004 バティ「切り抜いて、動きと光と、歌詞をつけるね。ムービー魔法は、マナはほとんど使わないよ。」（VIDEO_LINES.moveSpell）
+- HALF-S005 OBOLON「、、、止まった絵に、時間を流す魔法だ。」
+- HALF-S005 バティ2「中級ムービー魔法は、絵を、本当に動かせるんだ。」
+- HALF-S005 バティ2「でも、マナをたくさん使う。だから、いちばんの場面を、1つだけ選ぼう。」
+- HALF-S005 バティ2「まず、その場面を、中級アート魔法で描き直そう。アングルも決めて。」
+- HALF-S005 バティ2「よし。中級ムービー魔法で、動かそう。」
+- HALF-S005 バティ2「〈スペル〉——ここに、時間を。」
+- HALF-S005 バティ2「……動いた。ここが、いちばん、いい。」
+
+Removed: HALF-S005 OBOLON「、、、いちばんの瞬間に、力をこめる魔法だ。」, バティ2「全部を中級にすると、ふだんはマナを使いすぎる。」「ここぞっていう所を、1か所か2か所だけ、中級に変えよう。」「せっかくだから、アングルも決めよう。」「……ここ。ここが、いちばん、いい。」

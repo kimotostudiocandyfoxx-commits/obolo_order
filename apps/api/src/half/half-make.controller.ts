@@ -1,5 +1,5 @@
 import { Body, Controller, HttpCode, Inject, Param, ParseUUIDPipe, Post, Req, UseGuards } from '@nestjs/common';
-import { HalfArtBody, HalfBookBody, HalfBookPageBody, HalfCutsBody, HalfMovieBody } from '@obolo/shared';
+import { HalfArtBody, HalfBookBody, HalfBookPageBody, HalfAnimateBody, HalfCutsBody, HalfMovieBody } from '@obolo/shared';
 import type { Request } from 'express';
 import { z } from 'zod';
 import { AuthGuard, UserId } from '../auth/auth.guard';
@@ -47,6 +47,14 @@ export class HalfMakeController {
   async cuts(@UserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: unknown, @Req() req: Request) {
     await rateLimit(this.kv, `half-make:${userId}`, 12, 3600);
     return this.make.cuts(userId, id, parseBody(HalfCutsBody, body), origin(req));
+  }
+
+  /** M-D001: the 中級ムービー魔法 — the painted cut turned into real film (a background job) */
+  @Post('movie/:id/animate')
+  @HttpCode(202)
+  async animate(@UserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: unknown, @Req() req: Request) {
+    await rateLimit(this.kv, `half-make:${userId}`, 12, 3600);
+    return this.make.animate(userId, id, parseBody(HalfAnimateBody, body), origin(req));
   }
 
   /** HALF-S007: the manga pages added before or after the MV */

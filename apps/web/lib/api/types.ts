@@ -12,7 +12,7 @@ import type { IncantBody, IncantView } from '@obolo/shared';
 import type { ArtTitleBody, ArtTitleView } from '@obolo/shared';
 import type { LyricsBody, LyricsView, SongLyrics, SongTweakBody, SongTweakResult, SongVoiceBody, SongVoiceQuoteView, SongVoiceUseView, SongVoiceVersion } from '@obolo/shared';
 import type { BookView, CompassSpell, GameBrokenBody, GameBuildBody, GameView, GoodsMakeBody, GoodsView, MoonCompassBody, NovelChapterBody, SaveSpellBody, SaveSpellResult, SavedSpell } from '@obolo/shared';
-import type { ClipFile, ClipStartBody, ClipUploadStart, ChangeResult, HomeOshi, HomePlanet, PlanetHomeView, AddVersionBody, CreateMoonWorkBody, DemoJobBody, MakeConfirm, MakeKind, SpellBody, SpellKind, SpellTag, SpellView, HomecomingView, MoonWorkView, WorkVersion, FindTalksQuery, FindWorksQuery, FoundWork, ItemMarksView, ItemMarkView, MarkNames, MarkNamesBody, SetItemMarkBody, TalkDayView, BatiEggKind, BatiRole, DachiHistoryPage, DachiMessageView, DachiThreadView, DachiVoiceDraft, CuteVoiceInfo, VoiceTuneBody, VoiceTuneView, VoiceVersion, SendDachiMessageBody, PlanetWorkKind, PlanetWorkReportBody, BluenaKeptView, CreateRadioShowBody, RadioDeckSong, RadioHome, RadioLiveState, RadioLiveView, RadioMessageBody, RadioMessageView, RadioNowBody, RadioReportBody, RadioShowView, StartRadioLiveBody, CompassCard, StoryResult, BuddyPicture, OboloCardAsk, OboloCardPeek, OboloCardView, DachiView, DeliverBody, DeliveryView, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, AtelierLayout, CommsContact, CommsFound, CommsStatus, DmMessage, JobView, MvProjectView, MvEditBody, MvPicturesBody, MvRedrawBody } from '@obolo/shared';
+import type { ClipFile, ClipStartBody, ClipUploadStart, ChangeResult, HomeOshi, HomePlanet, PlanetHomeView, AddVersionBody, CreateMoonWorkBody, DemoJobBody, MakeConfirm, MakeKind, SpellBody, SpellKind, SpellTag, SpellView, HomecomingView, MoonWorkView, WorkVersion, FindTalksQuery, FindWorksQuery, FoundWork, ItemMarksView, ItemMarkView, MarkNames, MarkNamesBody, SetItemMarkBody, TalkDayView, BatiEggKind, BatiRole, DachiHistoryPage, DachiMessageView, DachiThreadView, DachiVoiceDraft, CuteVoiceInfo, VoiceTuneBody, VoiceTuneView, VoiceVersion, SendDachiMessageBody, PlanetWorkKind, PlanetWorkReportBody, BluenaKeptView, CreateRadioShowBody, RadioDeckSong, RadioHome, RadioLiveState, RadioLiveView, RadioMessageBody, RadioMessageView, RadioNowBody, RadioReportBody, RadioShowView, StartRadioLiveBody, CompassCard, StoryResult, BuddyPicture, OboloCardAsk, OboloCardPeek, OboloCardView, DachiView, DeliverBody, DeliveryView, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, AtelierLayout, CommsContact, CommsFound, CommsStatus, DmMessage, JobView, MvProjectView, MvEditBody, MvCutsBody, MvMoveBody, MvPicturesBody, MvRedrawBody } from '@obolo/shared';
 import type {
   MembersDay,
   BuddyChatResponse,
@@ -175,6 +175,8 @@ export interface Api {
   halfArt(body: import('@obolo/shared').HalfArtBody & { bati2Image?: string | null }): Promise<import('@obolo/shared').HalfArtView>;
   halfMovie(songId: string): Promise<{ mvId: string; job: JobView }>;
   halfCuts(mvId: string, body: import('@obolo/shared').HalfCutsBody): Promise<JobView>;
+  /** 中級ムービー魔法 (M-D001): one cut moves, image-to-video */
+  halfAnimate(mvId: string, body: import('@obolo/shared').HalfAnimateBody): Promise<JobView>;
   halfBook(body: import('@obolo/shared').HalfBookBody): Promise<import('@obolo/shared').HalfBookView>;
   halfBookPage(prompt: string): Promise<{ url: string }>;
   /** 半月編 H3 (HALF-S002): the three voice seeds' cards read so far, one card kept, the kororin read with a feeling */
@@ -576,6 +578,9 @@ export interface Api {
   mvStory(id: string, mood: string, from?: 'atelier', paid?: Paid): Promise<JobView>;
   /** R13: a video of your own pictures (nothing painted), with the yes — a background job */
   mvPictures(id: string, body: MvPicturesBody): Promise<JobView>;
+  /** M-D001: アート魔法 paints the MV's cuts; ムービー魔法 moves them */
+  mvCuts(id: string, body: MvCutsBody): Promise<JobView>;
+  mvMove(id: string, body: MvMoveBody): Promise<JobView>;
   /** R13: a free change of how it moves (re-rendered from the kept pictures) — a background job */
   mvEdit(id: string, body: MvEditBody): Promise<JobView>;
   /** R13: scenes painted again from a small spell, with the yes — a background job */

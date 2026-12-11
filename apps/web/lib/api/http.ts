@@ -233,6 +233,9 @@ export class HttpApi implements Api {
   halfCuts(mvId: string, body: Parameters<Api['halfCuts']>[1]) {
     return this.req<Awaited<ReturnType<Api['halfCuts']>>>('POST', `/me/half/movie/${mvId}/cuts`, body);
   }
+  halfAnimate(mvId: string, body: Parameters<Api['halfAnimate']>[1]) {
+    return this.req<Awaited<ReturnType<Api['halfAnimate']>>>('POST', `/me/half/movie/${mvId}/animate`, body);
+  }
   halfBook(body: Parameters<Api['halfBook']>[0]) {
     return this.req<Awaited<ReturnType<Api['halfBook']>>>('POST', '/me/half/book', body);
   }
@@ -825,6 +828,12 @@ export class HttpApi implements Api {
   }
   mvStory(id: string, mood: string, from?: 'atelier', paid?: Paid) {
     return this.req<Awaited<ReturnType<Api['mvStory']>>>('POST', `/mars/mv/${id}/story`, { mood, from, ...(paid?.confirm ? { confirm: paid.confirm, ...(paid.spell ? { spell: paid.spell } : {}) } : {}) });
+  }
+  mvCuts(id: string, body: Parameters<Api['mvCuts']>[1]) {
+    return this.req<Awaited<ReturnType<Api['mvCuts']>>>('POST', `/mars/mv/${id}/cuts`, body);
+  }
+  mvMove(id: string, body: Parameters<Api['mvMove']>[1]) {
+    return this.req<Awaited<ReturnType<Api['mvMove']>>>('POST', `/mars/mv/${id}/move`, body);
   }
   mvPictures(id: string, body: Parameters<Api['mvPictures']>[1]) {
     return this.req<Awaited<ReturnType<Api['mvPictures']>>>('POST', `/mars/mv/${id}/pictures`, body);

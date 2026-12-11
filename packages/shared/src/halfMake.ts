@@ -21,8 +21,8 @@ export function halfAngleOf(label: string | null | undefined): HalfAngle | null 
   if (/アップ|寄り|近く/.test(t)) return 'close';
   return null;
 }
-/** a movie redraws one or two cuts (HALF-S005: 「1か所か2か所だけ」) */
-export const HALF_MOVIE_CUTS_MAX = 2;
+/** M-D001: one cut — painted with the 中級アート魔法, then moved by the 中級ムービー魔法 */
+export const HALF_MOVIE_CUTS_MAX = 1;
 /** the book's added manga pages (HALF-S007's note: 2〜4) */
 export const HALF_MANGA_PAGES = { min: 2, max: 4 } as const;
 
@@ -46,6 +46,9 @@ export const HalfCutsBody = z
   .object({ scenes: z.array(z.number().int().min(0).max(31)).min(1).max(HALF_MOVIE_CUTS_MAX), angles: z.array(z.enum(HALF_ANGLES)).min(1).max(HALF_MOVIE_CUTS_MAX) })
   .refine((b) => b.scenes.length === b.angles.length && new Set(b.scenes).size === b.scenes.length, 'one angle per cut');
 export type HalfCutsBody = z.infer<typeof HalfCutsBody>;
+/** M-D001: the 中級ムービー魔法 — which cut (the one painted with the 中級アート魔法) */
+export const HalfAnimateBody = z.object({ scene: z.number().int().min(0).max(31) });
+export type HalfAnimateBody = z.infer<typeof HalfAnimateBody>;
 
 /** a page of the 中級 book: an MV cut (as it is) or an added manga page (its words laid on by the app, never painted) */
 export type HalfBookBubble = { who: 'me' | 'bati2' | 'other'; text: string };
@@ -70,10 +73,17 @@ export type HalfBookPageBody = z.infer<typeof HalfBookPageBody>;
  * the mana of each making (the script's table: アート ≈4, ムービー = the first trip's MV + 4 a cut, ブック 1〜2, a page
  * again on Sunburst ≈4). The movie's own MV is the 'mv' price of the live list.
  */
-export const HALF_MANA = { art: 4, cutEach: 4, book: 2, bookpage: 4 } as const;
+/**
+ * M-D001 (client 2026-12-11): `animate` — the 中級ムービー魔法, ONE cut turned into ~5 s of real film on Runware's cheap
+ * image-to-video (Seedance 1 class); its mana from the probe's real cost (docs/story/decisions-dev.md): Seedance 1.0 Pro
+ * Fast (bytedance:2@2), 5 s at 864×480, measured $0.049005 (≈ ¥7.8) → 10 mana with the fee, the margin and its storage (9.2 rounded up)
+ */
+/** M-D001: the probe's measured cost of one 5-second clip (USD), checked against HALF_MANA.animate in the tests */
+export const HALF_ANIMATE_USD = 0.049005;
+export const HALF_MANA = { art: 4, cutEach: 4, animate: 10, book: 2, bookpage: 4 } as const;
 
 /** the once keys: each 中級 making of the tutorial is made once (no 作り直す, M-R498) — charged as usual */
-export const HALF_TRIALS = ['voice', 'art', 'song', 'movie', 'cuts', 'book', 'bookpage'] as const;
+export const HALF_TRIALS = ['voice', 'art', 'song', 'movie', 'cuts', 'animate', 'book', 'bookpage'] as const;
 export type HalfTrial = (typeof HALF_TRIALS)[number];
 /** the step a trial belongs to (shared/halfMoon.ts HALF_MAGICS: voice 1, art 2, song 3, movie 4, book 6; H3/H4 add voice, song) */
-export const HALF_TRIAL_STEP: Record<HalfTrial, number> = { voice: 1, art: 2, song: 3, movie: 4, cuts: 4, book: 6, bookpage: 6 };
+export const HALF_TRIAL_STEP: Record<HalfTrial, number> = { voice: 1, art: 2, song: 3, movie: 4, cuts: 4, animate: 4, book: 6, bookpage: 6 };
