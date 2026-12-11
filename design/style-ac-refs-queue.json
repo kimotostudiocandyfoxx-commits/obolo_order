@@ -1,0 +1,43 @@
+{
+ "note": "依頼主 2026-12-11：AC の画風に統一（M-D002 予定）。人の入らない画風の手本2枚（ストーリー側の手本に人が入っていて、出力に混ざったため）。以後はこの2枚を画風の手本に使う。",
+ "dir": "../../../design/style-ac/refs",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 60,
+ "expectYen": 8,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "style-ref-1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg"
+   ],
+   "prompt": "Use the reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light). Absolutely NO people, no human figures, no faces, no silhouettes of people, no creatures anywhere in the picture. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. An empty mystical moonlit temple on the Moon seen from a low angle looking UP: soaring white marble arches and columns, small blue domes, a deep navy starry floor with a glowing gold magic circle, huge Earth hanging in the black starry sky, golden light shafts and floating dust, warm gold accents against cool blue night. Empty of any figure."
+  },
+  {
+   "id": "style-ref-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg"
+   ],
+   "prompt": "Use the reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light). Absolutely NO people, no human figures, no faces, no silhouettes of people, no creatures anywhere in the picture. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. An empty enchanted ancient forest seen from a low angle looking UP at colossal trees, waterfalls, a swirling orange gas-giant sky between the canopy, intense golden backlight with volumetric light shafts and glowing spores, deep shadows with warm bounce light. Empty of any figure or animal."
+  }
+ ]
+}
