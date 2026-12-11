@@ -84,7 +84,10 @@ const fakes = () => {
  * labelled button in the bottom half — 〔本部へ向かう〕, a choice …), else a tap on the line box. The review page's own
  * chrome (back, the scene chip, スキップ only when nothing else is there) is left alone.
  */
+let turn = 0;
 async function goOn(page) {
+  // every other turn a plain tap on the line box first (a home or a caption waits on a tap, not a button)
+  if (turn++ % 2 === 1) return page.mouse.click(w / 2, h * 0.82);
   for (const cb of await page.locator('input[type=checkbox]:visible:not(:checked), [role=checkbox][aria-checked=false]:visible, button[aria-pressed=false]:visible').all()) {
     const t = ((await cb.textContent().catch(() => '')) || '').trim();
     if (/場所|ON|音声|声を/.test(t) || !t) await cb.click({ timeout: 800 }).catch(() => {});
