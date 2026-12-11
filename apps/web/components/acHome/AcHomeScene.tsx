@@ -1,15 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { AC_MAX_SHOWN, acLayout, poseSize, type AcSlot } from '@/lib/acHome/layout';
+import { AC_MAX_SHOWN, acPlan, coverOf, poseSize, type AcPlan, type AcSlot } from '@/lib/acHome/layout';
 
 /** does the member who would be the special one (the last of the most shown) have an AC persona */
-export const specialHasPersona = (members: { persona: unknown }[]) => !!members[Math.min(members.length, AC_MAX_SHOWN) - 1]?.persona;
+export const specialHasPersona = (members: { persona: unknown }[], most = AC_MAX_SHOWN) => !!members[Math.min(members.length, most) - 1]?.persona;
 import { palmOf, type AcPersona, type AcPose } from '@/lib/acHome/personas';
 import type { AcStage } from '@/lib/acHome/stages';
 import { MoonLetter } from '@/components/dachi/MoonLetter';
 import { AcItem } from './AcItem';
 import { AcPortrait } from './AcPortrait';
+import { AcRecord } from './AcRecord';
 
 /**
  * Client 2026-12-11 (step 2 of the AC art, design/style-ac/LAYOUT.md): one home template for the Moon's great hall and
@@ -37,6 +38,7 @@ export function AcHomeScene({
   onPeek,
   className = 'absolute inset-0',
   children,
+  things,
   testId = 'ac-home',
 }: {
   stage: AcStage;
@@ -46,6 +48,8 @@ export function AcHomeScene({
   className?: string;
   /** over the stage, under the figures (a stage's own extras) */
   children?: ReactNode;
+  /** the planet's things where the plan puts them (HomeObjects in its AC mode), drawn among the figures' layers */
+  things?: (plan: AcPlan, W: number, H: number) => ReactNode;
   testId?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -57,28 +61,31 @@ export function AcHomeScene({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  const { W, H } = size;
   // the special one (the last shown) goes in the portrait only with an AC persona of their own
-  const slots = acLayout(members.length, stage, { portrait: specialHasPersona(members) });
+  const first = W > 0 ? acPlan(stage, W, H, members.length) : null;
+  const plan = W > 0 ? acPlan(stage, W, H, members.length, { portrait: specialHasPersona(members, first?.slots.length) }) : null;
+  const slots = plan?.slots ?? [];
   // the portrait (the last slot when there is one) shows the last member shown
   const shown = members.slice(0, slots.length);
-  const { W, H } = size;
+  const cover = W > 0 ? coverOf(stage, W, H) : null;
   return (
     <div ref={box} className={`${className} overflow-hidden`} data-testid={testId} data-ac-count={shown.length}>
       <style>{AC_CSS}</style>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={stage.src} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: 'center 40%' }} draggable={false} />
+      <img src={stage.src} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: cover ? `${cover.f[0] * 100}% ${cover.f[1] * 100}%` : `${stage.focus[0] * 100}% 40%` }} draggable={false} />
       {/* the top and the foot a little darker, so the bars and the dock read (the middle keeps the painting) */}
       <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.5) 0%,rgba(7,11,36,0) 20%,rgba(7,11,36,0) 70%,rgba(7,11,36,.45) 100%)' }} />
+      {stage.record && cover && <AcRecord stage={stage} cover={cover} W={W} H={H} />}
       {children}
-      {W > 0 &&
+      {plan && cover &&
         shown.map((m, i) => {
           const slot = slots[i];
           if (slot.role === 'portrait')
-            return (
-              <AcPortrait key={m.id} form={stage.portrait} box={slot.box} W={W} H={H} member={m} item={stage.item} onOpen={() => onOpen(m.id)} />
-            );
-          return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} onOpen={onOpen} onPeek={onPeek} />;
+            return <AcPortrait key={m.id} stage={stage} at={plan.portraitAt} cover={cover} W={W} H={H} member={m} onOpen={() => onOpen(m.id)} />;
+          return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} rim={stage.rim} onOpen={onOpen} onPeek={onPeek} />;
         })}
+      {plan && things?.(plan, W, H)}
     </div>
   );
 }
@@ -90,6 +97,7 @@ function AcFigure({
   W,
   H,
   item,
+  rim: rimColour,
   onOpen,
   onPeek,
 }: {
@@ -98,6 +106,7 @@ function AcFigure({
   W: number;
   H: number;
   item: AcStage['item'];
+  rim: string;
   onOpen: (id: string) => void;
   onPeek?: (id: string) => void;
 }) {
@@ -109,7 +118,7 @@ function AcFigure({
   if (!src) return null;
   // a look of before (no AC persona yet) is drawn a quarter smaller, its feet where they were (they are stockier pictures)
   const k = pose ? 1 : 0.75;
-  const { w, h } = poseSize({ ...slot, h: slot.h * k }, pose?.aspect ?? aspect, W, H);
+  const { w, h } = poseSize({ h: slot.h * k }, pose?.aspect ?? aspect, W, H);
   const left = slot.cx * W - w / 2;
   const top = slot.role === 'stand' ? (slot.top + slot.h) * H - h : slot.top * H + (slot.h * H - h) / 2;
   const palm = pose ? palmOf(pose, slot.mirror) : null;
@@ -140,7 +149,7 @@ function AcFigure({
           className="absolute inset-0 h-full w-full object-contain object-bottom"
           style={{
             transform: slot.mirror ? 'scaleX(-1)' : undefined,
-            filter: `drop-shadow(0 0 ${rim}px rgba(205,220,255,.5)) drop-shadow(0 10px 14px rgba(0,0,0,.45)) brightness(${haze})`,
+            filter: `drop-shadow(0 0 ${rim}px ${rimColour}99) drop-shadow(0 10px 14px rgba(0,0,0,.45)) brightness(${haze})`,
           }}
         />
         {palm && (
@@ -184,8 +193,20 @@ const AC_CSS = `
 @keyframes ac-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
 @keyframes ac-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes ac-twinkle{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes ac-spin{to{transform:rotate(360deg)}}
+@keyframes ac-shimmer{0%{background-position:120% 0}100%{background-position:-120% 0}}
+@keyframes ac-rays{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes ac-wave{0%,100%{transform:skewX(0) scaleX(1)}25%{transform:skewX(2deg) scaleX(1.02)}75%{transform:skewX(-2deg) scaleX(.98)}}
+@keyframes ac-flicker{0%,100%{opacity:.7}45%{opacity:1}55%{opacity:.8}}
+@keyframes ac-rise{0%{opacity:0;transform:translateY(0)}25%{opacity:1}100%{opacity:0;transform:translateY(-60px)}}
 .ac-float{animation:ac-float 8s ease-in-out infinite;will-change:transform}
+.ac-spin{animation:ac-spin 14s linear infinite}
+.ac-shimmer{animation:ac-shimmer 6s ease-in-out infinite}
+.ac-rays{animation:ac-rays 5s ease-in-out infinite}
+.ac-wave{animation:ac-wave 5s ease-in-out infinite}
+.ac-flicker{animation:ac-flicker 3.6s ease-in-out infinite}
+.ac-rise{animation:ac-rise 4s ease-out infinite;opacity:0}
 .ac-bob{animation:ac-bob 3.2s ease-in-out infinite}
 .ac-twinkle{animation:ac-twinkle 2.8s ease-in-out infinite}
-@media (prefers-reduced-motion: reduce){.ac-float,.ac-bob,.ac-twinkle{animation:none}}
+@media (prefers-reduced-motion: reduce){.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker{animation:none}.ac-rise{animation:none;opacity:0}}
 `;

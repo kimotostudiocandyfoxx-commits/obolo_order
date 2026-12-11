@@ -462,7 +462,8 @@ export type BatiAssistBody = z.infer<typeof BatiAssistBody>;
 // --- what the app does --------------------------------------------------------------------------------------------
 
 export type AssistPerson = { id: string; name: string };
-export type AssistPlace = 'home' | 'sky' | 'my' | 'person';
+/** client 2026-12-11 (AC homes): `watch` — sit on the home's seat (its 見て楽しむ show); `play` — get on its vehicle (動かして遊ぶ) */
+export type AssistPlace = 'home' | 'sky' | 'my' | 'person' | 'watch' | 'play';
 
 export type BatiAct =
   | { kind: 'go'; planet: AssistPlanet; place: AssistPlace; person?: AssistPerson }
@@ -624,6 +625,10 @@ export function planetOnly(text: string): AssistPlanet | null {
 const HOME_ONLY = /^(ホーム|ほーむ|ホーム画面|ほーむがめん)(に|へ)?(戻る|もどる|戻りたい|もどりたい|戻って|もどって|行きたい|いきたい|行く|いく|帰る|かえる|帰りたい|かえりたい)?(よ|ね|ー|！|!)*$/u;
 /** wanting goods (how to buy — never buying): 「グッズ買いたい」「グッズほしい」「グッズの買い方」; 「グッズ買って」 is Bati buying: not this */
 const GOODS_WANT = /(グッズ|ぐっず).*(買いたい|かいたい|買い方|かいかた|買える|かえる|ほしい|欲しい)/u;
+/** the home's seat (見て楽しむ): sitting, the sofa / chair, watching the show */
+const SEAT_WORDS = /(すわ(る|りたい|って|ろう)|座(る|りたい|って|ろう)|ソファ|そふぁ|いす|椅子|チェア|王座|シート|ショー(を|が)?(見|み)|見て楽しむ|みてたのしむ)/u;
+/** the home's vehicle (動かして遊ぶ): getting on, its name */
+const RIDE_WORDS = /(乗り物|のりもの|乗(る|りたい|って|ろう)|のり(たい|ます)|のって|のろう|動かして遊|うごかしてあそ|UFO|ユーフォー|潜水艦|せんすいかん|そり|ソリ|プロペラ機|飛行機|ひこうき|小舟|ボート|サーフボード|サーフィン|レコードカート|カート)/u;
 /** a request that trails off: 「えっと…」「あの…」, 「…」 */
 const TRAILING = /(^(えっと|えーと|えと|あの|あのー|うーん|んー)|…|\.\.\.)/u;
 /** each planet's place word as said (「〇〇の島」…) */
@@ -665,6 +670,13 @@ export function ruleAct(text: string, ctx?: { here?: AssistPlanet | null; people
     return { kind: 'ask', choices: [...planets.map((q) => ({ label: here ? `今の星（${PLANET_JA[q]}）のホーム` : `${PLANET_JA[q]}のホーム`, act: { kind: 'go', planet: q, place: 'home' } as BatiAct })), { label: '月', act: { kind: 'go', planet: 'moon', place: 'home' } }] };
   }
   if (GOODS_WANT.test(flat)) return { kind: 'help', topic: 'goods_buy' };
+  // client 2026-12-11 (AC homes, second route): the home's seat and vehicle — 「すわって見たい」「UFOに乗りたい」
+  const obj = SEAT_WORDS.test(flat) ? 'watch' : RIDE_WORDS.test(flat) ? 'play' : null;
+  if (obj && flat.length <= 24) {
+    const here = homePlanet(ctx?.here) ?? homePlanet(PLANET_WORDS.find(([, ws]) => ws.some((w) => flat.includes(w)))?.[0]);
+    if (here) return { kind: 'go', planet: here, place: obj };
+    return { kind: 'ask', choices: HOME_PLANETS.map((q) => ({ label: PLANET_JA[q], act: { kind: 'go', planet: q, place: obj } as BatiAct })) };
+  }
   if (TRAILING.test(t)) {
     // only a planet and a place word are left once the hesitation is taken away: nobody's name was said
     const bare = flat.replace(/^(えーと|えっと|えと|あのー|あの|うーん|んー)ー*/u, '').replace(/[…．.〜~]/g, '').replace(/(あの|えっと|の|に|へ|行きたい|いきたい)/gu, '');
@@ -694,7 +706,7 @@ export const AssistCall = z.discriminatedUnion('name', [
     name: z.literal('go'),
     input: z.object({
       planet: z.enum(ASSIST_PLANETS).optional(),
-      place: z.enum(['home', 'sky', 'my', 'person']).optional(),
+      place: z.enum(['home', 'sky', 'my', 'person', 'watch', 'play']).optional(),
       person: z.string().max(80).optional(),
     }),
   }),
@@ -860,6 +872,10 @@ export function resolveCall(raw: unknown, ctx: AssistCtx): BatiAct {
         const target = homePlanet(planet) ?? homePlanet(ctx.here.planet);
         return target ? { kind: 'go', planet: target, place: 'my' } : { kind: 'ask', choices: MY_ROOMS };
       }
+      if (place === 'watch' || place === 'play') {
+        const target = homePlanet(planet) ?? homePlanet(ctx.here.planet);
+        return target ? { kind: 'go', planet: target, place } : { kind: 'ask', choices: HOME_PLANETS.map((p) => ({ label: PLANET_JA[p], act: { kind: 'go', planet: p, place } as BatiAct })) };
+      }
       if (place === 'sky') {
         const target = homePlanet(planet) ?? homePlanet(ctx.here.planet);
         return target ? { kind: 'go', planet: target, place: 'sky' } : { kind: 'ask', choices: HOME_PLANETS.map((p) => ({ label: `${PLANET_JA[p]}の空`, act: { kind: 'go', planet: p, place: 'sky' } as BatiAct })) };
@@ -901,6 +917,8 @@ export function lineOf(act: BatiAct, o: { here?: AssistPlanet | null; nowPlaying
       if (act.place === 'person' && act.person && act.planet !== 'moon') return { say: `${act.person.name}の${PLACE_OF[act.planet].theirs}に行くね！`, quick: 'go' };
       if (act.place === 'my' && act.planet !== 'moon') return { say: `${PLACE_OF[act.planet].mine}を開くね！`, quick: 'go' };
       if (act.place === 'sky') return { say: `${pj}の空から見よう！`, quick: 'go' };
+      if (act.place === 'watch') return { say: 'すわって、ショーを見よう！', quick: 'go' };
+      if (act.place === 'play') return { say: 'のりものに乗って、出発しよう！', quick: 'go' };
       if (act.planet === 'moon') return { say: '月に帰るね！', quick: 'go' };
       return { say: act.planet === o.here ? `${pj}のホームだよ！` : `${pj}に行くね！`, quick: 'go' };
     }

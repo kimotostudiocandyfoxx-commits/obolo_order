@@ -1,0 +1,98 @@
+{
+ "jupiter-mine": {
+  "w": 395,
+  "h": 440
+ },
+ "jupiter-ride": {
+  "w": 440,
+  "h": 366
+ },
+ "jupiter-seat": {
+  "w": 394,
+  "h": 440
+ },
+ "mars-mine": {
+  "w": 365,
+  "h": 440
+ },
+ "mars-ride": {
+  "w": 440,
+  "h": 279
+ },
+ "mars-seat": {
+  "w": 440,
+  "h": 406
+ },
+ "mercury-mine": {
+  "w": 438,
+  "h": 440
+ },
+ "mercury-ride": {
+  "w": 418,
+  "h": 440
+ },
+ "mercury-seat": {
+  "w": 435,
+  "h": 440
+ },
+ "neptune-mine": {
+  "w": 287,
+  "h": 440
+ },
+ "neptune-ride": {
+  "w": 440,
+  "h": 392
+ },
+ "neptune-seat": {
+  "w": 415,
+  "h": 440
+ },
+ "pluto-mine": {
+  "w": 294,
+  "h": 440
+ },
+ "pluto-ride": {
+  "w": 440,
+  "h": 327
+ },
+ "pluto-seat": {
+  "w": 440,
+  "h": 421
+ },
+ "saturn-mine": {
+  "w": 379,
+  "h": 440
+ },
+ "saturn-ride": {
+  "w": 440,
+  "h": 365
+ },
+ "saturn-seat": {
+  "w": 440,
+  "h": 360
+ },
+ "uranus-mine": {
+  "w": 410,
+  "h": 440
+ },
+ "uranus-ride": {
+  "w": 370,
+  "h": 440
+ },
+ "uranus-seat": {
+  "w": 370,
+  "h": 440
+ },
+ "venus-mine": {
+  "w": 415,
+  "h": 440
+ },
+ "venus-ride": {
+  "w": 440,
+  "h": 355
+ },
+ "venus-seat": {
+  "w": 440,
+  "h": 380
+ }
+}

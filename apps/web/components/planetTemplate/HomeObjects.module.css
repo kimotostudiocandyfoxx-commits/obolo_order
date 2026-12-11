@@ -659,3 +659,94 @@
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
 }
+
+/* client 2026-12-11 (AC homes): the seat and the vehicle float in the painted air — a slow high bob, a rune circle of
+   light turning under each, motes drifting up past it, a soft aura; your place (painted in the stage) is a pulse of light */
+.magic .bob {
+  animation: magicFloat 6.4s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -2.1s);
+  transform-origin: 50% 60%;
+}
+.magic .pic {
+  object-position: 50% 50%;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent, #ffd36b) 70%, transparent)) drop-shadow(0 0 2px rgba(255, 250, 235, 0.9));
+}
+.magic .glow {
+  inset: -18% -18% -10%;
+  opacity: 0.38;
+}
+.rune {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -14%;
+  height: 26%;
+  pointer-events: none;
+  transform: perspective(200px) rotateX(62deg);
+  transform-origin: 50% 50%;
+}
+.rune svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent, #ffd36b) 55%, white);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent, #ffd36b) 90%, transparent));
+  animation: runeTurn 18s linear infinite;
+  opacity: 0.85;
+}
+.auraRing {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, #ffd36b) 45%, white 20%), transparent 75%);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent, #ffd36b) 60%, transparent);
+  animation: auraPulse 3.2s ease-in-out infinite;
+}
+.mote {
+  position: absolute;
+  left: calc(18% + var(--n) * 15%);
+  bottom: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: #fffbe8;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent, #ffd36b) 90%, white);
+  opacity: 0;
+  animation: moteUp 4.8s ease-out infinite;
+  animation-delay: calc(var(--n) * -0.97s);
+}
+.obj[data-aura='1'] .glint {
+  left: 50%;
+  top: 30%;
+}
+@keyframes magicFloat {
+  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+  50% { transform: translateY(-9px) rotate(1.2deg); }
+}
+@keyframes runeTurn {
+  to { transform: rotate(360deg); }
+}
+@keyframes auraPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.92); }
+  50% { opacity: 0.75; transform: scale(1.06); }
+}
+@keyframes moteUp {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  20% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(-70px) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .magic .bob,
+  .rune svg,
+  .auraRing,
+  .mote {
+    animation: none;
+  }
+  .mote {
+    opacity: 0;
+  }
+}

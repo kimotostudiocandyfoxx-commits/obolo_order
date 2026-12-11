@@ -44,6 +44,7 @@ import {
 import { hasPlayShow } from "@/lib/planetTemplate/playShow";
 import { AcHomeScene } from "@/components/acHome/AcHomeScene";
 import { acStageFor } from "@/lib/acHome/stages";
+import { acThingArt, thingBox } from "@/lib/acHome/things";
 import { SAMPLE_AC_PEOPLE } from "@/lib/acHome/personas";
 import { useAcSample } from "@/lib/acHome/sample";
 import { stageSize, uiScale } from "@/lib/planetTemplate/viewport";
@@ -883,6 +884,13 @@ export function PlanetTemplateHome({
         setPlaying(null);
         setProfile(null);
         setSky(false);
+      } else if (c.kind === "watch" || c.kind === "play") {
+        // client 2026-12-11 (AC homes): Bati's second route to the seat and the vehicle
+        setOpened(null);
+        setPlaying(null);
+        setProfile(null);
+        setSky(false);
+        actObject(c.kind === "watch" ? "seat" : "ride");
       } else if (c.kind === "sky") {
         setProfile(null);
         if (skyOn) openSky();
@@ -1142,6 +1150,24 @@ export function PlanetTemplateHome({
           }}
           className={`absolute inset-0 z-[7] ${opened || playing || profile || sky || cypher || planetShow || showtime ? "invisible" : ""}`}
           testId="ac-planet"
+          // client 2026-12-11 (AC homes): the seat, the vehicle and your place float in the scene (the slot swap) — the
+          // same three with the same taps, tour and long press as before (HomeObjects in its AC mode)
+          things={(plan, W, H) =>
+            measured ? (
+              <HomeObjects
+                planet={planet}
+                W={W}
+                H={H}
+                me={me.chibi ?? me.dance ?? me.figure ?? null}
+                hidden={!!(opened || playing || profile || sky || cypher || planetShow || showtime || batiPlace)}
+                onAct={actObject}
+                still={!!story || firstVisit}
+                place={Object.fromEntries(plan.things.map((t) => [t.kind, thingBox(planet, t, W, H)]))}
+                artOf={(k) => acThingArt(planet, k)}
+                magic
+              />
+            ) : null
+          }
         />
       )}
       {/* client 2026-12-08 (ホームの設計): the seat, the vehicle and your place — the same three on every planet */}
