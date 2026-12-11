@@ -6,7 +6,7 @@
  "quality": "medium",
  "maxYen": 900,
  "expectYen": 9,
- "redo": 0,
+ "redo": [],
  "ledger": "design/style-ac/costs.md",
  "items": [
   {
