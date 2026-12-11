@@ -73305,57 +73305,6 @@
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: bright midday, high white-gold sun through the windows, fresh green leaves outside reflecting soft green light. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers. Mikie is at the frame LEFT edge exactly as in the storyboard, pouring soy sauce from the small tank on her gatling into Yui's bento.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/p1-03-three",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/raw/p1-03-three.jpg"
-      ],
-      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the dark green board on the back wall behind the three people becomes a plain BROWN CORK bulletin board in a wooden frame (empty, no papers with text). Nothing else changes. No text, no letters, no numbers, no logos, no watermark."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-03-gap-g3",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/raw/p1-03-gap-g3.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
-      ],
-      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the metal forearm in the lower-right foreground (the woman's RIGHT arm, seen from behind) is NOT a hook: replace it with her big black multi-barrel GATLING-GUN GAUNTLET seen from behind, its six barrels pointing into the room at the gap between the boy's desk and the ponytail girl's desk, with three small glass sauce bottles (dark soy) mounted on top of it. No hook anywhere in the frame. Her hair and shoulder stay as they are. No text, no letters, no numbers, no logos, no watermark."
-    },
-    {
-      "id": "mikiemv/ac/raw/s0-08-phone",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/s0-08-phone.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/intro-a",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -73376,26 +73325,6 @@
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/intro-b",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/intro-b.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/intro-c",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -73407,26 +73336,6 @@
       "always": false,
       "refs": [
         "design/mv-art/out/mikiemv/h/intro-c.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-00-living",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/p1-00-living.jpg",
         "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
         "design/mv-art/out/mikiemv/look/cs-souta.jpg",
         "design/mv-art/out/mikiemv/look/cs-yui.jpg",
@@ -73476,26 +73385,6 @@
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: pre-dawn deep blue, street lamps and screens. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/p1-00-smoke",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-00-smoke.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: pre-dawn. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/p1-00-river",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -73514,46 +73403,6 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: DAWN, a thin band of pale gold and rose on the horizon under a deep blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/s0-07-sleep",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/s0-07-sleep.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/s0-09-eyes",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/s0-09-eyes.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
       "id": "mikiemv/ac/raw/p1-01-wake",
@@ -73674,26 +73523,6 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright midday, high white-gold sun through the windows, fresh green leaves outside reflecting soft green light, CLOSE-UP INSERT on a school desk: a smartphone lighting up with a notification, buzzing, next to a bento box; a boy's hand reaching for it; screen content not readable.. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-04-follow",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-04-follow.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright midday, high white-gold sun through the windows, fresh green leaves outside reflecting soft green light, WAIST-HEIGHT SHOT in the sunny school corridor (school location sheet), from behind: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) walking away after him, gatling arm swinging, drill leg striding, white sneaker, long shadow; light shafts through the windows.. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
       "id": "mikiemv/ac/raw/p1-05-01-wide",
@@ -73876,26 +73705,6 @@
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: warm dreamy imaginary vignette, soft glowing edges like a memory or daydream. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/p1-05-10-ramen",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-05-10-ramen.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: midday, sun high behind the characters giving strong warm backlight, volumetric light shafts and dust. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/p1-05-r09-point-b",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -74048,86 +73857,6 @@
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); YUI's two school friends from their model sheets; ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/s8-09-earpiece",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/s8-09-earpiece.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: night, deep blue room lit by a warm orange lamp, city lights outside. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/s8-12-mikieclose",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/s8-12-mikieclose.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: night, deep blue room lit by a warm orange lamp, city lights outside. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers. Her face is seen as in the storyboard, wearing the round black sunglasses.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-08-bed",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-08-bed.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: night, deep blue room lit by a warm orange lamp, city lights outside. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-08-yui-tv",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-08-yui-tv.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: night, the room lit mostly by the flickering colourful glow of a TV. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/s1-d19-drill",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -74208,26 +73937,6 @@
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/p1-05-r01c-profile-sit",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-05-r01c-profile-sit.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/p1-05-r11-souta-smile",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -74288,46 +73997,6 @@
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-05-13-glasses-crop-g.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers. Only the chrome J-hook holds the sunglasses, as in the storyboard; no human hand.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-05-14-city-fog",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-05-14-city-fog.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/p1-05-15-souta-shock",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -74346,86 +74015,6 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-05-r04b-ots-mist",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-05-r04b-ots-mist.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-05-r05-backwide",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-05-r05-backwide.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-05-r07b-two",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-05-r07b-two.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-05-r06b-glasses-back",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-05-r06b-glasses-back.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers. Do not mirror: Mikie's chrome J-hook and the boy's hand stay exactly on the sides shown in the storyboard.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
       "id": "mikiemv/ac/raw/p1-05-r06c-glasses-on",
@@ -74750,28 +74339,6 @@
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: warm golden late-afternoon sun through the cafe windows, cosy amber interior. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); YUI's two school friends from their model sheets; ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/p1-06-hook-point-b",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-06-hook-point-b.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/cs-friend-a.jpg",
-        "design/mv-art/out/mikiemv/look/cs-friend-b.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: warm golden late-afternoon sun through the cafe windows, cosy amber interior. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); YUI's two school friends from their model sheets; ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/c6-r03-mikie-profile",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -74902,23 +74469,6 @@
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/c6-r02-two-window",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: warm golden late-afternoon sun through the cafe windows, cosy amber interior. CLOSE-UP INSERT on the cafe table by the window, no faces in frame: in the foreground a single chrome J-hook (one simple J curve) on a gunmetal forearm cuff, no human hand rests calmly on the wooden table beside a tall glass of iced drink; across the table a teenage girl's hands in a navy blazer sleeve hold a cup with both hands. The window glass beside them glows with a blazing orange sunset reflection and lens flare, light shafts and floating dust; quiet, intimate, an important question about to be asked. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/p1-06-envelope",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -74955,51 +74505,488 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: warm golden late-afternoon sun through the cafe windows, cosy amber interior. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers. Keep her WHOLE head in frame as in the storyboard; her mouth is closed. In both round black sunglass lenses, a small clear reflection of the ponytailed schoolgirl sitting across from her.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-00-living",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/p1-00-living.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers. Keep the black smoke clouds gathering under the ceiling exactly as in the storyboard.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-04-follow",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-04-follow.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright midday, high white-gold sun through the windows, fresh green leaves outside reflecting soft green light, WAIST-HEIGHT SHOT in the sunny school corridor (school location sheet), from behind: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) walking away after him, gatling arm swinging, drill leg striding, white sneaker, long shadow; light shafts through the windows.. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers. Keep the purple and blue cosmic smoke swirling above the chalkboard exactly as in the storyboard.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-08-bed",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-08-bed.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: night, deep blue room lit by a warm orange lamp, city lights outside. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-08-yui-tv",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-08-yui-tv.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: night, the room lit mostly by the flickering colourful glow of a TV. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-r01c-profile-sit",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-r01c-profile-sit.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers. In this cut she is NOT wearing her sunglasses (they are off, exactly as in the storyboard).  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-r07b-two",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-r07b-two.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers. The boy holds the round black sunglasses in his hand; the woman is NOT wearing sunglasses, exactly as in the storyboard.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-r04b-ots-mist",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-r04b-ots-mist.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers. Keep the huge black miasma with blue lightning spreading over the city below, exactly as large as in the storyboard.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-r05-backwide",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-r05-backwide.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers. The two figures are the boy and MIKIE (shoulder-length wavy BLACK hair, gatling and hook arms), not a schoolgirl; keep the huge black miasma over the city exactly as in the storyboard.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/c6-r02-two-window",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/c6-r02-two-window.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the metal forearm on the left is ONLY a plain smooth gunmetal cuff ending in the chrome J-hook: remove the small glass bottles / tanks attached to it (those belong to her gatling arm, which is not in this frame). The pink blouse cuff stays. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-03-three",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-03-three.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the dark green board on the back wall behind the three people becomes a plain BROWN CORK bulletin board in a wooden frame (empty, no papers with text). Nothing else changes. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-03-gap-g3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-03-gap-g3.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the metal forearm in the lower-right foreground (the woman's RIGHT arm, seen from behind) is NOT a hook: replace it with her big black multi-barrel GATLING-GUN GAUNTLET seen from behind, its six barrels pointing into the room at the gap between the boy's desk and the ponytail girl's desk, with three small glass sauce bottles (dark soy) mounted on top of it. No hook anywhere in the frame. Her hair and shoulder stay as they are. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/s0-08-phone",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/s0-08-phone.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/intro-b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/intro-b.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-00-smoke",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-00-smoke.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: pre-dawn. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/s0-07-sleep",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/s0-07-sleep.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/s0-09-eyes",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/s0-09-eyes.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-10-ramen",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-10-ramen.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: midday, sun high behind the characters giving strong warm backlight, volumetric light shafts and dust. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/s8-09-earpiece",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/s8-09-earpiece.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: night, deep blue room lit by a warm orange lamp, city lights outside. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/s8-12-mikieclose",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/s8-12-mikieclose.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: night, deep blue room lit by a warm orange lamp, city lights outside. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers. Her face is seen as in the storyboard, wearing the round black sunglasses.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-13-glasses-crop-g.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers. Only the chrome J-hook holds the sunglasses, as in the storyboard; no human hand.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-14-city-fog",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-14-city-fog.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-r06b-glasses-back",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-r06b-glasses-back.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: bright clear midday on the school rooftop, crisp sunlight, soft blue sky. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers. Do not mirror: Mikie's chrome J-hook and the boy's hand stay exactly on the sides shown in the storyboard.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-06-hook-point-b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-06-hook-point-b.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/cs-friend-a.jpg",
+        "design/mv-art/out/mikiemv/look/cs-friend-b.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: warm golden late-afternoon sun through the cafe windows, cosy amber interior. People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); YUI's two school friends from their model sheets; ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     }
   ],
   "redo": [
-    "mikiemv/ac/raw/p1-05-13c-glasses-off"
-  ],
-  "only": [
-    "mikiemv/ac/raw/s1-d19-drill",
-    "mikiemv/ac/raw/p1-08-yui-desk",
-    "mikiemv/ac/raw/p1-05-03-souta-up",
-    "mikiemv/ac/raw/p1-05-13c-glasses-off",
-    "mikiemv/ac/raw/p1-05-r01c-profile-sit",
-    "mikiemv/ac/raw/p1-05-r11-souta-smile",
-    "mikiemv/ac/raw/p1-05-r08-souta-cu",
-    "mikiemv/ac/raw/p1-05-r03-hook-b",
+    "mikiemv/ac/raw/s0-08-phone",
+    "mikiemv/ac/raw/intro-b",
+    "mikiemv/ac/raw/p1-00-smoke",
+    "mikiemv/ac/raw/s0-07-sleep",
+    "mikiemv/ac/raw/s0-09-eyes",
+    "mikiemv/ac/raw/p1-05-10-ramen",
+    "mikiemv/ac/raw/s8-09-earpiece",
+    "mikiemv/ac/raw/s8-12-mikieclose",
     "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
     "mikiemv/ac/raw/p1-05-14-city-fog",
-    "mikiemv/ac/raw/p1-05-15-souta-shock",
+    "mikiemv/ac/raw/p1-05-r06b-glasses-back",
+    "mikiemv/ac/raw/p1-06-hook-point-b",
+    "mikiemv/ac/raw/p1-05-r01c-profile-sit",
+    "mikiemv/ac/raw/p1-05-r07b-two",
     "mikiemv/ac/raw/p1-05-r04b-ots-mist",
     "mikiemv/ac/raw/p1-05-r05-backwide",
-    "mikiemv/ac/raw/p1-05-r07b-two",
+    "mikiemv/ac/raw/p1-00-living",
+    "mikiemv/ac/raw/p1-04-follow",
+    "mikiemv/ac/raw/p1-08-bed",
+    "mikiemv/ac/raw/p1-08-yui-tv",
+    "mikiemv/ac/raw/c6-r02-two-window"
+  ],
+  "only": [
+    "mikiemv/ac/raw/s0-08-phone",
+    "mikiemv/ac/raw/intro-b",
+    "mikiemv/ac/raw/p1-00-smoke",
+    "mikiemv/ac/raw/s0-07-sleep",
+    "mikiemv/ac/raw/s0-09-eyes",
+    "mikiemv/ac/raw/p1-05-10-ramen",
+    "mikiemv/ac/raw/s8-09-earpiece",
+    "mikiemv/ac/raw/s8-12-mikieclose",
+    "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
+    "mikiemv/ac/raw/p1-05-14-city-fog",
     "mikiemv/ac/raw/p1-05-r06b-glasses-back",
-    "mikiemv/ac/raw/p1-05-r06c-glasses-on",
-    "mikiemv/ac/raw/p1-05-16-envelope-g",
-    "mikiemv/ac/raw/p1-05-17-leave",
-    "mikiemv/ac/raw/p1-05-18-souta-envelope-c",
-    "mikiemv/ac/raw/p1-06-yui-forced",
-    "mikiemv/ac/raw/c6-leave-g",
-    "mikiemv/ac/raw/c6-yui-alone",
-    "mikiemv/ac/raw/c6-yui-sketch",
-    "mikiemv/ac/raw/s7-12-drawface",
-    "mikiemv/ac/raw/p1-06-monster-g",
-    "mikiemv/ac/raw/s7-27-soften",
-    "mikiemv/ac/raw/c6-r01-ots-yui",
-    "mikiemv/ac/raw/p1-06-here",
-    "mikiemv/ac/raw/c6-r04-low-drink",
-    "mikiemv/ac/raw/c6-r09-mikie-med-side",
     "mikiemv/ac/raw/p1-06-hook-point-b",
-    "mikiemv/ac/raw/c6-r03-mikie-profile",
-    "mikiemv/ac/raw/c6-r07-ots-mikie",
-    "mikiemv/ac/raw/c6-mikie-exit",
-    "mikiemv/ac/raw/p1-06-mazu",
-    "mikiemv/ac/raw/c6-yui-resolve",
-    "mikiemv/ac/raw/s8-10-mikie",
-    "mikiemv/ac/raw/c6-r02-two-window",
-    "mikiemv/ac/raw/p1-06-envelope",
-    "mikiemv/ac/raw/s7-26-lenses"
+    "mikiemv/ac/raw/p1-05-r01c-profile-sit",
+    "mikiemv/ac/raw/p1-05-r07b-two",
+    "mikiemv/ac/raw/p1-05-r04b-ots-mist",
+    "mikiemv/ac/raw/p1-05-r05-backwide",
+    "mikiemv/ac/raw/p1-00-living",
+    "mikiemv/ac/raw/p1-04-follow",
+    "mikiemv/ac/raw/p1-08-bed",
+    "mikiemv/ac/raw/p1-08-yui-tv",
+    "mikiemv/ac/raw/c6-r02-two-window"
   ]
 }

@@ -22,6 +22,10 @@ EXTRA = {
  'p1-05-13-glasses-crop-g': "Only the chrome J-hook holds the sunglasses, as in the storyboard; no human hand. ",
  'c6-mikie-exit': "Seen from behind, the silver DRILL is her RIGHT lower leg (on the viewer's right), the navy sock and white sneaker on her left leg. ",
  's8-12-mikieclose': "Her face is seen as in the storyboard, wearing the round black sunglasses. ",
+ 'p1-05-r01c-profile-sit': "In this cut she is NOT wearing her sunglasses (they are off, exactly as in the storyboard). ",
+ 'p1-05-r07b-two': "The boy holds the round black sunglasses in his hand; the woman is NOT wearing sunglasses, exactly as in the storyboard. ",
+ 'p1-05-r04b-ots-mist': "Keep the huge black miasma with blue lightning spreading over the city below, exactly as large as in the storyboard. ",
+ 'p1-05-r05-backwide': "The two figures are the boy and MIKIE (shoulder-length wavy BLACK hair, gatling and hook arms), not a schoolgirl; keep the huge black miasma over the city exactly as in the storyboard. ",
  'p1-00-living': "Keep the black smoke clouds gathering under the ceiling exactly as in the storyboard. ",
  'p1-04-follow': "Keep the purple and blue cosmic smoke swirling above the chalkboard exactly as in the storyboard. ",
 }

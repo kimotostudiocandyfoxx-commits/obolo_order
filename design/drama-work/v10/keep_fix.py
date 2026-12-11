@@ -15,12 +15,14 @@ FIX = {
                   "GATLING-GUN GAUNTLET seen from behind, its six barrels pointing into the room at the gap between the boy's desk and the ponytail girl's desk, "
                   "with three small glass sauce bottles (dark soy) mounted on top of it. No hook anywhere in the frame. Her hair and shoulder stay as they are.", [CM]),
 }
-only = sys.argv[1:] or list(FIX)
-q = json.load(open(Q)); ids = []
-for k in only:
-    p, refs = FIX[k]
-    it = {"id": f"mikiemv/ac/raw/{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
-          "refs": [R + k + '.jpg'] + refs, "prompt": KEEP + p + END}
-    q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
-q['only'] = ids; q['redo'] = ids
-open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(ids)
+def run(only):
+    only = only or list(FIX)
+    q = json.load(open(Q)); ids = []
+    for k in only:
+        p, refs = FIX[k]
+        it = {"id": f"mikiemv/ac/raw/{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
+              "refs": [R + k + '.jpg'] + refs, "prompt": KEEP + p + END}
+        q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
+    q['only'] = ids; q['redo'] = ids
+    open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(ids)
+if __name__ == '__main__': run(sys.argv[1:])
