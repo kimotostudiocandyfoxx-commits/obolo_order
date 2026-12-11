@@ -1,6 +1,44 @@
-# UI art — 2026-12-11T16:01:28.551Z
+# UI art — 2026-12-11T16:11:10.187Z
 
-openai:gpt-image@2.5-sunburst / 2枚 / 約10円
+openai:gpt-image@2.5-sunburst / 40枚 / 約505円
 
-- ✅ mikiemv/ac/raw/p1-04-follow
-- ✅ mikiemv/ac/raw/p1-05-r05-backwide
+- ✅ mikiemv/ac/raw/p2-00-exterior
+- ✅ mikiemv/ac/raw/p2-10-05-judgeb-v2
+- ✅ mikiemv/ac/raw/p2-10-06-rina-st
+- ✅ mikiemv/ac/raw/p2-10-07-judgea-v3
+- ✅ mikiemv/ac/raw/p2-10-08-judgec-v2
+- ✅ mikiemv/ac/raw/p2-11-01-wait
+- ✅ mikiemv/ac/raw/p2-11-03-glance
+- ✅ mikiemv/ac/raw/p2-11-04-call-v2
+- ✅ mikiemv/ac/raw/p2-11-05-door
+- ✅ mikiemv/ac/raw/p2-12-02r-rina
+- ✅ mikiemv/ac/raw/p2-12-04-close-st
+- ✅ mikiemv/ac/raw/p2-12-05c-cards-v2
+- ✅ mikiemv/ac/raw/p2-13-01r-still-st
+- ✅ mikiemv/ac/raw/p2-13-02b-angry-side
+- ✅ mikiemv/ac/raw/p2-13-03-nolyrics-st
+- ✅ mikiemv/ac/raw/p2-13-04-judgeb-v2
+- ✅ mikiemv/ac/raw/p2-13-05-nodance-st
+- ✅ mikiemv/ac/raw/p2-13-06-judgec-v4
+- ✅ mikiemv/ac/raw/p2-13-08a-judgea-v3
+- ✅ mikiemv/ac/raw/p2-13-08c-papers-v2
+- ✅ mikiemv/ac/raw/p2-13-08e-judgeb-v6
+- ✅ mikiemv/ac/raw/p2-13-08f-judgeb-awe
+- ✅ mikiemv/ac/raw/p2-13-09-shh-st
+- ✅ mikiemv/ac/raw/p2-14-03-rina
+- ✅ mikiemv/ac/raw/p2-14-03b-souta-react
+- ✅ mikiemv/ac/raw/p2-14-03c-yui-react
+- ✅ mikiemv/ac/raw/p2-14-10-judgea-rant-v2
+- ✅ mikiemv/ac/raw/p2-14-11-judgeb-plead-v2
+- ✅ mikiemv/ac/raw/p2-15-01r-low-pk
+- ✅ mikiemv/ac/raw/p2-15-02-silent
+- ✅ mikiemv/ac/raw/p2-15-03-back-pk
+- ✅ mikiemv/ac/raw/p2-15-05-dream-pk
+- ✅ mikiemv/ac/raw/p2-16-01-host-v2
+- ✅ mikiemv/ac/raw/p2-r01-overjudges-m
+- ✅ mikiemv/ac/raw/p2-r03-lens
+- ✅ mikiemv/ac/raw/p2-r05-lookback
+- ✅ mikiemv/ac/raw/p2-r07-judgea-slam-v2
+- ❌ mikiemv/ac/raw/p2-10-03-dance-st: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_b35b02b5e94e434788467b27787a0cab. safety_violation
+- ❌ mikiemv/ac/raw/p2-14-04-profile-pk: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_726fe3df4c834fc389b11598e5e77fc9. safety_violation
+- ❌ mikiemv/ac/raw/p2-r02-walk-profile: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_49028ded499a45f4aca96f17581b3de1. safety_violation
