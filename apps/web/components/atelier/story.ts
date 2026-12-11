@@ -25,7 +25,7 @@ export type StoryMode = {
   /** M-R497 (D06-S006): a song made here is sung at exactly this BPM (ACE-Step's bpm, no speed-up after) */
   bpm?: number;
   /**
-   * M-R497 (D07V-S003): the first radio show in four buttons (components/story/StoryRadio4) instead of the DJ booth —
+   * M-R497 (D07V-S003): the first radio show on the Moon DJ booth in four steps (lib/dj/storyRadio, WorkCard StoryRadioCard) —
    * its left disc is the first kororin (found by these words), else {bati} reads the title
    */
   radio4?: { kororinWords?: string };

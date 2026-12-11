@@ -11,8 +11,6 @@ import {
   HALF_SONG_BPM,
   halfFeelingOf,
   halfSeedColorOf,
-  halfSyncAt,
-  halfTempoRatio,
   type HalfCompass,
   type HalfSeedColor,
   type HalfSeedsView,
@@ -22,7 +20,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SigilMicGlyph, StopGlyph } from '@/components/dachi/MoonMic';
 import { getApi } from '@/lib/api';
 import { ApiError } from '@/lib/api/types';
-import type { DjEngine } from '@/lib/dj/engine';
+import { MoonDjBooth } from '@/components/dj/MoonDjBooth';
+import { halfRadioSteps } from '@/lib/dj/storyRadio';
 import { fill, sayText, type Step, type StoryVars } from '@/lib/onboarding/script';
 import { useRecorder } from '@/lib/useRecorder';
 
@@ -83,7 +82,7 @@ export function HalfSound({ what, lines, answers, vars, onDone }: { what: HalfSo
   if (what === 'speak') return wrap(<Speak answers={answers} vars={vars} onDone={onDone} />);
   if (what === 'compass') return wrap(<Compass onDone={onDone} />);
   if (what === 'song') return wrap(<Song answers={answers} vars={vars} onDone={onDone} />);
-  return wrap(<Radio answers={answers} b2={b2} lines={(lines ?? []).filter((l): l is Say => l.t === 'say')} onDone={onDone} />);
+  return wrap(<Radio answers={answers} b2={b2} vars={vars} lines={(lines ?? []).filter((l): l is Say => l.t === 'say')} onDone={onDone} />);
 }
 
 function Bubble({ text, pic }: { text: string; pic?: string | null }) {
@@ -498,30 +497,18 @@ function Song({ answers, vars, onDone }: { answers: Record<string, string>; vars
 // --- HALF-S006: the radio (two songs joined on the beat) ----------------------------------------------------------
 
 type Deck = { url: string; title: string; bpm: number | null };
-const PADS = [
-  { id: 'clap', label: 'クラップ' },
-  { id: 'horn', label: 'ホーン' },
-  { id: 'laser', label: 'レーザー' },
-  { id: 'impact', label: 'ドン' },
-] as const;
 
 /**
- * The 中級 radio: the first trip's song on the left (sped or slowed to 135, the pitch kept), the 中級 song on the right.
- * ① 録音開始 ② 左を再生 ③ シンク (lights 8 beats before the left's end; not pressed → it joins by itself) ④ パッド ⑤ 録音停止.
- * No mana, no circle (the script's note). The program is kept in Bluena (a radio show).
+ * The 中級 radio — on the Moon DJ booth itself (client 2026-12-11: 「最新のDJブースを使って」, components/dj/MoonDjBooth.tsx
+ * with its story layer lib/dj/storyRadio.ts): the first trip's song on deck A (at 135, the pitch kept), the 中級 song on
+ * deck B. ① ON AIR ② A ▶ ③ 〔つなぐ〕 (the script's シンク: SYNC + an 8-bar mix; not pressed → it joins by itself near A's
+ * end) ④ the pads ⑤ ON AIR to stop. No mic, no circle (the script's note). The program is kept in Bluena (a radio show).
  */
-function Radio({ answers, b2, lines, onDone }: { answers: Record<string, string>; b2: (t: string) => string; lines: Say[]; onDone: (s: Record<string, string>) => void }) {
+function Radio({ answers, b2, lines, vars, onDone }: { answers: Record<string, string>; b2: (t: string) => string; lines: Say[]; vars: StoryVars; onDone: (s: Record<string, string>) => void }) {
   const [left, setLeft] = useState<Deck | null>(null);
   const [right, setRight] = useState<Deck | null>(null);
-  const [engine, setEngine] = useState<DjEngine | null>(null);
-  const [step, setStep] = useState(0);
-  const [syncLit, setSyncLit] = useState(false);
-  const [joined, setJoined] = useState(false);
-  const [rightDone, setRightDone] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const rec = useRef<{ r: MediaRecorder; chunks: Blob[]; t0: number } | null>(null);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [open, setOpen] = useState(true);
+  const [saved, setSaved] = useState(false);
   const guide = lines.map((l) => b2(l.text));
 
   // the two songs: the 中級 one (answers or the newest), the first trip's (the oldest other one; the app's own if none)
@@ -538,140 +525,42 @@ function Radio({ answers, b2, lines, onDone }: { answers: Record<string, string>
         setRight(mid ? { url: mid.url, title: mid.title, bpm: HALF_SONG_BPM } : answers.f_half_song_url ? { url: answers.f_half_song_url, title: answers.f_half_song_title ?? '', bpm: HALF_SONG_BPM } : { url: '/onboarding/bgm-venus.m4a', title: '金星のテーマ', bpm: null });
         setLeft(first ? { url: first.url, title: first.title, bpm: first.bpm ?? null } : { url: '/onboarding/kimorin-mercury-2.m4a', title: 'KIMORINの推しの歌', bpm: null });
       });
-    return () => {
-      live = false;
-      if (timer.current) clearInterval(timer.current);
-    };
+    return () => void (live = false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => () => engine?.close(), [engine]);
 
-  /** ① the engine (made on the tap: iOS), both songs loaded, the left at 135; the recorder listens to the mix */
-  const startRec = async () => {
-    if (!left || !right) return;
-    setErr(null);
-    try {
-      const { DjEngine } = await import('@/lib/dj/engine');
-      const e = await DjEngine.create();
-      const [a, b] = await Promise.all([fetch(left.url).then((r) => r.arrayBuffer()), fetch(right.url).then((r) => r.arrayBuffer())]);
-      await e.load(0, a, { title: left.title, source: 'song', bpm: left.bpm });
-      await e.load(1, b, { title: right.title, source: 'song', bpm: right.bpm });
-      const bpm0 = e.decks[0].meta?.bpm ?? null;
-      e.decks[0].setTempo(halfTempoRatio(bpm0) - 1);
-      e.setCrossfader(0);
-      const dest = e.ctx.createMediaStreamDestination();
-      e.post.connect(dest);
-      const r = new MediaRecorder(dest.stream);
-      const chunks: Blob[] = [];
-      r.ondataavailable = (ev) => ev.data.size && chunks.push(ev.data);
-      r.start(500);
-      rec.current = { r, chunks, t0: Date.now() };
-      setEngine(e);
-      setStep(1);
-    } catch {
-      setErr('音が、うまく出なかった。もう一回、押してみて。');
-    }
-  };
-  /** ② the left plays; 〔シンク〕 lights 8 beats before its end, and joins by itself at the end */
-  const playLeft = () => {
-    if (!engine) return;
-    engine.decks[0].play();
-    setStep(2);
-    const d0 = engine.decks[0];
-    const at = halfSyncAt(d0.duration, d0.meta?.bpm ?? null);
-    timer.current = setInterval(() => {
-      const p = d0.position();
-      if (p >= at) setSyncLit(true);
-      if (!joinedRef.current && p >= d0.duration - (d0.meta?.bpm ? 60 / d0.meta.bpm : 0.5)) sync();
-      const d1 = engine.decks[1];
-      if (joinedRef.current && d1.playing && d1.position() >= d1.duration - 0.1) {
-        d1.pause();
-        setRightDone(true);
-        setStep(4);
-        if (timer.current) clearInterval(timer.current);
-      }
-    }, 120);
-  };
-  const joinedRef = useRef(false);
-  /** ③ the second song comes in on the beat and the first fades out over 8 beats */
-  const sync = () => {
-    if (!engine || joinedRef.current) return;
-    joinedRef.current = true;
-    setJoined(true);
-    const d1 = engine.decks[1];
-    d1.seek(d1.meta?.firstBeat ?? 0);
-    d1.play();
-    engine.sync(1);
-    const beats = 8 * (60 / HALF_SONG_BPM) * 1000;
-    const t0 = performance.now();
-    const fade = () => {
-      const x = Math.min(1, (performance.now() - t0) / beats);
-      engine.setCrossfader(x);
-      if (x < 1) requestAnimationFrame(fade);
-      else engine.decks[0].pause();
-    };
-    requestAnimationFrame(fade);
-    setStep(3);
-  };
   /** ⑤ the program kept (Bluena: a radio show) */
-  const stopRec = async () => {
-    const r = rec.current;
-    if (!r || saving) return;
-    setSaving(true);
-    engine?.decks.forEach((d) => d.pause());
-    const blob: Blob = await new Promise((ok) => {
-      r.r.onstop = () => ok(new Blob(r.chunks, { type: r.r.mimeType || 'audio/webm' }));
-      r.r.stop();
-    });
-    const seconds = Math.round((Date.now() - r.t0) / 1000);
+  const keep = async (blob: Blob, seconds: number) => {
+    if (saved) return;
+    setSaved(true);
     try {
       const api = getApi();
       const up = await api.uploadShow(blob);
-      const show = await api.createRadioShow({ mediaId: up.id, title: `${left?.title ?? ''} × ${right?.title ?? ''}`.slice(0, 40) || '中級ラジオ', thumbUrl: answers.f_half_art || null, loop: 'drift', seconds, cues: [], via: 'moon' });
+      const show = await api.createRadioShow({ mediaId: up.id, title: `${left?.title ?? ''} × ${right?.title ?? ''}`.slice(0, 40) || '中級ラジオ', thumbUrl: answers.f_half_art || null, loop: 'drift', seconds: Math.round(seconds), cues: [], via: 'moon' });
       onDone({ f_half_radio: show.id, f_half_radio_url: show.audioUrl });
     } catch {
       onDone({ f_half_radio: '', f_half_radio_url: URL.createObjectURL(blob) });
     }
   };
 
-  const STEPS = ['録音開始', '左を再生', 'シンク', 'パッド', '録音停止'];
   return (
-    <div className="mt-2 flex w-full max-w-md flex-col items-center" data-step={step}>
-      <div className="mb-3 flex w-full justify-between gap-1 text-[11px] font-bold" data-testid="half-radio-steps">
-        {STEPS.map((s, k) => (
-          <span key={s} className={`flex-1 rounded-md px-1 py-1 text-center ${k === step ? 'bg-amber-300 text-[#2a1a05]' : k < step ? 'bg-white/20' : 'bg-white/5 text-white/50'}`}>
-            {'①②③④⑤'[k]}{s}
-          </span>
-        ))}
-      </div>
-      {guide[Math.min(step, guide.length - 1)] && <Bubble text={guide[Math.min(step, guide.length - 1)]} />}
-      {err && <Bubble text={err} />}
-      <div className="flex w-full items-center justify-between gap-3">
-        {[left, right].map((d, k) => (
-          <div key={k} className={`flex-1 rounded-2xl p-3 text-center ${k === 0 ? 'bg-sky-300/15' : 'bg-pink-300/15'}`}>
-            <div className={`mx-auto mb-2 h-20 w-20 rounded-full border-4 border-white/30 bg-[repeating-radial-gradient(circle,#111_0_2px,#222_2px_4px)] ${engine?.decks[k].playing ? 'animate-spin' : ''}`} style={{ animationDuration: '1.6s' }} />
-            <p className="truncate text-xs font-bold">{d?.title ?? '…'}</p>
-            <p className="text-[10px] text-white/60">{k === 0 ? '最初の旅の曲' : '中級の曲'}</p>
-          </div>
-        ))}
-      </div>
-      <div className="mt-4 grid w-full grid-cols-2 gap-2">
-        <button type="button" disabled={step !== 0 || !left} onClick={() => void startRec()} className="rounded-full bg-rose-400 py-3 font-black disabled:opacity-35" data-testid="half-radio-rec">● 録音開始</button>
-        <button type="button" disabled={step !== 1} onClick={playLeft} className="rounded-full bg-sky-400 py-3 font-black text-[#06243a] disabled:opacity-35" data-testid="half-radio-play">▶ 左を再生</button>
-        <button type="button" disabled={step < 2 || joined} onClick={sync} className={`col-span-2 rounded-full py-3 font-black disabled:opacity-35 ${syncLit && !joined ? 'bg-amber-300 text-[#2a1a05] shadow-[0_0_24px_6px_rgba(255,214,120,.6)]' : 'bg-white/15'}`} data-testid="half-radio-sync">
-          シンク
+    <div className="mt-2 flex w-full max-w-md flex-col items-center gap-3" data-testid="half-radio">
+      {guide[0] && <Bubble text={guide[0]} pic={vars.bati2Image ?? null} />}
+      {!open && !saved && (
+        <button type="button" onClick={() => setOpen(true)} className="rounded-2xl px-5 py-2.5 text-[15px] font-black" style={{ background: 'linear-gradient(135deg, #e8eefc, #9fb3e6)', color: '#101a40' }} data-testid="half-radio-open">
+          ラジオブースをひらく
         </button>
-      </div>
-      <div className="mt-3 grid w-full grid-cols-4 gap-2" data-testid="half-radio-pads">
-        {PADS.map((p) => (
-          <button key={p.id} type="button" disabled={!engine || step < 2} onClick={() => engine && void engine.sampler.play(p.id, engine.beat)} className="aspect-square rounded-xl bg-violet-400/30 text-xs font-black active:bg-violet-300/60 disabled:opacity-35">
-            {p.label}
-          </button>
-        ))}
-      </div>
-      <button type="button" disabled={!engine || !joined || saving} onClick={() => void stopRec()} className="mt-4 w-full rounded-full bg-white py-3 font-black text-[#1b2156] disabled:opacity-35" data-testid="half-radio-stop">
-        ■ 録音停止
-      </button>
+      )}
+      {left && right && (
+        <MoonDjBooth
+          open={open && !saved}
+          title="中級ラジオ"
+          ready={saved}
+          story={{ steps: halfRadioSteps(guide), decks: [{ title: left.title, url: left.url, bpm: left.bpm }, { title: right.title, url: right.url, bpm: right.bpm }], tempoA: HALF_SONG_BPM, autoJoin: true, guidePic: vars.bati2Image ?? null }}
+          onRecorded={(blob, sec) => void keep(blob, sec)}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </div>
   );
 }

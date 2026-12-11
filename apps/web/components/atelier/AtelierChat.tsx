@@ -84,7 +84,7 @@ import { looksLikeLookup, SEARCH_DANCE_AFTER_MS, SEARCH_DANCE_LINE } from '@/lib
 import { canFly, FLIES, faceTo, uid, versionsOf, type Msg, type Work } from './work';
 import { isYes, planOf, spellKindOf, spellReply, type Plan } from './plan';
 import { RenseiCircle } from '@/components/spell/RenseiCircle';
-import { radioGuide } from '@/components/story/StoryRadio4';
+import { radioGuide } from '@/lib/dj/storyRadio';
 import { removeSaid, spellWithout } from './spellRemove';
 import { FloatingSpell, floatLayout, MANA_H, SpellRecord, type FloatSpell } from './FloatingSpell';
 import { LyricSheet, LyricsRecord } from './LyricSheet';

@@ -13,7 +13,12 @@ import { stopAudio, subscribeAudio, toggleAudio } from '@/lib/audio';
 import { synth } from '@/lib/synth';
 import { BoothMixer } from '@/lib/venus/booth';
 import { MoonDjBooth } from '@/components/dj/MoonDjBooth';
-import { StoryRadio4, radioGuide, type RadioVoice } from '@/components/story/StoryRadio4';
+import { firstRadioSteps, pcmToWav, type radioGuide } from '@/lib/dj/storyRadio';
+import { MINI_RATE, miniVoiceOf } from '@/lib/voice/miniVoice';
+import type { DjTrack } from '@/components/dj/DjController';
+
+/** M-R497 (D07V-S003): which left disc the first show played (the script's f_d07v_voice) */
+export type RadioVoice = 'colorin' | 'readname';
 import { micFailText } from '@/lib/mic/env';
 import type { AtelierKind } from '@/lib/atelier/unlock';
 import { countdown, jobView, onJobs } from '@/lib/atelier/jobs';
@@ -121,7 +126,7 @@ export function WorkCard({
   onWear: () => void;
   onPick: (id: string) => void;
   onRecorded: (blob: Blob, seconds: number, voice?: RadioVoice) => void;
-  /** M-R497 (D07V-S003, the story): the radio card is recorded with the four buttons (StoryRadio4), not the DJ booth */
+  /** M-R497 (D07V-S003, the story): the radio card is recorded on the Moon DJ booth in the story's four steps (StoryRadioCard) */
   radio4?: { guide: ReturnType<typeof radioGuide>; kororinWords?: string; bati?: string | null };
   /** M-R253 §1: this try was looked at (it becomes the face) */
   onFace?: (i: number) => void;
@@ -496,13 +501,58 @@ function Phrases({ text, target, onTarget }: { text: string; target: RefineTarge
   );
 }
 
+/** {bati}'s mini voice for the read title (the booth's co-host voice) */
+const STORY_BATI_SPEC = { animal: 'risu', pitch: 'high', seed: 88 } as const;
+/** the app's own song when nothing of the member's is there (the review page, no song yet) */
+const STORY_FALLBACK_SONG = { url: '/onboarding/bgm-venus.m4a', title: '金星のテーマ' };
+
 /**
- * M-R497 (D07V-S003): the story's first show — the four-button sheet opens by itself; 〔あとで〕 closes it (the card keeps
- * 〔ラジオブースをひらく〕 to come back: the script's 途中で閉じた時). A take that could not be kept opens it again from the start.
+ * M-R497 (D07V-S003): the story's first show — on the Moon DJ booth itself (client 2026-12-11: 「最新のDJブースを使って」),
+ * in the script's four steps (lib/dj/storyRadio.ts): 録音開始 (ON AIR) → the left deck (the member's first Saturn kororin,
+ * found by its words; none: {bati} reading 「次の曲は、〇〇です！」 as a disc) → the right deck (the Mercury song) → 録音停止,
+ * no mic, a small 錬成陣 drawing itself at the end. It opens by itself; 〔あとで〕 (✕) closes it and the card keeps
+ * 〔ラジオブースをひらく〕 to come back (the script's 途中で閉じた時). No 〔もう一回〕 (M-R498: made once).
  */
 export function StoryRadioCard({ w, radio4, song, onRecorded }: { w: Work; radio4: NonNullable<Parameters<typeof WorkCard>[0]['radio4']>; song?: { url: string; title: string }; onRecorded: (blob: Blob, seconds: number, voice?: RadioVoice) => void }) {
   const [open, setOpen] = useState(true);
-  const [n, setN] = useState(0);
+  const [decks, setDecks] = useState<{ a: DjTrack; b: DjTrack; voice: RadioVoice } | null>(null);
+  const test = !!w.ref?.test;
+  // the discs: the first kororin of the member (by its words, else the oldest with a voice) and the song
+  useEffect(() => {
+    let alive = true;
+    let made: string | null = null;
+    void (async () => {
+      const api = getApi();
+      let k: { url: string; title: string } | null = null;
+      let b: { url: string; title: string } | null = song ?? null;
+      if (!test) {
+        const me = await api.me().catch(() => null);
+        if (me?.id) {
+          const posts = await api.saturnUserPosts(me.id).then((p) => p.items.filter((x) => x.voiceUrl)).catch(() => []);
+          const byWords = radio4.kororinWords ? posts.find((p) => (p.text ?? '').trim() === radio4.kororinWords!.trim()) : undefined;
+          const first = byWords ?? posts[posts.length - 1];
+          if (first?.voiceUrl) k = { url: first.voiceUrl, title: (first.text || 'コロリン').slice(0, 14) };
+        }
+        if (!b) {
+          const deck = await api.radioDeck().catch(() => []);
+          const own = deck.find((x) => x.from === 'mine') ?? deck[0];
+          if (own) b = { url: own.url, title: own.title };
+        }
+      }
+      b ??= STORY_FALLBACK_SONG;
+      if (!k) {
+        // no kororin yet: {bati} reads the song's title as one (a disc like any other)
+        const { samples } = miniVoiceOf(`次の曲は、${b.title || '……'}です！`, STORY_BATI_SPEC);
+        made = URL.createObjectURL(new Blob([pcmToWav(samples, MINI_RATE)], { type: 'audio/wav' }));
+      }
+      if (!alive) return;
+      setDecks({ a: k ? { title: k.title, url: k.url, bpm: null } : { title: 'バティが読むよ', url: made as string, bpm: null }, b: { title: b.title, url: b.url, bpm: null }, voice: k ? 'colorin' : 'readname' });
+    })();
+    return () => {
+      alive = false;
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [song, radio4.kororinWords, test]);
   return (
     <>
       {!open && (
@@ -512,20 +562,14 @@ export function StoryRadioCard({ w, radio4, song, onRecorded }: { w: Work; radio
           </button>
         </div>
       )}
-      {open && (
-        <StoryRadio4
-          key={`${w.id}-${n}`}
-          guide={radio4.guide}
-          song={song}
-          kororinWords={radio4.kororinWords}
-          bati={radio4.bati}
-          test={!!w.ref?.test}
-          onLater={() => setOpen(false)}
-          onRecorded={(blob, sec, voice) => {
-            onRecorded(blob, sec, voice);
-            // still to be kept (a failure keeps the card at 録る): the four buttons again from the start
-            setN((x) => x + 1);
-          }}
+      {decks && (
+        <MoonDjBooth
+          open={open}
+          title={w.title ?? ''}
+          ready={w.status === 'ready'}
+          story={{ steps: firstRadioSteps(radio4.guide), decks: [decks.a, decks.b], circle: true, guidePic: radio4.bati ?? null }}
+          onRecorded={(blob, sec) => onRecorded(blob, sec, decks.voice)}
+          onClose={() => setOpen(false)}
         />
       )}
     </>

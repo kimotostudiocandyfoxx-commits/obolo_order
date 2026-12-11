@@ -2,7 +2,7 @@
 
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { isActiveMember, type RadioDeckSong } from '@obolo/shared';
+import { halfTempoRatio, isActiveMember, type RadioDeckSong } from '@obolo/shared';
 import { getApi } from '@/lib/api';
 import { DjEngine } from '@/lib/dj/engine';
 import { EngineShow } from '@/lib/dj/show';
@@ -12,6 +12,8 @@ import { micFailText } from '@/lib/mic/env';
 import { songCover } from '@/lib/songCover';
 import { alignment, DEFAULT_PREFS, EXPLAIN, finishLesson, lessonStep, lessonTick, LESSONS, mergePrefs, nextLesson, parsePrefs, readLocalPrefs, samePrefs, savePrefs, type BoothMode, type BoothPrefs, type BoothSnapshot, type ControlId, type LessonState, FREE_MODE, lessonsOpen, LESSON_LOCKED_NOTE, radioGuideStep, RADIO_GUIDE, radioIntroLine, type RadioGuideStep, lessonSkip } from '@/lib/dj/moonBooth';
 import { autoMixAt, autoMixFrom, autoMixSeconds, beatsAt, challengeTick, CHALLENGES, crowdMood, dayOf, hypeAdd, hypeDecay, keepStars, LOW_CUT, PAD_UNLOCKS, phraseAt, shouldOffer, todaysChallenge, totalStars, unlockedPads, waitToGrid, type Challenge, type HypeEvent } from '@/lib/dj/beginner';
+import { storyRadioAt, storyRadioTarget, type StoryRadioStep } from '@/lib/dj/storyRadio';
+import { RenseiCircle } from '@/components/spell/RenseiCircle';
 import { DjConsole, type MoonConsole } from './DjConsole';
 import type { DjTrack } from './DjController';
 import './fonts';
@@ -46,6 +48,26 @@ const BOOTH_SAMPLES: RadioDeckSong[] = [
 type Phase = 'cold' | 'ready' | 'onair' | 'saving' | 'done';
 type VoicePad = { id: string; label: string; url: string };
 
+/**
+ * client 2026-12-11 (「最新のDJブースを使って」): the story's radio shows run on this booth — its own decks, its steps
+ * ({bati} / {bati2}'s lines, pointed at like the radio guide), no mic, no co-host chatter, no lessons or challenges
+ * (lib/dj/storyRadio.ts). M-R497's first radio: the kororin / the read title on A, the Mercury song on B, a small
+ * 錬成陣 drawing itself on the stop. HALF-S006: the first trip's song on A at 135, the 中級 song on B, 〔つなぐ〕 (joins by
+ * itself near A's end).
+ */
+export type BoothStory = {
+  steps: StoryRadioStep[];
+  decks: [DjTrack, DjTrack];
+  /** deck A played at this BPM (the 中級 radio: 135), the pitch kept */
+  tempoA?: number;
+  /** the 'mix' step joins by itself near the end of deck A when not pressed */
+  autoJoin?: boolean;
+  /** a small 錬成陣 draws itself on the stop before the take goes on */
+  circle?: boolean;
+  /** who guides (the picture on the cards): {bati} by default, {bati2} in the 半月編 */
+  guidePic?: string | null;
+};
+
 export type MoonDjBoothProps = {
   open: boolean;
   title: string;
@@ -59,6 +81,8 @@ export type MoonDjBoothProps = {
   onFly?: () => void;
   /** 〔もう一回〕 (the card goes back to recording) */
   onAgain?: () => void;
+  /** the story's show (first radio / 中級 radio) on this booth */
+  story?: BoothStory;
   /** the lab page only: the screen to show first */
   start?: 'done';
   /** the lab page only: the tracks to use instead of asking the server */
@@ -84,7 +108,8 @@ export function deckTrack(s: RadioDeckSong): DjTrack {
   return { title: s.title, url: s.url, bpm: s.bpm, coverUrl: s.from === 'sample' ? null : songCover(s.id) };
 }
 
-function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain, start, tracks, labMode, labNoLesson, labOffer, labMember }: Omit<MoonDjBoothProps, 'open'>) {
+function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain, start, tracks: labTracks, labMode, labNoLesson, labOffer, labMember, story }: Omit<MoonDjBoothProps, 'open'>) {
+  const tracks = labTracks ?? story?.decks;
   const [engine, setEngine] = useState<DjEngine | null>(null);
   const show = useRef<EngineShow | null>(null);
   const [starting, setStarting] = useState(false);
@@ -94,10 +119,13 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
   const [mediaOk, setMediaOk] = useState(true);
   // client 2026-12-09: {bati}'s lessons and the challenges open once the member is Obolo Order
   const [orderMember, setOrderMember] = useState(labMember ?? false);
-  const open = lessonsOpen(orderMember);
+  const open = lessonsOpen(orderMember) && !story;
   // the radio flow's guide: ① talk (ON AIR) → ② play the song → ③ ON AIR again
   const [songStarted, setSongStarted] = useState(false);
   const [guideOff, setGuideOff] = useState(false);
+  // the story's show: what has been done (lib/dj/storyRadio.ts)
+  const [sto, setSto] = useState({ aPlayed: false, bPlayed: false, mixed: false, padsDone: false });
+  const [circleTake, setCircleTake] = useState<{ blob: Blob; seconds: number } | null>(null);
   const [lockNote, setLockNote] = useState(false);
   const [batiPic, setBatiPic] = useState<string | null>(null);
   const [bubble, setBubble] = useState<string | null>(null);
@@ -216,7 +244,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
       const e = await DjEngine.create();
       show.current = new EngineShow(e);
       // the lab page (its own tracks) exposes the engine for its capture scripts
-      if (tracks) (window as unknown as { __dj?: DjEngine }).__dj = e;
+      if (labTracks) (window as unknown as { __dj?: DjEngine }).__dj = e;
       setEngine(e);
       setPhase((p) => (p === 'cold' ? 'ready' : p));
     } catch (e) {
@@ -260,10 +288,12 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
         setPhase('ready');
         return setErr('短すぎたみたい。もう一回');
       }
+      // the story's first radio: a small 錬成陣 draws itself, then the take goes on
+      if (story?.circle) return setCircleTake({ blob, seconds });
       onRecorded(blob, seconds);
       return;
     }
-    if (mediaOk) {
+    if (mediaOk && !story) {
       try {
         await s.openMic();
       } catch (e) {
@@ -276,6 +306,8 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
     playingAtAir.current = engine.decks.map((d) => d.playing);
     setSongStarted(false);
     setPhase('onair');
+    // the story's show says only the script's lines (the guide), no co-host chatter
+    if (story) return;
     window.setTimeout(() => say(pickLine(COHOST_LINES.start, Date.now() / 1000).line), 420);
     // a member whose voice is not recorded: {bati} introduces the song (into the show)
     if (!mediaOk) window.setTimeout(() => say(radioIntroLine(title)), 2600);
@@ -302,6 +334,22 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
       setLevel(s.micLevel);
       // a song started after ON AIR (by the guide or by hand) moves the guide on
       if (engine.decks.some((d, i) => d.playing && !playingAtAir.current[i])) setSongStarted(true);
+      if (story) {
+        const [a, b] = engine.decks;
+        setSto((o) => {
+          const n = { ...o };
+          if (a.playing) n.aPlayed = true;
+          if (b.playing) n.bPlayed = true;
+          if (watch.current.mixed || (b.playing && engine.crossfader >= 0.85 && o.aPlayed)) n.mixed = true;
+          return n.aPlayed === o.aPlayed && n.bPlayed === o.bPlayed && n.mixed === o.mixed ? o : n;
+        });
+        // HALF-S006: not pressed → it joins by itself near the end of A
+        if (story.autoJoin && !watch.current.mixed && autoProgRef.current === null && a.playing && a.duration > 0) {
+          const left = a.duration - a.position();
+          if (left <= autoMixSeconds(a.bpm ?? a.meta?.bpm ?? null) + 0.6) void runAutoMix();
+        }
+        return;
+      }
       const r = cohostStep(host.current, 0.25, s.speaking, engine.crossfader, Math.floor(Math.random() * 997));
       host.current = r.state;
       if (r.say) say(r.say);
@@ -324,6 +372,11 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
         } catch {
           /* the member can still pick a song by its name */
         }
+      }
+      // HALF-S006: the first trip's song at 135 (the pitch kept), the crossfader on A
+      if (story?.tempoA) {
+        engine.decks[0].setTempo(halfTempoRatio(engine.decks[0].meta?.bpm ?? null, story.tempoA) - 1);
+        engine.moveCrossfader(0);
       }
       // client 2026-12-09: the booth opens free — no lesson starts by itself (〔DJレッスン〕 starts one, with Order)
     })();
@@ -590,7 +643,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
   }, [engine, open, lesson, chal, phase, prefs.done.join(), prefs.asked]);
 
   const step = lessonStep(lesson);
-  const guide: RadioGuideStep | null = engine ? radioGuideStep({ phase, songStarted, mediaOk, dismissed: guideOff, busy: !!lesson || !!chal }) : null;
+  const guide: RadioGuideStep | null = engine && !story ? radioGuideStep({ phase, songStarted, mediaOk, dismissed: guideOff, busy: !!lesson || !!chal }) : null;
   /** 〔つぎへ〕: the step counted as done */
   const skipStep = () => {
     const res = lessonSkip(lessonNow.current);
@@ -615,6 +668,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
     highlightDeck: step?.deck ?? null,
     voicePads: pads.map((p) => ({ id: p.id, label: p.label, fire: () => void firePad(p) })),
     onUse: (id, deck) => {
+      if (story && (id === 'pads' || id === 'hotcue')) setSto((o) => (o.padsDone ? o : { ...o, padsDone: true }));
       if (id === 'sync' && deck === 1) lessonRef.current.bSynced = true;
       if (id === 'sync') watch.current.usedSync = true;
     },
@@ -638,6 +692,9 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
   };
 
   const onAirNow = phase === 'onair';
+  const storyAt = story && engine ? storyRadioAt(story.steps, { phase, ...sto }) : null;
+  const storyTarget = storyAt !== null && story ? storyRadioTarget(story.steps[storyAt].id) : null;
+  const storySel = storyTarget ? (storyTarget.ctl === 'onair' ? '[data-ctl="onair"]' : ctlSelector(storyTarget.ctl, storyTarget.deck ?? null)) : '';
   return (
     <div className="fixed inset-0 z-[300]" role="dialog" aria-label="DJブース" data-testid="moon-dj-booth" data-phase={phase}>
       {engine ? (
@@ -798,6 +855,13 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
               />
             </>
           )}
+          {/* the story's show: {bati} / {bati2} pointing at each step (the script's lines) */}
+          {storyAt !== null && story && (
+            <>
+              <Spotlight selector={storySel} soft />
+              <GuideCard pic={story.guidePic ?? batiPic} tag={`STEP ${storyAt + 1}`} line={story.steps[storyAt].line} sub={story.steps[storyAt].sub} testId="story-radio-guide" point={storySel} />
+            </>
+          )}
           {/* a challenge running: its name, goal and the seconds left (top centre) */}
           {chal && (
             <div className="pointer-events-none fixed bottom-[calc(8px+env(safe-area-inset-bottom))] left-1/2 z-[321] flex max-w-[56vw] -translate-x-1/2 items-center gap-2 rounded-2xl border px-3 py-1 portrait:hidden" style={{ borderColor: 'rgba(255,170,220,.6)', background: 'rgba(16,8,32,.92)', boxShadow: '0 0 16px rgba(255,140,210,.3)' }} data-testid="challenge-hud">
@@ -860,13 +924,26 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
         </>
       )}
 
-      {phase === 'done' && <Done title={title} seconds={taken} onFly={onFly} onKeep={close} onAgain={again} />}
+      {phase === 'done' && <Done title={title} seconds={taken} onFly={onFly} onKeep={close} onAgain={story ? undefined : again} />}
+      {/* the story's first radio: the small 錬成陣 draws itself on the stop, then the take goes on */}
+      {circleTake && (
+        <div className="fixed inset-0 z-[340]" data-testid="booth-circle">
+          <RenseiCircle
+            auto
+            onDone={() => {
+              const t = circleTake;
+              setCircleTake(null);
+              onRecorded(t.blob, t.seconds);
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }
 
 /** 「放送できたよ」 and the three actions, in the Venus DJ's neon over its club */
-function Done({ title, seconds, onFly, onKeep, onAgain }: { title: string; seconds: number; onFly?: () => void; onKeep: () => void; onAgain: () => void }) {
+function Done({ title, seconds, onFly, onKeep, onAgain }: { title: string; seconds: number; onFly?: () => void; onKeep: () => void; onAgain?: () => void }) {
   const btn = (label: string, on: (() => void) | undefined, color: string, lit = false): ReactNode =>
     on && (
       <button type="button" onClick={on} className="h-11 min-w-[112px] rounded-full px-5 text-[14px] font-bold" style={neon(color, lit, 1.1)}>
@@ -1077,8 +1154,8 @@ function Spotlight({ selector, soft = false }: { selector: string; soft?: boolea
 }
 
 /** {bati}'s big instruction card (large type), placed away from what he points at */
-function GuideCard({ pic, tag, line, sub, actions, testId, step }: { pic: string | null; tag: string; line: string; sub?: string; actions?: ReactNode; testId: string; step?: RadioGuideStep }) {
-  const target = useRect(step ? (RADIO_GUIDE[step].point === 'onair' ? '[data-ctl="onair"]' : ctlSelector('play', 0)) : '[data-lit="1"]');
+function GuideCard({ pic, tag, line, sub, actions, testId, step, point }: { pic: string | null; tag: string; line: string; sub?: string; actions?: ReactNode; testId: string; step?: RadioGuideStep; point?: string }) {
+  const target = useRect(point ?? (step ? (RADIO_GUIDE[step].point === 'onair' ? '[data-ctl="onair"]' : ctlSelector('play', 0)) : '[data-lit="1"]'));
   const top = !!target && target.top + target.height / 2 > (typeof window === 'undefined' ? 400 : window.innerHeight) * 0.5;
   return (
     <div
