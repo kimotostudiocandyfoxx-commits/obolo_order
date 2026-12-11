@@ -73463,26 +73463,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the FRONT: chalkboard ahead, windows on frame LEFT, corridor wall and door on frame RIGHT, students seen from behind. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows with fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. TRUE SIDE PROFILE, camera at desk height, she moves from frame left to frame right past the heads of stunned students in the foreground: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) seen in strict side view (her RIGHT side toward camera: gatling arm and drill leg nearest the camera), walking across the front of the classroom toward the teacher's desk, gatling arm swaying, drill leg mid-step; students leaning away, eyes wide. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/s1-d24-calm2",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/s1-d24-calm2.jpg",
-        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows with fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. LOW DRAMATIC TWO-SHOT from beside the chalkboard: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) in the near foreground with her BACK to the camera (face not visible), facing the class; THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers) beside her calmly gesturing, talking; beyond them the whole class of ordinary students staring (Mikie appears only ONCE, in the foreground; no other woman in sunglasses), the windows' sun shafts across the room. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/p1-03-teacher",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -73744,25 +73724,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera looks at YUI across the table: she faces camera with the teal booth behind her, the windows on frame RIGHT. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. HIGH ANGLE MEDIUM-WIDE: YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks), FRIEND A (from her model sheet: cheerful girl with a short black bob, school uniform with knee-length skirt) and FRIEND B (from her model sheet: cool girl with long straight brown hair, school uniform with knee-length skirt) at a window table, each with a tall trendy pastel drink with a straw, phones on the table. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/s7-03-friendA-b",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/s7-03-friendA-b.jpg",
-        "design/mv-art/out/mikiemv/look/cs-friend-a.jpg",
-        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
-        "design/mv-art/out/mikiemv/look/loc-city.jpg",
-        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera looks from Yui's booth toward the seat opposite her: whoever sits there faces camera, the windows on frame LEFT, the counter and shelves behind her. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. CLOSE-UP: FRIEND A (from her model sheet: cheerful girl with a short black bob, school uniform with knee-length skirt) holding up a tall trendy pastel drink with a straw toward camera, bubbly, talking excitedly. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/p1-06-wince",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -73801,46 +73762,6 @@
         "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera looks at YUI across the table: she faces camera with the teal booth behind her, the windows on frame RIGHT. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. MEDIUM SHOT across the table: YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) forcing a bright smile, talking, holding the drink; the two friends' shoulders soft in the foreground. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-06-feed-f",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-06-feed-f.jpg",
-        "design/mv-art/out/mikiemv/look/cs-friend-b.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-friend-a.jpg",
-        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
-        "design/mv-art/out/mikiemv/look/loc-city.jpg",
-        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera looks at YUI across the table: she faces camera with the teal booth behind her, the windows on frame RIGHT. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. OVER THE PHONE: in the foreground FRIEND B (from her model sheet: cool girl with long straight brown hair, school uniform with knee-length skirt)'s hand holding out a phone (screen shows only a colourful hand-drawn picture, no text), talking; YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) and FRIEND A (from her model sheet: cheerful girl with a short black bob, school uniform with knee-length skirt) leaning in to look. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-06-friendA-laugh",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-06-friendA-laugh.jpg",
-        "design/mv-art/out/mikiemv/look/cs-friend-a.jpg",
-        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
-        "design/mv-art/out/mikiemv/look/loc-city.jpg",
-        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera looks from Yui's booth toward the seat opposite her: whoever sits there faces camera, the windows on frame LEFT, the counter and shelves behind her. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. MEDIUM CLOSE-UP: FRIEND A (from her model sheet: cheerful girl with a short black bob, school uniform with knee-length skirt) laughing with a hand over her mouth, a little mean, talking. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
       "id": "mikiemv/ac/raw/p1-06-yui-forced",
@@ -74073,26 +73994,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera is inside looking along the table toward the windows: the windows fill the background, YUI on the booth at frame LEFT, the seat opposite her at frame RIGHT. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. STRICT SIDE VIEW of the window table: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) sitting down in the seat opposite YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks), her gatling gauntlet resting on the table; Yui leaning back, wary; window light between them. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/s7-24-mikiefront",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/s7-24-mikiefront.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera looks from Yui's booth toward the seat opposite her: whoever sits there faces camera, the windows on frame LEFT, the counter and shelves behind her. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. OVER Yui's shoulder (blurred ponytail in the near foreground): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) sitting opposite, pushing the drink toward her with the curve of her chrome J-hook; strong backlight from the window puts Mikie's lower face in shadow; sunglasses glint. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/s7-27-soften",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -74110,26 +74011,6 @@
         "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera looks at YUI across the table: she faces camera with the teal booth behind her, the windows on frame RIGHT. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. CLOSE-UP: YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) thinking, then her face softening into an honest little smile, talking. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/s7-26-lenses",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/s7-26-lenses.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. EXTREME CLOSE-UP of MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful)'s round black sunglasses from the nose up only: in each dark lens a tiny reflection of Yui across the table. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
       "id": "mikiemv/ac/raw/c6-r01-ots-yui",
@@ -74189,26 +74070,6 @@
         "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera looks at YUI across the table: she faces camera with the teal booth behind her, the windows on frame RIGHT. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. CLOSE-UP: YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) hugging her sketchbook to her chest, talking shyly, eyes lowered, then lifting. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/c6-r04-low-drink",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/c6-r04-low-drink.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera is inside looking along the table toward the windows: the windows fill the background, YUI on the booth at frame LEFT, the seat opposite her at frame RIGHT. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. TABLE-LEVEL CAMERA: the pastel drink sharp in the foreground; beyond it MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) (left, sunglasses, profile) and YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) (right) soft. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
       "id": "mikiemv/ac/raw/c6-r09-mikie-med-side",
@@ -74366,26 +74227,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. CLOSE INSERT: Mikie's chrome J-hook laying a large plain SILVER ENVELOPE with a red wax seal (no writing) on top of the open sketchbook; the envelope gleams in the sun. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/c6-mikie-exit",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/c6-mikie-exit.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera looks across the cafe from the counter side toward the windows and Yui's booth: windows on frame RIGHT, entrance glass door at frame LEFT. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. WIDE from behind Yui's table: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) seen FROM BEHIND walking out through the glass door into the blazing low sun, gatling on her right side, hook on her left, drill leg; the door swinging; Yui small in the foreground. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/p1-06-mazu",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -74482,66 +74323,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). Lighting: night, deep blue room lit by a warm orange lamp, city lights outside. REFLECTION SHOT: the night window glass, in which MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful)'s face with round black sunglasses is faintly reflected over the city lights, lips closed, calm. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/p1-08-yui-desk",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-08-yui-desk.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/loc-yui-room.jpg",
-        "design/mv-art/out/mikiemv/look/prop-envelope.jpg",
-        "design/mv-art/out/mikiemv/look/loc-city.jpg",
-        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). Lighting: night, cozy bedroom lit by a warm orange lamp, city lights outside. MEDIUM SHOT: YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) (in a soft home cardigan) at her desk in her bedroom (from the location sheet), holding the silver envelope with the red wax seal in both hands, staring at it under the warm desk lamp. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-08-bed",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-08-bed.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/loc-souta-room.jpg",
-        "design/mv-art/out/mikiemv/look/prop-envelope.jpg",
-        "design/mv-art/out/mikiemv/look/loc-city.jpg",
-        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). Lighting: night, deep blue room lit by a warm orange lamp, city lights outside. HIGH ANGLE: SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers) lying on his bed in his blue night bedroom (from the location sheet), holding the silver envelope above his face, staring at it. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-08-yui-tv",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p1-08-yui-tv.jpg",
-        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
-        "design/mv-art/out/mikiemv/look/loc-yui-room.jpg",
-        "design/mv-art/out/mikiemv/look/prop-envelope.jpg",
-        "design/mv-art/out/mikiemv/look/loc-city.jpg",
-        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). Lighting: night, the room lit mostly by the flickering colourful glow of a TV. MEDIUM SHOT from beside the TV: YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) in her bedroom pointing a remote control, her face lit up by the screen; the silver envelope on the desk behind her. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/test2/s1-d08-sit-s1",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -74619,15 +74400,342 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets.  Scene notes for lighting, mood, costume and gear details only (if any wording about camera or layout disagrees with the storyboard frame, follow the storyboard frame): Lighting: bright midday, high white-gold sun through the windows, fresh green leaves outside reflecting soft green light, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows with fresh GREEN leaves outside (no cherry blossoms), midday sun slanting in as long light shafts with floating dust. VERY WIDE EYE-LEVEL SHOT across the whole classroom at lunch break: groups of students eating bento boxes and chatting at pushed-together desks, laughing, phones out; at the window side MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) sits eating alone with perfect posture, SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers) and YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) beside her. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/test2/s1-d08-sit-s2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/test2/s1-d08-sit-s1.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "The FIRST reference image is an approved production still whose SET LAYOUT and CHARACTER PLACEMENT are correct. Make a new, finished frame of the SAME moment: (1) keep the same set geography, the same people, where each sits or stands, which way each faces, and which side of the frame the windows, chalkboard, doors and other set pieces fall on for the chosen camera direction; (2) re-stage the CAMERA into a much bolder, jaw-dropping cinematic angle (wide lens, strong perspective, low or high angle, dynamic diagonal composition, deep foreground framing) as described below; (3) push the rendering much further toward the style reference frames: heavier, clearly visible oil/gouache brush strokes and canvas texture, simplified bold painted shapes, minimal line art, richer warm-cool colour, glowing volumetric light. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows with fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. DESK-LEVEL CAMERA: SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers) collapsing into his seat (one desk in from the windows, Yui's empty-looking window desk beside him), slumped, exhaling with relief, talking; classmates soft in the background. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/test2/s1-d21-doorway-s2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/test2/s1-d21-doorway-s1.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "The FIRST reference image is an approved production still whose SET LAYOUT and CHARACTER PLACEMENT are correct. Make a new, finished frame of the SAME moment: (1) keep the same set geography, the same people, where each sits or stands, which way each faces, and which side of the frame the windows, chalkboard, doors and other set pieces fall on for the chosen camera direction; (2) re-stage the CAMERA into a much bolder, jaw-dropping cinematic angle (wide lens, strong perspective, low or high angle, dynamic diagonal composition, deep foreground framing) as described below; (3) push the rendering much further toward the style reference frames: heavier, clearly visible oil/gouache brush strokes and canvas texture, simplified bold painted shapes, minimal line art, richer warm-cool colour, glowing volumetric light. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the CORRIDOR WALL (from the window side): corridor wall ahead, chalkboard/front and the door on frame LEFT, back wall on frame RIGHT, students seen in profile facing frame left. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows with fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. HERO ENTRANCE, WIDE, camera at waist height in the classroom: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) standing in the open doorway in full figure, backlit by a blaze of white-gold light, long shadow stretching across the floor toward the camera, light shafts and dust; students' heads in the soft foreground. Iconic. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/test2/p1-03-three-s2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/test2/p1-03-three-s1.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "The FIRST reference image is an approved production still whose SET LAYOUT and CHARACTER PLACEMENT are correct. Make a new, finished frame of the SAME moment: (1) keep the same set geography, the same people, where each sits or stands, which way each faces, and which side of the frame the windows, chalkboard, doors and other set pieces fall on for the chosen camera direction; (2) re-stage the CAMERA into a much bolder, jaw-dropping cinematic angle (wide lens, strong perspective, low or high angle, dynamic diagonal composition, deep foreground framing) as described below; (3) push the rendering much further toward the style reference frames: heavier, clearly visible oil/gouache brush strokes and canvas texture, simplified bold painted shapes, minimal line art, richer warm-cool colour, glowing volumetric light. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows with fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. DRAMATIC LOW FRONTAL WIDE, desk height, symmetrical, from the front of the class: three desks jammed shoulder to shoulder: SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers) (frame left) and YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) (frame right, window side) squeezed rigid and pale, sneaking glances, and in the middle MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) sitting perfectly calm and upright, gatling arm resting on the desk; a warm reddish tint, sun shafts. A funny tableau. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/test2/p1-04-pan-s2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/test2/p1-04-pan-s1.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "The FIRST reference image is an approved production still whose SET LAYOUT and CHARACTER PLACEMENT are correct. Make a new, finished frame of the SAME moment: (1) keep the same set geography, the same people, where each sits or stands, which way each faces, and which side of the frame the windows, chalkboard, doors and other set pieces fall on for the chosen camera direction; (2) re-stage the CAMERA into a much bolder, jaw-dropping cinematic angle (wide lens, strong perspective, low or high angle, dynamic diagonal composition, deep foreground framing) as described below; (3) push the rendering much further toward the style reference frames: heavier, clearly visible oil/gouache brush strokes and canvas texture, simplified bold painted shapes, minimal line art, richer warm-cool colour, glowing volumetric light. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. Lighting: bright midday, high white-gold sun through the windows, fresh green leaves outside reflecting soft green light, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows with fresh GREEN leaves outside (no cherry blossoms), midday sun slanting in as long light shafts with floating dust. VERY WIDE EYE-LEVEL SHOT across the whole classroom at lunch break: groups of students eating bento boxes and chatting at pushed-together desks, laughing, phones out; at the window side MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) sits eating alone with perfect posture, SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers) and YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) beside her. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/s7-03-friendA-b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/s7-03-friendA-b.jpg",
+        "design/mv-art/out/mikiemv/look/cs-friend-a.jpg",
+        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera looks from Yui's booth toward the seat opposite her: whoever sits there faces camera, the windows on frame LEFT, the counter and shelves behind her. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. CLOSE-UP: FRIEND A (from her model sheet: cheerful girl with a short black bob, school uniform with knee-length skirt), sitting on a wooden CHAIR across the table from Yui (NOT on the teal booth; behind her the counter and bottle shelves), holding up a tall trendy pastel drink with a straw toward camera, bubbly, talking excitedly. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-06-feed-f",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-06-feed-f.jpg",
+        "design/mv-art/out/mikiemv/look/cs-friend-b.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-friend-a.jpg",
+        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera looks at YUI across the table: she faces camera with the teal booth behind her, the windows on frame RIGHT. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. OVER THE PHONE: in the foreground FRIEND B (from her model sheet: cool girl with long straight brown hair, school uniform with knee-length skirt)'s hand holding out a phone (screen shows only a colourful hand-drawn picture, no text), talking; YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) alone on her teal booth and FRIEND A (from her model sheet: cheerful girl with a short black bob, school uniform with knee-length skirt) on a wooden chair across the table, both leaning in to look (the two friends sit on chairs opposite Yui). MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-06-friendA-laugh",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-06-friendA-laugh.jpg",
+        "design/mv-art/out/mikiemv/look/cs-friend-a.jpg",
+        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera looks from Yui's booth toward the seat opposite her: whoever sits there faces camera, the windows on frame LEFT, the counter and shelves behind her. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. MEDIUM CLOSE-UP: FRIEND A (from her model sheet: cheerful girl with a short black bob, school uniform with knee-length skirt), sitting on a wooden CHAIR across from Yui (NOT on the booth; counter and shelves behind her), laughing with a hand over her mouth, a little mean, talking. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/s7-24-mikiefront",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/s7-24-mikiefront.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera looks from Yui's booth toward the seat opposite her: whoever sits there faces camera, the windows on frame LEFT, the counter and shelves behind her. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. OVER Yui's shoulder (blurred ponytail and shoulder in the near foreground, covering the lower half of Mikie's face so her mouth is NOT visible): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) sitting opposite on a wooden CHAIR (no booth behind her; the counter and shelves behind her), pushing the drink toward her with the curve of her chrome J-hook; strong backlight from the window puts Mikie's lower face in shadow; sunglasses glint. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/s7-26-lenses",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/s7-26-lenses.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. EXTREME CLOSE-UP of MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful)'s round black sunglasses, the frame cropped from the tip of her nose up to her eyebrows (her mouth and chin are OUT of frame): in each dark lens a tiny reflection of Yui across the table. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/c6-r04-low-drink",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/c6-r04-low-drink.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera is inside looking along the table toward the windows: the windows fill the background, YUI on the booth at frame LEFT, the seat opposite her at frame RIGHT. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. TABLE-LEVEL CAMERA: the pastel drink sharp in the foreground; beyond it YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) on her teal booth at frame LEFT and MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) on a wooden chair at frame RIGHT (sunglasses, profile), both soft. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/c6-mikie-exit",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/c6-mikie-exit.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/loc-cafe.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CAFE GEOGRAPHY (must be correct): Yui's table is by the tall street windows. YUI sits on a high-backed TEAL velvet booth bench with her back against it; the big street WINDOWS run along her LEFT side; across the room behind the other chairs is the wooden counter with bottle shelves, an espresso machine and hanging pendant lamps. Directly behind Yui's booth, back to back, is the next booth where MIKIE first sits facing the other way. Later Mikie sits on a wooden chair ACROSS the table from Yui. The friends sit on wooden chairs across from Yui. Low late-afternoon sun streams in through the windows. Camera looks across the cafe from the counter side toward the windows and Yui's booth: windows on frame RIGHT, entrance glass door at frame LEFT. Lighting: after school, late afternoon, low amber-gold western sun pouring through big cafe windows, long warm light shafts, soft dust. Setting: a cozy modern cafe (from the cafe location sheet): wooden tables, teal velvet booths with high backs, hanging plants, big windows. WIDE from behind Yui's table: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) seen FROM BEHIND (so her gatling is on frame RIGHT, hook on frame LEFT) walking out through the glass door into the blazing low sun, gatling on her right side, hook on her left, drill leg; the door swinging; Yui small in the foreground. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-08-yui-desk",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-08-yui-desk.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/loc-yui-room.jpg",
+        "design/mv-art/out/mikiemv/look/prop-envelope.jpg",
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). Lighting: night, cozy bedroom lit by a warm orange lamp, city lights outside. MEDIUM SHOT: YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) (in a soft home cardigan) at her desk in her bedroom (from the location sheet), holding the silver envelope with the red wax seal in both hands, staring at it under the warm desk lamp. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-08-bed",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-08-bed.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/loc-souta-room.jpg",
+        "design/mv-art/out/mikiemv/look/prop-envelope.jpg",
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). Lighting: night, deep blue room lit by a warm orange lamp, city lights outside. HIGH ANGLE: SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers) lying on his bed in his blue night bedroom (from the location sheet), holding the silver envelope above his face, staring at it. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-08-yui-tv",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-08-yui-tv.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/loc-yui-room.jpg",
+        "design/mv-art/out/mikiemv/look/prop-envelope.jpg",
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). Lighting: night, the room lit mostly by the flickering colourful glow of a TV. MEDIUM SHOT from beside the TV: YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) in her bedroom pointing a remote control, her face lit up by the screen; the silver envelope on the desk behind her. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/s1-d24-calm2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/s1-d24-calm2.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong perspective, bold angle, depth and foreground framing). CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows with fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. LOW DRAMATIC TWO-SHOT from beside the chalkboard: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) in the near foreground with her BACK to the camera (face not visible), facing the class; seen from behind, her GATLING forearm is on frame RIGHT and her chrome hook on frame LEFT, the drill leg on frame RIGHT; THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers) beside her calmly gesturing, talking; beyond them the whole class of ordinary students staring (Mikie appears only ONCE, in the foreground; no other woman in sunglasses), the windows' sun shafts across the room. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     }
   ],
   "redo": [
-    "mikiemv/ac/test2/s1-d21-doorway-s1"
+    "mikiemv/ac/test2/s1-d08-sit-s2",
+    "mikiemv/ac/test2/s1-d21-doorway-s2",
+    "mikiemv/ac/test2/p1-03-three-s2",
+    "mikiemv/ac/test2/p1-04-pan-s2",
+    "mikiemv/ac/raw/s7-03-friendA-b",
+    "mikiemv/ac/raw/p1-06-feed-f",
+    "mikiemv/ac/raw/p1-06-friendA-laugh",
+    "mikiemv/ac/raw/s7-24-mikiefront",
+    "mikiemv/ac/raw/s7-26-lenses",
+    "mikiemv/ac/raw/c6-r04-low-drink",
+    "mikiemv/ac/raw/c6-mikie-exit",
+    "mikiemv/ac/raw/p1-08-yui-desk",
+    "mikiemv/ac/raw/p1-08-bed",
+    "mikiemv/ac/raw/p1-08-yui-tv",
+    "mikiemv/ac/raw/s1-d24-calm2"
   ],
   "only": [
-    "mikiemv/ac/test2/s1-d08-sit-s1",
-    "mikiemv/ac/test2/s1-d21-doorway-s1",
-    "mikiemv/ac/test2/p1-03-three-s1",
-    "mikiemv/ac/test2/p1-04-pan-s1"
+    "mikiemv/ac/test2/s1-d08-sit-s2",
+    "mikiemv/ac/test2/s1-d21-doorway-s2",
+    "mikiemv/ac/test2/p1-03-three-s2",
+    "mikiemv/ac/test2/p1-04-pan-s2",
+    "mikiemv/ac/raw/s7-03-friendA-b",
+    "mikiemv/ac/raw/p1-06-feed-f",
+    "mikiemv/ac/raw/p1-06-friendA-laugh",
+    "mikiemv/ac/raw/s7-24-mikiefront",
+    "mikiemv/ac/raw/s7-26-lenses",
+    "mikiemv/ac/raw/c6-r04-low-drink",
+    "mikiemv/ac/raw/c6-mikie-exit",
+    "mikiemv/ac/raw/p1-08-yui-desk",
+    "mikiemv/ac/raw/p1-08-bed",
+    "mikiemv/ac/raw/p1-08-yui-tv",
+    "mikiemv/ac/raw/s1-d24-calm2"
   ]
 }
