@@ -246,6 +246,17 @@ export function StillMouth({ url, talking, level, className }: { url: string; ta
   return <img src={url} alt="" className={className} style={{ opacity: open ? 1 : 0 }} aria-hidden />;
 }
 
+/**
+ * client 2026-12-11 (アニメ映画のように): the one speaking, bust-up on the stage (not the cinema) — large, chest up, the face
+ * near the upper third, as the film's talk frames them (components/story/StoryFilm.tsx); a small round one (sushi, OBOLON)
+ * keeps its own cap. Was capped per character (0.72× for the takoyaki pair: the speaker barely grew).
+ */
+function filmZoom(spec: CharSpec): number {
+  const fill = 62 / (spec.height * Math.max(0.35, 1 - spec.face * 1.6));
+  if ((spec.bustMax ?? 0) >= 1.3) return Math.min(spec.bustMax!, fill);
+  return Math.min(2.4, Math.max(1.45, fill));
+}
+
 /** client 2026-12-02: how much bigger the one speaking is when two stand together (the camera pushes in on them too) */
 const TOGETHER_SPEAKER_SCALE = 1.35;
 
@@ -320,7 +331,7 @@ export function Cast({
         className="pointer-events-none absolute inset-0 z-[3] transition-opacity duration-300"
         // (cinema: much softer and darker — a figure painted in the still or the motion behind becomes a blur of colour,
         // never a second copy of the one in close-up: the two KIMORINs of D03-S004c, review of M-R251)
-        style={clearBack ? { opacity: bust ? 1 : 0, background: 'linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.45))' } : homeBack ? { opacity: bust ? 1 : 0, backdropFilter: HOME_BACK, WebkitBackdropFilter: HOME_BACK, background: 'linear-gradient(180deg, transparent 55%, rgba(0,0,0,0.5))' } : { opacity: bust ? 1 : 0, backdropFilter: cinema ? CINE_BACK : 'blur(7px) brightness(0.55)', WebkitBackdropFilter: cinema ? CINE_BACK : 'blur(7px) brightness(0.55)', background: `radial-gradient(ellipse at 50% 38%, ${tint}55 0%, transparent 62%), linear-gradient(180deg, transparent 55%, rgba(0,0,0,0.55))` }}
+        style={clearBack ? { opacity: bust ? 1 : 0, background: 'linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.45))' } : homeBack ? { opacity: bust ? 1 : 0, backdropFilter: HOME_BACK, WebkitBackdropFilter: HOME_BACK, background: 'linear-gradient(180deg, transparent 55%, rgba(0,0,0,0.5))' } : { opacity: bust ? 1 : 0, backdropFilter: cinema ? CINE_BACK : 'blur(6px) brightness(0.72)', WebkitBackdropFilter: cinema ? CINE_BACK : 'blur(6px) brightness(0.72)', background: `radial-gradient(ellipse at 50% 38%, ${tint}55 0%, transparent 62%), linear-gradient(180deg, transparent 55%, rgba(0,0,0,0.55))` }}
         aria-hidden
       />
       {names.map((name, k) => {
@@ -430,7 +441,8 @@ function Character({ name, url: standing, posed: inPose, lit, bust, hidden, talk
   // cinema (days 1–2): much closer — the face nearly fills the width where the picture allows — and the face set at
   // MOTION.cinema.faceAt % from the top (its place on screen, worked out from where it stands)
   const own = name.startsWith('@') && name !== '@egg';
-  const zoom = bust ? (cinema ? (close ? 1 : Math.min(spec.bustMax ? spec.bustMax * C.smallBoost : own ? 1.3 : C.zoom, C.zoom)) * (shot === 'punch' ? C.punch.zoom : 1) : Math.min(spec.bustMax ?? 1.75, 62 / (spec.height * Math.max(0.35, 1 - spec.face * 1.6)))) : 1;
+  // tall figures held small in the cinema (takoyaki pair, 2026-12-03 「でかすぎる」): a waist-up bust now, face kept low
+  const zoom = bust ? (cinema ? (close ? 1 : spec.bustMax && spec.bustMax < 1.3 ? Math.min(1.75, filmZoom(spec)) : Math.min(spec.bustMax ? spec.bustMax * C.smallBoost : own ? 1.3 : C.zoom, C.zoom)) * (shot === 'punch' ? C.punch.zoom : 1) : filmZoom(spec)) : 1;
   const faceY = 100 - spec.bottom - spec.height * (1 - spec.face);
   const lift = bust ? (cinema ? `${(((spec.bustFaceAt ?? C.faceAt) - faceY) / spec.height) * 100}%` : `${-12 - (spec.face - 0.2) * 40}%`) : '0';
   // each time this one takes the floor in cinema: the camera pushes onto them (from the side they stood on)
