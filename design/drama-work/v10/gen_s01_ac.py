@@ -108,7 +108,7 @@ CUTS = {
  's1-d23-walk': (MORN + CLS + "TRUE SIDE PROFILE, camera at desk height, she moves from frame left to frame right past the heads of stunned students in the foreground: " + MI + " seen in strict side view (her RIGHT side toward camera: gatling arm and drill leg nearest the camera), walking across the front of the classroom "
                  "toward the teacher's desk, gatling arm swaying, drill leg mid-step; students leaning away, eyes wide.",
                  [C('mikie'), C('classmates'), LO('classroom')]),
- 's1-d24-calm2': (MORN + CLS + "LOW DRAMATIC TWO-SHOT from beside the chalkboard: " + MI + " in the near foreground with her BACK to the camera (face not visible), facing the class; " + TE + " beside her calmly gesturing, talking; beyond them the whole class staring, "
+ 's1-d24-calm2': (MORN + CLS + "LOW DRAMATIC TWO-SHOT from beside the chalkboard: " + MI + " in the near foreground with her BACK to the camera (face not visible), facing the class; " + TE + " beside her calmly gesturing, talking; beyond them the whole class of ordinary students staring (Mikie appears only ONCE, in the foreground; no other woman in sunglasses), "
                   "the windows' sun shafts across the room.", [C('teacher'), C('mikie'), LO('classroom')]),
  's1-d25-glasses-b': (MORN + CLS + "EXTREME CLOSE-UP of " + MI + "'s face from the nose up only, frontal: the round black sunglasses fill the frame; in each "
                       "dark lens a tiny reflection of the whole classroom of open-mouthed students; dignified calm; window light rim on her hair.",

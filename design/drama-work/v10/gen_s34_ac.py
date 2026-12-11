@@ -15,7 +15,7 @@ CUTS = {
                  " (frame left) and " + YU + " (frame right, window side) squeezed rigid and pale, sneaking glances, and in the middle " + MI + " sitting perfectly "
                  "calm and upright, gatling arm resting on the desk; a warm reddish tint, sun shafts. A funny tableau.",
                  [C('souta'), C('mikie'), C('yui'), LO('classroom')]),
- 'p1-03-sm-bust': (MORN + CLS + "TIGHT TWO-SHOT from Souta's corridor side, backlit by the windows: " + SO + " in profile in the foreground staring stiffly ahead, sweating, and right next "
+ 'p1-03-sm-bust': (MORN + CLS + "TIGHT TWO-SHOT from Souta's corridor side, backlit by the windows: " + SO + " in profile NEAREST the camera, large in the foreground (he sits on the corridor side of her) staring stiffly ahead, sweating, and right next "
                    "to him, close behind, " + MI + "'s calm profile with the round black sunglasses.", [C('souta'), C('mikie'), LO('classroom')]),
  'p1-03-my-bust': (MORN + CLS + "TIGHT TWO-SHOT from the window side: " + YU + " in the foreground, eyes sliding sideways, frozen, and the back of " + MI +
                    "'s wavy black head and gatling shoulder right next to her.", [C('yui'), C('mikie'), LO('classroom')]),
