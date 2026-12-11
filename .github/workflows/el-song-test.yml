@@ -1,0 +1,38 @@
+name: ElevenLabs 20s song test
+
+# Story side (client 2026-12-11, M-R494): can a 20-second Eleven Music song go from a whisper to a shout?
+# Makes a few short songs into out/ and uploads them as one artifact. Prints only status and seconds — never a key.
+# About $0.05 a song (Eleven Music $0.15 a minute). Runs on push of its own files or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/el-song-test.yml', 'scripts/el-song-test/run.mjs']
+
+concurrency:
+  group: el-song-test-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  songs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/el-song-test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Make the songs
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: node scripts/el-song-test/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: el-song-test
+          path: out/
+          retention-days: 14
