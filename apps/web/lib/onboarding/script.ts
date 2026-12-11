@@ -29,7 +29,7 @@ export type Speaker =
   | 'ハットG'
   | 'ボスG'
   | 'バティ'
-  /** H1 (半月編): {bati2}, the second partner (its name, its egg's tone — shared/halfMoon bati2Line) */
+  /** 半月編 (P06): the second companion {bati2} — the script's speaker 「{bati2}」; its name plate is its own name */
   | 'バティ2'
   | 'うんちピンポンくん'
   | 'コロリン'
@@ -550,10 +550,8 @@ export interface TimedCaption {
 
 export interface StoryVars {
   name: string;
-  /** H1 (半月編): {bati2}'s name, picture and tone (its egg), and the animal it was born of ({animal}) */
-  bati2?: string;
+  /** H1 (半月編): {bati2}'s picture, and the animal it was born of ({animal}) — its name and tone: bati2 / bati2Tone below */
   bati2Image?: string;
-  bati2Tone?: 'winter' | 'summer';
   animal?: string;
   /** The inviter's own words on the invitation ({inviter_message}); empty = not shown. */
   inviterMessage?: string;
@@ -599,6 +597,9 @@ export interface StoryVars {
   batiFood?: string;
   /** M-R215/M-R216: how this {bati} talks ({bati} lines are said in its manner; the script's words are the 元気な子's) */
   batiSpeech?: import('./batiLine').BatiLineVoice;
+  /** 半月編 (P06): the second companion's name ({bati2}) and its egg (winter / summer: its manner, shared bati2Line) */
+  bati2?: string;
+  bati2Tone?: import('@obolo/shared').Bati2Tone;
   /** M-R217: the newborn {bati}'s card */
   batiCard?: import('@obolo/shared').BatiCard;
   look?: string;
