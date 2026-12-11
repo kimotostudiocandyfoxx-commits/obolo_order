@@ -261,7 +261,16 @@ export function WorkCard({
           </div>
         )}
         {!showMaking && shown.video && <video src={shown.video} poster={shown.poster ?? undefined} controls playsInline className="w-full rounded-xl bg-black" />}
-        {!showMaking && !shown.video && shown.reel && <ReelPlayer reel={shown.reel} title={shown.title?.replace(/（MV）$/, '')} />}
+        {!showMaking && !shown.video && shown.cuts && shown.reel && (
+          // M-D001: the アート魔法's cuts, all shown as they are (the ムービー魔法 moves them next)
+          <div className="grid grid-cols-3 gap-1.5" data-testid="mv-cuts">
+            {shown.reel.order.map((k, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={i} src={shown.reel!.scenes[k]?.url} alt="" className="aspect-[9/16] w-full rounded-lg object-cover ring-1 ring-amber-200/25" />
+            ))}
+          </div>
+        )}
+        {!showMaking && !shown.video && !shown.cuts && shown.reel && <ReelPlayer reel={shown.reel} title={shown.title?.replace(/（MV）$/, '')} />}
         {!showMaking && aiming && aim === 'frame' && <Frames w={shown} target={target} onTarget={setTarget} />}
         {!showMaking && sound && w.kind === 'song' && <Wave w={shown} aiming={aiming && aim === 'range'} target={target} onTarget={setTarget} />}
         {!showMaking && w.kind === 'song' && w.voice && w.voice.versions.length > 1 && <VoiceToggle using={w.voice.using} busy={busy} onVoice={onVoice} />}

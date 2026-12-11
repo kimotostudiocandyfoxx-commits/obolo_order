@@ -65,6 +65,13 @@ jobs:
         run: |
           export SEEDREAM_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          # the AC style test (client 2026-12-11): the style references are read from the story branch at run time only,
+          # never committed here (design/style-ac-art-queue.json refers to /tmp/acrefs)
+          case "${ONE_QUEUE:-}" in design/style-ac*) STYLE_AC=1 ;; esac
+          if [ -n "${STYLE_AC:-}" ]; then
+            mkdir -p /tmp/acrefs && git fetch -q --depth=1 origin claude/hopeful-pascal-udqkh2
+            for f in ac1-entrance ac2-reveal; do git show "FETCH_HEAD:design/mv-art/out/mikiemv/look/$f.jpg" > "/tmp/acrefs/$f.jpg"; done
+          fi
           # one queue asked for by hand: paint it and nothing else
           if [ -n "${ONE_QUEUE:-}" ]; then
             case "$ONE_QUEUE" in design/*-queue.json) ;; *) echo "queue must be design/<name>-queue.json"; exit 1 ;; esac
@@ -93,6 +100,8 @@ jobs:
           git config user.email "ui-art@users.noreply.github.com"
           [ -d design/cast ] && git add -f design/cast design/cast-art-queue.json
           [ -n "${ONE_QUEUE:-}" ] && [ -f "$ONE_QUEUE" ] && git add -f "$ONE_QUEUE"
+          [ -d design/style-ac-test ] && git add -f design/style-ac-test
+          [ -d design/style-ac ] && git add -f design/style-ac
           # the colour orbs of the look-making (design/orb-art-queue.json, client 2026-12-01)
           if [ -d apps/web/public/look/gacha/orbs ]; then git add -f apps/web/public/look/gacha/orbs; fi
           git add -f apps/web/public/dj/art apps/web/public/onboarding/s apps/web/public/atelier/raw apps/web/public/ui/parts/raw design/ui-parts-queue.json design/ui-art-queue.json design/story-art-queue.json design/atelier-art-queue.json art/review design/review-art-queue.json design/messenger-art-queue.json design/plaza-art-queue.json design/ui1-art-queue.json

@@ -1,5 +1,6 @@
 'use client';
 
+import { MicMark } from '@/components/dachi/ChatDock';
 import { useEffect, useRef, useState } from 'react';
 import { HALL_ROWS, MOON_ZONES, MOON_ZONES_EYE, strollSlots } from '@/lib/talk/zones';
 import { placeLabels, type LabelFig, type LabelSpot, type Rect } from '@/lib/talk/labels';
@@ -237,7 +238,7 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
         const t = threads.find((x) => x.id === peek);
         if (!t) return null;
         const p = rows[peek]?.preview;
-        const line = !p ? 'まだ、話していない' : p.kind === 'voice' ? `🎤 ${p.text}` : p.kind === 'work' ? `✦ ${p.text}` : p.text;
+        const line = !p ? 'まだ、話していない' : p.kind === 'voice' ? p.text : p.kind === 'work' ? `✦ ${p.text}` : p.text;
         return (
           <div className="absolute inset-0 z-[42] flex items-end justify-center bg-[rgba(5,7,24,.45)] p-3 pb-[calc(16px+env(safe-area-inset-bottom))]" onClick={() => setPeek(null)} data-testid="dachi-peek">
             <div onClick={(e) => e.stopPropagation()} className="relative w-full max-w-sm overflow-hidden rounded-[26px] border border-[rgba(240,215,150,.35)] bg-[linear-gradient(180deg,rgba(28,34,82,.94),rgba(12,15,44,.96))] p-4 shadow-[0_0_40px_rgba(160,180,255,.25)] backdrop-blur-xl" style={{ animation: 'bluena-in .25s ease-out both' }}>
@@ -253,6 +254,7 @@ export function DachiTab({ threads, open, onOpen, onBack, banner, renderThread, 
                   <p className="mt-0.5 text-[11.5px] text-amber-100/70">{whenShort(rows[peek]?.lastAt ?? t.lastAt ?? null)}</p>
                   <p className={`mt-1.5 line-clamp-3 text-[15px] leading-snug ${t.unread ? 'font-bold text-[#f4f1ff]' : 'text-[#dfe4ff]/80'}`}>
                     {p?.fromMe ? 'あなた：' : ''}
+                    {p?.kind === 'voice' && <MicMark className="mr-1" />}
                     {line}
                   </p>
                 </div>

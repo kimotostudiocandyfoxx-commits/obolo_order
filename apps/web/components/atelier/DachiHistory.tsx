@@ -1,5 +1,6 @@
 'use client';
 
+import { MicMark } from '@/components/dachi/ChatDock';
 import type { DachiGroupView, DachiHistoryRow } from '@obolo/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getApi } from '@/lib/api';
@@ -64,7 +65,7 @@ export function whenShort(iso: string | null, now = new Date()): string {
 }
 
 /** one row of the scroll: a ダチ's talk or a group's */
-type Row = { id: string; name: string; lastAt: string | null; unread: boolean; line: string; fromMe: boolean; who?: string; face?: string; group?: DachiGroupView };
+type Row = { id: string; name: string; lastAt: string | null; unread: boolean; line: string; voice?: boolean; fromMe: boolean; who?: string; face?: string; group?: DachiGroupView };
 
 const readPins = (): string[] => {
   try {
@@ -118,7 +119,7 @@ export function DachiHistory({ onClose, onOpen, groups = [] }: { onClose: () => 
   const all: Row[] = useMemo(() => {
     const people: Row[] = (rows ?? []).map((t) => {
       const p = t.preview;
-      return { id: t.id, name: t.name, lastAt: t.lastAt, unread: t.unread, line: !p ? 'まだ、話していない' : p.kind === 'voice' ? `🎤 ${p.text}` : p.kind === 'work' ? `✦ ${p.text}` : p.text, fromMe: !!p?.fromMe, face: t.pic ?? CHARACTER_AVATAR[t.kind] ?? t.talk?.stand ?? undefined };
+      return { id: t.id, name: t.name, lastAt: t.lastAt, unread: t.unread, voice: p?.kind === 'voice', line: !p ? 'まだ、話していない' : p.kind === 'voice' ? p.text : p.kind === 'work' ? `✦ ${p.text}` : p.text, fromMe: !!p?.fromMe, face: t.pic ?? CHARACTER_AVATAR[t.kind] ?? t.talk?.stand ?? undefined };
     });
     const gs: Row[] = groups.map((g) => ({ id: groupThreadId(g.id), name: g.name, lastAt: g.lastAt, unread: g.unread > 0, line: g.preview?.text || 'まだ、話していない', fromMe: !!g.preview?.fromMe, who: g.preview && !g.preview.fromMe ? g.preview.who : undefined, group: g }));
     return [...people, ...gs].sort((a, b) => (b.lastAt ?? '').localeCompare(a.lastAt ?? ''));
@@ -177,6 +178,7 @@ export function DachiHistory({ onClose, onOpen, groups = [] }: { onClose: () => 
           {/* the ink line */}
           <span className={`min-w-0 flex-1 truncate text-[13.5px] ${t.unread ? 'font-bold text-[#f4f1ff]' : 'text-[#c9cdf0]/60'}`}>
             {t.fromMe ? 'あなた：' : t.who ? `${t.who}：` : ''}
+            {t.voice && <MicMark className="mr-1" />}
             {t.line}
           </span>
           {t.unread && <MoonLetter size={20} label="新しい便り" />}

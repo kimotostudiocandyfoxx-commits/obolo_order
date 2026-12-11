@@ -1,0 +1,369 @@
+{
+ "note": "依頼主 2026-12-11：AC 画風のミニキャラの頭身くらべ（2.5/3/3.5/4頭身）。人は架空の人だけ。画風の手本は design/style-ac/refs の人の入らない2枚。",
+ "dir": "../../../design/style-ac/proportions",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 330,
+ "expectYen": 8,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "kimorin-25",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/talk/kimorin/stand-talk.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. KIMORIN: a small white fox-like creature in a deep red hooded robe with white-and-blue fox ears on the hood, a white mask-like face with a blue three-petal mark on the forehead and blue spiral marks on the cheeks, ROUND BLACK SUNGLASSES (small round lenses, NOT goggles), a blue gem brooch with blue tassels, ornate embroidered robe trim, a ruff of black and white feathers behind. Nothing on top of the head except the hood and ears. Proportions: super-deformed mini character exactly 2.5 heads tall (huge head, tiny body). Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "kimorin-30",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/talk/kimorin/stand-talk.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. KIMORIN: a small white fox-like creature in a deep red hooded robe with white-and-blue fox ears on the hood, a white mask-like face with a blue three-petal mark on the forehead and blue spiral marks on the cheeks, ROUND BLACK SUNGLASSES (small round lenses, NOT goggles), a blue gem brooch with blue tassels, ornate embroidered robe trim, a ruff of black and white feathers behind. Nothing on top of the head except the hood and ears. Proportions: cute mini character exactly 3 heads tall. Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "kimorin-35",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/talk/kimorin/stand-talk.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. KIMORIN: a small white fox-like creature in a deep red hooded robe with white-and-blue fox ears on the hood, a white mask-like face with a blue three-petal mark on the forehead and blue spiral marks on the cheeks, ROUND BLACK SUNGLASSES (small round lenses, NOT goggles), a blue gem brooch with blue tassels, ornate embroidered robe trim, a ruff of black and white feathers behind. Nothing on top of the head except the hood and ears. Proportions: mini character exactly 3.5 heads tall, slightly more grown-up proportions. Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "kimorin-40",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/talk/kimorin/stand-talk.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. KIMORIN: a small white fox-like creature in a deep red hooded robe with white-and-blue fox ears on the hood, a white mask-like face with a blue three-petal mark on the forehead and blue spiral marks on the cheeks, ROUND BLACK SUNGLASSES (small round lenses, NOT goggles), a blue gem brooch with blue tassels, ornate embroidered robe trim, a ruff of black and white feathers behind. Nothing on top of the head except the hood and ears. Proportions: mini character exactly 4 heads tall, the most grown-up mini proportions with longer limbs. Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "member-25",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/look/gacha/demo/earth-gamer.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. a fictional teenage boy (synthetic person, not anyone real): messy black hair, red headphones, red hoodie, grey cape scarf, dark trousers, holding a game controller, cheeky grin. Proportions: super-deformed mini character exactly 2.5 heads tall (huge head, tiny body). Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "member-30",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/look/gacha/demo/earth-gamer.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. a fictional teenage boy (synthetic person, not anyone real): messy black hair, red headphones, red hoodie, grey cape scarf, dark trousers, holding a game controller, cheeky grin. Proportions: cute mini character exactly 3 heads tall. Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "member-35",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/look/gacha/demo/earth-gamer.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. a fictional teenage boy (synthetic person, not anyone real): messy black hair, red headphones, red hoodie, grey cape scarf, dark trousers, holding a game controller, cheeky grin. Proportions: mini character exactly 3.5 heads tall, slightly more grown-up proportions. Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "member-40",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/look/gacha/demo/earth-gamer.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. a fictional teenage boy (synthetic person, not anyone real): messy black hair, red headphones, red hoodie, grey cape scarf, dark trousers, holding a game controller, cheeky grin. Proportions: mini character exactly 4 heads tall, the most grown-up mini proportions with longer limbs. Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "kaiser-25",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/sample/mini-kaiser.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. 大根カイザー: a living white daikon radish character with green leafy hair, glowing yellow eyes, sharp-toothed grin, wearing a white rock-star coat with gold chains, black waistcoat and red tie, holding a microphone. Proportions: super-deformed mini character exactly 2.5 heads tall (huge head, tiny body). Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "kaiser-30",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/sample/mini-kaiser.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. 大根カイザー: a living white daikon radish character with green leafy hair, glowing yellow eyes, sharp-toothed grin, wearing a white rock-star coat with gold chains, black waistcoat and red tie, holding a microphone. Proportions: cute mini character exactly 3 heads tall. Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "kaiser-35",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/sample/mini-kaiser.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. 大根カイザー: a living white daikon radish character with green leafy hair, glowing yellow eyes, sharp-toothed grin, wearing a white rock-star coat with gold chains, black waistcoat and red tie, holding a microphone. Proportions: mini character exactly 3.5 heads tall, slightly more grown-up proportions. Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "kaiser-40",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/sample/mini-kaiser.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. 大根カイザー: a living white daikon radish character with green leafy hair, glowing yellow eyes, sharp-toothed grin, wearing a white rock-star coat with gold chains, black waistcoat and red tie, holding a microphone. Proportions: mini character exactly 4 heads tall, the most grown-up mini proportions with longer limbs. Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "sapon-25",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/sample/mini-sapon.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. サーぽん: a living salmon-sushi block character, orange salmon slab body with white fat stripes, big sparkling eyes, pink cheeks, small orange arms and legs, holding a microphone. Its body IS the salmon block (head and body are one block); proportions mean the length of its little legs and arms versus the block. Proportions: super-deformed mini character exactly 2.5 heads tall (huge head, tiny body). Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "sapon-30",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/sample/mini-sapon.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. サーぽん: a living salmon-sushi block character, orange salmon slab body with white fat stripes, big sparkling eyes, pink cheeks, small orange arms and legs, holding a microphone. Its body IS the salmon block (head and body are one block); proportions mean the length of its little legs and arms versus the block. Proportions: cute mini character exactly 3 heads tall. Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "sapon-35",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/sample/mini-sapon.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. サーぽん: a living salmon-sushi block character, orange salmon slab body with white fat stripes, big sparkling eyes, pink cheeks, small orange arms and legs, holding a microphone. Its body IS the salmon block (head and body are one block); proportions mean the length of its little legs and arms versus the block. Proportions: mini character exactly 3.5 heads tall, slightly more grown-up proportions. Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "sapon-40",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/sample/mini-sapon.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. サーぽん: a living salmon-sushi block character, orange salmon slab body with white fat stripes, big sparkling eyes, pink cheeks, small orange arms and legs, holding a microphone. Its body IS the salmon block (head and body are one block); proportions mean the length of its little legs and arms versus the block. Proportions: mini character exactly 4 heads tall, the most grown-up mini proportions with longer limbs. Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "bati-uni-ball",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/talk/bati/stand-talk.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. バティ (sea-urchin form): a round fluffy brown sea-urchin creature with soft spines, a cute small face with big shiny eyes and blush, tiny stubby arms. Keep it a round ball body exactly like the reference. Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "bati-uni-body",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/talk/bati/stand-talk.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. バティ (sea-urchin form): the same round fluffy brown sea-urchin creature with soft spines and a cute small face, but as a mini character about 2.5 heads tall: the spiky ball is its head and it has a small round body with short arms and legs. Full body, standing, front three-quarter view, centred, whole figure visible with space around it, on a plain flat mid-grey studio background, soft even light, no shadow on the background, no props, no scenery. One character only."
+  },
+  {
+   "id": "bati-egg",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/onboarding/egg-pick-earth.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. バティの卵: a magical egg half Earth and half Moon joined in a yin-yang swirl, softly glowing. Standing upright, centred, on a plain flat mid-grey background, no scenery."
+  },
+  {
+   "id": "obolon",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/onboarding/obolon.webp"
+   ],
+   "cut": true,
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, texture, colour, light) — never copy their scenery. The THIRD reference picture is the character's current design: keep its identity exactly (same shapes, colours, costume, markings, accessories, face), only repaint it in the painterly style with the requested body proportions. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. OBOLON: a floating perfectly black sphere with a thin glowing white-gold rim of light and two small glowing white crescent eyes, nothing else (no body, no limbs, no face features besides the crescent eyes). Centred on a plain flat mid-grey background."
+  },
+  {
+   "id": "mock-moon-temple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/talk/moon/temple-hall.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The third picture is the current Moon temple of our app: keep its key objects. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Vertical phone composition seen from a LOW angle looking UP: the Moon temple great hall, white marble arches soaring overhead, small blue domes, huge Earth in the starry black sky above, golden light shafts. The floor area in the lower half is a calm, open, gently lit navy starry floor with a faint gold magic circle, empty, where small characters will stand. No people, no creatures."
+  }
+ ]
+}

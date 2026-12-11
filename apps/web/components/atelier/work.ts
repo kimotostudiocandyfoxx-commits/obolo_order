@@ -60,6 +60,8 @@ export type Work = {
   premium?: boolean;
   /** R13: what a video is made of (its pictures and how they move): its words after it change this, for free */
   reel?: VideoReel;
+  /** M-D001: an MV's cuts painted by the アート魔法, not moved yet — the card shows them; the ムービー魔法 is its next small spell */
+  cuts?: boolean;
   /** R13: a song's lyrics with metatags (sung from them; its lyric sheet keeps the section labels) */
   lyrics?: SongLyrics;
   /** R13: a song changed for free — how many versions there are, what the last change did, its length now */

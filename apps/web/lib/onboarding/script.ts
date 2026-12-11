@@ -242,7 +242,7 @@ export type Step =
    * movie and its one or two cuts (HALF-S005), the book (HALF-S007) — each made once, charged as usual (the server's
    * HalfMakeService); 'learn' tells the server the magic is learned (POST /me/half/learned/:n). Results go to answers.
    */
-  | { t: 'halfmake'; what: 'art' | 'movie' | 'cutpick' | 'cutangle' | 'cuts' | 'bookbase' | 'book' | 'bookpick' | 'bookpage' | 'learn'; n?: number }
+  | { t: 'halfmake'; what: 'art' | 'movie' | 'cutpick' | 'cutangle' | 'cuts' | 'animate' | 'bookbase' | 'book' | 'bookpick' | 'bookpage' | 'learn'; n?: number }
   /**
    * 半月編 H3 / H4 (P06, M-R494 / M-R495): the 中級 voice (the three seeds, the seed's pick, the kororin read with a
    * feeling), song (the compass, the 20-second song) and radio (the two songs joined on the beat) — components/half/

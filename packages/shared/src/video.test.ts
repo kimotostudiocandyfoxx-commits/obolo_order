@@ -17,7 +17,7 @@ describe('R13: a video spell → the pipeline settings', () => {
     const tags = spellFrom('video', '夏の海');
     expect(ja(tags)).toEqual(expect.arrayContaining(['曲のMV', 'アニメ風', 'パララックス', 'ふわっと切りかえ', '8場面', 'サビだけ', '歌詞を出す']));
     expect(videoParams(tags)).toEqual({ ...VIDEO_DEFAULTS, songId: null });
-    expect(videoCost(tags)).toEqual({ kind: 'mv', mana: MAKE_COST.mv });
+    expect(videoCost(tags)).toEqual({ kind: 'mvCuts', mana: MAKE_COST.mvCuts });
   });
 
   it('every talisman group maps to its setting', () => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { MicMark } from '@/components/dachi/ChatDock';
 import { RECORD_COLOURS } from '@obolo/shared';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { COLORS } from '@/lib/puni/parts';
@@ -567,7 +568,7 @@ export function SaturnBallScene({ cfg, view, rolling, playingId, spinning, bpm, 
                 }}
                 data-testid="bubble"
               >
-                <small>🎤 {nameOf(o.w)}</small>
+                <small><MicMark className="mr-0.5" />{nameOf(o.w)}</small>
                 {o.w.text || o.w.title}
               </div>
             )}

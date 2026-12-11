@@ -7,7 +7,7 @@ import { ApiError } from '@/lib/api/types';
 import type { StoryVars } from '@/lib/onboarding/script';
 import { HalfWork, halfWork } from './HalfWork';
 
-type What = 'art' | 'movie' | 'cutpick' | 'cutangle' | 'cuts' | 'bookbase' | 'book' | 'bookpick' | 'bookpage' | 'learn';
+type What = 'art' | 'movie' | 'cutpick' | 'cutangle' | 'cuts' | 'animate' | 'bookbase' | 'book' | 'bookpick' | 'bookpage' | 'learn';
 type Scene = { url: string; tags?: string };
 
 /**
@@ -84,7 +84,8 @@ export function HalfMake({ what, n, answers, vars, onDone }: { what: What; n?: n
         setCard(<HalfWork w={halfWork('art', { id: 'half-art', title: `〈${place}〉〈${HALF_ANGLE_JA[angle]}〉`, image: r.url, prompt: place })} />);
         setNext({ f_place_made: place, f_half_art: r.url });
       } else if (what === 'movie') {
-        const songId = answers.f_half_song || (await api.savedSongs().catch(() => []))[0]?.id;
+        // the review page (demo) has no saved song: a stand-in id, so the scene plays on
+        const songId = answers.f_half_song || (await api.savedSongs().catch(() => []))[0]?.id || (api.mode === 'live' ? undefined : 'demo-song');
         if (!songId) throw new ApiError(409, 'NO_SONG', 'no song');
         const r = await api.halfMovie(songId);
         const mv = await waitJob(r.job);
@@ -96,6 +97,12 @@ export function HalfMake({ what, n, answers, vars, onDone }: { what: What; n?: n
         const mv = await waitJob(await api.halfCuts(answers.f_half_mv ?? '', { scenes: ks, angles }));
         setCard(<Movie mv={mv} mark={ks} />);
         setNext({ f_half_scenes: JSON.stringify(scenesOf(mv)) });
+      } else if (what === 'animate') {
+        // 中級ムービー魔法 (M-D001): the one redrawn cut moves (about 5 seconds) and takes its place in the MV
+        const k = json<number[]>('f_half_cuts', [])[0] ?? 0;
+        const mv = await waitJob(await api.halfAnimate(answers.f_half_mv ?? '', { scene: k }));
+        setCard(<Movie mv={mv} mark={[k]} />);
+        setNext({ f_half_scenes: JSON.stringify(scenesOf(mv)), f_half_animated: String(k) });
       } else if (what === 'book') {
         const side = (answers.f_book_side ?? '').startsWith('前') ? 'before' : 'after';
         const raw = (answers.f_book_said ?? '').trim();
@@ -211,7 +218,7 @@ function CutPick({ scenes, onDone }: { scenes: Scene[]; onDone: (ks: number[]) =
   const tap = (k: number) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : p.length >= HALF_MOVIE_CUTS_MAX ? [...p.slice(1), k] : [...p, k]));
   return (
     <Panel>
-      <p className="text-center text-xs text-[#cfd3f5]">中級に変えるカットを、タップで選ぼう（{HALF_MOVIE_CUTS_MAX}つまで）</p>
+      <p className="text-center text-xs text-[#cfd3f5]">動かす場面を、タップで1つ選ぼう</p>
       <Strip scenes={scenes} picked={picked} onTap={tap} />
       <div className="mt-3 flex justify-center gap-2">
         <button type="button" className="rounded-full border border-white/25 px-5 py-2 text-sm text-white/85" onClick={() => onDone([])} data-testid="half-keep">

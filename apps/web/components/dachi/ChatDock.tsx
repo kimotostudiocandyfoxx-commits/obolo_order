@@ -105,3 +105,18 @@ export function SigilMicSmall({ onClick, active = false, label, size = 40, testI
     </button>
   );
 }
+
+/**
+ * client 2026-12-11 (no emoji in our own UI): the small drawn sigil-mic mark for lines and labels (a voice message in a
+ * chat preview, who is singing at the needle, 〔測る〕) — 1em tall, the 魔方陣 mic's gold
+ */
+export function MicMark({ className = '' }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 16 18" className={`inline-block h-[1em] w-[0.9em] shrink-0 align-[-0.12em] ${className}`} fill="none" stroke="#e9c46f" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" data-icon="mic-mark">
+      <rect x="5" y="1.2" width="6" height="9.2" rx="3" />
+      <path d="M2.6 8.2a5.4 5.4 0 0 0 10.8 0" />
+      <path d="M8 13.6v2.6M5 16.4h6" />
+      <path d="M8 4.2v0.01" strokeWidth={1.4} />
+    </svg>
+  );
+}

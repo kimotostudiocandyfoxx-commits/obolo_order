@@ -82,8 +82,12 @@ export function videoParams(tags: SpellTag[]): VideoParams {
 }
 
 /** what a video's spell costs: painted scenes (MAKE_COST.mv) or the member's own pictures moved (MAKE_COST.mvPictures) */
-export function videoCost(tags: SpellTag[], prices: Readonly<ManaPrices> = MAKE_COST): { kind: 'mv' | 'mvPictures'; mana: number } {
-  return videoParams(tags).purpose === 'pictures' ? { kind: 'mvPictures', mana: prices.mvPictures } : { kind: 'mv', mana: prices.mv };
+/**
+ * the first spell of a video: your own pictures moved (mvPictures), else — client 2026-12-11 (M-D001) — アート魔法 painting
+ * its cuts (mvCuts); the ムービー魔法 that moves them is its own small spell after (mvPictures, the same CPU-only moving)
+ */
+export function videoCost(tags: SpellTag[], prices: Readonly<ManaPrices> = MAKE_COST): { kind: 'mvCuts' | 'mvPictures'; mana: number } {
+  return videoParams(tags).purpose === 'pictures' ? { kind: 'mvPictures', mana: prices.mvPictures } : { kind: 'mvCuts', mana: prices.mvCuts };
 }
 
 // --- the song: picked by its name ----------------------------------------------------------------------------------
@@ -148,7 +152,7 @@ export function videoWindow(p: Pick<VideoParams, 'length' | 'part'>, songSeconds
 }
 
 /** one picture of the video: where it is kept, what it shows, its share of the time, its 2.5D move once chosen */
-export type VideoScene = { url: string; tags?: string; dur: number; parallax?: { move: string; fx: number; fy: number; strength: number } | null; /** the demo's near layer (a cut-out that drifts faster) */ near?: string };
+export type VideoScene = { url: string; tags?: string; dur: number; parallax?: { move: string; fx: number; fy: number; strength: number } | null; /** the demo's near layer (a cut-out that drifts faster) */ near?: string; /** M-D001 (半月編 中級ムービー魔法): this cut really moves — a few seconds of film made from its picture */ clip?: string | null };
 /** what a video is made of, kept with it: a change of how it moves is made again from this alone (no new picture) */
 export type VideoCut = { params: VideoParams; order: number[]; scenes: VideoScene[] };
 
@@ -281,6 +285,11 @@ export function videoEdit(cut: Pick<VideoCut, 'params' | 'order'>, said: string)
 /** POST /mars/mv/:id/pictures: the member's own pictures moved (the project's materials, else the newest in Bluena) */
 export const MvPicturesBody = z.object({ spell: SpellTags, confirm: MakeConfirm, from: z.literal('atelier').optional() });
 export type MvPicturesBody = z.infer<typeof MvPicturesBody>;
+/** M-D001: POST /mars/mv/:id/cuts — アート魔法 paints the MV's cuts (MAKE_COST.mvCuts); /move — ムービー魔法 moves them (mvPictures) */
+export const MvCutsBody = z.object({ spell: SpellTags, confirm: MakeConfirm, from: z.literal('atelier').optional() });
+export type MvCutsBody = z.infer<typeof MvCutsBody>;
+export const MvMoveBody = z.object({ confirm: MakeConfirm, from: z.literal('atelier').optional() });
+export type MvMoveBody = z.infer<typeof MvMoveBody>;
 /** POST /mars/mv/:id/edit: a free re-render with new settings / a new order (no new picture) */
 export const MvEditBody = z.object({ params: VideoParams, order: z.array(z.number().int().min(0).max(31)).min(1).max(32), from: z.literal('atelier').optional() });
 export type MvEditBody = z.infer<typeof MvEditBody>;
@@ -315,6 +324,10 @@ export const VIDEO_LINES = {
   noPictures: '動かせる絵が、まだブルーナにないみたい。先に、絵を作ろう。',
   /** the free changes of the day are used up */
   editLimit: '今日は、もうたくさん作りなおしたね。つづきは、また明日にしよう。',
+  /** M-D001: the cuts are painted (アート魔法) — now the movie magic */
+  cutsDone: 'カットが、ぜんぶ描けたよ！　次は、ムービー魔法で、動かそう！',
+  /** M-D001: the movie magic's own small spell */
+  moveSpell: '切り抜いて、動きと光と、歌詞をつけるね。ムービー魔法は、マナはほとんど使わないよ。',
   /** it could not be made: the mana is back */
   failed: 'ごめん、映像がうまくできなかった。マナは返したよ。もう一回、頼んでくれる？',
 } as const;
