@@ -10,6 +10,7 @@ import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useLiveCaption } from '@/lib/mic/liveCaption';
 import { currentEnv, recognizerClass } from '@/lib/mic/env';
+import { micMeter } from '@/lib/mic/meter';
 import { liveWordsPlan } from '@/lib/mic/liveWords';
 import { useDictation } from '@/lib/useDictation';
 import { bargeIn } from '@/lib/voice/barge';
@@ -67,7 +68,7 @@ export function SpokenVoice({ onSpoken, disabled, left, right, idleText, maxLeng
   useEffect(() => {
     if (live.text) liveNow.current = live.text;
   }, [live.text]);
-  // the ring breathes while words keep coming (no meter: the microphone is the recogniser's alone)
+  // the ring breathes while words keep coming — and, where it is safe, follows the voice itself (useVoiceLevel)
   const [pulse, setPulse] = useState(0);
   useEffect(() => {
     if (!listening) return setPulse(0);
@@ -75,6 +76,8 @@ export function SpokenVoice({ onSpoken, disabled, left, right, idleText, maxLeng
     const t = setTimeout(() => setPulse(0.25), 220);
     return () => clearTimeout(t);
   }, [live.text, listening]);
+  const voice = useVoiceLevel(listening && canHear);
+  const level = voice === null ? pulse : Math.max(voice, pulse * 0.35);
   // the sessions run out by themselves after about a minute on iPhone (the hook starts the next one): a long silence ends it here
   const toggle = () => {
     if (listening) {
@@ -127,7 +130,7 @@ export function SpokenVoice({ onSpoken, disabled, left, right, idleText, maxLeng
         <div className="relative flex items-center justify-center pb-1 pt-2">
           {!listening && <div className="absolute left-1 top-1/2 -translate-y-1/2">{left}</div>}
           {right && !listening && <div className="absolute right-1 top-1/2 -translate-y-1/2">{right}</div>}
-          <MoonMic level={pulse} active={listening} disabled={disabled} onClick={toggle} label={listening ? '話しおわる' : '話しはじめる'} testId="tap-mic">
+          <MoonMic level={level} active={listening} disabled={disabled} onClick={toggle} label={listening ? '話しおわる' : '話しはじめる'} testId="tap-mic">
             {listening ? <StopGlyph /> : <SigilMicGlyph />}
           </MoonMic>
         </div>
@@ -297,4 +300,43 @@ export function SpokenCard({
       </div>
     </div>
   );
+}
+
+/**
+ * client 2026-12-11: the 魔方陣's light follows the real voice while the phone's recogniser listens. A second, silent
+ * stream of the mic feeds a level meter (nothing is recorded or sent). Not on iPhone / iPad: there a second capture can
+ * take the mic from the recogniser, so the ring keeps its word pulse (null). It opens a moment after the recogniser has the
+ * mic, and any failure — no permission, a busy mic — quietly falls back to the pulse too: the words always come first.
+ */
+function useVoiceLevel(on: boolean): number | null {
+  const [level, setLevel] = useState<number | null>(null);
+  useEffect(() => {
+    if (!on || typeof navigator === 'undefined' || currentEnv().os === 'ios' || !navigator.mediaDevices?.getUserMedia) return setLevel(null);
+    let stop = false;
+    let stream: MediaStream | null = null;
+    let close: (() => void) | null = null;
+    let tick: ReturnType<typeof setInterval> | null = null;
+    const start = setTimeout(() => {
+      navigator.mediaDevices
+        .getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+        .then((s) => {
+          if (stop) return s.getTracks().forEach((t) => t.stop());
+          stream = s;
+          const m = micMeter(s);
+          if (!m) return;
+          close = m.close;
+          tick = setInterval(() => setLevel(Math.min(1, m.level() * 1.6)), 70);
+        })
+        .catch(() => setLevel(null));
+    }, 300);
+    return () => {
+      stop = true;
+      clearTimeout(start);
+      if (tick) clearInterval(tick);
+      close?.();
+      stream?.getTracks().forEach((t) => t.stop());
+      setLevel(null);
+    };
+  }, [on]);
+  return level;
 }
