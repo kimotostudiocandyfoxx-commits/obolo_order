@@ -1,44 +1,44 @@
-# UI art — 2026-12-11T15:20:46.470Z
+# UI art — 2026-12-11T15:33:24.279Z
 
-openai:gpt-image@2.5-sunburst / 40枚 / 約763円
+openai:gpt-image@2.5-sunburst / 40枚 / 約865円
 
-- ✅ mikiemv/ac/raw/c6-3girls
-- ✅ mikiemv/ac/raw/c6-mikie-turn
-- ✅ mikiemv/ac/raw/c6-r08-mikie-backcu
-- ✅ mikiemv/ac/raw/c6-sit-side
-- ✅ mikiemv/ac/raw/intro-a
-- ✅ mikiemv/ac/raw/intro-b
-- ✅ mikiemv/ac/raw/intro-c
-- ✅ mikiemv/ac/raw/p1-00-living
-- ✅ mikiemv/ac/raw/p1-00-smoke
-- ✅ mikiemv/ac/raw/p1-01-wake
-- ✅ mikiemv/ac/raw/p1-04-follow
-- ✅ mikiemv/ac/raw/p1-04-mayo-c2
-- ✅ mikiemv/ac/raw/p1-04-soy-c1
-- ✅ mikiemv/ac/raw/p1-05-02-door
-- ✅ mikiemv/ac/raw/p1-05-04-sit-f
-- ✅ mikiemv/ac/raw/p1-05-05-souta-talk
-- ✅ mikiemv/ac/raw/p1-05-08-souta-down
-- ✅ mikiemv/ac/raw/p1-05-10-ramen
-- ✅ mikiemv/ac/raw/p1-05-11-souta-grin
-- ✅ mikiemv/ac/raw/p1-05-12-mikie-front-f
-- ✅ mikiemv/ac/raw/p1-05-r09-point-b
-- ✅ mikiemv/ac/raw/p1-05-r10-sky
-- ✅ mikiemv/ac/raw/p1-06-oishii-w
-- ✅ mikiemv/ac/raw/s0-07-sleep
-- ✅ mikiemv/ac/raw/s0-08-phone
-- ✅ mikiemv/ac/raw/s0-09-eyes
-- ✅ mikiemv/ac/raw/s1-d02-gate
-- ✅ mikiemv/ac/raw/s1-d03-shoes
-- ✅ mikiemv/ac/raw/s4-09-boy
-- ✅ mikiemv/ac/raw/s8-09-earpiece
-- ✅ mikiemv/ac/raw/s8-12-mikieclose
-- ❌ mikiemv/ac/raw/c6-r06-yui-cup: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_8477c58d01a049e6a5aae191f796e80b. safety_violation
-- ❌ mikiemv/ac/raw/p1-00-crossing: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_726b8c3ecbe843daa8faaa61c24af798. safety_violation
-- ❌ mikiemv/ac/raw/p1-00-river: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_cbdfbccfdbfc4bb186f1e676b07fd770. safety_violation
-- ❌ mikiemv/ac/raw/p1-00-train: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_572789dc1a054005b7594a138c50b499. safety_violation
-- ❌ mikiemv/ac/raw/p1-05-01-wide: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_eefd19e199a44db09c84aed59e700904. safety_violation
-- ❌ mikiemv/ac/raw/p1-05-09-curry: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_f503492575414d668121dae015edd872. safety_violation
-- ❌ mikiemv/ac/raw/p1-08-bed: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_bffb7e88a7f74934830e1d5bb72ad80e. safety_violation
-- ❌ mikiemv/ac/raw/p1-08-yui-desk: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_741e304c0e3a42eaae63e7f84bb53b78. safety_violation
-- ❌ mikiemv/ac/raw/s1-d19-drill: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_4248a3ff42564008bac26978be3e437c. safety_violation
+- ✅ mikiemv/ac/raw/c6-leave-g
+- ✅ mikiemv/ac/raw/c6-mikie-exit
+- ✅ mikiemv/ac/raw/c6-r01-ots-yui
+- ✅ mikiemv/ac/raw/c6-r02-two-window
+- ✅ mikiemv/ac/raw/c6-r03-mikie-profile
+- ✅ mikiemv/ac/raw/c6-r04-low-drink
+- ✅ mikiemv/ac/raw/c6-r07-ots-mikie
+- ✅ mikiemv/ac/raw/c6-r09-mikie-med-side
+- ✅ mikiemv/ac/raw/c6-yui-alone
+- ✅ mikiemv/ac/raw/c6-yui-resolve
+- ✅ mikiemv/ac/raw/c6-yui-sketch
+- ✅ mikiemv/ac/raw/p1-05-03-souta-up
+- ✅ mikiemv/ac/raw/p1-05-13-glasses-crop-g
+- ✅ mikiemv/ac/raw/p1-05-14-city-fog
+- ✅ mikiemv/ac/raw/p1-05-15-souta-shock
+- ✅ mikiemv/ac/raw/p1-05-16-envelope-g
+- ✅ mikiemv/ac/raw/p1-05-17-leave
+- ✅ mikiemv/ac/raw/p1-05-18-souta-envelope-c
+- ✅ mikiemv/ac/raw/p1-05-r01c-profile-sit
+- ✅ mikiemv/ac/raw/p1-05-r03-hook-b
+- ✅ mikiemv/ac/raw/p1-05-r04b-ots-mist
+- ✅ mikiemv/ac/raw/p1-05-r05-backwide
+- ✅ mikiemv/ac/raw/p1-05-r06b-glasses-back
+- ✅ mikiemv/ac/raw/p1-05-r06c-glasses-on
+- ✅ mikiemv/ac/raw/p1-05-r07b-two
+- ✅ mikiemv/ac/raw/p1-05-r08-souta-cu
+- ✅ mikiemv/ac/raw/p1-05-r11-souta-smile
+- ✅ mikiemv/ac/raw/p1-06-envelope
+- ✅ mikiemv/ac/raw/p1-06-here
+- ✅ mikiemv/ac/raw/p1-06-hook-point-b
+- ✅ mikiemv/ac/raw/p1-06-mazu
+- ✅ mikiemv/ac/raw/p1-06-monster-g
+- ✅ mikiemv/ac/raw/p1-06-yui-forced
+- ✅ mikiemv/ac/raw/p1-08-yui-desk
+- ✅ mikiemv/ac/raw/s1-d19-drill
+- ✅ mikiemv/ac/raw/s7-12-drawface
+- ✅ mikiemv/ac/raw/s7-26-lenses
+- ✅ mikiemv/ac/raw/s7-27-soften
+- ✅ mikiemv/ac/raw/s8-10-mikie
+- ❌ mikiemv/ac/raw/p1-05-13c-glasses-off: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_75130214e6e64e80b2bd299afa159722. safety_violation
