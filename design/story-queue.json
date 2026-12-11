@@ -1099,7 +1099,68 @@
     "design/story/out/kimorin-walkaway-noglobe-2.jpg"
    ],
    "prompt": "Exactly the same image as the reference: the same dark black-and-gold temple hall, the same camera angle, pillars, lamps, armillary spheres, starry vaulted ceiling, glowing gate at the far end and the polished floor with golden circles. Only change: remove the character completely, so the hall is empty, with no person, no creature, no reflection of a character on the floor. Vertical 9:16. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "half-eggs-winter-summer",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/egg-bowl-float.jpg"
+   ],
+   "prompt": "Same moon temple terrace, same camera, same marble bowl of water, same starry sky and golden circle floor as the reference. Replace the two floating eggs with two new magical eggs floating above the bowl in the same places, same size and same yin-yang swirl shape: LEFT a WINTER egg — one half pale ice-blue frost with glowing snowflake crystals and drifting snow, the other half deep winter night with a soft aurora, cold silver-blue glow; RIGHT a SUMMER egg — one half bright summer sky blue with white cumulus clouds and a sparkling sea, the other half warm sunflower gold with heat shimmer, warm golden glow. Vertical 9:16. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "half-bati2-winter-wolf",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/talk-bati.jpg"
+   ],
+   "prompt": "Cute 2D anime mascot illustration in exactly the same art style as the reference mascot: rich hand-drawn texture, big sparkling round eyes with star highlights, rosy cheeks, friendly open smile, soft clean lines. Unlike the reference (a round 2-head-tall food blob), this one is an animal-like creature about 3 to 4 heads tall, standing upright on two legs, a little more dignified and grown-up, like a young hero companion, but still adorable. Full body, centered, plain flat bright green background (#00B140) for keying, no shadow on the background. The creature is a WINTER WOLF: silver-white and pale-blue fluffy fur, frost crystal patterns on the tail and ears, a small snowflake mark on the forehead, calm cool confident expression with a gentle smile, a short ice-blue scarf. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "half-bati2-summer-cat",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/talk-bati.jpg"
+   ],
+   "prompt": "Cute 2D anime mascot illustration in exactly the same art style as the reference mascot: rich hand-drawn texture, big sparkling round eyes with star highlights, rosy cheeks, friendly open smile, soft clean lines. Unlike the reference (a round 2-head-tall food blob), this one is an animal-like creature about 3 to 4 heads tall, standing upright on two legs, a little more dignified and grown-up, like a young hero companion, but still adorable. Full body, centered, plain flat bright green background (#00B140) for keying, no shadow on the background. The creature is a SUMMER CAT: warm orange and sunny yellow fur with soft sun-ray stripes, a small sun mark on the forehead, a light summer cape like a beach towel, bright energetic grin, one fist raised cheerfully. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "half-bati2-winter-penguin",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/talk-bati.jpg"
+   ],
+   "prompt": "Cute 2D anime mascot illustration in exactly the same art style as the reference mascot: rich hand-drawn texture, big sparkling round eyes with star highlights, rosy cheeks, friendly open smile, soft clean lines. Unlike the reference (a round 2-head-tall food blob), this one is an animal-like creature about 3 to 4 heads tall, standing upright on two legs, a little more dignified and grown-up, like a young hero companion, but still adorable. Full body, centered, plain flat bright green background (#00B140) for keying, no shadow on the background. The creature is a WINTER PENGUIN: navy and snow-white feathers that sparkle like frost, an icicle-like crest, a small snowflake mark on the chest, calm reliable expression, holding a tiny glowing ice lantern. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "half-bati2-summer-dragon",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/talk-bati.jpg"
+   ],
+   "prompt": "Cute 2D anime mascot illustration in exactly the same art style as the reference mascot: rich hand-drawn texture, big sparkling round eyes with star highlights, rosy cheeks, friendly open smile, soft clean lines. Unlike the reference (a round 2-head-tall food blob), this one is an animal-like creature about 3 to 4 heads tall, standing upright on two legs, a little more dignified and grown-up, like a young hero companion, but still adorable. Full body, centered, plain flat bright green background (#00B140) for keying, no shadow on the background. The creature is a SUMMER DRAGON: coral red and golden scales, small wings like sunlit leaves, a little flame-shaped tuft on the head, a small sun mark on the chest, bright heroic confident smile. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "half-gem-moon-phases",
+   "size": "2048x1152",
+   "n": 2,
+   "refs": [
+    "design/story/refs/gem-palm.jpg"
+   ],
+   "prompt": "Three magical mana gems in a row on a dark starry velvet background, each the same smooth glowing crystal egg-shaped gem as in the reference (clear crystal with swirling golden light and tiny stars inside). Inside each gem floats a glowing moon: LEFT gem a very thin new-moon crescent of light, MIDDLE gem a half moon (left half dark, right half glowing silver), RIGHT gem a full bright golden-white moon. The light of the gem grows from left to right. Horizontal 16:9, clean product-like composition, no hands. Absolutely no text, letters, logos or watermark."
+  },
+  {
+   "id": "half-voice-seeds",
+   "size": "2048x1152",
+   "n": 2,
+   "refs": [],
+   "prompt": "Cute magical anime illustration: three glowing magic seeds floating above a small terracotta flower pot on a dark starry background. The LEFT seed glows warm RED, the MIDDLE seed glows soft BLUE with a gentle whisper-like mist, the RIGHT seed glows bright YELLOW with playful zigzag sparkles. Each seed is shaped like a small teardrop seed with a tiny sound-wave pattern on it. Soft light particles, clean composition. Horizontal 16:9. Absolutely no text, letters, logos or watermark."
   }
  ],
- "run": 1
+ "run": 2
 }
