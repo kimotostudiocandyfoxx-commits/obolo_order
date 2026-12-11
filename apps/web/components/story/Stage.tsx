@@ -152,6 +152,8 @@ const CHAR: Record<string, CharSpec> = {
 };
 /** the cinema close-up's background: the scene behind, blurred and dark */
 const CINE_BACK = 'blur(18px) brightness(0.4) saturate(0.8)';
+/** behind a bust-up on a planet's home: soft focus, the home still reads (client 2026-12-11) */
+const HOME_BACK = 'blur(4px) brightness(0.72)';
 const DEFAULT: CharSpec = { bottom: 12, height: 58, face: 0.25, tint: '#b08a4a' };
 export const charSpec = (name: string): CharSpec => CHAR[name] ?? (name.startsWith('@') ? { bottom: 30, height: 34, face: 0.45, tint: '#9a7ac8' } : DEFAULT);
 /** the halo behind a character's head, placed on its standing picture and poses (the row: components/story/StoryTalk.tsx) */
@@ -261,11 +263,17 @@ export function Cast({
   shot,
   together = false,
   clearBack = false,
+  homeBack = false,
 }: {
   /** client 2026-12-02: everyone stays on screen while one speaks (no bust-up of the speaker alone) */
   together?: boolean;
   /** the background is a per-speaker plate (s/bg-*, M-R472): it stays sharp behind the bust-up (only the floor shade) */
   clearBack?: boolean;
+  /**
+   * the background is a planet's home (the story on the home's stage set): it goes only a little soft and dim behind the
+   * bust-up — the cinema's heavy blur turned the bright homes (Saturn's pastel records) into a dark smear of colour
+   */
+  homeBack?: boolean;
   /** days 1–2: the speaker alone and close, the camera cutting to each new speaker (MOTION.cinema) */
   cinema?: boolean;
   /** the line's kind of shot (lib/talk/direction.ts lineKind): a shout punches in with a shake, a muse pushes in slowly */
@@ -311,7 +319,7 @@ export function Cast({
         className="pointer-events-none absolute inset-0 z-[3] transition-opacity duration-300"
         // (cinema: much softer and darker — a figure painted in the still or the motion behind becomes a blur of colour,
         // never a second copy of the one in close-up: the two KIMORINs of D03-S004c, review of M-R251)
-        style={clearBack ? { opacity: bust ? 1 : 0, background: 'linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.45))' } : { opacity: bust ? 1 : 0, backdropFilter: cinema ? CINE_BACK : 'blur(7px) brightness(0.55)', WebkitBackdropFilter: cinema ? CINE_BACK : 'blur(7px) brightness(0.55)', background: `radial-gradient(ellipse at 50% 38%, ${tint}55 0%, transparent 62%), linear-gradient(180deg, transparent 55%, rgba(0,0,0,0.55))` }}
+        style={clearBack ? { opacity: bust ? 1 : 0, background: 'linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.45))' } : homeBack ? { opacity: bust ? 1 : 0, backdropFilter: HOME_BACK, WebkitBackdropFilter: HOME_BACK, background: 'linear-gradient(180deg, transparent 55%, rgba(0,0,0,0.5))' } : { opacity: bust ? 1 : 0, backdropFilter: cinema ? CINE_BACK : 'blur(7px) brightness(0.55)', WebkitBackdropFilter: cinema ? CINE_BACK : 'blur(7px) brightness(0.55)', background: `radial-gradient(ellipse at 50% 38%, ${tint}55 0%, transparent 62%), linear-gradient(180deg, transparent 55%, rgba(0,0,0,0.55))` }}
         aria-hidden
       />
       {names.map((name, k) => {

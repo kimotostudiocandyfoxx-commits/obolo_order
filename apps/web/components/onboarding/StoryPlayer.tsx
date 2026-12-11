@@ -1818,6 +1818,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const cutNow = !ownStage && isCutStill(still);
   // the per-speaker backgrounds (s/bg-*, M-R472) are painted to sit behind a medium shot: kept sharp, not blurred to mud
   const speakerPlate = !!still && /^s\/bg-/.test(still);
+  // the lines are said on a planet's home (its stage set behind the row)
+  const onHomeStage = !!homeStageAt(steps, i);
   const speakerBack = !ownStage && speakerPlate;
   const sharpBack = !!plate || cutNow || speakerBack || still === 's/moon-monban-screen-1' || (!!still && !!STILL_CLEAN[still] && !ownStage);
   const ambientPlanet = !ownStage && !homeNow && !chatRoom ? planetOf(sceneNow, still) : null;
@@ -2007,7 +2009,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         />
       )}
       {!sprite && autoStandee && !talkOn && (
-        <Cast names={[autoStandee]} src={(n) => spriteSrc(n) ?? null} speaking={autoStandee} talking={talking} expressions={sayExpressions({}, [autoStandee])} mirror={sayMirror([autoStandee])} level={voiceLevel} react={sayReact} slot={spriteSlot} cinema={cinema} shot={cineShot} clearBack={speakerPlate} />
+        <Cast names={[autoStandee]} src={(n) => spriteSrc(n) ?? null} speaking={autoStandee} talking={talking} expressions={sayExpressions({}, [autoStandee])} mirror={sayMirror([autoStandee])} level={voiceLevel} react={sayReact} slot={spriteSlot} cinema={cinema} shot={cineShot} clearBack={speakerPlate} homeBack={onHomeStage} />
       )}
       {sprite && (
         // a wrapper of its own so the 'vanish' step can fade the whole cast into light
@@ -2025,7 +2027,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           cinema={cinema}
           shot={together ? null : cineShot}
           together={together}
-          clearBack={speakerPlate}
+          clearBack={speakerPlate} homeBack={onHomeStage}
         />
         </div>
       )}
