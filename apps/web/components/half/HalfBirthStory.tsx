@@ -1,6 +1,6 @@
 'use client';
 
-import { halfBirthDue, isActiveMember, JOURNEY_DONE } from '@obolo/shared';
+import { halfBirthDue, halfOpenFor, isActiveMember, JOURNEY_DONE } from '@obolo/shared';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StoryPlayer, type StoryProgress } from '@/components/onboarding/StoryPlayer';
 import { knownSealsOn, solvedSealsOn, stampsOn } from '@/components/onboarding/StoryExtras';
@@ -37,7 +37,8 @@ export function HalfBirthStory() {
   const { me, setMe } = useAuth();
   const [born, setBorn] = useState<boolean | null>(null);
   const [gone, setGone] = useState(false);
-  const ordered = !!me && isActiveMember(me);
+  // client 2026-12-11: the 半月編 is hidden for the members until it is finished (testers see it)
+  const ordered = !!me && isActiveMember(me) && halfOpenFor(me, process.env.NEXT_PUBLIC_HALF_OPEN);
   useEffect(() => {
     if (!ordered) return;
     let live = true;

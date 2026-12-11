@@ -1,15 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { JOURNEY_DONE, lap2Done, LAP2_DONE, type DachiThreadView, type Me, type MembersDay } from '@obolo/shared';
+import { ARC_JA, CHAPTERS, chapter as chapterAt, chapterOf, opensBefore, type DachiThreadView, type Me } from '@obolo/shared';
 import { useEffect, useState } from 'react';
 import { getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useHalf } from '@/lib/half/useHalf';
 
 /**
  * The tester entrance (docs/本番の状態.md 「テスターの入口」): a small pill at the right edge, only for an account on the
- * server's allowlist (Me.tester). Its panel opens everything, jumps to a day (1–11; the members' days of the eight-day journey of before) with no wait,
- * skips to the next day, starts over, and goes straight to the Moon atelier / {bati}'s talk / the ダチ. Hidden while a
+ * server's allowlist (Me.tester). Client 2026-12-11: the journey is 24 chapters (shared/chapters.ts, the one table) —
+ * its panel starts any chapter built so far (the account as if played up to just before it, with what is open listed),
+ * 〔コスモス後〕 (everything open), 〔次の章へ〕, starts over, and goes straight to the Moon atelier / {bati}'s talk / the ダチ. Hidden while a
  * talk's keyboard is up (<html data-typing>), so it never sits over the input. Everything goes through the real API
  * (POST /me/tester/*): the daily caps stay on.
  */
@@ -29,20 +31,13 @@ function forget(match: (k: string) => boolean) {
 }
 
 /** where the account is now, in the panel's words */
-function where(me: Me): string {
-  if (me.journeyDay < JOURNEY_DONE) return `${me.journeyDay}日目${me.journeyCompletedAt ? '（おわり・つぎ待ち）' : ''}`;
-  if (!me.orderedAt) return '旅のあと（住人）';
-  const done = lap2Done(me.story);
-  return done >= LAP2_DONE ? '旅のあと（Obolo Order）' : `会員${done + 1}（前の8日の旅の人の日）`;
+function where(me: Me, halfStep = 0): string {
+  const n = chapterOf({ journeyDay: me.journeyDay, orderedAt: me.orderedAt, halfStep });
+  const c = chapterAt(n);
+  return `${n}章${c ? ` ${c.title}` : ''}${me.journeyCompletedAt ? '（おわり・つぎ待ち）' : ''}`;
 }
 
-// M-R341: 8 冥王星 · 9 海王星 · 10 天王星 · 11 the Sun (the Eclipse)
-const DAYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const;
-const MEMBERS: { id: MembersDay; label: string }[] = [
-  { id: 'm1', label: '会員1' },
-  { id: 'm2', label: '会員2' },
-  { id: 'm3', label: '会員3' },
-];
+const ARC_TONE = { first: 'bg-white/10', half: 'bg-sky-300/15', full: 'bg-violet-300/10' } as const;
 
 export function TesterBar() {
   const { me, setMe } = useAuth();
@@ -51,6 +46,8 @@ export function TesterBar() {
   const [msg, setMsg] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [dachi, setDachi] = useState<DachiThreadView[]>([]);
+  const [picked, setPicked] = useState<number | 'cosmos' | null>(null);
+  const { half } = useHalf();
 
   const tester = !!me?.tester;
   useEffect(() => {
@@ -66,6 +63,7 @@ export function TesterBar() {
   }, [open, tester, me?.journeyDay]);
 
   if (!me || !tester) return null;
+  const now = chapterOf({ journeyDay: me.journeyDay, orderedAt: me.orderedAt, halfStep: half?.step ?? 0 });
 
   /** one action: the server first, then this device's story progress, then the top (the day starts from there) */
   const run = async (label: string, call: () => Promise<Me>, after: 'home' | 'stay', clear: 'story' | 'all' | 'none') => {
@@ -82,6 +80,7 @@ export function TesterBar() {
     } finally {
       setBusy(false);
       setConfirmReset(false);
+      setPicked(null);
     }
   };
   const api = getApi();
@@ -105,12 +104,62 @@ export function TesterBar() {
               ×
             </button>
           </div>
-          <p className="mt-1 text-[11px] text-white/60">いま：{where(me)}</p>
+          <p className="mt-1 text-[11px] text-white/60">いま：{where(me, half?.step ?? 0)}</p>
 
-          <button disabled={busy} onClick={() => run('全部ひらいた', () => api.testerUnlockAll(), 'stay', 'story')} className={`${btn} mt-2 w-full bg-amber-400 font-bold text-black`}>
-            全部ひらく
+          <p className="mt-3 text-[11px] text-white/60">章から始める（その章の直前まで遊んだ状態にします）</p>
+          {(['first', 'half', 'full'] as const).map((arc) => (
+            <div key={arc} className="mt-1.5">
+              <p className="text-[10px] text-white/45">{ARC_JA[arc]}</p>
+              <div className="mt-1 flex flex-wrap gap-1.5">
+                {CHAPTERS.filter((c) => c.arc === arc).map((c) => (
+                  <button
+                    key={c.n}
+                    disabled={busy || c.status === 'not_yet'}
+                    onClick={() => setPicked(c.n)}
+                    title={c.status === 'not_yet' ? '未作成' : c.title}
+                    data-testid={`tester-chapter-${c.n}`}
+                    className={`${btn} h-8 min-w-8 px-1.5 ${now === c.n ? 'bg-amber-300 font-bold text-black' : ARC_TONE[arc]} ${c.status === 'not_yet' ? 'line-through' : ''}`}
+                  >
+                    {c.n}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <button disabled={busy} onClick={() => setPicked('cosmos')} className={`${btn} mt-2 w-full bg-amber-400 font-bold text-black`} data-testid="tester-cosmos">
+            コスモス後（全部の機能が開いた状態）
           </button>
-          <p className="mt-1 text-[10px] leading-relaxed text-white/45">月の全部・バティ・ブルーナ・ダチが使える状態にします（会員になり、今月の88マナも入ります。請求なし）</p>
+          {picked !== null && (
+            <div className="mt-2 rounded-xl border border-amber-200/30 bg-white/5 p-2" data-testid="tester-picked">
+              <p className="text-xs font-bold text-amber-100">{picked === 'cosmos' ? 'コスモス後' : `${picked}章 ${chapterAt(picked)?.title ?? ''}`}</p>
+              {picked !== 'cosmos' && <p className="mt-1 text-[10px] leading-relaxed text-white/60">{chapterAt(picked)?.summary}</p>}
+              <p className="mt-1.5 text-[10px] text-white/50">この時点で開いているもの</p>
+              <p className="text-[10px] leading-relaxed text-white/75">{(picked === 'cosmos' ? opensBefore(17) : opensBefore(picked)).join('・') || 'まだ何もない（最初）'}</p>
+              {picked !== 'cosmos' && chapterAt(picked)?.todo && <p className="mt-1 text-[10px] text-sky-200/80">作りかけ：{chapterAt(picked)?.todo}</p>}
+              <p className="mt-1.5 text-[10px] leading-relaxed text-rose-100/80">いまの旅・バティ・作品は消えて、この章の最初から始めます（アカウントとダチは残ります）。</p>
+              <div className="mt-2 flex gap-2">
+                <button
+                  disabled={busy}
+                  onClick={() => run(picked === 'cosmos' ? 'コスモス後にした' : `${picked}章から`, () => api.testerChapter(picked), 'home', 'all')}
+                  className={`${btn} flex-1 bg-amber-300 font-bold text-black`}
+                  data-testid="tester-start"
+                >
+                  ここから始める
+                </button>
+                <button disabled={busy} onClick={() => setPicked(null)} className={`${btn} flex-1 bg-white/10`}>
+                  やめる
+                </button>
+              </div>
+            </div>
+          )}
+
+          <button
+            disabled={busy || now >= 16}
+            onClick={() => (now < 8 ? run('次の章へ', () => api.testerNext(), 'home', 'story') : run(`${now + 1}章へ`, () => api.testerChapter(now + 1), 'home', 'all'))}
+            className={`${btn} mt-3 w-full bg-white/15`}
+          >
+            次の章へ
+          </button>
 
           <button disabled={busy} onClick={() => run('88マナ入れた', () => api.testerMana(), 'stay', 'none')} className={`${btn} mt-2 w-full bg-white/10 font-bold`}>
             マナ +88
@@ -118,32 +167,7 @@ export function TesterBar() {
           <button disabled={busy} onClick={() => run('ペルソナを作り直せるようにした', () => api.testerLookAgain(), 'stay', 'none')} className={`${btn} mt-2 w-full bg-white/10 font-bold`}>
             ペルソナを作り直す
           </button>
-          <p className="mt-1 text-[10px] leading-relaxed text-white/45">2日目の器の水で、ペルソナをもう一度作れるようにします（決めた印と、呼び出した回数を消します。日にちはそのまま）</p>
-
-          <p className="mt-3 text-[11px] text-white/60">その日の最初へ（待ちなし）</p>
-          <div className="mt-1 flex flex-wrap gap-1.5">
-            {DAYS.map((d) => (
-              <button
-                key={d}
-                disabled={busy}
-                onClick={() => run(`${d}日目へ`, () => api.testerJump(d), 'home', 'story')}
-                className={`${btn} h-8 w-8 px-0 ${me.journeyDay === d ? 'bg-amber-300 font-bold text-black' : 'bg-white/10'}`}
-              >
-                {d}
-              </button>
-            ))}
-          </div>
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {MEMBERS.map((m) => (
-              <button key={m.id} disabled={busy} onClick={() => run(`${m.label}へ`, () => api.testerJump(m.id), 'home', 'story')} className={`${btn} bg-white/10`}>
-                {m.label}
-              </button>
-            ))}
-          </div>
-
-          <button disabled={busy} onClick={() => run('次の日へ', () => api.testerNext(), 'home', 'story')} className={`${btn} mt-3 w-full bg-white/15`}>
-            次の日へ
-          </button>
+          <p className="mt-1 text-[10px] leading-relaxed text-white/45">2章の器の水で、ペルソナをもう一度作れるようにします（日にちはそのまま）</p>
 
           <div className="mt-3 border-t border-white/10 pt-3">
             <p className="text-[11px] text-white/60">すぐ行く</p>

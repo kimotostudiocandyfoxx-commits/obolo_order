@@ -1,6 +1,6 @@
 'use client';
 
-import { halfSkew, isActiveMember } from '@obolo/shared';
+import { halfOpenFor, halfSkew, isActiveMember } from '@obolo/shared';
 import { useEffect, useState } from 'react';
 import { getApi } from '@/lib/api';
 import type { HalfView } from '@/lib/api/types';
@@ -19,7 +19,8 @@ const REREAD_MS = 5 * 60_000;
  */
 export function useHalf(): { half: HalfView | null; skew: number } {
   const { status, me } = useAuth();
-  const member = status === 'authed' && isActiveMember(me);
+  // client 2026-12-11: hidden for the members until the 半月編 is finished (testers see it; shared/chapters halfOpenFor)
+  const member = status === 'authed' && isActiveMember(me) && halfOpenFor(me, process.env.NEXT_PUBLIC_HALF_OPEN);
   const [state, setState] = useState<{ half: HalfView | null; skew: number }>({ half: null, skew: 0 });
   useEffect(() => {
     if (!member) {

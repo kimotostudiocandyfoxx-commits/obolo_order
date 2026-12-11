@@ -607,6 +607,9 @@ export class HttpApi implements Api {
   testerReset() {
     return this.req<Me>('POST', '/me/tester/reset');
   }
+  testerChapter(chapter: number | 'cosmos') {
+    return this.req<Me>('POST', '/me/tester/chapter', { chapter });
+  }
   advanceJourney(skip: boolean) {
     return this.req<Awaited<ReturnType<Api['advanceJourney']>>>('POST', '/me/journey/advance', { skip });
   }

@@ -2278,6 +2278,9 @@ export class DemoApi implements Api {
   async testerReset(): Promise<Me> {
     throw new ApiError(403, 'NOT_TESTER', 'Testers only');
   }
+  async testerChapter(_chapter: number | 'cosmos'): Promise<Me> {
+    throw new ApiError(403, 'NOT_TESTER', 'Testers only');
+  }
 
   async advanceJourney(skip: boolean) {
     return this.patchMe((u) => {
