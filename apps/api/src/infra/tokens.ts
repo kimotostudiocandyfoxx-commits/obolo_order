@@ -15,6 +15,8 @@ export const BATI_BIRTH_IMAGES = Symbol('BATI_BIRTH_IMAGES');
 /** client 2026-12-11: the AC world births behind the switch (shared BATI_AC_MODEL / BATI2_AC_MODEL, batiAcOn) */
 export const BATI_AC_IMAGES = Symbol('BATI_AC_IMAGES');
 export const BATI2_AC_IMAGES = Symbol('BATI2_AC_IMAGES');
+/** client 2026-12-11: {bati2}'s species base, painted once per species (shared BATI2_BASE_MODEL) */
+export const BATI2_BASE_IMAGES = Symbol('BATI2_BASE_IMAGES');
 /** client 2026-11-25: the member's planet figures — the Saturn chibi (SATURN_CHIBI_MODEL), the Saturn ball (SATURN_BALL_MODEL), the seven planets' chibis (PLANET_CHIBI_MODEL) */
 export const SATURN_CHIBI_IMAGES = Symbol('SATURN_CHIBI_IMAGES');
 export const SATURN_BALL_IMAGES = Symbol('SATURN_BALL_IMAGES');

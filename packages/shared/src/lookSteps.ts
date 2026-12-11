@@ -186,7 +186,16 @@ export const BATI_AC_KEY = 'sys.batiAc';
  * the 8 animals into another one (an elephant into a cat, a shark into a hedgehog, a beetle into the spiky ball)
  */
 export const BATI_AC_MODEL = 'bytedance:seedream@5.0-flash';
-export const BATI2_AC_MODEL = 'openai:gpt-image@2.5-sunburst';
+/**
+ * client 2026-12-11 ({bati2} at ≤ ¥12 a birth, design/style-ac/bati2-lab2, 10 whole births × 4 methods): the member's
+ * animal word read into an English species + its features, one base of that species painted ONCE on GPT-Image-2.5
+ * Sunburst (BATI2_BASE_MODEL, ≈¥5.3, kept and shared by everyone who names that species), then the four forms as
+ * Seedream 5.0 Flash edits of the base (BATI2_AC_MODEL, ≈¥3 a form, ≈¥12 a birth): the animal right 40/40, the closest
+ * of the ≤ ¥12 methods to the AC sheets (and to the ¥21 Sunburst births). No base (the word not read, the base painter
+ * away): the forms on Seedream with the species locked in the prompt.
+ */
+export const BATI2_AC_MODEL = 'bytedance:seedream@5.0-flash';
+export const BATI2_BASE_MODEL = 'openai:gpt-image@2.5-sunburst';
 export function batiAcOn(u: { tester?: boolean | null; flag?: string | null } | null | undefined, switchOn: string | undefined): boolean {
   if ((switchOn ?? '').trim().toLowerCase() === 'ac') return true;
   return !!u?.tester && u.flag === '1';
