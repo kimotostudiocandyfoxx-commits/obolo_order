@@ -146,3 +146,15 @@ export function mediaAllowed(o: { birthYear: number | null | undefined; consent:
   const a = mediaAge(o.birthYear, now);
   return a === 'adult' ? o.consent : a === 'teen' ? o.consent && o.guardian : false;
 }
+/**
+ * Client 2026-12-11 (半月編 decision 5): the voice seed and its voice clone (HALF-S002) — 15 and over on their own
+ * consent; under 15 only with the guardian's too. Under 13 (or no year) still never (M-R248), and never after the start
+ * screen's branch without media (M-R252). The age is counted from the birth year, like mediaAge.
+ */
+export const VOICE_CLONE_OWN_AGE = 15;
+export function voiceCloneAllowed(o: { birthYear: number | null | undefined; consent: boolean; guardian: boolean; media?: boolean }, now = new Date()): boolean {
+  if (o.media === false || !o.birthYear) return false;
+  const age = now.getFullYear() - o.birthYear;
+  if (age < 13) return false;
+  return age >= VOICE_CLONE_OWN_AGE ? o.consent : o.consent && o.guardian;
+}

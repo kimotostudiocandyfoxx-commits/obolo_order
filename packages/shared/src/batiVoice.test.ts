@@ -59,3 +59,21 @@ describe('M-R342: every {bati} speaks in the fixed voice of its egg, at 1.3×', 
     expect(batiStoryVoice('moon', { moon: 'a', sun: 'b' })).toBe('バティ:moon');
   });
 });
+
+describe('voiceCloneAllowed (client 2026-12-11, 半月編 decision 5)', () => {
+  const now = new Date('2026-12-12T00:00:00Z');
+  it('15 and over: their own consent is enough', async () => {
+    const { voiceCloneAllowed } = await import('./batiVoice');
+    expect(voiceCloneAllowed({ birthYear: 2011, consent: true, guardian: false }, now)).toBe(true);
+    expect(voiceCloneAllowed({ birthYear: 2000, consent: true, guardian: false }, now)).toBe(true);
+    expect(voiceCloneAllowed({ birthYear: 2000, consent: false, guardian: true }, now)).toBe(false);
+  });
+  it('13〜14: the guardian too; under 13 or no year or the no-media branch: never', async () => {
+    const { voiceCloneAllowed } = await import('./batiVoice');
+    expect(voiceCloneAllowed({ birthYear: 2012, consent: true, guardian: false }, now)).toBe(false);
+    expect(voiceCloneAllowed({ birthYear: 2012, consent: true, guardian: true }, now)).toBe(true);
+    expect(voiceCloneAllowed({ birthYear: 2015, consent: true, guardian: true }, now)).toBe(false);
+    expect(voiceCloneAllowed({ birthYear: null, consent: true, guardian: true }, now)).toBe(false);
+    expect(voiceCloneAllowed({ birthYear: 2000, consent: true, guardian: true, media: false }, now)).toBe(false);
+  });
+});
