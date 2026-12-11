@@ -1162,6 +1162,31 @@ export class DemoApi implements Api {
     await sleep(700);
     return { url: '/onboarding/s/arr-uranus.jpg' };
   }
+  /** 半月編 H3/H4 (the demo): the seeds counted here, the kororin and the song from the app's own sounds */
+  private demoSeeds = { red: 0, blue: 0, yellow: 0 };
+  async halfSeeds() {
+    return { ...this.demoSeeds };
+  }
+  async halfSeed(body: { color: 'red' | 'blue' | 'yellow'; card: number }) {
+    await sleep(300);
+    this.demoSeeds[body.color] = Math.max(this.demoSeeds[body.color], body.card);
+    return { color: body.color, card: body.card, seeds: { ...this.demoSeeds } };
+  }
+  async halfVoice(body: { text: string; feeling: import('@obolo/shared').HalfFeelingTag | null; color: 'red' | 'blue' | 'yellow' }) {
+    await sleep(900);
+    return { url: '/onboarding/kimorin-mercury-2.m4a', text: body.text, feeling: body.feeling, color: body.color };
+  }
+  async halfCompass(body: { link?: string; songId?: string; omakase?: true }) {
+    await sleep(800);
+    const { HALF_COMPASS_OMAKASE } = await import('@obolo/shared');
+    if (body.link && !/youtu/.test(body.link)) throw new ApiError(422, 'COMPASS_UNREADABLE', 'This link cannot be read');
+    return HALF_COMPASS_OMAKASE[0];
+  }
+  async halfSong(body: { cards: string[]; place: string }) {
+    await sleep(1200);
+    const at = new Date().toISOString();
+    return { id: '00000000-0000-4000-8000-0000000000a5', title: `${body.place.slice(0, 8)}の歌`, url: '/onboarding/bgm-venus.m4a', bpm: 135, seconds: 20, phrases: [], savedAt: at } as unknown as import('@obolo/shared').SongView;
+  }
 
   async registerVoice(body: { slot: 'self' | 'bati' | 'kororin' }) {
     await sleep(800);

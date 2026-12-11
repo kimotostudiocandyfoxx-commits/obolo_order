@@ -116,6 +116,7 @@ import {
 import { ownBack } from '@/lib/talk/ownBack';
 import { RenseiCircle } from '@/components/spell/RenseiCircle';
 import { HalfMake } from '@/components/half/HalfMake';
+import { HalfSound } from '@/components/half/HalfSound';
 
 /**
  * Full-screen story player used by the invite-only onboarding.
@@ -650,6 +651,11 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         }
         // 半月編 H2: a 中級 making (HalfMake below) — it saves its results and goes on by itself
         else if (s.t === 'halfmake') {
+          setI(n);
+          return;
+        }
+        // 半月編 H3 / H4: a 中級 voice / song / radio screen (HalfSound below) — it saves its results and goes on by itself
+        else if (s.t === 'halfsound') {
           setI(n);
           return;
         }
@@ -2166,6 +2172,19 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           key={i}
           what={step.what}
           n={step.n}
+          answers={answers}
+          vars={v}
+          onDone={(saved) => {
+            for (const [k, x] of Object.entries(saved)) remember(k, x);
+            run(iRef.current + 1);
+          }}
+        />
+      )}
+      {started && step?.t === 'halfsound' && (
+        <HalfSound
+          key={i}
+          what={step.what}
+          lines={step.lines}
           answers={answers}
           vars={v}
           onDone={(saved) => {

@@ -167,6 +167,13 @@ export interface Api {
   halfCuts(mvId: string, body: import('@obolo/shared').HalfCutsBody): Promise<JobView>;
   halfBook(body: import('@obolo/shared').HalfBookBody): Promise<import('@obolo/shared').HalfBookView>;
   halfBookPage(prompt: string): Promise<{ url: string }>;
+  /** 半月編 H3 (HALF-S002): the three voice seeds' cards read so far, one card kept, the kororin read with a feeling */
+  halfSeeds(): Promise<import('@obolo/shared').HalfSeedsView>;
+  halfSeed(body: import('@obolo/shared').HalfSeedBody): Promise<{ color: import('@obolo/shared').HalfSeedColor; card: number; seeds: import('@obolo/shared').HalfSeedsView }>;
+  halfVoice(body: import('@obolo/shared').HalfSpeakBody): Promise<import('@obolo/shared').HalfSpeakView>;
+  /** 半月編 H4 (HALF-S004): the compass (a loved song's four words) and the 中級 song (20 s, BPM 135) */
+  halfCompass(body: import('@obolo/shared').HalfCompassBody): Promise<import('@obolo/shared').HalfCompass>;
+  halfSong(body: import('@obolo/shared').HalfSongBody): Promise<SongView>;
   /** M-R246: the day-2 recording (the takes, appended) → the member's own voice model (queued; M-R342: not {bati}'s voice, no pitch change) */
   batiVoice(body: import('@obolo/shared').BatiVoiceBody): Promise<Me>;
   /** 〔声を消す〕: the recording and the voice model deleted; {bati} speaks in the default voice */

@@ -1,5 +1,6 @@
 import type { HalfScene } from '@obolo/shared';
 import { HALF_S003, HALF_S005, HALF_S007 } from './halfMagics';
+import { HALF_S002, HALF_S004, HALF_S006 } from './halfSounds';
 import { HALF_CLOCK_FIRST, HALF_S010 } from './halfEnd';
 import type { Step } from './script';
 
@@ -12,6 +13,10 @@ import type { Step } from './script';
  * Each package adds only its own scenes (append only).
  */
 export const HALF_STORIES: Partial<Record<HalfScene, Step[]>> = {
+  // H3 / H4: the 中級 voice, song and radio (lib/onboarding/halfSounds.ts)
+  'HALF-S002': HALF_S002,
+  'HALF-S004': HALF_S004,
+  'HALF-S006': HALF_S006,
   // H2: the 中級 art, movie and book (lib/onboarding/halfMagics.ts)
   'HALF-S003': HALF_S003,
   'HALF-S005': HALF_S005,

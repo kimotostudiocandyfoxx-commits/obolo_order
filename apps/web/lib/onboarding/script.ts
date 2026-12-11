@@ -244,6 +244,12 @@ export type Step =
    */
   | { t: 'halfmake'; what: 'art' | 'movie' | 'cutpick' | 'cutangle' | 'cuts' | 'bookbase' | 'book' | 'bookpick' | 'bookpage' | 'learn'; n?: number }
   /**
+   * 半月編 H3 / H4 (P06, M-R494 / M-R495): the 中級 voice (the three seeds, the seed's pick, the kororin read with a
+   * feeling), song (the compass, the 20-second song) and radio (the two songs joined on the beat) — components/half/
+   * HalfSound. `lines`: {bati2}'s guide lines the screen shows with its steps (the radio). Results go to answers.
+   */
+  | { t: 'halfsound'; what: 'seeds' | 'seedpick' | 'speak' | 'compass' | 'song' | 'radio'; lines?: Step[] }
+  /**
    * Story plan WP0 → WP5 (M-R473): a long piece of music the client supplies, started here and left playing under the
    * story (the voices duck it) for up to `s` seconds or until a later 'track' with src null. A missing file is silent.
    */
