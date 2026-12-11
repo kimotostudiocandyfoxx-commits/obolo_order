@@ -170,3 +170,27 @@ export const lookStepView = (s: LookStepState, worn: string | null, max: number 
   url: s.url ?? worn,
   canBack: canLookStepBack(s),
 });
+
+/**
+ * client 2026-12-11 (AC world style): the first {bati}'s and {bati2}'s births in the painterly AC world touch — behind a
+ * switch until the client's OK. The server's BATI_LOOK=ac turns it on for everyone; a tester can turn it on for their
+ * own account (〔バティを新しい絵で〕, kept as `sys.batiAc` = '1'). Off: the classic births, unchanged.
+ * The models (the Bati AC lab, design/style-ac/bati2-lab): see BATI_AC_MODEL / BATI2_AC_MODEL.
+ */
+export const BATI_AC_KEY = 'sys.batiAc';
+/**
+ * the AC births' painters (the Bati AC lab 2026-12-11, design/style-ac/bati2-lab/lab.md, the same 8 trait sets each):
+ * the first {bati} (a food, round and small) on Seedream 5.0 Flash with the AC references — painterly 8/8, the food
+ * right 8/8, ≈¥3 a form (≈¥12 a birth, the same as now); {bati2} (an animal, 3〜4 heads) on GPT-Image-2.5 Sunburst —
+ * the animal right 8/8 and the closest to the AC sheets, ≈¥5.3 a form (≈¥21 a birth); the cheaper ones turned 2〜5 of
+ * the 8 animals into another one (an elephant into a cat, a shark into a hedgehog, a beetle into the spiky ball)
+ */
+export const BATI_AC_MODEL = 'bytedance:seedream@5.0-flash';
+export const BATI2_AC_MODEL = 'openai:gpt-image@2.5-sunburst';
+export function batiAcOn(u: { tester?: boolean | null; flag?: string | null } | null | undefined, switchOn: string | undefined): boolean {
+  if ((switchOn ?? '').trim().toLowerCase() === 'ac') return true;
+  return !!u?.tester && u.flag === '1';
+}
+/** POST /me/tester/bati-ac — a tester's own switch */
+export const TesterBatiAcBody = z.object({ on: z.boolean() });
+export type TesterBatiAcBody = z.infer<typeof TesterBatiAcBody>;

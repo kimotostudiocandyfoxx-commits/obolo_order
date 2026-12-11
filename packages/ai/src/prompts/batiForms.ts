@@ -132,6 +132,32 @@ export function batiFormPromptV2(
 }
 
 /**
+ * client 2026-12-11 (AC world style): the painterly animated-film touch of the new world (design/style-ac), in place of
+ * the kami-sakuga anime touch. Shared by the {bati} and {bati2} births' AC switch (BATI_LOOK / BATI2_LOOK).
+ */
+export const BATI_AC_TOUCH =
+  'Style: a painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, not flat anime cel shading and not glossy 3D, simplified bold shapes, minimal line art, rich painterly colour). ' +
+  'The reference pictures, when given, are ONLY for this painting style (brushwork, canvas texture, colour handling, light) — never copy their scenery, buildings, people or creatures.';
+
+/**
+ * the AC touch of a v2 form (BATI_LOOK=ac): everything of batiFormPromptV2 (the food-born body, vibe, accessory, the
+ * egg's familiar marks, the member's accent and planet charm, the key colour), only the touch changed — the familiar's
+ * own rim light kept so the creature keeps its true colours
+ */
+export function batiFormPromptAc(
+  seed: string,
+  plan: Pick<BatiFormPlanV2, 'en' | 'vibe' | 'accessory'>,
+  key: string,
+  kind: BatiFormSeedKind = 'food',
+  touch: BatiV2Touch = {},
+): string {
+  const egg: BatiFamiliar = touch.egg === 'sun' ? 'sun' : 'moon';
+  const v2 = batiFormPromptV2(seed, plan, key, kind, touch);
+  const i = v2.lastIndexOf('Style: ');
+  return (i > 0 ? v2.slice(0, i) : v2 + ' ') + BATI_AC_TOUCH + ` Lighting: ${BATI_FAMILIARS[egg].light}, plus a neutral soft key light on the front so it keeps its own true colours.`;
+}
+
+/**
  * v2's four forms: the same food-born shapes and names as v1 (preset / model / hash), each given its own vibe so the
  * four read かわいい / かっこいい / ふしぎ / いたずら, and its own accessory drawn from the vibe's pool by `who` (the
  * member), so births don't all wear the same.

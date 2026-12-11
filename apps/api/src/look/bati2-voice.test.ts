@@ -40,7 +40,9 @@ const rec = (u: Record<string, unknown>) => (u.batisJson as { half2?: Record<str
 describe('{bati2} voice by look (client 2026-12-11)', () => {
   it('reads each form once and keeps the picked form’s voice, in the egg’s season', async () => {
     const answers = ['cute', 'cool', 'mystic', 'genki'];
-    const { s, user, asked } = make(async (i) => answers[i]);
+    // round 2 (the voice audit): a score per voice — a clear winner each, whatever the form's lean
+    const scores = (win: string) => JSON.stringify(Object.fromEntries(answers.map((a) => [a, a === win ? 5 : 1])));
+    const { s, user, asked } = make(async (i) => scores(answers[i]));
     const me = await s.half2Forms('u', { egg: 'summer', animal: 'ねこ' }, 'https://x');
     expect(asked()).toBe(4);
     const forms = me.batis!.find((b) => b.half2)!.half2Forms!;

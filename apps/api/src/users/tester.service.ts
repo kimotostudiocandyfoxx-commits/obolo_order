@@ -1,6 +1,7 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import {
+  BATI_AC_KEY,
   JOURNEY_DONE,
   JOURNEY_PAYMENT,
   LAP2_DONE,
@@ -105,6 +106,20 @@ export class TesterService {
     await this.guard(userId);
     this.note(userId, 'look-again');
     return this.users.forgetFirstLookNow(userId);
+  }
+
+  /**
+   * client 2026-12-11 〔バティを新しい絵で〕: this tester's own births ({bati} and {bati2}) in the AC world touch, before
+   * the client turns it on for everyone (BATI_LOOK=ac). Kept as sys.batiAc (Me.story shows it); new births only.
+   */
+  async batiAc(userId: string, on: boolean): Promise<Me> {
+    const u = await this.guard(userId);
+    this.note(userId, 'bati-ac', on ? 'on' : 'off');
+    const j = { ...((u.onboardingJson ?? {}) as Record<string, string>) };
+    if (on) j[BATI_AC_KEY] = '1';
+    else delete j[BATI_AC_KEY];
+    const [nu] = await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
+    return toMe(nu);
   }
 
   async jump(userId: string, day: TesterJumpBody['day'], origin: string): Promise<Me> {

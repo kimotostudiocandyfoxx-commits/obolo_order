@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
-import { TesterChapterBody, TesterJumpBody } from '@obolo/shared';
+import { TesterBatiAcBody, TesterChapterBody, TesterJumpBody } from '@obolo/shared';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { parseBody } from '../common/validate';
 import { TesterService } from './tester.service';
@@ -52,6 +52,14 @@ export class TesterController {
   async chapter(@UserId() userId: string, @Body() body: unknown, @Req() req: Request) {
     await this.tester.guard(userId);
     return this.tester.chapter(userId, parseBody(TesterChapterBody, body).chapter, origin(req));
+  }
+
+  /** 〔バティを新しい絵で〕: { on } — this tester's own {bati} / {bati2} births in the AC world touch */
+  @Post('bati-ac')
+  @HttpCode(200)
+  async batiAc(@UserId() userId: string, @Body() body: unknown) {
+    await this.tester.guard(userId);
+    return this.tester.batiAc(userId, parseBody(TesterBatiAcBody, body).on);
   }
 
   /** 〔次の日へ〕: the next day now */

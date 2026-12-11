@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bati2CardName, bati2Plans, bati2Prompt, bati2Style } from './bati2';
+import { bati2AcStyle, bati2CardName, bati2Plans, bati2Prompt, bati2PromptAc, bati2Style } from './bati2';
 
 describe('H1 {bati2}: the four forms', () => {
   it('four per season, fixed ids', () => {
@@ -16,5 +16,23 @@ describe('H1 {bati2}: the four forms', () => {
   it('a card name', () => expect(bati2CardName('ねこ', bati2Plans('summer')[0])).toBe('ひだまりのねこ'));
   it('the style sheets are there', async () => {
     for (const s of ['winter', 'summer'] as const) expect((await bati2Style(s)).data.length).toBeGreaterThan(10_000);
+  });
+});
+
+describe('client 2026-12-11: {bati2} in the AC world touch (behind BATI_LOOK)', () => {
+  it('the same animal, season, form and key colour; the painterly touch; references for style only', () => {
+    const p = bati2PromptAc('ねこ', 'summer', bati2Plans('summer')[2], 'pure chroma-key green (#00FF00)');
+    expect(p).toContain('"ねこ"');
+    expect(p).toContain(bati2Plans('summer')[2].look);
+    expect(p).toContain('3 to 4 heads');
+    expect(p).toContain('brush strokes');
+    expect(p).toContain('ONLY for the painting style');
+    expect(p).toContain('#00FF00');
+    expect(p).not.toContain('anime-style mascot');
+  });
+  it('the three AC references are there', async () => {
+    const r = await bati2AcStyle();
+    expect(r).toHaveLength(3);
+    for (const x of r) expect(x.data.length).toBeGreaterThan(10_000);
   });
 });

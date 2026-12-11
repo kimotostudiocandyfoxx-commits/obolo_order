@@ -97,6 +97,12 @@ const Env = z.object({
    * いたずら), and a 'shy' face on the expression sheet. On by default since round 2 (2026-12-08, client's pick); set BATI_GEN=v1 to go back. New births only.
    */
   BATI_GEN: z.enum(['v1', 'v2']).default('v2'),
+  /**
+   * Client 2026-12-11 (AC world style): the first {bati}'s and {bati2}'s births in the painterly AC touch. classic (the
+   * default, until the client's OK) = as before; ac = everyone. A tester can turn it on for their own account
+   * (POST /me/tester/bati-ac, shared batiAcOn). New births only.
+   */
+  BATI_LOOK: z.enum(['classic', 'ac']).default('classic'),
   KORORIN_MODEL: z.string().default('runware:400@4'),
   /** client 2026-11-25 (art/lab/runware-planet-avatar): the member's planet figures — the Saturn chibi on FLUX.2 klein 4B, the Saturn ball and the seven planets' chibis on Qwen-Image 2.1 Turbo */
   SATURN_CHIBI_MODEL: z.string().default('runware:400@4'),

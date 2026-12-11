@@ -52,6 +52,7 @@ export function TesterBar() {
   const { half } = useHalf();
 
   const tester = !!me?.tester;
+  const batiAc = me?.story?.['sys.batiAc'] === '1';
   useEffect(() => {
     if (!open || !tester) return;
     let alive = true;
@@ -170,6 +171,16 @@ export function TesterBar() {
             ペルソナを作り直す
           </button>
           <p className="mt-1 text-[10px] leading-relaxed text-white/45">2章の器の水で、ペルソナをもう一度作れるようにします（日にちはそのまま）</p>
+          {/* client 2026-12-11: this tester's own Bati births (1体目・2体目) in the new AC touch, before it is on for everyone */}
+          <button
+            disabled={busy}
+            onClick={() => (batiAc ? run('バティを今の絵にもどした', () => api.testerBatiAc(false), 'stay', 'none') : run('バティを新しい絵にした', () => api.testerBatiAc(true), 'stay', 'none'))}
+            className={`${btn} mt-2 w-full font-bold ${batiAc ? 'bg-sky-300 text-black' : 'bg-white/10'}`}
+            data-testid="tester-bati-ac"
+          >
+            {batiAc ? 'バティを新しい絵で：オン' : 'バティを新しい絵で'}
+          </button>
+          <p className="mt-1 text-[10px] leading-relaxed text-white/45">これから生まれるバティ（1体目・2体目）を、新しい世界の絵で描きます（このアカウントだけ）</p>
 
           {/* client 2026-12-11 (AC art, step 2): the new home template filled with the 8 sample personas, this device only */}
           <div className="mt-3 border-t border-white/10 pt-3" data-testid="tester-ac">

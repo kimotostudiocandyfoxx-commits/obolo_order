@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { batiFormPrompt, batiFormPromptV2, decideBatiForms, decideBatiFormsV2 } from './prompts/batiForms';
+import { batiFormPrompt, batiFormPromptAc, batiFormPromptV2, decideBatiForms, decideBatiFormsV2 } from './prompts/batiForms';
 
 const KEY = 'pure chroma-key blue (#0000FF)';
 
@@ -58,5 +58,21 @@ describe('Bati v2: food body + moon familiar + vibe (client 2026-12-08)', () => 
     const v1 = batiFormPrompt('カレー', { en: 'a dragon' }, KEY);
     expect(v1).not.toMatch(/moon familiar|vibe/);
     expect(v1).toMatch(/2 to 2.5 heads/);
+  });
+});
+
+describe('client 2026-12-11: the AC world touch of a v2 form (BATI_LOOK=ac)', () => {
+  const plan = { en: 'a round pudding body with a caramel cap', vibe: 'kawaii' as const, accessory: 'a tiny ribbon' };
+  it('keeps everything of v2 (food, accessory, familiar, key) and changes only the touch', () => {
+    const v2 = batiFormPromptV2('プリン', plan, 'pure chroma-key blue (#0000FF)', 'food', { egg: 'moon' });
+    const ac = batiFormPromptAc('プリン', plan, 'pure chroma-key blue (#0000FF)', 'food', { egg: 'moon' });
+    expect(ac).toContain('"プリン"');
+    expect(ac).toContain('a tiny ribbon');
+    expect(ac).toContain('#0000FF');
+    expect(ac).toContain('crescent');
+    expect(ac).toContain('brush strokes');
+    expect(ac).not.toContain('kami-sakuga');
+    expect(v2).toContain('kami-sakuga');
+    expect(ac.slice(0, 200)).toBe(v2.slice(0, 200));
   });
 });
