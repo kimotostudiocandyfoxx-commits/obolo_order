@@ -1,0 +1,1237 @@
+{
+ "note": "物語のキャラ（キモリン以外）を AC の画風で描き直す（依頼主 2026-12-11）。見た目は design/style-ac/charref（OK 済み）か、いまの絵のまま。透明な背景（GPT Image）。<stem>-o は口だけ開いた絵。scripts/cast/build-ac.py で onboarding/<stem>.webp と口の層にする",
+ "dir": "../../../design/style-ac/chars/cast",
+ "png": false,
+ "always": "",
+ "quality": "high",
+ "maxYen": 900,
+ "expectYen": 9,
+ "ledger": "design/style-ac/costs.md",
+ "redo": [],
+ "items": [
+  {
+   "id": "takoyaki-brother-x-talk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/takoyaki-brother/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is the takoyaki brother: a hulking muscular sea-monster brute with a round takoyaki-ball head, blue-grey scaled skin, rope and chain wrappings. Pose: facing the viewer, talking calmly, one hand slightly raised in a natural gesture. Mouth closed. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "takoyaki-brother-x-talk-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/takoyaki-brother-x-talk.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "takoyaki-brother-x-joy",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/takoyaki-brother/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is the takoyaki brother: a hulking muscular sea-monster brute with a round takoyaki-ball head, blue-grey scaled skin, rope and chain wrappings. Pose: delighted and happy, arms open, bouncing with joy. A big happy closed-mouth smile. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "takoyaki-brother-x-joy-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/takoyaki-brother-x-joy.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "takoyaki-brother-x-shock",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/takoyaki-brother/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is the takoyaki brother: a hulking muscular sea-monster brute with a round takoyaki-ball head, blue-grey scaled skin, rope and chain wrappings. Pose: startled, leaning back a little, hands raised, eyes wide, small round surprised mouth. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "takoyaki-brother-x-shock-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/takoyaki-brother-x-shock.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "takoyaki-brother-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/takoyaki-brother/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is the takoyaki brother: a hulking muscular sea-monster brute with a round takoyaki-ball head, blue-grey scaled skin, rope and chain wrappings. Angle: a three-quarter view, the body turned to face the LEFT side of the picture, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "takoyaki-brother-side",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/takoyaki-brother/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is the takoyaki brother: a hulking muscular sea-monster brute with a round takoyaki-ball head, blue-grey scaled skin, rope and chain wrappings. Angle: a full side profile facing LEFT, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "takoyaki-sister-x-talk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/takoyaki-sister/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is the takoyaki sister: a tall elegant figure with a round takoyaki-ball head, long pale-blue tentacle hair, a long dark purple gown with gold embroidery. Pose: facing the viewer, talking calmly, one hand slightly raised in a natural gesture. Mouth closed. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "takoyaki-sister-x-talk-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/takoyaki-sister-x-talk.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "takoyaki-sister-x-joy",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/takoyaki-sister/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is the takoyaki sister: a tall elegant figure with a round takoyaki-ball head, long pale-blue tentacle hair, a long dark purple gown with gold embroidery. Pose: delighted and happy, arms open, bouncing with joy. A big happy closed-mouth smile. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "takoyaki-sister-x-joy-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/takoyaki-sister-x-joy.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "takoyaki-sister-x-shock",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/takoyaki-sister/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is the takoyaki sister: a tall elegant figure with a round takoyaki-ball head, long pale-blue tentacle hair, a long dark purple gown with gold embroidery. Pose: startled, leaning back a little, hands raised, eyes wide, small round surprised mouth. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "takoyaki-sister-x-shock-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/takoyaki-sister-x-shock.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "takoyaki-sister-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/takoyaki-sister/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is the takoyaki sister: a tall elegant figure with a round takoyaki-ball head, long pale-blue tentacle hair, a long dark purple gown with gold embroidery. Angle: a three-quarter view, the body turned to face the LEFT side of the picture, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "takoyaki-sister-side",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/takoyaki-sister/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is the takoyaki sister: a tall elegant figure with a round takoyaki-ball head, long pale-blue tentacle hair, a long dark purple gown with gold embroidery. Angle: a full side profile facing LEFT, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "unchi-pinpon-x-talk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/unchi/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is うんちピンポンくん: a small cute golden swirl-shell mascot with big sparkling brown eyes, a happy smile, little stars and hearts on its shell. Pose: facing the viewer, talking calmly, one hand slightly raised in a natural gesture. Mouth closed. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "unchi-pinpon-x-talk-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/unchi-pinpon-x-talk.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "unchi-pinpon-x-joy",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/unchi/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is うんちピンポンくん: a small cute golden swirl-shell mascot with big sparkling brown eyes, a happy smile, little stars and hearts on its shell. Pose: delighted and happy, arms open, bouncing with joy. A big happy closed-mouth smile. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "unchi-pinpon-x-joy-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/unchi-pinpon-x-joy.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "unchi-pinpon-x-shock",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/unchi/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is うんちピンポンくん: a small cute golden swirl-shell mascot with big sparkling brown eyes, a happy smile, little stars and hearts on its shell. Pose: startled, leaning back a little, hands raised, eyes wide, small round surprised mouth. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "unchi-pinpon-x-shock-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/unchi-pinpon-x-shock.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "unchi-pinpon-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/unchi/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is うんちピンポンくん: a small cute golden swirl-shell mascot with big sparkling brown eyes, a happy smile, little stars and hearts on its shell. Angle: a three-quarter view, the body turned to face the LEFT side of the picture, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "unchi-pinpon-side",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/unchi/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is うんちピンポンくん: a small cute golden swirl-shell mascot with big sparkling brown eyes, a happy smile, little stars and hearts on its shell. Angle: a full side profile facing LEFT, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "hipokin-x-talk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/hipokin/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is ヒポキン: a big hippo gentleman boss in a dark three-piece pinstripe suit with a gold watch chain and a red tie. Pose: facing the viewer, talking calmly, one hand slightly raised in a natural gesture. Mouth closed. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "hipokin-x-talk-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/hipokin-x-talk.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "hipokin-x-joy",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/hipokin/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is ヒポキン: a big hippo gentleman boss in a dark three-piece pinstripe suit with a gold watch chain and a red tie. Pose: delighted and happy, arms open, bouncing with joy. A big happy closed-mouth smile. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "hipokin-x-joy-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/hipokin-x-joy.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "hipokin-x-shock",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/hipokin/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is ヒポキン: a big hippo gentleman boss in a dark three-piece pinstripe suit with a gold watch chain and a red tie. Pose: startled, leaning back a little, hands raised, eyes wide, small round surprised mouth. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "hipokin-x-shock-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/hipokin-x-shock.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "hipokin-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/hipokin/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is ヒポキン: a big hippo gentleman boss in a dark three-piece pinstripe suit with a gold watch chain and a red tie. Angle: a three-quarter view, the body turned to face the LEFT side of the picture, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "hipokin-side",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/hipokin/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is ヒポキン: a big hippo gentleman boss in a dark three-piece pinstripe suit with a gold watch chain and a red tie. Angle: a full side profile facing LEFT, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "freezy-x-talk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/freezy/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is フリージー: a tall shaggy black-furred yeti-like creature with a wooden plank face with three yellow eyes and a moustache, holding a fan, purple magic wisps. Pose: facing the viewer, talking calmly, one hand slightly raised in a natural gesture. Mouth closed. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "freezy-x-talk-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/freezy-x-talk.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "freezy-x-joy",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/freezy/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is フリージー: a tall shaggy black-furred yeti-like creature with a wooden plank face with three yellow eyes and a moustache, holding a fan, purple magic wisps. Pose: delighted and happy, arms open, bouncing with joy. A big happy closed-mouth smile. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "freezy-x-joy-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/freezy-x-joy.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "freezy-x-shock",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/freezy/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is フリージー: a tall shaggy black-furred yeti-like creature with a wooden plank face with three yellow eyes and a moustache, holding a fan, purple magic wisps. Pose: startled, leaning back a little, hands raised, eyes wide, small round surprised mouth. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "freezy-x-shock-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/freezy-x-shock.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "freezy-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/freezy/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is フリージー: a tall shaggy black-furred yeti-like creature with a wooden plank face with three yellow eyes and a moustache, holding a fan, purple magic wisps. Angle: a three-quarter view, the body turned to face the LEFT side of the picture, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "freezy-side",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/freezy/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is フリージー: a tall shaggy black-furred yeti-like creature with a wooden plank face with three yellow eyes and a moustache, holding a fan, purple magic wisps. Angle: a full side profile facing LEFT, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "kaiser1-x-talk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/kaiser/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is 大根カイザー: a stern giant white daikon radish with a grumpy face, leafy green top and a mass of long tangled roots for legs. Pose: facing the viewer, talking calmly, one hand slightly raised in a natural gesture. Mouth closed. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "kaiser1-x-talk-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/kaiser1-x-talk.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "kaiser1-x-joy",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/kaiser/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is 大根カイザー: a stern giant white daikon radish with a grumpy face, leafy green top and a mass of long tangled roots for legs. Pose: delighted and happy, arms open, bouncing with joy. A big happy closed-mouth smile. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "kaiser1-x-joy-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/kaiser1-x-joy.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "kaiser1-x-shock",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/kaiser/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is 大根カイザー: a stern giant white daikon radish with a grumpy face, leafy green top and a mass of long tangled roots for legs. Pose: startled, leaning back a little, hands raised, eyes wide, small round surprised mouth. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "kaiser1-x-shock-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/chars/cast/kaiser1-x-shock.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "kaiser1-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/kaiser/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is 大根カイザー: a stern giant white daikon radish with a grumpy face, leafy green top and a mass of long tangled roots for legs. Angle: a three-quarter view, the body turned to face the LEFT side of the picture, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "kaiser1-side",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/kaiser/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is 大根カイザー: a stern giant white daikon radish with a grumpy face, leafy green top and a mass of long tangled roots for legs. Angle: a full side profile facing LEFT, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "bossg-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/bossg/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is ボスG: a massive black gorilla boss with a gold chain, a big gold medallion and mechanical gold-and-cyan gauntlets. Angle: a three-quarter view, the body turned to face the LEFT side of the picture, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "bossg-side",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/bossg/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is ボスG: a massive black gorilla boss with a gold chain, a big gold medallion and mechanical gold-and-cyan gauntlets. Angle: a full side profile facing LEFT, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "mikie-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/mikie/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is MIKIE⭐︎DRILL: a small cheerful older woman with a black bob, round black sunglasses, a hot-pink blouse, a flower-print skirt, a silver hook for one hand and a golden gatling arm. Angle: a three-quarter view, the body turned to face the LEFT side of the picture, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "mikie-side",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/mikie/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is MIKIE⭐︎DRILL: a small cheerful older woman with a black bob, round black sunglasses, a hot-pink blouse, a flower-print skirt, a silver hook for one hand and a golden gatling arm. Angle: a full side profile facing LEFT, calm standing pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "monban-x-talk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/monban/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is MONBAN: a tall faceless gatekeeper in a long black hooded robe with gold sigil embroidery, a single polished gold eye glinting in the hood. Pose: standing tall and still, facing the viewer, speaking with quiet authority, one hand slightly raised from the robe. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "monban-x-point",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/monban/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is MONBAN: a tall faceless gatekeeper in a long black hooded robe with gold sigil embroidery, a single polished gold eye glinting in the hood. Pose: pointing one gloved hand straight ahead toward the viewer's side, commanding: go. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "monban-x-arms",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/monban/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is MONBAN: a tall faceless gatekeeper in a long black hooded robe with gold sigil embroidery, a single polished gold eye glinting in the hood. Pose: arms folded inside the wide sleeves, solemn, guarding a secret. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "monban-x-stop",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/monban/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is MONBAN: a tall faceless gatekeeper in a long black hooded robe with gold sigil embroidery, a single polished gold eye glinting in the hood. Pose: one gloved palm raised flat toward the viewer: stop, wait. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "crocopatra",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/onboarding/crocopatra.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is クロコパトラ: the crocodile madam of Uranus in a wine-red gown. Pose: standing, facing the viewer, in a calm characteristic pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "onimonk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/onboarding/onimonk.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is オニモンク: Neptune's oni monk with a boombox. Pose: standing, facing the viewer, in a calm characteristic pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "hatg",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/onboarding/hatg.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is ハットG: a gorilla in a hat. Pose: standing, facing the viewer, in a calm characteristic pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "longg",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/onboarding/longg.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is ロングG: a long-haired gorilla. Pose: standing, facing the viewer, in a calm characteristic pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "mii",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/onboarding/mii.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is ミーちゃん: MIKIE⭐︎'s small cat companion. Pose: standing, facing the viewer, in a calm characteristic pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "sushi-sapon",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/onboarding/sushi-sapon.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is a small cute sushi mascot (sapon). Pose: standing, facing the viewer, in a calm characteristic pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "sushi-gari",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/onboarding/sushi-gari.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is a small cute sushi mascot (gari). Pose: standing, facing the viewer, in a calm characteristic pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "sushi-ebi",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/onboarding/sushi-ebi.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is a small cute sushi mascot (ebi). Pose: standing, facing the viewer, in a calm characteristic pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "sushi-uni",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/onboarding/sushi-uni.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is a small cute sushi mascot (uni). Pose: standing, facing the viewer, in a calm characteristic pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "sushi-shari",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/onboarding/sushi-shari.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is a small cute sushi mascot (shari). Pose: standing, facing the viewer, in a calm characteristic pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "sushi-kani",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/onboarding/sushi-kani.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is a small cute sushi mascot (kani). Pose: standing, facing the viewer, in a calm characteristic pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "sushi-ika",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/onboarding/sushi-ika.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is いかチョロ: a tall muscular gekiga-style squid sushi man, about four heads tall. Pose: standing, facing the viewer, in a calm characteristic pose. Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "monban-close",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/monban/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is MONBAN: a tall faceless gatekeeper in a long black hooded robe with gold sigil embroidery, a single polished gold eye glinting in the hood. A close-up from the chest up, the hooded head large, the gold eye glinting, looking down at the viewer. (Not full body: this one is a chest-up close-up filling the picture.) Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+  },
+  {
+   "id": "obolon-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/charref/obolon/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is OBOLON: a pitch-black sphere with a blazing gold solar corona. Paint the same sphere seen from BEHIND: no face, no eyes — only the black orb with its gold corona. Centred, transparent background, no text."
+  }
+ ]
+}
