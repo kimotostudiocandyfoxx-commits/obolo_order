@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Shippori+Mincho+B1:wght@600;700;800&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:390px;height:844px;overflow:hidden;font-family:'Noto Sans JP',sans-serif;background:#000}
+.stage{position:absolute;inset:0;background-size:cover;background-position:center top}
+.bar{position:absolute;left:0;right:0;top:0;height:56px;background:linear-gradient(#0b0d1ae6,#0b0d1a99);display:flex;align-items:center;gap:8px;padding:0 10px;color:#fff}
+.bar .bk{width:34px;height:34px;border-radius:50%;background:#ffffff1a;display:grid;place-items:center;font-size:18px}
+.bar .pi{width:28px;height:28px;border-radius:50%;background-size:cover}
+.bar .t{font-size:14px;font-weight:700;line-height:1.1}.bar .t small{display:block;font-size:10px;opacity:.6;font-weight:500}
+.bar .sp{flex:1}.bar .c{width:34px;height:34px;border-radius:50%;background:#ffffff1a;border:1px solid #ffffff33}
+.bar .m{height:26px;padding:0 10px;border-radius:13px;background:#5a3fa066;color:#d9c8ff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.bar .en{height:24px;padding:0 8px;border-radius:12px;background:#ffffff1a;font-size:11px;display:grid;place-items:center}
+.nm{position:absolute;left:12px;top:66px;display:flex;align-items:center;gap:8px}
+.ic{width:58px;height:58px;background-size:contain;background-repeat:no-repeat;background-position:center;filter:drop-shadow(0 0 8px #ffd98a66)}
+.gold{background:linear-gradient(180deg,#fff6d8 0%,#f3d58a 45%,#c9973e 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glow{filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 3px #000c) drop-shadow(0 0 10px #ffcf6a88)}
+/* A */
+.A .ja{font-family:'Shippori Mincho B1',serif;font-weight:800;font-size:34px;letter-spacing:.12em}
+/* B */
+.B .en1{font-family:'Cinzel',serif;font-weight:700;font-size:25px;letter-spacing:.2em}
+/* C */
+.C .wrap{position:relative;padding:6px 0 0 2px}
+.C .bg{position:absolute;left:-6px;top:-14px;font-family:'Shippori Mincho B1',serif;font-weight:800;font-size:56px;letter-spacing:.04em;color:#fff;opacity:.22;white-space:nowrap;filter:blur(.3px)}
+.C .en1{position:relative;font-family:'Cinzel',serif;font-weight:700;font-size:24px;letter-spacing:.2em}
+/* D */
+.D .en1{font-family:'Cinzel',serif;font-weight:700;font-size:24px;letter-spacing:.2em;line-height:1}
+.D .sub{display:flex;align-items:center;gap:6px;margin-top:5px;font-family:'Shippori Mincho B1',serif;font-weight:700;font-size:13px;letter-spacing:.35em;color:#f3e3b8;text-shadow:0 1px 3px #000c}
+.D .sub:before{content:"";width:16px;height:1px;background:linear-gradient(90deg,transparent,#f3d58a)}
+.D .sub:after{content:"";width:16px;height:1px;background:linear-gradient(90deg,#f3d58a,transparent)}
+.old .ja0{font-weight:700;font-size:22px;color:#fff;text-shadow:0 1px 4px #000a}
+.old .ic{width:44px;height:44px;border-radius:50%;filter:none}
+
+.nm.tc{left:0;right:0;justify-content:center;text-align:center;top:68px}
+.nm.tc .D .sub,.tc .sub{justify-content:center}
+.nm.tc .wrap{display:flex;justify-content:center}
+.nm.tc .C .bg,.tc .bg{left:50%;transform:translateX(-50%)}
+.nm.s .en1{font-size:21px}.nm.s .ja{font-size:28px}.nm.s .bg{font-size:46px;top:-11px}
+.nm.big{top:250px;left:0;right:0;justify-content:center;text-align:center}
+.nm.big .en1{font-size:44px;letter-spacing:.22em}.nm.big .ja{font-size:60px}
+.nm.big .bg{font-size:104px;top:-32px;left:50%;transform:translateX(-50%);opacity:.26}
+.nm.big .wrap{display:flex;justify-content:center}
+.nm.big .sub{justify-content:center;font-size:20px;margin-top:10px}.nm.big .sub:before,.nm.big .sub:after{width:40px}
+body.arrive .stage:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 36%,#ffe7a833 0%,#0000 35%),linear-gradient(#0006,#0000 30%,#0000 60%,#0005)}
+body.arrive .nm:before{content:"";position:absolute;left:50%;top:50%;width:340px;height:140px;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#0b0d1a99 0%,#0b0d1a00 70%);z-index:-1}
+
+.stage:before{content:"";position:absolute;left:0;right:0;top:0;height:230px;background:linear-gradient(#0a0c1ae0 0%,#0a0c1a99 40%,#0a0c1a00 100%);z-index:1}
+.nm{z-index:2}.bar{z-index:3}
+.C .bg,.nm .bg{color:#f6e7bf;opacity:.30;text-shadow:0 0 18px #000}
+body.arrive .stage:before{height:100%;background:radial-gradient(ellipse 80% 22% at 50% 33%,#0a0c1acc 0%,#0a0c1a66 55%,#0a0c1a00 100%),linear-gradient(#0a0c1ac0,#0a0c1a00 25%)}
+</style></head><body>
+<div class="stage" id="st"></div>
+<div class="bar"><div class="bk">←</div><div class="t" id="bt"></div><div class="sp"></div><div class="c"></div><div class="c"></div><div class="m">88 MANA</div><div class="en">EN</div></div>
+<div class="nm" id="nm"></div>
+<script>
+const q=new URLSearchParams(location.search);const p=q.get('p'),o=q.get('o'),ja=q.get('ja'),en=q.get('en');
+document.getElementById('st').style.backgroundImage=`url(${q.get('stage')})`;
+const pos=q.get('pos')||'tc',sz=q.get('sz')||'s';
+document.getElementById('bt').innerHTML=`${ja}<small>写真が蝶…</small>`;
+const nm=document.getElementById('nm');nm.className='nm '+o+' '+pos+' '+sz;if(sz==='big')document.body.classList.add('arrive');
+const ic='';
+const html={
+ old:`${ic}<div class="ja0">${ja}</div>`,
+ A:`${ic}<div class="ja gold glow">${ja}</div>`,
+ B:`${ic}<div class="en1 gold glow">${en}</div>`,
+ C:`${ic}<div class="wrap"><div class="bg">${ja}</div><div class="en1 gold glow">${en}</div></div>`,
+ D:`${ic}<div><div class="en1 gold glow">${en}</div><div class="sub">${ja}</div></div>`};
+nm.innerHTML=html[o];
+</script></body></html>
