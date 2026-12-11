@@ -1,4 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { ELEVENLABS_API, seedVoiceName } from './elevenlabs';
 import { elevenTts, type LlmProvider, moderateText, pickKororinVoice } from '@obolo/ai';
 import { createHash } from 'node:crypto';
 import { LLM } from '../infra/tokens';
@@ -140,7 +141,8 @@ export class VoiceService {
     if (!u) throw apiError(HttpStatus.UNAUTHORIZED, 'UNAUTHENTICATED', 'User not found');
     if (!canUseMedia(u)) throw apiError(HttpStatus.FORBIDDEN, 'CONSENT_REQUIRED', 'The voice cannot be used for this account');
     const form = new FormData();
-    form.append('name', `obolo-${userId.slice(0, 8)}-seed`);
+    // the whole id in the name, so deleting the account finds exactly this member's voice (elevenlabs.ts)
+    form.append('name', seedVoiceName(userId));
     form.append('remove_background_noise', 'true');
     let n = 0;
     for (const id of media) {
@@ -149,7 +151,7 @@ export class VoiceService {
       form.append('files', new Blob([new Uint8Array(a.data)], { type: a.mime }), `card-${++n}.mp3`);
     }
     if (!n) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'No voice seed recordings');
-    const res = await fetch('https://api.elevenlabs.io/v1/voices/add', { method: 'POST', headers: { 'xi-api-key': key }, body: form });
+    const res = await fetch(`${ELEVENLABS_API}/v1/voices/add`, { method: 'POST', headers: { 'xi-api-key': key }, body: form });
     if (!res.ok) {
       this.log.warn(`seed clone failed: ${res.status} ${(await res.text().catch(() => '')).slice(0, 160)}`);
       throw apiError(HttpStatus.BAD_GATEWAY, 'CLONE_FAILED', 'Could not make the voice');

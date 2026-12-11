@@ -1,4 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { deleteSeedVoices } from '../voice/elevenlabs';
 import { and, desc, eq, gte, isNull, or, type SQL } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { deletedKey } from '../auth/auth.guard';
@@ -207,6 +208,9 @@ export class AccountService {
     if (!u || u.deletedAt) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Account not found');
     const { cancelled } = this.billing ? await this.billing.cancelForDeletion(userId) : { cancelled: false };
     const rows = await this.removeRows(userId, now);
+    // client 2026-12-11: the member's voice made on ElevenLabs (voice seed, after joining) goes too — none: nothing happens
+    const voices = await deleteSeedVoices(this.cfg.ELEVENLABS_API_KEY, userId);
+    if (voices) this.log.log(`account ${userId.slice(0, 8)}…: ${voices} ElevenLabs voice(s) removed`);
     const files = this.media ? await this.media.removeAllOf(userId).catch((e: unknown) => (this.log.error(`files of a deleted account not removed: ${String(e)}`), 0)) : 0;
     await this.kv.set(deletedKey(userId), '1', (this.cfg.SESSION_TTL_DAYS + 1) * 86400);
     this.log.log(`account deleted ${userId.slice(0, 8)}…: ${rows} rows, ${files} files, subscription ${cancelled ? 'cancelled' : 'none'}`);
