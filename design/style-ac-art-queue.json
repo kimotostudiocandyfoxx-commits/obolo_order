@@ -509,6 +509,85 @@
     "apps/web/public/talk/moon/temple-hall.webp"
    ],
    "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. An anime-film BUST-UP shot of KIMORIN (third reference: white-faced fox-like mascot in a red hooded robe, blue fox ears, round sunglasses; keep the design exactly) speaking, chest-up, centred slightly left, filling the upper-middle of a vertical frame, the Moon temple great hall (fourth reference) softly out of focus behind with golden backlight. Lower third calm and darker for subtitles."
+  },
+  {
+   "id": "char-obolon-normal-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/onboarding/obolon.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. OBOLON: a mysterious perfectly black sphere surrounded by a thin glowing white ring of light, with two white crescent-moon shaped eyes; a floating cosmic being, keep this exact design. NORMAL character proportions (about 6-7 heads tall for people; natural believable size and shape for creatures and objects), not chibi. ABSOLUTELY NO HUMAN PEOPLE in the picture; draw only the described character. OBOLON alone: a large floating black sphere with a thin glowing white ring and two white crescent eyes, majestic and mysterious, filling about half the frame."
+  },
+  {
+   "id": "char-kimorin-normal-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/onboarding/kimorin-i-talk-body.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. KIMORIN: a white-faced fox-like mascot in a deep red hooded robe with white fur trim and blue gem clasps, blue fox ears, round dark sunglasses, blue swirl marks on the cheeks, a gentle inventor; keep this exact design. NORMAL character proportions (about 6-7 heads tall for people; natural believable size and shape for creatures and objects), not chibi. Make KIMORIN clearly TALLER with slender adult proportions (about 6 heads tall, long legs), elegant and cool, NOT chibi."
+  },
+  {
+   "id": "char-kaiser-normal-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/planets/sample/chibi-kaiser.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. DAIKON KAISER: a proud white daikon radish character with green leaf hair crown, regal pose; keep this exact design. NORMAL character proportions (about 6-7 heads tall for people; natural believable size and shape for creatures and objects), not chibi. Make Daikon Kaiser TALL with heroic adult proportions (about 6-7 heads tall, long legs, broad shoulders), a dignified emperor, NOT chibi."
+  },
+  {
+   "id": "char-member-mini-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg",
+    "apps/web/public/look/gacha/demo/earth-druid.webp"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The THIRD reference picture is the character's current design: keep the identity, colours and costume exactly, but repaint in the painterly style. Full figure, standing in a calm softly painted neutral moonlit backdrop, centred, whole body visible with space around. A SYNTHETIC (fictional, not a real person) young member of the app in a nature-druid outfit, as in the reference; keep the outfit design. CUTE 3-4 HEADS TALL mini proportions (big head, small body), charming but still painterly and premium, not flat cartoon. Make the member clearly CHIBI: about 3 heads tall, big head, small body, very cute, NOT normal proportions."
+  },
+  {
+   "id": "planet-jupiter-3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "/tmp/acrefs/ac1-entrance.jpg",
+    "/tmp/acrefs/ac2-reveal.jpg"
+   ],
+   "prompt": "Use the first two reference pictures ONLY for the painting style (brushwork, canvas texture, colour, light); never copy their people, clothes or scene. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Vertical phone screen composition. Keep the lower third calm, darker and uncluttered (a soft floor area) because app buttons sit there; keep the upper area open for text. JUPITER HOME: an AWE-INSPIRING ancient mystical forest: colossal glowing trees with roots like cathedrals, god rays through the canopy, floating golden spores and art-butterflies with glowing wings, waterfalls in the distance, Jupiter's swirling bands visible through a gap in the canopy; home objects: a red velvet throne grown from roots (seat), a vintage propeller plane among the trees (ride), an easel with a canvas (own place). Breathtaking, wondrous, the most magical forest imaginable. Go far beyond an ordinary forest: impossibly huge ancient trees like towers, glowing roots, luminous giant mushrooms, floating islands of moss, swarms of glowing art-butterflies, a sacred atmosphere. Breathtaking."
   }
  ]
 }
