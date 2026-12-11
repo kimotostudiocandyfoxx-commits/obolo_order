@@ -91,6 +91,8 @@ import { TONES } from '@/lib/talk/looks';
 import { TalkScene } from '@/components/talk/TalkScene';
 import { StoryManaTable } from '@/components/onboarding/StoryManaTable';
 import { defaultSprite, speakerOfSprite, stillShowsAny, storyItems, storyPeople, storySelfLook, storyTone, talkId } from '@/components/story/StoryTalk';
+import { StoryFilm, type FilmShot } from '@/components/story/StoryFilm';
+import { jointSpeakers as filmJoint } from '@/lib/story/parse';
 import { VoiceChoice } from './VoiceChoice';
 import { Invitation } from '@/components/story/Invitation';
 import { preloadTicketArt, TicketArt } from '@/components/story/Ticket';
@@ -307,6 +309,10 @@ const STILL_LOOK: Record<string, string> = {
   's/d2-moon-bed-nowing': 'kimorin-sun',
 };
 
+/** the film's background (client 2026-12-11): soft focus, a little dim — the scene still reads behind the speaker */
+const FILM_BACK = 'blur(5px) brightness(0.82) saturate(1.05)';
+/** behind a per-speaker plate or a clean still (painted to sit behind a medium shot): only a breath of softness */
+const FILM_BACK_SOFT = 'blur(1.5px) brightness(0.92)';
 /** stills whose people stand low in the picture (the Sun's two small backs): kept above the line box on a phone held sideways */
 const STILL_LOW = new Set(['s/sun-gold6-tree-two-1', 's/sun-gold6-tree-two-2', 's/sun-gold6-eclipse-two-2']);
 
@@ -1778,6 +1784,34 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   // on while the thread is (not under a picture choice, which covers the screen), and through the short waits between
   // lines while someone stands on stage (a vanish, a flash)
   const talkHidden = chatOn && step?.t === 'choice' && !!step.pics;
+  // client 2026-12-11 (アニメ映画のように): the talk as a film — the one speaking large, bust-up, the scene behind soft; each
+  // new speaker a cut to the other side (shot / reverse shot). The newest line of this scene decides the shot: your own
+  // line shows you (once you have a look), else the one you talk to, listening (first person).
+  const filmShot: FilmShot | null = (() => {
+    // (the newest line on screen — the subtitles show it — even one from just before this scene began)
+    const inScene = talkItems;
+    const lastIt = inScene[inScene.length - 1];
+    if (!lastIt) return null;
+    const has = (id: string) => talkPeople.some((p) => p.id === id && !!p.look && !p.offstage);
+    if (lastIt.who === 'me') {
+      if (selfTalkLook && has('me')) return { ids: ['me'], talking: false, key: `me:${lastIt.id}` };
+      const them = [...inScene].reverse().find((it) => it.who !== 'me' && has(it.who));
+      return them ? { ids: [them.who], talking: false, listen: true, key: `l:${them.who}` } : null;
+    }
+    const ids = (filmJoint(lastIt.who) as string[]).map(talkId).filter(has);
+    if (!ids.length) return null;
+    const voiceWho = talking && talkSays ? talkId(talkSays.who) : null;
+    return { ids, talking: !!voiceWho && ids.includes(voiceWho), face: lastIt.faces?.[0]?.face, pose: lastIt.pose, key: ids.join('+') };
+  })();
+  // shot / reverse shot: the first to speak in the scene on the left, the next on the right, and so on
+  const filmSides = (() => {
+    const order: string[] = [];
+    for (const it of talkItems) {
+      const id = it.who === 'me' ? 'me' : talkId(it.who);
+      if (!order.includes(id)) order.push(id);
+    }
+    return (id: string): 'l' | 'r' => (id === 'me' ? 'r' : order.filter((x) => x !== 'me').indexOf(id) % 2 === 1 ? 'r' : 'l');
+  })();
   // D08-S002: the mana table is up from its 'manatable' open step until the next one (within the scene)
   const manaTable = (() => {
     for (let k = Math.min(i, steps.length - 1); k >= 0; k--) {
@@ -1822,6 +1856,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   const onHomeStage = !!homeStageAt(steps, i);
   const speakerBack = !ownStage && speakerPlate;
   const sharpBack = !!plate || cutNow || speakerBack || still === 's/moon-wall-monban' || (!!still && !!STILL_CLEAN[still] && !ownStage);
+  // (not over a one-picture cut, nor while the egg's mic fills the low half)
+  const filmOn = !cutNow && step?.t !== 'eggvoice' && (!!filmShot || talkItems.length > 0);
   const ambientPlanet = !ownStage && !homeNow && !chatRoom ? planetOf(sceneNow, still) : null;
   const lineMode = linesOf(sceneNow, stage, subsFlag);
   /** the 'bowl' step's making, drawn at the water bowl (BowlKororin) or in {bati}'s chat (StoryBatiChat, M-R395) */
@@ -2014,10 +2050,12 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           mirror={sayMirror(castNames.filter(Boolean))}
           level={voiceLevel}
           react={sayReact}
-          slot={together ? pairSlot : spriteSlot}
+          // client 2026-12-11 (アニメ映画のように): no more side by side with the speaker a little bigger — the one
+          // speaking alone, close (the step's `together` is no longer followed)
+          slot={spriteSlot}
           cinema={cinema}
-          shot={together ? null : cineShot}
-          together={together}
+          shot={cineShot}
+          together={false}
           clearBack={speakerPlate} homeBack={onHomeStage}
         />
         </div>
@@ -2069,22 +2107,42 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
       {talkOn && (
         <div className="absolute inset-0 z-[10] flex flex-col transition-opacity duration-300" style={talkHidden ? { opacity: 0, pointerEvents: 'none' } : undefined}>
           {/* a still that already shows them goes soft behind them (depth of field) */}
-          <div className="pointer-events-none absolute inset-0 transition-[backdrop-filter,background] duration-500" style={!sharpBack && (talkPeople.some((p) => !p.offstage && !p.self && p.look) || (selfTalkLook && chatOn)) ? { backdropFilter: stillShowsAny(still, talkPeople) ? 'blur(6px) brightness(0.6)' : 'blur(3px) brightness(0.7)', WebkitBackdropFilter: stillShowsAny(still, talkPeople) ? 'blur(6px) brightness(0.6)' : 'blur(3px) brightness(0.7)' } : undefined} aria-hidden />
+          {filmOn && plate && (
+            // the planet's home plate, drawn here (not by the row) so the film's figures stand in front of it
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={plateUrl(plate.image)} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ filter: FILM_BACK }} aria-hidden />
+          )}
+          <div
+            className="pointer-events-none absolute inset-0 transition-[backdrop-filter,background] duration-500"
+            style={
+              filmOn && filmShot
+                ? // the film: the scene behind softly out of focus and a little dim (depth of field), never a dark smear;
+                  // the per-speaker plates and the clean stills keep only a breath of softness
+                  { backdropFilter: sharpBack ? FILM_BACK_SOFT : FILM_BACK, WebkitBackdropFilter: sharpBack ? FILM_BACK_SOFT : FILM_BACK, background: 'radial-gradient(ellipse at 50% 40%, transparent 45%, rgba(4,6,20,.28) 100%)' }
+                : !filmOn && !sharpBack && (talkPeople.some((p) => !p.offstage && !p.self && p.look) || (selfTalkLook && chatOn))
+                  ? { backdropFilter: stillShowsAny(still, talkPeople) ? 'blur(6px) brightness(0.6)' : 'blur(3px) brightness(0.7)', WebkitBackdropFilter: stillShowsAny(still, talkPeople) ? 'blur(6px) brightness(0.6)' : 'blur(3px) brightness(0.7)' }
+                  : undefined
+            }
+            aria-hidden
+          />
+          {filmOn && <StoryFilm people={talkPeople} shot={filmShot} level={voiceLevel} side={filmSides} />}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-black/60 via-black/25 to-transparent" aria-hidden />
           <TalkScene
             transparent
             skin="story"
             lines={lineMode}
-            plate={plate ? { src: plateUrl(plate.image), floorY: plate.floorY, horizonY: plate.horizonY, skyMask: plate.skyMask ? plateUrl(plate.skyMask) : undefined, aspect: plateAspect } : undefined}
+            plate={plate && !filmOn ? { src: plateUrl(plate.image), floorY: plate.floorY, horizonY: plate.horizonY, skyMask: plate.skyMask ? plateUrl(plate.skyMask) : undefined, aspect: plateAspect } : undefined}
             // the living background (day 3 on, the row only): paused while a picture choice covers the talk
-            ambient={ambientPlanet ? { planet: ambientPlanet, sceneId: sceneNow, still, paused: talkHidden } : undefined}
+            // (the film: no living sky laid over the framed figures — it cut their heads off)
+            ambient={ambientPlanet && !filmOn ? { planet: ambientPlanet, sceneId: sceneNow, still, paused: talkHidden } : undefined}
             selfName={v.neo || v.name || undefined}
             noMute
             listening={listening}
             tapThrough
             hint={false}
             // the egg's held mic fills the low half: only the words stay (the row steps aside meanwhile)
-            people={cutNow ? talkPeople.map((p) => ({ ...p, offstage: true, ...(p.self ? { look: null, views: undefined } : {}) })) : step?.t === 'eggvoice' ? talkPeople.map((p) => (p.self ? p : { ...p, offstage: true })) : talkPeople}
+            // (the film: everyone framed by StoryFilm, the row only says the words)
+            people={cutNow || filmOn ? talkPeople.map((p) => ({ ...p, offstage: true, ...(p.self ? { look: null, views: undefined } : {}) })) : step?.t === 'eggvoice' ? talkPeople.map((p) => (p.self ? p : { ...p, offstage: true })) : talkPeople}
             items={talkItems}
             dock={talkDock}
             top={44}

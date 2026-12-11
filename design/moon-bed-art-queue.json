@@ -1,0 +1,92 @@
+{
+ "note": "月の神殿の古い白い部屋のベッドの絵3枚を、新しい神殿（青い星の床）で描き直す（client 2026-12-11）。art/review/moon-bed/<id>.jpg から選んで public/onboarding/s/d2-moon-bed-*.jpg に置く",
+ "dir": "../../../art/review/moon-bed",
+ "maxYen": 60,
+ "expectYen": 8,
+ "items": [
+  {
+   "id": "d2-moon-bed-nowing-a",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "refs": [
+    "apps/web/public/onboarding/s/d2-moon-bed-nowing.jpg",
+    "apps/web/public/talk/moon/temple-bati.webp"
+   ],
+   "prompt": "Image 1 is the scene to keep: the fox-like character KIMORIN (white mask face with blue markings, round dark sunglasses, red hood, black and white feather wings) lying asleep under white silk sheets in a big bed, with a small golden snail-shell shaped mascot character tucked in beside him. Keep the bed with its white silk sheets and pillows, the characters, their exact designs, poses, faces, colors and the camera framing exactly as in image 1. Change ONLY the room around the bed: it is now the Moon temple from image 2 — open white marble arches with small blue domes, the deep blue floor inlaid with gold magic circles and star points, the large white marble water bowl nearby, the blue Earth hanging in the black starry sky beyond the arches, night, hushed and peaceful, soft moonlight. No old white gothic window room, no tall arched glass windows. Painterly cinematic matte painting, premium fantasy anime film art, rich deep colors, crisp fine detail, mystical and luxurious mood. Portrait 9:16 composition. No text, no letters, no numbers, no logos, no watermark, no signature, no real people."
+  },
+  {
+   "id": "d2-moon-bed-sleep-a",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "refs": [
+    "apps/web/public/onboarding/s/d2-moon-bed-sleep.jpg",
+    "apps/web/public/talk/moon/temple-bati.webp"
+   ],
+   "prompt": "Image 1 is the scene to keep: the fox-like character KIMORIN (white mask face with blue markings, red hood) and a small golden snail-shell shaped mascot both fast asleep with closed eyes under white silk sheets in a big bed. Keep the bed with its white silk sheets and pillows, the characters, their exact designs, poses, faces, colors and the camera framing exactly as in image 1. Change ONLY the room around the bed: it is now the Moon temple from image 2 — open white marble arches with small blue domes, the deep blue floor inlaid with gold magic circles and star points, the large white marble water bowl nearby, the blue Earth hanging in the black starry sky beyond the arches, night, hushed and peaceful, soft moonlight. No old white gothic window room, no tall arched glass windows. Painterly cinematic matte painting, premium fantasy anime film art, rich deep colors, crisp fine detail, mystical and luxurious mood. Portrait 9:16 composition. No text, no letters, no numbers, no logos, no watermark, no signature, no real people."
+  },
+  {
+   "id": "d2-moon-bed-awake2-a",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "refs": [
+    "apps/web/public/onboarding/s/d2-moon-bed-awake2.jpg",
+    "apps/web/public/talk/moon/temple-bati.webp"
+   ],
+   "prompt": "Image 1 is the scene to keep: the fox-like character KIMORIN (white mask face, red hood) lying in a big bed with his eyes glowing bright blue, wide awake, and the small golden snail-shell mascot beside him with glowing yellow eyes, under white silk sheets. Keep the bed with its white silk sheets and pillows, the characters, their exact designs, poses, faces, colors and the camera framing exactly as in image 1. Change ONLY the room around the bed: it is now the Moon temple from image 2 — open white marble arches with small blue domes, the deep blue floor inlaid with gold magic circles and star points, the large white marble water bowl nearby, the blue Earth hanging in the black starry sky beyond the arches, night, hushed and peaceful, soft moonlight. No old white gothic window room, no tall arched glass windows. Painterly cinematic matte painting, premium fantasy anime film art, rich deep colors, crisp fine detail, mystical and luxurious mood. Portrait 9:16 composition. No text, no letters, no numbers, no logos, no watermark, no signature, no real people."
+  },
+  {
+   "id": "d2-moon-bed-nowing-b",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "refs": [
+    "apps/web/public/onboarding/s/d2-moon-bed-nowing.jpg",
+    "apps/web/public/talk/moon/temple-bati.webp"
+   ],
+   "prompt": "Image 1 is the scene to keep: the fox-like character KIMORIN (white mask face with blue markings, round dark sunglasses, red hood, black and white feather wings) lying asleep under white silk sheets in a big bed, with a small golden snail-shell shaped mascot character tucked in beside him. Keep the bed with its white silk sheets and pillows, the characters, their exact designs, poses, faces, colors and the camera framing exactly as in image 1. Change ONLY the room around the bed: it is now the Moon temple from image 2 — open white marble arches with small blue domes, the deep blue floor inlaid with gold magic circles and star points, the large white marble water bowl nearby, the blue Earth hanging in the black starry sky beyond the arches, night, hushed and peaceful, soft moonlight. No old white gothic window room, no tall arched glass windows. Painterly cinematic matte painting, premium fantasy anime film art, rich deep colors, crisp fine detail, mystical and luxurious mood. Portrait 9:16 composition. No text, no letters, no numbers, no logos, no watermark, no signature, no real people."
+  },
+  {
+   "id": "d2-moon-bed-sleep-b",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "refs": [
+    "apps/web/public/onboarding/s/d2-moon-bed-sleep.jpg",
+    "apps/web/public/talk/moon/temple-bati.webp"
+   ],
+   "prompt": "Image 1 is the scene to keep: the fox-like character KIMORIN (white mask face with blue markings, red hood) and a small golden snail-shell shaped mascot both fast asleep with closed eyes under white silk sheets in a big bed. Keep the bed with its white silk sheets and pillows, the characters, their exact designs, poses, faces, colors and the camera framing exactly as in image 1. Change ONLY the room around the bed: it is now the Moon temple from image 2 — open white marble arches with small blue domes, the deep blue floor inlaid with gold magic circles and star points, the large white marble water bowl nearby, the blue Earth hanging in the black starry sky beyond the arches, night, hushed and peaceful, soft moonlight. No old white gothic window room, no tall arched glass windows. Painterly cinematic matte painting, premium fantasy anime film art, rich deep colors, crisp fine detail, mystical and luxurious mood. Portrait 9:16 composition. No text, no letters, no numbers, no logos, no watermark, no signature, no real people."
+  },
+  {
+   "id": "d2-moon-bed-awake2-b",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "refs": [
+    "apps/web/public/onboarding/s/d2-moon-bed-awake2.jpg",
+    "apps/web/public/talk/moon/temple-bati.webp"
+   ],
+   "prompt": "Image 1 is the scene to keep: the fox-like character KIMORIN (white mask face, red hood) lying in a big bed with his eyes glowing bright blue, wide awake, and the small golden snail-shell mascot beside him with glowing yellow eyes, under white silk sheets. Keep the bed with its white silk sheets and pillows, the characters, their exact designs, poses, faces, colors and the camera framing exactly as in image 1. Change ONLY the room around the bed: it is now the Moon temple from image 2 — open white marble arches with small blue domes, the deep blue floor inlaid with gold magic circles and star points, the large white marble water bowl nearby, the blue Earth hanging in the black starry sky beyond the arches, night, hushed and peaceful, soft moonlight. No old white gothic window room, no tall arched glass windows. Painterly cinematic matte painting, premium fantasy anime film art, rich deep colors, crisp fine detail, mystical and luxurious mood. Portrait 9:16 composition. No text, no letters, no numbers, no logos, no watermark, no signature, no real people."
+  }
+ ]
+}
