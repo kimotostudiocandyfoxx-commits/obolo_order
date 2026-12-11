@@ -1,0 +1,27 @@
+{
+  "spentUsd": 0.07346149999999999,
+  "results": [
+    {
+      "id": "wolf-c2",
+      "file": "wolf",
+      "en": "wolf",
+      "usd": 0.034411,
+      "ms": 20057,
+      "cutOk": true,
+      "borderKey": 0.9839357429718876,
+      "speciesOk": true,
+      "qa": "```json\n{\n  \"animal\": \"wolf pup\",\n  \"anatomy_ok\": true,\n  \"one_creature\": true,\n  \"touch\": \"painterly\",\n  \"gender_feel\": \"boyish\",\n  \"size_feel\": \"small\",\n  \"vibe\": \"cheerful friendly alert warm\",\n  \"voice_fit\": \"genki\",\n  \"fit_score\": 4,\n  \"missing_voice\": \"\"\n}\n```"
+    },
+    {
+      "id": "wolf-c1",
+      "file": "wolf",
+      "en": "wolf",
+      "usd": 0.034411,
+      "ms": 23008,
+      "cutOk": true,
+      "borderKey": 0.9783419391853126,
+      "speciesOk": true,
+      "qa": "```json\n{\n  \"animal\": \"wolf pup\",\n  \"anatomy_ok\": true,\n  \"one_creature\": true,\n  \"touch\": \"painterly\",\n  \"gender_feel\": \"boyish\",\n  \"size_feel\": \"small\",\n  \"vibe\": \"friendly, curious, lively\",\n  \"voice_fit\": \"genki\",\n  \"fit_score\": 3,\n  \"missing_voice\": \"playful youthful raspy\"\n}\n```"
+    }
+  ]
+}
