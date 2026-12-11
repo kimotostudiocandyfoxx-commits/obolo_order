@@ -1,5 +1,6 @@
 'use client';
 
+import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { scaled } from '@/lib/player/spriteCache';
 import { TIERS, adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import { takeArmedDeck, type ShowAuto } from '@/lib/player/showStart';
@@ -1038,6 +1039,7 @@ function IslandHop({
   const boat = useRef<Boat>({ x: LIGHTHOUSE.x + 40, y: LIGHTHOUSE.y + 420, vx: 0, vy: 0, right: true });
   const view = useRef({ k: 1, W: 390, H: 844, dpr: 1 });
   const audio = useRef({ id: '' as string, pending: '' as string, hook: 0, url: '', dock: 0, opened: false, nearId: '' as string });
+  const heardIsles = useRef(new Set<string>());
   const laterRef = useRef<string[]>([]);
 
   useEffect(() => {
@@ -1402,6 +1404,12 @@ function IslandHop({
         if (id !== a.nearId) {
           a.nearId = id;
           setNear(id ? { isle: nr.isle, title: '' } : null);
+          // review pass 3: the first Mercury's story counts each new island's song heard close (「曲を集めよう」); nobody
+          // listens outside the story
+          if (id && !heardIsles.current.has(id)) {
+            heardIsles.current.add(id);
+            storyPlay('pick');
+          }
           // audit 2026-12-07: steering in and out of an island's reach is as often as you like — the code-made chime
           // there, not a 効果音ラボ recording (docs/sfx/SOURCES.md: no ポン出し)
           if (id) playSfx('chime', true);
