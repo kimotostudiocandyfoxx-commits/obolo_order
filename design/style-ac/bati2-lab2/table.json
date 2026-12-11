@@ -1,0 +1,155 @@
+{
+  "yen_per_usd": 155,
+  "spent_usd": 3.277672250000017,
+  "orders": {
+    "b01": [
+      "N4",
+      "N1",
+      "N3",
+      "N2"
+    ],
+    "b02": [
+      "N3",
+      "N4",
+      "N2",
+      "N1"
+    ],
+    "b03": [
+      "N2",
+      "N3",
+      "N1",
+      "N4"
+    ],
+    "b04": [
+      "N2",
+      "N4",
+      "N1",
+      "N3"
+    ],
+    "b05": [
+      "N2",
+      "N4",
+      "N3",
+      "N1"
+    ],
+    "b06": [
+      "N1",
+      "N2",
+      "N3",
+      "N4"
+    ],
+    "b07": [
+      "N3",
+      "N1",
+      "N2",
+      "N4"
+    ],
+    "b08": [
+      "N3",
+      "N4",
+      "N1",
+      "N2"
+    ],
+    "b09": [
+      "N2",
+      "N3",
+      "N1",
+      "N4"
+    ],
+    "b10": [
+      "N4",
+      "N2",
+      "N3",
+      "N1"
+    ]
+  },
+  "methods": {
+    "N1": {
+      "pictures": 40,
+      "errors": 0,
+      "yen_per_picture": 2.99,
+      "species_wrong": 1,
+      "anatomy_bad": 0,
+      "not_painterly": 0,
+      "cut_failed": 0,
+      "sec_per_picture": 30.2,
+      "yen_per_birth": 11.9,
+      "ac_score": -0.033,
+      "variety_in_birth": 0.14,
+      "voices": {
+        "cute": 13,
+        "genki": 11,
+        "cool": 9,
+        "mystic": 7
+      }
+    },
+    "N2": {
+      "pictures": 30,
+      "errors": 0,
+      "yen_per_picture": 2.99,
+      "species_wrong": 1,
+      "anatomy_bad": 0,
+      "not_painterly": 1,
+      "cut_failed": 0,
+      "sec_per_picture": 35.0,
+      "yen_per_birth": 11.9,
+      "ac_score": -0.0383,
+      "variety_in_birth": 0.1143,
+      "voices": {
+        "genki": 12,
+        "cool": 5,
+        "mystic": 9,
+        "cute": 4
+      }
+    },
+    "N3": {
+      "pictures": 40,
+      "errors": 0,
+      "yen_per_picture": 2.99,
+      "species_wrong": 1,
+      "anatomy_bad": 0,
+      "not_painterly": 0,
+      "cut_failed": 0,
+      "sec_per_picture": 38.7,
+      "yen_per_birth": 11.9,
+      "ac_score": -0.019,
+      "variety_in_birth": 0.1213,
+      "voices": {
+        "cute": 17,
+        "mystic": 9,
+        "genki": 10,
+        "cool": 4
+      }
+    },
+    "N4": {
+      "pictures": 40,
+      "errors": 0,
+      "yen_per_picture": 0.62,
+      "species_wrong": 4,
+      "anatomy_bad": 1,
+      "not_painterly": 2,
+      "cut_failed": 0,
+      "sec_per_picture": 5.7,
+      "yen_per_birth": 2.5,
+      "ac_score": -0.0383,
+      "variety_in_birth": 0.1535,
+      "voices": {
+        "cute": 11,
+        "mystic": 10,
+        "cool": 8,
+        "genki": 11
+      }
+    },
+    "BASE": {
+      "pictures": 10,
+      "errors": 0,
+      "yen_per_picture": 5.33,
+      "species_wrong": 0,
+      "anatomy_bad": 0,
+      "not_painterly": 0,
+      "cut_failed": 0,
+      "sec_per_picture": 22.3,
+      "yen_once_per_species": 5.3
+    }
+  }
+}

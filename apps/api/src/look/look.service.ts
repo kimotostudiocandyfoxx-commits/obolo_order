@@ -14,10 +14,10 @@ import { apiError } from '../common/errors';
 import { Database } from '../db/db';
 import { LedgerService } from '../wallet/ledger.service';
 import { alreadyStarted } from '../wallet/confirmed';
-import { buddyProfiles, users } from '../db/schema';
+import { appSettings, buddyProfiles, users } from '../db/schema';
 import type { KvStore } from '../infra/kv';
 import type { JobQueue } from '../infra/queue';
-import { BATI2_AC_IMAGES, BATI_AC_IMAGES, BATI_BIRTH_IMAGES, BATI_IMAGES, BUDDY_LLM, CUTOUT_MODEL, IMAGES, KORORIN_IMAGES, KV, LLM, LOOK_GACHA_IMAGES, LOOK_IMAGES, QUEUE } from '../infra/tokens';
+import { BATI2_AC_IMAGES, BATI2_BASE_IMAGES, BATI_AC_IMAGES, BATI_BIRTH_IMAGES, BATI_IMAGES, BUDDY_LLM, CUTOUT_MODEL, IMAGES, KORORIN_IMAGES, KV, LLM, LOOK_GACHA_IMAGES, LOOK_IMAGES, QUEUE } from '../infra/tokens';
 import { CONFIG, type AppConfig } from '../config';
 import { activeBati, batiList, columnsOf, keepLook, lookHistory, type BatiRecord } from './batis';
 import { countTry, keepSet, keptOf, keptSet, keptUses, mayPaintSet, pruneKept, restoreSlots, seedFromSlots, SET_TRIES, urlsOf, type LookSet } from './kept';
@@ -32,7 +32,7 @@ import { MarsRiderService } from './mars-rider.service';
 import { MercuryShipService } from './mercury-ship.service';
 import type { FigureStore } from './figures';
 import { batiLookLocked, batiLookLockedOf, firstLookKey, LOOK_CONFIRMED_KEY, lookConfirmedOf, lookLocked, lookLockedOf } from './lock';
-import { bati2AcStyle, bati2CardName, bati2Plans, bati2Prompt, bati2PromptAc, bati2Style } from './bati2';
+import { BATI2_SPECIES_SYSTEM, bati2AcStyle, bati2BasePromptAc, bati2CardName, bati2EditPromptAc, bati2Plans, bati2Prompt, bati2PromptAc, bati2PromptAcLocked, bati2Style, parseBati2Species, type Bati2Species } from './bati2';
 import { isTester } from '../users/tester';
 import { HALF_KEY, readHalfJson } from '../half/half.service';
 import { BATI_AC_KEY, batiAcOn, BATI2_VOICE_LOOK_PROMPT_V2, bati2StyleFallback, bati2StyleOfScores, bati2VoiceKey, batiPersonalityFromSeed, type Bati2VoiceStyle, type HalfBati2Body } from '@obolo/shared';
@@ -221,6 +221,8 @@ export class LookService {
     /** client 2026-12-11: the AC world births (BATI_AC_MODEL / BATI2_AC_MODEL), used only when batiAcOn says so */
     @Optional() @Inject(BATI_AC_IMAGES) private readonly batiAcPainter?: ImageProvider,
     @Optional() @Inject(BATI2_AC_IMAGES) private readonly bati2AcPainter?: ImageProvider,
+    /** client 2026-12-11: {bati2}'s species base, painted once per species and kept (BATI2_BASE_MODEL) */
+    @Optional() @Inject(BATI2_BASE_IMAGES) private readonly bati2BasePainter?: ImageProvider,
   ) {
     this.queue.register('bati.lines', ({ userId, batiId }) => this.writeLines(userId, batiId));
     this.queue.register('bati.paint', ({ userId, origin }) => this.paintBati(userId, origin).then(() => undefined));
@@ -1139,9 +1141,20 @@ export class LookService {
     await this.clean(body.animal);
     // client 2026-12-11: the AC world birth (behind its switch): the AC touch and its references, the same plans
     const acPainter = this.batiAc(u, 'bati2');
-    const style = acPainter ? await bati2AcStyle() : [await bati2Style(body.egg)];
-    const promptOf = acPainter ? bati2PromptAc : bati2Prompt;
     const plans = bati2Plans(body.egg);
+    let style = acPainter ? await bati2AcStyle() : [await bati2Style(body.egg)];
+    let promptOf = acPainter ? bati2PromptAc : bati2Prompt;
+    if (acPainter) {
+      // client 2026-12-11 (≤ ¥12 a birth, design/style-ac/bati2-lab2): the animal read into an English species, its base
+      // (painted once per species, shared) and the four forms as cheap edits of it; without a base the species is still
+      // locked in the prompt
+      const sp = await this.bati2Species(body.animal);
+      const base = sp ? await this.bati2Base(sp, style) : null;
+      if (sp && base) {
+        promptOf = (a, season, p, keyWords) => bati2EditPromptAc(a, season, p, keyWords, sp);
+        style = [base, ...style.slice(0, 2)];
+      } else if (sp) promptOf = (a, season, p, keyWords) => bati2PromptAcLocked(a, season, p, keyWords, sp);
+    }
     // client 2026-12-11: each form's look is read once (its voice: cute / cool / mystic / genki of the egg's season)
     const formVoices: Record<string, Bati2VoiceStyle> = {};
     const made = await Promise.all(
@@ -1206,6 +1219,49 @@ export class LookService {
     const next = list.map((x) => (x.id === r.id ? { ...x, imageUrl: f.url, bornImageUrl: f.url, forms: undefined, form: { shape: f.shape, name: f.name }, half2 } : x));
     const [nu] = await this.db.write.update(users).set({ batisJson: next, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
     return toMe(nu);
+  }
+
+  /**
+   * client 2026-12-11 ({bati2} at ≤ ¥12): the member's animal word read once into an English species + the features that
+   * make it that animal (the cheap language model; kept a month per word). null: not read (the prompt keeps the word).
+   */
+  private async bati2Species(animal: string): Promise<Bati2Species | null> {
+    const key = `bati2:species:${animal.trim().toLowerCase()}`;
+    const kept = await this.kv.get(key).catch(() => null);
+    if (kept) return parseBati2Species(kept);
+    try {
+      const raw = await Promise.race([
+        this.llm.chat({ system: BATI2_SPECIES_SYSTEM, history: [{ role: 'user', text: animal }], json: true, temperature: 0 }),
+        new Promise<string>((_, no) => setTimeout(() => no(new Error('slow')), 8000)),
+      ]);
+      const sp = parseBati2Species(raw);
+      if (sp) await this.kv.set(key, JSON.stringify(sp), 30 * 24 * 3600).catch(() => undefined);
+      return sp;
+    } catch (e) {
+      this.log.warn(`bati2 species of "${animal}" not read: ${String(e)}`);
+      return null;
+    }
+  }
+
+  /**
+   * client 2026-12-11: the species' base — painted once on the good painter (≈¥5.3) and kept for everyone who names that
+   * species (app_settings `bati2-base:<species>`, a 768 px JPEG); null when it cannot be painted (the forms then go
+   * without it)
+   */
+  private async bati2Base(sp: Bati2Species, style: { data: Buffer; mime: string }[]): Promise<{ data: Buffer; mime: string } | null> {
+    const key = `bati2-base:${sp.en}`;
+    try {
+      const [row] = await this.db.write.select().from(appSettings).where(eq(appSettings.key, key));
+      if (row) return { data: Buffer.from(row.value, 'base64'), mime: 'image/jpeg' };
+      if (!this.bati2BasePainter) return null;
+      const img = await this.bati2BasePainter.generate(bati2BasePromptAc(sp, KEY_WORDS.green), 0, style);
+      const data = await sharp(img.data).resize(768, 768, { fit: 'inside' }).jpeg({ quality: 88 }).toBuffer();
+      await this.db.write.insert(appSettings).values({ key, value: data.toString('base64') }).onConflictDoNothing();
+      return { data, mime: 'image/jpeg' };
+    } catch (e) {
+      this.log.warn(`bati2 base of ${sp.en} failed: ${String(e)}`);
+      return null;
+    }
   }
 
   /**
