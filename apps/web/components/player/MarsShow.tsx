@@ -1,5 +1,6 @@
 'use client';
 
+import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { scaled as sized } from '@/lib/player/spriteCache';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
@@ -1086,6 +1087,7 @@ function UfoChase({
         screen.show(films[film], true);
       } else screen.sound(true);
       setPassed((p) => p + 1);
+      storyPlay('pick'); // review pass 3 (M-R492): the first Mars's story counts the films caught (nobody listens outside it)
       setBurst({ k: s.burstAt, film, out: false });
     },
     [beat, films, screen],
