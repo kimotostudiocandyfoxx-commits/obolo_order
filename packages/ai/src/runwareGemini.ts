@@ -230,7 +230,7 @@ export async function runwareGeminiSpeech(
   key: string,
   r: { text: string; voice?: string; style?: string; model?: string },
   o: { timeoutMs?: number; fetcher?: typeof fetch } = {},
-): Promise<{ data: Buffer; mime: string }> {
+): Promise<{ data: Buffer; mime: string; cost?: number }> {
   const fetcher = o.fetcher ?? fetch;
   const model = r.model ? runwareGeminiModelFor(r.model) : RUNWARE_GEMINI_TTS_MODEL;
   const taskUUID = crypto.randomUUID();
@@ -266,8 +266,9 @@ export async function runwareGeminiSpeech(
   }
   if (!d || (!d.audioURL && !d.audioBase64Data)) throw new Error('Runware TTS: no audio came back');
   meterRunware(model, [d]);
-  if (d.audioBase64Data) return { data: Buffer.from(d.audioBase64Data, 'base64'), mime: 'audio/mpeg' };
+  const cost = typeof d.cost === 'number' ? { cost: d.cost } : {};
+  if (d.audioBase64Data) return { data: Buffer.from(d.audioBase64Data, 'base64'), mime: 'audio/mpeg', ...cost };
   const a = await fetcher(d.audioURL!, { signal: AbortSignal.timeout(60_000) });
   if (!a.ok) throw new Error(`Runware TTS audio ${a.status}`);
-  return { data: Buffer.from(await a.arrayBuffer()), mime: a.headers.get('content-type') ?? 'audio/mpeg' };
+  return { data: Buffer.from(await a.arrayBuffer()), mime: a.headers.get('content-type') ?? 'audio/mpeg', ...cost };
 }
