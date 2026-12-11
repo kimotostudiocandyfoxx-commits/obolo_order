@@ -308,7 +308,7 @@ const STILL_LOOK: Record<string, string> = {
 };
 
 /** stills whose people stand low in the picture (the Sun's two small backs): kept above the line box on a phone held sideways */
-const STILL_LOW = new Set(['s/sun-gold4-tree-2', 's/sun-gold6-tree-two-1', 's/sun-gold6-tree-two-2', 's/sun-gold6-eclipse-two-2']);
+const STILL_LOW = new Set(['s/sun-gold6-tree-two-1', 's/sun-gold6-tree-two-2', 's/sun-gold6-eclipse-two-2']);
 
 export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, lookApi, onEgg, onLookFixed, onHatch, onBatiName, orderApi, ordered, onNeoName, lessonApi, seals, stamps, onPause, onEnd, onScene, textOnly = false, autoStart = false, plainStart = false, showGate = false, replayFilms = false, atelierTest = false }: Props) {
   const seenFilm = (id: string) => !replayFilms && filmWatched(id);
@@ -1898,7 +1898,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           edges — the picture's own box now, centred, its sides feathered into the backdrop (as the rocket films, R81).
           Client 2026-12-11: a still whose people stand low (the Sun's two small backs) keeps above the line box on a phone
           held sideways (story-low: STILL_LOW) */}
-      <style>{'.story-fit{object-fit:cover}@media (min-aspect-ratio: 3/4){.story-fit{object-fit:contain}img.story-still{left:0;right:0;width:auto;max-width:100%;margin:0 auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}@media (orientation: landscape) and (max-height: 560px){img.story-still.story-low{height:58%;bottom:auto}}'}</style>
+      <style>{'.story-fit{object-fit:cover}@media (min-aspect-ratio: 3/4){.story-fit{object-fit:contain}img.story-still{left:0;right:0;width:auto;max-width:100%;margin:0 auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}@media (orientation: landscape) and (max-height: 560px){img.story-still.story-low{height:58%;bottom:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(180deg,#000 78%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(180deg,#000 78%,transparent);mask-composite:intersect}}'}</style>
       {/* blurred backdrop so 9:16 motions fill wider screens (iPad) without cropping */}
       {backdrop && (
         // eslint-disable-next-line @next/next/no-img-element
