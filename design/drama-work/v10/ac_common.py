@@ -116,3 +116,27 @@ def cam_cafe(direction):
      'street': "Camera is OUTSIDE on the street looking in through the windows. ",
      'room': "Camera looks across the cafe from the counter side toward the windows and Yui's booth: windows on frame RIGHT, entrance glass door at frame LEFT. ",
     }[direction]
+
+# M-R511 board repaint v2: no camera/layout wording at all (it fought the storyboard); only light + who-is-who costume notes.
+CAST = ("People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): " + MI + "; " + SO + "; " + YU + "; " + TE +
+        "; ordinary classmates in navy blazers. ")
+def light_of(p):
+    for k in ('MORN', 'NOON', 'EVE', 'NITE', 'NIGHT'):
+        v = globals().get(k)
+        if isinstance(v, str) and p.startswith(v): return v
+    if not p.startswith('Lighting'): return ''
+    cut = min([i for i in (p.find('Setting'), p.find('. ')) if i > 0] or [len(p)])
+    return p[:cut].rstrip(', ') + '. '
+def queue_board2(cuts, only=(), extra=None):
+    extra = extra or {}
+    q = json.load(open(Q)); ids = []
+    for k, (p, refs) in cuts.items():
+        if only and k not in only: continue
+        b = board(k); assert b, k
+        chars = [L + 'cs-' + c + '.jpg' for c in ('mikie', 'souta', 'yui', 'teacher')]
+        it = {"id": f"mikiemv/ac/raw/{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
+              "refs": [b] + chars + SR[:1],
+              "prompt": REPAINT + AC + light_of(p) + CAST + extra.get(k, '') + END}
+        q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
+    q['only'] = ids; q['redo'] = ids
+    open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(len(ids), 'queued (board v2)')
