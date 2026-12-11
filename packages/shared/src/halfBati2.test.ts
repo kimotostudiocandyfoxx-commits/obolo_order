@@ -59,15 +59,14 @@ describe('H1: the voice fits the look (client 2026-12-11)', () => {
 });
 
 describe('client 2026-12-11: the voice pick, round 2 (scores + the form lean)', () => {
-  it('the highest score wins', () => expect(bati2StyleOfScores('{"cute":2,"cool":5,"mystic":3,"genki":1}', 'winter-1')).toBe('cool'));
-  it('the form lean decides a tie', () => {
-    expect(bati2StyleOfScores('{"cute":4,"cool":2,"mystic":4,"genki":1}', 'winter-2')).toBe('mystic');
-    expect(bati2StyleOfScores('{"cute":4,"cool":4,"mystic":2,"genki":4}', 'summer-1')).toBe('cool');
+  it('the form’s designed vibe when the look fits it (score 3 or more)', () => {
+    expect(bati2StyleOfScores('{"cute":5,"cool":3,"mystic":2,"genki":1}', 'winter-3')).toBe('cool');
+    expect(bati2StyleOfScores('{"cute":4,"cool":2,"mystic":3,"genki":1}', 'summer-2')).toBe('mystic');
   });
-  it('a lean never beats a clear winner', () => expect(bati2StyleOfScores('{"cute":5,"cool":1,"mystic":2,"genki":3}', 'summer-3')).toBe('cute'));
-  it('every form of both seasons has a lean, and the leans cover all four voices', () => {
-    expect(Object.keys(BATI2_FORM_VOICE_LEAN).sort()).toEqual(['summer-1', 'summer-2', 'summer-3', 'summer-4', 'winter-1', 'winter-2', 'winter-3', 'winter-4']);
-    expect(new Set(Object.values(BATI2_FORM_VOICE_LEAN)).size).toBe(4);
+  it('the look clearly not the vibe (under 3): the best score', () => expect(bati2StyleOfScores('{"cute":5,"cool":1,"mystic":2,"genki":2}', 'summer-4')).toBe('cute'));
+  it('no form: the best score', () => expect(bati2StyleOfScores('{"cute":2,"cool":5,"mystic":3,"genki":1}')).toBe('cool'));
+  it('each season’s four forms have the four voices, one each', () => {
+    for (const s of ['winter', 'summer']) expect(new Set([1, 2, 3, 4].map((i) => BATI2_FORM_VOICE_LEAN[`${s}-${i}`])).size).toBe(4);
   });
   it('unreadable answers give null', () => {
     for (const a of ['', 'cute', '{"cute":"x"}', null]) expect(bati2StyleOfScores(a as string)).toBeNull();

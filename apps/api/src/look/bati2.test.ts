@@ -36,3 +36,12 @@ describe('client 2026-12-11: {bati2} in the AC world touch (behind BATI_LOOK)', 
     for (const x of r) expect(x.data.length).toBeGreaterThan(10_000);
   });
 });
+
+describe('client 2026-12-11 (the voice audit): each AC form carries its own vibe', () => {
+  it('the four forms of a season are painted with four different airs', () => {
+    for (const s of ['winter', 'summer'] as const) {
+      const ps = bati2Plans(s).map((p) => bati2PromptAc('ねこ', s, p, 'green'));
+      expect(new Set(ps.map((p) => p.match(/Personality and expression: ([^;]+);/)?.[1])).size).toBe(4);
+    }
+  });
+});

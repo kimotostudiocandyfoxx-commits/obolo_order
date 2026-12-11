@@ -133,18 +133,21 @@ const QA_PROMPT = [
   '"missing_voice": if fit_score <= 3, describe in a few English words the voice it would really need (e.g. "deep gruff low", "tiny squeaky", "old wise slow"), else "".',
 ].join(' ');
 
-async function check(llm: RunwareGeminiProvider, png: Buffer) {
-  const [voice, qa] = await Promise.all([
+async function check(llm: RunwareGeminiProvider, png: Buffer, formId?: string) {
+  const [voice, qa, v2] = await Promise.all([
     llm.perceive({ mime: 'image/png', data: png }, BATI2_VOICE_LOOK_PROMPT).catch((e) => `ERR ${String(e)}`),
     llm.perceive({ mime: 'image/png', data: png }, QA_PROMPT).catch((e) => `ERR ${String(e)}`),
+    // the app's question now (round 2: scores + the form's designed vibe)
+    llm.perceive({ mime: 'image/png', data: png }, BATI2_VOICE_LOOK_PROMPT_V2).catch((e) => `ERR ${String(e)}`),
   ]);
+  const voice2 = bati2StyleOfScores(v2, formId);
   let parsed: Record<string, unknown> | null = null;
   try {
     parsed = JSON.parse(qa.replace(/^```(json)?/m, '').replace(/```\s*$/m, '').trim());
   } catch {
     parsed = { raw: qa };
   }
-  return { voice: bati2StyleOf(voice), voiceRaw: voice.slice(0, 40), qa: parsed };
+  return { voice: bati2StyleOf(voice), voiceRaw: voice.slice(0, 40), voice2, scores2: v2.slice(0, 80), qa: parsed };
 }
 
 /** how flat and clean the key is: the share of the outer border that is near the key colour */
@@ -289,7 +292,7 @@ async function main() {
           row.ms = out.ms;
           row.cutOk = !!cut;
           row.borderKey = await borderKey(out.img.data, keyOf(s));
-          const c: Record<string, unknown> = await check(llm, cut ?? out.img.data);
+          const c: Record<string, unknown> = await check(llm, cut ?? out.img.data, s.kind === 'b1' ? undefined : bati2Plans(s.season)[s.plan].id);
           if (s.kind === 'b1') c.voice = null;
           Object.assign(row, c);
         } catch (e) {

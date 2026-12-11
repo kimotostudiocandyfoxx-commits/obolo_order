@@ -159,19 +159,28 @@ export const BATI2_VOICE_LOOK_PROMPT_V2 = [
   'Answer ONLY a JSON object like {"cute":3,"cool":2,"mystic":4,"genki":1}.',
 ].join(' ');
 
-/** what each of the egg's four forms (look/bati2.ts bati2Plans, by its id) leans to, from its design words */
+/**
+ * each of the egg's four forms (look/bati2.ts bati2Plans, by its id) has its own vibe — in the AC births it is painted
+ * that way (bati2PromptAc: the face, pose and air of the vibe), so the four forms look different and each one's voice
+ * is designed with it. The audit round 2 showed the season's single mood made the vision model answer cute (winter) /
+ * genki (summer) for all 32; the designed vibe is the answer, the model only overrides it when the look clearly does
+ * not fit (its score for the vibe under 3).
+ */
 export const BATI2_FORM_VOICE_LEAN: Record<string, Bati2VoiceStyle> = {
-  'winter-1': 'cute', // a knitted scarf, snowflake marks
-  'winter-2': 'mystic', // frost-crystal tips, a glowing lantern
-  'winter-3': 'cool', // a winter cape with a snowflake clasp
-  'winter-4': 'mystic', // a crown of frost, white and silver-blue
-  'summer-1': 'cool', // a fluttering cream cape, a sun mark
-  'summer-2': 'cute', // sunset accents, little sparkles
-  'summer-3': 'genki', // a flame-like crest
-  'summer-4': 'genki', // a festival sash
+  'winter-1': 'cute', // こなゆき: a knitted scarf, snowflake marks
+  'winter-2': 'mystic', // ひょうか: frost-crystal tips, a glowing lantern
+  'winter-3': 'cool', // オーロラ: a winter cape with a snowflake clasp
+  'winter-4': 'genki', // ふゆのよる: a crown of frost, romping in the snow
+  'summer-1': 'cute', // ひだまり: a fluttering cream cape, a sun mark
+  'summer-2': 'mystic', // なつぞら: sunset accents, little sparkles of light
+  'summer-3': 'cool', // ほむら: a flame-like crest
+  'summer-4': 'genki', // まつり: a festival sash
 };
 
-/** the style out of round 2's scores (+ the form's lean); null: no readable scores */
+/**
+ * the style out of round 2's scores and the form's vibe: the vibe when the look fits it (score ≥ 3), else the best
+ * score (the vibe +0.5 on near ties); null: no readable scores
+ */
 export function bati2StyleOfScores(answer: string | null | undefined, formId?: string): Bati2VoiceStyle | null {
   const m = (answer ?? '').match(/\{[\s\S]*?\}/);
   if (!m) return null;
@@ -182,6 +191,7 @@ export function bati2StyleOfScores(answer: string | null | undefined, formId?: s
     return null;
   }
   const lean = formId ? BATI2_FORM_VOICE_LEAN[formId] : undefined;
+  if (lean && Number(j[lean]) >= 3 && BATI2_VOICE_STYLES.every((st) => Number.isFinite(Number(j[st])))) return lean;
   let best: Bati2VoiceStyle | null = null;
   let top = -Infinity;
   for (const st of BATI2_VOICE_STYLES) {
