@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { goodsPriceText, goodsShowItems } from '../planetTemplate/goodsShow';
 import type { HomePerson } from '../planetTemplate/people';
 import { hasPlayShow, PLAY_SHOW_PLANETS } from '../planetTemplate/playShow';
-import { HIPOKIN_STORY_WORK_ID, storyHome } from '../planetTemplate/storyCast';
-import { MISAKO_WORK_ID, theaterList, theaterOf } from './theater';
+import { storyHome } from '../planetTemplate/storyCast';
+import { MISAKO_WORK_ID, theaterList } from './theater';
 
 const w = (id: string, o: Partial<HomeWork> = {}): HomeWork => ({ id, kind: 'planet_post', author: { id: 'a', name: 'A', pic: null }, rel: 'dachi', text: '', title: id, url: null, flownAt: new Date(0).toISOString(), ...o });
 const person = (id: string, rel: HomePerson['rel'], works: HomeWork[]): HomePerson => ({ id, name: id, rel, figure: null, sprite: '', face: null, works });
@@ -30,12 +30,8 @@ describe('M-R412 (client 2026-12-04)', () => {
     expect(goodsPriceText({ ...w('g'), priceJpy: 2800 } as HomeWork)).toBe('¥2,800');
   });
 
-  it("M-R435 (was MISAKO⭐︎'s, M-R411): ヒポキン's ムーフォー comes first on the story's Mars home, and his theater plays his song over his art", () => {
+  it('M-R492: no ヒポキン MV — the story\'s Mars home is not led by his work, and MISAKO⭐︎ is out', () => {
     const view = storyHome('mars', 'host', { neo: 'ネオ', firstHome: 'oshi' });
-    expect(view.around[0]?.id).toBe(HIPOKIN_STORY_WORK_ID);
     expect(view.around.some((x) => x.id === MISAKO_WORK_ID)).toBe(false);
-    const src = theaterOf(view.around[0], 'ヒポキン');
-    expect(src.audio).toBe('/planets/cast/hipokin/song.mp3');
-    expect(src.pic).toBe('/planets/cast/hipokin/art.webp');
   });
 });

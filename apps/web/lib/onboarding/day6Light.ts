@@ -50,20 +50,22 @@ export const DAY6_LIGHT: Step[] = [
   { t: 'homestage', planet: 'mars', stage: 'oshi' },
   { t: 'se', sound: 'sparkle' },
   { t: 'caption', text: 'ヒポキンが、推しになった', bond: true },
-  // ヒポキンのムーフォーが光る → タップすると彼のムービー（正方形の絵と題）と〔シアターで観る〕〔とじる〕→ テロップ：〔シアターで
-  // 観る〕を押してみよう（押すまで進まない）→ ワープ →「ヒポキンのシアター」で、着いた瞬間に流れる → 〔もどる〕／〔←〕でホームへ
-  // (最後まで観た時は f_d07_hippo_mv — StorySaturnHome; his movie is his song over his art until the client makes it)
-  { t: 'homestage', planet: 'mars', stage: 'theater' },
+  // M-R492 (story 2026-12-11): ヒポキンの MV は、ない。シアターで観る流れ（町じゅうの画面のサビ・MISAKO⭐︎の新曲の MV も）は
+  // 使わない。火星も、ほかの星と同じ：ホームのムーフォー → シートのショータイム → 火星チェイス → 上空 → 降りる
+  { t: 'homestage', planet: 'mars', stage: 'pop', pops: 2 },
   set('f_d07_touched'),
-  set('f_d07_theater'),
-  // 左手前のシアターシートが光る（光の輪だけ）。ショータイム（空のドライブインシアター）と火星チェイス（左奥のUFO）は、
-  // 物語の中ではまだ開けない（WP3: the story's Mars home has no seat / chase stage yet) — the lines stay, then the sky
+  // 左手前のシアターシートが光る → ショータイム（ドライブインシアター）
+  { t: 'sprite', image: 'hipokin' },
   say('ヒポキン', 'そこのシートに座れ。ショータイムだ。'),
+  { t: 'sprite', image: null },
+  { t: 'homestage', planet: 'mars', stage: 'seat', pops: 2 },
   set('f_d07_showtime'),
-  say('ヒポキン', '火星チェイスだ。'),
-  // 上空ボタン → 火星の空の地図 → テロップ：大陸を選ぼう → 降りた所で、知らない誰かのムーフォー
-  { t: 'homestage', planet: 'mars', stage: 'pinch' },
-  { t: 'homestage', planet: 'mars', stage: 'land' },
+  say('ヒポキン', '火星チェイスだ。', { play: true }),
+  // 火星チェイス（左奥のUFO）→ 上空ボタン → 火星の空の地図 → 大陸を選ぼう → 降りた所で、知らない誰かのムーフォー
+  { t: 'homestage', planet: 'mars', stage: 'race', pops: 2, count: 'ムービーを集めよう' },
+  // 上空ボタンの誘導は、光の輪だけ（「押せ！」のくり返しはしない）
+  { t: 'homestage', planet: 'mars', stage: 'skybtn' },
+  { t: 'homestage', planet: 'mars', stage: 'raceland', pops: 2, count: 'ムービーを集めよう' },
   set('f_d07_sky'),
   // 2つ集めると、ゆっくりブラックアウト → 夕方の火星のホーム（会話の画面）
   { t: 'bgm', track: null, fade: 1.2 },

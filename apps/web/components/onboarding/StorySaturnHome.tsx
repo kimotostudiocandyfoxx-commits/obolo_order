@@ -17,7 +17,7 @@ const SEAT_SHOW_MS = 16000;
 const RACE_FALLBACK_MS = 60000;
 /** how long the story shows a picture-only sky before it goes on (ms) */
 const ART_SKY_MS = 3500;
-import { HIPOKIN_STORY_WORK_ID, storyHome } from '@/lib/planetTemplate/storyCast';
+import { storyHome } from '@/lib/planetTemplate/storyCast';
 import { ownBack } from '@/lib/talk/ownBack';
 import { THEATER_EVENT, type TheaterSignal } from '@/lib/player/theater';
 
@@ -90,15 +90,11 @@ export function StorySaturnHome({ stage, waiting, front = waiting, pops = 6, neo
   const [inTheater, setInTheater] = useState(false);
   /** M-R411 (D07-S003, stage 'theater'): the theater was opened during this stage */
   const [theaterSeen, setTheaterSeen] = useState(false);
-  const flagRef = useRef(onFlag);
-  flagRef.current = onFlag;
   useEffect(() => {
     const on = (e: Event) => {
       const d = (e as CustomEvent<TheaterSignal>).detail;
       setInTheater(!!d?.open);
       if (d?.open) setTheaterSeen(true);
-      // M-R435: ヒポキン's movie watched to its end in his theater (was MISAKO⭐︎'s MV, f_d07_misako_mv)
-      if (d?.ended === HIPOKIN_STORY_WORK_ID) flagRef.current?.('f_d07_hippo_mv');
     };
     window.addEventListener(THEATER_EVENT, on);
     return () => window.removeEventListener(THEATER_EVENT, on);

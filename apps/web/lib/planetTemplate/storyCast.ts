@@ -5,7 +5,7 @@ import { templateSample } from './sample';
 import { MISAKO_MV } from '../onboarding/lap2/mars';
 import { MISAKO_WORK_ID } from '../player/theater';
 
-/** M-R435: ヒポキン's movie on the story's Mars home (D07-S003: the first theater, f_d07_hippo_mv when watched to its end) */
+/** ヒポキン's cast work on Mars (M-R492: no MV of his — not led with, not watched in the story) */
 export const HIPOKIN_STORY_WORK_ID = castWorkId('hipokin', 'mars');
 
 /** M-R411 (D07-S003, before M-R435): MISAKO⭐︎'s UFO and her new MV — her figure in her UFO (client 2026-12-05 design, design/misako-art-queue.json) */
@@ -117,9 +117,9 @@ export function storyHome(planet: StoryPlanet, place: StoryPlace, o: StoryCastIn
   const kimorin = (rel: HomeWork['rel'], n = '') => withKimorinName(scripted(planet, KIMORIN.pic, `st-${planet}-kimorin${n}`, rel, k, now), false);
   /** one work each of the day's oshi, in the roster's order (their own) */
   const oshi = (skip: string[] = []) => castAround(planet as HomePlanet, { day, ordered: false }, now - 2 * 3600_000).filter((w) => w.rel === 'oshi' && !skip.includes(w.author.name));
-  // M-R435 (story 2026-12-09, D07-S003): on Mars the resident ヒポキン comes first — his ムーフォー glows and his movie is the
-  // one watched in 「ヒポキンのシアター」 (his song over his art until his movie is made; MISAKO⭐︎ is out of the first trip)
-  const lead = (ws: HomeWork[]) => (planet === 'mars' ? [...ws.filter((w) => w.id === HIPOKIN_STORY_WORK_ID), ...ws.filter((w) => w.id !== HIPOKIN_STORY_WORK_ID)] : ws);
+  // M-R492 (story 2026-12-11): there is no ヒポキン MV — the story's Mars home is played like the others (no theater
+  // stand-in, no 「watched to its end」 gate); MISAKO⭐︎ is out of the first trip
+  const lead = (ws: HomeWork[]) => ws;
   if (o.firstHome) return { ...sample, owner: { id: 'story-neo', name: o.neo || 'あなた' }, own: [], around: o.firstHome === 'empty' ? [] : lead(oshi()), far: [] };
   if (place !== 'neo') {
     // the resident's place: KIMORIN⭐︎ (pushed), and the story's cast met so far (never the hosts themselves).

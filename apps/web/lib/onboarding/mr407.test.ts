@@ -48,14 +48,14 @@ describe('M-R407 (client 2026-12-04)', () => {
     expect(mikie.some((s) => s.t === 'dachivoice')).toBe(true);
   });
 
-  it('3. Mars (M-R435, was MISAKO⭐︎): ヒポキン is the resident, the theater teaches with his movie; no star naming', () => {
+  it('3. Mars (M-R435, M-R492): ヒポキン is the resident; no MV of his — the home is played like the others; no star naming', () => {
     const d6 = STORIES[6].steps;
     expect(says(d6, 'MISAKO⭐︎')).toEqual([]);
     expect(says(d6, 'MIKIE⭐︎DRILL')).toEqual([]);
     expect(says(d6, 'ヒポキン')).toContain('私は、ヒポキンだ。');
     expect(d6.some((s) => s.t === 'song')).toBe(false);
-    expect(d6.some((s) => s.t === 'homestage' && s.planet === 'mars' && s.stage === 'theater')).toBe(true);
-    expect(d6.some((s) => s.t === 'set' && s.key === 'f_d07_theater')).toBe(true);
+    expect(d6.some((s) => s.t === 'homestage' && s.planet === 'mars' && s.stage === 'theater')).toBe(false);
+    expect(d6.filter((s) => s.t === 'homestage' && s.planet === 'mars').map((s) => (s as { stage: string }).stage)).toEqual(['oshi', 'pop', 'seat', 'race', 'skybtn', 'raceland']);
     expect(d6.some((s) => s.t === 'set' && /mikie|misako|kimorin_star/.test(s.key))).toBe(false);
   });
 
