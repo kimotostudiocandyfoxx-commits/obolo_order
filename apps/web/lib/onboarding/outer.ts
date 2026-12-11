@@ -109,7 +109,7 @@ export const DAY8_BEFORE: Step[] = [
   // M-PLUTO-S001 物語の星
   { t: 'scene', id: 'M-PLUTO-S001' },
   { t: 'bgm', track: 'morning' },
-  { t: 'still', image: 's/moon-temple' }, // 〔背景 moon-temple（仮）〕
+  { t: 'still', image: 's/moon-hall' }, // 〔背景 moon-hall（新しい神殿）〕
   { t: 'caption', text: '8日目' },
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……今日は、冥王星だそうです。' },
@@ -151,7 +151,7 @@ export const DAY8_BEFORE: Step[] = [
   { t: 'still', image: 's/bluena' }, // {neo}のBluenaの上の青い光の球に、小さな棚が一つ、ふわりと浮かぶ。棚の右下に、本の形の記号
   { t: 'se', sound: 'sparkle' },
   { t: 'notice', text: 'Bluenaに、新しい棚（物語）が増えた。作った物語は、できたらすぐ、ここにしまわれます' },
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-hall' },
   { t: 'sprite', image: '@bati' },
   { t: 'label', id: 'p-ask' },
   { t: 'say', who: 'バティ', text: 'どんなお話にする？　だれが、どこで、何をするのか、できるだけ、くわしく教えて！' },
@@ -254,7 +254,7 @@ export const DAY9_BEFORE: Step[] = [
   // M-NEPTUNE-S001 深海の都
   { t: 'scene', id: 'M-NEPTUNE-S001' },
   { t: 'bgm', track: 'morning' },
-  { t: 'still', image: 's/moon-temple' }, // 〔背景 moon-temple（仮）〕
+  { t: 'still', image: 's/moon-hall' }, // 〔背景 moon-hall（新しい神殿）〕
   { t: 'caption', text: '9日目' },
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……今日は、海王星。海の底だそうです。' },
@@ -303,7 +303,7 @@ export const DAY9_BEFORE: Step[] = [
   { t: 'still', image: 's/bluena' }, // {neo}のBluenaの上の青い光の球に、小さな棚が一つ、ふわりと浮かぶ。棚の右下に、コントローラーの形の記号
   { t: 'se', sound: 'sparkle' },
   { t: 'notice', text: 'Bluenaに、新しい棚（ゲーム）が増えた。作ったゲームは、できたらすぐ、ここにしまわれます' },
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-hall' },
   { t: 'sprite', image: '@bati' },
   { t: 'label', id: 'n-ask' },
   { t: 'say', who: 'バティ', text: 'どんなゲームにする？　だれが、何をして、どうなったら勝ちか、できるだけ、くわしく教えて！' },
@@ -385,7 +385,7 @@ export const DAY10_BEFORE: Step[] = [
   // M-URANUS-S001 天王星の町／obolo商店（M-R349）
   { t: 'scene', id: 'M-URANUS-S001' },
   { t: 'bgm', track: 'morning' },
-  { t: 'still', image: 's/moon-temple' }, // 〔背景 moon-temple（仮）〕
+  { t: 'still', image: 's/moon-hall' }, // 〔背景 moon-hall（新しい神殿）〕
   { t: 'caption', text: '10日目' },
   { t: 'sprite', image: 'kimorin-sun' },
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。……今日は、天王星。最後の星だそうです。' },

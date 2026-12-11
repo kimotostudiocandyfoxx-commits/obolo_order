@@ -33,7 +33,7 @@ const DAY6_OLD: Step[] = [
   { t: 'scene', id: 'D07-S001' },
   { t: 'bgm', track: 'moon' },
   { t: 'caption', text: '6日目' },
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-hall' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: 'おはようございます。' },
   { t: 'say', who: 'OBOLON', text: '、、、火星へ、遊びに行け。' },
@@ -95,7 +95,7 @@ const DAY6_OLD: Step[] = [
   { t: 'still', image: 's/bluena' }, // Bluenaの上の青い光の球に、小さな棚が、もう一つ。棚の右下に、再生の三角の記号
   { t: 'se', sound: 'sparkle' },
   { t: 'notice', text: 'Bluenaに、新しい棚（再生の三角）が増えた。作った映像は、できたらすぐ、ここにしまわれます' },
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-hall' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: '曲は、もちろん『プリプリ・ボカン』。最初の場面は……炎の中から現れる私。いえ、雷の中……いえ、夜明けの崖の上……全部です。' },
   { t: 'say', who: 'OBOLON', text: '、、、全部は、映らない。一つだけだ。' },

@@ -612,7 +612,7 @@ export const DAY2: Step[] = [
   { t: 'still', image: 's/hatch-pinpon-sun', shot: 'hatch-pinpon', fade: 0.1 },
   { t: 'wait', s: 3.2 },
   { t: 'label', id: 'unpon' },
-  { t: 'still', image: 's/d2-moon-in' }, // 生まれる映像の最後の絵を残さない（立ち絵と見た目がちがう：QA 5 N26）
+  { t: 'still', image: 's/moon-hall' }, // 生まれる映像の最後の絵を残さない（立ち絵と見た目がちがう：QA 5 N26）
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
   { t: 'say', who: 'OBOLON', text: 'これが、、、お前の、相方だ。' },
   // サングラスが鼻先までずり落ち、目の切れ目から青い光がぽろぽろ — client playtest 2026-11-30: KIMORIN crying, holding
@@ -678,7 +678,7 @@ export const DAY2: Step[] = [
   // 「いい相方だ」, KIMORIN's 「うんちピンポンくんも…」); the name, its line and the card stay
 
   { t: 'scene', id: 'D03-S008' }, // 調べるのが得意な{bati}
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-hall' },
   { t: 'sprite', image: '@bati' },
   { t: 'face', who: '@bati', expr: 'sparkle' },
   // M-R338: {bati}'s look was decided at the bowl of water (D03-S005b) — the free four-card restyle is gone
@@ -708,7 +708,7 @@ export const DAY2: Step[] = [
   // M-R380 (client 2026-12-01): {bati}'s 「『覚えといて』って言ってね」 is cut
   // client 2026-12-02: after the chat, OBOLON says {bati} is on the Moon any time — and the ダチ too; on to the plaza,
   // where {inviter} waits (invite-only: everyone has one). 「やぁ」 as text only; then {name} sends one word back
-  { t: 'still', image: 's/d2-moon-in', fade: 0.6 },
+  { t: 'still', image: 's/moon-hall', fade: 0.6 },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'OBOLON', text: '今後、{bati}とは、、、月で、いつでも話せる。' },
   { t: 'say', who: 'KIMORIN', text: 'それは、、、最高です。' }, // client 2026-12-02 (was 「うんちピンポンし放題、、、最高です。」)
@@ -790,7 +790,7 @@ export const DAY2: Step[] = [
   // M-R207: Bluena and the Moon atelier moved to the morning of day 3 (D04-S002); the 24 hours until then are {bati}'s
   { t: 'scene', id: 'D03-S009' }, // 月で眠る／{bati}と話す24時間
   { t: 'bgm', track: 'night' },
-  { t: 'still', image: 's/d2-moon-in' },
+  { t: 'still', image: 's/moon-hall' },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   // M-R380 (client 2026-12-01): no 「{bati}と、いくらでも、話していい」; tomorrow is another planet
   { t: 'say', who: 'OBOLON', text: '明日は、、、別の惑星に、行く。' },

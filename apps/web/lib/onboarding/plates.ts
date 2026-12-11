@@ -20,7 +20,9 @@ export const PLATES: Record<string, Plate> = {
   // made 2026-11-23 (Seedream edit of the still, scripts/story-images/m-r251/plates.json); floor / horizon read off the plate
   // skyMask: white = the sky (the space seen through the windows indoors), scripts/story-images/m-r251/skymask.py; none
   // where the derived mask was wrong (the ambient layer then finds the sky itself)
-  's/moon-temple': { image: 's/plate-moon-temple.jpg', floorY: 0.8, horizonY: 0.5, skyMask: 's/plate-moon-temple-sky.png' },
+  // client 2026-12-11: the Moon temple is the new one (blue starry floor) everywhere — its hall still is its own plate
+  // (eye level MOON_ZONES_EYE.hall 0.47 from the bottom); the old white-interior plate is not used any more
+  's/moon-hall': { image: 's/moon-hall.jpg', floorY: 0.86, horizonY: 0.53 },
   's/saturn-inside': { image: 's/plate-saturn-inside.jpg', floorY: 0.86, horizonY: 0.52, skyMask: 's/plate-saturn-inside-sky.png' },
   's/jupiter-forest': { image: 's/plate-jupiter-forest.jpg', floorY: 0.85, horizonY: 0.55 },
   's/mercury-port': { image: 's/plate-mercury-port.jpg', floorY: 0.82, horizonY: 0.5, skyMask: 's/plate-mercury-port-sky.png' },

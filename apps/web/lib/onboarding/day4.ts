@@ -30,7 +30,7 @@ const DAY4_OLD: Step[] = [
   { t: 'scene', id: 'D05-S001' },
   { t: 'bgm', track: 'moon' },
   { t: 'caption', text: '4日目' },
-  { t: 'still', image: 's/moon-temple' }, // 月の神殿。窓の外に、青い地球。光の柱の中に、黒い球のOBOLON
+  { t: 'still', image: 's/moon-hall' }, // 月の神殿。窓の外に、青い地球。光の柱の中に、黒い球のOBOLON
   // M-R366 (client 2026-11-30): opened once day 3's countdown has reached 0 — the new planet; Bluena is handed over here
   // now (moved from day 3's morning, provisional: the client is asked)
   { t: 'sprite', image: 'obolon' },
@@ -41,7 +41,7 @@ const DAY4_OLD: Step[] = [
   { t: 'say', who: 'OBOLON', text: 'これを、持っていけ。、、、Bluenaだ。使い方は、あとで、教える。' },
   { t: 'caption', text: 'Bluenaを手に入れた' },
   { t: 'set', key: 'f_d04_bluena', value: 'true' },
-  { t: 'still', image: 's/moon-temple', fade: 0.6 },
+  { t: 'still', image: 's/moon-hall', fade: 0.6 },
   { t: 'sprite', image: ['obolon', 'kimorin-sun'] },
   { t: 'say', who: 'KIMORIN', text: 'おはようございます、{neo}。' },
   { t: 'say', who: 'KIMORIN', text: '切符によると、次は、木星です。' },
@@ -113,7 +113,7 @@ const DAY4_OLD: Step[] = [
   { t: 'still', image: 's/bluena' }, // Bluenaの上の青い光の球に、小さな棚が、もう一つ。棚の右下に、正方形の額の記号
   { t: 'se', sound: 'sparkle' },
   { t: 'notice', text: 'Bluenaに、新しい棚（正方形の額）が増えた。作ったアートは、できたらすぐ、ここにしまわれます' },
-  { t: 'still', image: 's/moon-temple' },
+  { t: 'still', image: 's/moon-hall' },
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
   { t: 'say', who: 'KIMORIN', text: 'では、私から。天才の手本を、お見せしましょう。' },
   { t: 'say', who: 'KIMORIN', text: 'きのうの、二つ目のつぶやきで。『ぷりぷりぷりり、うひょひょひょ、げへへ！　ピンポン大正解！』。……重い額縁が似合う、本物の名画で、お願いします。' },

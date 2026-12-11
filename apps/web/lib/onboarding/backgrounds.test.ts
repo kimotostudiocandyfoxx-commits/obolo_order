@@ -21,6 +21,12 @@ const PLANET_OF_DAY: Record<number, string[]> = {
 const RETIRED = new Set([
   's/moon-surface',
   's/moon-temple',
+  // client 2026-12-11: the old white-interior Moon temple anywhere — the new temple (blue starry floor) only
+  's/d2-moon-in',
+  's/moon-altar',
+  's/moon-night',
+  's/moon-wall-light-2',
+  's/moon-monban-screen-1',
   // the arrivals of before that did not fit (Venus a Saturn-like record, Neptune a floating island…): s/arr-* now
   's/venus-stage',
   's/pluto-plain',

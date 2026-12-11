@@ -202,7 +202,7 @@ export function BatiCardStep({ card, onNext }: { card?: BatiCard; onNext: () => 
     <div className="absolute inset-0 z-[46] flex animate-[fadeIn_0.4s_ease-out] flex-col items-center justify-center gap-5 overflow-hidden bg-[#05060f] px-6">
       {/* client 2026-11-27 (ref 08): the Moon temple behind the card, dimmed, a few motes of light */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/onboarding/s/moon-temple.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+      <img src="/talk/moon/temple-bati.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
       <span aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_40%,rgba(5,6,15,0.25),rgba(5,6,15,0.82))]" />
       <span aria-hidden className="mystic-motes absolute inset-0" />
       <BatiCardView mystic card={card} />

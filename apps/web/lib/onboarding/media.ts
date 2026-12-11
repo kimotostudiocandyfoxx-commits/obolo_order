@@ -100,7 +100,7 @@ export const isCutStill = (still: string | null | undefined): boolean => !!still
 export const OBOLON_HEARD_STILLS: ReadonlySet<string> = new Set(['s/sun-black-sphere-1', 's/sun-black-sphere-inside-2', ...CUT_STILLS]);
 
 /** M-R477 (the 10th night): MONBAN speaks from the light on the wall — a flat picture, never standing in the room */
-export const MONBAN_HEARD_STILLS: ReadonlySet<string> = new Set(['s/moon-bluena-light-1', 's/moon-wall-light-2', 's/moon-monban-screen-1']);
+export const MONBAN_HEARD_STILLS: ReadonlySet<string> = new Set(['s/moon-bluena-light-1', 's/moon-wall-new', 's/moon-wall-monban']);
 
 export function stillShows(still: string, who: string): boolean {
   const w = who.startsWith('KIMORIN') ? 'KIMORIN' : who;
@@ -135,7 +135,6 @@ const REPLACED: Record<string, number> = {
   's/d2-hall-kimorin-up': 2,
   's/d2-hall-run': 2,
   's/d2-hall-sky-monban': 2,
-  's/d2-moon-in': 2,
   's/d2-moon-kimorin': 2,
   's/d2-moon-kimorin-half': 2,
   's/d2-moon-kimorin-squint': 2,

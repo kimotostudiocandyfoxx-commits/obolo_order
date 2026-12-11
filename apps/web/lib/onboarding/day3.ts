@@ -218,7 +218,7 @@ const DAY3_OLD: Step[] = [
   { t: 'se', sound: 'sparkle' },
   { t: 'notice', text: 'Bluenaに、新しい棚（音の波）が増えた。作ったコロリンは、できたらすぐ、ここにしまわれます' },
   // 月の工房。作業台の前で、{bati}がこちらを向く。となりの作業台で、KIMORINも、うんちピンポンくんとのチャットを開く
-  { t: 'still', image: 's/moon-temple', fade: 0.8 },
+  { t: 'still', image: 's/moon-hall', fade: 0.8 },
   { t: 'cam', move: 'in', focus: '50% 40%' },
   { t: 'sprite', image: ['kimorin-sun', 'unchi-pinpon'] },
   { t: 'say', who: 'KIMORIN', text: '……何を、つぶやけばいいですか？' },
@@ -400,7 +400,7 @@ const DAY3_OLD: Step[] = [
   { t: 'sprite', image: null },
   { t: 'bgm', track: 'night' },
   { t: 'caption', text: 'その夜' },
-  { t: 'still', image: 's/moon-night', fade: 0.8 }, // 月の神殿のベッド。{bati}は、{neo}の枕もとで丸くなる。光の糸が一本、木星の方角へ
+  { t: 'still', image: 's/moon-night-new', fade: 0.8 }, // 月の神殿のベッド。{bati}は、{neo}の枕もとで丸くなる。光の糸が一本、木星の方角へ
   { t: 'sprite', image: ['kimorin-sun', '@bati'] },
   { t: 'say', who: 'KIMORIN', text: '……明日は、あっちですね。' }, // 寝ぼけて、丸いサングラスを押し上げて、光の糸の先を、じっと見る
   { t: 'sprite', image: null },

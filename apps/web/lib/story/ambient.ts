@@ -292,6 +292,10 @@ export const STILL_AMBIENT: Record<string, StillAmbient> = {
   'd6-mikie-reveal': { planet: 'moon' },
   'd6-mikie-wink': { planet: 'moon' },
   'd6-mars-pink': { planet: 'mars' },
+  // client 2026-12-11: the new temple's night room and its wall (art/review/moon-temple, design/moon-temple-art-queue.json)
+  'moon-night-new': { planet: 'moon', night: true },
+  'moon-wall-new': { planet: 'moon', night: true },
+  'moon-wall-monban': { planet: 'moon', night: true },
   'moon-night': { planet: 'moon', night: true, skyMask: { y: 0.66, keep: 'dark', t: 0.2 }, regions: [{ at: [0.51, 0.43], r: 0.15, motion: 'float', amp: 1.8, period: 16 }], addSky: [{ kind: 'glow', color: '#8fc4ff', speed: 0.1, at: [0.51, 0.43], radius: 0.18, alpha: 0.12, mask: false }] },
   bluena: { planet: 'moon' },
   // Pluto's ice plain (M-R251 review): the far library's warm windows glow softly

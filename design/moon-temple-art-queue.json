@@ -1,0 +1,61 @@
+{
+ "note": "月の神殿を新しい神殿（青い星の床）にそろえる（client 2026-12-11）。古い白い室内の絵（moon-night / moon-wall-light-2 / moon-monban-screen-1）の代わり。art/review/moon-temple/<id>.jpg から選んで public/onboarding/s に置く",
+ "dir": "../../../art/review/moon-temple",
+ "maxYen": 45,
+ "expectYen": 8,
+ "items": [
+  {
+   "id": "moon-night-new",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "refs": [
+    "apps/web/public/talk/moon/temple-bati.webp"
+   ],
+   "prompt": "The same Moon temple terrace at deep night, beside the large white marble water bowl: a quiet sleeping place, a few large soft moon-white cushions and a low round bed of pale silk laid on the blue starry floor near the bowl, a faint thread of silver light rising from the water, the floor's gold circles glowing very softly, the Earth dim above, hushed and peaceful. Painterly cinematic matte painting in exactly the same world, architecture, materials and colors as the reference temple picture (white marble arches and small blue domes, the deep blue floor inlaid with gold magic circles and star points, the blue Earth in the black starry sky), premium fantasy anime film background art, rich deep colors, crisp fine detail, mystical and luxurious mood. Portrait 9:16 composition. Keep the middle band (35%-70% from the top) calm because characters stand in front of it. No people, no characters, no creatures, no text, no letters, no numbers, no logos, no watermark, no signature."
+  },
+  {
+   "id": "moon-night-new-b",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "refs": [
+    "apps/web/public/talk/moon/temple-hall.webp"
+   ],
+   "prompt": "The same Moon temple's open marble terrace at deep night, seen from a little lower: soft moon-white cushions and a low round bed of pale silk on the blue floor inlaid with gold circles, small lanterns of starlight, the Earth above, hushed, sleepy and peaceful. Painterly cinematic matte painting in exactly the same world, architecture, materials and colors as the reference temple picture (white marble arches and small blue domes, the deep blue floor inlaid with gold magic circles and star points, the blue Earth in the black starry sky), premium fantasy anime film background art, rich deep colors, crisp fine detail, mystical and luxurious mood. Portrait 9:16 composition. Keep the middle band (35%-70% from the top) calm because characters stand in front of it. No people, no characters, no creatures, no text, no letters, no numbers, no logos, no watermark, no signature."
+  },
+  {
+   "id": "moon-wall-new",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    900,
+    1600
+   ],
+   "refs": [
+    "apps/web/public/talk/moon/temple-hall.webp"
+   ],
+   "prompt": "Inside the same Moon temple at night, facing a tall smooth curved wall of white marble between two marble columns under an arch, the blue starry floor with gold circles in front. A soft beam of pale cyan light from behind the viewer lands on the wall as a large clean glowing rectangle, like an empty projection screen, its edges soft; the rest of the temple dim and blue. Painterly cinematic matte painting in exactly the same world, architecture, materials and colors as the reference temple picture (white marble arches and small blue domes, the deep blue floor inlaid with gold magic circles and star points, the blue Earth in the black starry sky), premium fantasy anime film background art, rich deep colors, crisp fine detail, mystical and luxurious mood. Portrait 9:16 composition. Keep the middle band (35%-70% from the top) calm because characters stand in front of it. No people, no characters, no creatures, no text, no letters, no numbers, no logos, no watermark, no signature."
+  },
+  {
+   "id": "moon-wall-monban",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    900,
+    1600
+   ],
+   "refs": [
+    "apps/web/public/talk/moon/temple-hall.webp",
+    "apps/web/public/onboarding/s/moon-monban-screen-1.jpg"
+   ],
+   "prompt": "Inside the same Moon temple at night as the first reference, facing a tall smooth curved wall of white marble between two marble columns under an arch, the blue starry floor with gold circles in front. A soft beam of pale cyan light lands on the wall as a large glowing rectangle like a projection screen, and inside that light the hooded dark figure from the second reference is projected, faint and luminous like a film image, looking out. Keep the figure exactly as in the second reference; replace the old white room of the second reference with the first reference's temple. Painterly cinematic matte painting in exactly the same world, architecture, materials and colors as the reference temple picture (white marble arches and small blue domes, the deep blue floor inlaid with gold magic circles and star points, the blue Earth in the black starry sky), premium fantasy anime film background art, rich deep colors, crisp fine detail, mystical and luxurious mood. Portrait 9:16 composition. Keep the middle band (35%-70% from the top) calm because characters stand in front of it. No people, no characters, no creatures, no text, no letters, no numbers, no logos, no watermark, no signature."
+  }
+ ]
+}

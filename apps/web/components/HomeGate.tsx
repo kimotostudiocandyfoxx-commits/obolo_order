@@ -8,6 +8,7 @@ import { Lap2Story } from '@/components/lap2/Lap2Story';
 import { EntryScreen } from '@/components/onboarding/EntryScreen';
 import { JourneyDayScreen } from '@/components/onboarding/JourneyDayScreen';
 import { StoryDay } from '@/components/onboarding/StoryDay';
+import { quietWaitDay } from '@/components/onboarding/NewPlanetClock';
 import { TomorrowScreen } from '@/components/onboarding/TomorrowScreen';
 import { getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -40,7 +41,9 @@ export function HomeGate({ children }: { children: ReactNode }) {
   }
   // M-R366 (client 2026-11-30): day 3 ends on the Moon home — {bati}'s chat and the great hall of the ダチ, free to talk and
   // to add ダチ — with the day's countdown at the top right (NewPlanetClock, root layout); at 0 day 4 opens
-  if (me.journeyCompletedAt && day === 3)
+  // client 2026-12-11: every wait from day 2 on is the quiet one — the member stays on the Moon home (chats, {bati}, the
+  // planets) and the time runs in the small seal at the top right (NewPlanetClock); day 1 keeps its own screen
+  if (quietWaitDay(day, me.journeyCompletedAt))
     return (
       <Suspense fallback={<div className="fixed inset-0 bg-black" />}>
         <MoonHome />
