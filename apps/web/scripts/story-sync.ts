@@ -15,7 +15,7 @@ import { SYS004 } from '../lib/onboarding/sys004';
 import { MVS } from '../lib/onboarding/mv';
 import { FIRST_VISITS } from '../lib/onboarding/firstVisit';
 import { HALF_STORIES } from '../lib/onboarding/half';
-import { HALF_SCENES, SKIPPED_DAYS } from '@obolo/shared';
+import { HALF_READY_LINE, HALF_SCENES, SKIPPED_DAYS } from '@obolo/shared';
 
 const ROOT = resolve(__dirname, '../../..');
 const PUB = join(ROOT, 'apps/web/public/story');
@@ -170,7 +170,10 @@ section('招待状を、贈る（SYS-S004）', (id) => id === 'SYS-S004', sayLin
 const halfPending: string[] = [];
 for (const id of HALF_SCENES) {
   const steps = HALF_STORIES[id];
-  if (steps) section(`半月編 ${id}`, (sid) => sid === id, sayLines(steps));
+  // HALF-CLOCK: {bati2}'s 「次の魔法、覚えられるよ。」 is said by the clock itself (the notice and the glowing card —
+  // components/half/HalfClock, HALF_READY_LINE), not by a step
+  const extra = id === 'HALF-CLOCK' ? [{ who: 'バティ2', text: HALF_READY_LINE }] : [];
+  if (steps) section(`半月編 ${id}`, (sid) => sid === id, [...sayLines(steps), ...extra]);
   else {
     const sc = scenes.find((x) => x.id === id);
     let n = 0;

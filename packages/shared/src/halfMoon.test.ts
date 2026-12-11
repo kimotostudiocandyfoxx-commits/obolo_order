@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { afterLearning, bati2Line, BATI2_VARIANTS, canLearnHalf, effectiveRank, HALF_MAGICS, HALF_WAIT_MS, halfSceneOfStep, halfState } from './halfMoon';
+import { afterLearning, bati2Line, BATI2_VARIANTS, canLearnHalf, effectiveRank, HALF_MAGICS, HALF_READY_LINE, HALF_WAIT_MS, halfClockFace, halfSceneOfStep, halfSkew, halfState, moonPhaseOf } from './halfMoon';
 
 const t0 = new Date('2026-12-12T00:00:00Z');
 const member = { orderedAt: t0, rank: null, halfStep: 0, halfNextAt: null, born: true };
@@ -46,5 +46,34 @@ describe("{bati2}'s winter / summer tones", () => {
     expect(bati2Line('いいね。', 'summer')).toBe('いいね！');
     expect(bati2Line('いこう！', 'winter')).toBe('いこう。');
     expect(bati2Line('そのまま。', null)).toBe('そのまま。');
+  });
+});
+
+describe('H6: the clock between the magics and the moon in the gem', () => {
+  const base = { rank: 'new' as const, born: true, step: 1, nextAt: '2026-12-11T10:00:00.000Z' };
+  const t = (iso: string) => Date.parse(iso);
+  it('waits until the server says, then the next magic is ready', () => {
+    expect(halfClockFace(base, t('2026-12-11T09:00:00.000Z'))).toEqual({ mode: 'wait', left: 3600_000, next: 2, magic: 'art' });
+    expect(halfClockFace(base, t('2026-12-11T10:00:00.000Z'))).toMatchObject({ mode: 'ready', next: 2, magic: 'art' });
+    expect(halfClockFace({ ...base, nextAt: null }, 0)).toMatchObject({ mode: 'ready', next: 2 });
+  });
+  it('nothing to wait for: not a member, not born, all eight learned', () => {
+    expect(halfClockFace(null, 0).mode).toBe('none');
+    expect(halfClockFace({ ...base, rank: null }, 0).mode).toBe('none');
+    expect(halfClockFace({ ...base, born: false }, 0).mode).toBe('none');
+    expect(halfClockFace({ ...base, step: 8, rank: 'half' }, 0).mode).toBe('none');
+  });
+  it('the skew follows the server', () => {
+    expect(halfSkew({ now: '2026-12-11T10:00:05.000Z' }, t('2026-12-11T10:00:00.000Z'))).toBe(5000);
+    expect(halfSkew({ now: 'x' }, 0)).toBe(0);
+  });
+  it('the moon of each rank', () => {
+    expect(moonPhaseOf('new')).toBe('new');
+    expect(moonPhaseOf('half')).toBe('half');
+    expect(moonPhaseOf(null)).toBeNull();
+  });
+  it('{bati2} says the ready line in both tones', () => {
+    expect(bati2Line(HALF_READY_LINE, 'winter')).toBe('……次の魔法、覚えられるよ。');
+    expect(bati2Line(HALF_READY_LINE, 'summer')).toBe('次の魔法、覚えられるよ！');
   });
 });

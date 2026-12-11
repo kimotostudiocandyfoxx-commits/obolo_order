@@ -257,7 +257,11 @@ export type Step =
   /** M-R422: {bati}'s warp (the right-bottom {bati}'s own warp, unchanged) — a flash into `to`'s light, then on */
   | { t: 'warp'; to: 'moon' }
   /** story plan WP3 (M-R478, D07-S007): the spellbook opens by itself on its golden, unreadable last page (GoldenPage, big) — `open: false` closes it */
-  | { t: 'golden'; open: boolean }
+  | { t: 'golden'; open: boolean; /** 半月編 HALF-S010 (M-R500): half of its pattern almost turns into letters, wavering */ half?: boolean }
+  /** 半月編 HALF-S010 (H6): the moon in the member's mana gem fills to `to` (art half-gem-moon-phases-1) */
+  | { t: 'moongem'; to: 'new' | 'half' | 'full' }
+  /** 半月編 HALF-S010 (H6): the spellbook opens by itself — each of the eight pages' lower half in silver letters (`open: false` closes it) */
+  | { t: 'silverbook'; open: boolean }
   /**
    * Story plan WP4 (M-R460, M-FAST-S002): the fast-forward through Pluto, Neptune and Uranus — plays by itself (no taps,
    * no skip; components/story/FastForward, cuts in lib/onboarding/fast.ts), then the story goes on.
