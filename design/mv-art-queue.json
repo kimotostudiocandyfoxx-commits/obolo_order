@@ -72445,22 +72445,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, pitch-dark bedroom. EXTREME CLOSE-UP at pillow level: a smartphone lying face up on rumpled sheets lights up again and again, its cold glow painting the sheets; in the soft foreground a sleeping hand; from the edges of the glowing screen rise thin wisps of INK-BLACK MIST with faint violet glints inside (the mist is the villain of the film: it rises from phone and TV screens and flows like smoke) , barely visible. Quiet, ominous. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/intro-a",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, WIDE, slightly low angle: a deserted open-plan office at night, rows of empty chairs, a sleek industrial robot arm working alone at a desk under one cold lamp; through the tall windows a city of towers, and drifting between the towers thin wisps of INK-BLACK MIST with faint violet glints inside (the mist is the villain of the film: it rises from phone and TV screens and flows like smoke) . Lonely, uncanny. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/intro-b",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -72475,38 +72459,6 @@
         "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, LOW ANGLE, wide lens: a man in a dark suit escorted by two police officers, his face lost in white glare; around them a wall of press photographers and dozens of camera flashes bursting like stars, smartphones raised; thin wisps of INK-BLACK MIST with faint violet glints inside (the mist is the villain of the film: it rises from phone and TV screens and flows like smoke)  curling up from the phone screens. Chaotic, overwhelming. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/intro-c",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, MEDIUM-WIDE from behind a crowd: a couple hiding under a black umbrella in the rain, faces hidden, swarmed by reporters and raised phones; the flashes blow the frame out to white in places; rain streaks; thin wisps of INK-BLACK MIST with faint violet glints inside (the mist is the villain of the film: it rises from phone and TV screens and flows like smoke)  seeping from the phones into the rain. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-00-living",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, WIDE, eye level, symmetrical: a family living room, a father, a mother and two children sitting apart on a sofa and the floor, each lit only by their own phone, nobody looking at each other, TV glowing; from every screen rises a thin thread of thin wisps of INK-BLACK MIST with faint violet glints inside (the mist is the villain of the film: it rises from phone and TV screens and flows like smoke) , all threads drifting toward the ceiling. Silent and sad. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
       "id": "mikiemv/ac/raw/p1-00-train",
@@ -72540,40 +72492,6 @@
         "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: pre-dawn deep blue, street lamps and screens. EXTREME TOP-DOWN BIRD'S-EYE VIEW straight down onto a huge scramble crossing (from the city location sheet): hundreds of tiny people with glowing phones crossing in every direction, and the INK-BLACK MIST with violet glints gathering from all of them into ONE flowing stream that snakes across the crossing like a river beginning. Graphic, stunning composition. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-00-smoke",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/loc-city.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: pre-dawn. LOW ANGLE looking UP between tall buildings: towering columns of INK-BLACK MIST with violet glints surging upward from the streets into the sky, spiralling, the camera rushing up with them; tiny lit windows; a sense of a vortex. Dynamic, dramatic. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/p1-00-river",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/loc-city.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: DAWN, a thin band of pale gold and rose on the horizon under a deep blue sky. EPIC AERIAL VIEW high above a sprawling Japanese town and its river valley: an enormous RIVER OF INK-BLACK MIST with violet glints winds through every street and between the houses toward the mountains, thicker than the real river, glowing faintly at its edges; the first sun rays touch the mountain tops. The signature image of the film: awe-inspiring, beautiful and terrifying. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
       "id": "mikiemv/ac/raw/s0-07-sleep",
@@ -72662,58 +72580,6 @@
         "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, SIDE CLOSE-UP INSERT at the shoe lockers (school location sheet): a boy's hand (navy blazer sleeve) yanking indoor shoes out of a wooden shoe locker cubby, motion blur, morning light through the glass doors behind. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/s1-d04-feet",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/loc-school.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, FLOOR-LEVEL TRACKING SHOT down a long school corridor (location sheet): a boy's running feet in white indoor shoes and grey plaid trouser hems, the polished floor reflecting the window light, the corridor stretching away in steep perspective. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/s1-d05-doorhand",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, CLOSE-UP from INSIDE the classroom: a boy's hand gripping the edge of the sliding classroom door, sliding it open a crack; corridor light spilling in. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
-      "id": "mikiemv/ac/raw/s1-d06-peek",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
-        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, CLOSE-UP through the narrow gap of the sliding door: SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers)'s face, one eye and half his sweaty worried face peeking in, holding his breath; light rim on his hair. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
       "id": "mikiemv/ac/raw/s1-d08-sit",
@@ -72827,24 +72693,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows on the left with fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. CLOSE-UP, slightly low angle: THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers) leaning in with a sly grin, one eyebrow raised, talking, announcing a surprise; window light on his face. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/s1-d20-faces",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
-        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows on the left with fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. WIDE ANGLE from the window side at desk height, desks in the blurred foreground: a whole class of students (classmates sheet) lifting their heads at once, excited, chattering to each other; sun shafts across them. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/s1-d15-dream",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -72954,25 +72802,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows on the left with fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. HERO ENTRANCE, WIDE, camera at waist height in the classroom: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) standing in the open doorway in full figure, backlit by a blaze of white-gold light, long shadow stretching across the floor toward the camera, light shafts and dust; students' heads in the soft foreground. Iconic. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     },
     {
-      "id": "mikiemv/ac/raw/s1-d23-walk",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
-        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows on the left with fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. SIDE TRACKING SHOT past the heads of stunned students in the foreground: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) walking across the front of the classroom toward the teacher's desk, gatling arm swaying, drill leg mid-step; students leaning away, eyes wide. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
-    },
-    {
       "id": "mikiemv/ac/raw/s1-d24-calm2",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -73027,46 +72856,201 @@
         "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows on the left with fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. WIDE from the very back of the classroom: in the soft dark foreground the back of SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers)'s messy head, beyond the rows of students' backs MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) standing at the front by the teacher's desk facing the class, golden sun shafts falling from the windows between them. The moment his life changes. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/intro-a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, WIDE, slightly low angle: a deserted open-plan office at night, rows of empty chairs, a sleek industrial robot arm working alone at a desk under one cold lamp; through the tall windows a city of towers, and drifting between the towers thin wisps of INK-BLACK MIST with faint violet glints inside (the mist is the villain of the film: it rises from phone and TV screens and flows like smoke) . Lonely, uncanny. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/intro-c",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, MEDIUM-WIDE from behind a crowd: a couple hiding under a black umbrella in the rain, faces hidden, swarmed by reporters and raised phones; the flashes blow the frame out to white in places; rain streaks; thin wisps of INK-BLACK MIST with faint violet glints inside (the mist is the villain of the film: it rises from phone and TV screens and flows like smoke)  seeping from the phones into the rain. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-00-living",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, WIDE, eye level, symmetrical: a family living room, a father, a mother and two children sitting apart on a sofa and the floor, each lit only by their own phone, nobody looking at each other, TV glowing; from every screen rises a thin thread of thin wisps of INK-BLACK MIST with faint violet glints inside (the mist is the villain of the film: it rises from phone and TV screens and flows like smoke) , all threads drifting toward the ceiling. Silent and sad. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-00-smoke",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: pre-dawn. LOW ANGLE looking UP between tall buildings: towering columns of INK-BLACK MIST with violet glints surging upward from the streets into the sky, spiralling, the camera rushing up with them; tiny lit windows; a sense of a vortex. Dynamic, dramatic. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-00-river",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: DAWN, a thin band of pale gold and rose on the horizon under a deep blue sky. EPIC AERIAL VIEW high above a sprawling Japanese town and its river valley: an enormous RIVER OF INK-BLACK MIST with violet glints winds through every street and between the houses toward the mountains, thicker than the real river, glowing faintly at its edges; the first sun rays touch the mountain tops. The signature image of the film: awe-inspiring, beautiful and terrifying. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/s1-d04-feet",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-school.jpg",
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, FLOOR-LEVEL TRACKING SHOT down a long school corridor (location sheet): a boy's running feet in white indoor shoes and grey plaid trouser hems, the polished floor reflecting the window light, the corridor stretching away in steep perspective. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/s1-d05-doorhand",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, CLOSE-UP from INSIDE the empty front corner of the classroom (no adults): a boy's hand gripping the edge of the sliding classroom door, sliding it open a crack; corridor light spilling in. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/s1-d06-peek",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, CLOSE-UP through the narrow gap of the sliding door: SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers)'s face, one eye and half his sweaty worried face peeking in, holding his breath; light rim on his hair. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/s1-d20-faces",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
+        "design/mv-art/out/mikiemv/look/loc-city.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows on the left with fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. WIDE ANGLE from the window side at desk height, desks in the blurred foreground: a whole class of students only (classmates sheet), no adults, no newcomer yet, lifting their heads at once, excited, chattering to each other; sun shafts across them. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
+    },
+    {
+      "id": "mikiemv/ac/raw/s1-d23-walk",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows on the left with fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. TRUE SIDE PROFILE, camera at desk height, she moves from frame left to frame right past the heads of stunned students in the foreground: MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful) seen in strict side view (her RIGHT side toward camera: gatling arm and drill leg nearest the camera), walking across the front of the classroom toward the teacher's desk, gatling arm swaying, drill leg mid-step; students leaning away, eyes wide. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons."
     }
   ],
   "redo": [
-    "mikiemv/ac/raw/s1-d04-feet",
-    "mikiemv/ac/raw/s1-d06-peek"
-  ],
-  "only": [
-    "mikiemv/ac/raw/s0-08-phone",
     "mikiemv/ac/raw/intro-a",
-    "mikiemv/ac/raw/intro-b",
     "mikiemv/ac/raw/intro-c",
     "mikiemv/ac/raw/p1-00-living",
-    "mikiemv/ac/raw/p1-00-train",
-    "mikiemv/ac/raw/p1-00-crossing",
     "mikiemv/ac/raw/p1-00-smoke",
     "mikiemv/ac/raw/p1-00-river",
-    "mikiemv/ac/raw/s0-07-sleep",
-    "mikiemv/ac/raw/s0-09-eyes",
-    "mikiemv/ac/raw/p1-01-wake",
-    "mikiemv/ac/raw/s1-d02-gate",
-    "mikiemv/ac/raw/s1-d03-shoes",
     "mikiemv/ac/raw/s1-d04-feet",
     "mikiemv/ac/raw/s1-d05-doorhand",
     "mikiemv/ac/raw/s1-d06-peek",
-    "mikiemv/ac/raw/s1-d08-sit",
-    "mikiemv/ac/raw/s1-d09-girl-k",
-    "mikiemv/ac/raw/s1-d13-yui-pov-c",
-    "mikiemv/ac/raw/s1-d11-teacher-in",
-    "mikiemv/ac/raw/s1-d12-teacher",
-    "mikiemv/ac/raw/s1-d17-teacher-turn",
     "mikiemv/ac/raw/s1-d20-faces",
-    "mikiemv/ac/raw/s1-d15-dream",
-    "mikiemv/ac/raw/s1-d16-meh",
-    "mikiemv/ac/raw/s1-d12b-teacher-call",
-    "mikiemv/ac/raw/p1-01-door-i",
-    "mikiemv/ac/raw/s1-d19-drill",
-    "mikiemv/ac/raw/s1-d21-doorway",
-    "mikiemv/ac/raw/s1-d23-walk",
-    "mikiemv/ac/raw/s1-d24-calm2",
-    "mikiemv/ac/raw/s1-d25-glasses-b",
-    "mikiemv/ac/raw/s1-d22c-backs"
+    "mikiemv/ac/raw/s1-d23-walk"
+  ],
+  "only": [
+    "mikiemv/ac/raw/intro-a",
+    "mikiemv/ac/raw/intro-c",
+    "mikiemv/ac/raw/p1-00-living",
+    "mikiemv/ac/raw/p1-00-smoke",
+    "mikiemv/ac/raw/p1-00-river",
+    "mikiemv/ac/raw/s1-d04-feet",
+    "mikiemv/ac/raw/s1-d05-doorhand",
+    "mikiemv/ac/raw/s1-d06-peek",
+    "mikiemv/ac/raw/s1-d20-faces",
+    "mikiemv/ac/raw/s1-d23-walk"
   ]
 }

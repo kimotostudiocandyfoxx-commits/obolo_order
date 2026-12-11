@@ -72,7 +72,7 @@ CUTS = {
                   "wooden shoe locker cubby, motion blur, morning light through the glass doors behind.", [LO('school')]),
  's1-d04-feet': (MORN + "FLOOR-LEVEL TRACKING SHOT down a long school corridor (location sheet): a boy's running feet in white indoor shoes and grey plaid "
                  "trouser hems, the polished floor reflecting the window light, the corridor stretching away in steep perspective.", [LO('school')]),
- 's1-d05-doorhand': (MORN + "CLOSE-UP from INSIDE the classroom: a boy's hand gripping the edge of the sliding classroom door, sliding it open a crack; "
+ 's1-d05-doorhand': (MORN + "CLOSE-UP from INSIDE the empty front corner of the classroom (no adults): a boy's hand gripping the edge of the sliding classroom door, sliding it open a crack; "
                      "corridor light spilling in.", [LO('classroom')]),
  's1-d06-peek': (MORN + "CLOSE-UP through the narrow gap of the sliding door: " + SO + "'s face, one eye and half his sweaty worried face peeking in, holding "
                  "his breath; light rim on his hair.", [C('souta'), LO('classroom')]),
@@ -88,8 +88,8 @@ CUTS = {
                     "chalkboard behind him.", [C('teacher'), LO('classroom')]),
  's1-d17-teacher-turn': (MORN + CLS + "CLOSE-UP, slightly low angle: " + TE + " leaning in with a sly grin, one eyebrow raised, talking, announcing a "
                          "surprise; window light on his face.", [C('teacher'), LO('classroom')]),
- 's1-d20-faces': (MORN + CLS + "WIDE ANGLE from the window side at desk height, desks in the blurred foreground: a whole class of students (classmates "
-                  "sheet) lifting their heads at once, excited, chattering to each other; sun shafts across them.", [C('classmates'), LO('classroom')]),
+ 's1-d20-faces': (MORN + CLS + "WIDE ANGLE from the window side at desk height, desks in the blurred foreground: a whole class of students only (classmates "
+                  "sheet), no adults, no newcomer yet, lifting their heads at once, excited, chattering to each other; sun shafts across them.", [C('classmates'), LO('classroom')]),
  's1-d15-dream': (MORN + CLS + "MEDIUM CLOSE-UP: " + SO + " with his chin on his hand, gazing dreamily out of the window, talking softly to himself, a goofy "
                   "hopeful smile; dreamy soft glow.", [C('souta'), LO('classroom')]),
  's1-d16-meh': (MORN + CLS + "MEDIUM CLOSE-UP from Souta's side: " + YU + " giving him a flat, unimpressed side-eye, talking; sunlit.",
@@ -105,7 +105,7 @@ CUTS = {
  's1-d21-doorway': (MORN + CLS + "HERO ENTRANCE, WIDE, camera at waist height in the classroom: " + MI + " standing in the open doorway in full figure, "
                     "backlit by a blaze of white-gold light, long shadow stretching across the floor toward the camera, light shafts and dust; students' "
                     "heads in the soft foreground. Iconic.", [C('mikie'), C('classmates'), LO('classroom')]),
- 's1-d23-walk': (MORN + CLS + "SIDE TRACKING SHOT past the heads of stunned students in the foreground: " + MI + " walking across the front of the classroom "
+ 's1-d23-walk': (MORN + CLS + "TRUE SIDE PROFILE, camera at desk height, she moves from frame left to frame right past the heads of stunned students in the foreground: " + MI + " seen in strict side view (her RIGHT side toward camera: gatling arm and drill leg nearest the camera), walking across the front of the classroom "
                  "toward the teacher's desk, gatling arm swaying, drill leg mid-step; students leaning away, eyes wide.",
                  [C('mikie'), C('classmates'), LO('classroom')]),
  's1-d24-calm2': (MORN + CLS + "MEDIUM TWO-SHOT from the teacher's side: " + TE + " (frame right) calmly gesturing, talking, to " + MI + " who stands at "
@@ -117,12 +117,5 @@ CUTS = {
                    "of students' backs " + MI + " standing at the front by the teacher's desk facing the class, golden sun shafts falling from the windows "
                    "between them. The moment his life changes.", [C('souta'), C('mikie'), LO('classroom')]),
 }
-only = os.environ.get('ONLY', '').split()
-ids = []
-for k, (p, refs) in CUTS.items():
-    if only and k not in only: continue
-    it = {"id": f"mikiemv/ac/raw/{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
-          "refs": refs + SR, "prompt": AC + p + END}
-    q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
-q['only'] = ids; q['redo'] = ids
-open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(len(ids), 'queued')
+from ac_common import queue
+queue(CUTS, os.environ.get('ONLY', '').split())

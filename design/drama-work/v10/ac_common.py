@@ -27,12 +27,16 @@ SR = [L + 'ac1-entrance.jpg', L + 'ac2-reveal.jpg']
 C = lambda n: L + 'cs-' + n + '.jpg'
 LO = lambda n: L + 'loc-' + n + '.jpg'
 
+CM = L + 'cs-mikie.jpg'
+SRX = [L + 'loc-city.jpg', L + 'loc-classroom.jpg']  # style refs without Mikie in them
+NOMI = (' MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described.')
+
 def queue(cuts, only=()):
     q = json.load(open(Q)); ids = []
     for k, (p, refs) in cuts.items():
         if only and k not in only: continue
         it = {"id": f"mikiemv/ac/raw/{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
-              "refs": refs + SR, "prompt": AC + p + END}
+              "refs": refs + (SR if CM in refs else SRX), "prompt": AC + p + ('' if CM in refs else NOMI) + END}
         q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
     q['only'] = ids; q['redo'] = ids
     open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(len(ids), 'queued')
