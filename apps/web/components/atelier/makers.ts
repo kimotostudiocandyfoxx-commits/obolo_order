@@ -80,7 +80,7 @@ export function materialWords(ms: Work[] = []): string {
 
 /** make one card; `prev` is the card being refined (its words carry over) */
 export async function make(kind: AtelierKind, prompt: string, ctx: Ctx, prev?: Work, opts: MakeOpts = {}): Promise<Made> {
-  if (ctx.test) return makeTest(kind, withTarget(prompt, opts.target), ctx, prev);
+  if (ctx.test) return makeTest(kind, withTarget(prompt, opts.target), ctx, prev, opts);
   const mats = opts.materials ?? [];
   const lyric = materialWords(mats);
   const said = withTarget(prompt, opts.target);
@@ -409,7 +409,7 @@ export async function dropTry(w: Work, i: number): Promise<Work> {
 }
 
 /** the review page's stand-in for a card (story steps not played for real): made here, kept in no account */
-async function makeTest(kind: AtelierKind, prompt: string, ctx: Ctx, prev?: Work): Promise<Work> {
+async function makeTest(kind: AtelierKind, prompt: string, ctx: Ctx, prev?: Work, opts: MakeOpts = {}): Promise<Work> {
   const base: Work = { id: uid(), kind, prompt, status: 'ready', saved: true, ref: { test: true } };
   await new Promise((r) => setTimeout(r, 1200));
   switch (kind) {
@@ -425,8 +425,11 @@ async function makeTest(kind: AtelierKind, prompt: string, ctx: Ctx, prev?: Work
       return { ...base, prompt: words, title: s.title, audio: 'synth:', ref: { test: true, demoSong: s } };
     }
     case 'video': {
+      // M-D001: the two steps here too — the アート魔法's cuts (all shown), then the ムービー魔法 moves them
+      if (opts.move && prev?.cuts && prev.reel) return { ...base, prompt: prev.prompt, spell: prev.spell, title: 'MV（おためし）', reel: prev.reel, image: prev.image, note: 'おためしでは、カットを動かした映像の見本です' };
       const words = prev?.kind === 'video' ? `${prev.prompt}。${prompt}` : prompt;
-      return { ...base, prompt: words, title: 'MV（おためし）', image: demoStickerArt(words.slice(0, 60)), note: 'おためしでは映像は作らず、絵だけを置いています' };
+      const reel = demoReel(opts.plan?.tags ?? []);
+      return { ...base, prompt: words, spell: opts.plan?.tags, title: 'MVのカット（おためし）', cuts: true, saved: false, reel, image: reel.scenes[0]?.url ?? demoStickerArt(words.slice(0, 60)) };
     }
     case 'goods': {
       // the review page: the art brought in, on its kind (nothing kept)
