@@ -26,6 +26,10 @@ export type AcMember = {
   persona: AcPersona | null;
   /** their standing picture of before, while they have no AC persona */
   fallback?: string | null;
+  /** a crowd planet (stage.figures, not full-size): their planet figure picture (the mini, the kororin ball, the rider) */
+  figure?: string | null;
+  /** a dedicated planet: the planet's own drawing of them (Mercury's ship, Mars's rider), in place of `figure` */
+  node?: ReactNode;
   unread?: boolean;
   /** the name tag's dot (the persona's own colour); none: soft gold */
   dot?: string;
@@ -83,6 +87,8 @@ export function AcHomeScene({
           const slot = slots[i];
           if (slot.role === 'portrait')
             return <AcPortrait key={m.id} stage={stage} at={plan.portraitAt} cover={cover} W={W} H={H} member={m} onOpen={() => onOpen(m.id)} />;
+          if (stage.figures && stage.figures !== 'fullsize')
+            return <AcCrowdFigure key={m.id} slot={slot} member={m} W={W} H={H} stage={stage} onOpen={onOpen} onPeek={onPeek} />;
           return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} rim={stage.rim} onOpen={onOpen} onPeek={onPeek} />;
         })}
       {plan && things?.(plan, W, H)}
@@ -184,6 +190,105 @@ function AcFigure({
         <i className="h-[7px] w-[7px] rounded-full" style={{ background: m.dot ?? '#f0d796' }} />
         {m.name}
         {m.unread && <MoonLetter size={16} label="新しい便り" />}
+      </span>
+    </>
+  );
+}
+
+/**
+ * Client 2026-12-11 (the mini-users mock, "A + 加工" chosen): the code-only blending that sits a planet's mini — a flat
+ * anime sticker — into the painted stage: colour a little muted and softer in contrast (toward the painting), a thin
+ * rim of the stage's light, a soft contact shadow under the feet. One CSS filter on the picture (composited once by the
+ * browser; no per-frame work). The dedicated figures (painted for their planet) keep their colours: only the rim.
+ */
+export const acMiniFilter = (mode: AcStage['figures'], rim: string, haze: number) =>
+  mode === 'dedicated'
+    ? `drop-shadow(0 0 5px ${rim}88) brightness(${haze})`
+    : `saturate(.78) contrast(.9) brightness(${(haze * 0.98).toFixed(3)}) sepia(.06) drop-shadow(0 0 3px ${rim}aa) drop-shadow(0 0 9px ${rim}44)`;
+
+/** a member on a crowd planet: their planet figure (or the planet's own drawing of them), small, in rows of depth */
+function AcCrowdFigure({
+  slot,
+  member: m,
+  W,
+  H,
+  stage,
+  onOpen,
+  onPeek,
+}: {
+  slot: Extract<AcSlot, { role: 'stand' | 'fly' }>;
+  member: AcMember;
+  W: number;
+  H: number;
+  stage: AcStage;
+  onOpen: (id: string) => void;
+  onPeek?: (id: string) => void;
+}) {
+  const press = useRef<number | undefined>(undefined);
+  const held = useRef(false);
+  const src = m.node ? null : m.figure ?? m.fallback ?? null;
+  const [aspect, setAspect] = useState(stage.figAspect ?? 1);
+  if (!src && !m.node) return null;
+  const h = slot.h * H;
+  const w = h * (m.node ? stage.figAspect ?? 1 : aspect);
+  const left = slot.cx * W - w / 2;
+  const top = slot.top * H;
+  const haze = [1, 0.94, 0.86][slot.tier] ?? 0.86;
+  const float = slot.role === 'fly' || stage.figures === 'dedicated' && !!stage.floaters;
+  return (
+    <>
+      {slot.role === 'stand' && (
+        <i className="pointer-events-none absolute block rounded-[50%]" style={{ left: left + w * 0.2, top: top + h - h * 0.05, width: w * 0.6, height: Math.max(4, h * 0.07), background: 'rgba(5,8,24,.45)', filter: 'blur(5px)', zIndex: slot.z - 1 }} />
+      )}
+      <div
+        className={`pointer-events-none absolute ${float ? 'ac-float' : 'ac-bob'}`}
+        style={{ left, top, width: w, height: h, zIndex: slot.z, animationDelay: `${-(slot.cx * 7 + slot.tier) % 5}s`, animationDuration: float ? `${7 + slot.tier * 1.5}s` : `${3 + slot.tier * 0.6}s` } as CSSProperties}
+        data-testid="ac-figure"
+        data-role={slot.role}
+        data-tier={slot.tier}
+        data-mode={stage.figures}
+      >
+        {m.node ? (
+          <div className="absolute inset-0" style={{ filter: acMiniFilter(stage.figures, stage.rim, haze) }}>{m.node}</div>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={src!}
+            alt=""
+            draggable={false}
+            onLoad={(e) => setAspect(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))}
+            className="absolute inset-0 h-full w-full object-contain object-bottom"
+            style={{ filter: acMiniFilter(stage.figures, stage.rim, haze) }}
+          />
+        )}
+      </div>
+      <button
+        type="button"
+        aria-label={m.name}
+        className="absolute"
+        style={{ left: left + w * 0.12, top: top + h * 0.08, width: w * 0.76, height: Math.min(h * 0.9, H - top), zIndex: slot.z + 1 }}
+        onPointerDown={() => {
+          held.current = false;
+          if (!onPeek) return;
+          press.current = window.setTimeout(() => {
+            held.current = true;
+            onPeek(m.id);
+          }, 520);
+        }}
+        onPointerUp={() => window.clearTimeout(press.current)}
+        onPointerLeave={() => window.clearTimeout(press.current)}
+        onContextMenu={(e) => e.preventDefault()}
+        onClick={() => !held.current && onOpen(m.id)}
+        data-testid="ac-tap"
+      />
+      <span
+        className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[rgba(10,14,44,.62)] px-2 py-[2px] text-[11px] font-bold text-[#f4f1ff] shadow-[0_0_10px_rgba(0,0,0,.35)] backdrop-blur-[4px]"
+        style={{ left: slot.cx * W, top: Math.min(top + h - 6, H - 22), zIndex: 60 + slot.z }}
+        data-testid="ac-name"
+      >
+        <i className="h-[6px] w-[6px] rounded-full" style={{ background: m.dot ?? '#f0d796' }} />
+        {m.name}
+        {m.unread && <MoonLetter size={14} label="新しい便り" />}
       </span>
     </>
   );

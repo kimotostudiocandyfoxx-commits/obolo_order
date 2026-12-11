@@ -33,10 +33,13 @@ describe('acPlan — the Moon hall (no things)', () => {
   });
 });
 
+/** the slot rule itself (a planet's stage shown full-size, as the Moon is) */
+const FULL = (p: AcPlace) => ({ ...AC_STAGES[p]!, figures: 'fullsize' as const });
+
 describe('acPlan — a planet (the slot swap)', () => {
   it('portrait phone: the seat takes a floor tier, the vehicle a flying slot — 2 on the floor, 2 flying, the special one', () => {
     for (const p of PLANETS) {
-      const plan = acPlan(AC_STAGES[p]!, ...PHONE, 20);
+      const plan = acPlan(FULL(p), ...PHONE, 20);
       expect(plan.slots.map((x) => x.role)).toEqual(['stand', 'stand', 'fly', 'fly', 'portrait']);
       expect(plan.things.map((t) => t.kind).sort()).toEqual(['mine', 'ride', 'seat']);
       expect(plan.portraitAt).not.toBeNull();
@@ -44,7 +47,7 @@ describe('acPlan — a planet (the slot swap)', () => {
   });
   it('the nearest member stays; the seat floats where the tier it took stood', () => {
     for (const p of PLANETS) {
-      const st = AC_STAGES[p]!;
+      const st = FULL(p);
       const plan = acPlan(st, ...PHONE, 20);
       const near = plan.slots[0] as { h: number };
       expect(near.h).toBeCloseTo(st.floor[0].h);
@@ -56,7 +59,7 @@ describe('acPlan — a planet (the slot swap)', () => {
   });
   it('your place glows on its painted landmark (on the phone it is on the screen)', () => {
     for (const p of PLANETS) {
-      const mine = acPlan(AC_STAGES[p]!, ...PHONE, 5).things.find((t) => t.kind === 'mine')!;
+      const mine = acPlan(FULL(p), ...PHONE, 5).things.find((t) => t.kind === 'mine')!;
       expect(mine.aura).toBe(true);
       expect(mine.cx).toBeGreaterThan(0.05);
       expect(mine.cx).toBeLessThan(0.95);
@@ -64,7 +67,7 @@ describe('acPlan — a planet (the slot swap)', () => {
   });
   it('sideways (iPad): more members — up to 8, fewer where the portrait form is painted large — the things keep their spots', () => {
     for (const p of PLANETS) {
-      const plan = acPlan(AC_STAGES[p]!, ...IPAD_WIDE, 20);
+      const plan = acPlan(FULL(p), ...IPAD_WIDE, 20);
       expect(plan.wide).toBe(true);
       expect(plan.slots.length).toBeGreaterThanOrEqual(7);
       expect(plan.slots.length).toBeLessThanOrEqual(8);
@@ -72,15 +75,73 @@ describe('acPlan — a planet (the slot swap)', () => {
     }
   });
   it('sideways the portrait form is still on its painted place', () => {
-    for (const p of ['moon', ...PLANETS] as AcPlace[]) expect(acPlan(AC_STAGES[p]!, ...IPAD_WIDE, 20).portraitAt).not.toBeNull();
+    for (const p of ['moon', ...PLANETS] as AcPlace[]) expect(acPlan(FULL(p), ...IPAD_WIDE, 20).portraitAt).not.toBeNull();
   });
   it('the right-hand ones are mirrored to face the centre', () => {
-    for (const p of PLANETS) for (const s of acPlan(AC_STAGES[p]!, ...PHONE, 20).slots) if (s.role !== 'portrait') expect(s.mirror).toBe(s.cx > 0.5);
+    for (const p of PLANETS) for (const s of acPlan(FULL(p), ...PHONE, 20).slots) if (s.role !== 'portrait') expect(s.mirror).toBe(s.cx > 0.5);
   });
   it('acShownCount follows the phone plan', () => {
-    expect(acShownCount(20, true, AC_STAGES.saturn)).toBe(5);
+    expect(acShownCount(20, true, FULL('saturn'))).toBe(5);
     expect(acShownCount(20, true, moon)).toBe(7);
     expect(acShownCount(2, true, moon)).toBe(2);
+  });
+});
+
+describe('acPlan — a crowd planet (client 2026-12-11: kororins, ships, riders, minis)', () => {
+  it('each planet but the Moon has its figure mode: Saturn kororin, Mercury and Mars dedicated, the rest minis', () => {
+    expect(moon.figures ?? 'fullsize').toBe('fullsize');
+    expect(AC_STAGES.saturn!.figures).toBe('kororin');
+    expect(AC_STAGES.mercury!.figures).toBe('dedicated');
+    expect(AC_STAGES.mars!.figures).toBe('dedicated');
+    for (const p of ['jupiter', 'venus', 'uranus', 'pluto', 'neptune'] as AcPlace[]) expect(AC_STAGES[p]!.figures).toBe('mini');
+  });
+  it('a phone shows more people than the full-size rule (at least 6), the things placed first, no mirroring', () => {
+    for (const p of PLANETS) {
+      const plan = acPlan(AC_STAGES[p]!, ...PHONE, 20);
+      expect(plan.slots.length).toBeGreaterThanOrEqual(6);
+      expect(plan.slots.length).toBeLessThanOrEqual(9);
+      expect(plan.things.map((t) => t.kind).sort()).toEqual(['mine', 'ride', 'seat']);
+      for (const s of plan.slots) if (s.role !== 'portrait') expect(s.mirror).toBe(false);
+    }
+  });
+  it('no figure sits on the seat or the vehicle', () => {
+    for (const p of PLANETS) {
+      const plan = acPlan(AC_STAGES[p]!, ...PHONE, 20);
+      for (const t of plan.things.filter((x) => !x.aura))
+        for (const s of plan.slots)
+          if (s.role !== 'portrait') {
+            const cy = s.top + s.h / 2;
+            expect(Math.abs(s.cx - t.cx) < t.h * 0.4 && Math.abs(cy - t.cy) < t.h * 0.4).toBe(false);
+          }
+    }
+  });
+  it('the ones that float use the sky; Saturn and Mercury stay on the floor', () => {
+    expect(acPlan(AC_STAGES.jupiter!, ...PHONE, 20).slots.some((s) => s.role === 'fly')).toBe(true);
+    expect(acPlan(AC_STAGES.saturn!, ...PHONE, 20).slots.some((s) => s.role === 'fly')).toBe(false);
+    expect(acPlan(AC_STAGES.mercury!, ...PHONE, 20).slots.some((s) => s.role === 'fly')).toBe(false);
+  });
+  it('the first ones are the largest (near before far)', () => {
+    for (const p of PLANETS) {
+      const st = acPlan(AC_STAGES[p]!, ...PHONE, 20).slots.filter((s) => s.role === 'stand') as { h: number }[];
+      expect(st[0].h).toBeGreaterThanOrEqual(st[st.length - 1].h);
+    }
+  });
+  it('sideways: at least 5 (Mercury and Mars give room to their large portrait forms), up to 12', () => {
+    for (const p of PLANETS) {
+      const n = acPlan(AC_STAGES[p]!, ...IPAD_WIDE, 20).slots.length;
+      expect(n).toBeGreaterThanOrEqual(5);
+      expect(n).toBeLessThanOrEqual(12);
+    }
+  });
+  it('no two crowd figures stand on the same spot', () => {
+    for (const p of PLANETS) {
+      const s = acPlan(AC_STAGES[p]!, ...PHONE, 20).slots.filter((x) => x.role !== 'portrait') as { cx: number; top: number; h: number }[];
+      for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) expect(Math.abs(s[i].cx - s[j].cx) < 0.05 && Math.abs(s[i].top - s[j].top) < 0.05).toBe(false);
+    }
+  });
+  it('few members: no portrait until there are 4', () => {
+    expect(acPlan(AC_STAGES.jupiter!, ...PHONE, 3).slots.map((s) => s.role)).not.toContain('portrait');
+    expect(acPlan(AC_STAGES.jupiter!, ...PHONE, 5).slots.map((s) => s.role)).toContain('portrait');
   });
 });
 

@@ -44,6 +44,7 @@ import {
 import { hasPlayShow } from "@/lib/planetTemplate/playShow";
 import { AcHomeScene } from "@/components/acHome/AcHomeScene";
 import { acStageFor } from "@/lib/acHome/stages";
+import { sampleFigure } from "@/lib/acHome/personas";
 import { acThingArt, thingBox } from "@/lib/acHome/things";
 import { SAMPLE_AC_PEOPLE } from "@/lib/acHome/personas";
 import { useAcSample } from "@/lib/acHome/sample";
@@ -1147,10 +1148,19 @@ export function PlanetTemplateHome({
           stage={acStage}
           members={
             acSample
-              ? SAMPLE_AC_PEOPLE.map((p) => ({ id: p.id, name: p.name, persona: p.persona }))
+              ? SAMPLE_AC_PEOPLE.map((p) => ({ id: p.id, name: p.name, persona: p.persona, figure: sampleFigure(p.id, planet) }))
               : crowd.seats
                   .filter((st) => st.person.rel !== "own")
-                  .map((st) => ({ id: String(st.n), name: st.person.name, persona: null, fallback: picOf(st.person) ?? null }))
+                  .map((st) => ({
+                    id: String(st.n),
+                    name: st.person.name,
+                    persona: null,
+                    fallback: picOf(st.person) ?? null,
+                    // client 2026-12-11 (who stands on each home): a crowd planet shows the planet figure itself; Mercury and
+                    // Mars their own drawing of the person (the ship, the rider)
+                    figure: picOf(st.person) ?? null,
+                    node: acStage.figures === "dedicated" ? hooks.personFigure?.(st.person, st.n, false) ?? undefined : undefined,
+                  }))
           }
           onOpen={(id) => {
             if (acSample) return;

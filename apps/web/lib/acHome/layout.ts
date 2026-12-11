@@ -156,6 +156,7 @@ export function acPlan(stage: AcStage, W: number, H: number, n: number, opts: { 
     else things.push({ kind: 'mine', ...WIDE_MINE, z: 12 });
   }
   const canPortrait = opts.portrait ?? true;
+  if (stage.figures && stage.figures !== 'fullsize') return crowdPlan(stage, W, H, n, wide, things, canPortrait, inForm, portraitAt);
   const cap = wide ? AC_MAX_WIDE : AC_MAX_SHOWN;
   const shown = Math.max(0, Math.min(n, floor.length + fly.length + (canPortrait ? 1 : 0), cap));
   const withPortrait = canPortrait && shown > floor.length;
@@ -174,9 +175,90 @@ export function acPlan(stage: AcStage, W: number, H: number, n: number, opts: { 
   return { slots: out, things, portraitAt, wide };
 }
 
+/** a crowd planet (minis, kororins, the dedicated figures) shows this many at most, the special one's portrait included */
+export const AC_CROWD_MAX = 9;
+export const AC_CROWD_MAX_WIDE = 12;
+
+/**
+ * Client 2026-12-11 (who stands on each home): a crowd planet — small figures (the planet's minis, the kororin balls, the
+ * Mercury ships, the Mars riders) spread over the floor in rows of depth (near at the sides, clear of the mic; a middle
+ * row; a far row) and, for the ones that float, the sky. The things keep their spots (placed first); a spot too close to
+ * a thing or to the portrait form is skipped. Rank order: near, sky, middle, far — so the first ones read largest.
+ */
+type Spot = { role: 'stand' | 'fly'; tier: number; cx: number; feet: number; h: number };
+/** a crowd figure's width for its height (minis and kororins about square, the Mars riders 2:3) */
+const crowdAspect = (stage: AcStage) => (stage.figures === 'dedicated' ? stage.figAspect ?? 1 : 0.9);
+function crowdSpots(stage: AcStage, wide: boolean): Spot[] {
+  const [, mid, far] = stage.floor;
+  const fl = !!stage.floaters;
+  // the riders are tall figures: a little taller than the round minis at the same depth
+  const t = stage.figures === 'dedicated' && crowdAspect(stage) < 1 ? 1.3 : 1;
+  const row = (tier: number, xs: number[], feet: number, h: number): Spot[] => xs.map((cx) => ({ role: 'stand', tier, cx, feet, h: h * t }));
+  const sky = (xs: readonly { cx: number; cy: number }[], h: number, tier = 1): Spot[] => (fl ? xs.map((f) => ({ role: 'fly' as const, tier, cx: f.cx, feet: f.cy + (h * t) / 2, h: h * t })) : []);
+  if (wide)
+    return [
+      ...row(0, [0.07, 0.93, 0.21, 0.79], 0.99, 0.3),
+      ...sky(WIDE_FLY, 0.17),
+      ...row(1, [0.5, 0.64, 0.36, 0.86, 0.14], 0.85, 0.2),
+      ...sky(WIDE_FLY_MORE, 0.14, 2),
+      ...row(2, [0.45, 0.58, 0.72, 0.3, 0.86, 0.16], 0.73, 0.13),
+    ];
+  return [
+    ...row(0, [0.14, 0.86], 0.985, 0.19),
+    ...sky(stage.fly, 0.12),
+    ...row(1, [0.5, 0.2, 0.8, 0.35, 0.65, 0.08, 0.92], Math.min(0.86, mid.feet), 0.13),
+    ...row(1, [0.3, 0.7], Math.min(0.86, mid.feet) + 0.06, 0.15),
+    ...row(2, [0.5, 0.3, 0.7, 0.14, 0.86, 0.4, 0.6], Math.min(0.76, far.feet), 0.085),
+  ];
+}
+
+function crowdPlan(stage: AcStage, W: number, H: number, n: number, wide: boolean, things: AcThing[], canPortrait: boolean, inForm: (cx: number, cy: number) => boolean, portraitAt: AcForm | null): AcPlan {
+  // boxes in fractions of the home: a spot's width from its height (the screen's shape)
+  const k = crowdAspect(stage) * (H / W);
+  type Box = { l: number; r: number; t: number; b: number };
+  const boxOf = (sp: Spot): Box => ({ l: sp.cx - (sp.h * k) / 2, r: sp.cx + (sp.h * k) / 2, t: sp.feet - sp.h, b: sp.feet });
+  const thingBox = (th: AcThing): Box => ({ l: th.cx - (th.h * (H / W)) / 2, r: th.cx + (th.h * (H / W)) / 2, t: th.cy - th.h / 2, b: th.cy + th.h / 2 });
+  /** do two boxes overlap by more than `share` of the smaller one */
+  const clash = (a: Box, b: Box, share: number) => {
+    const w = Math.min(a.r, b.r) - Math.max(a.l, b.l);
+    const h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+    if (w <= 0 || h <= 0) return false;
+    return w * h > share * Math.min((a.r - a.l) * (a.b - a.t), (b.r - b.l) * (b.b - b.t));
+  };
+  const taken: Spot[] = [];
+  for (const sp of crowdSpots(stage, wide)) {
+    const bx = boxOf(sp);
+    // the near ones may be cut a little at the sides (a quarter at most); none under the top band
+    const edge = sp.tier === 0 ? 0.25 * (bx.r - bx.l) : 0.04;
+    if (bx.l < -edge || bx.r > 1 + edge || bx.t < 0.11) continue;
+    if (things.some((t) => !t.aura && clash(bx, thingBox(t), 0.22))) continue;
+    if (inForm(sp.cx, sp.feet - sp.h / 2)) continue;
+    if (taken.some((o) => clash(bx, boxOf(o), 0.25))) continue;
+    taken.push(sp);
+  }
+  const cap = wide ? AC_CROWD_MAX_WIDE : AC_CROWD_MAX;
+  const shown = Math.max(0, Math.min(n, taken.length + (canPortrait ? 1 : 0), cap));
+  // the special one (the last shown) in the portrait once the floor has company
+  const withPortrait = canPortrait && shown > 3;
+  const nFig = Math.min(taken.length, shown - (withPortrait ? 1 : 0));
+  const slots: AcSlot[] = taken.slice(0, nFig).map((sp) => ({
+    role: sp.role,
+    tier: sp.tier,
+    cx: sp.cx,
+    top: sp.feet - sp.h,
+    h: sp.h,
+    mirror: false,
+    // the nearer the higher; the sky under the near floor ones
+    z: sp.role === 'fly' ? 12 - sp.tier * 2 : 30 - sp.tier * 8,
+  }));
+  if (withPortrait) slots.push({ role: 'portrait', tier: 0, z: 1 });
+  return { slots, things, portraitAt, wide };
+}
+
 /** how many of `n` members (in rank order) an AC home of this stage shows on a portrait phone */
 export function acShownCount(n: number, lastHasPersona: boolean, stage?: AcStage | null): number {
   if (!stage) return Math.max(0, Math.min(n, lastHasPersona ? AC_MAX_SHOWN : AC_MAX_SHOWN - 1));
+  // (a crowd planet's count follows its own spots: acPlan below)
   return acPlan(stage, 390, 844, n, { portrait: lastHasPersona }).slots.length;
 }
 

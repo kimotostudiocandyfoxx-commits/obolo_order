@@ -37,3 +37,14 @@ export const SAMPLE_AC_PEOPLE: readonly { id: string; name: string; persona: AcP
 
 /** a picture's palm point when it is shown mirrored (a person on the right faces the centre) */
 export const palmOf = (pose: AcPose, mirror: boolean): [number, number] => [mirror ? 1 - pose.palm[0] : pose.palm[0], pose.palm[1]];
+
+/**
+ * Client 2026-12-11 (who stands on each home): the sample people's planet figures, made with the production pipeline from
+ * their synthetic looks (design/style-ac/figmodes): the kororin ball (Saturn), the planet minis, the Mercury ship with
+ * them DJing (the layered compose), the Mars rider. The Moon: none (the full-size persona).
+ */
+const SAMPLE_FIGURE_PLACES = ['saturn', 'jupiter', 'mercury', 'mars', 'venus', 'uranus', 'pluto', 'neptune'] as const;
+export function sampleFigure(id: string, place: string): string | null {
+  if (!(SAMPLE_FIGURE_PLACES as readonly string[]).includes(place)) return null;
+  return `/ac/sample/${place}/${id.replace(/^ac-/, '')}.webp`;
+}
