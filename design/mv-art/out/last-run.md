@@ -1,12 +1,10 @@
-# UI art — 2026-12-11T07:43:58.598Z
+# UI art — 2026-12-11T07:50:29.208Z
 
-openai:gpt-image@2.5-sunburst / 8枚 / 約133円
+openai:gpt-image@2.5-sunburst / 6枚 / 約55円
 
-- ✅ mikiemv/look/s1-kdrama-entrance
-- ✅ mikiemv/look/s1-kdrama-reveal
-- ✅ mikiemv/look/s2-anime-film-entrance
-- ✅ mikiemv/look/s2-anime-film-reveal
-- ✅ mikiemv/look/s3-painterly-entrance
-- ✅ mikiemv/look/s3-painterly-reveal
-- ✅ mikiemv/look/s4-cinematic-real-entrance
-- ✅ mikiemv/look/s4-cinematic-real-reveal
+- ✅ mikiemv/look/a-cinema-entrance
+- ✅ mikiemv/look/a-cinema-reveal
+- ✅ mikiemv/look/b-gekijo-entrance
+- ✅ mikiemv/look/b-gekijo-reveal
+- ✅ mikiemv/look/c-painting-entrance
+- ✅ mikiemv/look/c-painting-reveal
