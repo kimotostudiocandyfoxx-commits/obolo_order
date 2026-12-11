@@ -1214,7 +1214,56 @@
     "design/story/out/farside-arrive-1.jpg"
    ],
    "prompt": "Vertical 9:16 wide shot on the same grey cratered lunar landscape as the reference. A clear straight boundary between bright silver sunlight (left side) and deep blue shadow (right side) runs across the ground from the foreground into the distance. On that boundary, seen from far behind and very small, the same two tiny figures as in the reference stand side by side. Above them floats the same black round sphere as in the reference, its left half softly lit and its right half dark. Starry black sky, no planet in the sky. Calm and beautiful. Figures stay above the bottom quarter. No text, no letters, no speech bubbles, no logos."
+  },
+  {
+   "id": "moonin-gate",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/out/farside-arrive-1.jpg",
+    "design/story/refs/moon-tree.jpg"
+   ],
+   "prompt": "Vertical 9:16 wide cinematic shot of an otherworldly hidden side of the Moon that looks nothing like the familiar grey cratered moon: a vast plain of black glossy glass-like ground reflecting the stars, slow pale white mist drifting low, total silence, sacred and slightly eerie. In the middle distance, a huge perfectly round opening descends into the ground, its rim faintly glowing silver-white, soft white light breathing up from deep inside. In the foreground, the same two tiny figures as in reference 1 (a small figure in a deep red hooded robe with a fan-like white-and-red feather tail, and a dark-haired person), seen from far behind and VERY small, stand looking toward the opening. Above them floats a black faceless round sphere. Starry black sky, no planet in the sky. Painterly, misty, like the second reference. Monochrome silver, white and black palette only. Absolutely no text, letters, speech bubbles, logos or watermark. Keep figures above the bottom quarter of the frame."
+  },
+  {
+   "id": "moonin-obolon",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/out/farside-arrive-1.jpg",
+    "design/story/out/sun-black-sphere-inside-1.jpg"
+   ],
+   "prompt": "Vertical 9:16 wide cinematic shot on a black glossy glass-like plain with pale mist under a starry sky. A black faceless sphere has grown enormous, filling most of the upper frame, hovering low just above a huge round glowing opening in the ground. A thin soft line of silver light outlines the giant sphere. In the foreground, the same two tiny figures as in reference 1 (a small figure in a deep red hooded robe with a fan-like white-and-red feather tail, and a dark-haired person), seen from far behind and VERY small, look up at it, dwarfed. Awe, silence, sacred. Monochrome silver, white and black palette only. Absolutely no text, letters, speech bubbles, logos or watermark. Keep figures above the bottom quarter of the frame."
+  },
+  {
+   "id": "moonin-tree",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/out/farside-arrive-1.jpg",
+    "design/story/refs/moon-tree.jpg"
+   ],
+   "prompt": "Vertical 9:16, the inside of the Moon, the same world and painterly style as reference 2: a colossal tree made of countless silver-white threads of light rising in a twisted trunk and spreading into a vast canopy of branches across a black sky, white mist, a dark still reflective floor. Far away at its root, a small ring of white pillars. In the near foreground, the same two tiny figures as in reference 1 (a small figure in a deep red hooded robe with a fan-like white-and-red feather tail, and a dark-haired person), seen from far behind and VERY small, stand side by side looking up at the tree, tiny against it. Silent, sacred, a little eerie, beautiful. Monochrome silver, white and black palette only. Absolutely no text, letters, speech bubbles, logos or watermark. Keep figures above the bottom quarter of the frame."
+  },
+  {
+   "id": "moonin-flow",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/moon-tree.jpg"
+   ],
+   "prompt": "Vertical 9:16, low angle looking up the colossal trunk of the silver-white light tree from reference 1. The trunk is made of countless thin rivers of light flowing upward and splitting into branches; each branch splits into more, like streams joining and dividing. Faint small points of light travel along the threads like flowing water. Black sky, white mist. Painterly, sacred. Monochrome silver, white and black palette only. Absolutely no text, letters, speech bubbles, logos or watermark. Keep figures above the bottom quarter of the frame."
+  },
+  {
+   "id": "moonin-eggs",
+   "size": "1152x2048",
+   "n": 2,
+   "refs": [
+    "design/story/refs/moon-tree.jpg",
+    "design/story/out/farside-eggs-2.jpg"
+   ],
+   "prompt": "Vertical 9:16, at the root of the colossal silver-white light tree from reference 1, inside a misty black world: between the roots, on the dark reflective floor, rest two eggs exactly like those in reference 2, a burning fire egg and a swirling water egg, their red and blue glow the only color in the monochrome scene, reflected in the floor. Sacred and quiet. Absolutely no text, letters, logos or watermark."
   }
  ],
- "run": 4
+ "run": 5
 }
