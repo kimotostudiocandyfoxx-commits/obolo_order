@@ -10,9 +10,9 @@ STY = ("Painterly animated feature film: a moving oil/gouache painting; keep the
        "faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. ")
 M = {  # cut: (motion, seconds)
  '13c-glasses-off': ("From the first moment she slowly lifts the round sunglasses up off her face with the chrome hook, eyes still closed, wind lifting her hair; sun flare through the lenses.", 5),
- '13b-eyes-k': ("Slow gentle push-in on her face. A soft breeze lifts strands of her hair, golden light shafts and dust drift behind her, one slow natural blink, then her calm resolute gaze holds on the camera. Her mouth stays closed.", 5),
+ '13b-eyes-k': ("Slow gentle push-in on her face. A soft breeze lifts strands of her hair, golden light shafts and dust drift behind her, her eyes stay OPEN the whole time with NO blinking and never close, her calm resolute gaze holding on the camera from start to end. Her mouth stays closed.", 5),
  'r01c-profile-sit': ("She keeps looking up at the sky, still; wind moves her hair and skirt, the sunglasses swing gently from her hook; clouds drift slowly; very slow camera drift to the right.", 5),
- 'r11-souta-smile': ("The boy's small wry smile grows a little as he looks at her; his hair moves in the breeze; slight rack focus onto him; the gatling in the foreground stays still and blurred.", 5),
+ 'r11-souta-smile': ("The boy's small wry smile grows a little as he looks at her; his hair moves in the breeze; slight rack focus onto him; the gatling gauntlet in the near foreground stays perfectly still, blurred, and keeps exactly its multi-barrel shape (no hook, no new parts appear on it).", 5),
  'r02c-lens': ("The sunglasses sway very slightly on the hook, sunlight glints travel across the chrome and the lenses; her smile deepens a little; shallow focus.", 5),
  'r08-souta-cu': ("Immediately: the boy's eyes widen and he leans back a little in surprise; his hair moves; the tilted camera holds.", 5),
  'r03-hook-b': ("The chrome hook holds the dangling sunglasses out to the boy, the glasses sway; he looks at them warily and slowly raises his hand toward them; her hair moves in the wind in the foreground.", 5),

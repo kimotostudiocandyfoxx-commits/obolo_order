@@ -1939,36 +1939,10 @@
    "resolution": "1080p"
   },
   {
-   "id": "sd25-p1-05-13b-eyes-k",
-   "model": "bytedance:seedance@2.5",
-   "image": "design/mv-art/out/mikiemv/ac/p1-05-13b-eyes-k.jpg",
-   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. Slow gentle push-in on her face. A soft breeze lifts strands of her hair, golden light shafts and dust drift behind her, one slow natural blink, then her calm resolute gaze holds on the camera. Her mouth stays closed.",
-   "duration": 5,
-   "always": false,
-   "frameSize": [
-    1920,
-    1080
-   ],
-   "resolution": "1080p"
-  },
-  {
    "id": "sd25-p1-05-r01c-profile-sit",
    "model": "bytedance:seedance@2.5",
    "image": "design/mv-art/out/mikiemv/ac/p1-05-r01c-profile-sit.jpg",
    "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. She keeps looking up at the sky, still; wind moves her hair and skirt, the sunglasses swing gently from her hook; clouds drift slowly; very slow camera drift to the right.",
-   "duration": 5,
-   "always": false,
-   "frameSize": [
-    1920,
-    1080
-   ],
-   "resolution": "1080p"
-  },
-  {
-   "id": "sd25-p1-05-r11-souta-smile",
-   "model": "bytedance:seedance@2.5",
-   "image": "design/mv-art/out/mikiemv/ac/p1-05-r11-souta-smile.jpg",
-   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. The boy's small wry smile grows a little as he looks at her; his hair moves in the breeze; slight rack focus onto him; the gatling in the foreground stays still and blurred.",
    "duration": 5,
    "always": false,
    "frameSize": [
@@ -2171,7 +2145,36 @@
     1080
    ],
    "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-13b-eyes-k",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-13b-eyes-k.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. Slow gentle push-in on her face. A soft breeze lifts strands of her hair, golden light shafts and dust drift behind her, her eyes stay OPEN the whole time with NO blinking and never close, her calm resolute gaze holding on the camera from start to end. Her mouth stays closed.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-r11-souta-smile",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r11-souta-smile.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. The boy's small wry smile grows a little as he looks at her; his hair moves in the breeze; slight rack focus onto him; the gatling gauntlet in the near foreground stays perfectly still, blurred, and keeps exactly its multi-barrel shape (no hook, no new parts appear on it).",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
   }
  ],
- "redo": []
+ "redo": [
+  "sd25-p1-05-13b-eyes-k",
+  "sd25-p1-05-r11-souta-smile"
+ ]
 }
