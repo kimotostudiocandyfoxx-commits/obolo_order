@@ -72028,40 +72028,6 @@
       "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. Keep the character design (face, hair, build, costume, colours) of the FIRST reference image exactly, only redrawn in the style. No text, no labels, no letters, no numbers, no logos. THE HOMEROOM TEACHER: a tired but kind Japanese man in his late fifties, grey-streaked short hair, beige sweater vest over a white shirt with a brown tie, grey trousers, brown shoes, carrying a green attendance book."
     },
     {
-      "id": "mikiemv/look/cs-friend-a",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/ch-friends.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg"
-      ],
-      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. Keep the character design (face, hair, build, costume, colours) of the FIRST reference image exactly, only redrawn in the style. No text, no labels, no letters, no numbers, no logos. YUI'S FRIEND A: a cheerful 16-year-old Japanese schoolgirl with a short black bob and a big smile; navy blazer, beige cardigan, red ribbon, modest plaid pleated skirt reaching just above the knee (not short), navy socks, brown loafers; holds a smartphone. She is the LEFT girl of the first reference."
-    },
-    {
-      "id": "mikiemv/look/cs-friend-b",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/d/ch-friends.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg"
-      ],
-      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. Keep the character design (face, hair, build, costume, colours) of the FIRST reference image exactly, only redrawn in the style. No text, no labels, no letters, no numbers, no logos. YUI'S FRIEND B: a cool, trendy 16-year-old Japanese schoolgirl with long straight chestnut-brown hair; navy blazer, beige cardigan, red ribbon, modest plaid pleated skirt reaching just above the knee (not short), navy socks, brown loafers; holds a smartphone. She is the RIGHT girl of the first reference."
-    },
-    {
       "id": "mikiemv/look/cs-judge-a",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -72111,23 +72077,6 @@
         "design/mv-art/out/mikiemv/look/cs-souta.jpg"
       ],
       "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. Keep the character design (face, hair, build, costume, colours) of the FIRST reference image exactly, only redrawn in the style. No text, no labels, no letters, no numbers, no logos. JUDGE C, the host: a polished Japanese man in his fifties with neat black hair, navy suit, white shirt, bright yellow tie, holding a handheld microphone and cue cards; showman smile, easily flustered."
-    },
-    {
-      "id": "mikiemv/look/cs-no5",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p2-11-02-no5.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
-        "design/mv-art/out/mikiemv/look/cs-souta.jpg"
-      ],
-      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. Keep the character design (face, hair, build, costume, colours) of the FIRST reference image exactly, only redrawn in the style. No text, no labels, no letters, no numbers, no logos. CONTESTANT No.5: the young K-pop trainee from the first reference image (same face, hair and clothes), with a blank white contestant badge (no number written on it)."
     },
     {
       "id": "mikiemv/look/cs-gatekeeper",
@@ -72425,23 +72374,68 @@
         "design/mv-art/out/mikiemv/look/ac2-reveal.jpg"
       ],
       "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. PROP DESIGN SHEET on a plain warm light-grey painted background: the object shown four times - front, side, back and a close detail - evenly lit, consistent design. No hands, no people. No text, no labels, no letters, no numbers, no logos. Audition props: a white contestant badge on a lanyard (blank, no number), a black handheld microphone, a judge's score sheet clipboard (blank lines only), a small desk lamp."
+    },
+    {
+      "id": "mikiemv/look/cs-friend-a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-friends.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. Keep the character design (face, hair, build, costume, colours) of the FIRST reference image exactly, only redrawn in the style. No text, no labels, no letters, no numbers, no logos. YUI'S FRIEND A: a cheerful 16-year-old Japanese schoolgirl with a short black bob and a big smile; navy blazer, beige cardigan, red ribbon, modest plaid pleated skirt whose hem reaches the KNEES, covering the thighs completely (a long, conservative school skirt), navy socks, brown loafers; holds a smartphone. She is the LEFT girl of the first reference."
+    },
+    {
+      "id": "mikiemv/look/cs-friend-b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-friends.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. Keep the character design (face, hair, build, costume, colours) of the FIRST reference image exactly, only redrawn in the style. No text, no labels, no letters, no numbers, no logos. YUI'S FRIEND B: a cool, trendy 16-year-old Japanese schoolgirl with long straight chestnut-brown hair; navy blazer, beige cardigan, red ribbon, modest plaid pleated skirt whose hem reaches the KNEES, covering the thighs completely (a long, conservative school skirt), navy socks, brown loafers; holds a smartphone. She is the RIGHT girl of the first reference."
+    },
+    {
+      "id": "mikiemv/look/cs-no5",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/d/ch-passer-a.jpg",
+        "design/mv-art/out/mikiemv/d/p2-17-09-no5-cu.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg",
+        "design/mv-art/out/mikiemv/look/cs-rina.jpg"
+      ],
+      "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. CHARACTER MODEL SHEET on a plain warm light-grey painted background, evenly lit: left, a FULL-BODY view from the front, head to toe; middle, a FULL-BODY view from the back, head to toe; right, two head-and-shoulders close-ups stacked (front view, and three-quarter view). Same character in every view, consistent proportions and colours. Keep the character design (face, hair, build, costume, colours) of the FIRST reference image exactly, only redrawn in the style. No text, no labels, no letters, no numbers, no logos. CONTESTANT No.5: a slim, athletic 19-year-old K-pop trainee with silvery lavender-grey swept hair, handsome sharp idol face, black sleeveless top, thin silver chain necklace, black skinny trousers, black boots; a blank white contestant badge clipped on (nothing written on it). NOT a school uniform."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/look/cs-friend-a",
+    "mikiemv/look/cs-friend-b",
+    "mikiemv/look/cs-no5"
+  ],
   "only": [
-    "mikiemv/look/loc-souta-room",
-    "mikiemv/look/loc-city",
-    "mikiemv/look/loc-school",
-    "mikiemv/look/loc-classroom",
-    "mikiemv/look/loc-cafe",
-    "mikiemv/look/loc-yui-room",
-    "mikiemv/look/loc-mikie-home",
-    "mikiemv/look/loc-audition-backstage",
-    "mikiemv/look/loc-audition-hall",
-    "mikiemv/look/loc-hq-gate",
-    "mikiemv/look/prop-envelope",
-    "mikiemv/look/prop-sunglasses",
-    "mikiemv/look/prop-gear",
-    "mikiemv/look/prop-badge-mic"
+    "mikiemv/look/cs-friend-a",
+    "mikiemv/look/cs-friend-b",
+    "mikiemv/look/cs-no5"
   ]
 }
