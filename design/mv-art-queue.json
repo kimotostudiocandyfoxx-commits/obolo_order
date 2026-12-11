@@ -70962,11 +70962,50 @@
         "design/mv-art/out/mikiemv/h/p1-05-14-city-fog.jpg"
       ],
       "prompt": "Semi-realistic illustrated K-drama look, exactly halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions and refined faces, fine clean line art kept subtle and thin, smooth soft gradient shading blended with light visible hand-painted brush texture on skin, hair, clothes and backgrounds, glossy hair highlights, cinematic rim lighting and depth, soft teal-and-warm colour grade. Clearly a hand-made illustration / animation, never a photograph. Match the look, colours and the sunny noon school rooftop of the reference frames (green chain-link fence, concrete ledge, small grey stair hut, blue sky with big white clouds, the town beyond). Wide horizontal 16:9 cinematic frame, finished high-end anime feature-film key visual quality, anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border. VIEW FROM DIRECTLY BEHIND HER BACK, camera behind and slightly above her, framed from the waist up. She faces AWAY from the camera, toward the town: we see only the BACK of her head (wavy black hair), the BACK of her navy blazer and her shoulders; her face is NOT visible at all. Like the two figures seen from behind in the reference. MIKIE (the elegant woman of about fifty from the reference frames: shoulder-length wavy black hair, open navy school blazer over a pink blouse, sparkling necklace, floral knee-length skirt) stands at the green chain-link fence with her back to camera. Her RIGHT forearm, on the RIGHT side of the frame, is the thick gunmetal gatling gauntlet resting on the top rail of the fence. Her LEFT arm, on the LEFT side of the frame, hangs relaxed at her side and ends in a single chrome J-hook. Exactly one gatling and one hook. Her wavy hair blows in the wind. Below, a thick river of black smoky mist with blue electric glints flows over the whole town (exactly like the mist in the reference). Vast, ominous, epic scale; the sky still bright above. MIKIE's EYES MUST NOT BE VISIBLE in this frame. Alternative take: slightly different lens and framing."
+    },
+    {
+      "id": "mikiemv/hx/p1-05-18-souta-envelope-gpt-a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-r08-souta-cu.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-03-souta-up.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-18-souta-envelope-b.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions, fine thin clean line art, smooth gradient shading with light hand-painted brush texture, cinematic rim lighting, soft teal-and-warm grade. Clearly an illustration, never a photograph. Match the look of the reference frames exactly. MEDIUM CLOSE SHOT on the sunny school rooftop at noon (green chain-link fence, concrete ledge, the town and big white clouds behind, slightly low sun from the side): SOUTA, the 16-year-old boy from the references (messy black hair falling over his forehead, NAVY school blazer, white shirt, loose red tie), sits alone on the ledge holding a silver envelope with a dark red wax seal in both hands, looking down at it, quiet and thoughtful, lips slightly parted, a hint of hope. His face must match the boy in the references: realistic, natural-sized eyes with normal dark irises and small simple highlights, straight brows, a teenage boy's face. NOT shoujo manga: no huge sparkling eyes, no long eyelashes, no glossy multi-highlight eyes, no pretty-boy blush. Only the envelope in his hands (no sunglasses). Head fully inside the frame with headroom. No text, no letters, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/hx/p1-05-18-souta-envelope-gpt-b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p1-05-r08-souta-cu.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-03-souta-up.jpg",
+        "design/mv-art/out/mikiemv/d/ch-souta.jpg",
+        "design/mv-art/out/mikiemv/h/p1-05-18-souta-envelope-b.jpg"
+      ],
+      "prompt": "Semi-realistic illustrated K-drama look, halfway between a polished Korean webtoon (manhwa) illustration and a premium painterly animated feature film: realistic proportions, fine thin clean line art, smooth gradient shading with light hand-painted brush texture, cinematic rim lighting, soft teal-and-warm grade. Clearly an illustration, never a photograph. Match the look of the reference frames exactly. MEDIUM CLOSE SHOT on the sunny school rooftop at noon (green chain-link fence, concrete ledge, the town and big white clouds behind, slightly low sun from the side): SOUTA, the 16-year-old boy from the references (messy black hair falling over his forehead, NAVY school blazer, white shirt, loose red tie), sits alone on the ledge holding a silver envelope with a dark red wax seal in both hands, looking down at it, quiet and thoughtful, lips slightly parted, a hint of hope. His face must match the boy in the references: realistic, natural-sized eyes with normal dark irises and small simple highlights, straight brows, a teenage boy's face. NOT shoujo manga: no huge sparkling eyes, no long eyelashes, no glossy multi-highlight eyes, no pretty-boy blush. Only the envelope in his hands (no sunglasses). Head fully inside the frame with headroom. No text, no letters, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/hx/p1-05-18-souta-envelope-gpt-a",
+    "mikiemv/hx/p1-05-18-souta-envelope-gpt-b"
+  ],
   "only": [
-    "mikiemv/h/p1-05-r04b-ots-mist",
-    "mikiemv/h/p1-05-r04b-ots-mist-v2"
+    "mikiemv/hx/p1-05-18-souta-envelope-gpt-a",
+    "mikiemv/hx/p1-05-18-souta-envelope-gpt-b"
   ]
 }
