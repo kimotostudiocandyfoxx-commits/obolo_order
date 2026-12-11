@@ -1,0 +1,1101 @@
+{
+ "note": "依頼主 2026-12-11：ペルソナ2回目の3頭身ミニ（同じ人・同じ服）。",
+ "dir": "../../../design/style-ac/personas2",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 800,
+ "expectYen": 6,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "mini/p1-teen-girl__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p1-teen-girl__street.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p1-teen-girl__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p1-teen-girl__archmage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p1-teen-girl__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p1-teen-girl__monk.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p1-teen-girl__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p1-teen-girl__battlemage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p1-teen-girl__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p1-teen-girl__alchemist.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p1-teen-girl__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p1-teen-girl__oracle.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p1-teen-girl__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p1-teen-girl__navigator.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p1-teen-girl__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p1-teen-girl__bard.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p2-teen-boy__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p2-teen-boy__street.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p2-teen-boy__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p2-teen-boy__archmage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p2-teen-boy__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p2-teen-boy__monk.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p2-teen-boy__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p2-teen-boy__battlemage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p2-teen-boy__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p2-teen-boy__alchemist.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p2-teen-boy__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p2-teen-boy__oracle.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p2-teen-boy__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p2-teen-boy__navigator.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p2-teen-boy__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p2-teen-boy__bard.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p3-woman-20s__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p3-woman-20s__street.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p3-woman-20s__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p3-woman-20s__archmage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p3-woman-20s__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p3-woman-20s__monk.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p3-woman-20s__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p3-woman-20s__battlemage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p3-woman-20s__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p3-woman-20s__alchemist.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p3-woman-20s__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p3-woman-20s__oracle.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p3-woman-20s__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p3-woman-20s__navigator.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p3-woman-20s__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p3-woman-20s__bard.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p4-man-20s__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p4-man-20s__street.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p4-man-20s__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p4-man-20s__archmage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p4-man-20s__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p4-man-20s__monk.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p4-man-20s__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p4-man-20s__battlemage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p4-man-20s__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p4-man-20s__alchemist.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p4-man-20s__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p4-man-20s__oracle.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p4-man-20s__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p4-man-20s__navigator.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p4-man-20s__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p4-man-20s__bard.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p5-woman-40s__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p5-woman-40s__street.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p5-woman-40s__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p5-woman-40s__archmage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p5-woman-40s__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p5-woman-40s__monk.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p5-woman-40s__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p5-woman-40s__battlemage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p5-woman-40s__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p5-woman-40s__alchemist.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p5-woman-40s__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p5-woman-40s__oracle.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p5-woman-40s__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p5-woman-40s__navigator.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p5-woman-40s__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p5-woman-40s__bard.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p6-man-50s__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p6-man-50s__street.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p6-man-50s__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p6-man-50s__archmage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p6-man-50s__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p6-man-50s__monk.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p6-man-50s__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p6-man-50s__battlemage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p6-man-50s__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p6-man-50s__alchemist.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p6-man-50s__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p6-man-50s__oracle.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p6-man-50s__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p6-man-50s__navigator.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p6-man-50s__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p6-man-50s__bard.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p7-woman-70s__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p7-woman-70s__street.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p7-woman-70s__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p7-woman-70s__archmage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p7-woman-70s__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p7-woman-70s__monk.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p7-woman-70s__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p7-woman-70s__battlemage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p7-woman-70s__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p7-woman-70s__alchemist.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p7-woman-70s__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p7-woman-70s__oracle.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p7-woman-70s__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p7-woman-70s__navigator.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p7-woman-70s__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p7-woman-70s__bard.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p8-nb-20s__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p8-nb-20s__street.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p8-nb-20s__archmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p8-nb-20s__archmage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p8-nb-20s__monk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p8-nb-20s__monk.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p8-nb-20s__battlemage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p8-nb-20s__battlemage.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p8-nb-20s__alchemist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p8-nb-20s__alchemist.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p8-nb-20s__oracle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p8-nb-20s__oracle.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p8-nb-20s__navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p8-nb-20s__navigator.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  },
+  {
+   "id": "mini/p8-nb-20s__bard",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/personas2/full/p8-nb-20s__bard.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style. The THIRD reference picture is the character design to convert: keep the SAME person (face, age, gender presentation, skin tone, hair) and the SAME outfit, colours and props exactly. Redraw them as a cute 3-heads-tall chibi mini character (head about one third of the total height), in the same painterly animated feature film look (visible brush strokes, simplified bold shapes, minimal line art). Keep a slightly heroic low angle and a confident pose that still reads at small size; big clear face with the person's recognisable features. Toned-down golden rim light only, outfit keeps its true colours. Full body, whole figure inside the frame. ISOLATED character, NO background, NO floor, NO shadow: fully transparent background. One character only."
+  }
+ ]
+}
