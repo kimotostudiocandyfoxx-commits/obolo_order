@@ -12,7 +12,7 @@ END = (" Wide horizontal cinematic frame; keep all important content inside the 
 NIGHT = "Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, "
 MIST = ("thin wisps of INK-BLACK MIST with faint violet glints inside (the mist is the villain of the film: it rises from phone and TV screens and flows like smoke) ")
 MORN = "Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, "
-CLS = ("Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows on the left with "
+CLS = ("Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows with "
        "fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. ")
 MI = ("MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open "
       "navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce "
@@ -69,7 +69,7 @@ def queue_board(cuts, only=()):
 # ---- SET BIBLE (M-R510): fixed geography taken from the approved storyboard frames. Every cut must agree with it, whatever the camera angle.
 CLS_GEO = ("CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves "
            "outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) "
-           "wall, next to the chalkboard; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a "
+           "wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a "
            "middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is "
            "Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). ")
 def cam(direction):
@@ -83,3 +83,20 @@ def cam(direction):
      'corridor': "Camera looks toward the CORRIDOR WALL (from the window side): corridor wall ahead, chalkboard/front and the door on frame LEFT, back wall "
                  "on frame RIGHT, students seen in profile facing frame left. ",
     }[direction]
+
+GEOREF = ("The FIRST reference image is the approved storyboard frame: use it to know WHO is in the shot, WHERE each person sits or stands and WHERE the set "
+          "pieces are; keep all of that consistent. But re-stage the CAMERA as described below for a more dramatic, cinematic shot (wide lens, strong "
+          "perspective, bold angle, depth and foreground framing). ")
+def queue_geo(cuts, dirs, only=()):
+    """M-R510: storyboard = continuity reference, camera re-staged for drama, set geography spelled out per camera direction."""
+    q = json.load(open(Q)); ids = []
+    for k, (p, refs) in cuts.items():
+        if only and k not in only: continue
+        b = board(k); assert b, k
+        mi = CM in refs
+        geo = (CLS_GEO + cam(dirs[k])) if k in dirs else ''
+        it = {"id": f"mikiemv/ac/raw/{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
+              "refs": [b] + refs + (SR if mi else SRX), "prompt": AC + GEOREF + geo + p + ('' if mi else NOMI) + END}
+        q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
+    q['only'] = ids; q['redo'] = ids
+    open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(len(ids), 'queued (geo)')

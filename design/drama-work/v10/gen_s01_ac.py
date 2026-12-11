@@ -13,7 +13,7 @@ END = (" Wide horizontal cinematic frame; keep all important content inside the 
 NIGHT = "Lighting: deep teal-blue night, cold blue-white glow of phone and screen light on faces, "
 MIST = ("thin wisps of INK-BLACK MIST with faint violet glints inside (the mist is the villain of the film: it rises from phone and TV screens and flows like smoke) ")
 MORN = "Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, "
-CLS = ("Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows on the left with "
+CLS = ("Setting: a Japanese high-school classroom (from the classroom location sheet): rows of wooden desks, green chalkboard, big windows with "
        "fresh GREEN leaves outside (no cherry blossoms), golden morning sun slanting in as long light shafts with floating dust. ")
 MI = ("MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open "
       "navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce "
@@ -76,7 +76,7 @@ CUTS = {
                      "corridor light spilling in.", [LO('classroom')]),
  's1-d06-peek': (MORN + "CLOSE-UP through the narrow gap of the sliding door: " + SO + "'s face, one eye and half his sweaty worried face peeking in, holding "
                  "his breath; light rim on his hair.", [C('souta'), LO('classroom')]),
- 's1-d08-sit': (MORN + CLS + "DESK-LEVEL CAMERA: " + SO + " collapsing into his seat by the window, slumped, exhaling with relief, talking; classmates soft "
+ 's1-d08-sit': (MORN + CLS + "DESK-LEVEL CAMERA: " + SO + " collapsing into his seat (one desk in from the windows, Yui's empty-looking window desk beside him), slumped, exhaling with relief, talking; classmates soft "
                 "in the background.", [C('souta'), C('classmates'), LO('classroom')]),
  's1-d09-girl-k': (MORN + CLS + "OVER " + "Souta's blurred shoulder in the foreground: " + YU + " at the next desk, chin on her palm, a teasing smirk, "
                    "talking, sunlight in her ponytail.", [C('yui'), C('souta'), LO('classroom')]),
@@ -88,7 +88,7 @@ CUTS = {
                     "chalkboard behind him.", [C('teacher'), LO('classroom')]),
  's1-d17-teacher-turn': (MORN + CLS + "CLOSE-UP, slightly low angle: " + TE + " leaning in with a sly grin, one eyebrow raised, talking, announcing a "
                          "surprise; window light on his face.", [C('teacher'), LO('classroom')]),
- 's1-d20-faces': (MORN + CLS + "WIDE ANGLE from the window side at desk height, desks in the blurred foreground: a whole class of students only (classmates "
+ 's1-d20-faces': (MORN + CLS + "WIDE ANGLE from the front corner by the chalkboard at desk height, the teacher's desk edge in the blurred foreground: a whole class of students only (classmates "
                   "sheet), no adults, no newcomer yet, lifting their heads at once, excited, chattering to each other; sun shafts across them.", [C('classmates'), LO('classroom')]),
  's1-d15-dream': (MORN + CLS + "MEDIUM CLOSE-UP: " + SO + " with his chin on his hand, gazing dreamily out of the window, talking softly to himself, a goofy "
                   "hopeful smile; dreamy soft glow.", [C('souta'), LO('classroom')]),
@@ -108,14 +108,21 @@ CUTS = {
  's1-d23-walk': (MORN + CLS + "TRUE SIDE PROFILE, camera at desk height, she moves from frame left to frame right past the heads of stunned students in the foreground: " + MI + " seen in strict side view (her RIGHT side toward camera: gatling arm and drill leg nearest the camera), walking across the front of the classroom "
                  "toward the teacher's desk, gatling arm swaying, drill leg mid-step; students leaning away, eyes wide.",
                  [C('mikie'), C('classmates'), LO('classroom')]),
- 's1-d24-calm2': (MORN + CLS + "MEDIUM TWO-SHOT from the teacher's side: " + TE + " (frame right) calmly gesturing, talking, to " + MI + " who stands at "
-                  "frame left with her BACK to the camera, facing the class.", [C('teacher'), C('mikie'), LO('classroom')]),
+ 's1-d24-calm2': (MORN + CLS + "LOW DRAMATIC TWO-SHOT from beside the chalkboard: " + MI + " in the near foreground with her BACK to the camera (face not visible), facing the class; " + TE + " beside her calmly gesturing, talking; beyond them the whole class staring, "
+                  "the windows' sun shafts across the room.", [C('teacher'), C('mikie'), LO('classroom')]),
  's1-d25-glasses-b': (MORN + CLS + "EXTREME CLOSE-UP of " + MI + "'s face from the nose up only, frontal: the round black sunglasses fill the frame; in each "
                       "dark lens a tiny reflection of the whole classroom of open-mouthed students; dignified calm; window light rim on her hair.",
                       [C('mikie'), LO('classroom')]),
  's1-d22c-backs': (MORN + CLS + "WIDE from the very back of the classroom: in the soft dark foreground the back of " + SO + "'s messy head, beyond the rows "
-                   "of students' backs " + MI + " standing at the front by the teacher's desk facing the class, golden sun shafts falling from the windows "
+                   "of students' backs " + MI + " standing at the front by the teacher's desk facing the class, with " + TE + " standing beside her, golden sun shafts falling from the windows "
                    "between them. The moment his life changes.", [C('souta'), C('mikie'), LO('classroom')]),
 }
 from ac_common import queue, queue_board
-(queue_board if os.environ.get('FREE') is None else queue)(CUTS, os.environ.get('ONLY', '').split())
+DIRS = {'s1-d08-sit': 'back', 's1-d09-girl-k': 'windows', 's1-d13-yui-pov-c': 'windows', 's1-d11-teacher-in': 'front', 's1-d12-teacher': 'front',
+        's1-d17-teacher-turn': 'front', 's1-d20-faces': 'back', 's1-d15-dream': 'back', 's1-d16-meh': 'windows', 's1-d12b-teacher-call': 'front',
+        'p1-01-door-i': 'corridor', 's1-d21-doorway': 'corridor', 's1-d23-walk': 'front', 's1-d24-calm2': 'back', 's1-d22c-backs': 'front',
+        's1-d05-doorhand': 'corridor', 's1-d06-peek': 'corridor'}
+from ac_common import queue_geo
+# MODE: geo (default, M-R510) | board (repaint the storyboard as is) | free (text only)
+_m = os.environ.get('MODE', 'geo'); _o = os.environ.get('ONLY', '').split()
+queue_geo(CUTS, DIRS, _o) if _m == 'geo' else queue_board(CUTS, _o) if _m == 'board' else queue(CUTS, _o)

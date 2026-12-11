@@ -11,13 +11,13 @@ CUTS = {
  'p1-03-deskdrop-f': (MORN + CLS + "HIGH ANGLE from above: " + MI + " slamming a school desk down with her gatling gauntlet into the tiny gap between "
                       "Souta's and Yui's desks; impact shockwave, dust and paper bursting up, the two students jolting in their seats. Comic power.",
                       [C('mikie'), C('souta'), C('yui'), LO('classroom')]),
- 'p1-03-three': (MORN + CLS + "STRAIGHT FRONTAL MEDIUM-WIDE, symmetrical, from the front of the class: three desks jammed shoulder to shoulder: " + SO +
-                 " (frame left) and " + YU + " (frame right) squeezed rigid and pale, sneaking glances, and in the middle " + MI + " sitting perfectly "
+ 'p1-03-three': (MORN + CLS + "DRAMATIC LOW FRONTAL WIDE, desk height, symmetrical, from the front of the class: three desks jammed shoulder to shoulder: " + SO +
+                 " (frame left) and " + YU + " (frame right, window side) squeezed rigid and pale, sneaking glances, and in the middle " + MI + " sitting perfectly "
                  "calm and upright, gatling arm resting on the desk; a warm reddish tint, sun shafts. A funny tableau.",
                  [C('souta'), C('mikie'), C('yui'), LO('classroom')]),
- 'p1-03-sm-bust': (MORN + CLS + "TIGHT TWO-SHOT PROFILE from Souta's window side: " + SO + " in the foreground staring stiffly ahead, sweating, and right next "
+ 'p1-03-sm-bust': (MORN + CLS + "TIGHT TWO-SHOT from Souta's corridor side, backlit by the windows: " + SO + " in profile in the foreground staring stiffly ahead, sweating, and right next "
                    "to him, close behind, " + MI + "'s calm profile with the round black sunglasses.", [C('souta'), C('mikie'), LO('classroom')]),
- 'p1-03-my-bust': (MORN + CLS + "TIGHT TWO-SHOT from the opposite side: " + YU + " in the foreground, eyes sliding sideways, frozen, and the back of " + MI +
+ 'p1-03-my-bust': (MORN + CLS + "TIGHT TWO-SHOT from the window side: " + YU + " in the foreground, eyes sliding sideways, frozen, and the back of " + MI +
                    "'s wavy black head and gatling shoulder right next to her.", [C('yui'), C('mikie'), LO('classroom')]),
  'p1-03-teacher-scold': (MORN + CLS + "OVER the blurred heads of students in the foreground: " + TE + " at the chalkboard pointing a piece of chalk straight "
                          "at the camera, frowning, talking.", [C('teacher'), C('classmates'), LO('classroom')]),
@@ -35,17 +35,23 @@ CUTS = {
                     "disbelief, lips pressed shut.", [C('yui'), LO('classroom')]),
  's4-09-boy': (NOON + "CLOSE-UP INSERT on a school desk: a smartphone lighting up with a notification, buzzing, next to a bento box; a boy's hand reaching for "
                "it; screen content not readable.", [LO('classroom')]),
- 'p1-04-panic': (NOON + CLS + "MEDIUM SHOT: " + SO + " clutching his loud phone against his chest with both hands in panic, talking, blushing; behind him, "
-                 "in soft focus, " + MI + " glancing at him sideways over her sunglasses-covered eyes (eyes not visible).",
+ 'p1-04-panic': (NOON + CLS + "MEDIUM SHOT from the corridor side, windows behind them: " + SO + " clutching his loud phone against his chest with both hands in panic, talking, blushing; behind him, "
+                 "in soft focus at her desk, " + MI + " sitting and glancing at him sideways over her sunglasses-covered eyes (eyes not visible).",
                  [C('souta'), C('mikie'), LO('classroom')]),
  'p1-04-whisper': (NOON + CLS + "OVER Souta's slumped shoulder and back in the near foreground: several classmates in the front rows turn around, covering "
                    "their mouths, giggling and whispering to each other, glancing at him.", [C('classmates'), C('souta'), LO('classroom')]),
  'p1-04-haze-side-c': ("Lighting: the midday light turns cold and grey-blue around him. MEDIUM CLOSE-UP from the side: " + SO + " head bowed over his desk, "
                        "ashamed; above his head hangs a small heavy cloud of " + MIST + "; in the near blurred foreground " + MI + "'s profile with round "
                        "black sunglasses, watching him.", [C('souta'), C('mikie'), LO('classroom')]),
- 'p1-04-leave': (NOON + CLS + "WIDE from behind: " + SO + " walking out of the classroom toward the bright open back door, shoulders hunched, small in the "
+ 'p1-04-leave': (NOON + CLS + "WIDE from behind: " + SO + " walking out of the classroom toward the open BACK door at the back of the corridor wall, shoulders hunched, small in the "
                  "frame; classmates eating, not looking.", [C('souta'), C('classmates'), LO('classroom')]),
  'p1-04-follow': (NOON + "WAIST-HEIGHT SHOT in the sunny school corridor (school location sheet), from behind: " + MI + " walking away after him, gatling "
                   "arm swinging, drill leg striding, white sneaker, long shadow; light shafts through the windows.", [C('mikie'), LO('school')]),
 }
-(queue_board if os.environ.get('FREE') is None else queue)(CUTS, os.environ.get('ONLY', '').split())
+DIRS = {'p1-03-teacher': 'front', 'p1-03-gap-g3': 'back', 'p1-03-deskdrop-f': 'back', 'p1-03-three': 'back', 'p1-03-sm-bust': 'windows',
+        'p1-03-my-bust': 'corridor', 'p1-03-teacher-scold': 'front', 'p1-03-souta-startled': 'back', 'p1-04-pan': 'back', 'p1-04-yui-stop': 'back',
+        'p1-04-panic': 'windows', 'p1-04-whisper': 'front', 'p1-04-haze-side-c': 'corridor', 'p1-04-leave': 'back', 'p1-04-soy-c1': 'windows',
+        'p1-04-mayo-c2': 'windows'}
+from ac_common import queue_geo
+_m = os.environ.get('MODE', 'geo'); _o = os.environ.get('ONLY', '').split()
+queue_geo(CUTS, DIRS, _o) if _m == 'geo' else queue_board(CUTS, _o) if _m == 'board' else queue(CUTS, _o)
