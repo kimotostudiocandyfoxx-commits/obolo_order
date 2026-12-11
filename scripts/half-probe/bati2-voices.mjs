@@ -49,10 +49,10 @@ const LINE = {
 };
 // {bati}: 「なんか、ワープ、できそうな気がする！」 (its story take) → {bati2} answers
 const REPLY = { winter: '……ふふ。せんぱいなら、きっと、できるよ。', summer: 'いいね、せんぱい！　いっしょに、行こう！' };
-// Voice Design wants 100+ characters of sample text
+// Voice Design wants 100+ characters of sample text (Japanese counts per character; keep well over)
 const DESIGN_TEXT = {
-  winter: `${LINE.winter}雪の夜は、星がよく見えるんだ。せんぱいと一緒に、月の神殿で、魔法をひとつずつ覚えていこう。僕も、がんばるよ。`,
-  summer: `${LINE.summer}太陽の下だと、なんだって楽しくなるね！　せんぱいと一緒に、月の神殿で、魔法をどんどん覚えていこう！　僕も、がんばる！`,
+  winter: `${LINE.winter}雪の夜は、星がよく見えるんだ。せんぱいと一緒に、月の神殿で、魔法をひとつずつ覚えていこう。僕も、がんばるよ。冷たい風の中でも、せんぱいのとなりなら、ちっとも寒くない。さあ、行こうか。`,
+  summer: `${LINE.summer}太陽の下だと、なんだって楽しくなるね！　せんぱいと一緒に、月の神殿で、魔法をどんどん覚えていこう！　僕も、がんばる！　まぶしい光の中で、せんぱいと一緒なら、なんだってできる気がするよ！　さあ、行こう！`,
 };
 
 // a light non-human finish: up ~1.5–2.5 semitones with the formants moved too (a smaller creature), a faint shimmer
