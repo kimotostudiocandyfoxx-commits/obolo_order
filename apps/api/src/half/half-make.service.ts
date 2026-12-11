@@ -14,7 +14,11 @@ import {
   type HalfCutsBody,
   type HalfTrial,
   type JobView,
+  type MakeConfirm,
+  type MakeKind,
 } from '@obolo/shared';
+import { randomUUID } from 'node:crypto';
+import { livePrice } from '../wallet/price-book';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
@@ -26,18 +30,9 @@ import { MvService } from '../mv/mv.service';
 import { LedgerService } from '../wallet/ledger.service';
 import { isTester } from '../users/tester';
 import { HALF_KEY, readHalfJson } from './half.service';
+import { HALF_MADE_KEY, readHalfMade, releaseHalfTrial } from './half-made';
 
-/** onboarding_json.half_made: the tutorial's trials already made (JSON string list) — each is made once (M-R498) */
-export const HALF_MADE_KEY = 'half_made';
-export function readHalfMade(raw: string | undefined): HalfTrial[] {
-  if (!raw) return [];
-  try {
-    const j = JSON.parse(raw) as unknown;
-    return Array.isArray(j) ? (j.filter((x) => (HALF_TRIALS as readonly string[]).includes(x as string)) as HalfTrial[]) : [];
-  } catch {
-    return [];
-  }
-}
+export { HALF_MADE_KEY, readHalfMade } from './half-made';
 
 const WHY: Record<string, [HttpStatus, string]> = {
   not_member: [HttpStatus.FORBIDDEN, 'ORDER_REQUIRED'],
@@ -89,21 +84,12 @@ export class HalfMakeService {
         .where(eq(users.id, userId));
     });
     return async () => {
-      await this.db.write
-        .transaction(async (tx) => {
-          const [u] = await tx.select({ j: users.onboardingJson }).from(users).where(eq(users.id, userId)).for('update');
-          const left = readHalfMade(u?.j?.[HALF_MADE_KEY]).filter((x) => x !== trial);
-          await tx
-            .update(users)
-            .set({ onboardingJson: sql`jsonb_set(coalesce(${users.onboardingJson}, '{}'::jsonb), ARRAY[${HALF_MADE_KEY}]::text[], to_jsonb(${JSON.stringify(left)}::text), true)` })
-            .where(eq(users.id, userId));
-        })
-        .catch((e) => this.log.error(`half trial ${trial} not given back for ${userId}: ${String(e)}`));
+      await releaseHalfTrial(this.db, userId, trial).catch((e) => this.log.error(`half trial ${trial} not given back for ${userId}: ${String(e)}`));
     };
   }
 
   /** the once-key, then the mana (refused for lack of it: the key is given back); one release gives both back */
-  private async begin(userId: string, trial: HalfTrial, kind: import('@obolo/shared').MakeKind, price?: number, refId?: string): Promise<() => Promise<void>> {
+  private async begin(userId: string, trial: HalfTrial, kind: MakeKind, price?: number, refId?: string): Promise<() => Promise<void>> {
     const release = await this.claim(userId, trial);
     try {
       const fee = await this.ledger.charge(this.db, userId, kind, refId, { required: false, ...(price != null ? { price } : {}) });
@@ -145,12 +131,35 @@ export class HalfMakeService {
     }
   }
 
+  /**
+   * the background makings (the movie's MV, its cuts): charged with a yes of the server's own (MakeConfirm at the price
+   * charged), so the job runner can give the very mana back (refundYes) and the once-key with it (`half`) when the job
+   * fails for good — the member may then make it again (client 2026-12-11: no lost mana, no lost slot)
+   */
+  private async beginJob(userId: string, trial: HalfTrial, kind: MakeKind, refId: string, price?: number): Promise<{ confirm: MakeConfirm; release: () => Promise<void> }> {
+    const release = await this.claim(userId, trial);
+    try {
+      const confirm: MakeConfirm = { id: randomUUID(), price: price ?? (await livePrice(kind)) };
+      const fee = await this.ledger.charge(this.db, userId, kind, refId, { confirm, price: confirm.price });
+      return {
+        confirm,
+        release: async () => {
+          await fee.refund().catch((e) => this.log.error(`half ${trial} refund failed for ${userId}: ${String(e)}`));
+          await release();
+        },
+      };
+    } catch (e) {
+      await release();
+      throw e;
+    }
+  }
+
   /** HALF-S005 (first half): the 中級 song's MV, the usual way — the live 'mv' price */
   async movie(userId: string, songId: string, origin: string): Promise<{ mvId: string; job: JobView }> {
-    const release = await this.begin(userId, 'movie', 'mv', undefined, songId);
+    const { confirm, release } = await this.beginJob(userId, 'movie', 'mv', songId);
     try {
       const p = await this.mv.create(userId, songId);
-      const job = await this.jobs.create(userId, 'mv-story', { mvId: p.id, mood: '', origin });
+      const job = await this.jobs.create(userId, 'mv-story', { mvId: p.id, mood: '', origin, confirm, pay: 'mv', half: 'movie' });
       return { mvId: p.id, job };
     } catch (e) {
       await release();
@@ -161,9 +170,9 @@ export class HalfMakeService {
   /** HALF-S005 (second half): one or two cuts again on Sunburst with their angles, then the MV again — HALF_MANA a cut */
   async cuts(userId: string, mvId: string, body: HalfCutsBody, origin: string): Promise<JobView> {
     await this.mv.get(userId, mvId); // yours?
-    const release = await this.begin(userId, 'cuts', 'mvRedraw', HALF_MANA.cutEach * body.scenes.length, mvId);
+    const { confirm, release } = await this.beginJob(userId, 'cuts', 'mvRedraw', mvId, HALF_MANA.cutEach * body.scenes.length);
     try {
-      return await this.jobs.create(userId, 'mv-edit', { mvId, origin, mode: 'half', scenes: body.scenes, angles: body.angles });
+      return await this.jobs.create(userId, 'mv-edit', { mvId, origin, mode: 'half', scenes: body.scenes, angles: body.angles, confirm, pay: 'mvRedraw', half: 'cuts' });
     } catch (e) {
       await release();
       throw e;

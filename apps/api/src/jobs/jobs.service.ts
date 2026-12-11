@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { meterSeconds } from '@obolo/ai';
-import { batiSay, estimateEtaMs, fillLine, lateEta, MOON_LINES, shouldRetry, type DemoJobBody, type EtaKind, type FullSongBody, type HalfAngle, type JobKind, type JobView, type MakeConfirm, type MakeKind, type MvEditBody, type SpellTag } from '@obolo/shared';
+import { batiSay, estimateEtaMs, fillLine, lateEta, MOON_LINES, shouldRetry, type DemoJobBody, type EtaKind, type FullSongBody, type HalfAngle, type HalfTrial, type JobKind, type JobView, type MakeConfirm, type MakeKind, type MvEditBody, type SpellTag } from '@obolo/shared';
 import { and, count, desc, eq, inArray, isNotNull } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { SongService } from '../compose/song.service';
@@ -14,15 +14,16 @@ import { GameService, type GameJobInput } from '../craft/game.service';
 import { PushService } from '../push/push.service';
 import { costScope, type CostCtx } from '../wallet/cost-scope';
 import { LedgerService } from '../wallet/ledger.service';
+import { releaseHalfTrial } from '../half/half-made';
 
 type Row = typeof jobs.$inferSelect;
 type Inputs = {
   /** R16: `confirm` = the yes a Moon atelier song was charged with (its mana goes back when it fails for good) */
   song: { body: FullSongBody; origin: string; confirm?: MakeConfirm };
   /** R13: `tags` = the video's spell; `confirm` + `pay` = the yes it was charged with (the mana goes back when it fails for good) */
-  'mv-story': { mvId: string; mood: string; origin: string; from?: 'atelier'; tags?: SpellTag[]; confirm?: MakeConfirm; pay?: MakeKind };
+  'mv-story': { mvId: string; mood: string; origin: string; from?: 'atelier'; tags?: SpellTag[]; confirm?: MakeConfirm; pay?: MakeKind; /** 半月編: the tutorial's once-key it was made under (given back with the mana on a failure) */ half?: HalfTrial };
   /** R13: a video of the member's own pictures, a free re-render (edit), or scenes painted again (redraw) */
-  'mv-edit': { mvId: string; origin: string; from?: 'atelier'; mode: 'pictures' | 'edit' | 'redraw' | 'half'; tags?: SpellTag[]; edit?: MvEditBody; scenes?: number[]; /** 半月編 H2: the 中級 cuts' angles (mode 'half') */ angles?: HalfAngle[]; confirm?: MakeConfirm; pay?: MakeKind };
+  'mv-edit': { mvId: string; origin: string; from?: 'atelier'; mode: 'pictures' | 'edit' | 'redraw' | 'half'; tags?: SpellTag[]; edit?: MvEditBody; scenes?: number[]; /** 半月編 H2: the 中級 cuts' angles (mode 'half') */ angles?: HalfAngle[]; confirm?: MakeConfirm; pay?: MakeKind; /** 半月編: the tutorial's once-key (given back on a failure) */ half?: HalfTrial };
   'mv-lyrics': { mvId: string; origin: string };
   /** M-R253: the review page's stand-in (it only waits) */
   demo: DemoJobBody;
@@ -211,6 +212,9 @@ export class JobsService implements OnModuleInit {
       if (row.kind === 'song') await this.refundSong(row.userId, row.inputJson as unknown as Inputs['song']);
       // R13: so does a video (painted or moved) and a scene painted again
       if (row.kind === 'mv-story' || row.kind === 'mv-edit') await this.refundVideo(row.userId, row.inputJson as unknown as Inputs['mv-edit']);
+      // 半月編 (client 2026-12-11): a 中級 movie / cuts that failed for good frees its once-key too (made again, not lost)
+      if ((row.kind === 'mv-story' || row.kind === 'mv-edit') && (row.inputJson as { half?: HalfTrial } | null)?.half)
+        await releaseHalfTrial(this.db, row.userId, (row.inputJson as { half: HalfTrial }).half).catch((e) => this.log.error(`half key not given back for ${row.userId}: ${String(e)}`));
       // R18: so does the voice spell (its own quote: the very mana charged comes back)
       if (row.kind === 'song-voice') await this.refundVoice(row.userId, row.inputJson as unknown as Inputs['song-voice']);
       await this.notify(row, false);
