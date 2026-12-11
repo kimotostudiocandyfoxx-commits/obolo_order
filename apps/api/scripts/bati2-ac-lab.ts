@@ -1,0 +1,285 @@
+/**
+ * client 2026-12-11: {bati2} in the AC world style — how to get it cheaply. The SAME trait sets (animal × egg season ×
+ * form plan, synthetic) painted by each method, then each picture checked the same way:
+ *   OLD  today's pipeline (Seedream 5.0 Flash + the classic style sheet, bati2Prompt) — the before
+ *   M0   GPT-Image-2.5 Sunburst + the AC references, bati2PromptAc — the quality reference
+ *   M1a  Seedream 5.0 Flash + the AC references, bati2PromptAc
+ *   M1b  FLUX.2 klein 9B + the AC references, bati2PromptAc
+ *   M2a  make once, then edit: an M0 creature of another set (same season) as the base, repainted as this animal on Seedream Flash
+ *   M2b  the same edit on FLUX.2 klein 9B
+ *   M3   a cheap draft (klein 4B, no references) restyled to AC on Seedream Flash (two pictures)
+ * Each picture: green-key cut-out (as the app), time, cost (Runware's own), the cheap vision model's checks (anatomy,
+ * one creature, flat background, touch, animal readable) and the voice pick (BATI2_VOICE_LOOK_PROMPT) plus an open
+ * "which voice is missing" answer. Writes design/style-ac/bati2-lab/ (or, with LAB_MODE=audit, design/style-ac/bati2-audit/:
+ * AUDIT_METHOD over the 32 audit sets).
+ *   RUNWARE_API_KEY=… npx tsx scripts/bati2-ac-lab.ts   (cwd apps/api)
+ */
+import { mkdir, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { batiFormPromptAc, batiFormPromptV2, decideBatiFormsV2, RunwareGeminiProvider, runwareImageTask, setCostSink, type BatiFormPlanV2, type GeneratedImage } from '@obolo/ai';
+import { BATI2_VOICE_LOOK_PROMPT, bati2StyleOf, type Bati2Season, type BatiFamiliar } from '@obolo/shared';
+import sharp from 'sharp';
+import { bati2AcStyle, bati2Plans, bati2Prompt, bati2PromptAc, bati2Style } from '../src/look/bati2';
+import { KEY_WORDS, KEYS, type KeyName } from '../src/media/keying';
+
+const ROOT = resolve(__dirname, '../../..');
+const MODE = process.env.LAB_MODE === 'audit' ? 'audit' : 'lab';
+const OUT = resolve(ROOT, MODE === 'audit' ? 'design/style-ac/bati2-audit' : 'design/style-ac/bati2-lab');
+const KEY = process.env.RUNWARE_API_KEY!;
+const GREEN = 'pure chroma-key green (#00FF00)'; // apps/api/src/media/keying.ts KEY_WORDS.green
+const SEEDREAM = 'bytedance:seedream@5.0-flash';
+const SUNBURST = 'openai:gpt-image@2.5-sunburst';
+const KLEIN9 = 'runware:400@2';
+const KLEIN4 = 'runware:400@4';
+
+interface TraitSet {
+  /** b2: {bati2} (animal × season); b1: the first {bati} (food × moon/sun egg) */
+  kind?: 'b1' | 'b2';
+  id: string;
+  animal: string;
+  season: Bati2Season;
+  plan: number;
+}
+/** the first {bati}'s 8 lab sets: food × egg (moon = winter column, sun = summer column), the form index turning */
+const B1_SETS: TraitSet[] = [
+  { kind: 'b1', id: 'f1', animal: 'プリン', season: 'winter', plan: 0 },
+  { kind: 'b1', id: 'f2', animal: 'カレーライス', season: 'summer', plan: 1 },
+  { kind: 'b1', id: 'f3', animal: 'おにぎり', season: 'winter', plan: 2 },
+  { kind: 'b1', id: 'f4', animal: 'いちご', season: 'summer', plan: 3 },
+  { kind: 'b1', id: 'f5', animal: 'ラーメン', season: 'winter', plan: 1 },
+  { kind: 'b1', id: 'f6', animal: 'たこ焼き', season: 'summer', plan: 0 },
+  { kind: 'b1', id: 'f7', animal: 'メロンパン', season: 'winter', plan: 3 },
+  { kind: 'b1', id: 'f8', animal: 'すし', season: 'summer', plan: 2 },
+];
+const egg = (s: TraitSet): BatiFamiliar => (s.season === 'summer' ? 'sun' : 'moon');
+const b1Plans: Record<string, BatiFormPlanV2> = {};
+/** the 8 lab sets: both seasons, small / big / scaly / winged / insect / sea */
+const LAB_SETS: TraitSet[] = [
+  { id: 's1', animal: 'ハムスター', season: 'winter', plan: 0 },
+  { id: 's2', animal: 'ゴリラ', season: 'summer', plan: 2 },
+  { id: 's3', animal: 'ドラゴン', season: 'winter', plan: 3 },
+  { id: 's4', animal: 'ねこ', season: 'summer', plan: 0 },
+  { id: 's5', animal: 'ゾウ', season: 'winter', plan: 1 },
+  { id: 's6', animal: 'サメ', season: 'summer', plan: 1 },
+  { id: 's7', animal: 'フクロウ', season: 'winter', plan: 2 },
+  { id: 's8', animal: 'カブトムシ', season: 'summer', plan: 3 },
+];
+/** the 32 audit sets: 16 animals × both seasons, the form plan turning */
+const AUDIT_ANIMALS = ['ハムスター', 'うさぎ', 'ねこ', 'いぬ', 'ペンギン', 'オオカミ', 'キツネ', 'ドラゴン', 'ゴリラ', 'ゾウ', 'クマ', 'サメ', 'ヘビ', 'フクロウ', 'カブトムシ', 'タコ'];
+const AUDIT_SETS: TraitSet[] = AUDIT_ANIMALS.flatMap((animal, i) =>
+  (['winter', 'summer'] as const).map((season, k) => ({ id: `a${String(i * 2 + k + 1).padStart(2, '0')}`, animal, season, plan: (i + k * 2) % 4 })),
+);
+
+let spent = 0;
+setCostSink((e) => {
+  spent += e.usd ?? 0;
+});
+
+async function paint(model: string, prompt: string, refs: GeneratedImage[], size: number | [number, number] = 1024): Promise<{ img: GeneratedImage; usd: number; ms: number }> {
+  const t0 = Date.now();
+  for (let k = 0; ; k++) {
+    try {
+      const taskUUID = crypto.randomUUID();
+      const task = runwareImageTask(model, taskUUID, prompt, size, refs);
+      const res = await fetch('https://api.runware.ai/v1', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` },
+        body: JSON.stringify([task]),
+        signal: AbortSignal.timeout(180_000),
+      });
+      const j = (await res.json().catch(() => ({}))) as { data?: { imageURL?: string; cost?: number }[]; errors?: unknown[] };
+      let url = j.data?.[0]?.imageURL;
+      let usd = j.data?.[0]?.cost ?? 0;
+      if (!url && !j.errors?.length) {
+        for (let w = 0; w < 50 && !url; w++) {
+          await new Promise((r) => setTimeout(r, 3000));
+          const r2 = await fetch('https://api.runware.ai/v1', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` },
+            body: JSON.stringify([{ taskType: 'getResponse', taskUUID }]),
+          });
+          const j2 = (await r2.json().catch(() => ({}))) as { data?: { taskUUID?: string; imageURL?: string; cost?: number; status?: string }[] };
+          const d = (j2.data ?? []).find((x) => x.taskUUID === taskUUID);
+          if (d?.status === 'error') throw new Error(JSON.stringify(d).slice(0, 300));
+          if (d?.imageURL) {
+            url = d.imageURL;
+            usd = d.cost ?? usd;
+          }
+        }
+      }
+      if (!url) throw new Error(`${model} ${res.status} ${JSON.stringify(j.errors ?? j).slice(0, 300)}`);
+      spent += usd;
+      const got = await fetch(url);
+      return { img: { data: Buffer.from(await got.arrayBuffer()), mime: 'image/jpeg' }, usd, ms: Date.now() - t0 };
+    } catch (e) {
+      if (k >= 2) throw e;
+      await new Promise((r) => setTimeout(r, 5000 * (k + 1)));
+    }
+  }
+}
+
+const QA_PROMPT = [
+  'You are checking a generated picture of a small fantasy companion creature, meant to be cut out from a flat green background.',
+  'Answer ONLY a JSON object with these keys:',
+  '"animal": what animal it reads as (English, 1-3 words);',
+  '"anatomy_ok": true/false (false if broken anatomy: extra/missing limbs, merged parts, melted face, wrong eyes);',
+  '"one_creature": true/false;',
+  '"touch": one of "painterly" (visible brush strokes, oil/gouache painting look), "anime-cel" (flat cel shading, clean lines), "3d" (glossy CG render), "other";',
+  '"gender_feel": one of "boyish", "girlish", "neutral";',
+  '"size_feel": one of "tiny", "small", "medium", "big-heavy";',
+  '"vibe": up to 4 English words about its personality from the look;',
+  '"voice_fit": which of these voices fits best: "cute" (sweet, soft, slightly high), "cool" (composed, crisp, quiet confidence), "mystic" (dreamy, ethereal, breathy), "genki" (lively, bouncy, bright);',
+  '"fit_score": 1-5, how well that best voice really fits this creature (5 = perfect, 2 or less = none of the four really fits);',
+  '"missing_voice": if fit_score <= 3, describe in a few English words the voice it would really need (e.g. "deep gruff low", "tiny squeaky", "old wise slow"), else "".',
+].join(' ');
+
+async function check(llm: RunwareGeminiProvider, png: Buffer) {
+  const [voice, qa] = await Promise.all([
+    llm.perceive({ mime: 'image/png', data: png }, BATI2_VOICE_LOOK_PROMPT).catch((e) => `ERR ${String(e)}`),
+    llm.perceive({ mime: 'image/png', data: png }, QA_PROMPT).catch((e) => `ERR ${String(e)}`),
+  ]);
+  let parsed: Record<string, unknown> | null = null;
+  try {
+    parsed = JSON.parse(qa.replace(/^```(json)?/m, '').replace(/```\s*$/m, '').trim());
+  } catch {
+    parsed = { raw: qa };
+  }
+  return { voice: bati2StyleOf(voice), voiceRaw: voice.slice(0, 40), qa: parsed };
+}
+
+/** how flat and clean the key is: the share of the outer border that is near the key colour */
+async function borderKey(img: Buffer, key: KeyName): Promise<number> {
+  const [kr, kg, kb] = KEYS[key];
+  const { data, info } = await sharp(img).removeAlpha().resize(256, 256, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
+  let n = 0;
+  let g = 0;
+  for (let y = 0; y < info.height; y++)
+    for (let x = 0; x < info.width; x++) {
+      if (x > 6 && x < info.width - 7 && y > 6 && y < info.height - 7) continue;
+      const i = (y * info.width + x) * 3;
+      n++;
+      if (Math.hypot(data[i] - kr, data[i + 1] - kg, data[i + 2] - kb) < 90) g++;
+    }
+  return g / n;
+}
+
+type Method = 'OLD' | 'M0' | 'M1a' | 'M1b' | 'M2a' | 'M2b' | 'M3';
+
+/** the set's key colour (b2: green; b1: the form's own, chosen away from the food's colours) */
+const keyOf = (s: TraitSet): KeyName => (s.kind === 'b1' ? ((b1Plans[s.id]?.key as KeyName) ?? 'blue') : 'green');
+/** a lab cut on the set's key colour: the distance to the key → alpha (close enough to judge the figure) */
+async function keyCut(img: Buffer, key: KeyName): Promise<Buffer | null> {
+  const { data, info } = await sharp(img).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const [kr, kg, kb] = KEYS[key];
+  const out = Buffer.alloc(info.width * info.height * 4);
+  let solid = 0;
+  for (let i = 0, o = 0; i < data.length; i += 3, o += 4) {
+    const d = Math.hypot(data[i] - kr, data[i + 1] - kg, data[i + 2] - kb);
+    const a = Math.max(0, Math.min(255, ((d - 60) / 80) * 255));
+    out[o] = data[i];
+    out[o + 1] = data[i + 1];
+    out[o + 2] = data[i + 2];
+    out[o + 3] = a;
+    if (a > 200) solid++;
+  }
+  const share = solid / (info.width * info.height);
+  if (share < 0.04 || share > 0.85) return null;
+  return sharp(out, { raw: { width: info.width, height: info.height, channels: 4 } }).resize(768, 768, { fit: 'inside' }).png().toBuffer();
+}
+
+const classicPrompt = (s: TraitSet) =>
+  s.kind === 'b1'
+    ? batiFormPromptV2(s.animal, b1Plans[s.id], KEY_WORDS[keyOf(s)], 'food', { egg: egg(s) })
+    : bati2Prompt(s.animal, s.season, bati2Plans(s.season)[s.plan], GREEN);
+const acPrompt = (s: TraitSet) =>
+  s.kind === 'b1'
+    ? batiFormPromptAc(s.animal, b1Plans[s.id], KEY_WORDS[keyOf(s)], 'food', { egg: egg(s) })
+    : bati2PromptAc(s.animal, s.season, bati2Plans(s.season)[s.plan], GREEN);
+const editPrompt = (s: TraitSet) => {
+  const keep =
+    'The reference picture is a painted companion creature: keep EXACTLY its painting style (painterly brush strokes, canvas texture, colour handling, rim light), its size and proportions, pose and framing.';
+  const what =
+    s.kind === 'b1'
+      ? `Change the creature into one born from the food "${s.animal}": the food itself is its body (its colours, shapes and texture), ${b1Plans[s.id].en}; still a tiny cute round-ish chibi about 2 heads tall, a ${egg(s)} familiar.`
+      : `Change the creature into a ${s.animal} (the animal named "${s.animal}"), born from a ${s.season} egg, clearly that animal at a glance, about 3 to 4 heads tall with big shiny eyes. This variation: ${bati2Plans(s.season)[s.plan].look}.`;
+  return [keep, what, `One character only, no text. Background: completely flat ${KEY_WORDS[keyOf(s)]}, and that colour appears nowhere on the character.`].join(' ');
+};
+const restylePrompt = (s: TraitSet) =>
+  `Repaint the creature of the FIRST reference picture exactly (same design, colours, accessories, pose and framing) in the painting style of the other reference pictures: painterly animated feature film look, thick visible brush strokes and canvas texture, a soft rim light, not flat anime cel shading, not 3D. Never copy scenery, buildings, people or other creatures from the style pictures. One character only, no text. Background: completely flat ${KEY_WORDS[keyOf(s)]}.`;
+
+async function main() {
+  if (!KEY) throw new Error('RUNWARE_API_KEY is needed');
+  await mkdir(OUT, { recursive: true });
+  const llm = new RunwareGeminiProvider(KEY);
+  const ac = await bati2AcStyle();
+  const sets = MODE === 'audit' ? AUDIT_SETS : [...LAB_SETS, ...B1_SETS];
+  // the first {bati}'s forms decided the app's way (preset / the language model / the hash), one form per set
+  for (const s of sets.filter((x) => x.kind === 'b1')) {
+    const { forms, by } = await decideBatiFormsV2(llm, s.animal, 'food', `lab-${s.id}`);
+    b1Plans[s.id] = forms[s.plan % forms.length];
+    console.log(`b1 ${s.id} ${s.animal}: ${by} ${JSON.stringify(b1Plans[s.id])}`);
+  }
+  const methods: Method[] = MODE === 'audit' ? [(process.env.AUDIT_METHOD as Method) || 'M0'] : ['OLD', 'M0', 'M1a', 'M1b', 'M2a', 'M2b', 'M3'];
+  const results: Record<string, unknown>[] = [];
+  const m0: Record<string, GeneratedImage> = {};
+  for (const method of methods) {
+    const t0 = Date.now();
+    const before = spent;
+    await Promise.all(
+      sets.map(async (s) => {
+        const row: Record<string, unknown> = {
+          kind: s.kind ?? 'b2',
+          method,
+          set: s.id,
+          seed: s.animal,
+          season: s.season,
+          plan: s.kind === 'b1' ? b1Plans[s.id]?.name : bati2Plans(s.season)[s.plan].id,
+          key: keyOf(s),
+        };
+        try {
+          let out: { img: GeneratedImage; usd: number; ms: number };
+          if (method === 'OLD') out = await paint(SEEDREAM, classicPrompt(s), s.kind === 'b1' ? [] : [await bati2Style(s.season)]);
+          else if (method === 'M0') out = await paint(SUNBURST, acPrompt(s), ac);
+          else if (method === 'M1a') out = await paint(SEEDREAM, acPrompt(s), ac);
+          else if (method === 'M1b') out = await paint(KLEIN9, acPrompt(s), ac);
+          else if (method === 'M2a' || method === 'M2b') {
+            // the base: the M0 creature of the next set of the same kind and season (the "made once" library)
+            const same = sets.filter((x) => (x.kind ?? 'b2') === (s.kind ?? 'b2') && x.season === s.season);
+            const b = same[(same.indexOf(s) + 1) % same.length];
+            if (!m0[b.id]) throw new Error('no M0 base');
+            row.base = b.id;
+            out = await paint(method === 'M2a' ? SEEDREAM : KLEIN9, editPrompt(s), [m0[b.id]]);
+          } else {
+            const draft = await paint(KLEIN4, classicPrompt(s), []);
+            await writeFile(resolve(OUT, `${method}-${s.id}-draft.jpg`), draft.img.data);
+            const fin = await paint(SEEDREAM, restylePrompt(s), [draft.img, ...ac.slice(0, 2)]);
+            out = { img: fin.img, usd: draft.usd + fin.usd, ms: draft.ms + fin.ms };
+          }
+          if (method === 'M0') m0[s.id] = out.img;
+          await writeFile(resolve(OUT, `${method}-${s.id}.jpg`), out.img.data);
+          const cut = await keyCut(out.img.data, keyOf(s)).catch(() => null);
+          if (cut) await writeFile(resolve(OUT, `${method}-${s.id}.png`), cut);
+          row.usd = out.usd;
+          row.ms = out.ms;
+          row.cutOk = !!cut;
+          row.borderKey = await borderKey(out.img.data, keyOf(s));
+          const c: Record<string, unknown> = await check(llm, cut ?? out.img.data);
+          if (s.kind === 'b1') c.voice = null;
+          Object.assign(row, c);
+        } catch (e) {
+          row.error = String(e).slice(0, 300);
+        }
+        results.push(row);
+        console.log(JSON.stringify(row));
+      }),
+    );
+    results.push({ method, summary: true, wallMs: Date.now() - t0, usd: spent - before });
+    await writeFile(resolve(OUT, 'results.json'), JSON.stringify({ mode: MODE, spentUsd: spent, b1Plans, results }, null, 2));
+  }
+  console.log(`spent ≈ $${spent.toFixed(3)}`);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
