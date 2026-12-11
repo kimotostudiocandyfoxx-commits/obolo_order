@@ -1924,7 +1924,274 @@
    ],
    "width": 1280,
    "height": 720
+  },
+  {
+   "id": "sd25-p1-05-13c-glasses-off",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-13c-glasses-off.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. From the first moment she slowly lifts the round sunglasses up off her face with the chrome hook, eyes still closed, wind lifting her hair; sun flare through the lenses.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-13b-eyes-k",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-13b-eyes-k.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. Slow gentle push-in on her face. A soft breeze lifts strands of her hair, golden light shafts and dust drift behind her, one slow natural blink, then her calm resolute gaze holds on the camera. Her mouth stays closed.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-r01c-profile-sit",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r01c-profile-sit.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. She keeps looking up at the sky, still; wind moves her hair and skirt, the sunglasses swing gently from her hook; clouds drift slowly; very slow camera drift to the right.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-r11-souta-smile",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r11-souta-smile.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. The boy's small wry smile grows a little as he looks at her; his hair moves in the breeze; slight rack focus onto him; the gatling in the foreground stays still and blurred.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-r02c-lens",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r02c-lens.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. The sunglasses sway very slightly on the hook, sunlight glints travel across the chrome and the lenses; her smile deepens a little; shallow focus.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-r08-souta-cu",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r08-souta-cu.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. Immediately: the boy's eyes widen and he leans back a little in surprise; his hair moves; the tilted camera holds.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-r03-hook-b",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r03-hook-b.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. The chrome hook holds the dangling sunglasses out to the boy, the glasses sway; he looks at them warily and slowly raises his hand toward them; her hair moves in the wind in the foreground.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-13-glasses-crop-g",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-13-glasses-crop-g.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. Immediately: his fingers lift the sunglasses off the tip of the hook and draw them away; the sun star flares through the lenses; dust drifts.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-14-city-fog",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-14-city-fog.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. The black mist slowly flows and coils through the streets like a living river, tendrils curling around the houses; slight handheld drift as if looking through the sunglasses.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-15-souta-shock",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-15-souta-shock.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. He recoils with a gasp, raising his hands; black mist swirls across the sky behind him and in the reflection of his lenses; slight camera shake.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-r04b-ots-mist",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r04b-ots-mist.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. She stands still at the fence seen from behind; wind blows her hair, blazer and skirt; beyond, the black mist river slowly flows through the town; light shafts shift; slow push-in toward her back.",
+   "duration": 10,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-r05-backwide",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r05-backwide.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. Very slow crane forward over the rooftop toward the two small figures at the fence; the black mist river slowly flows through the town; big clouds drift; the figures stay nearly still, only hair and clothes moving.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-03-souta-up",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-03-souta-up.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. He finishes lowering the sunglasses from his eyes and looks toward her, searching; breeze in his hair; light returns warmly on his face.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-r07b-two",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r07b-two.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. The boy, holding the sunglasses, looks at her and his expression softens, moved; she stays still facing him, seen from behind, hair and skirt moving in the wind; slow arc of the camera to the right; golden light shafts.",
+   "duration": 10,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-r06b-glasses-back",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r06b-glasses-back.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. Immediately: his hand hangs the sunglasses on the hook tip and lets go; the sunglasses swing and catch the sun.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-r06c-glasses-on",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-r06c-glasses-on.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. The sunglasses already sit on her face; she lowers the chrome hook slowly to her side, a cool confident smile; wind moves her hair and skirt; the sun flare pulses softly behind her; camera holds, slightly low.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-16-envelope-g",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-16-envelope-g.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. She keeps the silver envelope pressed to his chest with the hook; he takes it in both hands, looking down at it in surprise; the silver catches the sun.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-17-leave",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-17-leave.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. She walks away from the camera toward the stair hut door with steady steps, her long shadow following; the boy's shoulder and the envelope stay in the blurred foreground; light shafts.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "sd25-p1-05-18-souta-envelope-c",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-18-souta-envelope-c.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and mechanical part keeps exactly its first-frame design: her right forearm stays a gatling gauntlet, her left forearm stays a chrome J-hook, never human hands; faces never change. Calm, cinematic motion. No new people, no text, no cuts, no flashes. He looks down at the silver envelope in his hands; wind ruffles his hair and tie; a quiet resolve grows on his face; clouds drift; slow push-in.",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
   }
  ],
- "redo": []
+ "redo": [
+  "sd25-p1-05-13c-glasses-off",
+  "sd25-p1-05-13b-eyes-k",
+  "sd25-p1-05-r01c-profile-sit",
+  "sd25-p1-05-r11-souta-smile",
+  "sd25-p1-05-r02c-lens",
+  "sd25-p1-05-r08-souta-cu",
+  "sd25-p1-05-r03-hook-b",
+  "sd25-p1-05-13-glasses-crop-g",
+  "sd25-p1-05-14-city-fog",
+  "sd25-p1-05-15-souta-shock",
+  "sd25-p1-05-r04b-ots-mist",
+  "sd25-p1-05-r05-backwide",
+  "sd25-p1-05-03-souta-up",
+  "sd25-p1-05-r07b-two",
+  "sd25-p1-05-r06b-glasses-back",
+  "sd25-p1-05-r06c-glasses-on",
+  "sd25-p1-05-16-envelope-g",
+  "sd25-p1-05-17-leave",
+  "sd25-p1-05-18-souta-envelope-c"
+ ]
 }
