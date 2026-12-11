@@ -180,14 +180,32 @@ def still_clip(im, ov, n, out, shake=False, zoomin=None, fadein=False, fadeout=F
     if fadein: vf += ",fade=t=in:st=0:d=0.6"
     if fadeout: vf += f",fade=t=out:st={max(0, n / FPS - 1.0)}:d=1.0"
     ff(ins + ['-filter_complex', vf + ',format=yuv420p', '-frames:v', str(n), '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', out])
+VIDD = '/home/user/obolo_order/design/mv-art/video/'; VPOS = {}
+def vid_of(img):
+    v = VIDD + 'ac-' + img + '.mp4'; return v if os.path.exists(v) else None
+def vlen(v): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout)
+def video_clip(v, n, out, start=0.0, fadein=False):
+    # a moving shot: play from `start`; if it runs short, slow it a little (up to 1.4x) and then hold the last frame
+    dur = n / FPS; avail = max(0.1, vlen(v) - start - 0.05); k = min(1.4, max(1.0, dur / avail))
+    vf = f"trim=start={start:.3f},setpts=(PTS-STARTPTS)*{k:.4f},fps={FPS},scale={WW}:{HH}:flags=lanczos,setsar=1,tpad=stop_mode=clone:stop_duration={dur + 1:.2f}"
+    if fadein: vf += ",fade=t=in:st=0:d=0.6"
+    ff(['-i', v, '-vf', vf + ',format=yuv420p', '-frames:v', str(n), '-r', str(FPS), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', out])
+    return start + min(avail, dur / k)
 def beat_clips(s, part, f0, f1, first):
     bt = s['bt']
+    vid = vid_of(bt['img']) if not bt.get('seq') else None
+    vstart = VPOS.get(bt['img'], 0.0) if (vid and VPOS.get('_last') == bt['img']) else 0.0
     def src(nm):
         try: f = find(nm, part); return [f, os.path.getmtime(f)]
         except Exception: return None
-    srcs = [src(n) for n in [bt['img']] + list(bt.get('seq') or [])]
+    srcs = [src(n) for n in [bt['img']] + list(bt.get('seq') or [])] + ([vid, os.path.getmtime(vid), round(vstart, 3)] if vid else [])
     spec = json.dumps([bt['img'], bt.get('seq'), bt.get('shake'), bt.get('zoomin'), f1 - f0, first, part, OPSHOTS if bt['img'] == 'op' else 0, 3, srcs], ensure_ascii=False)
     h = hashlib.md5(spec.encode()).hexdigest()[:12]; out = f'{CACHE}/{h}.mp4'
+    VPOS['_last'] = bt['img']
+    if vid:
+        VPOS[bt['img']] = vstart + min(max(0.1, vlen(vid) - vstart - 0.05), (f1 - f0) / FPS)
+        if not os.path.exists(out): video_clip(vid, f1 - f0, out, vstart, fadein=first)
+        return out
     if os.path.exists(out): return out
     if bt['img'] == 'op':
         parts = []
