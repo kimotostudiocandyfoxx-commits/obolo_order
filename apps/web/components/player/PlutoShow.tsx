@@ -1344,7 +1344,6 @@ type SledArt = {
   skyWide: HTMLImageElement | null;
   trees: (HTMLCanvasElement | null)[];
   posts: HTMLCanvasElement[];
-  figs: (HTMLCanvasElement | null)[];
   rider: HTMLCanvasElement | null;
   glow: HTMLCanvasElement | null;
   warm: HTMLCanvasElement | null;
@@ -1414,9 +1413,71 @@ function riderOf(sled: HTMLImageElement | null, back: HTMLImageElement | null, d
   return c;
 }
 
-/** a maker's figure standing by their post, drawn once at its drawn size class */
-function figSprite(img: HTMLImageElement | null): HTMLCanvasElement | null {
-  return shrink(img, 220);
+/**
+ * client 2026-12-11: the maker no longer stands beside the post (two things side by side — which one do I ride to?). Their
+ * face sits in a gold-rimmed medallion on the post's own pillar, under the book: one object, one target, the post's line.
+ */
+const REDUCED_MOTION = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const MEDALLION = { x: 0.5, y: 0.6, r: 0.17 } as const;
+function postWithMaker(post: HTMLCanvasElement, fig: HTMLImageElement | null): HTMLCanvasElement {
+  if (!fig || !fig.naturalWidth) return post;
+  const W = post.width;
+  const H = post.height;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const x = c.getContext('2d')!;
+  x.drawImage(post, 0, 0);
+  const cx = MEDALLION.x * W;
+  const cy = MEDALLION.y * H;
+  const r = MEDALLION.r * W;
+  // a soft shadow under the medallion, on the wood
+  x.save();
+  x.shadowColor = 'rgba(10,6,30,.6)';
+  x.shadowBlur = r * 0.35;
+  x.shadowOffsetY = r * 0.08;
+  x.beginPath();
+  x.arc(cx, cy, r, 0, Math.PI * 2);
+  x.fillStyle = '#16123f';
+  x.fill();
+  x.restore();
+  // the face, cut from the top of the figure (head and shoulders)
+  const nw = fig.naturalWidth;
+  const nh = fig.naturalHeight;
+  const side = Math.min(nw, nh) * 0.62;
+  x.save();
+  x.beginPath();
+  x.arc(cx, cy, r * 0.86, 0, Math.PI * 2);
+  x.clip();
+  const bg = x.createRadialGradient(cx, cy - r * 0.3, r * 0.1, cx, cy, r);
+  bg.addColorStop(0, '#3c4aa8');
+  bg.addColorStop(1, '#141048');
+  x.fillStyle = bg;
+  x.fillRect(cx - r, cy - r, r * 2, r * 2);
+  x.drawImage(fig, (nw - side) / 2, nh * 0.02, side, side, cx - r * 0.86, cy - r * 0.86, r * 1.72, r * 1.72);
+  x.restore();
+  // the gold rim (deep amber to champagne) and a fine engraved line inside it
+  const g = x.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  g.addColorStop(0, '#fff1c4');
+  g.addColorStop(0.35, '#e9c46f');
+  g.addColorStop(0.7, '#a8742a');
+  g.addColorStop(1, '#f6dc93');
+  x.lineWidth = r * 0.16;
+  x.strokeStyle = g;
+  x.beginPath();
+  x.arc(cx, cy, r * 0.93, 0, Math.PI * 2);
+  x.stroke();
+  x.lineWidth = Math.max(1, r * 0.03);
+  x.strokeStyle = 'rgba(60,36,8,.7)';
+  x.beginPath();
+  x.arc(cx, cy, r * 0.85, 0, Math.PI * 2);
+  x.stroke();
+  // a little snow cap on the rim, so it belongs to the snowy post
+  x.fillStyle = 'rgba(244,246,255,.92)';
+  x.beginPath();
+  x.ellipse(cx - r * 0.15, cy - r * 0.95, r * 0.5, r * 0.13, -0.08, 0, Math.PI * 2);
+  x.fill();
+  return c;
 }
 
 function SnowSled({
@@ -1456,7 +1517,7 @@ function SnowSled({
   const [met, setMet] = useState(kept0?.met ?? 0);
   const metRef = useRef(met);
   metRef.current = met;
-  const art = useRef<SledArt>({ sky: null, skyWide: null, trees: [], posts: [], figs: [], rider: null, glow: null, warm: null, flake: null });
+  const art = useRef<SledArt>({ sky: null, skyWide: null, trees: [], posts: [], rider: null, glow: null, warm: null, flake: null });
   const input = useRef({ drag: null as null | { x: number; y: number; t: number }, keys: { l: false, r: false, brake: false }, tilt: 0 });
   const st = useRef({ s: { x: kept0?.x ?? 0, h: kept0?.h ?? 0, z: 0 } as Sled, upAt: -1e9, upI: -1, upLen: 0, readAt: -1, ducked: null as boolean | null, lastH: 0, flakes: [] as Flake[], puffs: [] as { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number }[] });
   const pausedRef = useRef(paused);
@@ -1515,8 +1576,7 @@ function SnowSled({
       A.trees = rest.slice(0, nt).map((u) => shrink(u, 520));
       const covers = rest.slice(nt, nt + digests.length);
       const figs = rest.slice(nt + digests.length);
-      A.posts = digests.map((g, i) => framedSprite(post, bx.post.cover, bx.post.aspect, g, covers[i] ?? null, 420));
-      A.figs = figs.map((f) => figSprite(f ?? null));
+      A.posts = digests.map((g, i) => postWithMaker(framedSprite(post, bx.post.cover, bx.post.aspect, g, covers[i] ?? null, 420), figs[i] ?? null));
       A.rider = riderOf(sled, me.img, isSilhouette(me.b), bx.sled.backTop);
       A.glow = glowSprite(colour);
       A.warm = glowSprite('#ffd38a');
@@ -1771,9 +1831,11 @@ function SnowSled({
           },
         });
       }
+      // client 2026-12-11: the post to ride to next breathes a gold ring (its medallion and the snow at its foot)
+      const target = n && !upNow ? postAhead(sl.z, n, 40) : null;
+      const calmMotion = REDUCED_MOTION();
       for (const po of n ? postsIn(z0, z1, n) : []) {
         const spr = A.posts[po.book];
-        const fig = A.figs[po.book];
         const dz = po.z - camZ;
         items.push({
           dz,
@@ -1795,16 +1857,23 @@ function SnowSled({
             }
             ctx.globalAlpha = fade;
             ctx.drawImage(spr, p.sx - w / 2, p.sy - h * 0.97, w, h);
-            // its maker standing beside it, swaying a little (on the side towards the middle)
-            if (fig) {
-              const fh = h * 0.58;
-              const fw = fh * (fig.width / fig.height);
-              const side = po.x > 0 ? -1 : 1;
-              ctx.save();
-              ctx.translate(p.sx + side * (w * 0.5 + fw * 0.45), p.sy);
-              ctx.rotate(Math.sin(t * 2 + po.n) * 0.05);
-              ctx.drawImage(fig, -fw / 2, -fh, fw, fh);
-              ctx.restore();
+            if (target && target.n === po.n && dz > 0.5) {
+              const beat = calmMotion ? 0.6 : 0.5 + 0.5 * Math.sin(t * 3.2);
+              const mx = p.sx - w / 2 + MEDALLION.x * w;
+              const my = p.sy - h * 0.97 + MEDALLION.y * h;
+              const mr = MEDALLION.r * w;
+              ctx.globalAlpha = fade * (0.35 + 0.45 * beat);
+              ctx.strokeStyle = '#f6dc93';
+              ctx.lineWidth = Math.max(1.2, mr * 0.12);
+              ctx.beginPath();
+              ctx.arc(mx, my, mr * (1.08 + 0.12 * beat), 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.globalAlpha = fade * (0.25 + 0.3 * beat);
+              ctx.lineWidth = Math.max(1, w * 0.03);
+              ctx.beginPath();
+              ctx.ellipse(p.sx, p.sy - h * 0.02, w * (0.55 + 0.08 * beat), w * (0.14 + 0.02 * beat), 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.globalAlpha = fade;
             }
           },
         });

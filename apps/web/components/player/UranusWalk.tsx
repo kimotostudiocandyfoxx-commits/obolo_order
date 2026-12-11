@@ -172,6 +172,47 @@ function trimmed(img: HTMLImageElement | null, max: number, dark: boolean): HTML
 }
 
 /** a booth with its goods in the window (drawn once): the window's soft pastel light, the goods, the glass's shine, the booth over it */
+/**
+ * client 2026-12-11: the maker no longer stands beside the booth (two things side by side — which one do I walk up to?).
+ * Their face sits in the booth's own heart sign on top: one booth, one target.
+ */
+export const HEART_FACE = { x: 0.5, y: 0.095, r: 0.1 } as const;
+function boothWithMaker(booth: HTMLCanvasElement | null, fig: HTMLImageElement | null): HTMLCanvasElement | null {
+  if (!booth || !fig || !fig.naturalWidth) return booth;
+  const W = booth.width;
+  const H = booth.height;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const x = c.getContext('2d')!;
+  x.drawImage(booth, 0, 0);
+  const cx = HEART_FACE.x * W;
+  const cy = HEART_FACE.y * H;
+  const r = HEART_FACE.r * W;
+  const nw = fig.naturalWidth;
+  const nh = fig.naturalHeight;
+  const side = Math.min(nw, nh) * 0.62;
+  x.save();
+  x.beginPath();
+  x.arc(cx, cy, r, 0, Math.PI * 2);
+  x.clip();
+  x.fillStyle = '#fff4fb';
+  x.fillRect(cx - r, cy - r, r * 2, r * 2);
+  x.drawImage(fig, (nw - side) / 2, nh * 0.02, side, side, cx - r, cy - r, r * 2, r * 2);
+  x.restore();
+  x.lineWidth = Math.max(2, r * 0.14);
+  x.strokeStyle = '#f3c76a';
+  x.beginPath();
+  x.arc(cx, cy, r, 0, Math.PI * 2);
+  x.stroke();
+  x.lineWidth = Math.max(1, r * 0.05);
+  x.strokeStyle = 'rgba(255,255,255,.85)';
+  x.beginPath();
+  x.arc(cx, cy, r * 0.88, Math.PI * 1.1, Math.PI * 1.6);
+  x.stroke();
+  return c;
+}
+
 function boothSprite(booth: HTMLImageElement | null, win: FracBox, goods: HTMLImageElement | null, colour: string, H = 380): HTMLCanvasElement | null {
   if (!booth) return null;
   const W = Math.round((H * booth.naturalWidth) / booth.naturalHeight);
@@ -400,7 +441,6 @@ type WalkArt = {
   street: HTMLImageElement | null;
   streetWide: HTMLImageElement | null;
   booths: (HTMLCanvasElement | null)[];
-  figs: (HTMLCanvasElement | null)[];
   lamp: HTMLCanvasElement | null;
   tree: HTMLCanvasElement | null;
   me: HTMLCanvasElement | null;
@@ -452,7 +492,7 @@ export function UranusWalk({
   const [all, setAll] = useState<number | null>(null);
   const wordsRef = useRef<HTMLDivElement | null>(null);
   const boxes = useRef<WalkBoxes>(WALK_BOXES);
-  const art = useRef<WalkArt>({ street: null, streetWide: null, booths: [], figs: [], lamp: null, tree: null, me: null, balloons: new Map(), glow: null, star: null, walkers: [] });
+  const art = useRef<WalkArt>({ street: null, streetWide: null, booths: [], lamp: null, tree: null, me: null, balloons: new Map(), glow: null, star: null, walkers: [] });
   const input = useRef({ down: null as null | { id: number; x: number; at: number }, keys: { up: false, l: false, r: false, upAt: 0 }, tilt: 0 });
   const st = useRef({
     w: newWalker() as Walker,
@@ -519,8 +559,7 @@ export function UranusWalk({
       const A = art.current;
       A.street = street;
       A.streetWide = streetWide;
-      A.booths = digests.map((d, i) => (i % 2 ? boothSprite(boothB, bx.boothB.win, pics[i] ?? null, d.colour) : boothSprite(boothA, bx.boothA.win, pics[i] ?? null, d.colour)));
-      A.figs = figs.map((f) => trimmed(f ?? null, 260, false));
+      A.booths = digests.map((d, i) => boothWithMaker(i % 2 ? boothSprite(boothB, bx.boothB.win, pics[i] ?? null, d.colour) : boothSprite(boothA, bx.boothA.win, pics[i] ?? null, d.colour), figs[i] ?? null));
       A.lamp = shrink(lamp, 420);
       A.tree = shrink(tree, 300);
       A.me = back.img ? trimmed(back.img, 560, isSilhouette(back.b)) : trimmed(fig, 560, false);
@@ -905,7 +944,6 @@ export function UranusWalk({
       }
       for (const b of n ? boothsIn(z0, z1, n) : []) {
         const spr = A.booths[b.goods];
-        const fig = A.figs[b.goods];
         const dz = b.z - camZ;
         const awake = s.visit?.booth.n === b.n;
         items.push({
@@ -927,18 +965,6 @@ export function UranusWalk({
             }
             ctx.globalAlpha = fade;
             ctx.drawImage(scaled(spr, wd * dpr, h * dpr)!, p.sx - wd / 2, p.sy - h, wd, h);
-            // its maker beside it, on the side towards the middle of the street: waving (and hopping) while it is awake
-            if (fig) {
-              const fh = h * 0.62;
-              const fw = fh * (fig.width / fig.height);
-              const side = -b.side;
-              const hop = awake ? Math.abs(Math.sin((now - (s.visit?.at ?? 0)) * 7)) * fh * 0.06 : 0;
-              ctx.save();
-              ctx.translate(p.sx + side * (wd * 0.5 + fw * 0.4), p.sy - hop);
-              ctx.rotate(awake ? Math.sin(now * 8) * 0.1 : Math.sin(t * 1.6 + b.n) * 0.035);
-              ctx.drawImage(scaled(fig, fw * dpr, fh * dpr)!, -fw / 2, -fh, fw, fh);
-              ctx.restore();
-            }
           },
         });
       }
