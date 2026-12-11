@@ -66,7 +66,7 @@ const DAY = (p: {
   { image: 's/sig-window', name: '錬成陣' },
   { image: 's/book', name: 'できた', clip: { who: 'バティ', text: 'できたー！' } },
   { image: p.fly, name: '飛ばす', clip: { who: 'OBOLON', text: '、、、無事に' } },
-  { image: 's/moon-night', name: '夜' },
+  { image: 's/moon-night-new', name: '夜' },
   { image: 's/d2-moon-bed-sleep', name: 'お布団', clip: { who: 'うんちピンポンくん', text: 'ピンポ' } },
   { image: 's/d1-wait-moon', name: '24時間スキップ' },
 ];
@@ -169,7 +169,7 @@ export const DAY8_FAST: Step[] = [
 
   // M-FAST-S003 10日目の夜／星は、ぜんぶ／地球の神殿へ（天王星の夜で、急にふつうの速さに戻る）
   { t: 'scene', id: 'M-FAST-S003' },
-  { t: 'still', image: 's/moon-night' },
+  { t: 'still', image: 's/moon-night-new' },
   { t: 'bgm', track: 'moon' },
   // 〔テロップ：10日目の夜〕 is not shown: members see no day numbers (client 2026-11-28, the player passes day titles by)
   { t: 'still', image: 's/moon-hall', fade: 0.8 },
@@ -194,17 +194,17 @@ export const DAY8_FAST: Step[] = [
   say('KIMORIN', 'あ、壁、ありました。'),
   // M-R476: KIMORINと{name}が、柱のあいだの平らな大理石の壁の前へ → 光を壁へ向ける。壁に、光のスクリーン
   { t: 'sprite', image: null },
-  { t: 'still', image: 's/moon-wall-light-2', fade: 0.8 },
+  { t: 'still', image: 's/moon-wall-new', fade: 0.8 },
   { t: 'sprite', image: 'kimorin-sun' },
   say('KIMORIN', 'なるほど。こういう感じですか？'),
   // M-R477: 壁に映った四角い光のスクリーンの中に、MONBAN（映画のように平らな映像。部屋に立つホログラムではない）
   { t: 'sprite', image: null },
   { t: 'se', sound: 'blip' },
-  { t: 'still', image: 's/moon-monban-screen-1', fade: 0.6 },
+  { t: 'still', image: 's/moon-wall-monban', fade: 0.6 },
   say('MONBAN', '……久しぶりだな…。'),
   say('MONBAN', '……地球の神殿に…帰ってこい…。'),
   // 〔映像が、ふっと消える〕
-  { t: 'still', image: 's/moon-wall-light-2', fade: 0.5 },
+  { t: 'still', image: 's/moon-wall-new', fade: 0.5 },
   { t: 'sprite', image: 'kimorin-sun' },
   say('KIMORIN', '……MONBANさんに会うのも、久しぶりですね。'),
   say('KIMORIN', 'ソング魔法でも唱えて、音楽を、プレゼントしてあげますか。'),

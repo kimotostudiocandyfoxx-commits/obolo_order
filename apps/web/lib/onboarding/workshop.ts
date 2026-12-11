@@ -63,7 +63,7 @@ export function moonNight(): Step[] {
     { t: 'cam', move: 'out' },
     { t: 'bgm', track: 'night' },
     { t: 'caption', text: 'その夜' },
-    { t: 'still', image: 's/moon-night', fade: 0.8 },
+    { t: 'still', image: 's/moon-night-new', fade: 0.8 },
     { t: 'sprite', image: ['kimorin-sun', '@bati'] },
     { t: 'wait', s: 1.6 },
     { t: 'sprite', image: null },

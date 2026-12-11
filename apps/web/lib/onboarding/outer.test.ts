@@ -262,7 +262,7 @@ describe('days 8–10: the planet first, then the Moon workshop (M-R349)', () =>
       expect(steps.some((s) => (s as { t: string }).t === 'clock')).toBe(false);
       const send = steps.find((s) => s.t === 'choice' && s.key.startsWith('f_send_scope_'));
       expect(send?.t === 'choice' && send.options.map((o) => o.label)[1]).toBe('ダチに飛ばす');
-      expect(steps.some((s) => s.t === 'still' && s.image === 's/moon-night')).toBe(true);
+      expect(steps.some((s) => s.t === 'still' && s.image === 's/moon-night-new')).toBe(true);
     });
   it('Pluto: one of the sky’s lights is read before the library (the sample), on both versions', () => {
     for (const d of [DAY8_BEFORE, DAY8_BEFORE_MR403]) {

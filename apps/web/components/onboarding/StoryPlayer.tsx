@@ -1818,7 +1818,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   // the lines are said on a planet's home (its stage set behind the row)
   const onHomeStage = !!homeStageAt(steps, i);
   const speakerBack = !ownStage && speakerPlate;
-  const sharpBack = !!plate || cutNow || speakerBack || still === 's/moon-monban-screen-1' || (!!still && !!STILL_CLEAN[still] && !ownStage);
+  const sharpBack = !!plate || cutNow || speakerBack || still === 's/moon-wall-monban' || (!!still && !!STILL_CLEAN[still] && !ownStage);
   const ambientPlanet = !ownStage && !homeNow && !chatRoom ? planetOf(sceneNow, still) : null;
   const lineMode = linesOf(sceneNow, stage, subsFlag);
   /** the 'bowl' step's making, drawn at the water bowl (BowlKororin) or in {bati}'s chat (StoryBatiChat, M-R395) */

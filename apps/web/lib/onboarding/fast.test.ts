@@ -37,9 +37,9 @@ describe('M-R460 / M-R461: the fast-forward day (M-FAST)', () => {
     expect(labels).toEqual(['Bluenaをつける', 'ロケットで地球に帰る']);
     expect(night.find((s) => s.t === 'cast')).toMatchObject({ magic: 'song', fizzle: true });
     const stills = night.flatMap((s) => (s.t === 'still' ? [s.image] : []));
-    expect(stills).toEqual(expect.arrayContaining(['s/moon-bluena-light-1', 's/moon-wall-light-2', 's/moon-monban-screen-1']));
+    expect(stills).toEqual(expect.arrayContaining(['s/moon-bluena-light-1', 's/moon-wall-new', 's/moon-wall-monban']));
     // MONBAN speaks only from the screen (M-R477): right after it is up
-    const screen = night.findIndex((s) => s.t === 'still' && s.image === 's/moon-monban-screen-1');
+    const screen = night.findIndex((s) => s.t === 'still' && s.image === 's/moon-wall-monban');
     expect(says(night.slice(screen, screen + 3))).toEqual(['MONBAN「……久しぶりだな…。」', 'MONBAN「……地球の神殿に…帰ってこい…。」']);
   });
   it('every picture is there', () => {

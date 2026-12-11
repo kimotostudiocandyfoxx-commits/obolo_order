@@ -427,7 +427,7 @@ export const D6_NIGHT: Step[] = [
   { t: 'notice', text: D6_ORDER_NOTE },
   { t: 'set', key: ORDER_TALK_HEARD, value: 'true' },
   { t: 'sprite', image: null },
-  { t: 'still', image: 's/moon-night', fade: 0.8 }, // 月の神殿のベッドで、KIMORIN⭐︎とうんちピンポンくんが、寝息を立てている
+  { t: 'still', image: 's/moon-night-new', fade: 0.8 }, // 月の神殿のベッドで、KIMORIN⭐︎とうんちピンポンくんが、寝息を立てている
   { t: 'sprite', image: ['kimorin-sun', '@bati'] },
   { t: 'wait', s: 1.6 },
   { t: 'sprite', image: null },
