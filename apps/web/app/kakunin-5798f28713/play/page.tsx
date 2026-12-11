@@ -19,6 +19,7 @@ import { ReviewBar } from '@/components/review/ReviewBar';
 import { joinFlags } from '@/lib/onboarding/joinFlags';
 import { kimorinStarOf } from '@/lib/story/kimorinStar';
 import { AFTER_DAYS } from '@/lib/onboarding/after';
+import { FIRST_VISITS, type FirstVisitPlanet } from '@/lib/onboarding/firstVisit';
 
 /**
  * /kakunin-5798f28713/play?day=N[&at=<step type>][&gate=1: the seal E-0 every time] — plays one day's story from the start (or from its first
@@ -43,7 +44,10 @@ function PreviewPlay() {
   const q = useSearchParams();
   // day=m1|m2|m3: the days after joining of the eight-day journey of before (played with the Sun day's names, Bati and works)
   const afterN = Number(/^m([1-3])$/.exec(q.get('day') ?? '')?.[1] ?? 0);
-  const day = afterN ? JOURNEY_PAYMENT : Number(q.get('day'));
+  // day=fv-pluto|fv-neptune|fv-uranus: an Obolo Order's first visit to that planet (lib/onboarding/firstVisit.ts), played on
+  // its own for the check (the real app plays it once, over the planet's home)
+  const firstVisit = (/^fv-(pluto|neptune|uranus)$/.exec(q.get('day') ?? '')?.[1] ?? null) as FirstVisitPlanet | null;
+  const day = afterN || firstVisit ? JOURNEY_PAYMENT : Number(q.get('day'));
   const at = q.get('at');
   const [ended, setEnded] = useState(false);
   const [neo, setNeo] = useState<string | undefined>(undefined);
@@ -125,13 +129,13 @@ function PreviewPlay() {
     );
   }
 
-  const story = afterN ? { steps: AFTER_DAYS[afterN - 1], skipLabel: DEFAULT_SKIP_LABEL } : (STORIES[day] ?? PREVIEW_ONLY[day]);
+  const story = firstVisit ? { steps: FIRST_VISITS[firstVisit], skipLabel: DEFAULT_SKIP_LABEL } : afterN ? { steps: AFTER_DAYS[afterN - 1], skipLabel: DEFAULT_SKIP_LABEL } : (STORIES[day] ?? PREVIEW_ONLY[day]);
   if (!story) return <Ended text="その日のストーリーはまだありません" />;
   // thru=N: played straight through, each day handing over to the next up to day N (the client's check from the start to Saturn)
   const thru = Number(q.get('thru') ?? 0);
   // every day that has a next one ends on the countdown (client 2026-10-29: also from day 2 to day 3); thru=N stops at day N
   const upTo = thru || 99;
-  const nextDay = !afterN && upTo > day && STORIES[day + 1] ? `/kakunin-5798f28713/play?day=${day + 1}${thru ? `&thru=${thru}` : ''}` : null;
+  const nextDay = !afterN && !firstVisit && upTo > day && STORIES[day + 1] ? `/kakunin-5798f28713/play?day=${day + 1}${thru ? `&thru=${thru}` : ''}` : null;
   if (ended && nextDay)
     return (
       <>
@@ -149,6 +153,7 @@ function PreviewPlay() {
         />
       </>
     );
+  if (ended && firstVisit) return <Ended text="はじめての訪問 おわり" again={`/kakunin-5798f28713/play?day=fv-${firstVisit}`} />;
   if (ended && afterN)
     return (
       <Ended
