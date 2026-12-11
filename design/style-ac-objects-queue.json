@@ -1,0 +1,421 @@
+{
+ "note": "依頼主 2026-12-11：AC のホームに、すわる物・乗り物・自分の場所を魔法のように浮かべて戻す（機能は今のまま）。今の切り抜きを AC 画風に描き直し。透明背景。",
+ "dir": "../../../design/style-ac/objects",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 200,
+ "expectYen": 7,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "saturn-seat",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/saturn-seat.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a round curved pastel lilac DJ sofa ring with heart cushions and a small record turntable table in the middle. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "saturn-ride",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/saturn-ride.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a small pastel record kart (a toy car whose wheels are vinyl records, a heart on the front, one seat). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "saturn-mine",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/saturn-mine.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a pastel rainbow jukebox with records inside. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "jupiter-seat",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/jupiter-seat.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a forest throne grown from a living tree trunk with red velvet seat, moss, glowing mushrooms and fairy lights. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "jupiter-ride",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/jupiter-ride.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a small leafy wooden propeller biplane covered in leaves and vines. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "jupiter-mine",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/jupiter-mine.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: an atelier arch of vines and leaves with a wooden easel and a blank canvas and a stool. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "mercury-seat",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/mercury-seat.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a striped beach deck chair with a lantern on a small round wooden dock floating on sparkling water. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "mercury-ride",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/mercury-ride.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a small wooden sailboat with a glowing lantern and a pale sail. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "mercury-mine",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/mercury-mine.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a tiny island with a palm tree and a cosy hut, ringed by sparkling sea water. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "mars-seat",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/mars-seat.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a double velvet theater seat in deep red with a glowing pink trim and a popcorn box. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "mars-ride",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/mars-ride.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a glossy magenta flying saucer UFO with glowing pink lights. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "mars-mine",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/mars-mine.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a small round red ticket booth theater kiosk with a marquee and velvet curtain. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "venus-seat",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/venus-seat.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a soft peach shell-back armchair with a small side table and a vintage radio. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "venus-ride",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/venus-ride.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a cloud surfboard: a pale pink-gold surfboard riding a little cloud. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "venus-mine",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/venus-mine.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a small brass radio station dome with an antenna sitting on a fluffy cloud. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "uranus-seat",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/uranus-seat.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a pink heart-back runway chair with gold legs, flowers and a small camera. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "uranus-ride",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/uranus-ride.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a big bunch of pastel heart and star balloons tied to a small gift box. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "uranus-mine",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/uranus-mine.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a pastel candy-striped market cart shop with a heart sign and little goods. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "pluto-seat",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/pluto-seat.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a deep blue wingback armchair by a small stone fireplace with a lamp and books on a round rug. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "pluto-ride",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/pluto-ride.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: an old wooden snow sled with a red blanket and a small lantern. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "pluto-mine",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/pluto-mine.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a tall dark gothic library door framed by bookshelves, warm light inside. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "neptune-seat",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/neptune-seat.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a giant iridescent seashell chair with pearls and coral. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "neptune-ride",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/neptune-ride.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a small round yellow submarine with a periscope and porthole. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  },
+  {
+   "id": "neptune-mine",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "apps/web/public/planets/home-objects/neptune-mine.webp"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings or any person. The THIRD reference picture is the OBJECT DESIGN to keep: the same object, shape, colours and motifs, so it is clearly the same thing; only re-render it in this painting style and make it feel magical. The object: a deep-sea arcade game cabinet glowing blue with a jellyfish on top. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render and not glossy 3D, simplified bold shapes, rich painterly colour). Seen from slightly below and a three-quarter angle, the whole object visible and centred with a little space around it. Make it mystical: a soft magical glow around its edges, a gentle golden rim light from behind, and a few tiny motes of light drifting near it, as if it floats in a dream. Single isolated object on a fully transparent background, no ground, no floor, no shadow on a floor, no scenery. Empty: no people, no characters, no creatures, no animals."
+  }
+ ]
+}
