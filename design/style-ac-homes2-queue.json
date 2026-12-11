@@ -1,0 +1,45 @@
+{
+ "note": "依頼主 2026-12-11：全惑星のホームを AC 画風で作り直し（見上げる・神秘的・奥行きの段つき・惑星ごとの D の置き場所入り）。月は B（水晶）。人は入れない（合成は後で）。 追加：天王星の大きな気球を少し下へ（上の UI に隠れないように）。",
+ "dir": "../../../design/style-ac/homes",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 30,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "stage/uranus-c",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Uranus, a world of shops and goods. A charming pastel SHOP building with a striped pink awning, round windows glowing warmly and shelves of goods inside, on a soft green meadow hill in the middle distance, wildflowers and lavender around. Many small hot-air BALLOONS with baskets float in the pale mint-turquoise sky carrying packages. ONE large hot-air balloon floats prominently on the LEFT side of the sky, LOW in the sky: its envelope centre is at about 38% of the picture height from the top (NOT near the top edge; the top 20% of the sky stays open). Its envelope has a big EMPTY round emblem panel facing the viewer, softly glowing (a portrait will be printed there later; keep it plain). A ringed ice-blue Uranus tilted in the sky. Foreground: a wide flat cobbled path and grass. Colours: mint, pale turquoise, pink, cream and soft gold. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  },
+  {
+   "id": "stage/uranus-d",
+   "refs": [
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/patterns/stage/jupiter-forest-c.jpg"
+   ],
+   "prompt": "The reference pictures show only the PAINTING STYLE, quality and world of this app: match their brushwork and cinematic quality, but do not copy their exact place or colours, and do not copy any person (there must be NO people). Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible brush strokes and canvas texture, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic LOW camera near the ground looking UP, volumetric light shafts and floating sparkles, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Sacred, dreamy, mysterious, magical. A tall portrait scene: the home of a member on Uranus, a world of shops and goods. A charming pastel SHOP building with a striped pink awning, round windows glowing warmly and shelves of goods inside, on a soft green meadow hill in the middle distance, wildflowers and lavender around. Many small hot-air BALLOONS with baskets float in the pale mint-turquoise sky carrying packages. ONE large hot-air balloon floats prominently on the LEFT side of the sky, LOW in the sky: its envelope centre is at about 38% of the picture height from the top (NOT near the top edge; the top 20% of the sky stays open). Its envelope has a big EMPTY round emblem panel facing the viewer, softly glowing (a portrait will be printed there later; keep it plain). A ringed ice-blue Uranus tilted in the sky. Foreground: a wide flat cobbled path and grass. Colours: mint, pale turquoise, pink, cream and soft gold. The scene is designed with clear DEPTH PLANES for placing characters later: (1) a broad, fairly flat foreground floor across the bottom edge, close to the camera, softly lit so figures standing there read clearly; (2) a mid-ground terrace or path; (3) a far-ground stair, bridge or ledge small in the distance; (4) a big open sky in the upper half where figures could fly. Keep the very bottom 20% of the picture calm and simple (a quiet floor surface, no busy objects) because buttons sit there. All these places are EMPTY. No people, no figures, no statues of people, no creatures, no animals, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ]
+  }
+ ]
+}
