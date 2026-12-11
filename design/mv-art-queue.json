@@ -75147,10 +75147,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: add the ominous swirling purple-and-blue cosmic smoke spreading across the front of the classroom above the chalkboard, glowing faintly, like in the second reference image (the storyboard). Nothing else changes. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/p1-05-r05-backwide",
-    "mikiemv/ac/raw/p1-04-follow"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/p1-05-r05-backwide",
     "mikiemv/ac/raw/p1-04-follow"
