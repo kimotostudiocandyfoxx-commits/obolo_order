@@ -1,4 +1,4 @@
-import { MEDIA_CONSENT_VERSION, mediaAllowed } from '@obolo/shared';
+import { MEDIA_CONSENT_VERSION, mediaAllowed, voiceCloneAllowed } from '@obolo/shared';
 import type { users } from '../db/schema';
 
 type User = typeof users.$inferSelect;
@@ -19,3 +19,12 @@ export function canUseMedia(u: Pick<User, 'consentVersion' | 'consentAt' | 'guar
   return mediaAllowed({ birthYear, consent: hasMediaConsent(u), guardian, media: json['consent.media'] !== '0' }, now);
 }
 
+
+/** client 2026-12-11 (半月編 decision 5): the voice seed and its clone — 15 and over on their own consent, 13〜14 with the guardian's */
+export function canCloneVoice(u: Pick<User, 'consentVersion' | 'consentAt' | 'guardianConsentVersion' | 'guardianConsentAt' | 'onboardingJson'> | null | undefined, now = new Date()): boolean {
+  if (!u) return false;
+  const json = (u.onboardingJson ?? {}) as Record<string, string>;
+  const birthYear = Number(json.birthYear) || null;
+  const guardian = !!u.guardianConsentAt && u.guardianConsentVersion === MEDIA_CONSENT_VERSION;
+  return voiceCloneAllowed({ birthYear, consent: hasMediaConsent(u), guardian, media: json['consent.media'] !== '0' }, now);
+}

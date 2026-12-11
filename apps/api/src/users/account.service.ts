@@ -122,6 +122,10 @@ export function scrubbedUser(userId: string, now: Date) {
     batiImageUrl: null,
     batiName: null,
     batisJson: null,
+    // 半月編 (client 2026-12-11): the rank and the 中級 steps go too
+    rank: null,
+    halfStep: 0,
+    halfNextAt: null,
     batiId: null,
     markNamesJson: null,
     onboardingJson: {},
@@ -143,6 +147,8 @@ export type AccountExport = {
   groups: unknown[];
   batiRooms: unknown[];
   batiTalks: unknown[];
+  /** 半月編 (client 2026-12-11): the rank, the 中級 steps, {bati2}'s egg (its look and name are in profile.batisJson; the voice seeds are in files) */
+  halfMoon: unknown;
 };
 
 const EXPORT_ROWS = 5000;
@@ -195,6 +201,7 @@ export class AccountService {
       groups,
       batiRooms: rooms,
       batiTalks: talks,
+      halfMoon: { rank: u.rank ?? (u.orderedAt ? 'new' : null), step: u.halfStep, nextAt: u.halfNextAt, half: onboarding.half ?? null },
     };
   }
 

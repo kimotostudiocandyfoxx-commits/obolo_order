@@ -76,6 +76,15 @@ export const users = pgTable(
     suspendedAt: timestamp('suspended_at', { withTimezone: true }),
     /** Day 9: when the visitor paid for the Eclipse (became ORDER). Null = not paid yet. */
     orderedAt: timestamp('ordered_at', { withTimezone: true }),
+    /**
+     * 半月編 (story P06, client 2026-12-11; shared/halfMoon.ts): the rank earned past 新月 ('half' after the eight 中級
+     * magics, 'full' later). Null = 新月 for a member (orderedAt set), no rank before joining.
+     */
+    rank: text('rank'),
+    /** 半月編: the 中級 magics learned, 0–8, in HALF_MAGICS order */
+    halfStep: integer('half_step').notNull().default(0),
+    /** 半月編: when the next 中級 magic opens (learned + 88 minutes, the server's clock); null = nothing waits */
+    halfNextAt: timestamp('half_next_at', { withTimezone: true }),
     stripeCustomerId: text('stripe_customer_id'),
     stripeSubscriptionId: text('stripe_subscription_id'),
     /** P-BILL-4: cancelled in the Customer Portal — the subscription ends at current_period_end (customer.subscription.updated) */

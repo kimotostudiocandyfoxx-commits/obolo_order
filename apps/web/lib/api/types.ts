@@ -1,6 +1,9 @@
 import type { TalkReaction, TalkReactionKind, WorkScope } from '@obolo/shared';
 import type { CreateGroupBody, DachiGroupView, UpdateGroupBody } from '@obolo/shared';
 import type { BatiAssistBody, BatiAssistResponse } from '@obolo/shared';
+import type { HalfState } from '@obolo/shared';
+/** GET /me/half: the state plus {bati2}'s egg */
+export type HalfView = HalfState & { egg: 'winter' | 'summer' | null };
 import type { LinkPreview } from '@obolo/shared';
 import type { VoiceFixAiBody, VoiceFixAiResult, VoiceFixPair } from '@obolo/shared';
 import type { PayCheckout, PayCheckoutBody, PaymentView, PayOptions } from '@obolo/shared';
@@ -150,6 +153,14 @@ export interface Api {
   registerVoice(body: RegisterVoiceBody): Promise<Me>;
   /** M-R456 (D04-S004 声のたね): one read card, kept (first trip: recorded only) */
   voiceSeed(body: import('@obolo/shared').VoiceSeedBody): Promise<{ id: string; url: string; card: number }>;
+  /** 半月編 (story P06, shared/halfMoon.ts): the rank, the 中級 step and the 88-minute clock (server time) */
+  half(): Promise<HalfView>;
+  halfBorn(body: import('@obolo/shared').HalfBornBody): Promise<HalfView>;
+  /** a 中級 magic learned (1 = voice … 8 = craft) — the server checks the order and the wait */
+  halfLearned(n: number): Promise<HalfView>;
+  halfResume(scene: import('@obolo/shared').HalfScene | null): Promise<HalfView>;
+  /** the review page: the wait over now (testers only) */
+  halfSkipWait(): Promise<HalfView>;
   /** M-R246: the day-2 recording (the takes, appended) → the member's own voice model (queued; M-R342: not {bati}'s voice, no pitch change) */
   batiVoice(body: import('@obolo/shared').BatiVoiceBody): Promise<Me>;
   /** 〔声を消す〕: the recording and the voice model deleted; {bati} speaks in the default voice */

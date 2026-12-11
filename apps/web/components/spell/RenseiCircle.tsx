@@ -65,9 +65,16 @@ function pattern(seed: number) {
   return { star: hex ?? star.join(' '), runes, inner: R * 0.42 };
 }
 
-export function RenseiCircle({ onDone, onCancel, fizzle, seed: seedIn, auto = false }: { onDone: (r: RenseiResult) => void; onCancel?: () => void; fizzle?: boolean; seed?: number; /** M-R497 (D07V-S003): it draws itself (no finger, no 〔やめる〕) — the radio's 録音停止 */ auto?: boolean }) {
+/**
+ * 半月編 (story P06 note 8, client 2026-12-11): `tone='silver'` — the 中級 circle's lines shine silver (never the rare gold).
+ * `note`: the small words under the circle — 「使うマナ N」 after joining, or 「お試し（マナは使いません）」 for the tutorial's
+ * 中級 (note 6, M-R498; shared HALF_TRIAL_LABEL). The first trip shows no mana words (M-R455): leave it out there.
+ */
+export type RenseiTone = 'gold' | 'silver';
+export function RenseiCircle({ onDone, onCancel, fizzle, seed: seedIn, tone = 'gold', note, auto = false }: { onDone: (r: RenseiResult) => void; onCancel?: () => void; fizzle?: boolean; seed?: number; tone?: RenseiTone; note?: string | null; /** M-R497 (D07V-S003): it draws itself (no finger, no 〔やめる〕) — the radio's 録音停止 */ auto?: boolean }) {
   const [seed] = useState(() => seedIn ?? Math.floor(Math.random() * 100000));
-  const gold = useMemo(() => !fizzle && (seed % 1000) / 1000 < GOLD_ODDS, [seed, fizzle]);
+  const silver = tone === 'silver';
+  const gold = useMemo(() => !fizzle && !silver && (seed % 1000) / 1000 < GOLD_ODDS, [seed, fizzle, silver]);
   const p = useMemo(() => pattern(seed), [seed]);
   const [stroke, setStroke] = useState<{ x: number; y: number }[]>([]);
   const [phase, setPhase] = useState<'draw' | 'assist' | 'lit' | 'fizzle' | 'done'>('draw');
@@ -148,12 +155,12 @@ export function RenseiCircle({ onDone, onCancel, fizzle, seed: seedIn, auto = fa
 
   const path = stroke.map((q, k) => `${k ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join(' ');
   const lit = phase === 'lit' || phase === 'fizzle' || phase === 'done';
-  const metal = gold ? 'url(#rc-gold-rich)' : 'url(#rc-gold)';
+  const metal = silver ? 'url(#rc-silver)' : gold ? 'url(#rc-gold-rich)' : 'url(#rc-gold)';
   const ring = 2 * Math.PI * R;
   const hint = phase === 'draw' ? (misses === 0 ? '指で、まるを描いて！' : 'もう一回！ぐるっと一周！') : phase === 'assist' ? '錬成陣が、ひとりでに……' : null;
 
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-[radial-gradient(ellipse_at_center,rgba(10,14,48,.35),rgba(2,4,18,.72))]" data-testid="rensei" data-phase={phase} data-gold={gold || undefined}>
+    <div className="fixed inset-0 z-[60] grid place-items-center bg-[radial-gradient(ellipse_at_center,rgba(10,14,48,.35),rgba(2,4,18,.72))]" data-testid="rensei" data-phase={phase} data-gold={gold || undefined} data-tone={tone}>
       <style>{CSS}</style>
       <div className="relative w-[min(86vw,360px)]">
         <svg
@@ -180,8 +187,14 @@ export function RenseiCircle({ onDone, onCancel, fizzle, seed: seedIn, auto = fa
               <stop offset=".6" stopColor="#fff2c4" />
               <stop offset="1" stopColor="#e0a22a" />
             </linearGradient>
+            <linearGradient id="rc-silver" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset=".35" stopColor="#d6dceb" />
+              <stop offset=".7" stopColor="#8e97ad" />
+              <stop offset="1" stopColor="#eef2fb" />
+            </linearGradient>
             <radialGradient id="rc-core" cx=".5" cy=".5" r=".5">
-              <stop offset="0" stopColor={gold ? 'rgba(255,220,130,.55)' : 'rgba(150,190,255,.38)'} />
+              <stop offset="0" stopColor={gold ? 'rgba(255,220,130,.55)' : silver ? 'rgba(210,222,255,.45)' : 'rgba(150,190,255,.38)'} />
               <stop offset="1" stopColor="rgba(0,0,0,0)" />
             </radialGradient>
             <filter id="rc-glow" x="-30%" y="-30%" width="160%" height="160%">
@@ -220,6 +233,11 @@ export function RenseiCircle({ onDone, onCancel, fizzle, seed: seedIn, auto = fa
           </p>
         )}
       </div>
+      {note && (
+        <p className="pointer-events-none absolute inset-x-0 top-[calc(50%+min(43vw,180px)+44px)] text-center text-[11px] tracking-[.1em] text-white/60 [text-shadow:0_1px_3px_#000]" data-testid="rensei-note">
+          {note}
+        </p>
+      )}
       {phase === 'draw' && (
         <div className="absolute inset-x-0 bottom-[calc(28px+env(safe-area-inset-bottom))] flex flex-col items-center gap-2">
           <button type="button" onClick={assist} className="rounded-full px-3 py-1 text-[12px] tracking-[.08em] text-white/55 underline decoration-white/25 underline-offset-4" data-testid="rensei-assist">

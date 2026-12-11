@@ -21,6 +21,7 @@ import { GOODS_VARIANTS } from './goods';
 import { WP2_VARIANTS } from './wp2Variants';
 import { STORY_D07_VARIANTS } from './storyD07Variants';
 import { MR497_VARIANTS } from './mr497Variants';
+import { HALF_VARIANTS } from './halfVariants';
 
 export type BatiVariantSet = Record<Exclude<BatiOrdinaryPersonality, 'genki'>, string>;
 
@@ -47,6 +48,8 @@ export const BATI_VARIANTS: Record<string, BatiVariantSet> = {
   ...STORY_D07_VARIANTS,
   // M-R497 (client 2026-12-11): the first kororin about {food}, the four-button radio (mr497Variants.ts)
   ...MR497_VARIANTS,
+  // 半月編 (story P06, client 2026-12-11): {bati}'s lines at {bati2}'s birth and at ハーフムーン (halfVariants.ts)
+  ...HALF_VARIANTS,
   // client 2026-12-02: the hatch greeting is 「おはよー！」 (was 「……やぁ！」 / やっほー)
   "……おはよー！": {
     teinei: "……おはようございマス！",

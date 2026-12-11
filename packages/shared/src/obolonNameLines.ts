@@ -55,6 +55,9 @@ export const OBOLON_NAME_LINES: readonly ObolonNameLine[] = [
   yes('、、、{name}は、どうする。', '、、、どうする。'), // M-R472–M-R491: the Earth temple, by the celestial globe
   // the invitation (SYS-S004)
   no('、、、{name}のマナジェムも、、、誰かが、贈ったものだ。'), // 「マナジェムも、、、」: whose gem is lost
+  // 半月編 (P06 HALF-S001, client 2026-12-11; H0 lists them, H1 plays them)
+  yes('、、、{name}。、、、Obolo Orderに、なったな。', '、、、Obolo Orderに、なったな。'),
+  no('、、、今の{name}は、新月だ。'), // 「今のは、新月だ」 loses whom
 ];
 
 /**

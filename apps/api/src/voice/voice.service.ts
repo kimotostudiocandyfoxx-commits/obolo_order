@@ -12,7 +12,7 @@ import { users, wallets } from '../db/schema';
 import { MediaService } from '../media/media.service';
 import { toMe } from '../users/users.service';
 import { loudness, toMp3 } from './audio';
-import { canUseMedia } from './media-consent';
+import { canCloneVoice, canUseMedia } from './media-consent';
 import { activeBati } from '../look/batis';
 import { createVoiceModel, deleteVoiceModel, textToSpeech, type TtsOptions } from './fish.client';
 import { batiVoiceId } from './voice-models';
@@ -117,7 +117,8 @@ export class VoiceService {
     if (raw.length < 3_000) throw apiError(HttpStatus.BAD_REQUEST, 'VOICE_TOO_SHORT', 'The recording is too short');
     const [u] = await this.db.write.select().from(users).where(eq(users.id, userId));
     if (!u) throw apiError(HttpStatus.UNAUTHORIZED, 'UNAUTHENTICATED', 'User not found');
-    if (!canUseMedia(u)) throw apiError(HttpStatus.FORBIDDEN, 'CONSENT_REQUIRED', 'The voice cannot be used for this account');
+    // client 2026-12-11 (半月編 decision 5): 15 and over on their own consent, 13〜14 with the guardian's
+    if (!canCloneVoice(u)) throw apiError(HttpStatus.FORBIDDEN, 'CONSENT_REQUIRED', 'The voice cannot be used for this account');
     let mp3: Buffer;
     try {
       mp3 = await toMp3(raw);
@@ -139,7 +140,7 @@ export class VoiceService {
     if (!key) throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'VOICE_OFF', 'The voice clone service is not connected yet');
     const [u] = await this.db.write.select().from(users).where(eq(users.id, userId));
     if (!u) throw apiError(HttpStatus.UNAUTHORIZED, 'UNAUTHENTICATED', 'User not found');
-    if (!canUseMedia(u)) throw apiError(HttpStatus.FORBIDDEN, 'CONSENT_REQUIRED', 'The voice cannot be used for this account');
+    if (!canCloneVoice(u)) throw apiError(HttpStatus.FORBIDDEN, 'CONSENT_REQUIRED', 'The voice cannot be used for this account');
     const form = new FormData();
     // the whole id in the name, so deleting the account finds exactly this member's voice (elevenlabs.ts)
     form.append('name', seedVoiceName(userId));
