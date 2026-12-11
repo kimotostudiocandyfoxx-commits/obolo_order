@@ -1,0 +1,408 @@
+{
+  "note": "依頼主 2026-12-11：ミニが普通のゲームっぽくなった件。並べ方のパターン A〜E を月の神殿と木星の森で比べる。A=正しいプロンプトの3頭身、B=4〜4.5頭身、C=等身大の合成（生成なし）、D=世界の中の肖像（ステンドグラス・旗・額）、E=人物ごと描いた一枚絵。人は全部架空。",
+  "dir": "../../../design/style-ac/patterns",
+  "png": false,
+  "always": "No text, no labels, no letters, no numbers, no logos.",
+  "quality": "medium",
+  "maxYen": 400,
+  "expectYen": 9,
+  "redo": [],
+  "ledger": "design/style-ac/costs.md",
+  "items": [
+    {
+      "id": "stage/moon-temple",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "prompt": "The reference pictures show the painting style AND the world of this app: keep that same brushwork, colour handling and mystical mood. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture everywhere, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). A tall portrait scene: inside a vast open-air white marble and gold temple on the Moon, seen from a LOW camera near the floor looking UP: towering marble columns and high arches rise to the top of the frame with strong upward perspective, the huge blue Earth and a deep starry sky seen above through the open arches, soft beams of light falling in. The lower third is a wide polished deep-blue stone floor with a golden star-compass inlay, open and EMPTY (space where small figures can stand later), a few low steps toward a glowing shrine in the middle distance. Calm, sacred, mysterious, magical. No people, no figures, no statues of people, no animals."
+    },
+    {
+      "id": "stage/jupiter-forest",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/refs/style-ref-1.jpg"
+      ],
+      "prompt": "The reference pictures show the painting style AND the world of this app: keep that same brushwork, colour handling and mystical mood. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture everywhere, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). A tall portrait scene: a mystical home clearing in an ancient giant forest on a moon of Jupiter, seen from a LOW camera near the ground looking UP: colossal tree trunks rise to the top of the frame with strong upward perspective, huge banded Jupiter fills part of the sky between the canopies, floating rock islands with thin waterfalls, god rays, drifting glowing spores and fireflies, softly glowing blue and amber mushrooms and lanterns hanging from roots. The lower third is a soft mossy clearing with a few flat stones and roots, open and EMPTY (space where small figures can stand later). Sacred, dreamy, mysterious, magical. No people, no figures, no animals, no houses."
+    },
+    {
+      "id": "a/p1-oracle",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p1-teen-girl__oracle.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a flowing pure WHITE priestly robe with gold trim and a thin golden circlet (main colours: white and gold), one palm extended with a soft glowing light, a few petals drifting. Proportions: a small stylised figure about 3 heads tall (larger head, short body), but keep the SAME age, face, seriousness and dignity as the person in the third picture: NOT cute, NOT kawaii, NOT younger, no oversized sparkly eyes, no toy-like look. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character, only the proportions change. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "a/p2-street",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p2-teen-boy__street.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing an oversized vivid RED hooded sweatshirt (main colour: strong red), dark charcoal trousers and dark boots, hands in the front pocket, a confident relaxed stance. Proportions: a small stylised figure about 3 heads tall (larger head, short body), but keep the SAME age, face, seriousness and dignity as the person in the third picture: NOT cute, NOT kawaii, NOT younger, no oversized sparkly eyes, no toy-like look. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character, only the proportions change. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "a/p3-navigator",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p3-woman-20s__navigator.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a long NAVY BLUE coat embroidered with SILVER constellations, silver buttons, a silver astrolabe on the belt and a rolled star chart (main colours: navy and silver). Proportions: a small stylised figure about 3 heads tall (larger head, short body), but keep the SAME age, face, seriousness and dignity as the person in the third picture: NOT cute, NOT kawaii, NOT younger, no oversized sparkly eyes, no toy-like look. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character, only the proportions change. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "a/p4-battlemage",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p4-man-20s__battlemage.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing dark layered BLACK and OXBLOOD leather armour with bracers and a long tattered oxblood-red cape (main colours: black and dark oxblood red), one hand holding a crackling ELECTRIC BLUE lightning orb. Proportions: a small stylised figure about 3 heads tall (larger head, short body), but keep the SAME age, face, seriousness and dignity as the person in the third picture: NOT cute, NOT kawaii, NOT younger, no oversized sparkly eyes, no toy-like look. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character, only the proportions change. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "a/p5-alchemist",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p5-woman-40s__alchemist.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a long DEEP FOREST-GREEN coat over a brown leather waistcoat and a cream shirt, brown leather straps with small brass vials (main colours: deep green and brown leather), holding up a glowing potion flask, one small open book floating beside. Proportions: a small stylised figure about 3 heads tall (larger head, short body), but keep the SAME age, face, seriousness and dignity as the person in the third picture: NOT cute, NOT kawaii, NOT younger, no oversized sparkly eyes, no toy-like look. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character, only the proportions change. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "a/p6-archmage",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p6-man-50s__archmage.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing an ornate CRIMSON wizard robe with gold embroidery and a high collar (main colour: deep crimson, accents gold), holding a twisted wooden staff topped with a glowing amber crystal, a ribbon of golden magic curling around the free hand. Proportions: a small stylised figure about 3 heads tall (larger head, short body), but keep the SAME age, face, seriousness and dignity as the person in the third picture: NOT cute, NOT kawaii, NOT younger, no oversized sparkly eyes, no toy-like look. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character, only the proportions change. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "a/p7-monk",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p7-woman-70s__monk.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a simple EARTHY BROWN monk robe with its hood down (main colour: warm earth brown, undyed wool) with a rope belt and wooden prayer beads, hands calmly folded. The hood is LOWERED and rests on the shoulders, so the head, face and hair are fully visible. Proportions: a small stylised figure about 3 heads tall (larger head, short body), but keep the SAME age, face, seriousness and dignity as the person in the third picture: NOT cute, NOT kawaii, NOT younger, no oversized sparkly eyes, no toy-like look. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character, only the proportions change. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "a/p8-bard",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p8-nb-20s__bard.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a VIOLET performer's jacket with a short violet half-cape and light silver trim (main colour: rich violet), playing a glowing crystal lute, small glowing music-note light trails. Proportions: a small stylised figure about 3 heads tall (larger head, short body), but keep the SAME age, face, seriousness and dignity as the person in the third picture: NOT cute, NOT kawaii, NOT younger, no oversized sparkly eyes, no toy-like look. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character, only the proportions change. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "b/p1-oracle",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p1-teen-girl__oracle.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a flowing pure WHITE priestly robe with gold trim and a thin golden circlet (main colours: white and gold), one palm extended with a soft glowing light, a few petals drifting. Proportions: a small HEROIC figure about 4 to 4.5 heads tall: slightly larger head, hands and feet than real life, a strong readable silhouette, like a hero figurine in a painted animated film, NOT chibi, NOT cute, NOT younger, same age, face and dignity as the person in the third picture. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "b/p2-street",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p2-teen-boy__street.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing an oversized vivid RED hooded sweatshirt (main colour: strong red), dark charcoal trousers and dark boots, hands in the front pocket, a confident relaxed stance. Proportions: a small HEROIC figure about 4 to 4.5 heads tall: slightly larger head, hands and feet than real life, a strong readable silhouette, like a hero figurine in a painted animated film, NOT chibi, NOT cute, NOT younger, same age, face and dignity as the person in the third picture. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "b/p3-navigator",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p3-woman-20s__navigator.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a long NAVY BLUE coat embroidered with SILVER constellations, silver buttons, a silver astrolabe on the belt and a rolled star chart (main colours: navy and silver). Proportions: a small HEROIC figure about 4 to 4.5 heads tall: slightly larger head, hands and feet than real life, a strong readable silhouette, like a hero figurine in a painted animated film, NOT chibi, NOT cute, NOT younger, same age, face and dignity as the person in the third picture. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "b/p4-battlemage",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p4-man-20s__battlemage.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing dark layered BLACK and OXBLOOD leather armour with bracers and a long tattered oxblood-red cape (main colours: black and dark oxblood red), one hand holding a crackling ELECTRIC BLUE lightning orb. Proportions: a small HEROIC figure about 4 to 4.5 heads tall: slightly larger head, hands and feet than real life, a strong readable silhouette, like a hero figurine in a painted animated film, NOT chibi, NOT cute, NOT younger, same age, face and dignity as the person in the third picture. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "b/p5-alchemist",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p5-woman-40s__alchemist.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a long DEEP FOREST-GREEN coat over a brown leather waistcoat and a cream shirt, brown leather straps with small brass vials (main colours: deep green and brown leather), holding up a glowing potion flask, one small open book floating beside. Proportions: a small HEROIC figure about 4 to 4.5 heads tall: slightly larger head, hands and feet than real life, a strong readable silhouette, like a hero figurine in a painted animated film, NOT chibi, NOT cute, NOT younger, same age, face and dignity as the person in the third picture. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "b/p6-archmage",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p6-man-50s__archmage.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing an ornate CRIMSON wizard robe with gold embroidery and a high collar (main colour: deep crimson, accents gold), holding a twisted wooden staff topped with a glowing amber crystal, a ribbon of golden magic curling around the free hand. Proportions: a small HEROIC figure about 4 to 4.5 heads tall: slightly larger head, hands and feet than real life, a strong readable silhouette, like a hero figurine in a painted animated film, NOT chibi, NOT cute, NOT younger, same age, face and dignity as the person in the third picture. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "b/p7-monk",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p7-woman-70s__monk.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a simple EARTHY BROWN monk robe with its hood down (main colour: warm earth brown, undyed wool) with a rope belt and wooden prayer beads, hands calmly folded. The hood is LOWERED and rests on the shoulders, so the head, face and hair are fully visible. Proportions: a small HEROIC figure about 4 to 4.5 heads tall: slightly larger head, hands and feet than real life, a strong readable silhouette, like a hero figurine in a painted animated film, NOT chibi, NOT cute, NOT younger, same age, face and dignity as the person in the third picture. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "b/p8-bard",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "background": "transparent",
+      "refs": [
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg",
+        "design/style-ac/personas2/full/p8-nb-20s__bard.alpha.png"
+      ],
+      "prompt": "The first two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or buildings. The THIRD reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger, older, or change their gender. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Dramatic heroic LOW camera angle from about knee height looking UP at the subject with clear foreshortening (wide-angle lens, strong perspective, the figure towering like a movie poster), camera never lower than the knees, tasteful and dignified. Lighting: a toned-down warm golden RIM light from behind only outlining the silhouette, plus a neutral soft key light on the front, so the outfit keeps its own true colours and is NOT tinted gold. The face stays legible: not too small in the frame. Keep the exact outfit, colours and props of the third picture. The person, as a heroic fantasy character, wearing a VIOLET performer's jacket with a short violet half-cape and light silver trim (main colour: rich violet), playing a glowing crystal lute, small glowing music-note light trails. Proportions: a small HEROIC figure about 4 to 4.5 heads tall: slightly larger head, hands and feet than real life, a strong readable silhouette, like a hero figurine in a painted animated film, NOT chibi, NOT cute, NOT younger, same age, face and dignity as the person in the third picture. Exactly the same painterly world, brushwork, canvas texture and lighting as a full-size character. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Any glow (magic light, crystal, potion, music notes, lightning) has clean soft edges that fade straight into transparency, with NO dark outline, dark halo or dark fringe around the glow. One person only."
+    },
+    {
+      "id": "d/moon-windows",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/patterns/stage/moon-temple.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/personas2/full/p1-teen-girl__oracle.alpha.png",
+        "design/style-ac/personas2/full/p6-man-50s__archmage.alpha.png",
+        "design/style-ac/personas2/full/p3-woman-20s__navigator.alpha.png"
+      ],
+      "prompt": "The FIRST reference picture is the place: keep this exact place, its composition, low upward camera, architecture/trees and colours. The SECOND reference is only for the painting style. The other reference pictures are the members (synthetic people in costume): keep each one's face, age, gender presentation, skin tone, hair, outfit and main colour so each is clearly recognisable. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture everywhere, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Into the high arches of the temple, set three tall glowing STAINED-GLASS windows; each window is a portrait (waist-up, heroic, looking slightly down) of one of the members, made of luminous coloured glass in that member's main colour, lit from behind by moonlight, casting soft coloured light patches onto the blue floor. The floor stays empty: no people standing in the scene. No text."
+    },
+    {
+      "id": "d/moon-banners",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/patterns/stage/moon-temple.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/personas2/full/p4-man-20s__battlemage.alpha.png",
+        "design/style-ac/personas2/full/p7-woman-70s__monk.alpha.png",
+        "design/style-ac/personas2/full/p1-teen-girl__oracle.alpha.png",
+        "design/style-ac/personas2/full/p3-woman-20s__navigator.alpha.png"
+      ],
+      "prompt": "The FIRST reference picture is the place: keep this exact place, its composition, low upward camera, architecture/trees and colours. The SECOND reference is only for the painting style. The other reference pictures are the members (synthetic people in costume): keep each one's face, age, gender presentation, skin tone, hair, outfit and main colour so each is clearly recognisable. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture everywhere, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Between the columns hang four long glowing fabric BANNERS, each banner painted with a full-figure heroic portrait of one member in their own main colour, the banners softly lit from within like lanterns and gently moving. The floor stays empty: no people standing in the scene. No text."
+    },
+    {
+      "id": "d/jupiter-frames",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/patterns/stage/jupiter-forest.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/personas2/full/p5-woman-40s__alchemist.alpha.png",
+        "design/style-ac/personas2/full/p2-teen-boy__street.alpha.png",
+        "design/style-ac/personas2/full/p8-nb-20s__bard.alpha.png"
+      ],
+      "prompt": "The FIRST reference picture is the place: keep this exact place, its composition, low upward camera, architecture/trees and colours. The SECOND reference is only for the painting style. The other reference pictures are the members (synthetic people in costume): keep each one's face, age, gender presentation, skin tone, hair, outfit and main colour so each is clearly recognisable. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture everywhere, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). On the giant tree trunks hang three ornate oval golden PORTRAIT FRAMES grown into the bark and wrapped in glowing vines, each frame holds a painted bust portrait of one member in their main colour, each frame softly glowing like a lantern. The clearing stays empty: no people standing in the scene. No text."
+    },
+    {
+      "id": "e/moon-group",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/patterns/stage/moon-temple.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/personas2/full/p6-man-50s__archmage.alpha.png",
+        "design/style-ac/personas2/full/p1-teen-girl__oracle.alpha.png",
+        "design/style-ac/personas2/full/p7-woman-70s__monk.alpha.png",
+        "design/style-ac/personas2/full/p8-nb-20s__bard.alpha.png"
+      ],
+      "prompt": "The FIRST reference picture is the place: keep this exact place, its composition, low upward camera, architecture/trees and colours. The SECOND reference is only for the painting style. The other reference pictures are the members (synthetic people in costume): keep each one's face, age, gender presentation, skin tone, hair, outfit and main colour so each is clearly recognisable. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture everywhere, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Paint the four members INTO the temple as small full-body figures standing on the blue floor at different depths (two nearer and larger at the lower left and right, two further back near the steps, smaller), each in a natural pose, lit by the scene's own light with a soft rim light and soft contact shadows, slight atmospheric haze on the further ones. They belong to the painting. Keep plenty of the temple visible above them. No text."
+    },
+    {
+      "id": "e/jupiter-group",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "refs": [
+        "design/style-ac/patterns/stage/jupiter-forest.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/personas2/full/p2-teen-boy__street.alpha.png",
+        "design/style-ac/personas2/full/p3-woman-20s__navigator.alpha.png",
+        "design/style-ac/personas2/full/p4-man-20s__battlemage.alpha.png",
+        "design/style-ac/personas2/full/p5-woman-40s__alchemist.alpha.png"
+      ],
+      "prompt": "The FIRST reference picture is the place: keep this exact place, its composition, low upward camera, architecture/trees and colours. The SECOND reference is only for the painting style. The other reference pictures are the members (synthetic people in costume): keep each one's face, age, gender presentation, skin tone, hair, outfit and main colour so each is clearly recognisable. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture everywhere, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). Paint the four members INTO the forest clearing as small full-body figures standing at different depths (two nearer and larger at the lower left and right, two further back on roots and stones, smaller), each in a natural pose, lit by the scene's own light with a soft rim light and soft contact shadows, slight atmospheric haze on the further ones. They belong to the painting. Keep plenty of the giant trees and Jupiter visible above them. No text."
+    }
+  ]
+}
