@@ -7,6 +7,10 @@ KEEP = ("Edit the FIRST reference image. Keep EVERYTHING identical - the same pa
 END = " No text, no letters, no numbers, no logos, no watermark."
 CM = L + 'cs-mikie.jpg'
 FIX = {
+ 'p1-05-r05-backwide': ("the woman seen from behind: her RIGHT forearm (on the viewer's RIGHT) becomes her big black multi-barrel GATLING gauntlet with two small sauce "
+                        "tanks, and her LEFT forearm (on the viewer's LEFT) ends in a single chrome J-hook on a gunmetal cuff. No hook on the right side.", [L + 'cs-mikie.jpg']),
+ 'p1-04-follow': ("add the ominous swirling purple-and-blue cosmic smoke spreading across the front of the classroom above the chalkboard, glowing faintly, "
+                  "like in the second reference image (the storyboard). Nothing else changes.", [O + 'h/p1-04-follow.jpg']),
  'c6-r02-two-window': ("the metal forearm on the left is ONLY a plain smooth gunmetal cuff ending in the chrome J-hook: remove the small glass bottles / "
                        "tanks attached to it (those belong to her gatling arm, which is not in this frame). The pink blouse cuff stays.", []),
  'p1-03-three': ("the dark green board on the back wall behind the three people becomes a plain BROWN CORK bulletin board in a wooden frame (empty, no papers with text). "
