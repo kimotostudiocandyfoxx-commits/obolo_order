@@ -28,9 +28,29 @@ SHOTS = {
                "edge of frame, SOUTA (messy black hair, navy blazer, red tie, an ordinary 16-year-old boy with natural eyes) looks at her, stunned.",
                [H + 'p1-05-13b-eyes-k.jpg', H + 'p1-05-13c-glasses-off.jpg', D + 'ch-mikie-gear.jpg', D + 'ch-souta.jpg']),
 }
+L = 'design/mv-art/out/mikiemv/look/'
+ROUND2 = {  # (style, ref override per shot)
+    'a-cinema': ("Look 3 (warm painterly anime film) pushed to blockbuster cinematography: EXTREME lighting and camera — very wide-angle lens close to the subject, strong "
+                 "perspective, a dramatic low angle, intense golden backlight with volumetric light shafts and dust in the air, deep shadows with warm bounce light, heavy "
+                 "atmospheric depth and lens flare, foreground objects framing the shot, the composition of a movie poster.",
+                 {'entrance': [L + 's3-painterly-entrance.jpg', D + 'ch-mikie-gear.jpg'], 'reveal': [L + 's3-painterly-reveal.jpg', D + 'ch-mikie-gear.jpg', D + 'ch-souta.jpg']}),
+    'b-gekijo': ("Japanese theatrical anime feature film look pushed all the way: crisp precise line art, clean cel shading with HARD-EDGED two-tone shadows, vivid deep "
+                 "summer sky gradients, enormous towering cumulonimbus clouds, intensely detailed hand-painted backgrounds with sparkling light on every surface, crisp "
+                 "contrast, iconic anime key-visual framing. Do NOT copy the rendering of the reference images; use them only for character design.",
+                 {'entrance': [D + 'ch-mikie-gear.jpg', D + 'ch-mikie-face.jpg'], 'reveal': [D + 'ch-mikie-gear.jpg', D + 'ch-mikie-face.jpg', D + 'ch-souta.jpg']}),
+    'c-painting': ("Painterly animated feature film look pushed all the way: like a moving oil/gouache painting, clearly visible thick brush strokes and canvas texture on "
+                   "faces, clothes and backgrounds, simplified bold shapes, minimal or no line art, rich painterly colour with warm-cool contrast, soft edges, dramatic "
+                   "painted light. Do NOT copy the rendering of the reference images; use them only for character design.",
+                   {'entrance': [D + 'ch-mikie-gear.jpg', D + 'ch-mikie-face.jpg'], 'reveal': [D + 'ch-mikie-gear.jpg', D + 'ch-mikie-face.jpg', D + 'ch-souta.jpg']}),
+}
+if __import__('os').environ.get('ROUND2'):
+    STYLES = {k: v[0] for k, v in ROUND2.items()}
+    SHOTS = {sk: {k: (p, ROUND2[sk][1][k]) for k, (p, r) in SHOTS.items()} for sk in ROUND2}
+else:
+    SHOTS = {sk: SHOTS for sk in STYLES}
 ids = []
 for sk, st in STYLES.items():
-    for k, (p, refs) in SHOTS.items():
+    for k, (p, refs) in SHOTS[sk].items():
         it = {"id": f"mikiemv/look/{sk}-{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
               "refs": refs, "prompt": f"{st}{COMMON} {p}"}
         q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
