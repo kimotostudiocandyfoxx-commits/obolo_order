@@ -1,10 +1,9 @@
-# UI art — 2026-12-11T08:50:06.657Z
+# UI art — 2026-12-11T08:53:31.120Z
 
-openai:gpt-image@2.5-sunburst / 6枚 / 約40円
+openai:gpt-image@2.5-sunburst / 5枚 / 約48円
 
-- ✅ mikiemv/look/self-1-hoodie
-- ✅ mikiemv/look/self-2-wizard
-- ✅ mikiemv/look/self-3-monk
-- ✅ mikiemv/look/self-4-battlemage
-- ✅ mikiemv/look/self-5-alchemist
-- ✅ mikiemv/look/self-6-priest
+- ✅ mikiemv/ac/raw/p1-05-03-souta-up
+- ✅ mikiemv/ac/raw/p1-05-13-glasses-crop-g
+- ✅ mikiemv/ac/raw/p1-05-13b-eyes-k
+- ✅ mikiemv/ac/raw/p1-05-14-city-fog
+- ✅ mikiemv/ac/raw/p1-05-r02c-lens

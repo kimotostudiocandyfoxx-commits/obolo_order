@@ -72011,13 +72011,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly oil/gouache rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, lighting, colours and background - and change ONLY this: the boy is now STANDING at the rooftop chain-link fence instead of sitting (upper body framing, same face, same hand lowering the round black sunglasses, same look toward the woman at frame left); behind him the fence and the town far below, no concrete step under him. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/p1-05-13b-eyes-k",
-    "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
-    "mikiemv/ac/raw/p1-05-r02c-lens",
-    "mikiemv/ac/raw/p1-05-14-city-fog",
-    "mikiemv/ac/raw/p1-05-03-souta-up"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/p1-05-13b-eyes-k",
     "mikiemv/ac/raw/p1-05-13-glasses-crop-g",
