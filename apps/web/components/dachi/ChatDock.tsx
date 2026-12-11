@@ -99,7 +99,7 @@ export function SigilMicSmall({ onClick, active = false, label, size = 40, testI
         <path d="M8.5 15.5 A13 13 0 0 1 31.5 15.5" fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="1.4" strokeLinecap="round" />
       </svg>
       {active && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-[rgba(240,205,130,.22)] motion-reduce:animate-none" />}
-      <span aria-hidden className="relative grid place-items-center" style={{ transform: `scale(${scale.toFixed(3)})`, width: 0, height: 0 }}>
+      <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 block leading-[0]" style={{ transform: `translate(-50%,-50%) scale(${scale.toFixed(3)})` }}>
         {active ? <StopGlyph /> : <SigilMicGlyph />}
       </span>
     </button>
