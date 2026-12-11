@@ -289,6 +289,8 @@ const Env = z.object({
   ELEVENLABS_API_KEY: secret(),
   /** client 2026-12-11: the 半月編 (chapters 9–16) — 'on' (default, no members yet) everyone, 'off' testers only (read in half.service halfOpen) */
   HALF_OPEN: z.enum(['on', 'off']).default('on'),
+  /** M-D001 (client 2026-12-11): the 中級ムービー魔法's cheap image-to-video on Runware (Seedance 1 class, half/half-motion.ts) */
+  HALF_MOTION_MODEL: z.string().default('bytedance:2@2'),
   /** 'elevenlabs' (default): kororin lines on ElevenLabs when the key is set; 'fish': the old path only */
   KORORIN_VOICE: z.enum(['elevenlabs', 'fish']).default('elevenlabs'),
   /** the ElevenLabs model for kororins */

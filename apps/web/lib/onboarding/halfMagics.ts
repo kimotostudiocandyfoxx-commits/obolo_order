@@ -48,9 +48,14 @@ export const HALF_S003: Step[] = [
   { t: 'end' },
 ];
 
+/**
+ * HALF-S005 (M-D001, client 2026-12-11): the usual MV first; then ONE scene — 中級ムービー魔法 really moves a picture
+ * (image-to-video) and uses a lot of mana, so the member picks one. That cut is drawn again with 中級アート魔法 (its angle),
+ * then moved (about 5 seconds) and put back in the MV in its place. Each making is charged as usual, once (no 作り直す).
+ */
 export const HALF_S005: Step[] = [
   { t: 'scene', id: 'HALF-S005' },
-  say('OBOLON', '、、、いちばんの瞬間に、力をこめる魔法だ。'),
+  say('OBOLON', '、、、止まった絵に、時間を流す魔法だ。'),
   { t: 'caption', text: '{bati2}が『中級ムービー魔法』を覚えた' },
   { t: 'caption', text: 'スペルブックの『ムービー魔法』のページに、銀の文字' },
   { t: 'label', id: 'h5-ask' },
@@ -59,20 +64,27 @@ export const HALF_S005: Step[] = [
   { t: 'label', id: 'h5-make' },
   { t: 'cast', key: 'f_half_movie_cast', magic: 'video' },
   { t: 'halfmake', what: 'movie' },
-  say(B2, '全部を中級にすると、ふだんはマナを使いすぎる。'),
-  say(B2, 'ここぞっていう所を、1か所か2か所だけ、中級に変えよう。'),
+  say(B2, '中級ムービー魔法は、絵を、本当に動かせるんだ。'),
+  say(B2, 'でも、マナをたくさん使う。だから、いちばんの場面を、1つだけ選ぼう。'),
   { t: 'halfmake', what: 'cutpick' },
   { t: 'branch', key: 'f_half_cuts_n', cases: { '0': 'h5-keep' }, otherwise: 'h5-angle' },
   { t: 'label', id: 'h5-angle' },
-  say(B2, 'せっかくだから、アングルも決めよう。'),
+  say(B2, 'まず、その場面を、中級アート魔法で描き直そう。アングルも決めて。'),
   { t: 'halfmake', what: 'cutangle' },
   ...useOrStop('f_half_cuts_use', 'h5-cuts', 'h5-angle'),
   { t: 'label', id: 'h5-cuts' },
-  { t: 'cast', key: 'f_half_cuts_cast', magic: 'video', tone: 'silver' },
+  { t: 'cast', key: 'f_half_cuts_cast', magic: 'art', tone: 'silver' },
   say(B2, '〈スペル〉——ここに、しゅんかんを。'),
   { t: 'halfmake', what: 'cuts' },
+  { t: 'label', id: 'h5-move' },
+  say(B2, 'よし。中級ムービー魔法で、動かそう。'),
+  ...useOrStop('f_half_animate_use', 'h5-animate', 'h5-move'),
+  { t: 'label', id: 'h5-animate' },
+  { t: 'cast', key: 'f_half_animate_cast', magic: 'video', tone: 'silver' },
+  say(B2, '〈スペル〉——ここに、時間を。'),
+  { t: 'halfmake', what: 'animate' },
   { t: 'caption', text: '再生してみよう' },
-  say(B2, '……ここ。ここが、いちばん、いい。'),
+  say(B2, '……動いた。ここが、いちばん、いい。'),
   { t: 'label', id: 'h5-keep' },
   say(B2, '火星に、飛ばそう。'),
   say('OBOLON', '、、、無事に、火星へ、飛んだな。'),

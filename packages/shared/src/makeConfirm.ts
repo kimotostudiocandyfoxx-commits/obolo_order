@@ -37,7 +37,7 @@ export function atelierMakeCost(
   // client 2026-11-25: your own look is confirmed at the end of day 2 (its price taken then); every change after it — a
   // member's, a resident's stays as it is — is a full profileLook, on the journey too
   const lookPaid = (journeyDay ?? JOURNEY_DONE) > 2;
-  const k: MakeKind | null = kind === 'song' ? 'song' : kind === 'art' ? 'jacketArt' : kind === 'video' ? 'mv' : kind === 'game' ? gameMakeKind(recast, gameTier) : kind === 'look' && lookPaid ? 'profileLook' : kind === 'bati' && done ? 'look' : null;
+  const k: MakeKind | null = kind === 'song' ? 'song' : kind === 'art' ? 'jacketArt' : kind === 'video' ? 'mvCuts' : kind === 'game' ? gameMakeKind(recast, gameTier) : kind === 'look' && lookPaid ? 'profileLook' : kind === 'bati' && done ? 'look' : null;
   return k ? { kind: k, mana: prices[k] ?? MAKE_COST[k] } : null;
 }
 

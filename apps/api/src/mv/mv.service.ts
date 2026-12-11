@@ -27,6 +27,7 @@ import { planMv, type MvPlan } from './plan';
 import { burnLyrics, renderMv } from './render';
 import { describeHero, isHuman, planStory, type StoryPlan } from './storyboard';
 import { Stylizer } from './stylize';
+import { halfMotion } from '../half/half-motion';
 
 type Row = typeof mvProjects.$inferSelect;
 type SongRow = typeof songs.$inferSelect;
@@ -254,7 +255,43 @@ export class MvService {
     return timed('cpu', 'mv:story', () => this.storyOnCpu(userId, id, origin, mood, tags));
   }
 
-  private async storyOnCpu(userId: string, id: string, origin: string, mood: string, tags?: SpellTag[]): Promise<MvProjectView> {
+  /**
+   * client 2026-12-11 (M-D001): an MV is two magics. アート魔法 — the storyboard and every cut painted and kept, shown as
+   * they are (status 'cuts'); then ムービー魔法 — the kept cuts moved (cut-outs, motion, light, lyrics, camera) with
+   * nothing painted (move). `story` stays the two in one (the Mars studio's older call, the lessons).
+   */
+  async cuts(userId: string, id: string, origin: string, mood: string, tags?: SpellTag[]): Promise<MvProjectView> {
+    return timed('cpu', 'mv:cuts', () => this.storyOnCpu(userId, id, origin, mood, tags, true));
+  }
+
+  async move(userId: string, id: string, origin: string): Promise<MvProjectView> {
+    return timed('cpu', 'mv:move', () => this.moveOnCpu(userId, id, origin));
+  }
+
+  private async moveOnCpu(userId: string, id: string, origin: string): Promise<MvProjectView> {
+    const p0 = await this.row(userId, id);
+    const plan = (p0.planJson ?? null) as { cut?: VideoCut; pending?: { note?: string; extra?: Record<string, unknown> } } | null;
+    if (p0.status !== 'cuts' || !plan?.cut?.scenes?.length) throw apiError(HttpStatus.BAD_REQUEST, 'NO_CUTS', 'Paint the cuts first');
+    const p = await this.begin(userId, id);
+    const s = await this.song(userId, p.songId);
+    const dir = await mkdtemp(join(tmpdir(), 'obolo-mvm-'));
+    try {
+      return await this.renderCut(userId, p, s, plan.cut, origin, dir, { note: plan.pending?.note, extra: plan.pending?.extra ?? { mode: 'story' }, replace: false });
+    } catch (e) {
+      return this.failedCuts(id, e);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  /** the movie magic could not be made: the painted cuts stay (status back to 'cuts'), so it can be cast again */
+  private async failedCuts(id: string, e: unknown): Promise<never> {
+    this.log.warn(`MV move failed: ${String(e).slice(0, 300)}`);
+    await this.db.write.update(mvProjects).set({ status: 'cuts', error: String(e).slice(0, 300), updatedAt: new Date() }).where(eq(mvProjects.id, id));
+    throw e;
+  }
+
+  private async storyOnCpu(userId: string, id: string, origin: string, mood: string, tags?: SpellTag[], cutsOnly = false): Promise<MvProjectView> {
     const p = await this.begin(userId, id);
     const s = await this.song(userId, p.songId);
     const params = tags ? videoParams(tags) : this.legacyParams();
@@ -302,6 +339,17 @@ export class MvService {
       // every picture is kept with the video: a change of how it moves is made again from them, never painted again
       const urls = await this.keepPictures(userId, files, origin);
       const cut: VideoCut = { params, order: story.scenes.map((_, k) => k), scenes: story.scenes.map((sc, k) => ({ url: urls[k], tags: sc.tags, dur: sc.dur })) };
+      if (cutsOnly) {
+        // M-D001: the cuts are the アート魔法's work — kept and shown; the ムービー魔法 moves them later (move)
+        const pending = { note: story.note, extra: { mode: 'story', hero, style: story.style, painted, window: win } };
+        const [row] = await this.db.write
+          .update(mvProjects)
+          .set({ status: 'cuts', planJson: { cut, pending } as unknown as Record<string, unknown>, posterUrl: urls[0] ?? null, error: null, updatedAt: new Date() })
+          .where(eq(mvProjects.id, id))
+          .returning();
+        this.log.log(`MV ${id}: cuts painted in ${Math.round((Date.now() - t0) / 1000)}s`);
+        return this.view(row);
+      }
       const out = await this.renderCut(userId, p, s, cut, origin, dir, { files, note: story.note, extra: { mode: 'story', hero, style: story.style, painted, window: win }, replace: false });
       this.log.log(`MV ${id}: done in ${Math.round((Date.now() - t0) / 1000)}s`);
       return out;
@@ -443,6 +491,42 @@ export class MvService {
     const dir = await mkdtemp(join(tmpdir(), 'obolo-mve-'));
     try {
       return await this.renderCut(userId, p, s, { ...cut, params, order }, origin, dir, { note: p.note ?? undefined, replace: true });
+    } catch (e) {
+      return this.failed(id, e);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  /**
+   * 半月編 中級ムービー魔法 (client 2026-12-11, M-D001): ONE cut — the one just painted with the 中級アート魔法 — turned
+   * into a few seconds of real film on Runware's cheap image-to-video (half-motion.ts), put in that cut's place, the MV
+   * rendered again. The once-key and the mana are the caller's (HalfMakeService.animate; given back by the job on a failure).
+   */
+  async halfAnimate(userId: string, id: string, origin: string, scene: number): Promise<MvProjectView> {
+    return timed('cpu', 'mv:animate', () => this.halfAnimateOnCpu(userId, id, origin, scene));
+  }
+
+  private async halfAnimateOnCpu(userId: string, id: string, origin: string, k: number): Promise<MvProjectView> {
+    const p0 = await this.row(userId, id);
+    const cut = this.cutOf(p0);
+    if (!(k >= 0 && k < cut.scenes.length)) throw apiError(HttpStatus.BAD_REQUEST, 'NO_SCENES', 'Which scene?');
+    const key = this.cfg.RUNWARE_API_KEY || this.cfg.LOOK_RUNWARE_KEY;
+    if (!key) throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'NO_MOTION', 'The motion magic is not set up');
+    const still = await this.sceneBytes(userId, cut.scenes[k].url);
+    if (!still) throw new Error('the cut picture is gone');
+    const p = await this.begin(userId, id);
+    const s = await this.song(userId, p.songId);
+    const dir = await mkdtemp(join(tmpdir(), 'obolo-mva-'));
+    try {
+      const jpg = await sharp(still).rotate().flatten({ background: '#000000' }).resize(1280, 1280, { fit: 'inside' }).jpeg({ quality: 90 }).toBuffer();
+      const prompt = `${cut.scenes[k].tags ?? ''}. gentle anime film motion: hair and cloth sway, light drifts, the camera slowly pushes in; keep the picture, the faces and the colours as they are`;
+      const m = await halfMotion(key, this.cfg.HALF_MOTION_MODEL, jpg, prompt);
+      this.log.log(`MV ${id}: cut ${k} moved on ${m.model} in ${Math.round(m.ms / 1000)}s ($${m.costUsd ?? '?'})`);
+      const kept = await this.media.storeGenerated(userId, 'video', 'video/mp4', m.bytes, origin);
+      const scenes = [...cut.scenes];
+      scenes[k] = { ...scenes[k], clip: kept.url, parallax: null };
+      return await this.renderCut(userId, p, s, { ...cut, scenes }, origin, dir, { note: p.note ?? undefined, replace: true });
     } catch (e) {
       return this.failed(id, e);
     } finally {
@@ -602,7 +686,19 @@ export class MvService {
         cut.scenes[k].parallax = { move: mv.move, fx: mv.fx, fy: mv.fy, strength: mv.strength };
       });
     }
-    const materials = shown.map((k, j) => ({ kind: 'photo' as const, file: files[k]!, depth: moves[j]?.depth ?? null, parallax: moves[j] ?? null }));
+    // M-D001: a cut that really moves (the 中級ムービー魔法's film) goes in as film; every other cut is a picture that moves
+    const clips: (string | null)[] = await Promise.all(
+      shown.map(async (k) => {
+        const url = cut.scenes[k].clip;
+        if (!url) return null;
+        const bytes = await this.media.bytesByUrl(userId, url).catch(() => null);
+        if (!bytes) return null;
+        const f = join(dir, `motion-${k}.mp4`);
+        await writeFile(f, bytes);
+        return f;
+      }),
+    );
+    const materials = shown.map((k, j) => (clips[j] ? { kind: 'video' as const, file: clips[j]! } : { kind: 'photo' as const, file: files[k]!, depth: moves[j]?.depth ?? null, parallax: moves[j] ?? null }));
     const out = await renderMv({ dir, materials, plan, audio, seconds: win.seconds, bpm, keyArtist: this.keyArtist, painted: true, audioStart: win.start, grade: cut.params.grade });
     // the lyric lines on screen (their effects from the plan: calm verses, big chorus — or as asked)
     const final = cut.params.captions && lyr.length ? await burnLyrics(dir, out.video, lyr.map((l, i) => ({ t: l.t, end: l.end, text: l.text, effect: plan.lyrics[i] ?? 'MINIMAL_CHILL' }))) : out.video;

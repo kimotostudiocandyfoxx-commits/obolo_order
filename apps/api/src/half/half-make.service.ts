@@ -3,6 +3,7 @@ import { halfArtPrompt, halfMangaFallback, halfMangaPagePrompt, halfMangaSystem,
 import {
   canLearnHalf,
   HALF_MANA,
+  type HalfAnimateBody,
   HALF_MANGA_PAGES,
   HALF_TRIAL_STEP,
   HALF_TRIALS,
@@ -170,9 +171,25 @@ export class HalfMakeService {
   /** HALF-S005 (second half): one or two cuts again on Sunburst with their angles, then the MV again — HALF_MANA a cut */
   async cuts(userId: string, mvId: string, body: HalfCutsBody, origin: string): Promise<JobView> {
     await this.mv.get(userId, mvId); // yours?
-    const { confirm, release } = await this.beginJob(userId, 'cuts', 'mvRedraw', mvId, HALF_MANA.cutEach * body.scenes.length);
+    // M-D001: this is the 中級アート魔法 (the cut painted at the 中級 quality) — charged as art
+    const { confirm, release } = await this.beginJob(userId, 'cuts', 'jacketArt', mvId, HALF_MANA.cutEach * body.scenes.length);
     try {
-      return await this.jobs.create(userId, 'mv-edit', { mvId, origin, mode: 'half', scenes: body.scenes, angles: body.angles, confirm, pay: 'mvRedraw', half: 'cuts' });
+      return await this.jobs.create(userId, 'mv-edit', { mvId, origin, mode: 'half', scenes: body.scenes, angles: body.angles, confirm, pay: 'jacketArt', half: 'cuts' });
+    } catch (e) {
+      await release();
+      throw e;
+    }
+  }
+
+  /**
+   * M-D001 (client 2026-12-11): the 中級ムービー魔法 — the cut just painted with the 中級アート魔法 turned into ~5 s of real
+   * film (Runware image-to-video), in its place in the MV — HALF_MANA.animate, once; given back with the key on a failure
+   */
+  async animate(userId: string, mvId: string, body: HalfAnimateBody, origin: string): Promise<JobView> {
+    await this.mv.get(userId, mvId); // yours?
+    const { confirm, release } = await this.beginJob(userId, 'animate', 'mv', mvId, HALF_MANA.animate);
+    try {
+      return await this.jobs.create(userId, 'mv-edit', { mvId, origin, mode: 'animate', scenes: [body.scene], confirm, pay: 'mv', half: 'animate' });
     } catch (e) {
       await release();
       throw e;

@@ -366,7 +366,7 @@ export const CUTE_VOICE_QUOTE_CHARS = 40;
  * Client 2026-11-27 (cuteVoice.ts): cuteVoice = a ダチ message read by the default cute voice for a member who is not
  * recorded — charged per message on its own words (cuteVoiceMana); the list's number is the p90 message.
  */
-export const MAKE_KINDS = ['look', 'kororinDesign', 'jacketArt', 'song', 'songPremium', 'songVoice', 'mv', 'story', 'game', 'gameTweak', 'mvPictures', 'mvRedraw', 'gameTrial', 'gamePro', 'gameTweakPro', 'profileLook', 'lookStep', 'batiBirth', 'cuteVoice'] as const;
+export const MAKE_KINDS = ['look', 'kororinDesign', 'jacketArt', 'song', 'songPremium', 'songVoice', 'mv', 'story', 'game', 'gameTweak', 'mvPictures', 'mvRedraw', 'mvCuts', 'gameTrial', 'gamePro', 'gameTweakPro', 'profileLook', 'lookStep', 'batiBirth', 'cuteVoice'] as const;
 export type MakeKind = (typeof MAKE_KINDS)[number];
 export const isMakeKind = (k: string): k is MakeKind => (MAKE_KINDS as readonly string[]).includes(k);
 /** the game makings (each keeps its version on the game; each is refunded the same way) */
@@ -494,6 +494,9 @@ export function makeCostEstimates(s: MakeSetup = DEFAULT_MAKE_SETUP): Record<Mak
     gamePro: { usd: textUsd(s.gameFullModel, GAME_TOKENS.full) + WORDS_USD, note: `大きなゲーム ${short(s.gameFullModel)}（入力 約1.5万・出力＋思考 約3万トークン）`, storedBytes: 256 * 1024 },
     gameTweak: { usd: textUsd(s.gameCheapModel, GAME_TOKENS.cheapTweak) + WORDS_USD, note: `ゲームの直し ${short(s.gameCheapModel)}（今のコード＋直し）`, storedBytes: 128 * 1024 },
     gameTweakPro: { usd: textUsd(s.gameFullModel, GAME_TOKENS.fullTweak) + WORDS_USD, note: `ゲームの直し・強い魔法 ${short(s.gameFullModel)}（ふつうの直しが2回とも通らなかった時）`, storedBytes: 256 * 1024 },
+    // client 2026-12-11 (M-D001): an MV is two magics — アート魔法 paints its cuts (this: klein ×12 + the storyboard, kept
+    // as pictures; usage:art), then ムービー魔法 moves them (mvPictures: CPU only, almost no mana)
+    mvCuts: { usd: 12 * RUNWARE_PRICES['runware:400@4'] + 0.004, note: 'MVのカット：FLUX.2 klein 4B ×12 場面＋絵コンテ Gemini＋保存12か月（場面の絵 約1.5MB）', storedBytes: 12 * 0.125 * MIB },
     mvPictures: { usd: 0.002, cpuSeconds: 180, note: '動き選び Gemini＋描画 CPU p90 180秒＋保存12か月（MP4 約11MB）', storedBytes: VIDEO_STORED_BYTES },
     // client 2026-11-27: one evolve / transform step — one edit of the current picture on FLUX.2 klein 4B, the check of
     // what was said, and the checked cut-out every picture goes through (the background-removal model + one look by the
@@ -687,6 +690,7 @@ export function usageLineOf(refType: string | null | undefined): UsageLine {
     case 'profileLook':
     case 'kororinDesign':
     case 'jacketArt':
+    case 'mvCuts':
       return 'usage:art';
     case 'song':
     case 'songPremium':

@@ -16,7 +16,8 @@ export type MvProjectView = {
   id: string;
   songId: string;
   songTitle: string;
-  status: 'collecting' | 'rendering' | 'done' | 'failed';
+  /** M-D001: 'cuts' — the cuts are painted (アート魔法), the movie magic not cast yet */
+  status: 'collecting' | 'rendering' | 'cuts' | 'done' | 'failed';
   materials: MvMaterial[];
   /** the MV, and the same MV with the lyrics on it */
   videoUrl: string | null;
