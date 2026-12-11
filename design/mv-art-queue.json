@@ -72427,22 +72427,7 @@
       "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, cinematic light with volumetric shafts and atmospheric depth. PROP DESIGN SHEET on a plain warm light-grey painted background: the object shown four times - front, side, back and a close detail - evenly lit, consistent design. No hands, no people. No text, no labels, no letters, no numbers, no logos. Audition props: a white contestant badge on a lanyard (blank, no number), a black handheld microphone, a judge's score sheet clipboard (blank lines only), a small desk lamp."
     }
   ],
-  "redo": [
-    "mikiemv/look/loc-souta-room",
-    "mikiemv/look/loc-city",
-    "mikiemv/look/loc-school",
-    "mikiemv/look/loc-classroom",
-    "mikiemv/look/loc-cafe",
-    "mikiemv/look/loc-yui-room",
-    "mikiemv/look/loc-mikie-home",
-    "mikiemv/look/loc-audition-backstage",
-    "mikiemv/look/loc-audition-hall",
-    "mikiemv/look/loc-hq-gate",
-    "mikiemv/look/prop-envelope",
-    "mikiemv/look/prop-sunglasses",
-    "mikiemv/look/prop-gear",
-    "mikiemv/look/prop-badge-mic"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/look/loc-souta-room",
     "mikiemv/look/loc-city",

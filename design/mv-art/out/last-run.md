@@ -1,14 +1,18 @@
-# UI art — 2026-12-11T12:29:01.573Z
+# UI art — 2026-12-11T12:33:32.531Z
 
-openai:gpt-image@2.5-sunburst / 10枚 / 約101円
+openai:gpt-image@2.5-sunburst / 14枚 / 約117円
 
-- ✅ mikiemv/look/cs-classmates
-- ✅ mikiemv/look/cs-contestants
-- ✅ mikiemv/look/cs-friend-a
-- ✅ mikiemv/look/cs-friend-b
-- ✅ mikiemv/look/cs-gatekeeper
-- ✅ mikiemv/look/cs-judge-a
-- ✅ mikiemv/look/cs-judge-b
-- ✅ mikiemv/look/cs-judge-c
-- ✅ mikiemv/look/cs-no5
-- ✅ mikiemv/look/cs-teacher
+- ✅ mikiemv/look/loc-audition-backstage
+- ✅ mikiemv/look/loc-audition-hall
+- ✅ mikiemv/look/loc-cafe
+- ✅ mikiemv/look/loc-city
+- ✅ mikiemv/look/loc-classroom
+- ✅ mikiemv/look/loc-hq-gate
+- ✅ mikiemv/look/loc-mikie-home
+- ✅ mikiemv/look/loc-school
+- ✅ mikiemv/look/loc-souta-room
+- ✅ mikiemv/look/loc-yui-room
+- ✅ mikiemv/look/prop-badge-mic
+- ✅ mikiemv/look/prop-envelope
+- ✅ mikiemv/look/prop-gear
+- ✅ mikiemv/look/prop-sunglasses
