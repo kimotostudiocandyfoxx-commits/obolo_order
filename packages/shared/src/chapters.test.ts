@@ -40,6 +40,10 @@ describe('the 24 chapters (client 2026-12-11)', () => {
     expect(chapterSeed(3)).toMatchObject({ journeyDay: 3, bati: true });
     expect(chapterSeed(5).flags['d4.f_spellbook']).toBe('true');
     expect(chapterSeed(5).flags['d5.f_bluena']).toBeUndefined();
+    // the values the story itself saves, so later branches read them as a played day leaves them
+    expect(chapterSeed(2).flags).toMatchObject({ 'd1.choice1': '行きたい', 'd1.f_d01_ticket': '切符を受け取る' });
+    expect(chapterSeed(3).flags['d2.f_egg']).toBe('moon');
+    expect(chapterSeed(6).flags).toMatchObject({ 'd4.f_d05_art': 'made', 'd5.f_d06_song': 'made', 'd5.f_d06_jacket': 'd05art' });
     expect(chapterSeed(9)).toMatchObject({ journeyDay: JOURNEY_DONE, ordered: true, bati2: false, halfStep: 0 });
     expect(chapterSeed(12)).toMatchObject({ bati2: true, halfStep: 3 });
     expect(chapterSeed('cosmos')).toMatchObject({ ordered: true, bati2: true, halfStep: HALF_STEPS, rank: 'half' });

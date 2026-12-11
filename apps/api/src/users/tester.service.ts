@@ -26,7 +26,7 @@ import { KV, QUEUE } from '../infra/tokens';
 import type { BatiRecord } from '../look/batis';
 import { HALF_KEY } from '../half/half.service';
 import { isTester } from './tester';
-import { toMe, UsersService } from './users.service';
+import { FIRST_LOOK_KEYS, toMe, UsersService } from './users.service';
 
 type User = typeof users.$inferSelect;
 
@@ -238,7 +238,28 @@ export class TesterService {
     await this.guard(userId);
     this.note(userId, 'chapter', `n=${n}`);
     const seed = chapterSeed(n);
+    // the look (ペルソナ) is made in chapter 2: from chapter 3 on, the tester keeps the one they have, so the story's
+    // scenes show them as a played account would (a reset would leave every later chapter with no look at all)
+    const keepLook = n === 'cosmos' || n >= 3;
+    const before = keepLook ? await this.user(userId) : null;
     await this.reset(userId);
+    if (before && (before.lookJson || before.avatarUrl || before.neoForm)) {
+      const j = (before.onboardingJson ?? {}) as Record<string, string>;
+      const lookKeys = Object.fromEntries(Object.entries(j).filter(([k]) => FIRST_LOOK_KEYS.test(k)));
+      const cur = await this.user(userId);
+      await this.db.write
+        .update(users)
+        .set({
+          neoForm: before.neoForm,
+          avatarUrl: before.avatarUrl,
+          lookJson: before.lookJson,
+          puniPicUrl: before.puniPicUrl,
+          butterflyUrl: before.butterflyUrl,
+          onboardingJson: { ...((cur.onboardingJson ?? {}) as Record<string, string>), ...lookKeys },
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, userId));
+    }
     if (seed.bati) await this.ensureBati(userId, origin);
     await this.users.jumpJourney(userId, seed.journeyDay);
     if (seed.ordered) {

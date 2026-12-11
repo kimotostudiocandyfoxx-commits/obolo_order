@@ -262,11 +262,13 @@ export type ChapterSeed = {
 
 /** the story flags each chapter leaves (cumulative into the next ones' seed) */
 const CHAPTER_FLAGS: Record<number, Record<string, string>> = {
-  1: { 'd1.f_d01_talk': 'true' },
-  2: { 'd2.f_egg': 'true' },
+  // the values the story itself saves (a choice keeps its label, atelierReport keeps made / none …), so a later branch reads
+  // them as a played day would leave them
+  1: { 'd1.choice1': '行きたい', 'd1.f_d01_ticket': '切符を受け取る' },
+  2: { 'd2.f_egg': 'moon' },
   3: { 'd3.f_d04_bluena': 'true' },
-  4: { 'd4.f_spellbook': 'true', 'd4.f_d05_art': 'true' },
-  5: { 'd5.f_bluena': 'true', 'd5.f_d06_song': 'true', 'd5.f_d06_jacket': 'true' },
+  4: { 'd4.f_spellbook': 'true', 'd4.f_d05_art': 'made', 'd4.f_d05_from': 'colorin' },
+  5: { 'd5.f_bluena': 'true', 'd5.f_d06_song': 'made', 'd5.f_d06_jacket': 'd05art' },
   6: { 'd6.f_d07_golden': 'true' },
   8: { 'd8.f_m_fast_done': 'true', 'd8.f_m_pluto_done': 'true', 'd8.f_m_neptune_done': 'true', 'd8.f_m_uranus_done': 'true' },
 };
