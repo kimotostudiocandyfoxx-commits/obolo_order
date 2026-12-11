@@ -10,7 +10,7 @@
  * Needs the web dev server running (it plays in demo mode: nothing touches an account). The chapter's starts come
  * from the review page's links (data-testid chapter-N), so the table stays the only list.
  */
-import { mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 
@@ -79,6 +79,22 @@ const fakes = () => {
   window.SpeechRecognition = FakeRec;
 };
 
+/**
+ * The homes, shows and rides wait for real taps (a resident, a ship, the cloud button, the sky's おまかせ): tap the first
+ * visible one of these (a different one each time), so a chapter plays on past 「タップしてみよう」.
+ */
+const PLAY = ['sky-jump-random', 'sky-jump-land', 'sky-jump-button', 'pop-chibi', 'home-ship', 'home-butterfly', 'home-pop', 'home-resident', 'home-rider', 'island-ship', 'front-butterfly', 'play-dancer', 'show-next', 'tap-game'];
+async function playTap(page, i) {
+  for (const id of PLAY) {
+    const els = page.locator(`[data-testid=${id}]:visible`);
+    const n = await els.count().catch(() => 0);
+    if (!n) continue;
+    await els.nth(i % n).click({ timeout: 1500, force: true }).catch(() => {});
+    return true;
+  }
+  return false;
+}
+
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, permissions: ['microphone'] });
 await ctx.addInitScript(fakes);
@@ -97,12 +113,16 @@ for (const [si, s] of starts.entries()) {
     const consent = page.getByText('同意してはじめる');
     if (await consent.count()) await consent.first().click().catch(() => {});
     await page.waitForTimeout(every / 2);
-    await page.screenshot({ path: join(out, `${String(si + 1).padStart(2, '0')}-${String(i + 1).padStart(3, '0')}.png`) });
+    const name = `${String(si + 1).padStart(2, '0')}-${String(i + 1).padStart(3, '0')}`;
+    await page.screenshot({ path: join(out, `${name}.png`) });
+    // what the screen says (the scene id corner, the line, the buttons): for checking the script without opening every picture
+    const said = await page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 300)).catch(() => '');
+    appendFileSync(join(out, 'lines.txt'), `${name}\t${page.url().replace(base, '')}\t${said}\n`);
     k++;
     // go on: a big next / choice button when there is one, else a tap in the lower middle (the line box)
-    const next = page.locator('button:visible', { hasText: /つぎへ|次へ|はじめる|OK|いく|行く|乗る|送る|使う/ }).first();
+    const next = page.locator('button:visible', { hasText: /つぎへ|次へ|はじめる|OK|いく|行く|乗る|送る|使う|へ$|入る|なる|ここから/ }).first();
     if (await next.count()) await next.click({ timeout: 1500 }).catch(() => {});
-    else await page.mouse.click(w / 2, h * 0.82);
+    else if (!(await playTap(page, i))) await page.mouse.click(w / 2, h * 0.82);
     await page.waitForTimeout(every / 2);
   }
   console.log(`chapter ${chapter} start ${si + 1}: ${s.label}`);
