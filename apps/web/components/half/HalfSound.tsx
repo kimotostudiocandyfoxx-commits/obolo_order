@@ -23,6 +23,7 @@ import { ApiError } from '@/lib/api/types';
 import { MoonDjBooth } from '@/components/dj/MoonDjBooth';
 import { halfRadioSteps } from '@/lib/dj/storyRadio';
 import { HalfWork, halfWork } from './HalfWork';
+import { BatiCompass } from '@/components/atelier/BatiTools';
 import { fill, sayText, type Step, type StoryVars } from '@/lib/onboarding/script';
 import { useRecorder } from '@/lib/useRecorder';
 
@@ -383,12 +384,10 @@ function Compass({ onDone }: { onDone: (s: Record<string, string>) => void }) {
   }, [mode, songs]);
   return (
     <div className="mt-4 flex w-full max-w-md flex-col items-center">
-      <svg viewBox="0 0 100 100" className="mb-4 h-28 w-28" aria-hidden style={{ animation: mode === 'spin' ? 'hs-spin 0.6s linear infinite' : undefined, filter: 'drop-shadow(0 0 10px rgba(242,198,109,.6))' }}>
-        <circle cx="50" cy="50" r="44" fill="none" stroke="#f2c66d" strokeWidth="3" />
-        <circle cx="50" cy="50" r="36" fill="none" stroke="#f2c66d" strokeWidth="1" opacity=".6" />
-        <path d="M50 14 L57 50 L50 86 L43 50 Z" fill="#f2c66d" />
-        <path d="M50 14 L57 50 L43 50 Z" fill="#fff4d6" />
-      </svg>
+      {/* {bati}'s compass of the atelier (components/atelier/BatiTools), not a drawing of its own */}
+      <div className="relative mb-4 h-36 w-36" data-testid="half-compass">
+        <BatiCompass phase={mode === 'spin' ? 'reading' : mode === 'cards' ? 'done' : 'open'} cx={72} cy={72} size={132} />
+      </div>
       {err && <Bubble text={err} />}
       {mode === 'ask' && (
         <div className="flex w-full flex-col gap-2">
@@ -433,7 +432,6 @@ function Compass({ onDone }: { onDone: (s: Record<string, string>) => void }) {
           </button>
         </div>
       )}
-      <style>{'@keyframes hs-spin{to{transform:rotate(360deg)}}'}</style>
     </div>
   );
 }
