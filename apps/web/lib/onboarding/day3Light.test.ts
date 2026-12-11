@@ -90,10 +90,10 @@ describe('M-R366: day 3 made light (days 1–3 in one go)', () => {
     expect(d.indexOf(b!)).toBeGreaterThan(chat);
     expect(d.slice(chat, d.indexOf(b!)).some((s) => s.t === 'still' || s.t === 'black')).toBe(false);
     // M-R497: the voice seed left the first trip (the post-join intermediate voice magic); {bati} praises, then it flies
-    expect(b?.t === 'bowl' && b.seed).toBeFalsy();
+    expect(b && 'seed' in b).toBe(false);
     expect(b?.t === 'bowl' && b.praise).toMatchObject({ who: 'バティ', text: '{name}の声、いいね！　{food}への愛、伝わってきた！' });
     expect(b?.t === 'bowl' && b.example).toContain('甘くて、とろけるところ');
-    expect(d.some((s) => s.t === 'voiceseed')).toBe(false);
+    expect(d.some((s) => (s.t as string) === 'voiceseed')).toBe(false);
   });
   it('the first kororin: made and flown for real, its lines kept in the step', () => {
     const b = d.find((s) => s.t === 'bowl');
