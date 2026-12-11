@@ -25,9 +25,10 @@ CUTS = {
  '13b-eyes-k': ("HERO EXTREME CLOSE-UP, straight frontal, face filling the frame: " + MI + " WITHOUT sunglasses, her bare eyes open and looking straight into the "
                 "camera for the first time: kind, deep, calm and resolute, tiny sun catchlights; golden rim light through her hair, light shafts and dust behind her, "
                 "background soft blue sky. A goosebump moment.", [CM]),
- 'r01c-profile-sit': ("MEDIUM SHOT from behind her right shoulder, LOST PROFILE: " + MI + " sitting on the concrete ledge, face turned up to the sky and away from "
-                      "camera so only the curve of her cheek, nose tip and lips show (her eye is NOT visible); the gatling gauntlet resting on her knee in the "
-                      "foreground; the town and clouds spread below; sun flare at frame edge.", [CM]),
+ 'r01c-profile-sit': ("MEDIUM SHOT from behind and slightly to the side, LOST PROFILE: " + MI + " sitting on the concrete ledge, NOT wearing sunglasses "
+                      "(her round black sunglasses dangle from her chrome hook resting on her knee), face turned up to the sky and away from camera so only the "
+                      "curve of her cheek, nose tip and lips show (her eye is NOT visible, hidden behind her cheek and wind-blown hair); the town and clouds below; "
+                      "sun flare at frame edge.", [CM]),
  'r11-souta-smile': ("CLOSE-UP over Mikie's blurred gatling shoulder in the near foreground (out of focus, frame left): " + SO + " sitting on the ledge, turned "
                      "toward her (looking frame-left), a small wry crooked smile, half amused, half puzzled; backlight rims his hair.", [CSo, CM]),
  'r02c-lens': ("EXTREME CLOSE-UP INSERT: " + GL + " hanging by one temple arm from Mikie's chrome J-hook, filling the frame; in the curved dark lenses a tiny "
@@ -40,9 +41,10 @@ CUTS = {
                 "sunglasses, curious and wary; sun behind him.", [CM, CSo]),
  '13-glasses-crop-g': ("MACRO INSERT, side view: Souta's ordinary human hand (navy blazer sleeve) lifts " + GL + " off the tip of Mikie's chrome J-hook (gunmetal "
                        "cuff and navy sleeve entering from the other side); the sun bursts through the dark lenses into a star flare; drifting dust.", [CM, CSo]),
- '14-city-fog': ("POINT OF VIEW THROUGH DARK ROUND SUNGLASSES (round lens rims and dark vignette at the frame edges): the whole town seen from the rooftop, and over "
-                 "every roof, street and tiny person a thick BLACK MIST flows like a vast slow river, coiling and branching, with faint violet glints inside; "
-                 "eerie and beautiful, the bright sky above untouched. No people in close view.", []),
+ '14-city-fog': ("POINT OF VIEW THROUGH DARK TINTED ROUND SUNGLASSES: the whole frame is seen through two dark round lenses (thick black round rims at the "
+                 "frame edges, everything tinted darker): the town seen from the rooftop, and over it a HUGE, UNMISTAKABLE river of thick INK-BLACK MIST, billowing "
+                 "and coiling like smoke, flowing slowly through every street and swallowing the houses, branching into tendrils that wrap around tiny people; "
+                 "faint violet glints inside the black; eerie and beautiful, the sky above still bright. The black mist dominates the frame.", []),
  '15-souta-shock': ("LOW ANGLE CLOSE-UP (camera at his chest looking slightly up): " + SO + " now WEARING the round black sunglasses, recoiling, mouth open in "
                     "shock; the curved lenses reflect swirling black mist; behind him the sky has turned uneasy, cool shadow creeping over the warm light.", [CSo]),
  'r04b-ots-mist': ("STANDING BACK VIEW, medium-wide, camera behind her at waist height: " + MI + " stands at the chain-link fence seen FROM BEHIND (no face "
@@ -56,8 +58,9 @@ CUTS = {
  'r07b-two': ("TWO-SHOT at the fence, camera behind Mikie's right shoulder at three-quarter rear: " + MI + " in the near frame-left, seen from behind three-quarter "
               "(her face turned away, NOT visible), facing " + SO + " who stands at frame right, holding the sunglasses, looking at her, moved; between them "
               "the golden backlight and the town beyond.", [CM, CSo]),
- 'r06b-glasses-back': ("INSERT, close: Souta's ordinary human hand hangs " + GL + " back onto Mikie's chrome J-hook (gunmetal cuff, navy sleeve); the lenses swing "
-                       "and catch the sun; background soft fence and sky bokeh.", [CM, CSo]),
+ 'r06b-glasses-back': ("EXTREME CLOSE-UP INSERT of hands only, no faces in frame at all: a boy's ordinary human hand (navy blazer sleeve, white cuff) hangs "
+                       + GL + " back onto the tip of a shiny chrome J-hook mounted on a gunmetal cuff with a navy sleeve; the lenses swing and catch the sun; "
+                       "background soft bokeh of fence and sky.", [CM]),
  'r06c-glasses-on': ("HERO MEDIUM CLOSE-UP, three-quarter front, standing at the fence, wind in her hair: " + MI + " putting " + GL + " back ON with her chrome "
                      "hook, the dark lenses now fully covering her eyes (eyes NOT visible), a cool confident slight smile, gatling gauntlet lowered at her side; "
                      "sun flare behind her, light shafts, dust. Iconic poster moment.", [CM]),
