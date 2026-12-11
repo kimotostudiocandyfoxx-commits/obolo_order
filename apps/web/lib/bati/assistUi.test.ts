@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dragOf, levelTip, nameHints, quickIntentOf, recentAsks, rememberAsk, screenChips, withName } from './assistUi';
+import { dragOf, levelTip, nameHints, quickIntentOf, recentAsks, rememberAsk, screenChips, withName, partnerSwap, bornPartners } from './assistUi';
 import { cmdOfGo, popBack, pushBack, sendNav } from './assistNav';
 
 const mem = () => {
@@ -56,4 +56,18 @@ describe('the {bati} button: moving', () => {
     expect(popBack()).toEqual({ planet: 'mars', cmd: { kind: 'home' } });
     expect(popBack()).toBeNull();
   });
+});
+
+describe('半月編: 〔相方を入れかえる〕 through {bati} (no Bati room any more)', () => {
+  const two = [
+    { id: 'b1', name: 'モチ', imageUrl: '/a.png', active: true },
+    { id: 'h2', name: 'ルカ', imageUrl: '/b.png', active: false },
+  ];
+  it('one partner: never a swap', () => expect(partnerSwap('相方を入れかえて', [two[0]])).toBeNull());
+  it('an unborn second (no picture / no name) does not count', () => expect(partnerSwap('相方を入れかえて', [two[0], { ...two[1], imageUrl: null }])).toBeNull());
+  it.each(['相方を入れかえる', '相方を入れかえて', '相方交代', 'あいかたチェンジ', 'バティを交代して', 'ルカに交代して', 'ルカと話したい'])('%s → the other one', (t) =>
+    expect(partnerSwap(t, two)).toEqual({ to: two[1], say: 'ルカに交代するね！' }),
+  );
+  it.each(['月にかえりたい', 'バティ、BGMかえて', '曲を変えて', 'ルカのプロフィール'])('%s → not a swap', (t) => expect(partnerSwap(t, two)).toBeNull());
+  it('the chip only with two born', () => expect(bornPartners(two)).toHaveLength(2));
 });
