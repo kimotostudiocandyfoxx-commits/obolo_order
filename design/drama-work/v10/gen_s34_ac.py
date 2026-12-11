@@ -48,4 +48,4 @@ CUTS = {
  'p1-04-follow': (NOON + "WAIST-HEIGHT SHOT in the sunny school corridor (school location sheet), from behind: " + MI + " walking away after him, gatling "
                   "arm swinging, drill leg striding, white sneaker, long shadow; light shafts through the windows.", [C('mikie'), LO('school')]),
 }
-queue(CUTS, os.environ.get('ONLY', '').split())
+(queue_board if os.environ.get('FREE') is None else queue)(CUTS, os.environ.get('ONLY', '').split())

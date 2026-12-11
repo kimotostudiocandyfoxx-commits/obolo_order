@@ -40,3 +40,28 @@ def queue(cuts, only=()):
         q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
     q['only'] = ids; q['redo'] = ids
     open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(len(ids), 'queued')
+
+# M-R509: the approved storyboard frame (h/ or d/) is the composition authority. It goes in as the FIRST reference and the AC look is painted over it.
+import os as _os
+_B = '/home/user/obolo_order/design/mv-art/out/mikiemv/'
+def board(name):
+    for d in ('h/', 'd/'):
+        if _os.path.exists(_B + d + name + '.jpg'): return 'design/mv-art/out/mikiemv/' + d + name + '.jpg'
+    return None
+REPAINT = ("REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera "
+           "position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set "
+           "(where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, "
+           "remove or mirror anything. Change only the rendering: ")
+NOTES = (" Scene notes for lighting, mood, costume and gear details only (if any wording about camera or layout disagrees with the storyboard frame, "
+         "follow the storyboard frame): ")
+def queue_board(cuts, only=()):
+    q = json.load(open(Q)); ids = []
+    for k, (p, refs) in cuts.items():
+        if only and k not in only: continue
+        b = board(k); assert b, k
+        mi = CM in refs
+        it = {"id": f"mikiemv/ac/raw/{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
+              "refs": [b] + refs + (SR if mi else SRX)[:1], "prompt": REPAINT + AC + NOTES + p + ('' if mi else NOMI) + END}
+        q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
+    q['only'] = ids; q['redo'] = ids
+    open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(len(ids), 'queued (board-locked)')

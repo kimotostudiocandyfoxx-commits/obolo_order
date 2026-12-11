@@ -117,5 +117,5 @@ CUTS = {
                    "of students' backs " + MI + " standing at the front by the teacher's desk facing the class, golden sun shafts falling from the windows "
                    "between them. The moment his life changes.", [C('souta'), C('mikie'), LO('classroom')]),
 }
-from ac_common import queue
-queue(CUTS, os.environ.get('ONLY', '').split())
+from ac_common import queue, queue_board
+(queue_board if os.environ.get('FREE') is None else queue)(CUTS, os.environ.get('ONLY', '').split())

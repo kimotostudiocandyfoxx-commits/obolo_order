@@ -43,4 +43,4 @@ CUTS = {
                        "chrome J-hook points sharply at " + SO + ", the sharp focus on the gleaming hook tip, the boy slightly soft, blinking in surprise.",
                        [C('mikie'), C('souta')]),
 }
-queue(CUTS, os.environ.get('ONLY', '').split())
+(queue_board if os.environ.get('FREE') is None else queue)(CUTS, os.environ.get('ONLY', '').split())

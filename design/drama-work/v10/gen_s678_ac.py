@@ -91,4 +91,4 @@ CUTS = {
                   "pointing a remote control, her face lit up by the screen; the silver envelope on the desk behind her.",
                   [C('yui'), LO('yui-room'), L + 'prop-envelope.jpg']),
 }
-queue(CUTS, os.environ.get('ONLY', '').split())
+(queue_board if os.environ.get('FREE') is None else queue)(CUTS, os.environ.get('ONLY', '').split())
