@@ -274,3 +274,26 @@ export function poseSize(slot: { h: number }, aspect: number, _W: number, H: num
   const h = slot.h * H;
   return { w: h * aspect, h };
 }
+
+/**
+ * Client 2026-12-11 (ホームを整える): a crowd home's name tags — each sits at its figure's feet; one that would overlap a
+ * tag placed before it (two figures side by side in a row) moves up, past it, a step at a time (at most three).
+ * `tags`: each figure's foot point (px) and name. Returns each tag's shift up (px).
+ */
+export function tagShifts(tags: { x: number; y: number; name: string }[]): number[] {
+  const width = (n: string) => 24 + [...n].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e80 ? 11 : 7), 0);
+  const placed: { l: number; r: number; t: number; b: number }[] = [];
+  return tags.map((t) => {
+    const w = width(t.name);
+    let dy = 0;
+    for (let k = 0; k < 4; k++) {
+      const box = { l: t.x - w / 2, r: t.x + w / 2, t: t.y - dy, b: t.y - dy + 18 };
+      if (!placed.some((p) => box.l < p.r && box.r > p.l && box.t < p.b && box.b > p.t) || k === 3) {
+        placed.push(box);
+        return dy;
+      }
+      dy += 20;
+    }
+    return dy;
+  });
+}

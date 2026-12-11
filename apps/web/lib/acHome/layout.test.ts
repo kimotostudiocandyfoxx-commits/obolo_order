@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acPlan, acShownCount, coverOf, formBox, isWide, onScreen, poseSize } from './layout';
+import { acPlan, acShownCount, coverOf, formBox, isWide, onScreen, poseSize, tagShifts } from './layout';
 import { AC_RIDE_AT, AC_SEAT_AT, AC_STAGES, acStageFor, type AcPlace } from './stages';
 import { palmOf, SAMPLE_AC_PEOPLE } from './personas';
 
@@ -200,5 +200,11 @@ describe('the seat and the vehicle sit at about the same spots on every planet (
         expect(Math.hypot(sl.cx - seat.cx, mid - seat.cy) > 0.05, `${place} seat`).toBe(true);
       }
     }
+  });
+});
+
+describe('tagShifts — the crowd name tags never sit on each other', () => {
+  it('a tag over another one moves up; apart ones stay', () => {
+    expect(tagShifts([{ x: 100, y: 500, name: 'サーぽん' }, { x: 150, y: 500, name: 'ガリみ' }, { x: 320, y: 500, name: 'あや' }])).toEqual([0, 20, 0]);
   });
 });
