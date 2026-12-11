@@ -7,7 +7,7 @@ import { MvPlayer } from '@/components/story/MvPlayer';
 import { FastForward } from '@/components/story/FastForward';
 import { MVS, mvImage, type MvId } from '@/lib/onboarding/mv';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { hasMotion, motionUrl, spriteUrl, STILL_MOUTH, stillMouthUrl, stillShows, stillUrl, type MotionId } from '@/lib/onboarding/media';
+import { hasMotion, isCutStill, motionUrl, OBOLON_HEARD_STILLS, spriteUrl, STILL_MOUTH, stillMouthUrl, stillShows, stillUrl, type MotionId } from '@/lib/onboarding/media';
 import { viewsOf } from '@/lib/story/views';
 import { Bgm } from '@/lib/onboarding/bgm';
 import { MIC_BUSY_EVENT } from '@/lib/onboarding/audio';
@@ -1712,7 +1712,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     speakerName: (who) => speakerName(who, v),
     kimorinSprite: kimorinLook ?? (kimorinRobe ? 'kimorin-sun' : 'kimorin-i'),
     // MONBAN on the rocket's screen speaks from it (he is not in the cabin)
-    heard: screen ? ['MONBAN'] : [],
+    heard: [...(screen ? ['MONBAN'] : []), ...(still && OBOLON_HEARD_STILLS.has(still) ? ['OBOLON'] : [])],
   });
   const talkItems = storyItems({
     entries: chatOn ? threadEntries : [],
@@ -1778,7 +1778,12 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     im.src = plateUrl(plate.image);
   }, [plate]);
   const cleanStill = (img: string) => (!ownStage && STILL_CLEAN[img] ? STILL_CLEAN[img] : img);
-  const sharpBack = !!plate || (!!still && !!STILL_CLEAN[still] && !ownStage);
+  // a one-picture cut (the 88-yen stretch, the Sun): the picture alone, sharp; the row steps aside (names stay on the lines)
+  const cutNow = !ownStage && isCutStill(still);
+  // the per-speaker backgrounds (s/bg-*, M-R472) are painted to sit behind a medium shot: kept sharp, not blurred to mud
+  const speakerPlate = !!still && /^s\/bg-/.test(still);
+  const speakerBack = !ownStage && speakerPlate;
+  const sharpBack = !!plate || cutNow || speakerBack || (!!still && !!STILL_CLEAN[still] && !ownStage);
   const ambientPlanet = !ownStage && !homeNow && !chatRoom ? planetOf(sceneNow, still) : null;
   const lineMode = linesOf(sceneNow, stage, subsFlag);
   /** the 'bowl' step's making, drawn at the water bowl (BowlKororin) or in {bati}'s chat (StoryBatiChat, M-R395) */
@@ -1964,7 +1969,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
         />
       )}
       {!sprite && autoStandee && !talkOn && (
-        <Cast names={[autoStandee]} src={(n) => spriteSrc(n) ?? null} speaking={autoStandee} talking={talking} expressions={sayExpressions({}, [autoStandee])} mirror={sayMirror([autoStandee])} level={voiceLevel} react={sayReact} slot={spriteSlot} cinema={cinema} shot={cineShot} />
+        <Cast names={[autoStandee]} src={(n) => spriteSrc(n) ?? null} speaking={autoStandee} talking={talking} expressions={sayExpressions({}, [autoStandee])} mirror={sayMirror([autoStandee])} level={voiceLevel} react={sayReact} slot={spriteSlot} cinema={cinema} shot={cineShot} clearBack={speakerPlate} />
       )}
       {sprite && (
         // a wrapper of its own so the 'vanish' step can fade the whole cast into light
@@ -1982,6 +1987,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           cinema={cinema}
           shot={together ? null : cineShot}
           together={together}
+          clearBack={speakerPlate}
         />
         </div>
       )}
@@ -2047,7 +2053,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             tapThrough
             hint={false}
             // the egg's held mic fills the low half: only the words stay (the row steps aside meanwhile)
-            people={step?.t === 'eggvoice' ? talkPeople.map((p) => (p.self ? p : { ...p, offstage: true })) : talkPeople}
+            people={cutNow ? talkPeople.map((p) => ({ ...p, offstage: true })) : step?.t === 'eggvoice' ? talkPeople.map((p) => (p.self ? p : { ...p, offstage: true })) : talkPeople}
             items={talkItems}
             dock={talkDock}
             top={44}

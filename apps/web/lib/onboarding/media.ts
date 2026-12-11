@@ -79,6 +79,26 @@ const STILL_CAST: Record<string, string[]> = {
   // until its painted-out version is in (lib/onboarding/plates.ts STILL_CLEAN)
   's/jupiter-daikon': ['大根カイザー'],
 };
+/**
+ * One-picture cuts (staging_D08_END: 88円のくだり・太陽・エクリプス): the picture is the whole frame — nobody stands in
+ * the row over it (the speaker is named on the line), and it stays sharp (no backdrop blur).
+ */
+export const CUT_STILLS: ReadonlySet<string> = new Set([
+  's/kimorin-cough-calm-1',
+  's/cutin-kimorin-thunder-b-2',
+  's/kimorin-collapse-1',
+  's/kimorin-walkaway-noglobe-2',
+  's/kimorin-feet-stop-2',
+  's/kimorin-detective-2',
+  's/sun-gold4-tree-2',
+  's/sun-gold6-tree-two-1',
+  's/sun-gold6-tree-two-2',
+  's/sun-gold6-eclipse-two-2',
+]);
+export const isCutStill = (still: string | null | undefined): boolean => !!still && CUT_STILLS.has(still);
+/** M-R486: from the rocket field on, the black sphere IS OBOLON — his figure is never drawn; he is heard (voice + text) */
+export const OBOLON_HEARD_STILLS: ReadonlySet<string> = new Set(['s/sun-black-sphere-1', 's/sun-black-sphere-inside-2', ...CUT_STILLS]);
+
 export function stillShows(still: string, who: string): boolean {
   const w = who.startsWith('KIMORIN') ? 'KIMORIN' : who;
   if (STILL_CAST[still]) return STILL_CAST[still].includes(w);
