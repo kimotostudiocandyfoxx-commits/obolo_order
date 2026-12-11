@@ -1,5 +1,6 @@
 'use client';
 
+import { MicMark } from './ChatDock';
 import { MINI_ANIMAL_LABEL, MINI_ANIMALS, MINI_PITCH_LABEL, MINI_PITCHES, LOOK_ANIMAL_KEY, miniPitchOf } from '@obolo/shared';
 import { useState } from 'react';
 import { useAuth } from '@/lib/auth';
@@ -67,7 +68,8 @@ export function MiniVoiceSettings() {
         ))}
       </div>
       <button onClick={() => void measure()} disabled={measuring} className="min-h-[36px] w-full rounded-xl border border-[rgba(240,215,150,.3)] text-[12.5px] text-[#f1dfae] disabled:opacity-60" data-testid="mini-measure">
-        🎙 {MINI_SETTINGS_WORDS.measure}
+        <MicMark className="mr-1" />
+        {MINI_SETTINGS_WORDS.measure}
       </button>
       {note && <p className="mt-1 px-1 text-[11.5px] text-[#c9cff5]/85" role="status">{note}</p>}
     </div>

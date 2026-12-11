@@ -1,5 +1,6 @@
 'use client';
 
+import { MicMark } from '@/components/dachi/ChatDock';
 import { PLANET_HOMES, type HomePlanet, type HomeWork, type PlanetHomeConfig, type PlanetHomeView, type PlanetWorkReportBody } from '@obolo/shared';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -184,7 +185,8 @@ export function PlanetHome({
       {/* Saturn: the words of the kororin singing at the needle */}
       {singing && (!cfg.roll || h.spinning) && (
         <div className={s.needle} data-testid="singing">
-          🎤 {singing.rel === 'own' ? 'あなた' : singing.author.name}
+          <MicMark className="mr-1" />
+          {singing.rel === 'own' ? 'あなた' : singing.author.name}
           {(singing.text || singing.title) && <span className={s.words}>「{singing.text || singing.title}」</span>}
         </div>
       )}
@@ -392,8 +394,8 @@ const day = (iso: string) => {
   return `${d.getMonth() + 1}/${d.getDate()}`;
 };
 
-const ICON: Record<PlanetHomeConfig['open'], string> = {
-  sing: '🎤',
+const ICON: Record<PlanetHomeConfig['open'], ReactNode> = {
+  sing: <MicMark />,
   view: '🖼',
   'play-audio': '🎵',
   'play-video': '🎬',
