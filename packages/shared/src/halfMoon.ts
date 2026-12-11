@@ -136,6 +136,14 @@ export const BATI2_VARIANTS: Record<string, Bati2VariantSet> = {
   '僕の名前は、{bati2}。これから、よろしく。': { winter: '僕の名前は、{bati2}。……これから、よろしく。', summer: '僕の名前は、{bati2}！　これから、よろしく！' },
   'よろしく、先輩。': { winter: '……よろしく、先輩。', summer: 'よろしく、先輩！' },
   '8つ覚えたら、ハーフムーン。一緒に行こう。': { winter: '8つ覚えたら、ハーフムーン。……一緒に行こう。', summer: '8つ覚えたら、ハーフムーン！　一緒に行こう！' },
+  // H2 (HALF-S003 / S005 / S007): the praise and the promises in each tone (the rest: bati2RuleTone)
+  'いいね。じゃあ、そこに、僕と{name}を描こう。': { winter: '……いいね。じゃあ、そこに、僕と{name}を描こう。', summer: '最高！　じゃあ、そこに、僕と{name}を描こう！' },
+  '……ここ、いつか、本当に行こう。': { winter: '……ここ、いつか、本当に行こう。', summer: 'ここ、いつか、本当に行こう！' },
+  '……ここ。ここが、いちばん、いい。': { winter: '……ここ。ここが、いちばん、いい。', summer: 'ここ！　ここが、いちばん、最高！' },
+  '……続きが、読みたくなる本だ。': { winter: '……続きが、読みたくなる本だ。', summer: '続きが、めちゃくちゃ読みたくなる本だ！' },
+  '〈スペル〉——ここに、けしきを。': { winter: '〈スペル〉——ここに、けしきを。', summer: '〈スペル〉——ここに、けしきを。' },
+  '〈スペル〉——ここに、しゅんかんを。': { winter: '〈スペル〉——ここに、しゅんかんを。', summer: '〈スペル〉——ここに、しゅんかんを。' },
+  '〈スペル〉——ここに、つづきを。': { winter: '〈スペル〉——ここに、つづきを。', summer: '〈スペル〉——ここに、つづきを。' },
 };
 
 /** a {bati2} line in its egg's tone (a line without its pair: by the small rule below, never changed in meaning) */
