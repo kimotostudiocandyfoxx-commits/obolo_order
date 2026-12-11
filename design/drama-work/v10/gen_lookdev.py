@@ -43,7 +43,15 @@ ROUND2 = {  # (style, ref override per shot)
                    "painted light. Do NOT copy the rendering of the reference images; use them only for character design.",
                    {'entrance': [D + 'ch-mikie-gear.jpg', D + 'ch-mikie-face.jpg'], 'reveal': [D + 'ch-mikie-gear.jpg', D + 'ch-mikie-face.jpg', D + 'ch-souta.jpg']}),
 }
-if __import__('os').environ.get('ROUND2'):
+AC = ("Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line "
+      "art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden "
+      "backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing "
+      "the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing.")
+if __import__('os').environ.get('ROUND3'):
+    ROUND2 = {v: (AC + ('' if v == 'ac1' else ' Alternative take: a different bold camera angle and lens.'),
+                  {'entrance': [L + 'c-painting-entrance.jpg', L + 'a-cinema-entrance.jpg', D + 'ch-mikie-gear.jpg'],
+                   'reveal': [L + 'c-painting-reveal.jpg', D + 'ch-mikie-gear.jpg', D + 'ch-souta.jpg']}) for v in ('ac1', 'ac2')}
+if __import__('os').environ.get('ROUND2') or __import__('os').environ.get('ROUND3'):
     STYLES = {k: v[0] for k, v in ROUND2.items()}
     SHOTS = {sk: {k: (p, ROUND2[sk][1][k]) for k, (p, r) in SHOTS.items()} for sk in ROUND2}
 else:
