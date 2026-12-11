@@ -85,3 +85,4 @@
 - R81 2026-12-11T02:32Z 1b4f4666 — R81: ロケット映像の音 + iPadの画面サイズ + 全惑星のホームと土星のサイファーを最新に
 - R82 2026-12-11T08:28Z 06d6b0ac — R82: 章の表とテスター + 最新の部品への総点検 + 物語の会話をバストアップ + 新しい月の神殿 + 神秘的なカウントダウン + 全部のマイクを魔方陣に + 半月編
 - R83 2026-12-11T10:22Z 7aa30320 — R83: 物語の会話（位置・落ち着いた話し方）+ チャットの入力を魔方陣マイクに統一 + 右下のバティ + ムービー魔法を2段階に + 古い神殿の絵の描き直し
+- R84 2026-12-11T22:54Z e80dbc8f — AC world homes (9 planets, per-planet figures, floating seats/vehicles), no top bar or help button, AC Bati births (1st M1a, 2nd N3 + 33 bases), 2nd Bati voices
