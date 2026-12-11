@@ -1,6 +1,6 @@
-# UI art — 2026-12-11T06:57:46.693Z
+# UI art — 2026-12-11T07:06:40.752Z
 
-bytedance:seedream@5.0-flash / 2枚 / 約6円
+openai:gpt-image@2.5-sunburst / 2枚 / 約19円
 
-- ✅ mikiemv/h/p1-05-r04b-ots-mist
-- ✅ mikiemv/h/p1-05-r04b-ots-mist-v2
+- ✅ mikiemv/hx/p1-05-18-souta-envelope-gpt-a
+- ✅ mikiemv/hx/p1-05-18-souta-envelope-gpt-b
