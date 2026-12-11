@@ -181,7 +181,12 @@ def still_clip(im, ov, n, out, shake=False, zoomin=None, fadein=False, fadeout=F
     if fadeout: vf += f",fade=t=out:st={max(0, n / FPS - 1.0)}:d=1.0"
     ff(ins + ['-filter_complex', vf + ',format=yuv420p', '-frames:v', str(n), '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', out])
 def beat_clips(s, part, f0, f1, first):
-    bt = s['bt']; spec = json.dumps([bt['img'], bt.get('seq'), bt.get('shake'), bt.get('zoomin'), f1 - f0, first, part, OPSHOTS if bt['img'] == 'op' else 0, 3], ensure_ascii=False)
+    bt = s['bt']
+    def src(nm):
+        try: f = find(nm, part); return [f, os.path.getmtime(f)]
+        except Exception: return None
+    srcs = [src(n) for n in [bt['img']] + list(bt.get('seq') or [])]
+    spec = json.dumps([bt['img'], bt.get('seq'), bt.get('shake'), bt.get('zoomin'), f1 - f0, first, part, OPSHOTS if bt['img'] == 'op' else 0, 3, srcs], ensure_ascii=False)
     h = hashlib.md5(spec.encode()).hexdigest()[:12]; out = f'{CACHE}/{h}.mp4'
     if os.path.exists(out): return out
     if bt['img'] == 'op':
