@@ -1,0 +1,166 @@
+{
+ "note": "依頼主 2026-12-11：ホーム左上の惑星アイコンと名前を AC の神秘的な世界観に合わせて作り直す（見比べ用）。9惑星の紋章アイコン、透明背景。",
+ "dir": "../../../design/style-ac/planet-names",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 90,
+ "expectYen": 7,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "icon/moon",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "always": false,
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or any person. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render, not glossy 3D, not flat vector). A single mystical EMBLEM / medallion icon for a fantasy app, seen straight on, centred, filling about 85% of the square: a round antique gold filigree ring with fine engraved runes-like ornaments (no real letters), small star points, a soft magical glow around it, and inside the ring a glowing pale silver crescent moon with soft craters, cool violet-silver crystal light, a few tiny crystal shards orbiting. Bold, simple, clearly readable silhouette even when shown very small (40 pixels): strong contrast between the gold frame and the planet, no tiny clutter in the centre. Transparent background, nothing outside the emblem, no shadow on the ground. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "icon/saturn",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "always": false,
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or any person. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render, not glossy 3D, not flat vector). A single mystical EMBLEM / medallion icon for a fantasy app, seen straight on, centred, filling about 85% of the square: a round antique gold filigree ring with fine engraved runes-like ornaments (no real letters), small star points, a soft magical glow around it, and inside the ring Saturn with its broad tilted ring painted like a shining vinyl record groove, warm sunset peach and lavender colours. Bold, simple, clearly readable silhouette even when shown very small (40 pixels): strong contrast between the gold frame and the planet, no tiny clutter in the centre. Transparent background, nothing outside the emblem, no shadow on the ground. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "icon/jupiter",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "always": false,
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or any person. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render, not glossy 3D, not flat vector). A single mystical EMBLEM / medallion icon for a fantasy app, seen straight on, centred, filling about 85% of the square: a round antique gold filigree ring with fine engraved runes-like ornaments (no real letters), small star points, a soft magical glow around it, and inside the ring Jupiter with warm amber, cream and rust cloud bands and its great red spot, a small leafy golden vine curling on the ring. Bold, simple, clearly readable silhouette even when shown very small (40 pixels): strong contrast between the gold frame and the planet, no tiny clutter in the centre. Transparent background, nothing outside the emblem, no shadow on the ground. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "icon/mercury",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "always": false,
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or any person. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render, not glossy 3D, not flat vector). A single mystical EMBLEM / medallion icon for a fantasy app, seen straight on, centred, filling about 85% of the square: a round antique gold filigree ring with fine engraved runes-like ornaments (no real letters), small star points, a soft magical glow around it, and inside the ring Mercury as a small sun-lit turquoise-and-gold sphere with ocean-like shimmering surface and a little wave crest motif. Bold, simple, clearly readable silhouette even when shown very small (40 pixels): strong contrast between the gold frame and the planet, no tiny clutter in the centre. Transparent background, nothing outside the emblem, no shadow on the ground. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "icon/mars",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "always": false,
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or any person. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render, not glossy 3D, not flat vector). A single mystical EMBLEM / medallion icon for a fantasy app, seen straight on, centred, filling about 85% of the square: a round antique gold filigree ring with fine engraved runes-like ornaments (no real letters), small star points, a soft magical glow around it, and inside the ring Mars as a deep crimson-red sphere with dusty canyons, a faint red stage-curtain glow behind it. Bold, simple, clearly readable silhouette even when shown very small (40 pixels): strong contrast between the gold frame and the planet, no tiny clutter in the centre. Transparent background, nothing outside the emblem, no shadow on the ground. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "icon/venus",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "always": false,
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or any person. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render, not glossy 3D, not flat vector). A single mystical EMBLEM / medallion icon for a fantasy app, seen straight on, centred, filling about 85% of the square: a round antique gold filigree ring with fine engraved runes-like ornaments (no real letters), small star points, a soft magical glow around it, and inside the ring Venus as a creamy golden sphere wrapped in soft swirling sunset clouds, gentle radio-wave rings of light. Bold, simple, clearly readable silhouette even when shown very small (40 pixels): strong contrast between the gold frame and the planet, no tiny clutter in the centre. Transparent background, nothing outside the emblem, no shadow on the ground. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "icon/uranus",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "always": false,
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or any person. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render, not glossy 3D, not flat vector). A single mystical EMBLEM / medallion icon for a fantasy app, seen straight on, centred, filling about 85% of the square: a round antique gold filigree ring with fine engraved runes-like ornaments (no real letters), small star points, a soft magical glow around it, and inside the ring Uranus as a pale aqua-cyan sphere with a thin vertical ring, tilted, a tiny drifting balloon silhouette motif. Bold, simple, clearly readable silhouette even when shown very small (40 pixels): strong contrast between the gold frame and the planet, no tiny clutter in the centre. Transparent background, nothing outside the emblem, no shadow on the ground. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "icon/pluto",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "always": false,
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or any person. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render, not glossy 3D, not flat vector). A single mystical EMBLEM / medallion icon for a fantasy app, seen straight on, centred, filling about 85% of the square: a round antique gold filigree ring with fine engraved runes-like ornaments (no real letters), small star points, a soft magical glow around it, and inside the ring Pluto as a small icy blue-white sphere with a heart-shaped pale plain, cold starlight, tiny flying book-page sparks. Bold, simple, clearly readable silhouette even when shown very small (40 pixels): strong contrast between the gold frame and the planet, no tiny clutter in the centre. Transparent background, nothing outside the emblem, no shadow on the ground. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "icon/neptune",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "always": false,
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery or any person. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render, not glossy 3D, not flat vector). A single mystical EMBLEM / medallion icon for a fantasy app, seen straight on, centred, filling about 85% of the square: a round antique gold filigree ring with fine engraved runes-like ornaments (no real letters), small star points, a soft magical glow around it, and inside the ring Neptune as a deep sapphire-blue sphere with violet storm swirls, surrounded by a few translucent iridescent bubbles. Bold, simple, clearly readable silhouette even when shown very small (40 pixels): strong contrast between the gold frame and the planet, no tiny clutter in the centre. Transparent background, nothing outside the emblem, no shadow on the ground. No text, no letters, no numbers, no logos."
+  }
+ ]
+}
