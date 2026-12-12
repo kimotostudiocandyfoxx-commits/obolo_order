@@ -1,24 +1,20 @@
-# UI art — 2026-12-12T04:05:54.161Z
+# UI art — 2026-12-12T04:19:30.004Z
 
-alibaba:qwen-image@2.1-turbo / 20枚 / 約42円
+alibaba:qwen-image@2.1-turbo / 16枚 / 約31円
 
-- ✅ ball2/cast-bossg (24.4s, 約2.2円)
-- ✅ ball2/cast-croco (22.5s, 約2.2円)
-- ✅ ball2/cast-ebi (20.9s, 約2.2円)
-- ✅ ball2/cast-freezy (22.3s, 約2.2円)
-- ✅ ball2/cast-gari (27.6s, 約2.2円)
-- ✅ ball2/cast-hatg (24.0s, 約2.2円)
-- ✅ ball2/cast-hipokin (23.6s, 約2.2円)
-- ✅ ball2/cast-ika (26.3s, 約2.2円)
-- ✅ ball2/cast-kaiser (22.6s, 約2.2円)
-- ✅ ball2/cast-kani (25.0s, 約2.2円)
-- ✅ ball2/cast-kimorin (22.2s, 約2.2円)
-- ✅ ball2/cast-longg (19.6s, 約2.2円)
-- ✅ ball2/cast-mikie (19.3s, 約2.2円)
-- ✅ ball2/cast-monban (23.3s, 約2.2円)
-- ✅ ball2/cast-onimonk (22.8s, 約2.2円)
-- ✅ ball2/cast-sapon (22.1s, 約2.2円)
-- ✅ ball2/cast-shari (21.0s, 約2.2円)
-- ✅ ball2/cast-sister (26.9s, 約2.2円)
-- ✅ ball2/cast-uni (21.8s, 約2.2円)
-- ❌ ball2/cast-brother: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"8ecfb2e8-289f-4818-b0bd-017a6f2fd0be"}]
+- ✅ ball3/cast-bossg (25.0s, 約2.2円)
+- ✅ ball3/cast-brother (20.4s, 約2.2円)
+- ✅ ball3/cast-ebi (20.7s, 約2.2円)
+- ✅ ball3/cast-hatg (23.3s, 約2.2円)
+- ✅ ball3/cast-hipokin (20.4s, 約2.2円)
+- ✅ ball3/cast-ika (22.2s, 約2.2円)
+- ✅ ball3/cast-kaiser (22.7s, 約2.2円)
+- ✅ ball3/cast-kimorin (19.2s, 約2.2円)
+- ✅ ball3/cast-longg (21.3s, 約2.2円)
+- ✅ ball3/cast-mikie (17.8s, 約2.2円)
+- ✅ ball3/cast-monban (25.1s, 約2.2円)
+- ✅ ball3/cast-onimonk (21.9s, 約2.2円)
+- ✅ ball3/cast-shari (22.9s, 約2.2円)
+- ✅ ball3/cast-sister (25.1s, 約2.2円)
+- ❌ ball3/cast-freezy: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"456de7cd-02dd-45b4-a76b-361b22787e03"}]
+- ❌ ball3/cast-gari: Error: cut 500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"9894e3b6-fe1c-48b4-be74-f3074ce80ec0"}]
