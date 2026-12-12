@@ -1,7 +1,6 @@
-# UI art — 2026-12-12T01:11:17.613Z
+# UI art — 2026-12-12T01:18:42.266Z
 
-openai:gpt-image@2.5-sunburst / 3枚 / 約27円
+openai:gpt-image@2.5-sunburst / 2枚 / 約11円
 
-- ✅ talk-temple-bati-916 (20.6s, 約9.0円)
-- ✅ talk-temple-hall-916 (23.7s, 約9.0円)
-- ✅ talk-temple-outside-916 (22.7s, 約9.0円)
+- ✅ jupiter-daikon (21.1s, 約5.3円)
+- ✅ jupiter-kimorin (19.8s, 約5.3円)
