@@ -78619,9 +78619,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: ONLY the two side walls: (1) the wall on the frame LEFT behind the boy (now tall windows with trees) becomes the plain pale-blue CORRIDOR wall of the classroom with a wooden sliding door and small frosted glass panes high up - no windows to the outside, no trees on that side; the classmates in front of it stay. (2) On the frame RIGHT edge, the green chalkboard and the wooden cabinet become TALL BRIGHT WINDOWS with fresh green leaves outside, and the golden sunlight and light shafts pour in from that RIGHT side across the three people. The three people, their faces, gear, desks, the lockers and cork board on the back wall stay exactly as they are. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/hw-p1-03-three-b2"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/hw-p1-03-three-b2"
   ]
