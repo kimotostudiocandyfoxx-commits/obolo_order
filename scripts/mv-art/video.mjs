@@ -114,7 +114,7 @@ const failed = new Set();
 let usd = 0;
 let next = 0;
 await Promise.all(
-  Array.from({ length: 3 }, async () => {
+  Array.from({ length: queue.parallel ?? 3 }, async () => {   // parallel: 1 when the account balance only covers one job at a time
     while (next < todo.length) {
       const x = todo[next++];
       try {
