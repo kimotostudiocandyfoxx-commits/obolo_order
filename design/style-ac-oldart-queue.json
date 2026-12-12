@@ -7,7 +7,9 @@
  "maxYen": 700,
  "expectYen": 9,
  "ledger": "design/style-ac/costs.md",
- "redo": [],
+ "redo": [
+  "kororin-kimorin"
+ ],
  "items": [
   {
    "id": "arm-demon",
@@ -1041,7 +1043,7 @@
     "design/style-ac/oldart/ref/kororin-kimorin.png",
     "design/style-ac/charref/kimorin/front.alpha.png"
    ],
-   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. The LAST reference picture is the character design to follow for the costume. It is a kororin: a round takoyaki ball creature dressed as KIMORIN (the LAST reference: white fox ears with blue insides, white feather fringe, round sunglasses), a blue-white waistband. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. The LAST reference picture is the character design to follow for the costume. It is a kororin: a round takoyaki ball creature dressed as KIMORIN exactly like the LAST reference: a red hooded cloak with white fox ears with blue insides on the hood, a white feather fringe, round sunglasses; the same costume as the singing KIMORIN kororin, mouth closed and smiling. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
    "background": "transparent"
   },
   {
