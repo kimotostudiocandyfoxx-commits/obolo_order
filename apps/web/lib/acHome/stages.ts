@@ -1,4 +1,5 @@
 import type { HomePlanet } from '@obolo/shared';
+import { AC_AURAS, AC_GRADES, type AcAura, type AcGrade } from './grade';
 
 /**
  * Client 2026-12-11 (AC art, design/style-ac/LAYOUT.md): every home is one painted stage looked up at (the homes run,
@@ -68,6 +69,10 @@ export type AcStage = {
   record?: { c: Pt; rx: number; ry: number };
   /** the rim light's colour on the figures */
   rim: string;
+  /** client 2026-12-12: how the stage's light falls on its figures (lib/acHome/grade.ts — set below from AC_GRADES) */
+  grade?: AcGrade;
+  /** the Moon: the temple's magic around each full-size member (AC_AURAS) */
+  aura?: AcAura;
   /** who stands here (AcFigureMode) — none: full-size */
   figures?: AcFigureMode;
   /** a crowd planet: its figures float in the sky too */
@@ -192,6 +197,12 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     things: { seat: 'mid', ride: 1, mine: [0.53, 0.38], rideAt: [0.21, 0.55] },
   },
 };
+
+// client 2026-12-12: each stage's own light on its figures (lib/acHome/grade.ts)
+for (const [place, st] of Object.entries(AC_STAGES) as [keyof typeof AC_GRADES, AcStage][]) {
+  st.grade = AC_GRADES[place];
+  st.aura = AC_AURAS[place];
+}
 
 /** the item for a planet without its own yet */
 export const DEFAULT_ITEM: AcStage['item'] = { glyph: 'star', glow: '#ffe7a8' };
