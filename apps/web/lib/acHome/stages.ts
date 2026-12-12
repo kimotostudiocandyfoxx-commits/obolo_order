@@ -158,8 +158,10 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     things: { seat: 'mid', ride: 1, mine: [0.24, 0.49], rideAt: [0.4, 0.3] },
   },
   // client 2026-12-12: the ORIGINAL Mercury home (the night sea under the aurora, the moon, the castle towns on the far
-  // shores, the round lantern pier in front) repainted in the AC touch (design/style-ac/stages3/mercury-old-b.jpg; client 2026-12-12: the stronger AC pass design/style-ac/kororin-k1/mercury-strong-a.jpg) —
-  // the members' own glowing ships (their DJ boats) spread over the sea; the seat on the pier; your place floats
+  // shores) repainted in the AC touch (design/style-ac/stages3/mercury-old-b.jpg → the stronger pass) — client
+  // 2026-12-12: WITHOUT the round pier in front (it spoiled the picture; design/style-ac/depth/mercury-nopier-a.jpg): the
+  // open sea runs to the bottom, the members' jellyfish boats spread over it in depth; the seat floats over the water,
+  // your place floats
   mercury: {
     // client 2026-12-12 (pattern C): the members' chibis on glowing jellyfish boats — the planet's painted mini (Qwen,
     // planetFigurePrompt 'mercury' v2) with the blending, in place of the dedicated DJ ships
@@ -169,12 +171,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     item: { glyph: 'note', glow: '#aef0ff' }, rim: '#9ff3e6',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.7, feet: 0.78, h: 0.189 }, { cx: 0.42, feet: 0.66, h: 0.089 }),
     fly: [{ cx: 0.3, cy: 0.215, h: 0.136 }, { cx: 0.74, cy: 0.3, h: 0.11 }, { cx: 0.52, cy: 0.37, h: 0.075 }],
-    things: { seat: 'mid', ride: 1, mine: [-1, -1], seatAt: [0.49, 0.725], rideAt: [0.27, 0.36] },
-    crowd: [
-      { tier: 0, xs: [0.87], feet: 0.9, h: 0.15 },
-      { tier: 1, xs: [0.86, 0.13, 0.56], feet: 0.6, h: 0.105 },
-      { tier: 2, xs: [0.3, 0.7, 0.92, 0.08, 0.5], feet: 0.5, h: 0.07 },
-    ],
+    things: { seat: 'mid', ride: 1, mine: [-1, -1], rideAt: [0.27, 0.36] },
   },
   // client 2026-12-12: the ORIGINAL Mars home (the dark neon plaza under the red ringed planet, the crystal spires, the
   // far neon city, the glowing magenta rings in the floor) repainted in the AC touch (design/style-ac/stages3/mars-old-b.jpg)
