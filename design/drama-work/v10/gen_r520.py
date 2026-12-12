@@ -106,6 +106,17 @@ SHOTS = {
      "stage in the middle distance, holding up one hand calmly as she states her terms. Only Judge B is in the foreground; no other person in front of the camera."),
  'p2-x-r06-cheeky': (SET, ['misako'], "A close three-quarter shot of MISAKO STANDING on the stage (never sitting), a small cheeky smile, head tilted, one hand "
      "touching her pearls, sunglasses gleaming; behind her the stage beams and the LED wall glow, the judges' desk is not in the frame."),
+ # the five cuts still on the old stage (M-R520 follow-up)
+ 'p2-x-10-02-sing': (SET, ['rina'], "A close medium shot of RINA singing with full heart into a handheld microphone, eyes half closed, ponytail swinging, "
+     "lit by a warm spotlight from above with violet and blue LED glow and beams in the haze behind her."),
+ 'p2-x-11-05-door': (SET, [], "From the dark stage looking toward the side wall of the studio: the big studio door bursts open and blinding white light "
+     "pours across the glossy floor in a long wedge; a small figure in a long coat stands as a black silhouette in the doorway, no face visible."),
+ 'p2-x-12-02-rina': (WINGS, ['rina'], "RINA sitting on a folding chair in the dark stage wing, leaning forward in shock, staring toward the stage door "
+     "off-frame, her face lit by the white light spilling in; other contestants dim behind her."),
+ 'p2-x-12-05c-cards': (SET, ['judge-c', 'judge-a'], "A close shot at desk height: HOST C fumbles his small white cue cards, two cards slipping out of his "
+     "fingers onto the glossy desk, microphone in the other hand, a nervous smile; JUDGE A beside him in soft focus; the desk lamp lights his hands."),
+ 'p2-x-13-02b-angry': (SET, ['judge-a'], "JUDGE A in side profile, very close, shouting toward the stage, a vein at his temple, his tinted sunglasses "
+     "catching the beams; behind him the dark empty seating and lighting rigs."),
 }
 def queue(names):
     q = json.load(open(Q)); ids = []
