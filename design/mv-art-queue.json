@@ -77276,9 +77276,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: her outfit only: she now wears the long WHITE kimono-style jacket with pink cherry-blossom embroidery from the second reference image over her pink blouse and knee-length floral skirt (no navy blazer). Her pose, her walk toward the camera, her face and gaze, the gatling gauntlet, the hook, the drill, the snowy road and the light stay exactly the same. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/op-hero-snow"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/op-hero-snow"
   ]
