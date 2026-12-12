@@ -8,7 +8,7 @@ import type { AcThing } from './layout';
  * public/ac/objects/<planet>-<kind>.webp; boxes.json: each one's width / height) and where they are on a W×H home.
  */
 /** bumped when the pictures change in place (a phone keeps an old copy of the same name otherwise) */
-const AC_THING_V = '20261212b';
+const AC_THING_V = '20261212rs';
 export const acThingArt = (planet: HomePlanet, kind: HomeObjectKind) => `/ac/objects/${planet}-${kind}.webp?v=${AC_THING_V}`;
 export const acThingAspect = (planet: HomePlanet, kind: HomeObjectKind) => {
   const b = (BOXES as Record<string, { w: number; h: number } | undefined>)[`${planet}-${kind}`];

@@ -115,5 +115,26 @@
    "outfit": "a plain everyday heather-grey pullover hoodie (no print, no letters), ordinary blue jeans and simple white sneakers, a small plain backpack worn on the back; ordinary and comfortable, nothing magical",
    "backdrop": "design/style-ac/personas-v2/out/saturn/bg-hoodie.jpg"
   }
- ]
+ ],
+ "pipeline": {
+  "model": "openai:gpt-image@2.5-sunburst",
+  "size": [
+   1024,
+   1536
+  ],
+  "background": "transparent",
+  "quality": "default",
+  "refs": [
+   "<member look/photo>",
+   "design/style-ac/levelup/ref/loc-city.jpg",
+   "design/style-ac/levelup/ref/loc-classroom.jpg"
+  ],
+  "promptQueue": "design/style-ac-personasv2-queue.json (the prompt text per archetype)",
+  "restylePass": "recommended: one repaint of the result with the loc refs (design/style-ac-personasv2r-queue.json) — chunkier brushwork closer to the level-up look; ~¥10 more",
+  "costYen": {
+   "persona": "6–9.5",
+   "restyle": "~9.9",
+   "backdrop": "~5 each, once for everyone"
+  }
+ }
 }
