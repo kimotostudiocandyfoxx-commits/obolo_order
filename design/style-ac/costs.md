@@ -848,3 +848,15 @@
 | 2026-12-12T04:19 | ball3/cast-shari | 約2.2円 |
 | 2026-12-12T04:19 | ball3/cast-sister | 約2.2円 |
 | 2026-12-12T04:29 | kororin-kimorin | 約5.4円 |
+| 2026-12-12T05:00 | p1-teen-girl__oracle__manga__l2__sun | 約3.7円 |
+| 2026-12-12T05:00 | p1-teen-girl__oracle__manga__l1__sun | 約3.7円 |
+| 2026-12-12T05:00 | p1-teen-girl__oracle__manga__l1__flash | 約3.0円 |
+| 2026-12-12T05:00 | p1-teen-girl__oracle__manga__l2__flash | 約3.0円 |
+| 2026-12-12T05:00 | p1-teen-girl__oracle__manga__l3__sun | 約3.7円 |
+| 2026-12-12T05:00 | p4-man-20s__battlemage__manga__l1__sun | 約3.7円 |
+| 2026-12-12T05:00 | p1-teen-girl__oracle__manga__l3__flash | 約3.0円 |
+| 2026-12-12T05:00 | p4-man-20s__battlemage__manga__l1__flash | 約3.0円 |
+| 2026-12-12T05:01 | p4-man-20s__battlemage__manga__l2__sun | 約3.7円 |
+| 2026-12-12T05:01 | p4-man-20s__battlemage__manga__l3__sun | 約3.7円 |
+| 2026-12-12T05:01 | p4-man-20s__battlemage__manga__l2__flash | 約3.0円 |
+| 2026-12-12T05:01 | p4-man-20s__battlemage__manga__l3__flash | 約3.0円 |
