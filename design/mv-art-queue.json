@@ -77981,9 +77981,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the two men at the ends of the judges' desk (seen from behind) swap identities: the man on the LEFT becomes HOST C (second reference: neat short black hair, navy suit), and the man on the RIGHT becomes JUDGE B (third reference: black cap worn BACKWARDS, its brim toward the camera, black jacket). The white-haired man in the middle, the door, the light and everything else stay exactly the same. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/p2-x-11-05-door"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/p2-x-11-05-door"
   ]
