@@ -1,4 +1,4 @@
-# home loops — 2026-12-12T01:43:40.468Z
+# home loops — 2026-12-12T02:29:54.763Z
 
 - model: bytedance:seedance@2.5-flash — Seedance 2.5 Flash 2.5-flash
 - model: bytedance:seedance@2.5 — Seedance 2.5 2.5
@@ -11,10 +11,6 @@
 
 model used: bytedance:seedance@2.5
 
-- moon-b1: 149 s, $1.1706763 (about ¥176), 3372174 bytes
-- saturn-b1: 185 s, $1.1706763 (about ¥176), 3013498 bytes
-- neptune-b1: 190 s, $1.1706763 (about ¥176), 7896941 bytes
-- jupiter-b1: 149 s, $1.1706763 (about ¥176), 5213848 bytes
-- venus-b1: 174 s, $1.1706763 (about ¥176), 3769035 bytes
+- mars-b1: 213 s, $1.1706763 (about ¥176), 4140833 bytes
 
-total: $5.853 (about ¥878)
+total: $1.171 (about ¥176)
