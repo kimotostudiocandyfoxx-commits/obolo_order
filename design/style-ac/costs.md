@@ -631,3 +631,14 @@
 | 2026-12-12T00:29 | kaiser1-x-talk-o | 約8.1円 |
 | 2026-12-12T00:29 | kaiser1-x-joy-o | 約8.1円 |
 | 2026-12-12T00:29 | kaiser1-x-shock-o | 約8.1円 |
+| 2026-12-12T00:36 | moonhall-bati | 約5.3円 |
+| 2026-12-12T00:36 | moonhall-guest | 約5.3円 |
+| 2026-12-12T00:36 | moonhall-obolon | 約5.3円 |
+| 2026-12-12T00:36 | moonhall-kimorin | 約5.3円 |
+| 2026-12-12T00:36 | moonbowl-kimorin | 約5.3円 |
+| 2026-12-12T00:37 | moonbowl-obolon | 約5.3円 |
+| 2026-12-12T00:37 | moonbowl-bati | 約5.3円 |
+| 2026-12-12T00:37 | moonbowl-bati2 | 約5.3円 |
+| 2026-12-12T00:37 | moonwall-kimorin | 約5.3円 |
+| 2026-12-12T00:37 | halfeggs-base | 約6.8円 |
+| 2026-12-12T00:37 | moonwall-monban | 約5.3円 |
