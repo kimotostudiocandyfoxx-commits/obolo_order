@@ -7,24 +7,7 @@
   "maxYen": 130,
   "expectYen": 9,
   "ledger": "design/style-ac/costs.md",
-  "redo": [
-    "d2-kimorin-after-nowing",
-    "egg-bowl-stir",
-    "egg-bowl-rise",
-    "egg-bowl-float",
-    "egg-bowl-gem-sun",
-    "egg-bowl-gem-moon",
-    "pp-hand-robe",
-    "pp-head-robe",
-    "egg-bowl-crack-moon",
-    "hatch-pinpon-earth",
-    "egg-bowl-crack-sun",
-    "hatch-pinpon-sun",
-    "kimorin-holds-pinpon",
-    "d2-moon-bed-nowing",
-    "moon-wall-monban",
-    "tk-kimorin-shock-o"
-  ],
+  "redo": [],
   "items": [
     {
       "id": "d2-kimorin-after-nowing",
