@@ -1235,4 +1235,6 @@
 | 2026-12-12T08:20 | stage/mercury-a | 約10.0円 |
 | 2026-12-12T08:20 | stage/mercury-b | 約10.0円 |
 | 2026-12-12T08:20 | stage/moon-a | 約10.0円 |
-| 2026-12-12T08:31 | chase-wide | 約10.1円 |
+| 2026-12-12T08:33 | saturn3/recolor-klein-p1-teen-girl__musician | 約0.3円 |
+| 2026-12-12T08:33 | saturn3/recolor-klein-p4-man-20s__detective | 約0.3円 |
+| 2026-12-12T08:33 | saturn3/recolor-seedream-p1-teen-girl__musician | 約2.9円 |
