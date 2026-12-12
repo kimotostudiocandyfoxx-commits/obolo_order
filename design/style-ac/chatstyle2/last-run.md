@@ -1,0 +1,28 @@
+# UI art — 2026-12-12T05:02:49.199Z
+
+openai:gpt-image@2.5-sunburst / 24枚 / 約88円
+
+- ✅ p1-teen-girl__oracle__ac__l1__sun (21.2s, 約3.7円)
+- ✅ p1-teen-girl__oracle__ac__l2__sun (19.4s, 約3.7円)
+- ✅ p1-teen-girl__oracle__ac__l3__sun (20.3s, 約3.7円)
+- ✅ p2-teen-boy__street__ac__l1__sun (17.2s, 約3.7円)
+- ✅ p2-teen-boy__street__ac__l2__sun (19.1s, 約3.7円)
+- ✅ p2-teen-boy__street__ac__l3__sun (20.6s, 約3.7円)
+- ✅ p3-woman-20s__navigator__ac__l1__sun (18.6s, 約3.7円)
+- ✅ p3-woman-20s__navigator__ac__l2__sun (20.7s, 約3.7円)
+- ✅ p3-woman-20s__navigator__ac__l3__sun (21.7s, 約3.7円)
+- ✅ p4-man-20s__battlemage__ac__l1__sun (16.9s, 約3.7円)
+- ✅ p4-man-20s__battlemage__ac__l2__sun (18.5s, 約3.7円)
+- ✅ p4-man-20s__battlemage__ac__l3__sun (20.7s, 約3.7円)
+- ✅ p5-woman-40s__alchemist__ac__l1__sun (18.5s, 約3.7円)
+- ✅ p5-woman-40s__alchemist__ac__l2__sun (20.3s, 約3.7円)
+- ✅ p5-woman-40s__alchemist__ac__l3__sun (21.9s, 約3.7円)
+- ✅ p6-man-50s__archmage__ac__l1__sun (20.1s, 約3.7円)
+- ✅ p6-man-50s__archmage__ac__l2__sun (18.6s, 約3.7円)
+- ✅ p6-man-50s__archmage__ac__l3__sun (18.6s, 約3.7円)
+- ✅ p7-woman-70s__monk__ac__l1__sun (18.0s, 約3.7円)
+- ✅ p7-woman-70s__monk__ac__l2__sun (19.9s, 約3.7円)
+- ✅ p7-woman-70s__monk__ac__l3__sun (18.5s, 約3.7円)
+- ✅ p8-nb-20s__bard__ac__l1__sun (19.7s, 約3.7円)
+- ✅ p8-nb-20s__bard__ac__l2__sun (20.2s, 約3.7円)
+- ✅ p8-nb-20s__bard__ac__l3__sun (20.4s, 約3.7円)
