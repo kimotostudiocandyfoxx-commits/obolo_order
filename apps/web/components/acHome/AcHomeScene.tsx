@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AcStageMotion } from './AcStageMotion';
-import { AC_MAX_SHOWN, acPlan, coverOf, poseSize, tagShifts, type AcPlan, type AcSlot } from '@/lib/acHome/layout';
+import { AC_MAX_SHOWN, acPlan, coverOf, horizonY, movedSlot, poseSize, tagShifts, type AcPlan, type AcSlot } from '@/lib/acHome/layout';
 
 /** does the member who would be the special one (the last of the most shown) have an AC persona */
 export const specialHasPersona = (members: { persona: unknown }[], most = AC_MAX_SHOWN) => !!members[Math.min(members.length, most) - 1]?.persona;
@@ -33,6 +33,11 @@ export type AcMember = {
   figure?: string | null;
   /** a dedicated planet: the planet's own drawing of them (Mercury's ship, Mars's rider), in place of `figure` */
   node?: ReactNode;
+  /**
+   * client 2026-12-12 (本番：木星の羽がパタパタしなくなった): the planet's own way of drawing the figure picture (Jupiter's
+   * flapping wings, Neptune's glass bubble — the hooks of the homes of before), in place of the plain picture
+   */
+  draw?: (src: string) => ReactNode;
   unread?: boolean;
   /** the name tag's dot (the persona's own colour); none: soft gold */
   dot?: string;
@@ -47,6 +52,7 @@ export function AcHomeScene({
   children,
   things,
   testId = 'ac-home',
+  life = 'drift',
 }: {
   stage: AcStage;
   members: AcMember[];
@@ -58,6 +64,11 @@ export function AcHomeScene({
   /** the planet's things where the plan puts them (HomeObjects in its AC mode), drawn among the figures' layers */
   things?: (plan: AcPlan, W: number, H: number) => ReactNode;
   testId?: string;
+  /**
+   * client 2026-12-12 (本番：前は動いていた): the crowd's own little life of the homes of before (motion.ts) — `drift` a
+   * gentle wander on its spot, `sail` Mercury's ships rocking along the sea, `floor` Saturn's kororins rolling a little
+   */
+  life?: 'drift' | 'sail' | 'floor';
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ W: 0, H: 0 });
@@ -69,6 +80,10 @@ export function AcHomeScene({
     return () => ro.disconnect();
   }, []);
   const { W, H } = size;
+  // client 2026-12-12 (本番：ドラッグで動かせなくなった): a member can be moved with the finger again (tap opens, a 9 px move
+  // drags, a long press peeks); where they were let go is kept while the home is open
+  const [moved, setMoved] = useState<Record<string, { dx: number; dy: number }>>({});
+  const touch = useTouch(onOpen, onPeek, (id, dx, dy) => setMoved((m) => ({ ...m, [id]: { dx, dy } })), (id) => moved[id] ?? { dx: 0, dy: 0 });
   // the special one (the last shown) goes in the portrait only with an AC persona of their own
   const first = W > 0 ? acPlan(stage, W, H, members.length) : null;
   const plan = W > 0 ? acPlan(stage, W, H, members.length, { portrait: specialHasPersona(members, first?.slots.length) }) : null;
@@ -85,6 +100,8 @@ export function AcHomeScene({
         return { x: sl.cx * W, y: Math.min((sl.top + sl.h) * H - 6, H - 22), name: m.name };
       }))
     : [];
+  const hz = W > 0 ? horizonY(stage, W, H) : 0;
+  const at = (id: string, sl: AcSlot) => (sl.role === 'portrait' || !moved[id] ? sl : movedSlot(sl, moved[id].dx, moved[id].dy, hz, W, H));
   return (
     <div ref={box} className={`${className} overflow-hidden`} data-testid={testId} data-ac-count={shown.length}>
       <style>{AC_CSS}</style>
@@ -100,12 +117,12 @@ export function AcHomeScene({
       {children}
       {plan && cover &&
         shown.map((m, i) => {
-          const slot = slots[i];
+          const slot = at(m.id, slots[i]);
           if (slot.role === 'portrait')
             return <AcPortrait key={m.id} stage={stage} at={plan.portraitAt} cover={cover} W={W} H={H} member={m} onOpen={() => onOpen(m.id)} />;
           if (stage.figures && stage.figures !== 'fullsize')
-            return <AcCrowdFigure key={m.id} slot={slot} member={m} W={W} H={H} stage={stage} onOpen={onOpen} onPeek={onPeek} tagDy={shifts[i] ?? 0} />;
-          return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} rim={stage.rim} grade={stage.grade} aura={stage.aura} onOpen={onOpen} onPeek={onPeek} />;
+            return <AcCrowdFigure key={m.id} slot={slot} member={m} W={W} H={H} stage={stage} touch={touch(m.id)} tagDy={moved[m.id] ? 0 : shifts[i] ?? 0} dragging={touch.active === m.id} life={life} />;
+          return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} rim={stage.rim} grade={stage.grade} aura={stage.aura} touch={touch(m.id)} />;
         })}
       {plan && things?.(plan, W, H)}
     </div>
@@ -122,8 +139,7 @@ function AcFigure({
   rim: rimColour,
   grade,
   aura,
-  onOpen,
-  onPeek,
+  touch,
 }: {
   slot: Extract<AcSlot, { role: 'stand' | 'fly' }>;
   member: AcMember;
@@ -133,11 +149,8 @@ function AcFigure({
   rim: string;
   grade?: AcGrade;
   aura?: AcAura;
-  onOpen: (id: string) => void;
-  onPeek?: (id: string) => void;
+  touch: TouchHandlers;
 }) {
-  const press = useRef<number | undefined>(undefined);
-  const held = useRef(false);
   const pose: AcPose | null = m.persona ? (slot.role === 'fly' ? m.persona.fly ?? m.persona.stand : m.persona.stand) : null;
   const [aspect, setAspect] = useState(pose?.aspect ?? 0.5);
   const src = pose?.src ?? m.fallback ?? null;
@@ -193,18 +206,7 @@ function AcFigure({
         aria-label={m.name}
         className="absolute"
         style={{ left: left + w * hit.l, top: top + h * hit.t, width: w * (1 - hit.l - hit.r), height: Math.min(h * (1 - hit.t - hit.b), H - top - h * hit.t), zIndex: slot.z + 1 }}
-        onPointerDown={() => {
-          held.current = false;
-          if (!onPeek) return;
-          press.current = window.setTimeout(() => {
-            held.current = true;
-            onPeek(m.id);
-          }, 520);
-        }}
-        onPointerUp={() => window.clearTimeout(press.current)}
-        onPointerLeave={() => window.clearTimeout(press.current)}
-        onContextMenu={(e) => e.preventDefault()}
-        onClick={() => !held.current && onOpen(m.id)}
+        {...touch}
         data-testid="ac-tap"
       />
       <span
@@ -316,9 +318,10 @@ function AcCrowdFigure({
   W,
   H,
   stage,
-  onOpen,
-  onPeek,
+  touch,
   tagDy = 0,
+  dragging = false,
+  life = 'drift',
 }: {
   slot: Extract<AcSlot, { role: 'stand' | 'fly' }>;
   member: AcMember;
@@ -327,11 +330,11 @@ function AcCrowdFigure({
   stage: AcStage;
   /** the name tag moved up past a neighbour's (px) */
   tagDy?: number;
-  onOpen: (id: string) => void;
-  onPeek?: (id: string) => void;
+  touch: TouchHandlers;
+  /** held by the finger now: a little larger, over the others */
+  dragging?: boolean;
+  life?: 'drift' | 'sail' | 'floor';
 }) {
-  const press = useRef<number | undefined>(undefined);
-  const held = useRef(false);
   const src = m.node ? null : m.figure ?? m.fallback ?? null;
   const [aspect, setAspect] = useState(stage.figAspect ?? 1);
   if (!src && !m.node) return null;
@@ -348,14 +351,22 @@ function AcCrowdFigure({
       {stage.hover && <AcHover hover={stage.hover} left={left} top={top} w={w} h={h} z={slot.z} H={H} fly={slot.role === 'fly'} delay={-(slot.cx * 7 + slot.tier) % 5} move={float ? 'ac-float' : 'ac-bob'} duration={float ? `${7 + slot.tier * 1.5}s` : `${3 + slot.tier * 0.6}s`} />}
       <div
         className={`pointer-events-none absolute ${float ? 'ac-float' : 'ac-bob'}`}
-        style={{ left, top, width: w, height: h, zIndex: slot.z, animationDelay: `${-(slot.cx * 7 + slot.tier) % 5}s`, animationDuration: float ? `${7 + slot.tier * 1.5}s` : `${3 + slot.tier * 0.6}s` } as CSSProperties}
+        style={{ left, top, width: w, height: h, zIndex: dragging ? 95 : slot.z, animationDelay: `${-(slot.cx * 7 + slot.tier) % 5}s`, animationDuration: float ? `${7 + slot.tier * 1.5}s` : `${3 + slot.tier * 0.6}s` } as CSSProperties}
         data-testid="ac-figure"
         data-role={slot.role}
         data-tier={slot.tier}
         data-mode={stage.figures}
       >
+        <div className="ac-enter absolute inset-0"><div className={`absolute inset-0 ${dragging ? '' : `ac-life-${life}`}`} style={{ animationDelay: `${-((slot.cx * 13 + slot.tier * 3) % 9)}s`, transformOrigin: '50% 90%' }}>
         {m.node ? (
           <div className="absolute inset-0" style={{ filter: acCrowdFilter(stage, slot.tier) }}>{m.node}</div>
+        ) : m.draw && src ? (
+          <>
+            {/* the picture's own shape, measured (its drawing — the wings, the bubble — fills the same box) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt="" aria-hidden className="pointer-events-none absolute h-px w-px opacity-0" onLoad={(e) => setAspect(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))} />
+            <div className="absolute inset-0" style={{ filter: acCrowdFilter(stage, slot.tier) }}>{m.draw(src)}</div>
+          </>
         ) : (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -370,24 +381,14 @@ function AcCrowdFigure({
             {stage.grade && <AcLit src={src!} grade={stage.figures === 'dedicated' ? { ...stage.grade, tintK: 0, shadeK: stage.grade.shadeK * 0.6 } : stage.grade} depth={slot.tier} />}
           </>
         )}
+        </div></div>
       </div>
       <button
         type="button"
         aria-label={m.name}
         className="absolute"
-        style={hitBox(left, top, w, h, H, slot.z)}
-        onPointerDown={() => {
-          held.current = false;
-          if (!onPeek) return;
-          press.current = window.setTimeout(() => {
-            held.current = true;
-            onPeek(m.id);
-          }, 520);
-        }}
-        onPointerUp={() => window.clearTimeout(press.current)}
-        onPointerLeave={() => window.clearTimeout(press.current)}
-        onContextMenu={(e) => e.preventDefault()}
-        onClick={() => !held.current && onOpen(m.id)}
+        style={hitBox(left, top, w, h, H, dragging ? 95 : slot.z)}
+        {...touch}
         data-testid="ac-tap"
       />
       <span
@@ -466,6 +467,83 @@ function AcHover({ hover, left, top, w, h, z, H, fly, delay, move, duration }: {
   );
 }
 
+/** the touch of a member on the home: a tap opens, a 9 px move drags them, a long press (still) peeks */
+export type TouchHandlers = {
+  onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onPointerMove: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onPointerUp: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onPointerCancel: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onContextMenu: (e: React.MouseEvent) => void;
+  onClick: () => void;
+};
+/** the drag threshold of the homes of before (isDrag: a 9 px move) */
+const DRAG_PX = 9;
+function useTouch(
+  onOpen: (id: string) => void,
+  onPeek: ((id: string) => void) | undefined,
+  onMove: (id: string, dx: number, dy: number) => void,
+  base: (id: string) => { dx: number; dy: number },
+) {
+  const st = useRef<{ id: string; pid: number; x: number; y: number; bx: number; by: number; moved: boolean; held: boolean; timer?: number } | null>(null);
+  const skip = useRef<string | null>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const make = (id: string): TouchHandlers => ({
+    onPointerDown: (e) => {
+      if (e.button > 0 || !e.isPrimary) return;
+      const b = base(id);
+      skip.current = null;
+      st.current = { id, pid: e.pointerId, x: e.clientX, y: e.clientY, bx: b.dx, by: b.dy, moved: false, held: false };
+      if (onPeek)
+        st.current.timer = window.setTimeout(() => {
+          const d = st.current;
+          if (!d || d.moved || d.id !== id) return;
+          d.held = true;
+          onPeek(id);
+        }, 520);
+    },
+    onPointerMove: (e) => {
+      const d = st.current;
+      if (!d || d.id !== id || d.pid !== e.pointerId || d.held) return;
+      const dx = e.clientX - d.x;
+      const dy = e.clientY - d.y;
+      if (!d.moved && Math.hypot(dx, dy) >= DRAG_PX) {
+        d.moved = true;
+        window.clearTimeout(d.timer);
+        setActive(id);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // a synthetic event has no capture
+        }
+      }
+      if (d.moved) onMove(id, d.bx + dx, d.by + dy);
+    },
+    onPointerUp: (e) => {
+      const d = st.current;
+      if (!d || d.id !== id || d.pid !== e.pointerId) return;
+      window.clearTimeout(d.timer);
+      if (d.moved || d.held) skip.current = id;
+      st.current = null;
+      setActive(null);
+    },
+    onPointerCancel: () => {
+      const d = st.current;
+      if (d) window.clearTimeout(d.timer);
+      st.current = null;
+      setActive(null);
+    },
+    onContextMenu: (e) => e.preventDefault(),
+    onClick: () => {
+      if (skip.current === id) {
+        skip.current = null;
+        return;
+      }
+      onOpen(id);
+    },
+  });
+  return Object.assign(make, { active });
+}
+
 const AC_CSS = `
 @keyframes ac-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
 @keyframes ac-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
@@ -485,6 +563,15 @@ const AC_CSS = `
 .ac-rise{animation:ac-rise 4s ease-out infinite;opacity:0}
 .ac-bob{animation:ac-bob 3.2s ease-in-out infinite}
 .ac-twinkle{animation:ac-twinkle 2.8s ease-in-out infinite}
+@keyframes ac-life-drift{0%,100%{transform:translate(0,0)}25%{transform:translate(5px,-2px)}50%{transform:translate(-3px,1px)}75%{transform:translate(-6px,-2px)}}
+@keyframes ac-life-sail{0%,100%{transform:translateX(-12px) rotate(-2deg)}50%{transform:translateX(12px) rotate(2deg)}}
+@keyframes ac-life-floor{0%,100%{transform:translateX(-4px) rotate(-7deg)}50%{transform:translateX(4px) rotate(7deg)}}
+@keyframes ac-enter{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+.ac-enter{animation:ac-enter .7s ease-out both}
+.ac-life-drift{animation:ac-life-drift 9s ease-in-out infinite}
+.ac-life-sail{animation:ac-life-sail 11s ease-in-out infinite}
+.ac-life-floor{animation:ac-life-floor 4.6s ease-in-out infinite}
+[data-testid=ac-tap]{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 @keyframes ac-aura{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.03)}}
 @keyframes ac-mote{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-70px)}}
 @keyframes ac-rune{to{stroke-dashoffset:-60}}
@@ -497,5 +584,5 @@ const AC_CSS = `
 .ac-saucer{animation:ac-saucer 3.4s ease-in-out infinite}
 .ac-beam{animation:ac-beam 4.2s ease-in-out infinite}
 .ac-ripple{animation:ac-ripple 3s ease-out infinite;opacity:0}
-@media (prefers-reduced-motion: reduce){.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune,.ac-saucer,.ac-beam{animation:none}.ac-rise,.ac-mote,.ac-ripple{animation:none;opacity:0}}
+@media (prefers-reduced-motion: reduce){.ac-enter,.ac-life-drift,.ac-life-sail,.ac-life-floor,.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune,.ac-saucer,.ac-beam{animation:none}.ac-rise,.ac-mote,.ac-ripple{animation:none;opacity:0}}
 `;

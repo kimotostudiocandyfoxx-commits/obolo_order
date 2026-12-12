@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acPlan, acShownCount, coverOf, formBox, isWide, onScreen, poseSize, tagShifts } from './layout';
+import { acPlan, acShownCount, coverOf, formBox, isWide, movedSlot, onScreen, poseSize, tagShifts } from './layout';
 import { AC_RIDE_AT, AC_SEAT_AT, AC_STAGES, acStageFor, type AcPlace } from './stages';
 import { palmOf, SAMPLE_AC_PEOPLE } from './personas';
 
@@ -226,5 +226,27 @@ describe('the seat and the vehicle sit at about the same spots on every planet (
 describe('tagShifts — the crowd name tags never sit on each other', () => {
   it('a tag over another one moves up; apart ones stay', () => {
     expect(tagShifts([{ x: 100, y: 500, name: 'サーぽん' }, { x: 150, y: 500, name: 'ガリみ' }, { x: 320, y: 500, name: 'あや' }])).toEqual([0, 20, 0]);
+  });
+});
+
+describe('client 2026-12-12 (本番：ドラッグで動かせなくなった): a dragged figure', () => {
+  const slot = { role: 'stand' as const, tier: 1, cx: 0.5, top: 0.6, h: 0.2, mirror: false, z: 20 };
+  it('higher on the floor is further and smaller, lower is nearer and larger', () => {
+    const up = movedSlot(slot, 0, -100, 300, 400, 800);
+    const down = movedSlot(slot, 0, 80, 300, 400, 800);
+    expect(up.h).toBeLessThan(slot.h);
+    expect(down.h).toBeGreaterThan(slot.h);
+    expect(up.z).toBeLessThan(down.z);
+    // the feet follow the finger
+    expect((up.top + up.h) * 800).toBeCloseTo((slot.top + slot.h) * 800 - 100, 0);
+  });
+  it('never goes above the horizon or off the sides', () => {
+    const far = movedSlot(slot, -900, -900, 300, 400, 800);
+    expect((far.top + far.h) * 800).toBeGreaterThanOrEqual(310 - 0.5);
+    expect(far.cx).toBeGreaterThanOrEqual(0.04);
+  });
+  it('a flyer moved down comes nearer (larger)', () => {
+    const fly = { ...slot, role: 'fly' as const, top: 0.2, h: 0.08 };
+    expect(movedSlot(fly, 0, 120, 300, 400, 800).h).toBeGreaterThan(fly.h);
   });
 });

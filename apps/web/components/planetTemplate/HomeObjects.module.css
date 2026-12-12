@@ -640,6 +640,7 @@
    light turning under each, motes drifting up past it, a soft aura; your place (painted in the stage) is a pulse of light */
 .magic .bob {
   animation: magicFloat 6.4s ease-in-out infinite;
+  will-change: transform;
   animation-delay: calc(var(--i, 0) * -2.1s);
   transform-origin: 50% 60%;
 }
@@ -647,7 +648,10 @@
   object-position: 50% 50%;
   /* client 2026-12-11 (浮いて見える): part of the painting, not a sticker on it — a thin rim of the scene's light, a soft
      dark under it, the scene's slightly softer colour; no wide halo round the cut-out */
-  filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--accent, #ffd36b) 55%, rgba(255, 248, 230, 0.6))) drop-shadow(0 12px 14px rgba(8, 6, 20, 0.3)) saturate(0.94) contrast(0.97);
+  /* client 2026-12-12 (本番 iPad：道具のまわりに四角い枠): no colour-matrix filters (saturate / contrast below 1) on the
+     cut-out — WebKit runs them on premultiplied pixels and lifts the transparent box into a visible veil; no color-mix
+     inside the filter either (older iPadOS drops the whole rule). Plain drop-shadows only. */
+  filter: drop-shadow(0 0 1.5px rgba(255, 236, 190, 0.55)) drop-shadow(0 12px 14px rgba(8, 6, 20, 0.3));
 }
 .magic .glow {
   inset: -10% -12% -6%;

@@ -242,6 +242,35 @@ function depthSpots(stage: AcStage, d: NonNullable<AcStage['depth']>, wide: bool
   return [...rows[0], ...sky, ...rows[1], ...rows[2], ...rows[3]];
 }
 
+/**
+ * Client 2026-12-12 (本番：ドラッグで動かせなくなった): the floor's horizon on the screen (px), for a dragged figure's
+ * size — higher on the floor is further and smaller (the homes' old rule, now on the stage's own perspective). A stage
+ * with no depth (the Moon's hall) keeps the old feel: a horizon a little above the middle.
+ */
+export function horizonY(stage: AcStage, W: number, H: number): number {
+  if (!stage.depth) return H * 0.42;
+  const c = coverOf(stage, W, H);
+  return Math.min(c.y + stage.depth.hz * stage.ih * c.s, (isWide(W, H) ? 0.6 : 0.72) * H);
+}
+/** a figure moved by the finger: its slot at the new place, sized by the depth there (stand) or by its height (fly) */
+export function movedSlot<S extends { role: 'stand' | 'fly'; cx: number; top: number; h: number; z: number }>(slot: S, dx: number, dy: number, hz: number, W: number, H: number): S {
+  if (!dx && !dy) return slot;
+  const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+  const cx = clamp(slot.cx + dx / W, 0.04, 0.96);
+  if (slot.role === 'stand') {
+    const feet0 = (slot.top + slot.h) * H;
+    const feet1 = clamp(feet0 + dy, hz + 10, H - 2);
+    const k = clamp((feet1 - hz) / Math.max(10, feet0 - hz), 0.3, 1.8);
+    const h = slot.h * k;
+    return { ...slot, cx, h, top: feet1 / H - h, z: Math.max(2, Math.round(slot.z + (feet1 - feet0) / (H * 0.04))) };
+  }
+  const top0 = slot.top * H;
+  const top1 = clamp(top0 + dy, 0.04 * H, H * 0.8);
+  const k = clamp(1 + (top1 - top0) / (H * 0.9), 0.55, 1.5);
+  const h = slot.h * k;
+  return { ...slot, cx, h, top: top1 / H, z: Math.max(2, Math.round(slot.z + (top1 - top0) / (H * 0.06))) };
+}
+
 function crowdSpots(stage: AcStage, wide: boolean, W = 390, H = 844): Spot[] {
   if (stage.depth) return depthSpots(stage, stage.depth, wide, W, H);
   const [, mid, far] = stage.floor;

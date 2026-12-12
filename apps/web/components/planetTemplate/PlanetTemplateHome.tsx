@@ -1148,9 +1148,16 @@ export function PlanetTemplateHome({
           stage={acStage}
           members={
             acSample
-              ? SAMPLE_AC_PEOPLE.map((p) => ({ id: p.id, name: p.name, persona: p.persona, figure: sampleFigure(p.id, planet) }))
+              ? SAMPLE_AC_PEOPLE.map((p, k) => ({
+                  id: p.id,
+                  name: p.name,
+                  persona: p.persona,
+                  figure: sampleFigure(p.id, planet),
+                  // client 2026-12-12 (本番：木星の羽がパタパタしなくなった): the planet's own drawing (Jupiter's wings)
+                  draw: hooks.figure ? (src: string) => hooks.figure!({ src, i: k, fill: true, wings: null }) : undefined,
+                }))
               : crowd.seats
-                  .filter((st) => st.person.rel !== "own")
+                  // client 2026-12-12 (本番：前のホームと同じに): your own figure is among the others again (the homes of before)
                   .map((st) => ({
                     id: String(st.n),
                     name: st.person.name,
@@ -1160,6 +1167,8 @@ export function PlanetTemplateHome({
                     // Mars their own drawing of the person (the ship, the rider)
                     figure: picOf(st.person) ?? null,
                     node: acStage.figures === "dedicated" ? hooks.personFigure?.(st.person, st.n, false) ?? undefined : undefined,
+                    // the planet's own drawing of the figure picture, as on the homes of before (Jupiter: only the wings flap)
+                    draw: hooks.figure && (st.person.figure || cfg.standIn) ? (src: string) => hooks.figure!({ src, i: st.n, fill: true, wings: st.person.figure ? st.person.wings : null }) : undefined,
                   }))
           }
           onOpen={(id) => {
@@ -1169,6 +1178,7 @@ export function PlanetTemplateHome({
           }}
           className={`absolute inset-0 z-[7] ${opened || playing || profile || sky || cypher || planetShow || showtime ? "invisible" : ""}`}
           testId="ac-planet"
+          life={motion.kind}
           // client 2026-12-11 (AC homes): the seat, the vehicle and your place float in the scene (the slot swap) — the
           // same three with the same taps, tour and long press as before (HomeObjects in its AC mode)
           things={(plan, W, H) =>
