@@ -112,10 +112,15 @@ export function acPlan(stage: AcStage, W: number, H: number, n: number, opts: { 
   const fb = formBox(stage.portrait, stage.iw / stage.ih);
   const [fx0, fy0] = onScreen(cover, stage, [fb.x, fb.y]);
   const [fx1, fy1] = onScreen(cover, stage, [fb.x + fb.w, fb.y + fb.h]);
-  if (!(fx0 >= -W * 0.02 && fx1 <= W * 1.02 && fy0 >= H * 0.06 && fy1 <= H * 0.92)) portraitAt = null;
-  const form = portraitAt ? { l: fx0 / W, r: fx1 / W, t: fy0 / H, b: fy1 / H } : { l: WIDE_FORM_BOX.x, r: WIDE_FORM_BOX.x + WIDE_FORM_BOX.w, t: WIDE_FORM_BOX.y, b: WIDE_FORM_BOX.y + WIDE_FORM_BOX.h };
-  /** sideways only: a spot whose middle would sit in the portrait form */
-  const inForm = (cx: number, cy: number) => formOn && cx > form.l - 0.04 && cx < form.r + 0.04 && cy > form.t - 0.04 && cy < form.b + 0.04;
+  const painted = fx0 >= -W * 0.02 && fx1 <= W * 1.02 && fy0 >= H * 0.06 && fy1 <= H * 0.92;
+  if (!painted) portraitAt = null;
+  const form = painted ? { l: fx0 / W, r: fx1 / W, t: fy0 / H, b: fy1 / H } : { l: WIDE_FORM_BOX.x, r: WIDE_FORM_BOX.x + WIDE_FORM_BOX.w, t: WIDE_FORM_BOX.y, b: WIDE_FORM_BOX.y + WIDE_FORM_BOX.h };
+  /**
+   * sideways only: a spot whose middle would sit in the portrait form. Client 2026-12-12 (review): with the form off, its
+   * painted landmark (Pluto's open book, Uranus's balloon, Neptune's bubble…) is still kept clear — a sled parked on
+   * the book's page read wrong — but only where it is painted on the screen
+   */
+  const inForm = (cx: number, cy: number) => (formOn || painted) && cx > form.l - 0.04 && cx < form.r + 0.04 && cy > form.t - 0.04 && cy < form.b + 0.04;
   // a thing's spot clear of the portrait form with all of it (its middle and its four sides), not only its middle
   const clearOf = (x: { cx: number; cy: number; h?: number }) => {
     const hh = (x.h ?? 0) / 2;
@@ -326,7 +331,8 @@ function crowdPlan(stage: AcStage, W: number, H: number, n: number, wide: boolea
     if (things.some((t) => !t.aura && clash(bx, thingBox(t), 0.22))) continue;
     if (inForm(sp.cx, sp.feet - sp.h / 2)) continue;
     // a nearer figure may stand a little in front of a farther one (perspective); two at one depth never overlap much
-    if (taken.some((o) => clash(bx, boxOf(o), o.tier === sp.tier || !stage.depth ? 0.25 : 0.45))) continue;
+    // client 2026-12-12 (review): a nearer one may cover a little of a farther one, never half of it (the small ones read)
+    if (taken.some((o) => clash(bx, boxOf(o), o.tier === sp.tier || !stage.depth ? 0.22 : stage.figures === 'dedicated' && crowdAspect(stage) < 1 ? 0.33 : 0.36))) continue;
     taken.push(sp);
   }
   const cap = wide ? AC_CROWD_MAX_WIDE : AC_CROWD_MAX;
