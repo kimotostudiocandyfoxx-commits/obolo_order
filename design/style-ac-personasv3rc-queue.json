@@ -1,0 +1,108 @@
+{
+ "note": "v3：差し色の塗り替えテスト（klein と Seedream の編集）。",
+ "dir": "../../../design/style-ac/personas-v2/out",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "maxYen": 20,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "saturn3/recolor-klein-p1-teen-girl__musician",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "always": false,
+   "refs": [
+    "design/style-ac/personas-v2/out/saturn3/p1-teen-girl__musician.alpha.png"
+   ],
+   "prompt": "Edit this exact picture. Change ONLY the small vivid teal accent details to crimson red (#D6283C). Keep everything else exactly the same: the same person, face, pose, outfit, all other colours, brush strokes, lighting and the transparent background. Do not add anything."
+  },
+  {
+   "id": "saturn3/recolor-seedream-p1-teen-girl__musician",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "always": false,
+   "refs": [
+    "design/style-ac/personas-v2/out/saturn3/p1-teen-girl__musician.alpha.png"
+   ],
+   "prompt": "Edit this exact picture. Change ONLY the small vivid teal accent details to crimson red (#D6283C). Keep everything else exactly the same: the same person, face, pose, outfit, all other colours, brush strokes, lighting and the transparent background. Do not add anything."
+  },
+  {
+   "id": "saturn3/recolor-klein-p4-man-20s__detective",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "always": false,
+   "refs": [
+    "design/style-ac/personas-v2/out/saturn3/p4-man-20s__detective.alpha.png"
+   ],
+   "prompt": "Edit this exact picture. Change ONLY the small vivid teal accent details to violet (#8A3FE0). Keep everything else exactly the same: the same person, face, pose, outfit, all other colours, brush strokes, lighting and the transparent background. Do not add anything."
+  },
+  {
+   "id": "saturn3/recolor-seedream-p4-man-20s__detective",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "always": false,
+   "refs": [
+    "design/style-ac/personas-v2/out/saturn3/p4-man-20s__detective.alpha.png"
+   ],
+   "prompt": "Edit this exact picture. Change ONLY the small vivid teal accent details to violet (#8A3FE0). Keep everything else exactly the same: the same person, face, pose, outfit, all other colours, brush strokes, lighting and the transparent background. Do not add anything."
+  },
+  {
+   "id": "saturn3/recolor-klein-p7-woman-70s__pilot",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "always": false,
+   "refs": [
+    "design/style-ac/personas-v2/out/saturn3/p7-woman-70s__pilot.alpha.png"
+   ],
+   "prompt": "Edit this exact picture. Change ONLY the small vivid teal accent details to amber gold (#F0A21E). Keep everything else exactly the same: the same person, face, pose, outfit, all other colours, brush strokes, lighting and the transparent background. Do not add anything."
+  },
+  {
+   "id": "saturn3/recolor-seedream-p7-woman-70s__pilot",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "always": false,
+   "refs": [
+    "design/style-ac/personas-v2/out/saturn3/p7-woman-70s__pilot.alpha.png"
+   ],
+   "prompt": "Edit this exact picture. Change ONLY the small vivid teal accent details to amber gold (#F0A21E). Keep everything else exactly the same: the same person, face, pose, outfit, all other colours, brush strokes, lighting and the transparent background. Do not add anything."
+  }
+ ]
+}

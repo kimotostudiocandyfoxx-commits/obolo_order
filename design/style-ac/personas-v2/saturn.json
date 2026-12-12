@@ -1,7 +1,172 @@
 {
  "planet": "saturn",
- "note": "依頼主 2026-12-12：惑星ごとの8択を作り直す（AC の世界・異世界ファンタジーに偏らない・1つだけ無難な「パーカー」）。土星＝音楽・レコード・リング・パステルの虹の環・宇宙のディスコ。物は手に持たない（身につける・浮かせるのはOK）。本人の左手（絵の右側）の手のひらを上に向けて空ける。上品な角度（ひざより下から見上げない・服の中を見せない）。背景は透明。顔・年齢・性別は本人のまま。",
+ "version": 3,
+ "note": "依頼主 2026-12-12（v3）：派手な異世界・アイドルはボツ。いろいろな世界の漫画・映画・ドラマの主人公／存在感のあるキャラに「なる」方向。着られる服、コスプレ感なし。色は1色テーマにせず、落ち着いた服＋差し色1つ。差し色は生成のあとに本人が選ぶ（標準はティールで描き、選んだ色に塗り替える）。1つだけ無難（パーカー）。物は手に持たない。左手の手のひらを上・空ける。上品な角度。背景透明。顔・年齢・性別は本人のまま。",
+ "accentSwatches": [
+  [
+   "ティール",
+   "#19D3E6"
+  ],
+  [
+   "クリムゾン",
+   "#D6283C"
+  ],
+  [
+   "アンバー",
+   "#F0A21E"
+  ],
+  [
+   "ライム",
+   "#8BD62E"
+  ],
+  [
+   "コバルト",
+   "#2D5BE3"
+  ],
+  [
+   "バイオレット",
+   "#8A3FE0"
+  ],
+  [
+   "マゼンタ",
+   "#E2338F"
+  ],
+  [
+   "シルバー",
+   "#C9CED6"
+  ]
+ ],
  "archetypes": [
+  {
+   "id": "saturn-v3-musician",
+   "name": "地下ライブのフロントマン",
+   "direction": "バンドもの",
+   "concept": "小さな地下ライブハウスで伝説になりかけている、主人公のボーカル",
+   "palette": [
+    "charcoal",
+    "black",
+    "off-white"
+   ],
+   "accentDefault": "#19D3E6",
+   "accentParts": "the guitar strap, the bootlaces and the inner edge of the jacket collar",
+   "outfit": "a worn black leather biker jacket over a plain off-white t-shirt with no print, slim charcoal jeans, black boots, a few silver rings and a thin chain necklace, a vintage electric guitar slung across the BACK on a strap (worn, not held), and a small enamel pin shaped like a ringed planet on the collar",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-musician.jpg",
+   "safe": false
+  },
+  {
+   "id": "saturn-v3-hacker",
+   "name": "サウンド・ハッカー",
+   "direction": "サイバーパンク",
+   "concept": "音の波で街のシステムを書きかえる、ネオンの夜のハッカー",
+   "palette": [
+    "black",
+    "graphite",
+    "cool grey"
+   ],
+   "accentDefault": "#19D3E6",
+   "accentParts": "the light lines on the sleeves, the headphone glow and the sneaker soles",
+   "outfit": "a sleek black techwear jacket with a high collar and clean panel lines over a graphite hoodie layer, tapered cargo trousers with neat straps, minimal black sneakers, slim translucent headphones WORN around the neck, and thin light lines along the sleeve seams",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-beatrider.jpg",
+   "safe": false
+  },
+  {
+   "id": "saturn-v3-detective",
+   "name": "環の探偵",
+   "direction": "ミステリー",
+   "concept": "雨の夜、レコードの溝に残った手がかりを追う名探偵",
+   "palette": [
+    "camel",
+    "charcoal",
+    "cream"
+   ],
+   "accentDefault": "#19D3E6",
+   "accentParts": "the pocket square, a thin silk scarf at the neck and the coat's inner lining",
+   "outfit": "a long camel trench coat with the belt tied loosely, a charcoal turtleneck, slim dark trousers, polished brown shoes, and a thin pocket square, a slim brooch on the lapel shaped like a ringed planet",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-detective.jpg",
+   "safe": false
+  },
+  {
+   "id": "saturn-v3-velvet",
+   "name": "夜会の主役",
+   "direction": "ドラマ",
+   "concept": "パーティーの真ん中で、ひと言で空気を変える主役",
+   "palette": [
+    "black",
+    "deep plum",
+    "gold"
+   ],
+   "accentDefault": "#19D3E6",
+   "accentParts": "the inner lining of the jacket, the pocket square and a thin stripe on the lapel",
+   "outfit": "a tailored black velvet suit (jacket and trousers) with a subtle tone-on-tone spiral pattern like record grooves, a black silk shirt, slim gold cufflinks, and polished black shoes",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-velvet.jpg",
+   "safe": false
+  },
+  {
+   "id": "saturn-v3-street",
+   "name": "リング・ストリート",
+   "direction": "ストリート",
+   "concept": "夜の街で誰もがふり返る、さりげなく高級なストリートの主人公",
+   "palette": [
+    "black",
+    "bone white",
+    "silver"
+   ],
+   "accentDefault": "#19D3E6",
+   "accentParts": "the bomber's ring line motif, the jacket's ribbed cuffs and the sneaker details",
+   "outfit": "an oversized black satin bomber jacket with an abstract ring-shaped line motif (no letters, no logos), a bone-white hoodie underneath, relaxed black trousers, chunky white sneakers, and a thin silver chain",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-streetlux.jpg",
+   "safe": false
+  },
+  {
+   "id": "saturn-v3-pilot",
+   "name": "環の宇宙パイロット",
+   "direction": "スペースオペラ",
+   "concept": "土星の環をすりぬけて飛ぶ、宇宙船のエースパイロット",
+   "palette": [
+    "olive",
+    "off-white",
+    "gunmetal"
+   ],
+   "accentDefault": "#19D3E6",
+   "accentParts": "thin stripes on the sleeves, the zipper pulls and the goggle strap",
+   "outfit": "a fitted olive flight jacket with a shearling collar over an off-white flight suit unzipped to the chest with a plain undershirt, utility belt, sturdy gunmetal boots, and flight goggles resting on top of the head (worn, not held), no badges with text",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-pilot.jpg",
+   "safe": false
+  },
+  {
+   "id": "saturn-v3-wanderer",
+   "name": "影の旅人",
+   "direction": "ファンタジー（さりげなく）",
+   "concept": "名前を言わない、静かで強い旅の剣士の雰囲気（武器は持たない）",
+   "palette": [
+    "charcoal",
+    "slate",
+    "dark brown"
+   ],
+   "accentDefault": "#19D3E6",
+   "accentParts": "the inner scarf, the coat's edge stitching and a small charm hanging from the belt",
+   "outfit": "a long charcoal hooded travelling coat with the hood DOWN, layered over a fitted dark slate tunic and a wrapped scarf, a leather belt with small pouches, dark trousers and worn leather boots; modern and wearable, not a costume, no armour, no weapon",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-wanderer.jpg",
+   "safe": false
+  },
+  {
+   "id": "saturn-v3-hoodie",
+   "name": "パーカーの旅人",
+   "direction": "無難",
+   "concept": "いつものパーカー。選びやすいけど、ちょっと地味",
+   "palette": [
+    "heather grey",
+    "denim blue",
+    "white"
+   ],
+   "accentDefault": "#19D3E6",
+   "accentParts": "the hoodie drawstrings and the sneaker laces",
+   "outfit": "a plain heather-grey pullover hoodie with no print, regular blue jeans and simple white sneakers, a plain backpack strap over one shoulder",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-hoodie.jpg",
+   "safe": true
+  }
+ ],
+ "previous": [
   {
    "id": "saturn-v2-ringdiva",
    "name": "環の歌姫",
@@ -115,26 +280,5 @@
    "outfit": "a plain everyday heather-grey pullover hoodie (no print, no letters), ordinary blue jeans and simple white sneakers, a small plain backpack worn on the back; ordinary and comfortable, nothing magical",
    "backdrop": "design/style-ac/personas-v2/out/saturn/bg-hoodie.jpg"
   }
- ],
- "pipeline": {
-  "model": "openai:gpt-image@2.5-sunburst",
-  "size": [
-   1024,
-   1536
-  ],
-  "background": "transparent",
-  "quality": "default",
-  "refs": [
-   "<member look/photo>",
-   "design/style-ac/levelup/ref/loc-city.jpg",
-   "design/style-ac/levelup/ref/loc-classroom.jpg"
-  ],
-  "promptQueue": "design/style-ac-personasv2-queue.json (the prompt text per archetype)",
-  "restylePass": "recommended: one repaint of the result with the loc refs (design/style-ac-personasv2r-queue.json) — chunkier brushwork closer to the level-up look; ~¥10 more",
-  "costYen": {
-   "persona": "6–9.5",
-   "restyle": "~9.9",
-   "backdrop": "~5 each, once for everyone"
-  }
- }
+ ]
 }
