@@ -4,6 +4,7 @@ import { CONFIG, type AppConfig } from '../config';
 import { textToSpeech } from '../voice/fish.client';
 import { toMp3 } from '../voice/audio';
 import {
+  acPersonaViewOf,
   CLIP_WORD,
   type ClipFile,
   DACHI_CHARACTER_NAMES,
@@ -310,10 +311,15 @@ export class DachiVoiceService {
     // M-R232: each dachi stands in the talk in the look they made (with its expressions, once made)
     const ids = friends.map((f) => f.id);
     const talk = new Map<string, DachiThreadView['talk']>();
+    // client 2026-12-12 (AC art, step 3): and their AC persona, once made
+    const persona = new Map<string, NonNullable<DachiThreadView['acPersona']>>();
     if (ids.length)
-      for (const r of await this.db.read.select({ id: users.id, j: users.onboardingJson, avatarUrl: users.avatarUrl }).from(users).where(inArray(users.id, ids)))
+      for (const r of await this.db.read.select({ id: users.id, j: users.onboardingJson, avatarUrl: users.avatarUrl }).from(users).where(inArray(users.id, ids))) {
         talk.set(r.id, talkLookOf((r.j ?? {}) as Record<string, string>, 'me', r.avatarUrl));
-    const view = (id: string, kind: DachiThreadView['kind'], name: string, pic: string | null): DachiThreadView => ({ id, kind, name, pic, unread: unread.has(id), lastAt: last.get(id) ?? null, recent: week.get(id) ?? 0, ...(talk.get(id) ? { talk: talk.get(id) } : {}) });
+        const ac = acPersonaViewOf(r.j as Record<string, unknown> | null, r.avatarUrl);
+        if (ac) persona.set(r.id, ac);
+      }
+    const view = (id: string, kind: DachiThreadView['kind'], name: string, pic: string | null): DachiThreadView => ({ id, kind, name, pic, unread: unread.has(id), lastAt: last.get(id) ?? null, recent: week.get(id) ?? 0, ...(talk.get(id) ? { talk: talk.get(id) } : {}), ...(persona.get(id) ? { acPersona: persona.get(id) } : {}) });
     const out: DachiThreadView[] = [];
     const inviter = friends.find((f) => f.id === inv?.inviterId);
     if (inviter) out.push(view(inviter.id, 'dachi', inviter.displayName, inviter.pic));

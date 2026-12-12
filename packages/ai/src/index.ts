@@ -13,6 +13,7 @@ export * from './prompts/artTitle';
 export * from './prompts/mvPose';
 export * from './prompts/mercuryShip';
 export * from './prompts/marsRider';
+export * from './prompts/acPersona';
 export * from './prompts/halfMake';
 export * from './prompts/spell';
 export * from './prompts/songTweak';

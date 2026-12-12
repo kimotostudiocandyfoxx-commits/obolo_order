@@ -2288,6 +2288,9 @@ export class DemoApi implements Api {
   async testerBatiAc(_on: boolean): Promise<Me> {
     throw new ApiError(403, 'NOT_TESTER', 'Testers only');
   }
+  async testerAcPersona(_on: boolean, _again?: boolean): Promise<Me> {
+    throw new ApiError(403, 'NOT_TESTER', 'Testers only');
+  }
 
   async advanceJourney(skip: boolean) {
     return this.patchMe((u) => {

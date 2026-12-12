@@ -1,6 +1,7 @@
-import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import {
+  AC_PERSONA_SWITCH_KEY,
   BATI_AC_KEY,
   JOURNEY_DONE,
   JOURNEY_PAYMENT,
@@ -25,6 +26,7 @@ import type { KvStore } from '../infra/kv';
 import type { JobQueue } from '../infra/queue';
 import { KV, QUEUE } from '../infra/tokens';
 import type { BatiRecord } from '../look/batis';
+import { AcPersonaService } from '../look/ac-persona.service';
 import { HALF_KEY } from '../half/half.service';
 import { isTester } from './tester';
 import { FIRST_LOOK_KEYS, toMe, UsersService } from './users.service';
@@ -55,6 +57,8 @@ export class TesterService {
     private readonly dachiVoice: DachiVoiceService,
     @Inject(KV) private readonly kv: KvStore,
     @Inject(QUEUE) private readonly queue: JobQueue,
+    /** client 2026-12-12: 〔ACペルソナ〕 paints this tester's AC persona now */
+    @Optional() private readonly personas?: AcPersonaService,
   ) {}
 
   protected async user(userId: string): Promise<User> {
@@ -119,6 +123,25 @@ export class TesterService {
     if (on) j[BATI_AC_KEY] = '1';
     else delete j[BATI_AC_KEY];
     const [nu] = await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
+    return toMe(nu);
+  }
+
+  /**
+   * client 2026-12-12 〔ACペルソナ〕 (AC art, step 3): this tester's own AC persona before the client turns it on for
+   * everyone (AC_PERSONA=on). Kept as sys.acPersona; on = the persona of the look worn now is painted (again: forgotten and
+   * painted anew — a tester trying the pipeline twice); off = the switch only (the pictures stay).
+   */
+  async acPersona(userId: string, on: boolean, again: boolean, origin: string): Promise<Me> {
+    const u = await this.guard(userId);
+    this.note(userId, 'ac-persona', on ? (again ? 'again' : 'on') : 'off');
+    const j = { ...((u.onboardingJson ?? {}) as Record<string, string>) };
+    if (on) j[AC_PERSONA_SWITCH_KEY] = '1';
+    else delete j[AC_PERSONA_SWITCH_KEY];
+    const [nu] = await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
+    if (on && nu.avatarUrl && this.personas) {
+      if (again) await this.personas.forget(userId);
+      await this.personas.enqueue(userId, origin, nu.avatarUrl, undefined, true);
+    }
     return toMe(nu);
   }
 

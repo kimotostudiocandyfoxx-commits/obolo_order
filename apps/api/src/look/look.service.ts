@@ -35,6 +35,7 @@ import { batiLookLocked, batiLookLockedOf, firstLookKey, LOOK_CONFIRMED_KEY, loo
 import { bati2CanonSpecies, bati2PresetOfSpecies, bati2PresetOfWord } from './bati2-species';
 import { BATI2_SPECIES_SYSTEM, bati2AcStyle, bati2BasePromptAc, bati2CardName, bati2EditPromptAc, bati2Plans, bati2Prompt, bati2PromptAc, bati2PromptAcLocked, bati2Style, parseBati2Species, type Bati2Species } from './bati2';
 import { isTester } from '../users/tester';
+import { AcPersonaService } from './ac-persona.service';
 import { HALF_KEY, readHalfJson } from '../half/half.service';
 import { BATI_AC_KEY, batiAcOn, BATI2_VOICE_LOOK_PROMPT_V2, bati2StyleFallback, bati2StyleOfScores, bati2VoiceKey, batiPersonalityFromSeed, type Bati2VoiceStyle, type HalfBati2Body } from '@obolo/shared';
 import { halfOpen } from '../half/half.service';
@@ -226,6 +227,8 @@ export class LookService {
     @Optional() @Inject(BATI2_AC_IMAGES) private readonly bati2AcPainter?: ImageProvider,
     /** client 2026-12-11: {bati2}'s species base, painted once per species and kept (BATI2_BASE_MODEL) */
     @Optional() @Inject(BATI2_BASE_IMAGES) private readonly bati2BasePainter?: ImageProvider,
+    /** client 2026-12-12 (AC art, step 3): the member's AC persona for the look, behind AC_PERSONA (AcPersonaService.on) */
+    @Optional() private readonly personas?: AcPersonaService,
   ) {
     this.queue.register('bati.lines', ({ userId, batiId }) => this.writeLines(userId, batiId));
     this.queue.register('bati.paint', ({ userId, origin }) => this.paintBati(userId, origin).then(() => undefined));
@@ -714,6 +717,11 @@ export class LookService {
     if (origin && confirmed && isNew && this.riders) {
       const job = await this.kv.get(`look:paid:${url}`).catch(() => null);
       await this.riders.enqueue(userId, origin, url, job ? { kind: 'profileLook', job } : undefined);
+    }
+    // client 2026-12-12 (AC art, step 3): and their AC persona (when on for them)
+    if (origin && confirmed && this.personas?.on(nu)) {
+      const job = await this.kv.get(`look:paid:${url}`).catch(() => null);
+      await this.personas.enqueue(userId, origin, url, job ? { kind: 'profileLook', job } : undefined);
     }
     return toMe(nu);
   }
@@ -1772,6 +1780,8 @@ export class LookService {
       await this.mvPoses?.enqueue(userId, origin, look, { kind: 'profileLook', job: firstLookKey(userId) });
       // client 2026-12-04: their own Mercury ship (them DJing on a catalog ship), as that making too
       await this.ships?.enqueue(userId, origin, look, { kind: 'profileLook', job: firstLookKey(userId) });
+      // client 2026-12-12 (AC art, step 3): their AC persona (when on for them)
+      if (this.personas?.on(nu)) await this.personas.enqueue(userId, origin, look, { kind: 'profileLook', job: firstLookKey(userId) });
     }
     return { me: toMe(nu), mana };
   }

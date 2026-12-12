@@ -37,8 +37,7 @@ import {
   type InviterView,
   D02_SKIPPED_KEY,
   mvHandsOf,
-  mvPosesOf,
-} from '@obolo/shared';
+  mvPosesOf, acPersonaViewOf } from '@obolo/shared';
 import { and, eq, isNull, ne } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { canUseMedia } from '../voice/media-consent';
@@ -111,6 +110,7 @@ export function toMe(u: typeof users.$inferSelect): Me {
     lookBack: lookBackOf(u),
     // M-R398 (client 2026-12-02): the persona's pose cut-outs for the Saturn MV (made once when the look is confirmed)
     mvPoses: mvPosesOf(u.onboardingJson as Record<string, unknown> | null),
+    acPersona: acPersonaViewOf(u.onboardingJson as Record<string, unknown> | null, u.avatarUrl),
     mvHands: mvHandsOf(u.onboardingJson as Record<string, unknown> | null),
     lookLocked: lookLockedOf(u),
     // M-R232〜M-R235: the look in the side-by-side talk (made in the background when the look was decided)

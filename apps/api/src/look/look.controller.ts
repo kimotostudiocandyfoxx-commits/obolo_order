@@ -61,8 +61,8 @@ export class LookController {
 
   /** client 2026-12-08: which generation the gacha paints ({ gen }); v3 asks for the animal before the planet */
   @Get('look/steps/gacha/gen')
-  gachaGen() {
-    return { gen: this.steps.gachaGen() };
+  async gachaGen(@UserId() userId: string) {
+    return { gen: await this.steps.gachaGenOf(userId) };
   }
 
   /** client 2026-12-01: one pull of the own-look planet gacha (D03-S004) — the planet's 8 looks, all at the end */

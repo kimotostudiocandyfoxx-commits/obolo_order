@@ -2,11 +2,11 @@ import { Global, Inject, Logger, Module, OnApplicationShutdown } from '@nestjs/c
 import { createBackgroundRemover, createBuddyLlm, createPictureProvider, createLlm, createTaskLlm, elevenStt, LlmProvider } from '@obolo/ai';
 import { AppConfig, artModelOf, CONFIG, gameFullOf, loadConfig, makeSetupOf, runwareTextKeyOf } from '../config';
 import { Database } from '../db/db';
-import { BATI2_AC_MODEL, BATI2_BASE_MODEL, BATI_AC_MODEL, BATI_BIRTH_MODEL, LOOK_GACHA_MODEL, LOOK_GACHA_SIZE, LOOK_STEP_MODEL, MARS_RIDER_MODEL, MARS_RIDER_SIZE, MERCURY_SHIP_MODEL, MERCURY_SHIP_SIZE, MV_POSE_MODEL, MV_POSE_SIZE } from '@obolo/shared';
+import { BATI2_AC_MODEL, BATI2_BASE_MODEL, BATI_AC_MODEL, BATI_BIRTH_MODEL, LOOK_GACHA_MODEL, LOOK_GACHA_SIZE, LOOK_STEP_MODEL, MARS_RIDER_MODEL, MARS_RIDER_SIZE, AC_PERSONA_MODEL, AC_PERSONA_SIZE, MERCURY_SHIP_MODEL, MERCURY_SHIP_SIZE, MV_POSE_MODEL, MV_POSE_SIZE } from '@obolo/shared';
 import { createEmailSender } from './email';
 import { createKv, KvStore } from './kv';
 import { BullQueue, CloudTasksQueue, InlineQueue, JobQueue } from './queue';
-import { BATI2_AC_IMAGES, BATI2_BASE_IMAGES, BATI_AC_IMAGES, BATI_BIRTH_IMAGES, LOOK_GACHA_IMAGES, LOOK_STEP_IMAGES, BATI_IMAGES, BUDDY_LLM, CUTOUT_MODEL, EMAIL, GAME_CHEAP_LLM, GAME_LLM, GAME_TRIAL_LLM, IMAGES, KORORIN_IMAGES, KV, LLM, LOOK_IMAGES, LYRICS_LLM, MARS_RIDER_IMAGES, MERCURY_SHIP_IMAGES, MV_POSE_IMAGES, NOVEL_LLM, PLANET_CHIBI_IMAGES, QUEUE, SATURN_BALL_IMAGES, SATURN_CHIBI_IMAGES, SPELL_LLM } from './tokens';
+import { BATI2_AC_IMAGES, BATI2_BASE_IMAGES, BATI_AC_IMAGES, BATI_BIRTH_IMAGES, LOOK_GACHA_IMAGES, LOOK_STEP_IMAGES, BATI_IMAGES, BUDDY_LLM, CUTOUT_MODEL, EMAIL, GAME_CHEAP_LLM, GAME_LLM, GAME_TRIAL_LLM, IMAGES, KORORIN_IMAGES, KV, LLM, LOOK_IMAGES, LYRICS_LLM, MARS_RIDER_IMAGES, AC_PERSONA_IMAGES, MERCURY_SHIP_IMAGES, MV_POSE_IMAGES, NOVEL_LLM, PLANET_CHIBI_IMAGES, QUEUE, SATURN_BALL_IMAGES, SATURN_CHIBI_IMAGES, SPELL_LLM } from './tokens';
 
 /** R17: one picture use's painter, logged with its model */
 /**
@@ -86,6 +86,7 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
     // client 2026-12-05 (水星のホーム): a member's home mini, their player ship's mini repainted with them DJing (klein)
     // client 2026-12-06 (火星を GPT で): a member's Mars rider — them on a thin glowing disc (GPT-Image-2.5 Sunburst, 2:3)
     { provide: MARS_RIDER_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('mars rider', MARS_RIDER_MODEL, c, MARS_RIDER_SIZE) },
+    { provide: AC_PERSONA_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('ac persona', AC_PERSONA_MODEL, c, AC_PERSONA_SIZE) },
     { provide: KORORIN_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('kororin', makeSetupOf(c).kororinModel, c) },
     { provide: SATURN_CHIBI_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('saturn chibi', makeSetupOf(c).saturnChibiModel, c) },
     { provide: SATURN_BALL_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('saturn ball', makeSetupOf(c).saturnBallModel, c) },
@@ -177,7 +178,7 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
     { provide: GAME_CHEAP_LLM, inject: [CONFIG], useFactory: (c: AppConfig) => gameChain('game (cheap)', makeSetupOf(c).gameCheapModel, c) },
     { provide: GAME_TRIAL_LLM, inject: [CONFIG], useFactory: (c: AppConfig) => gameChain('game (trial)', makeSetupOf(c).gameTrialModel, c) },
   ],
-  exports: [CONFIG, Database, KV, QUEUE, EMAIL, LLM, BUDDY_LLM, NOVEL_LLM, GAME_LLM, GAME_CHEAP_LLM, GAME_TRIAL_LLM, LYRICS_LLM, SPELL_LLM, IMAGES, LOOK_IMAGES, BATI_IMAGES, LOOK_STEP_IMAGES, LOOK_GACHA_IMAGES, BATI_BIRTH_IMAGES, BATI_AC_IMAGES, BATI2_AC_IMAGES, BATI2_BASE_IMAGES, KORORIN_IMAGES, SATURN_CHIBI_IMAGES, SATURN_BALL_IMAGES, PLANET_CHIBI_IMAGES, MV_POSE_IMAGES, MERCURY_SHIP_IMAGES, MARS_RIDER_IMAGES, CUTOUT_MODEL],
+  exports: [CONFIG, Database, KV, QUEUE, EMAIL, LLM, BUDDY_LLM, NOVEL_LLM, GAME_LLM, GAME_CHEAP_LLM, GAME_TRIAL_LLM, LYRICS_LLM, SPELL_LLM, IMAGES, LOOK_IMAGES, BATI_IMAGES, LOOK_STEP_IMAGES, LOOK_GACHA_IMAGES, BATI_BIRTH_IMAGES, BATI_AC_IMAGES, BATI2_AC_IMAGES, BATI2_BASE_IMAGES, KORORIN_IMAGES, SATURN_CHIBI_IMAGES, SATURN_BALL_IMAGES, PLANET_CHIBI_IMAGES, MV_POSE_IMAGES, MERCURY_SHIP_IMAGES, MARS_RIDER_IMAGES, AC_PERSONA_IMAGES, CUTOUT_MODEL],
 })
 export class InfraModule implements OnApplicationShutdown {
   constructor(

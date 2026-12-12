@@ -1,6 +1,6 @@
 'use client';
 
-import { GACHA_PALETTE, GACHA_PLANETS, gachaArchetype, gachaCanChoose, gachaPlaceOf, LOOK_ANIMAL_OMAKASE, LOOK_ANIMALS, LOOK_GACHA_PULL, LOOK_GACHA_WAIT_MS, type GachaColour, type LookGachaBody, type LookGachaCandidate, type LookGen, type LookLean } from '@obolo/shared';
+import { acBackdropOf, GACHA_PALETTE, GACHA_PLANETS, gachaArchetype, gachaCanChoose, gachaPlaceOf, LOOK_ANIMAL_OMAKASE, LOOK_ANIMALS, LOOK_GACHA_PULL, LOOK_GACHA_WAIT_MS, type GachaColour, type LookGachaBody, type LookGachaCandidate, type LookGen, type LookLean } from '@obolo/shared';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { NeoChooser } from '@/components/onboarding/NeoChooser';
 import { SwipeCarousel } from '@/components/SwipeCarousel';
@@ -218,7 +218,8 @@ export function LookGacha({
     setPicked(c);
     setErr(null);
     // v2: the picked look becomes the round's picture, then the small fixes (〔髪をもっと似せる〕〔メガネ〕〔目の感じ〕) before deciding
-    const tweakable = gen !== 'v1' && !c.id.startsWith(PRESET);
+    // (an AC persona is taken as painted: the small fixes would repaint it out of the AC style)
+    const tweakable = gen !== 'v1' && gen !== 'ac' && !c.id.startsWith(PRESET);
     const asked = (async () => {
       const id = c.id.startsWith(PRESET) ? (await getApi().lookGachaPreset(c.archetype)).id : c.id;
       const base = await getApi().lookStepBase(id);
@@ -374,7 +375,7 @@ export function LookGacha({
           {phase === 'planet' && <PlanetCarousel line={lines.planet} planet={planet} onPlanet={setPlanet} onPull={() => void pull()} />}
           {phase === 'ritual' && <Ritual key={run} bowl={bowl} spell={lines.spell} pick={lines.pick} err={err} cands={cands} allDone={allDone} waited={waited} picked={picked} onChoose={choose} />}
           {/* client 2026-12-08 (v2): the guess of the style was off? one tap paints the 8 again in another lean (a pull) */}
-          {phase === 'ritual' && gen !== 'v1' && allDone && !spent && !picked && (
+          {phase === 'ritual' && gen !== 'v1' && gen !== 'ac' && allDone && !spent && !picked && (
             <div data-testid="look-gacha-lean" className="absolute inset-x-0 top-3 z-30 flex justify-center gap-2 px-4" style={{ fontFamily: SERIF }}>
               {(
                 [
@@ -1012,6 +1013,9 @@ function Ritual({
               const out = outIds.has(c.id);
               const s = Math.max(0.5, 1 - 0.5 * d);
               const hide = !!picked && picked.id !== c.id;
+              // client 2026-12-12 (AC persona gacha): the type's pre-made place behind the painted persona (the persona stays
+              // a transparent cut-out): a soft contact shadow at its feet and a warm rim light on its outline
+              const bd = out ? acBackdropOf(c.archetype) : null;
               return (
                 <span
                   className="relative block"
@@ -1019,6 +1023,21 @@ function Ritual({
                   data-archetype={c.archetype}
                   style={{ width: figW, height: figH, transform: `scale(${s})`, transformOrigin: '50% 100%', transition: ease('transform, filter, opacity'), filter: centre ? 'none' : 'brightness(0.55) saturate(0.8)', opacity: hide ? 0 : 1 }}
                 >
+                  {bd && (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={bd}
+                        alt=""
+                        aria-hidden
+                        draggable={false}
+                        data-testid="gacha-backdrop"
+                        className="pointer-events-none absolute inset-0 h-full w-full animate-[fadeIn_0.6s_ease-out] rounded-2xl object-cover"
+                        style={{ WebkitMaskImage: 'radial-gradient(ellipse 75% 70% at 50% 55%, #000 60%, transparent 100%)', maskImage: 'radial-gradient(ellipse 75% 70% at 50% 55%, #000 60%, transparent 100%)' }}
+                      />
+                      <span aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 h-[5%] w-[46%] -translate-x-1/2 translate-y-1/3 rounded-[50%]" style={{ background: 'radial-gradient(ellipse, rgba(0,0,0,0.5), rgba(0,0,0,0.18) 55%, transparent 72%)' }} />
+                    </>
+                  )}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     key={out ? 'look' : 'sil'}
@@ -1027,7 +1046,7 @@ function Ritual({
                     alt=""
                     draggable={false}
                     className="form-pop absolute inset-0 h-full w-full object-contain object-bottom"
-                    style={{ filter: out ? 'drop-shadow(0 0 18px rgba(190,225,255,0.6))' : undefined }}
+                    style={{ filter: bd ? 'drop-shadow(-1.5px -1px 0 rgba(255,236,200,0.7)) drop-shadow(0 0 8px rgba(255,220,170,0.35))' : out ? 'drop-shadow(0 0 18px rgba(190,225,255,0.6))' : undefined }}
                   />
                   {/* its reflection on the water: upside down, squashed, fading away from the feet */}
                   {out && (

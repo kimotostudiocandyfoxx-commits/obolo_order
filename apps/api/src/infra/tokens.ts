@@ -27,6 +27,8 @@ export const MV_POSE_IMAGES = Symbol('MV_POSE_IMAGES');
 export const MERCURY_SHIP_IMAGES = Symbol('MERCURY_SHIP_IMAGES');
 /** client 2026-12-06: a member's Mars rider (GPT-Image-2.5 Sunburst, medium) */
 export const MARS_RIDER_IMAGES = Symbol('MARS_RIDER_IMAGES');
+/** client 2026-12-12 (AC art, step 3): the members' AC personas (shared AC_PERSONA_MODEL), behind AC_PERSONA */
+export const AC_PERSONA_IMAGES = Symbol('AC_PERSONA_IMAGES');
 /** Bati's conversation: Claude Haiku 5.5 when its key is set, else the same chain as LLM */
 export const BUDDY_LLM = Symbol('BUDDY_LLM');
 /** client 2026-11-25: a book's chapters (NOVEL_MODEL) and a game's code (GAME_MODEL), each its own provider chain */

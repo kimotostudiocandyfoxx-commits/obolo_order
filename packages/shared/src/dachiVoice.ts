@@ -169,6 +169,8 @@ export interface DachiThreadView {
   talk?: TalkLook | null;
   /** R9 (the Moon temple's zones): messages exchanged with this ダチ in the last 7 days, both ways (KIMORIN's too) */
   recent?: number;
+  /** client 2026-12-12 (AC art, step 3): the dachi's AC persona for the look worn now, once made (acPersona.ts) */
+  acPersona?: import('./acPersona').AcPersonaView | null;
 }
 
 /**

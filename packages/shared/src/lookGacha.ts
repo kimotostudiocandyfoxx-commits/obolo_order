@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { acPersonaType } from './acPersona';
 import { GACHA_PALETTE, GACHA_PLANETS } from './lookGachaData';
 import { GACHA_V2_PLANETS, LOOK_LEANS } from './lookGachaV2';
 import { GACHA_V3_PLANETS, LOOK_ANIMAL_IDS, LOOK_BODIES } from './lookGachaV3';
@@ -82,6 +83,9 @@ export function gachaArchetype(id: string): (GachaArchetype & { planet: string }
     const a = p.archetypes.find((x) => x.id === id);
     if (a) return { ...a, planet: p.id };
   }
+  // client 2026-12-12: the AC persona types (acPersona.ts) the gacha paints with the persona on
+  const t = acPersonaType(id);
+  if (t) return { id: t.id, ja: t.ja, tone: '', desc: '', key: t.colour === 'green' ? 'magenta' : 'green', planet: t.planet };
   return undefined;
 }
 
@@ -153,7 +157,8 @@ export const LookGachaBody = z.object({
 export type LookGachaBody = z.infer<typeof LookGachaBody>;
 
 /** the own-look gacha's generation (the API's LOOK_GEN): v3 asks for the animal before the planet */
-export type LookGen = 'v1' | 'v2' | 'v3' | 'v1plus';
+/** 'ac' (client 2026-12-12): the AC persona types, with the persona on for the member (acPersona.ts) */
+export type LookGen = 'v1' | 'v2' | 'v3' | 'v1plus' | 'ac';
 
 export interface LookGachaCandidate {
   /** the stored cut-out (POST /me/look/steps/base takes it) */

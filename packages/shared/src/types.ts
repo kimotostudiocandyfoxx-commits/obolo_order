@@ -80,6 +80,8 @@ export interface Me {
   lookBack?: string | null;
   /** M-R398 (client 2026-12-02): the persona's pose cut-outs for the Saturn MV (mvPoses.ts), null until made */
   mvPoses?: import('./mvPoses').MvPoseSet | null;
+  /** client 2026-12-12 (AC art, step 3): one's own AC persona for the look worn now, once made (acPersona.ts) */
+  acPersona?: import('./acPersona').AcPersonaView | null;
   /** client 2026-12-03: where the hands are in those cut-outs (the MV's pompoms), null until found */
   mvHands?: Partial<Record<import('./mvPoses').MvPose, import('./mvPoses').MvHands>> | null;
   /**
