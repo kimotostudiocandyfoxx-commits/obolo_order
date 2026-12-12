@@ -75957,24 +75957,6 @@
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): RINA (the 20-year-old contestant of her reference).  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
-      "id": "mikiemv/ac/raw/p2-18-02-pillar",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p2-18-02-pillar.jpg",
-        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
-        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): MISAKO (a 98-year-old Japanese woman, same face as her reference: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top and black trousers, long layered pearl necklaces, a small gold trumpet brooch; slim, small and upright).  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
       "id": "mikiemv/ac/raw/p2-18-04s-rina",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -75992,24 +75974,6 @@
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): RINA (the 20-year-old contestant of her reference).  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
-      "id": "mikiemv/ac/raw/p2-18-03r-glassesup",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p2-18-03r-glassesup.jpg",
-        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
-        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): MISAKO (a 98-year-old Japanese woman, same face as her reference: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top and black trousers, long layered pearl necklaces, a small gold trumpet brooch; slim, small and upright).  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
       "id": "mikiemv/ac/raw/p2-r10-rina-stand",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -76025,40 +75989,6 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): RINA (the 20-year-old contestant of her reference).  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
-      "id": "mikiemv/ac/raw/p2-18-05b-envelope-step",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p2-18-05b-envelope-step.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
-      "id": "mikiemv/ac/raw/p2-18-06-leave-pk",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p2-18-06-leave-pk.jpg",
-        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
-        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): MISAKO (a 98-year-old Japanese woman, same face as her reference: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top and black trousers, long layered pearl necklaces, a small gold trumpet brooch; slim, small and upright).  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
       "id": "mikiemv/ac/raw/p2-18-07-glow",
@@ -76754,22 +76684,6 @@
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): RINA (the 20-year-old contestant of her reference).  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
-      "id": "mikiemv/ac/raw/s11-10-open",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/s11-10-open.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
       "id": "mikiemv/ac/raw/p1-08-trash",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -77113,35 +77027,203 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. A location plate with NO people: the REVERSE ANGLE of the first reference image. We stand at the top of the steps in front of the glass audition building's entrance and look AWAY from it, out across the same wet stone plaza at night: the same planters, small trees and wet tiles with reflections, the plaza opening onto a city street with blurred car light trails, a row of tall city towers with lit windows and magenta and cyan neon (no readable letters) across the street, a lamp post and a stone pillar of the building's canopy at the right edge. Warm golden light from the building behind the camera spills across the plaza floor toward the street; the sky is a deep blue night. Eye-level camera, 35mm lens. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-04-ai-souta",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-04-ai-phone.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the smartphone is turned around: the camera now sees only its BACK (a plain dark phone case with a small camera lens, no logo), and its screen faces the boy, whose eyes look down at it; a faint cool glow from the screen lights his face. His tense expression, his hands, the bento and the classroom stay the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-08-souta-look",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-08-phone-ac.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the smartphone is turned around: the camera now sees only its BACK (a plain dark phone case with a small camera lens, no logo), and its screen faces the boy, whose eyes look down at it; a faint cool glow from the screen lights his face. His excited smile, his hoodie, the bed and the night room stay the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-04-ai-pov",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-classroom.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/p1-04-ai-phone.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. First-person point of view of the boy: we look down over his own two hands holding his smartphone upright in front of us, close-up, the phone filling the middle of the frame. The screen faces us squarely and flat, in sharp focus, PURE BLANK WHITE, evenly lit, with nothing on it. Beyond the phone, softly out of focus: his school desk with an open bento box and chopsticks, the sunny classroom from the first reference at lunch break, classmates blurred far away, warm afternoon light shafts. His navy blazer sleeves and the hands match the second reference. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-08-pov",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-souta-room.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/p1-08-phone-ac.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. First-person point of view of the boy: we look down over his own two hands holding his smartphone upright in front of us, close-up, the phone filling the middle of the frame. The screen faces us squarely and flat, in sharp focus, PURE BLANK WHITE, evenly lit, with nothing on it. Beyond the phone, softly out of focus: his knees under a rumpled blanket on the bed, the dark bedroom from the first reference at night, the window with distant city lights, a desk lamp glowing. His grey hoodie sleeves and the hands match the second reference. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-18-02-pillar",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/p2-18-02-pillar.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/p2-18-plate-street.jpg",
+        "design/mv-art/out/mikiemv/look/cs-misako.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Keep MISAKO exactly as in the first reference image: the same framing and camera distance, the same pose, expression, sunglasses (or none), red coat, pearls and hair. Change ONLY the location behind her: she now leans against a lamp post of the plaza (instead of the building pillar), standing on the plaza with her BACK TO THE STREET, so behind her we see the view of the second reference image (the wet plaza opening onto a city street with car light trails and neon towers, a deep blue night). The warm golden light of the audition building in front of her (behind the camera) lights her face and front; cool neon rims her from behind. There is NO glass building entrance and no steps behind her.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-18-03r-glassesup",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/p2-18-03r-glassesup.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/p2-18-plate-street.jpg",
+        "design/mv-art/out/mikiemv/look/cs-misako.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Keep MISAKO exactly as in the first reference image: the same framing and camera distance, the same pose, expression, sunglasses (or none), red coat, pearls and hair. Change ONLY the location behind her: she now stands on the plaza with her BACK TO THE STREET, so behind her we see the view of the second reference image (the wet plaza opening onto a city street with car light trails and neon towers, a deep blue night). The warm golden light of the audition building in front of her (behind the camera) lights her face and front; cool neon rims her from behind. There is NO glass building entrance and no steps behind her.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-18-06-leave-pk",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/p2-18-06-leave-pk.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/p2-18-plate-street.jpg",
+        "design/mv-art/out/mikiemv/look/cs-misako.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Keep MISAKO exactly as in the first reference image (seen from behind, walking away, red coat, hair bun, the same size in frame). Change ONLY the location: she walks AWAY from the audition building, out across the wet plaza toward the city street of the second reference image (car light trails, neon towers, deep blue night); the camera stands at the building's entrance, whose warm golden light falls across the plaza around her and throws her long shadow ahead of her. No building entrance or steps in front of her. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-18-05b-envelope-step",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p2-18-05b-envelope-step.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/p2-18-plate-street.jpg",
+        "design/mv-art/out/mikiemv/look/cs-misako.jpg",
+        "design/mv-art/out/mikiemv/look/cs-rina.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Repaint the first reference image (the storyboard) as a finished still, keeping its composition: MISAKO at the left holds out a white envelope with a red wax seal to the ponytail girl at the right, who takes it. Seen from the side on the plaza: behind MISAKO (left half) the city street of the second reference image with neon towers and car light trails; behind the girl (right edge) the warm golden glass entrance of the audition building she has just come out of. Deep blue night, wet reflective tiles. MISAKO as in the third reference (round black sunglasses, red coat, pearls, hair bun); the girl as in the fourth (grey zip hoodie over a white top, black cargo trousers, ID badge). Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/s11-10-open",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/prop-envelope.jpg",
+        "design/mv-art/out/mikiemv/look/loc-yui-room.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Night in the girl's bedroom from the second reference, lit by a warm bedside lamp and a cool blue glow from the window. Close-up from slightly over her shoulder: Yui (the girl of the third reference: brown hair in a ponytail, now in soft pastel pajamas) sits on her bed and slowly opens the envelope of the first reference (cream paper, a dark red wax seal). Her LEFT hand holds the envelope flat by its lower edge; the THUMB of her RIGHT hand slides under the flap and lifts it, the wax seal just cracking open, a faint warm light leaking out of the gap. Anatomically correct hands: exactly two hands, five natural fingers each, relaxed and gentle, no extra or merged fingers. Her face at the edge of the frame is softly focused, holding her breath.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/s11-10-open-b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/prop-envelope.jpg",
+        "design/mv-art/out/mikiemv/look/loc-yui-room.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Night in the girl's bedroom from the second reference, lit by a warm bedside lamp and a cool blue glow from the window. Close-up from the front at the height of her hands, her face above them: Yui (the girl of the third reference: brown hair in a ponytail, now in soft pastel pajamas) sits on her bed and slowly opens the envelope of the first reference (cream paper, a dark red wax seal). Her LEFT hand holds the envelope flat by its lower edge; the THUMB of her RIGHT hand slides under the flap and lifts it, the wax seal just cracking open, a faint warm light leaking out of the gap. Anatomically correct hands: exactly two hands, five natural fingers each, relaxed and gentle, no extra or merged fingers. Her face at the edge of the frame is softly focused, holding her breath.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
   "redo": [
-    "mikiemv/ac/raw/p2-10-01-wide"
+    "mikiemv/ac/raw/p1-04-ai-souta",
+    "mikiemv/ac/raw/p1-08-souta-look",
+    "mikiemv/ac/raw/p1-04-ai-pov",
+    "mikiemv/ac/raw/p1-08-pov",
+    "mikiemv/ac/raw/p2-18-02-pillar",
+    "mikiemv/ac/raw/p2-18-03r-glassesup",
+    "mikiemv/ac/raw/p2-18-06-leave-pk",
+    "mikiemv/ac/raw/p2-18-05b-envelope-step",
+    "mikiemv/ac/raw/s11-10-open",
+    "mikiemv/ac/raw/s11-10-open-b"
   ],
   "only": [
-    "mikiemv/ac/raw/p2-r11-lips-ecu",
-    "mikiemv/ac/raw/p2-r12-topdown",
-    "mikiemv/ac/raw/p2-r13-silhouette",
-    "mikiemv/ac/raw/p2-r14-pearls",
-    "mikiemv/ac/raw/p2-r15-judgeb-gape",
-    "mikiemv/ac/raw/p2-10-06-rina-st",
-    "mikiemv/ac/raw/p2-17-02-announce-v2",
-    "mikiemv/ac/raw/p2-18-plate-street",
-    "mikiemv/ac/raw/p2-10-01-wide",
-    "mikiemv/ac/raw/p2-17-04-two-st",
-    "mikiemv/ac/raw/p2-10-03-dance-st",
-    "mikiemv/ac/raw/p2-14-04-profile-pk",
-    "mikiemv/ac/raw/p2-r02-walk-profile",
-    "mikiemv/ac/raw/p2-r04-high",
-    "mikiemv/ac/raw/p2-17-01-empty",
-    "mikiemv/ac/raw/c6-r06-yui-cup",
-    "mikiemv/ac/raw/p1-00-crossing",
-    "mikiemv/ac/raw/p1-00-river",
-    "mikiemv/ac/raw/p1-00-train",
-    "mikiemv/ac/raw/p1-05-01-wide",
-    "mikiemv/ac/raw/p1-05-09-curry",
-    "mikiemv/ac/raw/p1-05-13c-glasses-off",
-    "mikiemv/ac/raw/op-op7-f3-face-crop",
-    "mikiemv/ac/raw/op-op7-k-car"
+    "mikiemv/ac/raw/p1-04-ai-souta",
+    "mikiemv/ac/raw/p1-08-souta-look",
+    "mikiemv/ac/raw/p1-04-ai-pov",
+    "mikiemv/ac/raw/p1-08-pov",
+    "mikiemv/ac/raw/p2-18-02-pillar",
+    "mikiemv/ac/raw/p2-18-03r-glassesup",
+    "mikiemv/ac/raw/p2-18-06-leave-pk",
+    "mikiemv/ac/raw/p2-18-05b-envelope-step",
+    "mikiemv/ac/raw/s11-10-open",
+    "mikiemv/ac/raw/s11-10-open-b"
   ]
 }
