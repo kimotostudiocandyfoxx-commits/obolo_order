@@ -143,7 +143,7 @@ describe('acPlan — a crowd planet (client 2026-12-11: kororins, ships, riders,
   it('no two crowd figures stand on the same spot', () => {
     for (const p of PLANETS) {
       const s = acPlan(AC_STAGES[p]!, ...PHONE, 20).slots.filter((x) => x.role !== 'portrait') as { cx: number; top: number; h: number }[];
-      for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) expect(Math.abs(s[i].cx - s[j].cx) < 0.05 && Math.abs(s[i].top - s[j].top) < 0.05).toBe(false);
+      for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) { const m = Math.min(s[i].h, s[j].h); expect(Math.abs(s[i].cx - s[j].cx) < m * 0.5 && Math.abs(s[i].top - s[j].top) < m * 0.3).toBe(false); }
     }
   });
   it('few members: no portrait until there are 4 (a planet whose form is on)', () => {

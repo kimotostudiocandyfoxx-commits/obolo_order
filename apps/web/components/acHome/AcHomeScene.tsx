@@ -294,6 +294,21 @@ export const acCrowdFilter = (stage: AcStage, depth: number) => {
   return gradeFilter(g, depth, false, 1.2);
 };
 
+/**
+ * Client 2026-12-12 (遠近法をがっつり): a far figure is drawn small, but its tap stays easy — at least 44×44 px around it
+ * (centred on the figure, kept inside the screen).
+ */
+export function hitBox(left: number, top: number, w: number, h: number, H: number, z: number): CSSProperties {
+  const bw = Math.max(44, w * 0.76);
+  const bh = Math.max(44, Math.min(h * 0.9, H - top));
+  const cx = left + w / 2;
+  const cy = top + h * 0.53;
+  return { left: cx - bw / 2, top: Math.min(H - bh, cy - bh / 2), width: bw, height: bh, zIndex: z + 1 };
+}
+/** a name tag a little smaller and softer the farther its figure stands (still readable) */
+export const tagLook = (tier: number): CSSProperties =>
+  tier >= 3 ? { fontSize: 9, padding: '1px 6px', opacity: 0.82 } : tier === 2 ? { fontSize: 10, padding: '1px 7px', opacity: 0.9 } : { fontSize: 11, padding: '2px 8px' };
+
 /** a member on a crowd planet: their planet figure (or the planet's own drawing of them), small, in rows of depth */
 function AcCrowdFigure({
   slot,
@@ -360,7 +375,7 @@ function AcCrowdFigure({
         type="button"
         aria-label={m.name}
         className="absolute"
-        style={{ left: left + w * 0.12, top: top + h * 0.08, width: w * 0.76, height: Math.min(h * 0.9, H - top), zIndex: slot.z + 1 }}
+        style={hitBox(left, top, w, h, H, slot.z)}
         onPointerDown={() => {
           held.current = false;
           if (!onPeek) return;
@@ -376,8 +391,8 @@ function AcCrowdFigure({
         data-testid="ac-tap"
       />
       <span
-        className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(240,215,150,.32)] bg-[rgba(10,14,44,.62)] px-2 py-[2px] text-[11px] font-bold text-[#f4f1ff] shadow-[0_0_10px_rgba(0,0,0,.35)] backdrop-blur-[4px]"
-        style={{ left: slot.cx * W, top: Math.min(top + h - 6, H - 22) - tagDy, zIndex: 60 + slot.z }}
+        className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(240,215,150,.32)] bg-[rgba(10,14,44,.62)] font-bold text-[#f4f1ff] shadow-[0_0_10px_rgba(0,0,0,.35)] backdrop-blur-[4px]"
+        style={{ left: slot.cx * W, top: Math.min(top + h - 6, H - 22) - tagDy, zIndex: 60 + slot.z, ...tagLook(slot.tier) }}
         data-testid="ac-name"
       >
         <i className="h-[6px] w-[6px] rounded-full" style={{ background: m.dot ?? '#f0d796' }} />

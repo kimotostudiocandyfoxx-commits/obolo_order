@@ -203,7 +203,44 @@ export const AC_CROWD_MAX_WIDE = 12;
 type Spot = { role: 'stand' | 'fly'; tier: number; cx: number; feet: number; h: number };
 /** a crowd figure's width for its height (minis and kororins about square, the Mars riders 2:3) */
 const crowdAspect = (stage: AcStage) => (stage.figures === 'dedicated' ? stage.figAspect ?? 1 : 0.9);
-function crowdSpots(stage: AcStage, wide: boolean): Spot[] {
+/**
+ * Client 2026-12-12 (遠近法をがっつり): a stage with its depth — every crowd figure's size follows where it stands. The
+ * floor's horizon is found on the screen (the painting covers the box); a row `t` of the way from the horizon to the
+ * front has its feet there and is `near × t` tall (perspective: the size goes with the distance below the horizon). The
+ * flyers are small, far up in the air. Rows: the front at the sides (clear of the mic), then middle, far and very far.
+ */
+const DEPTH_ROWS: readonly { t: number; xs: readonly number[]; wide: readonly number[] }[] = [
+  { t: 1, xs: [0.15, 0.85], wide: [0.07, 0.93, 0.2, 0.8] },
+  { t: 0.62, xs: [0.5, 0.24, 0.76, 0.37, 0.63, 0.09, 0.91], wide: [0.5, 0.36, 0.64, 0.22, 0.78, 0.1, 0.9] },
+  { t: 0.4, xs: [0.44, 0.3, 0.58, 0.72, 0.16, 0.86], wide: [0.44, 0.56, 0.32, 0.68, 0.2, 0.8, 0.1, 0.9] },
+  { t: 0.24, xs: [0.5, 0.36, 0.64, 0.24, 0.76, 0.12, 0.88], wide: [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8] },
+];
+function depthSpots(stage: AcStage, d: NonNullable<AcStage['depth']>, wide: boolean, W: number, H: number): Spot[] {
+  const c = coverOf(stage, W, H);
+  const hzB = (c.y + d.hz * stage.ih * c.s) / H;
+  const front = wide ? 0.99 : 0.985;
+  // a tall figure (the Mars riders) a little taller than the round minis at the same depth
+  const tall = stage.figures === 'dedicated' && crowdAspect(stage) < 1 ? 1.3 : 1;
+  // a row is not a line of one size: each spot a little nearer or farther
+  const STAGGER = [0, 0.05, -0.04, 0.07, -0.05, 0.03, -0.02, 0.04];
+  const rows = DEPTH_ROWS.map((r, tier) =>
+    (wide ? r.wide : r.xs).map((cx, i): Spot => {
+      const t = Math.max(0.12, Math.min(1, r.t + (tier === 0 ? 0 : STAGGER[i % STAGGER.length] * r.t)));
+      return { role: 'stand', tier, cx, feet: hzB + t * (front - hzB), h: d.near * t * tall * (wide ? 1.15 : 1) };
+    }),
+  );
+  const sky: Spot[] = stage.floaters
+    ? (wide ? [...WIDE_FLY, ...WIDE_FLY_MORE] : stage.fly).map((f, i) => {
+        const h = d.sky[Math.min(2, i % 3)] * tall * (wide ? 1.2 : 1);
+        return { role: 'fly', tier: Math.min(3, 1 + (i % 3)), cx: f.cx, feet: f.cy + h / 2, h };
+      })
+    : [];
+  // rank order: the front, the sky, then middle, far, very far
+  return [...rows[0], ...sky, ...rows[1], ...rows[2], ...rows[3]];
+}
+
+function crowdSpots(stage: AcStage, wide: boolean, W = 390, H = 844): Spot[] {
+  if (stage.depth) return depthSpots(stage, stage.depth, wide, W, H);
   const [, mid, far] = stage.floor;
   const fl = !!stage.floaters;
   // the riders are tall figures: a little taller than the round minis at the same depth
@@ -249,14 +286,15 @@ function crowdPlan(stage: AcStage, W: number, H: number, n: number, wide: boolea
     return w * h > share * Math.min((a.r - a.l) * (a.b - a.t), (b.r - b.l) * (b.b - b.t));
   };
   const taken: Spot[] = [];
-  for (const sp of crowdSpots(stage, wide)) {
+  for (const sp of crowdSpots(stage, wide, W, H)) {
     const bx = boxOf(sp);
     // the near ones may be cut a little at the sides (a quarter at most); none under the top band
     const edge = sp.tier === 0 ? 0.25 * (bx.r - bx.l) : 0.04;
     if (bx.l < -edge || bx.r > 1 + edge || bx.t < 0.11) continue;
     if (things.some((t) => !t.aura && clash(bx, thingBox(t), 0.22))) continue;
     if (inForm(sp.cx, sp.feet - sp.h / 2)) continue;
-    if (taken.some((o) => clash(bx, boxOf(o), 0.25))) continue;
+    // a nearer figure may stand a little in front of a farther one (perspective); two at one depth never overlap much
+    if (taken.some((o) => clash(bx, boxOf(o), o.tier === sp.tier || !stage.depth ? 0.25 : 0.45))) continue;
     taken.push(sp);
   }
   const cap = wide ? AC_CROWD_MAX_WIDE : AC_CROWD_MAX;

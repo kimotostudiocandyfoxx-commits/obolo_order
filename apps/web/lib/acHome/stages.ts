@@ -91,6 +91,12 @@ export type AcStage = {
    *  neon palette, a faint tractor-beam light below it, a soft neon rim and its reflection on the wet floor
    *  (components/acHome/AcHomeScene.tsx AcHover) */
   hover?: { neon: string; core: string; beam: string };
+  /** client 2026-12-12 (遠近法をがっつり): the painting's depth, so a crowd figure's size follows where it stands —
+   *  `hz`: the floor's horizon (where its perspective vanishes; a fraction of the picture's height); `near`: a figure's
+   *  height at the very front (a fraction of the box); `sky`: the flyers' heights, nearest first — small, far up in the
+   *  air. A figure on the floor is `near × t` tall with its feet at `t` of the way from the horizon to the front
+   *  (lib/acHome/layout.ts crowdSpots). */
+  depth?: { hz: number; near: number; sky: readonly [number, number, number] };
 };
 
 /**
@@ -130,6 +136,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   saturn: {
     src: '/ac/stage/saturn.webp', ...P, figures: 'kororin', focus: [1, 0.4], focusWide: [0.8, 0.15], live: true,
+    depth: { hz: 0.5, near: 0.21, sky: [0.075, 0.055, 0.04] },
     // client 2026-12-12 (a cinemagraph): the pastel sky and the rings drift; the record floor, the arm and the palace stay
     motion: { loops: [{ mp4: '/ac/motion/saturn-1.mp4', webm: '/ac/motion/saturn-1.webm', mask: '/ac/motion/saturn-1-mask.png' }] },
     portraitOff: true, portrait: { form: 'label', c: [0.84, 0.173], r: 0.062 },
@@ -141,6 +148,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   jupiter: {
     src: '/ac/stage/jupiter.webp', ...P, figures: 'mini', floaters: true, focus: [0.5, 0.4], focusWide: [0.5, 0.12], live: true,
+    depth: { hz: 0.7, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the sky and Jupiter, the far falls move; the great tree and its door stay
     motion: { loops: [{ mp4: '/ac/motion/jupiter-1.mp4', webm: '/ac/motion/jupiter-1.webm', mask: '/ac/motion/jupiter-1-mask.png' }] },
     portraitOff: true, portrait: { form: 'constellation', box: { x: 0.44, y: 0.112, w: 0.18, h: 0.178 } },
@@ -156,6 +164,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     // client 2026-12-12 (pattern C): the members' chibis on glowing jellyfish boats — the planet's painted mini (Qwen,
     // planetFigurePrompt 'mercury' v2) with the blending, in place of the dedicated DJ ships
     src: '/ac/stage/mercury.webp', ...P, figures: 'mini', focus: [0.5, 0.4], focusWide: [0.5, 0.6], live: true,
+    depth: { hz: 0.42, near: 0.2, sky: [0.07, 0.05, 0.036] },
     portraitOff: true, portrait: { form: 'reflect', c: [0.62, 0.55], r: 0.1 },
     item: { glyph: 'note', glow: '#aef0ff' }, rim: '#9ff3e6',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.7, feet: 0.78, h: 0.189 }, { cx: 0.42, feet: 0.66, h: 0.089 }),
@@ -171,6 +180,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   // far neon city, the glowing magenta rings in the floor) repainted in the AC touch (design/style-ac/stages3/mars-old-b.jpg)
   mars: {
     src: '/ac/stage/mars.webp', ...P, figures: 'dedicated', floaters: true, figAspect: 2 / 3, focus: [0.5, 0.4], focusWide: [0.5, 0.55], live: true,
+    depth: { hz: 0.58, near: 0.21, sky: [0.08, 0.06, 0.045] },
     portraitOff: true, portrait: { form: 'screen', quad: [[0.422, 0.221], [0.83, 0.15], [0.843, 0.439], [0.428, 0.414]] },
     item: { glyph: 'star', glow: '#ff9ed2' }, rim: '#ff9bb8',
     hover: { neon: '#ff5fc8', core: '#ffd6f2', beam: '#c58cff' },
@@ -180,6 +190,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   venus: {
     src: '/ac/stage/venus.webp', ...P, figures: 'mini', floaters: true, focus: [0.6, 0.4], focusWide: [0.5, 0.13], live: true,
+    depth: { hz: 0.64, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the sunset sky and the sea of clouds drift; the palace stays
     motion: { loops: [{ mp4: '/ac/motion/venus-1.mp4', webm: '/ac/motion/venus-1.webm', mask: '/ac/motion/venus-1-mask.png' }] },
     portraitOff: true, portrait: { form: 'light', box: { x: 0.31, y: 0.118, w: 0.2, h: 0.33 } },
@@ -190,6 +201,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   uranus: {
     src: '/ac/stage/uranus.webp', ...P, figures: 'mini', floaters: true, focus: [0.1, 0.4], focusWide: [0.2, 0.18], live: true,
+    depth: { hz: 0.62, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the sky and the far waterfalls move; the big balloon, the shop and the path stay
     motion: { loops: [{ mp4: '/ac/motion/uranus-1.mp4', webm: '/ac/motion/uranus-1.webm', mask: '/ac/motion/uranus-1-mask.png' }] },
     portraitOff: true, portrait: { form: 'emblem', c: [0.286, 0.201], r: 0.085 },
@@ -200,6 +212,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   pluto: {
     src: '/ac/stage/pluto.webp', ...P, figures: 'mini', floaters: true, focus: [0.3, 0.4], focusWide: [0.3, 0.2], live: true,
+    depth: { hz: 0.68, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the aurora and the stars move, the snow mist at the bottom drifts; the giant
     // book, the library and the lanterns stay still
     motion: { loops: [{ mp4: '/ac/motion/pluto-1.mp4', webm: '/ac/motion/pluto-1.webm', mask: '/ac/motion/pluto-1-mask.png' }] },
@@ -214,6 +227,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   // spot (the floating submarine sits right over it — never two); your place pulses on the painted arcade hut
   neptune: {
     src: '/ac/stage/neptune.webp', ...P, figures: 'mini', floaters: true, focus: [0.5, 0.4], focusWide: [0.5, 0.2], live: true,
+    depth: { hz: 0.68, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the light rays, the water and the bubbles sway, the seabed shimmers; the castle, the arcade hut and the submarine stay
     motion: { loops: [{ mp4: '/ac/motion/neptune-1.mp4', webm: '/ac/motion/neptune-1.webm', mask: '/ac/motion/neptune-1-mask.png' }] },
     portraitOff: true, portrait: { form: 'bubble', c: [0.47, 0.17], r: 0.15 },
