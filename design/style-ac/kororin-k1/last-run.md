@@ -1,12 +1,12 @@
-# UI art — 2026-12-12T01:33:56.515Z
+# UI art — 2026-12-12T01:43:32.499Z
 
-runware:400@4 / 8枚 / 約3円
+alibaba:qwen-image@2.1-turbo / 8枚 / 約18円
 
-- ✅ klein/p1-teen-girl (16.3s, 約0.4円)
-- ✅ klein/p2-teen-boy (16.0s, 約0.4円)
-- ✅ klein/p3-woman-20s (17.6s, 約0.4円)
-- ✅ klein/p4-man-20s (14.4s, 約0.4円)
-- ✅ klein/p5-woman-40s (15.3s, 約0.4円)
-- ✅ klein/p6-man-50s (14.8s, 約0.4円)
-- ✅ klein/p7-woman-70s (16.3s, 約0.4円)
-- ✅ klein/p8-nb-20s (11.4s, 約0.4円)
+- ✅ qwenm/p1-teen-girl (29.0s, 約2.2円)
+- ✅ qwenm/p2-teen-boy (31.1s, 約2.2円)
+- ✅ qwenm/p3-woman-20s (32.1s, 約2.2円)
+- ✅ qwenm/p4-man-20s (30.3s, 約2.2円)
+- ✅ qwenm/p5-woman-40s (39.5s, 約2.2円)
+- ✅ qwenm/p6-man-50s (25.2s, 約2.2円)
+- ✅ qwenm/p7-woman-70s (31.6s, 約2.2円)
+- ✅ qwenm/p8-nb-20s (24.6s, 約2.2円)
