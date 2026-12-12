@@ -77276,11 +77276,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: she is caught mid-stride, walking naturally, her head level and her face turned the way she is walking, eyes looking ahead along her path behind the round black sunglasses - NOT looking up and NOT looking into the camera. Her right forearm stays the gatling gauntlet, her left forearm the chrome J-hook, her right lower leg the drill, her left leg a navy sock and white sneaker. The neon street, the people with umbrellas and the camera stay the same. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/op-hero-snow",
-    "mikiemv/ac/raw/op-neon-b-aerial",
-    "mikiemv/ac/raw/op-neon-c-wide"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/op-hero-snow",
     "mikiemv/ac/raw/op-neon-b-aerial",
