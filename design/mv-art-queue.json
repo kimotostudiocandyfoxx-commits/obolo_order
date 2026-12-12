@@ -78649,9 +78649,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: remove ALL writing: the framed sign with letters above the chalkboard becomes a plain empty wooden frame with a blank pale panel (or is removed), the written characters on the right side of the chalkboard are wiped off so the board is clean green, and any papers on the walls are blank. The teacher, students, room and light stay exactly as they are. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/hw-s1-d17-teacher-turn-b"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/hw-s1-d17-teacher-turn-b"
   ]
