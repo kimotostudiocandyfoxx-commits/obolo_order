@@ -1,0 +1,444 @@
+{
+ "note": "依頼主 2026-12-12：土星の新しい8択（AC・方向ばらばら・1つだけ無難）。試しの3人×8＝24枚。",
+ "dir": "../../../design/style-ac/personas-v2/out",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "maxYen": 200,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "saturn/p1-teen-girl__ringdiva",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a flowing pearl-white celestial choir robe with layered sheer sleeves and fine champagne-gold embroidery of musical staves, a slim gold collar, and behind the head a softly glowing pastel-rainbow RING floating like a halo (the planet's ring as a halo), small golden stars drifting around the shoulders. Main colours: pearl white, champagne gold, soft rainbow. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p1-teen-girl__beatrider",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a sleek futuristic techwear suit in chrome lavender and deep navy with thin glowing cyan equalizer lines running down the arms and legs, a short cropped high-collar jacket, armoured sneakers with light-up soles, and translucent glowing headphones WORN around the neck (not held). Main colours: chrome lavender, electric cyan, deep navy. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p1-teen-girl__ringmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a long midnight-indigo hooded mage-musician robe (hood down) embroidered in silver with ringed planets and flowing musical staves, a wide violet sash, and three small glowing vinyl records slowly ORBITING the figure in the air (floating, not held). Main colours: midnight indigo, silver, violet. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p1-teen-girl__velvet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing an elegant deep-plum velvet evening outfit (a tailored long tailcoat with trousers, or a floor-length gown with a high neckline, fitted to the person), with a subtle gold concentric record-groove pattern spiralling across the fabric, black satin lapels, and a small gold crescent-and-ring brooch at the chest. Main colours: deep plum, gold, black. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p1-teen-girl__streetlux",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a luxurious oversized black bomber jacket with an iridescent pastel lining and an abstract planetary-ring stitch pattern (no letters, no logos), a loose hoodie underneath, wide cargo trousers, chunky silver chains worn around the neck, a cap worn backwards, and high-top sneakers. Main colours: black, iridescent pastel, silver. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p1-teen-girl__ringknight",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing elegant light ceremonial armour in gold and ivory with ring-shaped pauldrons, engraved record-groove patterns on the breastplate, and a long flowing cape whose lining is a soft pastel rainbow; no weapon, no shield. Main colours: gold, ivory, rainbow cape. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p1-teen-girl__cosmoidol",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a sparkling space-idol stage costume in pastel pink and lilac with holographic silver accents, layered ruffles, a short star-trimmed cape, boots, and a hair ornament shaped like a tiny ringed planet; a few small sparkling stars float near the shoulders. Main colours: pastel pink, lilac, holographic silver. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p1-teen-girl__hoodie",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a plain everyday heather-grey pullover hoodie (no print, no letters), ordinary blue jeans and simple white sneakers, a small plain backpack worn on the back; ordinary and comfortable, nothing magical. Main colours: heather grey, denim, white. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p4-man-20s__ringdiva",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a flowing pearl-white celestial choir robe with layered sheer sleeves and fine champagne-gold embroidery of musical staves, a slim gold collar, and behind the head a softly glowing pastel-rainbow RING floating like a halo (the planet's ring as a halo), small golden stars drifting around the shoulders. Main colours: pearl white, champagne gold, soft rainbow. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p4-man-20s__beatrider",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a sleek futuristic techwear suit in chrome lavender and deep navy with thin glowing cyan equalizer lines running down the arms and legs, a short cropped high-collar jacket, armoured sneakers with light-up soles, and translucent glowing headphones WORN around the neck (not held). Main colours: chrome lavender, electric cyan, deep navy. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p4-man-20s__ringmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a long midnight-indigo hooded mage-musician robe (hood down) embroidered in silver with ringed planets and flowing musical staves, a wide violet sash, and three small glowing vinyl records slowly ORBITING the figure in the air (floating, not held). Main colours: midnight indigo, silver, violet. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p4-man-20s__velvet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing an elegant deep-plum velvet evening outfit (a tailored long tailcoat with trousers, or a floor-length gown with a high neckline, fitted to the person), with a subtle gold concentric record-groove pattern spiralling across the fabric, black satin lapels, and a small gold crescent-and-ring brooch at the chest. Main colours: deep plum, gold, black. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p4-man-20s__streetlux",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a luxurious oversized black bomber jacket with an iridescent pastel lining and an abstract planetary-ring stitch pattern (no letters, no logos), a loose hoodie underneath, wide cargo trousers, chunky silver chains worn around the neck, a cap worn backwards, and high-top sneakers. Main colours: black, iridescent pastel, silver. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p4-man-20s__ringknight",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing elegant light ceremonial armour in gold and ivory with ring-shaped pauldrons, engraved record-groove patterns on the breastplate, and a long flowing cape whose lining is a soft pastel rainbow; no weapon, no shield. Main colours: gold, ivory, rainbow cape. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p4-man-20s__cosmoidol",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a sparkling space-idol stage costume in pastel pink and lilac with holographic silver accents, layered ruffles, a short star-trimmed cape, boots, and a hair ornament shaped like a tiny ringed planet; a few small sparkling stars float near the shoulders. Main colours: pastel pink, lilac, holographic silver. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p4-man-20s__hoodie",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a plain everyday heather-grey pullover hoodie (no print, no letters), ordinary blue jeans and simple white sneakers, a small plain backpack worn on the back; ordinary and comfortable, nothing magical. Main colours: heather grey, denim, white. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p7-woman-70s__ringdiva",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a flowing pearl-white celestial choir robe with layered sheer sleeves and fine champagne-gold embroidery of musical staves, a slim gold collar, and behind the head a softly glowing pastel-rainbow RING floating like a halo (the planet's ring as a halo), small golden stars drifting around the shoulders. Main colours: pearl white, champagne gold, soft rainbow. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p7-woman-70s__beatrider",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a sleek futuristic techwear suit in chrome lavender and deep navy with thin glowing cyan equalizer lines running down the arms and legs, a short cropped high-collar jacket, armoured sneakers with light-up soles, and translucent glowing headphones WORN around the neck (not held). Main colours: chrome lavender, electric cyan, deep navy. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p7-woman-70s__ringmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a long midnight-indigo hooded mage-musician robe (hood down) embroidered in silver with ringed planets and flowing musical staves, a wide violet sash, and three small glowing vinyl records slowly ORBITING the figure in the air (floating, not held). Main colours: midnight indigo, silver, violet. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p7-woman-70s__velvet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing an elegant deep-plum velvet evening outfit (a tailored long tailcoat with trousers, or a floor-length gown with a high neckline, fitted to the person), with a subtle gold concentric record-groove pattern spiralling across the fabric, black satin lapels, and a small gold crescent-and-ring brooch at the chest. Main colours: deep plum, gold, black. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p7-woman-70s__streetlux",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a luxurious oversized black bomber jacket with an iridescent pastel lining and an abstract planetary-ring stitch pattern (no letters, no logos), a loose hoodie underneath, wide cargo trousers, chunky silver chains worn around the neck, a cap worn backwards, and high-top sneakers. Main colours: black, iridescent pastel, silver. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p7-woman-70s__ringknight",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing elegant light ceremonial armour in gold and ivory with ring-shaped pauldrons, engraved record-groove patterns on the breastplate, and a long flowing cape whose lining is a soft pastel rainbow; no weapon, no shield. Main colours: gold, ivory, rainbow cape. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p7-woman-70s__cosmoidol",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a sparkling space-idol stage costume in pastel pink and lilac with holographic silver accents, layered ruffles, a short star-trimmed cape, boots, and a hair ornament shaped like a tiny ringed planet; a few small sparkling stars float near the shoulders. Main colours: pastel pink, lilac, holographic silver. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "saturn/p7-woman-70s__hoodie",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a character of a mystical music planet with pastel rainbow rings, wearing a plain everyday heather-grey pullover hoodie (no print, no letters), ordinary blue jeans and simple white sneakers, a small plain backpack worn on the back; ordinary and comfortable, nothing magical. Main colours: heather grey, denim, white. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  }
+ ]
+}
