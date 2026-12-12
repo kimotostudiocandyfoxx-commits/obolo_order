@@ -65,7 +65,7 @@ function timeline(): { beats: Beat[]; total: number } {
   return { beats, total: t + 0.6 };
 }
 
-const pose = (look: Look, c: Cast, lv: PoseLevel) => `/lab/chatstyle2/${look}/${c.id}-l${lv}.webp`;
+const pose = (look: Look, c: Cast, lv: PoseLevel) => `/talk/style/sample/${look}/${c.id}-l${lv}.webp`;
 const lookOf = (): Look => {
   if (typeof window === 'undefined') return 'divine';
   const q = new URLSearchParams(window.location.search).get('style');

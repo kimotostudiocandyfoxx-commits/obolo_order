@@ -1,0 +1,48 @@
+{
+ "note": "依頼主 2026-12-12：新しい8択のペルソナが少しなめらか。手本の画風で1回塗りなおす試し（2枚）。",
+ "dir": "../../../design/style-ac/personas-v2/out",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "maxYen": 25,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "saturn/restyle/p1-teen-girl__ringmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas-v2/out/saturn/p1-teen-girl__ringmage.alpha.png",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep the person's face and identity, the outfit, the pose (including the empty open palm facing up), the composition and proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames, with thicker, chunkier, clearly visible oil/gouache brush dabs across the whole figure — not a smooth digital render. Take only the painting style from them — no city, no classroom, no buildings, no people from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Full-body figure, the whole figure inside the frame. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; edges fade cleanly with no dark fringe. One person only. "
+  },
+  {
+   "id": "saturn/restyle/p4-man-20s__velvet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas-v2/out/saturn/p4-man-20s__velvet.alpha.png",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep the person's face and identity, the outfit, the pose (including the empty open palm facing up), the composition and proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames, with thicker, chunkier, clearly visible oil/gouache brush dabs across the whole figure — not a smooth digital render. Take only the painting style from them — no city, no classroom, no buildings, no people from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Full-body figure, the whole figure inside the frame. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; edges fade cleanly with no dark fringe. One person only. "
+  }
+ ]
+}

@@ -18,6 +18,7 @@ import { BATI_BIRTH_FORMS } from './batiForms';
 import { MV_HAND_POSES, MV_POSE_MODEL, MV_POSE_SIZE, MV_POSES } from './mvPoses';
 import { MERCURY_SHIP_MODEL } from './mercuryShip';
 import { MARS_RIDER_MODEL } from './marsRider';
+import { CHAT_POSE_LEVELS, CHAT_POSE_MODEL, CHAT_POSE_USD, type ChatPoseStyle } from './chatPoses';
 /** client 2026-12-01: the one call that picks and names the four forms of a {bati}'s birth (packages/ai decideBatiForms) */
 export const BATI_FORMS_PICK_TOKENS = { in: 1_200, out: 500 } as const;
 
@@ -365,8 +366,11 @@ export const CUTE_VOICE_QUOTE_CHARS = 40;
  * profileLook is the script's {mana_fix}.
  * Client 2026-11-27 (cuteVoice.ts): cuteVoice = a ダチ message read by the default cute voice for a member who is not
  * recorded — charged per message on its own words (cuteVoiceMana); the list's number is the p90 message.
+ * Client 2026-12-13 (chatPoses.ts): chatStyleDivine / chatStyleManga = the chat 演出 神々しい / バトル漫画 bought like a
+ * sticker set — its price paints the buyer's three poses (L1/L2/L3) once; a repaint after a new look is the same kind
+ * charged at the paintings' cost only (chatStyleRepaintMana).
  */
-export const MAKE_KINDS = ['look', 'kororinDesign', 'jacketArt', 'song', 'songPremium', 'songVoice', 'mv', 'story', 'game', 'gameTweak', 'mvPictures', 'mvRedraw', 'mvCuts', 'gameTrial', 'gamePro', 'gameTweakPro', 'profileLook', 'lookStep', 'batiBirth', 'cuteVoice'] as const;
+export const MAKE_KINDS = ['look', 'kororinDesign', 'jacketArt', 'song', 'songPremium', 'songVoice', 'mv', 'story', 'game', 'gameTweak', 'mvPictures', 'mvRedraw', 'mvCuts', 'gameTrial', 'gamePro', 'gameTweakPro', 'profileLook', 'lookStep', 'batiBirth', 'cuteVoice', 'chatStyleDivine', 'chatStyleManga'] as const;
 export type MakeKind = (typeof MAKE_KINDS)[number];
 export const isMakeKind = (k: string): k is MakeKind => (MAKE_KINDS as readonly string[]).includes(k);
 /** the game makings (each keeps its version on the game; each is refunded the same way) */
@@ -518,6 +522,8 @@ export function makeCostEstimates(s: MakeSetup = DEFAULT_MAKE_SETUP): Record<Mak
       note: `バティの誕生（4つの姿から選ぶ） ${BATI_BIRTH_MODEL} ×${BATI_BIRTH_FORMS} 枚＋切り抜きの確かめ ×${BATI_BIRTH_FORMS}＋形と名前を選ぶ文章モデル＋保存12か月`,
       storedBytes: BATI_BIRTH_FORMS * PICTURE_STORED_BYTES,
     },
+    chatStyleDivine: chatStyleEstimate('divine'),
+    chatStyleManga: chatStyleEstimate('manga'),
     mvRedraw: { usd: 4 * RUNWARE_PRICES['runware:400@4'] + 0.002, cpuSeconds: 180, note: 'FLUX.2 klein 4B ×最大4 場面＋描画 CPU＋保存12か月（新しい MP4・場面）', storedBytes: VIDEO_STORED_BYTES + 4 * 0.125 * MIB },
   };
 }
@@ -640,6 +646,25 @@ export function planetFiguresUsd(s: Pick<MakeSetup, 'saturnChibiModel' | 'saturn
   return pictureUsd(s.saturnChibiModel, true) + pictureUsd(s.saturnBallModel, true) + (PLANET_FIGURE_COUNT - 2) * pictureUsd(s.planetChibiModel, true);
 }
 
+/** client 2026-12-13: a chat 演出 style's purchase — its three poses painted from the look, green-key cut, kept 12 months */
+export function chatStyleEstimate(style: ChatPoseStyle): CostEstimate {
+  const n = CHAT_POSE_LEVELS.length;
+  return {
+    usd: n * CHAT_POSE_USD[style],
+    cpuSeconds: 3 * n,
+    note: `チャットの演出「${style === 'divine' ? '神々しい' : 'バトル漫画'}」：自分のポーズ ${CHAT_POSE_MODEL[style]} ×${n} 枚（姿を参照・緑の背景を CPU で切り抜き）＋保存12か月`,
+    storedBytes: n * PICTURE_STORED_BYTES,
+  };
+}
+export const chatStyleKind = (style: ChatPoseStyle): MakeKind => (style === 'divine' ? 'chatStyleDivine' : 'chatStyleManga');
+/**
+ * client 2026-12-13: 〔ポーズを描きなおす〕 after a new look — only the paintings' cost (and the payment fee on the yen
+ * that bought the mana), no margin: manaFor10 of the estimate with margin 0
+ */
+export function chatStyleRepaintMana(style: ChatPoseStyle, rates: CostRates = DEFAULT_COST_RATES, rule: PriceRule = DEFAULT_PRICE_RULE, costJpy?: number): number {
+  return Math.max(0.1, manaFor10(costJpy ?? estimateJpy(chatStyleEstimate(style), rates), { ...rule, margin: 0 }));
+}
+
 /** the seed table at the default setup */
 export const MAKE_COST_ESTIMATE: Record<MakeKind, CostEstimate> = makeCostEstimates();
 
@@ -697,6 +722,8 @@ export function usageLineOf(refType: string | null | undefined): UsageLine {
     case 'kororinDesign':
     case 'jacketArt':
     case 'mvCuts':
+    case 'chatStyleDivine':
+    case 'chatStyleManga':
       return 'usage:art';
     case 'song':
     case 'songPremium':

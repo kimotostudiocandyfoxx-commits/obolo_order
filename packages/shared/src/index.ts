@@ -88,6 +88,7 @@ export * from './batiForms';
 export * from './externalBrowser';
 export * from './magics';
 export * from './mvPoses';
+export * from './chatPoses';
 export * from './mercuryShip';
 export * from './mercuryLayer';
 export * from './mercuryLayerCompose';

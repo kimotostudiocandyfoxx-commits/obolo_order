@@ -11,6 +11,7 @@ export * from './prompts/compass';
 export * from './prompts/lyrics';
 export * from './prompts/artTitle';
 export * from './prompts/mvPose';
+export * from './prompts/chatPose';
 export * from './prompts/mercuryShip';
 export * from './prompts/marsRider';
 export * from './prompts/acPersona';

@@ -1,7 +1,7 @@
 import type { LookGachaCandidate, LookGachaResult, PlanetWorkKind, TalkReaction, TalkReactionKind, WorkScope } from '@obolo/shared';
 import { JOURNEY_ANSWER_MAX, liveWordsOf, peelTalkLead, talkWordsOnly } from '@obolo/shared';
 import type { BatiEggKind, InviteGiftPay, BatiRole, Me, MembersDay, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, MvProjectView, StoryResult, TimelinePlanet } from '@obolo/shared';
-import type { Api, BuddyChatOpts, Paid } from './types';
+import type { Api, BuddyChatOpts, ChatStyleView, Paid } from './types';
 import { ApiError } from './types';
 import { tokenStore } from './token';
 import { isGroupThread, talkPath } from '@/lib/dachi/groupThread';
@@ -859,6 +859,22 @@ export class HttpApi implements Api {
   dachiThreads() {
     return this.req<Awaited<ReturnType<Api['dachiThreads']>>>('GET', '/dachi/threads');
   }
+  chatPoses(ids: string[]) {
+    return this.req<Awaited<ReturnType<Api['chatPoses']>>>('POST', '/me/chat-poses', { ids });
+  }
+  chatStyleState() {
+    return this.req<ChatStyleView>('GET', '/me/chat-style');
+  }
+  chooseChatStyle(style: 'anime' | 'divine' | 'manga') {
+    return this.req<ChatStyleView>('PUT', '/me/chat-style', { style });
+  }
+  buyChatStyle(style: 'divine' | 'manga') {
+    return this.req<ChatStyleView>('POST', '/me/chat-style/buy', { style });
+  }
+  repaintChatStyle(style: 'divine' | 'manga') {
+    return this.req<ChatStyleView>('POST', '/me/chat-style/repaint', { style });
+  }
+
   dachiMessages(thread: string, page: { before?: string; limit?: number } = {}) {
     const q = new URLSearchParams();
     if (page.before) q.set('before', page.before);

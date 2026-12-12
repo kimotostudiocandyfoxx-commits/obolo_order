@@ -81,6 +81,7 @@ import {
   MEMBERS_DAYS,
   type MembersDay,
   MAKE_COST,
+  chatStyleRepaintMana,
   LOOK_LOCKED_LINE,
   BATI_LOOK_LOCKED_LINE,
   profileLookLocked,
@@ -255,7 +256,7 @@ import { groupIdOf, groupThreadId, isGroupThread } from '@/lib/dachi/groupThread
 import { getBlob, putBlob } from './idb';
 import { demoUnfurl } from './demoUnfurl';
 import { tokenStore } from './token';
-import { ApiError, type Api, type BatiTalkMessage, type BuddyChatOpts, type DjBoothPrefsWire, type Paid, type RoomBookmark, type RoomBookmarkSave } from './types';
+import { ApiError, type Api, type ChatStyleView, type BatiTalkMessage, type BuddyChatOpts, type DjBoothPrefsWire, type Paid, type RoomBookmark, type RoomBookmarkSave } from './types';
 import { afterLookStep, backLookStep, canLookStep, canLookStepBack, EMPTY_LOOK_STEPS, gachaArchetypesOf, LOOK_GACHA_MAX_PULLS, foodNameByRules, lookStepView, type LookGachaCandidate, type LookGachaResult, type LookStepResult, type LookStepsInfo, type LookStepState, type LookStepWho } from '@obolo/shared';
 import { BIRTH_YEAR_REQUIRED_WORDS, clampVoiceTune, CUTE_VOICE_RATE, cuteVoiceMana, isDefaultVoiceTune, isVoiceVersion, validBirthYear, VOICE_TUNE_DEFAULT, type VoiceVersion } from '@obolo/shared';
 import { incantNorm, premiumRequest, songVoiceKey, songVoiceQuote, type IncantView, type SongVoiceQuoteView, type SongVoiceUseView, type SongVoiceVersion } from '@obolo/shared';
@@ -2652,6 +2653,68 @@ export class DemoApi implements Api {
       }, 1400);
     return x;
   }
+  /**
+   * client 2026-12-13: 「チャットの演出」 per sender. The demo paints nothing: the viewer's own bought style stands in the
+   * preview's sample poses (synthetic people); the demo's other members each wear a style of their own (from their id),
+   * in a sample person's poses — a room of mixed styles to look at
+   */
+  private chatStyleOf(id: string): { style: 'anime' | 'divine' | 'manga'; owned: ('divine' | 'manga')[] } {
+    const mine = (this.s as { chatStyles?: Record<string, { style: 'anime' | 'divine' | 'manga'; owned: ('divine' | 'manga')[] }> }).chatStyles?.[id];
+    if (mine || id === this.uid()) return mine ?? { style: 'anime', owned: [] };
+    const h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const style = (['anime', 'divine', 'manga'] as const)[h % 3];
+    return { style, owned: style === 'anime' ? [] : [style] };
+  }
+  private samplePoses(id: string, style: 'divine' | 'manga'): Partial<Record<1 | 2 | 3, string>> {
+    const h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 11);
+    const p = `p${(h % 8) + 1}`;
+    return { 1: `/talk/style/sample/${style}/${p}-l1.webp`, 2: `/talk/style/sample/${style}/${p}-l2.webp`, 3: `/talk/style/sample/${style}/${p}-l3.webp` };
+  }
+  async chatPoses(ids: string[]) {
+    const people: Record<string, { style: 'anime' | 'divine' | 'manga'; poses: Partial<Record<1 | 2 | 3, string>> }> = {};
+    for (const i of ids) {
+      const { style } = this.chatStyleOf(i);
+      people[i] = { style, poses: style === 'anime' ? {} : this.samplePoses(i, style) };
+    }
+    return { people };
+  }
+  private chatStyleView(): ChatStyleView {
+    const st = this.chatStyleOf(this.uid());
+    const poses: ChatStyleView['poses'] = {};
+    for (const o of st.owned) poses[o] = this.samplePoses(this.uid(), o);
+    return {
+      ...st,
+      poses,
+      painting: {},
+      redo: Object.fromEntries(st.owned.map((o) => [o, 'none' as const])),
+      price: { divine: { buy: MAKE_COST.chatStyleDivine, repaint: chatStyleRepaintMana('divine') }, manga: { buy: MAKE_COST.chatStyleManga, repaint: chatStyleRepaintMana('manga') } },
+    };
+  }
+  private setChatStyle(next: { style: 'anime' | 'divine' | 'manga'; owned: ('divine' | 'manga')[] }) {
+    const s = this.s as { chatStyles?: Record<string, typeof next> };
+    s.chatStyles = { ...(s.chatStyles ?? {}), [this.uid()]: next };
+    this.save();
+  }
+  async chatStyleState() {
+    return this.chatStyleView();
+  }
+  async chooseChatStyle(style: 'anime' | 'divine' | 'manga') {
+    const st = this.chatStyleOf(this.uid());
+    if (style !== 'anime' && !st.owned.includes(style)) throw new ApiError(402, 'NOT_OWNED', 'This style is not bought yet');
+    this.setChatStyle({ ...st, style });
+    return this.chatStyleView();
+  }
+  async buyChatStyle(style: 'divine' | 'manga') {
+    const st = this.chatStyleOf(this.uid());
+    if (st.owned.includes(style)) throw new ApiError(409, 'OWNED', 'Already bought');
+    this.charge(style === 'divine' ? 'chatStyleDivine' : 'chatStyleManga');
+    this.setChatStyle({ style, owned: [...st.owned, style] });
+    return this.chatStyleView();
+  }
+  async repaintChatStyle(_style: 'divine' | 'manga'): Promise<ChatStyleView> {
+    throw new ApiError(409, 'NOTHING_TO_DO', 'The poses are already there');
+  }
+
   async dachiMessages(thread: string, page: { before?: string; limit?: number } = {}) {
     this.dachiThreadOk(thread);
     const all = this.dachiArrive()

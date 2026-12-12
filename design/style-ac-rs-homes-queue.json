@@ -1,174 +1,174 @@
 {
- "note": "AC の塗りなおし（依頼主 OK 2026-12-12、design/style-ac/LOOK_AC.md）：homes",
- "dir": "../../../design/style-ac/rs/homes",
- "png": false,
- "always": "",
- "maxYen": 150,
- "expectYen": 12,
- "redo": [],
- "ledger": "design/style-ac/costs.md",
- "items": [
-  {
-   "id": "stage/jupiter",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1536,
-   "size": [
-    1024,
-    1536
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/stage/jupiter.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "high",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
-  },
-  {
-   "id": "stage/mars",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1536,
-   "size": [
-    1024,
-    1536
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/stage/mars.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "high",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
-  },
-  {
-   "id": "stage/mercury",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1536,
-   "size": [
-    1024,
-    1536
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/stage/mercury.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "high",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
-  },
-  {
-   "id": "stage/moon",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1536,
-   "size": [
-    1024,
-    1536
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/stage/moon.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "high",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. Keep the Moon's cool violet, silver and moon-white palette; warm golden light only as small accents. No text, no labels, no letters, no numbers, no logos."
-  },
-  {
-   "id": "stage/neptune",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1536,
-   "size": [
-    1024,
-    1536
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/stage/neptune.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "high",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
-  },
-  {
-   "id": "stage/pluto",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1536,
-   "size": [
-    1024,
-    1536
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/stage/pluto.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "high",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
-  },
-  {
-   "id": "stage/saturn",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1536,
-   "size": [
-    1024,
-    1536
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/stage/saturn.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "high",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
-  },
-  {
-   "id": "stage/uranus",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1536,
-   "size": [
-    1024,
-    1536
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/stage/uranus.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "high",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
-  },
-  {
-   "id": "stage/venus",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1536,
-   "size": [
-    1024,
-    1536
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/stage/venus.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "high",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
-  }
- ]
+  "note": "AC の塗りなおし（依頼主 OK 2026-12-12、design/style-ac/LOOK_AC.md）：homes",
+  "dir": "../../../design/style-ac/rs/homes",
+  "png": false,
+  "always": "",
+  "maxYen": 32,
+  "expectYen": 12,
+  "redo": [],
+  "ledger": "design/style-ac/costs.md",
+  "items": [
+    {
+      "id": "stage/jupiter",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/stage/jupiter.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "high",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
+    },
+    {
+      "id": "stage/mars",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/stage/mars.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "high",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
+    },
+    {
+      "id": "stage/mercury",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/stage/mercury.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "high",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
+    },
+    {
+      "id": "stage/moon",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/stage/moon.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "high",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. Keep the Moon's cool violet, silver and moon-white palette; warm golden light only as small accents. No text, no labels, no letters, no numbers, no logos."
+    },
+    {
+      "id": "stage/neptune",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/stage/neptune.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "high",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
+    },
+    {
+      "id": "stage/pluto",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/stage/pluto.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "high",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
+    },
+    {
+      "id": "stage/saturn",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/stage/saturn.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "high",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
+    },
+    {
+      "id": "stage/uranus",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/stage/uranus.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "high",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
+    },
+    {
+      "id": "stage/venus",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/stage/venus.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "high",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. A vertical phone home stage seen from low, looking up, with a calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
+    }
+  ]
 }

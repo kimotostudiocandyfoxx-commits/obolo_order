@@ -1,5 +1,6 @@
 'use client';
 
+import { styleMoodPlate } from '@/lib/talk/chatStyle';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { FxSettings } from '@/lib/talk/chatFx';
 import { beatRecipe, type ArmKind, type Ladder, type Recent, type Recipe, type Sfx } from '@/lib/talk/beatRecipe';
@@ -130,7 +131,7 @@ export function BeatLayer({ beat, onDone }: { beat: Beat | null; onDone: () => v
 }
 
 /** the backdrop under the people (TalkScene `behind`): painted when its picture exists, else drawn in code */
-export function BeatBackdrop({ beat }: { beat: Beat | null }) {
+export function BeatBackdrop({ beat, styled = false }: { beat: Beat | null; /** client 2026-12-13: 神々しい / バトル漫画 — the chat style's own mood plates */ styled?: boolean }) {
   const [out, setOut] = useState(false);
   useEffect(() => {
     if (!beat) return;
@@ -141,7 +142,7 @@ export function BeatBackdrop({ beat }: { beat: Beat | null }) {
   const b = beat?.recipe.backdrop;
   if (!beat || !b) return null;
   // the second look is its own painting when there is one (<id>-b), else the first one varied (VARIANT_LOOK)
-  const art = chatfxArt(`bg-${b.kind}`, variantIndex(b.kind, b.variant) === 1 ? 'b' : 'a');
+  const art = (styled ? styleMoodPlate(b.kind, variantIndex(b.kind, b.variant) === 1) : null) ?? chatfxArt(`bg-${b.kind}`, variantIndex(b.kind, b.variant) === 1 ? 'b' : 'a');
   return (
     <div className="absolute inset-0" style={{ opacity: out ? 0 : 1, transition: 'opacity .6s ease', animation: 'beat-in .45s ease-out both' }} data-testid="beat-backdrop" data-backdrop={`${b.kind}:${b.variant}`}>
       <style href="beat-layer" precedence="default">{BEAT_CSS}</style>

@@ -1,28 +1,7 @@
-# UI art — 2026-12-12T06:21:49.564Z
+# UI art — 2026-12-12T07:01:56.905Z
 
-openai:gpt-image@2.5-sunburst / 24枚 / 約111円
+openai:gpt-image@2.5-sunburst / 3枚 / 約14円
 
-- ✅ jupiter-mine (19.3s, 約4.7円)
-- ✅ jupiter-ride (21.1s, 約4.7円)
-- ✅ jupiter-seat (20.9s, 約4.2円)
-- ✅ mars-mine (20.4s, 約4.2円)
+- ✅ mars-mine (19.8s, 約4.2円)
 - ✅ mars-ride (19.9s, 約4.7円)
-- ✅ mars-seat (21.4s, 約4.7円)
-- ✅ mercury-mine (22.6s, 約4.7円)
-- ✅ mercury-ride (20.7s, 約4.8円)
-- ✅ mercury-seat (19.4s, 約4.6円)
-- ✅ neptune-mine (20.1s, 約4.0円)
-- ✅ neptune-ride (20.5s, 約4.7円)
-- ✅ neptune-seat (20.3s, 約4.8円)
-- ✅ pluto-mine (20.4s, 約4.7円)
-- ✅ pluto-ride (20.1s, 約4.6円)
-- ✅ pluto-seat (22.0s, 約4.8円)
-- ✅ saturn-mine (20.1s, 約4.1円)
-- ✅ saturn-ride (18.6s, 約5.9円)
-- ✅ saturn-seat (17.6s, 約4.0円)
-- ✅ uranus-mine (21.7s, 約4.7円)
-- ✅ uranus-ride (21.4s, 約4.7円)
-- ✅ uranus-seat (20.7s, 約4.7円)
-- ✅ venus-mine (21.1s, 約4.7円)
-- ✅ venus-ride (17.6s, 約4.6円)
-- ✅ venus-seat (20.7s, 約4.7円)
+- ✅ mars-seat (20.5s, 約4.8円)

@@ -1,14 +1,18 @@
 /**
- * client 2026-12-13 — the chat's 演出 style, chosen per user (「チャットの演出」):
- *  - 'divine'  神々しい   — the AC painterly personas in JoJo-stand-level majestic poses, melody talk sound, RPG cut-in
- *  - 'manga'   バトル漫画 — the same personas in a bold battle-manga touch (thick inks, screentone, speed lines, SFX)
- *  - 'anime'   アニメ     — the chat as it is now (the manga-ish anime chat: cut-in bands, word FX, gag faces); default
- * Kept on the device (localStorage) for now; production reads it with readChatStyle() and listens for
- * CHAT_STYLE_CHANGED. A member's poses for a style are painted the first time a chat needs them (on demand), so a style
- * nobody uses costs nothing. The lab (/lab/chat-style) is the only place that shows divine / manga today.
+ * client 2026-12-13 — the chat's 演出 style, chosen per user (「チャットの演出」) and shown PER SENDER: everyone sees each
+ * speaker in the style that speaker chose (mixed styles in one room; the backdrop, words, sound and cut-in follow the one
+ * speaking, with a film cut between styles):
+ *  - 'anime'   アニメ     — the chat as it is now (the manga-ish anime chat: cut-in bands, word FX, gag faces); free, default
+ *  - 'divine'  神々しい   — painterly majestic poses, big framed words, melody talk sound, RPG cut-in
+ *  - 'manga'   バトル漫画 — the same in a bold battle-manga touch (thick inks, screentone, speed lines, SFX)
+ * 神々しい / バトル漫画 are bought like sticker sets (MakeKind chatStyleDivine / chatStyleManga, the one price rule): the
+ * purchase paints the buyer's three poses; after a new look 〔ポーズを描きなおす〕 costs the paintings only. Viewers never
+ * pay and never start a painting. The choice lives on the server (GET/PUT /me/chat-style); this device keeps a copy
+ * (localStorage) so the chat can show the viewer's own style at once. Settings lists them in CHAT_STYLES' order with a
+ * preview in sample poses (synthetic people, nothing painted). The story cast's poses are made in advance.
  */
 export type ChatStyle = 'divine' | 'manga' | 'anime';
-export const CHAT_STYLES: readonly ChatStyle[] = ['divine', 'manga', 'anime'];
+export const CHAT_STYLES: readonly ChatStyle[] = ['anime', 'divine', 'manga'];
 export const CHAT_STYLE_LABEL: Record<ChatStyle, string> = { divine: '神々しい', manga: 'バトル漫画', anime: 'アニメ' };
 export const CHAT_STYLE_NOTE: Record<ChatStyle, string> = {
   divine: 'ふつうの会話も、神話の名場面みたいに',
@@ -44,12 +48,51 @@ export function saveChatStyle(s: ChatStyle) {
   }
 }
 
+/** the preview's sample poses (synthetic people p1–p8, design/style-ac/chatposes-v3): nothing painted, nothing charged */
+export const SAMPLE_PEOPLE: readonly string[] = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'];
+export const samplePoseUrl = (s: ChatStyle, p: string, level: 1 | 2 | 3) => (s === 'anime' ? null : `/talk/style/sample/${s}/${p}-l${level}.webp`);
+
 /** the pose levels a style paints for a member (anime uses the chat's existing stand / gag art: none) */
 export const STYLE_LEVELS: Record<ChatStyle, readonly (1 | 2 | 3)[]> = { divine: [1, 2, 3], manga: [1, 2, 3], anime: [] };
-/** yen to paint one pose (Sunburst, 1024×1536, transparent) — divine and manga both measured on the lab runs */
-export const POSE_YEN = 3.7;
+/** yen to paint one pose — divine on Sunburst, manga on Seedream 5.0 Flash (the lab's measured runs) */
+export const POSE_YEN: Record<ChatStyle, number> = { divine: 3.7, manga: 3.1, anime: 0 };
 /** what a member's poses cost in a style, painted once on demand the first time a chat needs them */
-export const memberStyleYen = (s: ChatStyle) => Math.round(STYLE_LEVELS[s].length * POSE_YEN * 10) / 10;
+export const memberStyleYen = (s: ChatStyle) => Math.round(STYLE_LEVELS[s].length * POSE_YEN[s] * 10) / 10;
+
+/** the story cast in chats (kimorin / mikie / misako): their poses are made in advance, kept in the app */
+export const CAST_POSES: readonly string[] = ['kimorin', 'mikie', 'misako'];
+export const castPoseUrl = (s: ChatStyle, cast: string, level: 1 | 2 | 3) => (s === 'anime' || !CAST_POSES.includes(cast) ? null : `/talk/style/${s}/${cast}-l${level}.webp`);
+
+/** the mood plates of the new styles (the lab's A / B pair, design/style-ac/chatstyle) — the chat's six moods */
+export const STYLE_MOODS: readonly string[] = ['celebrate', 'storm', 'love', 'surprise', 'magic', 'laugh'];
+export const styleMoodPlate = (kind: string, b: boolean) => (STYLE_MOODS.includes(kind) ? `/talk/style/mood/bg-${kind}${b ? '-b' : ''}.webp` : null);
+
+/**
+ * the pose a line strikes (1 everyday, 2 a big reaction, 3 the special move): the chat's own escalation — a peak line
+ * with a stinger or a slammed letter is the special move, a peak or an exclaimed / lively line is the big reaction
+ */
+const LIVELY_MOODS = ['joy', 'laugh', 'surprise', 'celebrate', 'praise', 'shock', 'magic', 'angry', 'moved'];
+export function lineLevel(text: string, cut: { peak?: boolean; stinger?: boolean; letter?: unknown; mood?: string } | null | undefined): 1 | 2 | 3 {
+  if (cut?.peak && (cut.stinger || cut.letter)) return 3;
+  if (cut?.peak || /[!！]/.test(text) || (cut?.mood && LIVELY_MOODS.includes(cut.mood))) return 2;
+  return 1;
+}
 
 /** where a member's pose for a style is kept (the media key the on-demand painter will write) */
 export const stylePoseKey = (s: ChatStyle, member: string, level: 1 | 2 | 3) => (s === 'anime' ? null : `chat-pose/${s}/${member}/l${level}.webp`);
+
+/** a colour (#rgb / #rrggbb / hsl(...)) to its hue, for the styled words and cut-ins */
+export const hueOfColour = (c: string | undefined | null): number => {
+  if (!c) return 260;
+  const m = /^hsla?\(\s*([\d.]+)/.exec(c);
+  if (m) return Number(m[1]);
+  let hex = c.replace('#', '');
+  if (hex.length === 3) hex = [...hex].map((x) => x + x).join('');
+  if (!/^[0-9a-f]{6}/i.test(hex)) return 260;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const mx = Math.max(r, g, b);
+  const d = mx - Math.min(r, g, b);
+  if (!d) return 260;
+  const hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return Math.round((hh * 60 + 360) % 360);
+};

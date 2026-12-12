@@ -9,7 +9,7 @@ import { createRedis } from './kv';
  * - "bullmq": pushes to Redis; `apps/api/dist/worker.js` (a separate Cloud Run service or
  *   GPU worker pool later) consumes it. Handlers are identical in both modes.
  */
-export type JobName = 'buddy.summarize' | 'jobs.run' | 'voice.line' | 'bati.paint' | 'bati.repaint' | 'bati.faces' | 'bati.lines' | 'talk.look' | 'voice.bati' | 'look.chibi' | 'look.figures' | 'look.mvposes' | 'look.ship' | 'look.mini' | 'look.rider' | 'look.persona' | 'song.title';
+export type JobName = 'buddy.summarize' | 'jobs.run' | 'voice.line' | 'bati.paint' | 'bati.repaint' | 'bati.faces' | 'bati.lines' | 'talk.look' | 'voice.bati' | 'look.chibi' | 'look.figures' | 'look.mvposes' | 'look.ship' | 'look.mini' | 'look.rider' | 'look.persona' | 'look.chatposes' | 'song.title';
 
 export interface JobPayloads {
   'buddy.summarize': { userId: string };
@@ -40,6 +40,8 @@ export interface JobPayloads {
   'look.mini': { userId: string; origin: string; look?: string; paid?: { kind: 'profileLook'; job: string } };
   'look.rider': { userId: string; origin: string; look?: string; paid?: { kind: 'profileLook'; job: string } };
   'look.persona': { userId: string; origin: string; look?: string; paid?: { kind: 'profileLook'; job: string } };
+  /** client 2026-12-13: a person's three chat poses for a 演出 style (ChatPosesService; paid by the style purchase) */
+  'look.chatposes': { userId: string; origin: string; look: string; style: import('@obolo/shared').ChatPoseStyle };
   /** M-R246: the member's own voice model made from the day-2 recording (BatiVoiceService; M-R342: not {bati}'s voice) */
   'voice.bati': { userId: string; url: string; text?: string };
   /**

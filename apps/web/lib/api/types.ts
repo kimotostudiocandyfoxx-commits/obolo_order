@@ -453,6 +453,18 @@ export interface Api {
   dachiThreads(): Promise<DachiThreadView[]>;
   /** R10: a page at a time — the newest, or the ones before `before` (oldest first) */
   dachiMessages(thread: string, page?: { before?: string; limit?: number }): Promise<DachiMessageView[]>;
+  /**
+   * client 2026-12-13: 「チャットの演出」 per sender — each person's chosen style and stored poses (never paints, never charges)
+   */
+  chatPoses(ids: string[]): Promise<{ people: Record<string, { style: 'anime' | 'divine' | 'manga'; poses: Partial<Record<1 | 2 | 3, string>> }> }>;
+  /** the viewer's own 演出: the choice, the styles bought, their poses, the prices (buy, and a repaint at cost) */
+  chatStyleState(): Promise<ChatStyleView>;
+  /** wear アニメ or a style bought */
+  chooseChatStyle(style: 'anime' | 'divine' | 'manga'): Promise<ChatStyleView>;
+  /** buy a style like a sticker set — its price paints the buyer's three poses */
+  buyChatStyle(style: 'divine' | 'manga'): Promise<ChatStyleView>;
+  /** the poses painted again (free after a pose gave up; the paintings' cost after a new look) */
+  repaintChatStyle(style: 'divine' | 'manga'): Promise<ChatStyleView>;
   /** client 2026-12-09: a talk's quick reactions (拍手 / 爆笑 / びっくり / すき) since a time, and sending one */
   talkReactions(thread: string, since?: number): Promise<TalkReaction[]>;
   talkReact(thread: string, r: TalkReactionKind, on?: string): Promise<TalkReaction>;
@@ -735,3 +747,15 @@ export interface Api {
 
 /** the Moon DJ booth's prefs on the wire: the mode, finished lessons, best stars per challenge, the day {bati} last offered one */
 export type DjBoothPrefsWire = { mode: 'easy' | 'normal' | 'pro'; done: number[]; stars?: Record<string, number>; asked?: string | null };
+
+/** client 2026-12-13: the viewer's 「チャットの演出」 (GET /me/chat-style) */
+export interface ChatStyleView {
+  style: 'anime' | 'divine' | 'manga';
+  owned: ('divine' | 'manga')[];
+  poses: Partial<Record<'divine' | 'manga', Partial<Record<1 | 2 | 3, string>>>>;
+  /** still being painted */
+  painting: Partial<Record<'divine' | 'manga', boolean>>;
+  /** what 〔ポーズを描きなおす〕 would be: none, a free retry, a repaint at cost (a new look) */
+  redo: Partial<Record<'divine' | 'manga', 'none' | 'retry' | 'repaint'>>;
+  price: Record<'divine' | 'manga', { buy: number; repaint: number }>;
+}

@@ -238,13 +238,14 @@ const fitOf = (n: number) => (n <= 6 ? 1.5 : n <= 9 ? 1.3 : n <= 13 ? 1.12 : n <
  * L1 is already large and readable; L2 / L3 bigger, each character slams in, the line shakes when a hit word lands.
  * A long line wraps over up to three lines (the size steps down with the length). `still` = reduced motion.
  */
-export function BigLyric({ text, name, ms, msPerChar, level, hue, style, still = false }: { text: string; name: string; ms: number; msPerChar: number; level: 1 | 2 | 3; hue: number; style: 'divine' | 'manga'; still?: boolean }) {
+/** the characters of a lyric line, each with its slam and colour (shared by BigLyric and FramedLyric) */
+function lyricParts({ text, ms, msPerChar, level, hue, style, still }: { text: string; ms: number; msPerChar: number; level: 1 | 2 | 3; hue: number; style: 'divine' | 'manga'; still: boolean }) {
   const ch = [...text];
   const mask = emphasisMask(text);
   const big = level >= 2;
   const manga = style === 'manga';
   const lvScale = level === 3 ? (manga ? 1.18 : 1.28) : level === 2 ? 1.14 : 1;
-  const fs = `calc(clamp(30px, 8.6vw, 54px) * ${fitOf(ch.length) * lvScale})`;
+  const fit = fitOf(ch.length) * lvScale;
   // the line shakes for a moment as each hit (emphasis) character lands
   let shakeK = 0;
   if (big && !still) {
@@ -257,89 +258,189 @@ export function BigLyric({ text, name, ms, msPerChar, level, hue, style, still =
   const sx = still ? 0 : Math.sin(ms * 0.09) * 7 * shakeK;
   const sy = still ? 0 : Math.cos(ms * 0.07) * 5 * shakeK;
   const glow = `hsl(${hue} 90% 72%)`;
+  const spans = ch.map((c, i) => {
+    const age = still ? 9999 : ms - i * msPerChar;
+    if (age < 0) return <span key={i} style={{ opacity: 0 }}>{c}</span>;
+    const emph = mask[i] || (level === 3 && !manga);
+    const dur = big ? 180 : 150;
+    const k = clamp(age / dur);
+    // L1: a quick pop (from 1.35×); L2/L3: the slam (from 2.6× with an overshoot)
+    const sc = still ? 1 : big ? (k < 1 ? 2.6 - 1.6 * backOut(k) : 1) : k < 1 ? 1.35 - 0.35 * ease(k) : 1;
+    const size = emph && big ? (level === 3 ? (manga ? '1.22em' : '1.18em') : '1.32em') : undefined;
+    const tilt = manga && emph && big ? ((i % 3) - 1) * 6 : 0;
+    const flash = big && !still ? clamp(1 - age / 260) : 0;
+    const base: React.CSSProperties = {
+      display: 'inline-block',
+      transform: `scale(${sc}) rotate(${tilt}deg)`,
+      opacity: still ? 1 : Math.min(1, k * 2.4),
+      fontSize: size,
+      paintOrder: 'stroke fill',
+    } as React.CSSProperties;
+    if (manga) {
+      const hit = emph && big;
+      return (
+        <span
+          key={i}
+          style={{
+            ...base,
+            fontFamily: MANGA_BODY,
+            fontWeight: 900,
+            color: hit ? `hsl(${hue} 95% 60%)` : '#ffffff',
+            WebkitTextStroke: hit ? '0.07em #0d0a12' : '0.075em #0d0a12',
+            // a hard ink drop shadow: impact lettering
+            textShadow: hit ? '0.07em 0.07em 0 #0d0a12, 0 0 0.25em rgba(255,255,255,.55)' : '0.06em 0.06em 0 #0d0a12',
+          }}
+        >
+          {c}
+        </span>
+      );
+    }
+    return (
+      <span
+        key={i}
+        style={{
+          ...base,
+          color: emph ? '#ffd76a' : '#fdfaff',
+          WebkitTextStroke: '0.085em rgba(20,8,0,.95)',
+          textShadow: `0 0 ${0.18 + flash * 0.6}em ${emph ? 'rgba(255,214,110,.95)' : glow}, 0 0 ${0.45 + flash * 0.9}em ${emph ? 'rgba(255,180,60,.6)' : `hsl(${hue} 90% 65% / .55)`}, 0 0.06em 0.05em rgba(0,0,0,.8)`,
+        } as React.CSSProperties}
+      >
+        {c}
+      </span>
+    );
+  });
+  const lineStyle = {
+    fontFamily: manga ? MANGA_HEAD : DISPLAY,
+    fontWeight: 800,
+    lineHeight: 1.18,
+    letterSpacing: manga ? '0' : '.02em',
+    lineBreak: 'strict',
+    wordBreak: 'normal',
+    overflowWrap: 'anywhere',
+    fontFeatureSettings: '"palt" 1',
+  } as React.CSSProperties;
+  const nameStyle = {
+    fontFamily: manga ? MANGA_HEAD : DISPLAY,
+    fontWeight: 800,
+    fontSize: 15,
+    letterSpacing: '.18em',
+    color: manga ? '#fff' : `hsl(${hue} 85% 78%)`,
+    WebkitTextStroke: manga ? '3px #0d0a12' : '2.5px rgba(10,4,20,.85)',
+    paintOrder: 'stroke fill',
+    textShadow: manga ? '3px 3px 0 #0d0a12' : `0 0 10px hsl(${hue} 90% 60% / .9)`,
+    transform: manga ? 'skewX(-10deg)' : undefined,
+  } as React.CSSProperties;
+  return { spans, sx, sy, fit, lineStyle, nameStyle };
+}
+
+/**
+ * client 2026-12-13 (chat style lab v3): NO bubble — the line lands big and loud over the scene like the old chat's
+ * lyric words (ChatLyric), in the lower middle over the speaker; it may cover the characters.
+ *  - divine: luminous gold/silver mincho display type, a dark outline for readability, glow + bloom; emphasis gilded
+ *  - manga: heavy brush-like gothic, thick black outline with a white rim, impact lettering, tilted hit words
+ * L1 is already large and readable; L2 / L3 bigger, each character slams in, the line shakes when a hit word lands.
+ * A long line wraps over up to three lines (the size steps down with the length). `still` = reduced motion.
+ */
+export function BigLyric({ text, name, ms, msPerChar, level, hue, style, still = false }: { text: string; name: string; ms: number; msPerChar: number; level: 1 | 2 | 3; hue: number; style: 'divine' | 'manga'; still?: boolean }) {
+  const { spans, sx, sy, fit, lineStyle, nameStyle } = lyricParts({ text, ms, msPerChar, level, hue, style, still });
   return (
     <div style={{ transform: `translate(${sx}px, ${sy}px)` }}>
-      <div
-        className="mb-1 text-center"
-        style={{
-          fontFamily: manga ? MANGA_HEAD : DISPLAY,
-          fontWeight: 800,
-          fontSize: 15,
-          letterSpacing: '.18em',
-          color: manga ? '#fff' : `hsl(${hue} 85% 78%)`,
-          WebkitTextStroke: manga ? '3px #0d0a12' : '2.5px rgba(10,4,20,.85)',
-          paintOrder: 'stroke fill',
-          textShadow: manga ? '3px 3px 0 #0d0a12' : `0 0 10px hsl(${hue} 90% 60% / .9)`,
-          transform: manga ? 'skewX(-10deg)' : undefined,
-        } as React.CSSProperties}
-      >
+      <div className="mb-1 text-center" style={nameStyle}>
         {name}
       </div>
-      <div
-        className="text-center"
-        style={{
-          fontFamily: manga ? MANGA_HEAD : DISPLAY,
-          fontWeight: 800,
-          fontSize: fs,
-          lineHeight: 1.18,
-          letterSpacing: manga ? '0' : '.02em',
-          lineBreak: 'strict',
-          wordBreak: 'normal',
-          overflowWrap: 'anywhere',
-          fontFeatureSettings: '"palt" 1',
-        } as React.CSSProperties}
-      >
-        {ch.map((c, i) => {
-          const age = still ? 9999 : ms - i * msPerChar;
-          if (age < 0) return <span key={i} style={{ opacity: 0 }}>{c}</span>;
-          const emph = mask[i] || (level === 3 && !manga);
-          const dur = big ? 180 : 150;
-          const k = clamp(age / dur);
-          // L1: a quick pop (from 1.35×); L2/L3: the slam (from 2.6× with an overshoot)
-          const s = still ? 1 : big ? (k < 1 ? 2.6 - 1.6 * backOut(k) : 1) : k < 1 ? 1.35 - 0.35 * ease(k) : 1;
-          const size = emph && big ? (level === 3 ? (manga ? '1.22em' : '1.18em') : '1.32em') : undefined;
-          const tilt = manga && emph && big ? ((i % 3) - 1) * 6 : 0;
-          const flash = big && !still ? clamp(1 - age / 260) : 0;
-          const base: React.CSSProperties = {
-            display: 'inline-block',
-            transform: `scale(${s}) rotate(${tilt}deg)`,
-            opacity: still ? 1 : Math.min(1, k * 2.4),
-            fontSize: size,
-            paintOrder: 'stroke fill',
-          } as React.CSSProperties;
-          if (manga) {
-            const hit = emph && big;
-            return (
-              <span
-                key={i}
-                style={{
-                  ...base,
-                  fontFamily: MANGA_BODY,
-                  fontWeight: 900,
-                  color: hit ? `hsl(${hue} 95% 60%)` : '#ffffff',
-                  WebkitTextStroke: hit ? '0.07em #0d0a12' : '0.075em #0d0a12',
-                  // a hard ink drop shadow: impact lettering
-                  textShadow: hit ? '0.07em 0.07em 0 #0d0a12, 0 0 0.25em rgba(255,255,255,.55)' : '0.06em 0.06em 0 #0d0a12',
-                }}
-              >
-                {c}
-              </span>
-            );
+      <div className="text-center" style={{ ...lineStyle, fontSize: `calc(clamp(30px, 8.6vw, 54px) * ${fit})` }}>
+        {spans}
+      </div>
+    </div>
+  );
+}
+
+/** the font size (px) a line is set at for a screen `w` wide (FramedLyric's line breaking) */
+export const lyricPx = (w: number, n: number, level: 1 | 2 | 3, style: 'divine' | 'manga') => Math.min(54, Math.max(30, w * 0.086)) * fitOf(n) * (level === 3 ? (style === 'manga' ? 1.18 : 1.28) : level === 2 ? 1.14 : 1);
+
+/** a line broken into display lines of at most `max` characters, at a natural break (、。！？ space) when one is near */
+export function splitLyric(text: string, max: number): [number, number][] {
+  const ch = [...text];
+  const out: [number, number][] = [];
+  let i = 0;
+  const brk = /[、。，,！!？?…\s」』）)]/;
+  while (i < ch.length) {
+    let end = Math.min(ch.length, i + Math.max(2, max));
+    if (end < ch.length) {
+      let found = false;
+      for (let j = end; j > i + Math.max(2, Math.floor(max * 0.55)); j--)
+        if (brk.test(ch[j - 1])) {
+          end = j;
+          found = true;
+          break;
+        }
+      // none near the end: a break just past it (a line a little long reads better than a word cut in two)
+      if (!found)
+        for (let j = end + 1; j <= Math.min(ch.length, end + 3); j++)
+          if (brk.test(ch[j - 1])) {
+            end = j;
+            break;
           }
-          return (
-            <span
-              key={i}
-              style={{
-                ...base,
-                color: emph ? '#ffd76a' : '#fdfaff',
-                WebkitTextStroke: '0.085em rgba(20,8,0,.95)',
-                textShadow: `0 0 ${0.18 + flash * 0.6}em ${emph ? 'rgba(255,214,110,.95)' : glow}, 0 0 ${0.45 + flash * 0.9}em ${emph ? 'rgba(255,180,60,.6)' : `hsl(${hue} 90% 65% / .55)`}, 0 0.06em 0.05em rgba(0,0,0,.8)`,
-              } as React.CSSProperties}
-            >
-              {c}
-            </span>
-          );
-        })}
+      // never start a line with a closing mark or a small kana
+      while (end < ch.length && /[、。！？!?」』）)ーっゃゅょァィゥェォャュョ…]/.test(ch[end]) && end - i < max + 4) end++;
+    }
+    // a piece of only marks and spaces (a lone 「？」) stays on the line before it
+    if (out.length && /^[、。，,！!？?…\s」』）)]+$/.test(ch.slice(i, end).join(''))) out[out.length - 1][1] = end;
+    else out.push([i, end]);
+    i = end;
+  }
+  return out;
+}
+
+/**
+ * client 2026-12-13 (production): the line FRAMES the speaker — its first display line just above their head, the
+ * second a little below the bust, any more going on down from there; it may cover the figure. `box`: where the
+ * speaker stands on the screen (px within the layer): their head's top, their bust's bottom, their centre, the
+ * layer's width, and the lowest the words may go (the dock's top).
+ */
+export function FramedLyric({ text, name, ms, msPerChar, level, hue, style, still = false, box }: { text: string; name: string; ms: number; msPerChar: number; level: 1 | 2 | 3; hue: number; style: 'divine' | 'manga'; still?: boolean; box: { headTop: number; bust: number; cx: number; w: number; floor: number; ceil: number } }) {
+  const { spans, sx, sy, fit, lineStyle, nameStyle } = lyricParts({ text, ms, msPerChar, level, hue, style, still });
+  const n = [...text].length;
+  const px = lyricPx(box.w, n, level, style);
+  const lineH = px * 1.18 * (level >= 2 ? 1.18 : 1);
+  // the stressed characters are drawn larger and the type is spaced: ~1.3 em a character keeps a line on one line
+  const max = Math.max(4, Math.floor((box.w * 0.92) / (px * 1.3)));
+  const lines0 = splitLyric(text, max);
+  // a line that ran a little long (kept whole at a natural break): the type shrinks to fit the width
+  const longest = Math.max(...lines0.map(([a, b]) => b - a));
+  const pxFit = Math.min(px, (box.w * 0.94) / (Math.max(1, longest) * 1.3));
+  const lines = lines0;
+  const nameH = 24;
+  // the first line above the head (with the name over it); no room there: every line goes below the bust
+  const roomAbove = box.headTop - box.ceil;
+  const above = roomAbove >= lineH + nameH;
+  const firstBottom = box.headTop - 4;
+  const belowTop = Math.min(box.bust, box.floor - lineH * (lines.length - (above ? 1 : 0)));
+  const half = Math.min(box.w * 0.48, Math.max(box.w * 0.5, 160));
+  const left = Math.max(0, Math.min(box.w - half * 2, box.cx - half));
+  const fs = `${pxFit.toFixed(1)}px`;
+  void fit;
+  return (
+    <div className="pointer-events-none absolute inset-0" style={{ transform: `translate(${sx}px, ${sy}px)` }} data-testid="framed-lyric" data-lines={lines.length} data-above={above ? '1' : '0'}>
+      {above ? (
+        <div className="absolute text-center" style={{ left, width: half * 2, bottom: `calc(100% - ${firstBottom}px)` }}>
+          <div className="mb-0.5" style={nameStyle}>
+            {name}
+          </div>
+          <div style={{ ...lineStyle, fontSize: fs, whiteSpace: 'nowrap' }}>{spans.slice(lines[0][0], lines[0][1])}</div>
+        </div>
+      ) : null}
+      <div className="absolute text-center" style={{ left, width: half * 2, top: above ? belowTop : Math.max(box.ceil, belowTop - nameH) }}>
+        {!above && (
+          <div className="mb-0.5" style={nameStyle}>
+            {name}
+          </div>
+        )}
+        {lines.slice(above ? 1 : 0).map(([a, b]) => (
+          <div key={a} style={{ ...lineStyle, fontSize: fs, whiteSpace: 'nowrap' }}>
+            {spans.slice(a, b)}
+          </div>
+        ))}
       </div>
     </div>
   );
