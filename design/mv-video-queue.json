@@ -2171,7 +2171,176 @@
     1080
    ],
    "resolution": "1080p"
+  },
+  {
+   "id": "v1-s0-08-phone",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s0-08-phone.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Fast dramatic push-in from the sleeping boy to the glowing smartphone under his hand; the screen pulses brighter with each incoming notification, blue light ripples over the blanket and his face, tiny glowing particles rise from the screen. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-intro-a",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/intro-a.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Fast dolly forward past the man's shoulder toward the window; the robotic arm glides across the desk and taps the laptop; outside, the black smoke coils and streams between the skyscrapers like living serpents; city lights twinkle. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-intro-b",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/intro-b.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Handheld tracking shot following behind the two police officers leading the hooded man to the car; red and blue police lights sweep across the wet street; press cameras on both sides fire quick camera flashes; rain falls hard. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-intro-c",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/intro-c.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. The couple under the umbrella hurries forward toward the camera; photographers on both sides lunge in, cameras firing quick flashes that glint on the wet floor and the rain; fast push-in with a slight handheld shake. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-p1-00-living",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-00-living.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Slow but dramatic orbit around the coffee table; the man and the woman stare silently at their glowing phones, never looking at each other; thin dark smoke seeps up from the phones and drifts through the dim room; the TV is dark. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-p1-00-train",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-00-train.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Smooth lateral tracking shot along the row of passengers; city lights streak past the train windows; their phone screens glow on their still faces; thin dark smoke rises from each phone and gathers under the ceiling; the carriage sways gently. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-p1-00-crossing",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-00-crossing.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Breathtaking crane shot rising up and back high above the street: the river of umbrellas flows forward, everyone looking at their phones; rain streaks through the street lights; dark smoke streams along above the crowd like a current. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-p1-00-smoke",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-00-smoke.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. A wall of black smoke surges straight toward the camera and swallows the whole frame, swirling and billowing, faint blue light glowing inside it. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-p1-00-river",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-00-river.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Sweeping aerial drone flight forward over the town at dusk: plumes of black smoke rise from every house and merge into a vast dark river that flows along the canal toward the camera; lights flicker on in the windows; birds scatter. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s0-07-sleep",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s0-07-sleep.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Slow descending crane toward the sleeping boy; his chest rises and falls; the phone glow in his hand fades out; the light through the window turns from night blue toward the first pale light of dawn. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s0-09-eyes",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s0-09-eyes.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Sudden snap zoom into his face as his eyes fly wide open in shock; a jolt of the camera; dust sparkles in the sunlight. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-p1-01-wake",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-01-wake.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Immediately: the boy jerks fully upright on the bed in panic, the blanket flying off, and shouts with his mouth wide open (he says a single short word); fast camera whip and shake; dust bursts in the sunbeams. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
   }
  ],
- "redo": []
+ "redo": [
+  "v1-s0-08-phone",
+  "v1-intro-a",
+  "v1-intro-b",
+  "v1-intro-c",
+  "v1-p1-00-living",
+  "v1-p1-00-train",
+  "v1-p1-00-crossing",
+  "v1-p1-00-smoke",
+  "v1-p1-00-river",
+  "v1-s0-07-sleep",
+  "v1-s0-09-eyes",
+  "v1-p1-01-wake"
+ ]
 }
