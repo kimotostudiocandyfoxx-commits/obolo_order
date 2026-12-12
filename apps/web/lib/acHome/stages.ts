@@ -151,7 +151,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     fly: [{ cx: 0.244, cy: 0.215, h: 0.142 }, { cx: 0.5, cy: 0.29, h: 0.11 }, { cx: 0.86, cy: 0.37, h: 0.085 }],
     // client 2026-12-12: the seat is a single bar-counter stool standing on the record floor (no float); the vehicle, a
     // sleek record hover racer, hovers low over the floor on the left — both sized for their depth (design/style-ac/satmer)
-    things: { seat: 'mid', ride: 1, mine: [0.74, 0.47], seatAt: [0.66, 0.63], seatH: 0.15, rideAt: [0.27, 0.575], rideH: 0.11, ground: ['seat'] },
+    things: { seat: 'mid', ride: 1, mine: [0.74, 0.47], seatAt: [0.64, 0.595], seatH: 0.14, rideAt: [0.24, 0.545], rideH: 0.095, ground: ['seat'] },
     record: { c: [1.02, 1.02], rx: 0.98, ry: 0.5 },
   },
   jupiter: {
