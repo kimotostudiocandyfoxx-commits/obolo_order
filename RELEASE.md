@@ -87,3 +87,4 @@
 - R83 2026-12-11T10:22Z 7aa30320 — R83: 物語の会話（位置・落ち着いた話し方）+ チャットの入力を魔方陣マイクに統一 + 右下のバティ + ムービー魔法を2段階に + 古い神殿の絵の描き直し
 - R84 2026-12-11T22:54Z e80dbc8f — AC world homes (9 planets, per-planet figures, floating seats/vehicles), no top bar or help button, AC Bati births (1st M1a, 2nd N3 + 33 bases), 2nd Bati voices
 - R85 2026-12-12T05:01Z 51cb1ae5 — AC homes polish (perspective, objects, Saturn K1 kororins + stool, Mercury raft, Neptune underwater, cinemagraph loops), story AC backgrounds with per-speaker angles, AC characters and stills, AC chat/group plates and group layout, remaining UI art
+- R86 2026-12-12T06:12Z 91bef3fc — AC homes fixes (drag, Jupiter wings, crowd motion, clean object cut-outs, own figure), review-round layout fixes, Seedream planet minis with the look's own words (profile look 42.1 mana), Saturn/Mercury touch-ups, chat-style lab
