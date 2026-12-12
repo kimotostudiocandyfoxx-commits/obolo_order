@@ -1238,3 +1238,7 @@
 | 2026-12-12T08:33 | saturn3/recolor-klein-p1-teen-girl__musician | 約0.3円 |
 | 2026-12-12T08:33 | saturn3/recolor-klein-p4-man-20s__detective | 約0.3円 |
 | 2026-12-12T08:33 | saturn3/recolor-seedream-p1-teen-girl__musician | 約2.9円 |
+| 2026-12-12T09:04 | mercury/m-navigator | 約6.1円 |
+| 2026-12-12T09:04 | mercury/f-thief | 約6.1円 |
+| 2026-12-12T09:04 | mercury/f-navigator | 約6.1円 |
+| 2026-12-12T09:04 | mercury/m-thief | 約9.6円 |
