@@ -14,7 +14,7 @@ import { keyedBackground } from '../images';
  */
 export type PlanetFigureStyle = 'saturnChibi' | 'saturnBall' | 'jupiter' | 'mercury' | 'mars' | 'venus' | 'uranus' | 'pluto' | 'neptune';
 
-/** the style references sent after the look: the butterfly sheet's three cells (bstyle) or the kororin dot ball (kstyle) */
+/** the style references sent after the look: the butterfly sheet's three cells (bstyle) or the kororin ball's design (kstyle — since 2026-12-12 the K1 crystal master) */
 export const PLANET_FIGURE_REFS: Record<PlanetFigureStyle, 'none' | 'bstyle' | 'kstyle'> = {
   saturnChibi: 'none',
   saturnBall: 'kstyle',
@@ -52,7 +52,7 @@ export const PLANET_FIGURE_BACKGROUND: Record<PlanetFigureStyle, 'key' | 'white'
  */
 // client 2026-12-02: Saturn's ball 2 (the character's one or two signature features sticking out of the ball) and the mini
 // with a microphone (design/cast/kororin-lab ball2-*, design/cast/kororin-mini mini-*: the cast's, painted by the lab)
-export const PLANET_FIGURE_PROMPT_VERSION: Partial<Record<PlanetFigureStyle, number>> = { mars: 2, mercury: 2, saturnBall: 2, saturnChibi: 2 };
+export const PLANET_FIGURE_PROMPT_VERSION: Partial<Record<PlanetFigureStyle, number>> = { mars: 2, mercury: 2, saturnBall: 3, saturnChibi: 2 };
 
 /** the lab's default slot words (runware_planet_avatar.py) */
 export const FIGURE_SLOTS = {
@@ -95,10 +95,16 @@ function figurePrompt(style: PlanetFigureStyle, key: string, keyName: string, sl
     case 'saturnChibi':
       return saturnChibiPrompt(key);
     case 'saturnBall':
+      // client 2026-12-12 (the AC Saturn home, K1): a clear crystal-glass orb with the member's colours swirling inside
+      // like a tiny galaxy, NO ring — painted after the master design (apps/api/assets/kororin-k1-master.png, made once
+      // on Seedream), on the same cheap model — version 3 (design/style-ac/kororin-k1)
       return (
-        'A round ball-shaped mascot in exactly the same style as the SECOND reference picture (soft cute anime mascot, glossy, highlight top-left, the same simple face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush). ' +
-        `The body is still a ROUND BALL first, about 62% of the frame wide, coloured and patterned from the character in the FIRST reference picture (${pattern}), and the character is instantly recognisable because its ONE OR TWO signature features stick OUT of the ball: ${top}; ${accessory} on the face. ` +
-        `Keep the features small, cute and attached to the ball, no arms or legs. Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. ${keyEnd(key, keyName)}`
+        "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. " +
+        'NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. ' +
+        `The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. ` +
+        `Its colours and patterns come from the character in the FIRST reference picture (${pattern}), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: ${top}; ${accessory} on the face. ` +
+        'Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). ' +
+        `Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. ${keyEnd(key, keyName)}`
       );
     case 'jupiter':
       return (

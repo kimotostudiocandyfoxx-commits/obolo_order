@@ -21,12 +21,13 @@ export { FIGURE_CONCURRENCY, FIGURE_RUN_TRIES, FIGURE_TRIES, figuresOf, figuresT
 let butterflyCells: Promise<GeneratedImage[]> | null = null;
 let kororinDot: Promise<GeneratedImage> | null = null;
 const ASSETS = resolve(__dirname, '../../assets');
-/** the lab's style references (scripts/art-lab/planet_avatar_prompts.json style_refs): three cells of the butterfly sheet, the kororin dot ball */
+/** the style references: three cells of the butterfly sheet (scripts/art-lab/planet_avatar_prompts.json), the kororin ball's K1 crystal master */
 const bstyle = () =>
   (butterflyCells ??= readFile(resolve(ASSETS, 'butterfly-style.jpg')).then((sheet) =>
     Promise.all(BUTTERFLY_STYLE_CELLS.map(async ([left, top, width, height]) => ({ data: await sharp(sheet).extract({ left, top, width, height }).jpeg({ quality: 92 }).toBuffer(), mime: 'image/jpeg' }))),
   ));
-const kstyle = () => (kororinDot ??= readFile(resolve(ASSETS, 'kororin-style-dot.jpg')).then((data) => ({ data, mime: 'image/jpeg' })));
+// client 2026-12-12 (K1): the Saturn ball is painted after its crystal master (made once on Seedream, design/style-ac/kororin-k1)
+const kstyle = () => (kororinDot ??= readFile(resolve(ASSETS, 'kororin-k1-master.png')).then((data) => ({ data, mime: 'image/png' })));
 
 /** at most `n` at once, every one settled */
 async function pool<T>(items: T[], n: number, run: (x: T) => Promise<void>): Promise<void> {
