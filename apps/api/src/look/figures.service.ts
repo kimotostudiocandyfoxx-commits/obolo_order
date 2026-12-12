@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { BUTTERFLY_STYLE_CELLS, PLANET_FIGURE_BACKGROUND, PLANET_FIGURE_PROMPT_VERSION, PLANET_FIGURE_REFS, planetFigurePrompt, type BackgroundRemover, type GeneratedImage, type ImageProvider, type LlmProvider } from '@obolo/ai';
+import { BUTTERFLY_STYLE_CELLS, FIGURE_WORDS_PROMPT, parseFigureWords, type FigureSlots, PLANET_FIGURE_BACKGROUND, PLANET_FIGURE_PROMPT_VERSION, PLANET_FIGURE_REFS, planetFigurePrompt, type BackgroundRemover, type GeneratedImage, type ImageProvider, type LlmProvider } from '@obolo/ai';
 import { FIGURE_PAINTER, type PlanetFigure } from '@obolo/shared';
 import { eq, sql } from 'drizzle-orm';
 import { readFile } from 'node:fs/promises';
@@ -13,7 +13,7 @@ import { cutByModel, cutLadder, inspectCut, ladderRecord, llmCutJudge, recutStor
 import { chooseKey, KEY_WORDS, KEYS, type KeyName } from '../media/keying';
 import { MediaService } from '../media/media.service';
 import { costScope } from '../wallet/cost-scope';
-import { CUT_VERSION, WAS_WHITE, cutFailKey, cutKey, cutOptionsOf, FIGURE_CONCURRENCY, FIGURE_RUN_TRIES, FIGURE_SIDE, FIGURE_TRIES, figuresOf, figuresToMake, figuresToRecut, figuresToRepaint, srcKey, triesKey, versionKey, wingsToMeasure, encodeWings, WINGS_KEY, type FigureStore } from './figures';
+import { CUT_VERSION, WAS_WHITE, cutFailKey, cutKey, cutOptionsOf, FIGURE_CONCURRENCY, FIGURE_RUN_TRIES, FIGURE_SIDE, FIGURE_TRIES, figuresOf, figuresToMake, figuresToRecut, figuresToRepaint, srcKey, triesKey, versionKey, wingsToMeasure, encodeWings, WINGS_KEY, WORDS_KEY, type FigureStore } from './figures';
 import { measureWings } from './wings';
 
 export { FIGURE_CONCURRENCY, FIGURE_RUN_TRIES, FIGURE_TRIES, figuresOf, figuresToMake, triesKey, type FigureStore };
@@ -118,10 +118,10 @@ export class PlanetFiguresService {
    * figure is painted again on the key colour away from the look's own colours, and once more — `mayPaint` is asked
    * before each of those paintings (the figure's tries). Not ok: nothing may be shown.
    */
-  private async paint(f: PlanetFigure, look: GeneratedImage, key: KeyName, mayPaint: () => Promise<boolean>): Promise<LadderResult> {
+  private async paint(f: PlanetFigure, look: GeneratedImage, key: KeyName, mayPaint: () => Promise<boolean>, slots?: FigureSlots): Promise<LadderResult> {
     const refs = PLANET_FIGURE_REFS[f] === 'bstyle' ? await bstyle() : PLANET_FIGURE_REFS[f] === 'kstyle' ? [await kstyle()] : [];
     const one = async (onKey: boolean): Promise<Painting> => {
-      const img = await this.painter(f).generate(planetFigurePrompt(f, KEY_WORDS[key], key, undefined, onKey), 0, [look, ...refs]);
+      const img = await this.painter(f).generate(planetFigurePrompt(f, KEY_WORDS[key], key, slots, onKey), 0, [look, ...refs]);
       return { ...img, background: onKey || PLANET_FIGURE_BACKGROUND[f] === 'key' ? key : 'plain' };
     };
     return cutLadder({
@@ -134,6 +134,35 @@ export class PlanetFiguresService {
       repaint: async () => ((await mayPaint()) ? one(true) : null),
       onTry: (t) => this.log.warn(`figure ${f}: cut-out ${t.step} failed its checks (${t.failed.join(', ') || t.reason}${t.failed.length && t.reason ? `: ${t.reason}` : ''})`),
     });
+  }
+
+  /**
+   * client 2026-12-12 (design/style-ac/satmer mini test U2): the member's colour and feature words of the look — made once
+   * by the cheap vision model (perceive: Gemini Flash-Lite through Runware, about ¥0.1) and kept ('#words'); undefined
+   * (the default slot words) when the model is away, slow or unclear. Never blocks the figures for more than a few seconds.
+   */
+  private async wordsOf(userId: string, look: string, src: GeneratedImage, store: Record<string, string>): Promise<FigureSlots | undefined> {
+    const kept = store[WORDS_KEY];
+    if (kept) {
+      if (kept === '-') return undefined;
+      return parseFigureWords(kept) ?? undefined;
+    }
+    if (!this.llm?.perceive) return undefined;
+    let timer: NodeJS.Timeout | undefined;
+    let words: FigureSlots | null = null;
+    try {
+      const answer = await Promise.race([
+        this.llm.perceive({ mime: src.mime, data: src.data }, FIGURE_WORDS_PROMPT),
+        new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error('timeout')), 15000))),
+      ]);
+      words = parseFigureWords(answer);
+    } catch (e) {
+      this.log.warn(`figure words of ${userId}: ${String(e)}`);
+    } finally {
+      clearTimeout(timer);
+    }
+    await this.patch(userId, look, { [WORDS_KEY]: words ? JSON.stringify(words) : '-' }).catch(() => undefined);
+    return words ?? undefined;
   }
 
   /**
@@ -150,6 +179,7 @@ export class PlanetFiguresService {
       const src = await this.lookPicture(p.userId, of);
       if (!src) return;
       const key = await chooseKey(src.data);
+      const slots = await this.wordsOf(p.userId, of, src, u.planetFigures?.[of] ?? {});
       let tries: Record<string, string> = { ...(u.planetFigures?.[of] ?? {}) };
       await pool(todo, FIGURE_CONCURRENCY, async (f) => {
         for (let here = 0; here < FIGURE_RUN_TRIES; here++) {
@@ -166,7 +196,7 @@ export class PlanetFiguresService {
             return true;
           };
           try {
-            const cut = await this.paint(f, src, key, count);
+            const cut = await this.paint(f, src, key, count, slots);
             if (!cut.ok) {
               // M-R326: three failed retries — nothing is shown (the figure of before stays, or the app's stand-in);
               // recorded for the operators (GET /admin/planets-readiness counts them)
@@ -239,10 +269,11 @@ export class PlanetFiguresService {
     const src = await this.lookPicture(userId, of);
     if (!src) return out;
     const key = await chooseKey(src.data);
+    const slots = await this.wordsOf(userId, of, src, u.planetFigures?.[of] ?? {});
     for (const f of todo) {
       const v = PLANET_FIGURE_PROMPT_VERSION[f]!;
       const before = u.planetFigures?.[of] ?? {};
-      const cut = await this.paint(f, src, key, async () => true).catch((e) => {
+      const cut = await this.paint(f, src, key, async () => true, slots).catch((e) => {
         this.log.warn(`figure ${f} of ${userId}: the repaint failed (${String(e)})`);
         return null;
       });

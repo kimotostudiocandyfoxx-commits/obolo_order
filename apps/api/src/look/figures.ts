@@ -52,6 +52,12 @@ export const needsRecut = (f: PlanetFigure, mark: string | undefined): boolean =
  * '<n>x': painted again, but its cut failed every retry — the figure of before stays (not tried again).
  */
 export const versionKey = (f: PlanetFigure) => `${f}#v`;
+/**
+ * client 2026-12-12 (design/style-ac/satmer mini test U2): the member's colour and feature words of the look, made once
+ * by the cheap vision model and kept beside its figures (JSON {pattern, accessory, top}; '-' when they could not be made —
+ * the default slot words are used and it is not asked again)
+ */
+export const WORDS_KEY = '#words';
 /** the figures of `look` painted with an older prompt than `versions` asks (and not tried yet) */
 export const figuresToRepaint = (store: FigureStore | null | undefined, look: string | null | undefined, versions: Partial<Record<PlanetFigure, number>>): PlanetFigure[] => {
   const e = look ? store?.[look] : undefined;
