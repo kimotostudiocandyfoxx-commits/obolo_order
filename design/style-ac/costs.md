@@ -1026,5 +1026,4 @@
 | 2026-12-12T06:48 | saturn/p7-woman-70s__cosmoidol | 約6.0円 |
 | 2026-12-12T06:48 | saturn/p7-woman-70s__ringknight | 約9.5円 |
 | 2026-12-12T06:48 | saturn/p7-woman-70s__hoodie | 約6.0円 |
-| 2026-12-12T07:02 | saturn/restyle/p1-teen-girl__ringmage | 約9.9円 |
-| 2026-12-12T07:02 | saturn/restyle/p4-man-20s__velvet | 約9.9円 |
+| 2026-12-12T07:04 | stage/mars | 約9.9円 |
