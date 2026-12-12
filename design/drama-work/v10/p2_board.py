@@ -108,3 +108,46 @@ b('19-09-gate-back', ('K','……そうか、開けなかったか'))
 b('19-08-gate-hand', ('K','なら、この招待状は――運のいい誰かの元へ'))
 b('19-10-gate-vanish', d=2.6, note='招待状が神秘的に光って、消える', sfx='vanish')
 b('end', d=3.5, bgm=('gate', 'stop'))
+
+# M-R520: redesigned audition cuts (new studio). Board name -> p2-x-<cut> image.
+X = {
+"10-03-dance-st": "10-03-dance",
+"10-05-judgeb-v2": "10-05-judgeb",
+"10-06-rina-st": "10-06-rina",
+"10-07-judgea-v3": "10-07-judgea",
+"10-08-judgec-v2": "10-08-judgec",
+"10-09-bow-st": "10-09-bow",
+"11-02-no5-st": "11-02-no5",
+"11-04-call-v2": "11-04-call",
+"12-01-walk-pk": "12-01-walk",
+"12-03-center": "12-03-host",
+"12-04-close-st": "12-04-name",
+"12-05b-judgea-v2": "12-05-row",
+"13-01r-still-st": "13-01-still",
+"13-02-angry-v2": "13-02-angry",
+"13-03-nolyrics-st": "13-03-nolyrics",
+"13-04-judgeb-v2": "13-04-judgeb",
+"13-05-nodance-st": "13-05-nodance",
+"13-06-judgec-v4": "13-06-judgec",
+"13-09-shh-st": "13-09-shh",
+"16-01-host-v2": "16-01-host",
+"15-01r-low-pk": "15-01-genre",
+"14-10-judgea-rant-v2": "14-10-rant",
+"14-04-profile-pk": "14-04-profile",
+"14-11-judgeb-plead-v2": "14-11-judgeb",
+"15-02-silent": "15-02-silent",
+"r07-judgea-slam-v2": "r07-slam",
+"15-05-dream-pk": "15-05-dream",
+"r08-host-stand-v3": "r08-host",
+"16-02-terms-pk": "16-02-terms",
+"r06-cheeky": "r06-cheeky",
+"00-exterior": "00-exterior",
+"10-01-wide": "10-01-wide",
+"11-01-wait": "11-01-wait",
+"11-03-glance": "11-03-glance",
+"10-02-sing-st": "10-02-sing",
+"11-05-door": "11-05-door",
+"12-02r-rina": "12-02-rina",
+"12-05c-cards-v2": "12-05c-cards",
+"13-02b-angry-side": "13-02b-angry"
+}

@@ -46,7 +46,9 @@ def wide(im):
     bg = ImageEnhance.Brightness(im.resize((WW, HH)).filter(ImageFilter.GaussianBlur(40))).enhance(0.45)
     bg.paste(sq, ((WW - sq.width) // 2, 0)); return bg
 def find(name, part):
+    X = __import__('p2_board').X if part == 'p2' else {}
     names = [name[3:]] if name.startswith('P1:') else ([name, 'p2-' + name] if part == 'p2' else [name])
+    if name in X: names = ['p2-x-' + X[name]] + names
     for n in names:
         for d in (DA, DH, D):
             if os.path.exists(d + n + '.jpg'): return d + n + '.jpg'
@@ -246,7 +248,8 @@ def video_clip(v, n, out, start=0.0, fadein=False):
 def beat_clips(s, part, f0, f1, first):
     bt = s['bt']
     vid = vid_of(bt['img']) if not bt.get('seq') else None
-    vstart = VPOS.get(bt['img'], 0.0) if (vid and VPOS.get('_last') == bt['img']) else VSTART.get(bt['img'], motion_start(vid) if vid else 0.0)
+    key = bt['img'] if isinstance(bt['img'], str) else None   # overlay beats carry a list, not a name
+    vstart = VPOS.get(key, 0.0) if (vid and VPOS.get('_last') == key) else VSTART.get(key, motion_start(vid) if vid else 0.0)
     ls = lipsynced(part, bt['img'], f1 - f0) if vid else None
     if ls: vid, vstart = ls, 0.0   # the same piece with mouths synced to the line (M-R519): plays from its first frame
     def src(nm):
