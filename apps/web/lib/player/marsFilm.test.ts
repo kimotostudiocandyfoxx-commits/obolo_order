@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coverBox, marsFilmOn, MARS_FILM_SCREEN, MARS_FILM_SIZE } from './marsFilm';
+import { coverBox, marsFilmOn, marsLoopMove, MARS_FILM_SCREEN, MARS_FILM_SIZE, MARS_LOOP_LEVELS } from './marsFilm';
 
 describe('marsFilmOn', () => {
   it('is off by default (production)', () => {
@@ -35,5 +35,20 @@ describe('coverBox', () => {
       expect(t + h).toBeLessThanOrEqual(1);
       expect(MARS_FILM_SIZE[k][0]).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('marsLoopMove (the chase as height loops)', () => {
+  it('three heights, low to high', () => expect(MARS_LOOP_LEVELS.map((l) => l.id)).toEqual(['low', 'mid', 'high']));
+  it('one height at a time: up climbs, down plays the reversed climb', () => {
+    expect(marsLoopMove(0, 1)).toEqual({ src: '/planets/mars-film/move-low-mid.mp4', next: 1 });
+    expect(marsLoopMove(0, 2)).toEqual({ src: '/planets/mars-film/move-low-mid.mp4', next: 1 });
+    expect(marsLoopMove(2, 1)).toEqual({ src: '/planets/mars-film/move-mid-high-down.mp4', next: 1 });
+    expect(marsLoopMove(1, 0)).toEqual({ src: '/planets/mars-film/move-low-mid-down.mp4', next: 0 });
+  });
+  it('nothing past the ends or to the same height', () => {
+    expect(marsLoopMove(1, 1)).toBeNull();
+    expect(marsLoopMove(2, 3)).toBeNull();
+    expect(marsLoopMove(0, -1)).toBeNull();
   });
 });

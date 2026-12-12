@@ -1349,3 +1349,8 @@
 | 2026-12-12T09:36 | pluto/m-snowboarder | 約9.5円 |
 | 2026-12-12T09:36 | pluto/m-vampire | 約6.1円 |
 | 2026-12-12T09:36 | pluto/f-iceknight | 約9.6円 |
+| 2026-12-12T09:20 | mars-loop-low (Seedance 2.5, 5秒) | 約176円 |
+| 2026-12-12T09:50 | mars-loop-mid (Seedance 2.5, 5秒) | 約176円 |
+| 2026-12-12T09:50 | mars-loop-high (Seedance 2.5, 5秒) | 約176円 |
+| 2026-12-12T09:50 | mars-move-low-mid (Seedance 2.5, 5秒) | 約176円 |
+| 2026-12-12T09:50 | mars-move-mid-high (Seedance 2.5, 5秒) | 約176円 |

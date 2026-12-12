@@ -60,8 +60,8 @@ import { carried, isHandoff, saveOnHandoff } from '@/lib/player/skyJump';
 import { AnimeCutIn, useStageScale } from './stage';
 import { TheaterRoom } from './TheaterRoom';
 import { EmptyState } from './stage/EmptyState';
-import { FILM_GOLD, FilmCredit, FilmCurtain, FilmIcon, FilmLight, FilmStage, FilmTitle, filmCue, filmGlass, lessMotion } from './MarsFilm';
-import { isMarsFilm, MARS_FILM_LOOP, MARS_FILM_PIC, MARS_FILM_SCREEN, MARS_FILM_SIZE, MARS_FILM_SPOTS } from '@/lib/player/marsFilm';
+import { FILM_GOLD, FilmCredit, FilmCurtain, FilmIcon, FilmLight, FilmStage, FilmTitle, filmCue, filmGlass, lessMotion, LoopSky } from './MarsFilm';
+import { isMarsFilm, MARS_FILM_LOOP, MARS_FILM_PIC, MARS_FILM_SCREEN, MARS_FILM_SIZE, MARS_FILM_SPOTS, MARS_LOOP_LEVELS } from '@/lib/player/marsFilm';
 
 /**
  * Mars's ショー (client 2026-12-07) — opened from 〔ショー〕 by マイシアター on the Mars home and inside your own theater:
@@ -974,7 +974,7 @@ function UfoChase({
   carry,
   film = false,
 }: {
-  /** 火星の「映画みたい」ためし: the canyon's backplate is one painted key art, with the film's light over it */
+  /** 火星の「映画みたい」ためし: the world is the height loops (LoopSky, ↑ ↓) under a clear canvas, with the film's light over it */
   film?: boolean;
   films: ShowFilm[];
   screen: DigestScreen;
@@ -997,6 +997,9 @@ function UfoChase({
   const [hint, setHint] = useState(true);
   const [burst, setBurst] = useState<Burst | null>(null);
   const [passed, setPassed] = useState(0);
+  // the film look: the height asked for (↑ ↓) and the one on screen (LoopSky climbs one height at a time)
+  const [height, setHeight] = useState(0);
+  const [heightAt, setHeightAt] = useState(0);
   const art = useRef<ChaseArt>({ sky: null, skyWide: null, key: null, keyWide: null, far: null, mid: null, haze: null, towers: [], arch: null, ring: null, bridge: null, frames: [], discs: [], rider: null, glow: null, posters: [] });
   const input = useRef({ drag: null as null | { x: number; y: number }, keys: { l: false, r: false, u: false, d: false }, tiltX: 0, tiltY: 0 });
   // landed from a sky jump: back where you were across and up (the canyon starts again with that place's films first)
@@ -1046,16 +1049,18 @@ function UfoChase({
     void (async () => {
       const P = MARS_SHOW_PIC;
       const [key, keyWide, sky, skyWide, far, mid, haze, arch, ring, bridge, ufo, me, ...rest] = await Promise.all([
-        film ? loadDecoded(MARS_FILM_PIC.chase) : Promise.resolve(null),
-        film ? loadDecoded(MARS_FILM_PIC.chaseWide) : Promise.resolve(null),
-        loadDecoded(P.sky),
-        loadDecoded(P.skyWide),
-        loadDecoded(P.skylineFar),
-        loadDecoded(P.skylineMid),
-        loadDecoded(P.haze),
-        loadDecoded(P.arch),
-        loadDecoded(P.ring),
-        loadDecoded(P.bridge),
+        // the film look: the world is the height loops (LoopSky) under a clear canvas — no key art, sky, skylines or
+        // cut-out arches, rings and bridges
+        Promise.resolve(null),
+        Promise.resolve(null),
+        film ? Promise.resolve(null) : loadDecoded(P.sky),
+        film ? Promise.resolve(null) : loadDecoded(P.skyWide),
+        film ? Promise.resolve(null) : loadDecoded(P.skylineFar),
+        film ? Promise.resolve(null) : loadDecoded(P.skylineMid),
+        film ? Promise.resolve(null) : loadDecoded(P.haze),
+        film ? Promise.resolve(null) : loadDecoded(P.arch),
+        film ? Promise.resolve(null) : loadDecoded(P.ring),
+        film ? Promise.resolve(null) : loadDecoded(P.bridge),
         loadDecoded(P.ufoBack),
         myBack().then(async (b) => ({ b, img: b ? await loadDecoded(b) : null, disc: await loadDecoded(disc) })),
         ...P.towers.map((t) => loadDecoded(t)),
@@ -1167,7 +1172,8 @@ function UfoChase({
   useEffect(() => {
     if (!ready) return;
     const cv = canvas.current;
-    const ctx = cv?.getContext('2d', { alpha: false });
+    // the film look: a see-through canvas over the height loops
+    const ctx = cv?.getContext('2d', { alpha: film });
     if (!cv || !ctx) return;
     let raf = 0;
     let last = performance.now();
@@ -1261,7 +1267,7 @@ function UfoChase({
       const f = stepFlyer(s.f, ax, ay, dt, bursting ? CHASE.speed * 0.45 : CHASE.speed);
       s.f = f;
       // under an arch, a ring or a bridge: a whoosh (quiet, the beat stays on top)
-      if (spansIn(prevZ, f.z).length) playSample('warp', bursting ? 0.12 : 0.28);
+      if (!film && spansIn(prevZ, f.z).length) playSample('warp', bursting ? 0.12 : 0.28);
       const cam = { x: f.x * 0.5, y: f.y * 0.5 + 0.3 };
       const xk = xScale(W, H);
       const camZ = f.z - CHASE.camBack;
@@ -1299,7 +1305,8 @@ function UfoChase({
       ctx.globalCompositeOperation = 'source-over';
 
       // the sky down the canyon (a touch of parallax with the camera)
-      if (pre.bg) {
+      if (film) ctx.clearRect(0, 0, W, H);
+      else if (pre.bg) {
         // whole device pixels: a plain copy, no resampling
         const bx = Math.round(((W - pre.bgW) / 2 - cam.x * W * 0.03) * dpr) / dpr;
         const by = Math.round(((H - pre.bgH) / 2 + cam.y * H * 0.025) * dpr) / dpr;
@@ -1327,7 +1334,7 @@ function UfoChase({
       // the canyon floor: neon lanes far below rushing towards you
       ctx.globalCompositeOperation = 'lighter';
       ctx.lineCap = 'round';
-      for (const lx of [-1.6, -0.55, 0.55, 1.6]) {
+      for (const lx of film ? [] : [-1.6, -0.55, 0.55, 1.6]) {
         for (let i = 0; i < 14; i++) {
           const z1 = Math.ceil(camZ / 3) * 3 + i * 3 - (camZ % 3);
           const za = Math.floor(camZ / 3) * 3 + i * 3 + 0.4;
@@ -1351,7 +1358,7 @@ function UfoChase({
       const z0 = camZ + 0.6;
       const z1 = camZ + CHASE.far;
       const fadeOf = (dz: number) => Math.min(1, Math.max(0, (CHASE.far - dz) / 14));
-      for (const tw of towersIn(z0, z1)) {
+      for (const tw of film ? [] : towersIn(z0, z1)) {
         const img = A.towers[tw.pic];
         if (!img) continue;
         const dz = tw.z - camZ;
@@ -1375,7 +1382,7 @@ function UfoChase({
           },
         });
       }
-      for (const sp of spansIn(z0, z1)) {
+      for (const sp of film ? [] : spansIn(z0, z1)) {
         const img = sp.kind === 'arch' ? A.arch : sp.kind === 'ring' ? A.ring : A.bridge;
         if (!img) continue;
         const dz = sp.z - camZ;
@@ -1577,6 +1584,7 @@ function UfoChase({
   const pipW = wideScreen ? PIP_W_WIDE : PIP_W;
   return (
     <div className="absolute inset-0" data-testid="show-chase" data-films={n} data-passed={passed}>
+      {film && <LoopSky want={height} onAt={setHeightAt} />}
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => (input.current.drag = null)} onPointerCancel={() => (input.current.drag = null)} data-testid="chase-canvas" />
       {film && (
         <>
@@ -1584,6 +1592,40 @@ function UfoChase({
               streaks at the edges of the frame */}
           <FilmLight colour={bf && burst && !burst.out ? bColour : '#ffb27a'} from={[50, 44]} />
           <div className="mfStreaks pointer-events-none absolute inset-0" aria-hidden />
+          {/* the height: ↑ climbs to the next loop, ↓ dives back (one height at a time); on the left, the sky jump has the right */}
+          <div className="absolute flex flex-col items-center gap-2" style={{ left: 'calc(env(safe-area-inset-left) + 10px)', top: '50%', transform: 'translateY(-50%)', zIndex: 6, zoom: ov }} data-testid="chase-height">
+            <button
+              type="button"
+              aria-label="上へ"
+              disabled={height >= MARS_LOOP_LEVELS.length - 1}
+              onClick={() => {
+                setHeight((h) => Math.min(MARS_LOOP_LEVELS.length - 1, h + 1));
+                filmCue('enter');
+              }}
+              className="flex h-12 w-12 items-center justify-center rounded-full transition-opacity disabled:opacity-30"
+              style={filmGlass}
+              data-testid="chase-up"
+            >
+              <FilmIcon name="up" size={20} />
+            </button>
+            <span className="text-[11px] tracking-[0.2em]" style={{ color: '#f3e6cc', fontFamily: MAGIC_SERIF, textShadow: '0 1px 6px rgba(0,0,0,.7)', writingMode: 'vertical-rl' }} data-testid="chase-height-name">
+              {MARS_LOOP_LEVELS[heightAt].ja}
+            </span>
+            <button
+              type="button"
+              aria-label="下へ"
+              disabled={height <= 0}
+              onClick={() => {
+                setHeight((h) => Math.max(0, h - 1));
+                filmCue('leave');
+              }}
+              className="flex h-12 w-12 items-center justify-center rounded-full transition-opacity disabled:opacity-30"
+              style={filmGlass}
+              data-testid="chase-down"
+            >
+              <FilmIcon name="down" size={20} />
+            </button>
+          </div>
           <style>{`.mfStreaks{background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,236,210,.05) 46px 47px);mask-image:radial-gradient(ellipse 60% 55% at 50% 46%,transparent 55%,#000 100%);-webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 46%,transparent 55%,#000 100%);animation:mfStreak .35s linear infinite;opacity:.8}@keyframes mfStreak{from{background-position:0 0}to{background-position:47px 0}}@media (prefers-reduced-motion: reduce){.mfStreaks{animation:none;opacity:.4}}`}</style>
         </>
       )}

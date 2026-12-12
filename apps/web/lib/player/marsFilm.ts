@@ -11,8 +11,6 @@ export const MARS_FILM_DIR = '/planets/mars-film';
 export const MARS_FILM_PIC = {
   drive: `${MARS_FILM_DIR}/drive-key.webp`,
   driveWide: `${MARS_FILM_DIR}/drive-wide.webp`,
-  chase: `${MARS_FILM_DIR}/chase-key.webp`,
-  chaseWide: `${MARS_FILM_DIR}/chase-wide.webp`,
 } as const;
 
 /** the cinemagraph loops (sky, neon, haze move; the rest holds still), the same frame as the key art */
@@ -90,3 +88,34 @@ export function coverBox(box: FilmBox, img: readonly [number, number], W: number
   const oy = (H - ih) * pos[1];
   return { l: ox + box[0] * iw, t: oy + box[1] * ih, w: box[2] * iw, h: box[3] * ih };
 }
+
+/**
+ * 火星のUFOチェイス、高画質ループ動画で (client 2026-12-12, after the key-art try): the chase's whole world is a fast
+ * painted fly-through LOOP per height — no cut-out towers or arches sliding at you. ↑ / ↓ change the height: a clip
+ * climbing (or, played reversed, diving) from one height's painting to the next, which ends exactly on the next loop's
+ * first frame. The posters of the members' films, the discs and your rider stay on top as before.
+ */
+export interface MarsLoopLevel {
+  id: 'low' | 'mid' | 'high';
+  /** the height's name on its button and its title card */
+  ja: string;
+  loop: string;
+  poster: string;
+}
+export const MARS_LOOP_LEVELS: readonly MarsLoopLevel[] = (['low', 'mid', 'high'] as const).map((id) => ({
+  id,
+  ja: { low: '峡谷', mid: '台地の上', high: '雲の上' }[id],
+  loop: `${MARS_FILM_DIR}/loop-${id}.mp4`,
+  poster: `${MARS_FILM_DIR}/loop-${id}.webp`,
+}));
+/** the clip between height i and i+1: up climbs (its last frame is the next height's first), down is it reversed */
+export function marsLoopMove(from: number, to: number): { src: string; next: number } | null {
+  if (to === from || to < 0 || to >= MARS_LOOP_LEVELS.length) return null;
+  const next = from + Math.sign(to - from);
+  const a = MARS_LOOP_LEVELS[Math.min(from, next)].id;
+  const b = MARS_LOOP_LEVELS[Math.max(from, next)].id;
+  return { src: `${MARS_FILM_DIR}/move-${a}-${b}${next > from ? '' : '-down'}.mp4`, next };
+}
+/** the loops run a little faster than painted (speed), the moves faster still (a quick climb) */
+export const MARS_LOOP_RATE = 1.15;
+export const MARS_MOVE_RATE = 1.6;

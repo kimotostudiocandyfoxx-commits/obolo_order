@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { sfxOut } from '@/lib/planetTemplate/sfx';
 import { MAGIC_SERIF, tint } from './controls';
+import { marsLoopMove, MARS_LOOP_LEVELS, MARS_LOOP_RATE, MARS_MOVE_RATE } from '@/lib/player/marsFilm';
 
 export const FILM_GOLD = '#e9c98a';
 
@@ -281,7 +282,7 @@ const CURTAIN_CSS = `
 // ─── the controls ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** the drawn icons (no glyphs, no emoji) */
-export function FilmIcon({ name, size = 18 }: { name: 'back' | 'prev' | 'next' | 'play'; size?: number }) {
+export function FilmIcon({ name, size = 18 }: { name: 'back' | 'prev' | 'next' | 'play' | 'up' | 'down'; size?: number }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
@@ -299,6 +300,8 @@ export function FilmIcon({ name, size = 18 }: { name: 'back' | 'prev' | 'next' |
         </>
       )}
       {name === 'play' && <path d="M8 5.5v13l10.5-6.5z" {...p} />}
+      {name === 'up' && <path d="M5 15l7-7 7 7" {...p} />}
+      {name === 'down' && <path d="M5 9l7 7 7-7" {...p} />}
     </svg>
   );
 }
@@ -336,6 +339,129 @@ export function FilmCredit({ title, name, colour, out, testId, style }: { title:
         {name}
       </div>
       <style>{`.mfCredit{animation:mfCreditIn 1.1s cubic-bezier(.2,.8,.2,1) both}.mfCreditRule{animation:mfRule 1.2s cubic-bezier(.3,.9,.3,1) .15s both}@keyframes mfCreditIn{from{opacity:0;letter-spacing:.32em;filter:blur(4px)}to{opacity:1;letter-spacing:.12em;filter:blur(0)}}@keyframes mfRule{from{transform:scaleX(0)}to{transform:scaleX(1)}}@media (prefers-reduced-motion: reduce){.mfCredit,.mfCreditRule{animation:none}}`}</style>
+    </div>
+  );
+}
+
+// ─── the chase as height loops ─────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The UFO chase's world (client 2026-12-12): one fast painted fly-through loop per height, full screen. `want` is the
+ * height asked for; it is reached one height at a time — the climb (or the reversed climb, a dive) fades in over the
+ * running loop, plays fast, and its last frame IS the next loop's first frame, so the next loop takes over without a
+ * seam. The loops on standby wait on their first frame; the moves next to the height are fetched ahead. Reduced
+ * motion: the still paintings, a plain cut between them. `onAt` tells which height is on screen.
+ */
+export function LoopSky({ want, onAt }: { want: number; onAt?: (at: number) => void }) {
+  const still = lessMotion();
+  const [at, setAt] = useState(Math.max(0, Math.min(MARS_LOOP_LEVELS.length - 1, want)));
+  const [move, setMove] = useState<{ src: string; next: number } | null>(null);
+  const [moveOn, setMoveOn] = useState(false);
+  // the move ended and the next loop is starting: the move's last frame (= the loop's first) stays on top until the
+  // loop really paints, so there is never a dark frame between them
+  const [handing, setHanding] = useState(false);
+  const loops = useRef<(HTMLVideoElement | null)[]>([]);
+  const handRef = useRef(false);
+  handRef.current = handing;
+  const done = () => {
+    if (!handRef.current) return;
+    handRef.current = false;
+    // the move fades off over the loop (a decoder's first frame can be dark for an instant: it stays under the fade)
+    setMoveOn(false);
+    window.setTimeout(() => {
+      setMove(null);
+      setHanding(false);
+    }, 260);
+  };
+  // the loop on screen runs; the others rest on their first frame (the frame a move ends on)
+  useEffect(() => {
+    loops.current.forEach((v, i) => {
+      if (!v) return;
+      if (i === at && !still) {
+        v.playbackRate = MARS_LOOP_RATE;
+        void v.play().catch(() => {});
+      } else {
+        v.pause();
+        try {
+          v.currentTime = 0;
+        } catch {
+          // not loaded yet: it starts at 0 anyway
+        }
+      }
+    });
+    onAt?.(at);
+  }, [at, still, onAt]);
+  useEffect(() => {
+    if (move) return;
+    const m = marsLoopMove(at, want);
+    if (!m) return;
+    if (still) setAt(m.next);
+    else setMove(m);
+  }, [want, at, move, still]);
+  const ahead = [marsLoopMove(at, at + 1), marsLoopMove(at, at - 1)].filter((m): m is { src: string; next: number } => !!m && m.src !== move?.src);
+  const fill: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' };
+  return (
+    <div className="pointer-events-none absolute inset-0 isolate overflow-hidden bg-[#1a0d10]" aria-hidden data-testid="loop-sky" data-at={MARS_LOOP_LEVELS[at].id} data-moving={move ? '1' : undefined}>
+      {MARS_LOOP_LEVELS.map((l, i) => (
+        <video
+          key={l.id}
+          ref={(v) => {
+            loops.current[i] = v;
+          }}
+          src={l.loop}
+          poster={l.poster}
+          muted
+          loop
+          playsInline
+          preload={Math.abs(i - at) <= 1 ? 'auto' : 'metadata'}
+          onPlaying={(e) => {
+            if (i !== at || !handing) return;
+            // once the loop has really presented a couple of frames (not just "playing"), the move lets go
+            const v = e.currentTarget as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number };
+            if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => v.requestVideoFrameCallback!(() => v.requestVideoFrameCallback!(done)));
+            else window.setTimeout(done, 120);
+          }}
+          // every loop stays drawn (stacked, the one on screen on top): a video layer shown from hidden can flash a
+          // dark frame before its first picture, so the next loop is always already on screen underneath
+          style={{ ...fill, zIndex: i === at ? 2 : 1 }}
+          data-testid={`loop-${l.id}`}
+        />
+      ))}
+      {move && (
+        <video
+          key={move.src}
+          src={move.src}
+          muted
+          autoPlay
+          playsInline
+          preload="auto"
+          ref={(v) => {
+            if (v) v.playbackRate = MARS_MOVE_RATE;
+          }}
+          onPlaying={(e) => {
+            e.currentTarget.playbackRate = MARS_MOVE_RATE;
+            setMoveOn(true);
+          }}
+          onEnded={() => {
+            handRef.current = true;
+            setHanding(true);
+            setAt(move.next);
+            // a loop that never says it plays (a blocked autoplay): let go anyway
+            window.setTimeout(done, 1200);
+          }}
+          onError={() => {
+            handRef.current = true;
+            setAt(move.next);
+            done();
+          }}
+          style={{ ...fill, zIndex: 3, opacity: moveOn ? 1 : 0, transition: moveOn ? 'opacity .32s ease-out' : 'opacity .24s ease-in' }}
+          data-testid="loop-move"
+        />
+      )}
+      {/* the climbs next to this height, fetched ahead so a tap starts at once */}
+      {ahead.map((m) => (
+        <video key={`pre-${m.src}`} src={m.src} muted playsInline preload="auto" style={{ display: 'none' }} />
+      ))}
     </div>
   );
 }
