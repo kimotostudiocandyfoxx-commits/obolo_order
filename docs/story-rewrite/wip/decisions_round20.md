@@ -2791,19 +2791,19 @@ UI・設計の正本は開発ブランチの `docs/工房とブルーナ_設計.
 ## M-R515 会場外の位置関係
 - リナが会場から出てきて、ミサコは会場を正面に向いて立つ。ミサコの正面のカットの背景は、会場の反対側（通りと街のネオン）で統一する。去るミサコは会場から通りへ歩いて行く。
 
-## M-R516 OP: snow road and neon B/C (2026-12-12)
-- The first lyric line goes on the snow road (composition from the user's MV frame); the next line goes on neon B, then neon C, back to back.
-- In all three Mikie wears the white garden kimono jacket and walks. In neon B she looks ahead, not up.
+## M-R516 OP：雪道とネオンB/C
+- 歌い出しの1行目は雪道（構図はユーザーのMVのコマから）。続く行はネオンB、ネオンCを続けて使う。
+- 3カットともミキエは庭にいる時の白い着物風ジャケットで歩く。ネオンBでは上ではなく前を向いて歩く。
 
-## M-R517 Production video, block by block (2026-12-12)
-- Video is made one block at a time and checked before the next block.
-- Mouth rules hold in every clip: MIKIE and MISAKO never move their mouths; other characters move theirs only while they speak.
-- AI clips start almost still, so 0.5–1 s is cut from each clip's head (build.py `motion_start`, with `VSTART` overrides).
+## M-R517 本番動画はブロックごとに
+- 動画は1ブロックずつ作り、確認してから次のブロックへ進む。
+- 口の動きのルールは全カット共通：ミキエとミサコは口を動かさない。他のキャラは話している間だけ口を動かす。
+- AIの動画は出だしがほぼ止まっているので、各クリップの頭を0.5〜1秒切る（build.py の `motion_start`、例外は `VSTART`）。
 
-## M-R518 OP: snow road and neon C may face the camera (2026-12-12)
-- In the snow road and neon C, Mikie may walk facing the camera.
+## M-R518 OP：雪道とネオンCはカメラ目線でよい
+- 雪道とネオンCでは、ミキエが正面を向いて（カメラ目線で）歩いてよい。
 
-## M-R519 Lip sync as a second pass (2026-12-12)
-- The clip is first made without lip sync and approved. sync-3 (Runware) then redraws only the mouths to the line, so the camera work and motion stay as approved.
-- Only on-screen speech gets lip sync. MIKIE, MISAKO and narration never do.
-- `lipsync_prep.py` cuts the exact piece the build plays and places the beat's lines on it. The build uses the synced piece only while the beat keeps the same length.
+## M-R519 リップシンクは後から2段階目で
+- まずリップシンクなしで動画を作ってOKを出し、その後 sync-3（Runware）で口元だけをセリフに合わせて描き直す。カメラワークや動きはOKテイクのまま残る。
+- リップシンクは画面に映っている人物のセリフだけ。ミキエ、ミサコ、ナレーションには付けない。
+- `lipsync_prep.py` が、本編で実際に使う区間とそのビートのセリフを切り出す。ビートの長さが変わったら、本編はリップシンク版を使わず元の動画に戻る。
