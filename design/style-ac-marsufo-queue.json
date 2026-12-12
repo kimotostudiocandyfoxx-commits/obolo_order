@@ -1,0 +1,148 @@
+{
+  "note": "依頼主 2026-12-12：火星の人を UFO に乗ったミニ（本番の作り方）にした見本。試しの8人（架空）。",
+  "dir": "../../../design/style-ac/marsufo",
+  "png": true,
+  "always": "No text, no labels, no letters, no numbers, no logos.",
+  "maxYen": 40,
+  "expectYen": 3,
+  "redo": [],
+  "ledger": "design/style-ac/costs.md",
+  "items": [
+    {
+      "id": "fig/p1-teen-girl__mars",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small cute round flying saucer UFO whose colours and patterns are designed from the character's outfit. No light beam, no glow and no sparkles under the saucer; the bottom of the saucer has a clean outline. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p2-teen-boy__mars",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small cute round flying saucer UFO whose colours and patterns are designed from the character's outfit. No light beam, no glow and no sparkles under the saucer; the bottom of the saucer has a clean outline. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p3-woman-20s__mars",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small cute round flying saucer UFO whose colours and patterns are designed from the character's outfit. No light beam, no glow and no sparkles under the saucer; the bottom of the saucer has a clean outline. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p4-man-20s__mars",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small cute round flying saucer UFO whose colours and patterns are designed from the character's outfit. No light beam, no glow and no sparkles under the saucer; the bottom of the saucer has a clean outline. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p5-woman-40s__mars",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small cute round flying saucer UFO whose colours and patterns are designed from the character's outfit. No light beam, no glow and no sparkles under the saucer; the bottom of the saucer has a clean outline. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p6-man-50s__mars",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small cute round flying saucer UFO whose colours and patterns are designed from the character's outfit. No light beam, no glow and no sparkles under the saucer; the bottom of the saucer has a clean outline. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p7-woman-70s__mars",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small cute round flying saucer UFO whose colours and patterns are designed from the character's outfit. No light beam, no glow and no sparkles under the saucer; the bottom of the saucer has a clean outline. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "fig/p8-nb-20s__mars",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+        "design/style-ac/mini-users/refs/bstyle-1.jpg",
+        "design/style-ac/mini-users/refs/bstyle-2.jpg"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small cute round flying saucer UFO whose colours and patterns are designed from the character's outfit. No light beam, no glow and no sparkles under the saucer; the bottom of the saucer has a clean outline. Centered, everything inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    }
+  ]
+}
