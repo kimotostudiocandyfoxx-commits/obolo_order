@@ -92,7 +92,7 @@ const CHAR: Record<string, CharSpec> = {
     faces: MONBAN_FACES,
     poise: 'still',
     halo: { file: 'monban-halo', x: 0.515, y: 0.068, size: 0.38 },
-    close: { file: 'monban-close', height: 74, face: 0.29, fade: 0.8, halo: { x: 0.503, y: 0.138, size: 0.96 } },
+    close: { file: 'monban-close', height: 74, face: 0.22, fade: 0.8, halo: { x: 0.5, y: 0.16, size: 0.96 } },
   },
   // M-R382 (client 2026-12-01): in the cinema close-up he came out far too big and cut off at the left — pushed in less
   // (about 1.5×, not 2.5×), so his head and shoulders sit whole in the middle of the screen, in every scene that uses him
