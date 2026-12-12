@@ -143,7 +143,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     things: { seat: 'mid', ride: 1, mine: [0.24, 0.49], rideAt: [0.4, 0.3] },
   },
   // client 2026-12-12: the ORIGINAL Mercury home (the night sea under the aurora, the moon, the castle towns on the far
-  // shores, the round lantern pier in front) repainted in the AC touch (design/style-ac/stages3/mercury-old-b.jpg) —
+  // shores, the round lantern pier in front) repainted in the AC touch (design/style-ac/stages3/mercury-old-b.jpg; client 2026-12-12: the stronger AC pass design/style-ac/kororin-k1/mercury-strong-a.jpg) —
   // the members' own glowing ships (their DJ boats) spread over the sea; the seat on the pier; your place floats
   mercury: {
     src: '/ac/stage/mercury.webp', ...P, figures: 'dedicated', figAspect: 1, focus: [0.5, 0.4], focusWide: [0.5, 0.6], live: true,

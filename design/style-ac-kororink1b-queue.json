@@ -1,0 +1,139 @@
+{
+ "note": "依頼主 2026-12-12：コロリン K1 の量産テスト — 大元（master-a・Seedream）を見本に、安いクライン（FLUX.2 klein 4B）で8人。",
+ "dir": "../../../design/style-ac/kororin-k1",
+ "png": true,
+ "maxYen": 20,
+ "expectYen": 1,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "klein/p1-teen-girl",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+    "design/style-ac/kororin-k1/master-a.png"
+   ],
+   "prompt": "Make this character's kororin in EXACTLY the design and painting style of the SECOND reference picture: the same clear round crystal-glass orb with a swirling painted galaxy inside, the same glossy highlights, the same simple face (two tiny shiny black dot eyes, a small ω-shaped cat mouth, soft round pink blush), the same size and position in the frame. NO ring, NO band, NO belt around it. Change only: the swirling colours inside the glass come from the outfit colours of the character in the FIRST reference picture, and ONE OR TWO of their signature features stick out of the top of the ball, small and cute: their hair, ears or hood; their glasses or sunglasses, if any, on the face. No body, no arms, no legs, no face of the person. Front view, centered, fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background with no shadow and no floor; nothing on the ball is green. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "klein/p2-teen-boy",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+    "design/style-ac/kororin-k1/master-a.png"
+   ],
+   "prompt": "Make this character's kororin in EXACTLY the design and painting style of the SECOND reference picture: the same clear round crystal-glass orb with a swirling painted galaxy inside, the same glossy highlights, the same simple face (two tiny shiny black dot eyes, a small ω-shaped cat mouth, soft round pink blush), the same size and position in the frame. NO ring, NO band, NO belt around it. Change only: the swirling colours inside the glass come from the outfit colours of the character in the FIRST reference picture, and ONE OR TWO of their signature features stick out of the top of the ball, small and cute: their hair, ears or hood; their glasses or sunglasses, if any, on the face. No body, no arms, no legs, no face of the person. Front view, centered, fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background with no shadow and no floor; nothing on the ball is green. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "klein/p3-woman-20s",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+    "design/style-ac/kororin-k1/master-a.png"
+   ],
+   "prompt": "Make this character's kororin in EXACTLY the design and painting style of the SECOND reference picture: the same clear round crystal-glass orb with a swirling painted galaxy inside, the same glossy highlights, the same simple face (two tiny shiny black dot eyes, a small ω-shaped cat mouth, soft round pink blush), the same size and position in the frame. NO ring, NO band, NO belt around it. Change only: the swirling colours inside the glass come from the outfit colours of the character in the FIRST reference picture, and ONE OR TWO of their signature features stick out of the top of the ball, small and cute: their hair, ears or hood; their glasses or sunglasses, if any, on the face. No body, no arms, no legs, no face of the person. Front view, centered, fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background with no shadow and no floor; nothing on the ball is green. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "klein/p4-man-20s",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+    "design/style-ac/kororin-k1/master-a.png"
+   ],
+   "prompt": "Make this character's kororin in EXACTLY the design and painting style of the SECOND reference picture: the same clear round crystal-glass orb with a swirling painted galaxy inside, the same glossy highlights, the same simple face (two tiny shiny black dot eyes, a small ω-shaped cat mouth, soft round pink blush), the same size and position in the frame. NO ring, NO band, NO belt around it. Change only: the swirling colours inside the glass come from the outfit colours of the character in the FIRST reference picture, and ONE OR TWO of their signature features stick out of the top of the ball, small and cute: their hair, ears or hood; their glasses or sunglasses, if any, on the face. No body, no arms, no legs, no face of the person. Front view, centered, fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background with no shadow and no floor; nothing on the ball is green. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "klein/p5-woman-40s",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+    "design/style-ac/kororin-k1/master-a.png"
+   ],
+   "prompt": "Make this character's kororin in EXACTLY the design and painting style of the SECOND reference picture: the same clear round crystal-glass orb with a swirling painted galaxy inside, the same glossy highlights, the same simple face (two tiny shiny black dot eyes, a small ω-shaped cat mouth, soft round pink blush), the same size and position in the frame. NO ring, NO band, NO belt around it. Change only: the swirling colours inside the glass come from the outfit colours of the character in the FIRST reference picture, and ONE OR TWO of their signature features stick out of the top of the ball, small and cute: their hair, ears or hood; their glasses or sunglasses, if any, on the face. No body, no arms, no legs, no face of the person. Front view, centered, fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background with no shadow and no floor; nothing on the ball is green. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "klein/p6-man-50s",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+    "design/style-ac/kororin-k1/master-a.png"
+   ],
+   "prompt": "Make this character's kororin in EXACTLY the design and painting style of the SECOND reference picture: the same clear round crystal-glass orb with a swirling painted galaxy inside, the same glossy highlights, the same simple face (two tiny shiny black dot eyes, a small ω-shaped cat mouth, soft round pink blush), the same size and position in the frame. NO ring, NO band, NO belt around it. Change only: the swirling colours inside the glass come from the outfit colours of the character in the FIRST reference picture, and ONE OR TWO of their signature features stick out of the top of the ball, small and cute: their hair, ears or hood; their glasses or sunglasses, if any, on the face. No body, no arms, no legs, no face of the person. Front view, centered, fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background with no shadow and no floor; nothing on the ball is green. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "klein/p7-woman-70s",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+    "design/style-ac/kororin-k1/master-a.png"
+   ],
+   "prompt": "Make this character's kororin in EXACTLY the design and painting style of the SECOND reference picture: the same clear round crystal-glass orb with a swirling painted galaxy inside, the same glossy highlights, the same simple face (two tiny shiny black dot eyes, a small ω-shaped cat mouth, soft round pink blush), the same size and position in the frame. NO ring, NO band, NO belt around it. Change only: the swirling colours inside the glass come from the outfit colours of the character in the FIRST reference picture, and ONE OR TWO of their signature features stick out of the top of the ball, small and cute: their hair, ears or hood; their glasses or sunglasses, if any, on the face. No body, no arms, no legs, no face of the person. Front view, centered, fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background with no shadow and no floor; nothing on the ball is green. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "klein/p8-nb-20s",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+    "design/style-ac/kororin-k1/master-a.png"
+   ],
+   "prompt": "Make this character's kororin in EXACTLY the design and painting style of the SECOND reference picture: the same clear round crystal-glass orb with a swirling painted galaxy inside, the same glossy highlights, the same simple face (two tiny shiny black dot eyes, a small ω-shaped cat mouth, soft round pink blush), the same size and position in the frame. NO ring, NO band, NO belt around it. Change only: the swirling colours inside the glass come from the outfit colours of the character in the FIRST reference picture, and ONE OR TWO of their signature features stick out of the top of the ball, small and cute: their hair, ears or hood; their glasses or sunglasses, if any, on the face. No body, no arms, no legs, no face of the person. Front view, centered, fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background with no shadow and no floor; nothing on the ball is green. No text, no letters.",
+   "cut": true
+  }
+ ]
+}
