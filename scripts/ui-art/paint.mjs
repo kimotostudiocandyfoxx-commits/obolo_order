@@ -177,7 +177,8 @@ const spent = [];
 // a few at a time: a burst of tasks is what made Runware time out (504)
 const retry = (x, n) => paint(x).catch((e) => (n > 0 && !late() && /504|Timeout|timeout|abort|concurrentRequestLimitExceeded/i.test(String(e)) ? new Promise((r) => setTimeout(r, 8000)).then(() => retry(x, n - 1)) : Promise.reject(e)));
 // in passes: a picture that edits one painted in this run (its ref still missing) waits for the next pass
-const waits = (x) => (x.refs ?? []).some((r) => !existsSync(r) && todo.some((y) => y !== x && join(OUT, `${y.id}.jpg`) === r));
+// (an edit of a transparent picture names its <id>.alpha.png: it waits the same way)
+const waits = (x) => (x.refs ?? []).some((r) => !existsSync(r) && todo.some((y) => y !== x && [join(OUT, `${y.id}.jpg`), join(OUT, `${y.id}.alpha.png`)].includes(r)));
 let left = todo;
 while (left.length) {
   const batch = left.filter((x) => !waits(x));

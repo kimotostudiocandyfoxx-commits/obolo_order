@@ -66,37 +66,43 @@ POSES = {
     'blush': "Pose: shy and flustered, shoulders raised, both paws held together in front of his chest, fidgeting. Soft pink-red blush across both cheeks, "
              "two small embarrassed sweat drops beside his head, tiny wobbly closed mouth. (Only the blush is new; the face design stays the same.)",
 }
-BG = (f"Seen from a slightly low, heroic camera angle, full body. Background: a completely flat, solid {KW} everywhere around "
-      f"him, no gradient, no floor, no shadow, no light spill, no glow or halo around him, no other objects. Nothing on the "
-      f"character is {COLOUR}. The whole body is in the picture, centred, from the ear tips to the feet with a small margin, the "
-      "feet near the bottom, the figure fills about 88% of the picture's height. Clean sharp outline against the key colour. "
+BG = ("Seen from a slightly low, heroic camera angle, full body. Transparent background: nothing around him — no floor, no "
+      "shadow, no glow or halo, no other objects. The whole body is in the picture, centred, from the ear tips to the feet with a "
+      "small margin, the feet near the bottom, the figure fills about 88% of the picture's height. Clean painted edges. "
       "Painted light falls warm from the upper left. No text, no letters, no logos.")
-KEEP = f"Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the flat {KW} background — "
+KEEP = "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — "
 OPEN = KEEP + ("and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, "
                "in the same place as the closed mouth. Nothing else changes: not the sunglasses, not the face marks, not the cheeks or any blush on them, not the paws. No text.")
-NOTAIL = KEEP + ("but remove the whole fan of tail feathers behind him, so the flat " + COLOUR + " background shows where they were. "
+NOTAIL = KEEP + ("but remove the whole fan of tail feathers behind him, so the transparent background shows where they were. "
                  "Everything else stays exactly as it is. No text.")
 
+T = {'background': 'transparent', 'always': False, 'w': 1024, 'h': 1536, 'size': [1024, 1536]}
+VIEWS = {
+    'q3': "Angle: a three-quarter view, body and head turned about 45 degrees toward the LEFT side of the picture, calm standing pose. His face is a smooth round porcelain mask with no nose and no muzzle.",
+    'side': "Angle: a strict side profile facing the LEFT side of the picture, calm standing pose. His face is a smooth round flat porcelain mask with NO nose, NO snout: in profile one smooth rounded curve, the round sunglasses sitting on it.",
+    'back': "Angle: seen exactly from behind — the back of the hood with the two fox ears, the plain back of the robe, the huge fan of tail feathers spread wide on both sides. The face, brooch and tassels are NOT visible.",
+}
 items = []
 for pose, how in POSES.items():
     stem = 'kimorin-sun' if pose == 'stand' else f'kimorin-xs-{pose}'
     if ONLY and stem not in ONLY:
         continue
-    src = f'{RAW}/{stem}.jpg'
-    items.append({'id': stem, 'model': SUNBURST, 'quality': 'high', 'w': 1024, 'h': 1536, 'size': [960, 1440], 'always': False,
-                  'refs': STYLE + [SHEET, FACE], 'prompt': f"{LOOK} {how} {BG}"})
-    items.append({'id': f'{stem}-o', 'model': EDIT_MODEL, 'w': 1024, 'h': 1536, 'size': [960, 1440], 'always': False, 'refs': [src], 'prompt': OPEN})
-    items.append({'id': f'{stem}-notail', 'model': EDIT_MODEL, 'w': 1024, 'h': 1536, 'size': [960, 1440], 'always': False, 'refs': [src], 'prompt': NOTAIL})
-    if TRIAL:
-        items.append({'id': f'{stem}-o.sd', 'model': SEEDREAM, 'w': 1440, 'h': 2160, 'size': [960, 1440], 'always': False, 'refs': [src], 'prompt': OPEN})
-        items.append({'id': f'{stem}-notail.sd', 'model': SEEDREAM, 'w': 1440, 'h': 2160, 'size': [960, 1440], 'always': False, 'refs': [src], 'prompt': NOTAIL})
+    src = f'{RAW}/{stem}.alpha.png'
+    items.append({'id': stem, 'model': SUNBURST, **T, 'refs': STYLE + [SHEET, FACE], 'prompt': f"{LOOK} {how} {BG}"})
+    items.append({'id': f'{stem}-o', 'model': EDIT_MODEL, **T, 'refs': [src], 'prompt': OPEN})
+    items.append({'id': f'{stem}-notail', 'model': EDIT_MODEL, **T, 'refs': [src], 'prompt': NOTAIL})
+for v, how in VIEWS.items():
+    stem = f'kimorin-sun-{v}'
+    if ONLY and stem not in ONLY:
+        continue
+    items.append({'id': stem, 'model': SUNBURST, **T, 'refs': STYLE + [SHEET, f'design/style-ac/charref/kimorin/{"q3" if v == "q3" else v}.jpg'], 'prompt': f"{LOOK} {how} {BG}"})
 
 queue = {
     'note': 'キモリンの立ち絵を AC の画風で描き直す（依頼主 2026-12-11）。見た目は design/style-ac/charref/kimorin（OK 済み）のまま。'
             '緑の背景（クロマキー）。<stem>-o は口だけ開いた絵、<stem>-notail は尾羽なし。KIMORIN_RAW=design/style-ac/chars/kimorin '
             'python3 scripts/kimorin/build.py で切り抜いて onboarding/<stem>.webp に入れる',
     'dir': '../../../' + RAW,
-    'png': True,
+    'png': False,
     'always': '',
     'quality': 'high',
     'maxYen': 400,
