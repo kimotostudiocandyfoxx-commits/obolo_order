@@ -1,4 +1,5 @@
 # Crop GPT 1536x1024 raws in mikiemv/ac/raw to 16:9 1920x1080 in mikiemv/ac. Optional per-id vertical offset (0=top,0.5=center,1=bottom).
+# DO NOT RUN for new work: it re-crops every raw at once (centre by default) and undoes hand-picked crops. Use crop_pick.py (keeps heads, M-R520).
 import os, sys
 from PIL import Image
 A = '/home/user/obolo_order/design/mv-art/out/mikiemv/ac/'
