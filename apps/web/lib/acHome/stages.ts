@@ -166,6 +166,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     // client 2026-12-12 (pattern C): the members' chibis on glowing jellyfish boats — the planet's painted mini (Qwen,
     // planetFigurePrompt 'mercury' v2) with the blending, in place of the dedicated DJ ships
     src: '/ac/stage/mercury.webp', ...P, figures: 'mini', focus: [0.5, 0.4], focusWide: [0.5, 0.6], live: true,
+    // client 2026-12-12 (a cinemagraph): the aurora and the stars drift, the lights glitter on the rolling sea; the moon and the castle towns stay
+    motion: { loops: [{ mp4: '/ac/motion/mercury-1.mp4', webm: '/ac/motion/mercury-1.webm', mask: '/ac/motion/mercury-1-mask.png' }] },
     depth: { hz: 0.42, near: 0.2, sky: [0.07, 0.05, 0.036] },
     portraitOff: true, portrait: { form: 'reflect', c: [0.62, 0.55], r: 0.1 },
     item: { glyph: 'note', glow: '#aef0ff' }, rim: '#9ff3e6',

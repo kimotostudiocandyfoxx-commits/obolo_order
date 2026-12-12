@@ -217,7 +217,9 @@ const DEPTH_ROWS: readonly { t: number; xs: readonly number[]; wide: readonly nu
 ];
 function depthSpots(stage: AcStage, d: NonNullable<AcStage['depth']>, wide: boolean, W: number, H: number): Spot[] {
   const c = coverOf(stage, W, H);
-  const hzB = (c.y + d.hz * stage.ih * c.s) / H;
+  // sideways the painting is cropped toward its sky: its floor's horizon can fall near the bottom of the screen — kept
+  // high enough that the floor still has room for its rows (else everyone would be tiny on a thin strip)
+  const hzB = Math.min((c.y + d.hz * stage.ih * c.s) / H, wide ? 0.6 : 0.72);
   const front = wide ? 0.99 : 0.985;
   // a tall figure (the Mars riders) a little taller than the round minis at the same depth
   const tall = stage.figures === 'dedicated' && crowdAspect(stage) < 1 ? 1.3 : 1;
