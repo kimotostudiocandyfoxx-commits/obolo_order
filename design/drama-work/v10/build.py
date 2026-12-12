@@ -95,8 +95,8 @@ def phone_shot(kind):
 def phone_ac(kind):
     # M-R513: the UI sits inside an AC-touch still whose phone screen was painted blank white
     import phone_scene as P
-    base = Image.open(DA + ('p1-04-ai-phone.jpg' if kind == 'ai' else 'p1-08-phone-ac.jpg')); x0, y0, x1, y1, _ = P.screen_box(base); w, h = x1 - x0, y1 - y0
-    ui = P.ui_ai_wide(w, h, F) if kind == 'ai' else P.ui_notify(w, h, F, PROG) if kind == 'notify' else P.ui_live(w, h, F, FK, Image.open(find('10-02-sing-st', 'p2')))
+    base = Image.open(DA + ('p1-04-ai-pov.jpg' if kind == 'ai' else 'p1-08-pov.jpg')); x0, y0, x1, y1, _ = P.screen_box(base); w, h = x1 - x0, y1 - y0
+    ui = (P.ui_ai_wide(w, h, F) if w > h else P.ui_ai(w, h, F)) if kind == 'ai' else P.ui_notify(w, h, F, PROG) if kind == 'notify' else P.ui_live(w, h, F, FK, Image.open(find('10-02-sing-st', 'p2')))
     return P.composite(base, ui)[0]
 def live_ui(viewers, comments):
     im = Image.new('RGBA', (WW, HH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -231,7 +231,7 @@ def beat_clips(s, part, f0, f1, first):
     def src(nm):
         if isinstance(nm, tuple): nm = nm[1]
         if isinstance(nm, str) and nm.startswith('PAN:'): nm = nm[4:]
-        if isinstance(nm, str) and nm[:3] in ('UI:', 'PH:'): nm = 'p1-04-ai-phone' if nm == 'UI:ai' else 'p1-08-phone-ac'
+        if isinstance(nm, str) and nm[:3] in ('UI:', 'PH:'): nm = 'p1-04-ai-pov' if nm == 'UI:ai' else 'p1-08-pov'
         try: f = find(nm, part); return [f, os.path.getmtime(f), 'ph2']
         except Exception: return None
     srcs = [src(n) for n in [bt['img']] + list(bt.get('seq') or [])] + ([vid, os.path.getmtime(vid), round(vstart, 3)] if vid else [])
@@ -253,7 +253,7 @@ def beat_clips(s, part, f0, f1, first):
     for i, img in enumerate(imgs):
         a, b = round(n * i / len(imgs)), round(n * (i + 1) / len(imgs)); im, ov = base(img, part); p = f'{CACHE}/{h}_{i}.mp4'; zi = None
         if bt.get('zoomin'):
-            import phone_scene as P; x0, y0, x1, y1, _ = P.screen_box(Image.open(DA + 'p1-08-phone-ac.jpg'))
+            import phone_scene as P; x0, y0, x1, y1, _ = P.screen_box(Image.open(DA + 'p1-08-pov.jpg'))
             zi = ((x0 + x1) / 2 * 1.5, (y0 + y1) / 2 * 1.5, min(3.0, HH * 0.8 / (y1 - y0)))
         still_clip(im, ov, b - a, p, shake=bt.get('shake', False), zoomin=zi, fadein=first and i == 0, fadeout=bt['img'] == 'end',
                    zoom=0.0 if img in ('graph', 'rank', 'vote', 'end', 'black') else 0.07)
