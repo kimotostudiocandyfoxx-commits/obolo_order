@@ -50,7 +50,7 @@ export interface FigureWings {
   r: number;
 }
 
-/** which picture use paints a figure: the Saturn chibi on SATURN_CHIBI_MODEL (klein 4B), the rest on PLANET_CHIBI_MODEL / SATURN_BALL_MODEL (Qwen) */
+/** which picture use paints a figure: the Saturn chibi on SATURN_CHIBI_MODEL (klein 4B), the ball on SATURN_BALL_MODEL (Qwen + the K1 master), the rest on PLANET_CHIBI_MODEL (Seedream since 2026-12-12) */
 export const FIGURE_PAINTER: Record<PlanetFigure, 'saturnChibi' | 'saturnBall' | 'planetChibi'> = {
   saturnChibi: 'saturnChibi',
   saturnBall: 'saturnBall',

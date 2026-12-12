@@ -52,18 +52,58 @@ export const PLANET_FIGURE_BACKGROUND: Record<PlanetFigureStyle, 'key' | 'white'
  */
 // client 2026-12-02: Saturn's ball 2 (the character's one or two signature features sticking out of the ball) and the mini
 // with a microphone (design/cast/kororin-lab ball2-*, design/cast/kororin-mini mini-*: the cast's, painted by the lab)
-export const PLANET_FIGURE_PROMPT_VERSION: Partial<Record<PlanetFigureStyle, number>> = { mars: 2, mercury: 2, saturnBall: 5, saturnChibi: 2 };
+// client 2026-12-12 (design/style-ac/satmer, mini test U2): every figure is painted with the member's own colour and
+// feature words (FIGURE_WORDS_PROMPT, once per look) and the planet minis on Seedream — version bumps for every figure
+// that takes the words
+export const PLANET_FIGURE_PROMPT_VERSION: Partial<Record<PlanetFigureStyle, number>> = { mars: 2, mercury: 3, saturnBall: 6, saturnChibi: 2, jupiter: 2, venus: 2, uranus: 2, pluto: 2, neptune: 2 };
 
-/** the lab's default slot words (runware_planet_avatar.py) */
+/** the lab's default slot words (runware_planet_avatar.py) — used when the member's own words could not be made */
 export const FIGURE_SLOTS = {
   pattern: "the character's outfit colours",
   accessory: "the character's glasses or sunglasses, if any",
   top: "the character's hair, ears or hood",
 };
+export type FigureSlots = typeof FIGURE_SLOTS;
+
+/**
+ * client 2026-12-12 (design/style-ac/satmer mini test U2): the member's look turned into short words ONCE per look by the
+ * cheap vision model (the LLM chain's perceive: Gemini Flash-Lite through Runware), so each figure is painted in THEIR
+ * colours and features — the generic slot words above made every member's wings the style sheet's same red and blue.
+ */
+export const FIGURE_WORDS_PROMPT =
+  'Look at the character in this picture. Answer ONLY with one line of JSON, no other text: ' +
+  '{"pattern": "<their 2-3 main outfit colours and one pattern or material, e.g. ivory white and gold, from a white-and-gold robe and a gold staff>", ' +
+  '"accessory": "<glasses, sunglasses, earrings or a signature held item if any, else none>", ' +
+  '"top": "<hair colour and style, or hood / hat / ears>"}. ' +
+  'Short English words, at most 18 words per value. Describe only what is visible; never names, never text.';
+
+/** the member's words from the vision model's answer (null: unclear — the default slot words are used) */
+export function parseFigureWords(answer: string | null | undefined): FigureSlots | null {
+  if (!answer) return null;
+  const m = /\{[\s\S]*\}/.exec(answer);
+  if (!m) return null;
+  try {
+    const j = JSON.parse(m[0]) as Record<string, unknown>;
+    const clean = (v: unknown, max = 160): string | null => {
+      if (typeof v !== 'string') return null;
+      // no quotes, braces or key-colour words that could break the prompt or the cut
+      const t = v.replace(/[{}"`<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+      return t && !/^(none|n\/a|unknown)$/i.test(t) ? t : null;
+    };
+    const pattern = clean(j.pattern);
+    const top = clean(j.top);
+    if (!pattern || !top) return null;
+    const acc = clean(j.accessory);
+    return { pattern: `${pattern}`, top: `${top}`, accessory: acc ? `${acc}` : 'no glasses' };
+  } catch {
+    return null;
+  }
+}
 
 const STYLE_2_4 =
   'In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): ';
-const CHIBI_OF_FIRST = 'a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), ';
+const CHIBI_OF_FIRST =
+  "a cute super-deformed chibi of the character in the FIRST reference picture (keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable), ";
 /** the figure's background: its own key colour (M-R370; the lab's 'Plain solid pure white background' of before) */
 const keyEnd = (key: string, keyName: string) => `On ${keyedBackground(key)} (nothing on the character or its vehicle is ${keyName}), no shadow, no ground. No text.`;
 
@@ -95,20 +135,24 @@ function figurePrompt(style: PlanetFigureStyle, key: string, keyName: string, sl
     case 'saturnChibi':
       return saturnChibiPrompt(key);
     case 'saturnBall':
-      // client 2026-12-12 (version 5): back to the colourful K1 of version 3 — the member's colours clearly visible inside a
+      // client 2026-12-12 (version 6: the member's own words, no white rim) — (version 5): back to the colourful K1 of version 3 — the member's colours clearly visible inside a
       // clear crystal-glass orb, NO ring (the understated version 4 looked washed out on the Saturn stage). Painted after
       // the version-3 master (apps/api/assets/kororin-k1-master.png, Seedream) on the same cheap model (design/style-ac/satmer)
       return (
         "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. " +
         'NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. ' +
+        // client 2026-12-12 (version 6): the whitish rim did not sit in the Saturn stage
+        "The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. " +
         `The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. ` +
         `Its colours and patterns come from the character in the FIRST reference picture (${pattern}), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: ${top}; ${accessory} on the face. ` +
         'Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). ' +
+        // client 2026-12-12 (version 6): the member's colours must fill the orb — the master's pale blue made balls pale
+        `COLOUR RULE: the swirling galaxy inside the glass is painted densely and MAINLY in these colours: ${pattern} — they fill most of the orb and are instantly visible; do NOT use the pale blue / lavender of the SECOND reference picture (copy only its glass, face and painting style, never its colours). ` +
         `Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. ${keyEnd(key, keyName)}`
       );
     case 'jupiter':
       return (
-        "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face and identity recognisable, give it curly butterfly antennae on the head or hood, " +
+        "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, " +
         `and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: ${pattern} (no ${keyName}). ` +
         'The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. ' +
         `On ${keyedBackground(key)}, no shadow. Safe for children. No text, no letters.`
@@ -124,19 +168,19 @@ function figurePrompt(style: PlanetFigureStyle, key: string, keyName: string, sl
         keyEnd(key, keyName)
       );
     case 'mars':
-      return STYLE_2_4 + CHIBI_OF_FIRST + "riding a small cute round flying saucer UFO whose colours and patterns are designed from the character's outfit. No light beam, no glow and no sparkles under the saucer; the bottom of the saucer has a clean outline. Centered, everything inside the frame with a margin. " + keyEnd(key, keyName);
+      return STYLE_2_4 + CHIBI_OF_FIRST + `riding a small cute round flying saucer UFO whose colours and patterns are designed from the character's outfit: ${pattern}. No light beam, no glow and no sparkles under the saucer; the bottom of the saucer has a clean outline. Centered, everything inside the frame with a margin. ` + keyEnd(key, keyName);
     case 'venus':
       return (
         STYLE_2_4 +
         CHIBI_OF_FIRST +
-        "working as a radio DJ: sitting at a tiny cute radio DJ booth desk (with a little mixer and an ON AIR lamp) whose colours and patterns are designed from the character's outfit, wearing headphones and talking happily into a microphone on a desk arm that pops up in front, the whole little booth floating on a small fluffy cloud. Centered, everything inside the frame with a margin. " +
+        `working as a radio DJ: sitting at a tiny cute radio DJ booth desk (with a little mixer and an ON AIR lamp) whose colours and patterns are designed from the character's outfit (${pattern}), wearing headphones and talking happily into a microphone on a desk arm that pops up in front, the whole little booth floating on a small fluffy cloud. Centered, everything inside the frame with a margin. ` +
         keyEnd(key, keyName)
       );
     case 'uranus':
-      return STYLE_2_4 + CHIBI_OF_FIRST + "hanging from a bunch of balloons with a gift box whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. " + keyEnd(key, keyName);
+      return STYLE_2_4 + CHIBI_OF_FIRST + `hanging from a bunch of balloons with a gift box whose colours and patterns are designed from the character's outfit: ${pattern}. Centered, everything inside the frame with a margin. ` + keyEnd(key, keyName);
     case 'pluto':
-      return STYLE_2_4 + CHIBI_OF_FIRST + "riding on a big open flying book whose cover colours and patterns are designed from the character's outfit, little glowing letters floating. Centered, everything inside the frame with a margin. " + keyEnd(key, keyName);
+      return STYLE_2_4 + CHIBI_OF_FIRST + `riding on a big open flying book whose cover colours and patterns are designed from the character's outfit (${pattern}), little glowing letters floating. Centered, everything inside the frame with a margin. ` + keyEnd(key, keyName);
     case 'neptune':
-      return STYLE_2_4 + CHIBI_OF_FIRST + "floating inside a big transparent bubble holding a game controller whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. " + keyEnd(key, keyName);
+      return STYLE_2_4 + CHIBI_OF_FIRST + `floating inside a big transparent bubble holding a game controller whose colours and patterns are designed from the character's outfit: ${pattern}. Centered, everything inside the frame with a margin. ` + keyEnd(key, keyName);
   }
 }

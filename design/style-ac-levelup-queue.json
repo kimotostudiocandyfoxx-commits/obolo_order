@@ -1,0 +1,277 @@
+{
+ "note": "AC 画風レベルアップの比べ（2026-12-12）。V1=いまの絵を手本の画風で塗りなおし1回（high / medium）、V2=2回、V3=広告チャットと同じ送り方で新しく描く。",
+ "dir": "../../../design/style-ac/levelup/out",
+ "png": false,
+ "always": "",
+ "maxYen": 200,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "id": "moon/v1-high",
+   "refs": [
+    "design/style-ac/levelup/src/moon.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "high",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Looking up inside a vast crystal Moon temple: towering translucent crystal gothic pillars full of starlight, pointed arches receding, a reflective dark floor with a glowing star map, the Earth seen through the high arches in a starry night sky, cool violet-silver light with warm moonlight accents. Vertical phone composition, calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "id": "moon/v1-medium",
+   "refs": [
+    "design/style-ac/levelup/src/moon.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Looking up inside a vast crystal Moon temple: towering translucent crystal gothic pillars full of starlight, pointed arches receding, a reflective dark floor with a glowing star map, the Earth seen through the high arches in a starry night sky, cool violet-silver light with warm moonlight accents. Vertical phone composition, calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "id": "moon/v3-adsetup",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "adStyle": true,
+   "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Looking up inside a vast crystal Moon temple: towering translucent crystal gothic pillars full of starlight, pointed arches receding, a reflective dark floor with a glowing star map, the Earth seen through the high arches in a starry night sky, cool violet-silver light with warm moonlight accents. Vertical phone composition, calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "id": "jupiter/v1-high",
+   "refs": [
+    "design/style-ac/levelup/src/jupiter.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "high",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Looking up in a giant mystical forest on Jupiter: an enormous ancient tree with a glowing round door and hanging lanterns, moss, ferns and glowing mushrooms, floating islands with waterfalls, stone bridges, the huge banded planet Jupiter in a starry dusk sky. Vertical phone composition, calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "id": "jupiter/v1-medium",
+   "refs": [
+    "design/style-ac/levelup/src/jupiter.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Looking up in a giant mystical forest on Jupiter: an enormous ancient tree with a glowing round door and hanging lanterns, moss, ferns and glowing mushrooms, floating islands with waterfalls, stone bridges, the huge banded planet Jupiter in a starry dusk sky. Vertical phone composition, calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "id": "jupiter/v3-adsetup",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "adStyle": true,
+   "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Looking up in a giant mystical forest on Jupiter: an enormous ancient tree with a glowing round door and hanging lanterns, moss, ferns and glowing mushrooms, floating islands with waterfalls, stone bridges, the huge banded planet Jupiter in a starry dusk sky. Vertical phone composition, calm uncluttered lower third. No people. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "id": "plate/v1-high",
+   "refs": [
+    "design/style-ac/levelup/src/plate.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "high",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The great hall of the crystal Moon temple seen from its centre: an altar at the far end beneath a high arch, the Earth hanging in the starry sky above it, rows of crystal pillars, a reflective floor with a glowing magic circle, cool violet-silver light. Vertical composition. No people. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "id": "plate/v1-medium",
+   "refs": [
+    "design/style-ac/levelup/src/plate.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The great hall of the crystal Moon temple seen from its centre: an altar at the far end beneath a high arch, the Earth hanging in the starry sky above it, rows of crystal pillars, a reflective floor with a glowing magic circle, cool violet-silver light. Vertical composition. No people. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "id": "plate/v3-adsetup",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "adStyle": true,
+   "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The great hall of the crystal Moon temple seen from its centre: an altar at the far end beneath a high arch, the Earth hanging in the starry sky above it, rows of crystal pillars, a reflective floor with a glowing magic circle, cool violet-silver light. Vertical composition. No people. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "id": "persona/v1-high",
+   "refs": [
+    "design/style-ac/levelup/src/persona.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "high",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Full-body character on a plain light grey background: a woman in her twenties as a star navigator — dark navy long coat with gold star embroidery, holding a rolled star chart in one hand, the other hand held out palm up, empty, heroic slightly low camera. Same person, same face, same outfit as in the first reference. One character only. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "id": "persona/v1-medium",
+   "refs": [
+    "design/style-ac/levelup/src/persona.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Full-body character on a plain light grey background: a woman in her twenties as a star navigator — dark navy long coat with gold star embroidery, holding a rolled star chart in one hand, the other hand held out palm up, empty, heroic slightly low camera. Same person, same face, same outfit as in the first reference. One character only. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "id": "persona/v3-adsetup",
+   "refs": [
+    "design/style-ac/levelup/src/persona.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg"
+   ],
+   "adStyle": true,
+   "prompt": "Use the FIRST reference only for who the character is (face, hair, outfit). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Full-body character on a plain light grey background: a woman in her twenties as a star navigator — dark navy long coat with gold star embroidery, holding a rolled star chart in one hand, the other hand held out palm up, empty, heroic slightly low camera. Same person, same face, same outfit as in the first reference. One character only. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "id": "mini/v1-high",
+   "refs": [
+    "design/style-ac/levelup/src/mini.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "high",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A cute super-deformed chibi of the woman from the first reference (same face, hair and outfit colours) dressed as a butterfly with patterned wings, hugging a rolled scroll, flying, centred, whole figure inside the frame, on a plain light grey background. One character only. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "id": "mini/v1-medium",
+   "refs": [
+    "design/style-ac/levelup/src/mini.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A cute super-deformed chibi of the woman from the first reference (same face, hair and outfit colours) dressed as a butterfly with patterned wings, hugging a rolled scroll, flying, centred, whole figure inside the frame, on a plain light grey background. One character only. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "id": "mini/v3-adsetup",
+   "refs": [
+    "design/style-ac/levelup/src/mini.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg"
+   ],
+   "adStyle": true,
+   "prompt": "Use the FIRST reference only for who the character is (face, hair, outfit). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cute super-deformed chibi of the woman from the first reference (same face, hair and outfit colours) dressed as a butterfly with patterned wings, hugging a rolled scroll, flying, centred, whole figure inside the frame, on a plain light grey background. One character only. No text, no labels, no letters, no numbers, no logos."
+  }
+ ]
+}

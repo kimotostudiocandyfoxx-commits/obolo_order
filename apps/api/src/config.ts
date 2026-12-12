@@ -122,7 +122,8 @@ const Env = z.object({
   LOOK_GEN: z.preprocess((v) => (v === '' ? undefined : v), z.enum(['v1', 'v2', 'v3', 'v1plus']).default('v1plus')),
   /** where its face detector (YuNet 2023mar ONNX, 230 KB) is fetched from once per instance; a local path works too */
   LOOK_SKIN_MODEL_URL: z.string().optional(),
-  PLANET_CHIBI_MODEL: z.string().default('alibaba:qwen-image@2.1-turbo'),
+  // client 2026-12-12 (design/style-ac/satmer mini test U2): Seedream with the member's own words (DEFAULT_MAKE_SETUP)
+  PLANET_CHIBI_MODEL: z.string().default('bytedance:seedream@5.0-flash'),
   /** the look rounds of the first journey (free): four to pick from (M-R173, four touches) */
   LOOK_CANDIDATES: z.coerce.number().int().min(1).max(4).default(4),
   /** R17: a paid look / dress-up round (after the journey, the atelier's row of pictures): two to pick from, not four */

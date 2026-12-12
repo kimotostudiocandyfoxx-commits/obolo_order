@@ -1,0 +1,1305 @@
+{
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "ledger": "design/style-ac/costs.md",
+ "note": "依頼主 2026-12-12：mars の見て楽しむ・旅して楽しむ・上空の絵を、新しいホームと同じ AC のタッチで本番レベルに（基準の星）。",
+ "dir": "../../../design/style-ac/showride/mars",
+ "quality": "medium",
+ "maxYen": 330,
+ "expectYen": 6,
+ "redo": [],
+ "items": [
+  {
+   "id": "mars-show__sky-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/sky-a.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The Mars drive-in theater show: the night sky over a neon crystal city, looking up a long neon avenue toward the ringed planet (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/sky-a.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "mars-show__drivein",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/drivein.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The Mars drive-in theater: a neon-lit open plaza with glowing floor lines where cars and riders gather to watch a giant floating screen (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/drivein.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "mars-show__sky-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/sky-b.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The same night sky over the neon crystal city, wide. A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/sky-b.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "mars-show__drivein-wide",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/drivein-wide.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The Mars drive-in theater plaza, wide. A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/drivein-wide.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "mars-show__neon-haze",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/neon-haze.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A neon street haze with glowing magenta and violet bokeh lights, for a dreamy transition. A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/neon-haze.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "mars-show__card-drive",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/card-drive.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A title card picture: the drive-in theater with its giant bright screen and light beams over the neon city. A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/card-drive.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "mars-show__card-chase",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/card-chase.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A title card picture: a high-speed neon chase down a glowing city highway with light trails. A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/card-chase.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "mars-show__skyline-far",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/skyline-far.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The far neon crystal city skyline layer. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/skyline-far.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__skyline-mid",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/skyline-mid.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The middle neon crystal city skyline layer with glowing towers. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/skyline-mid.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__tower-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/tower-a.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). One tall dark crystal-and-metal tower of the neon city with glowing magenta and violet lights, a single standing building. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/tower-a.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__tower-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/tower-b.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). One tall dark crystal-and-metal tower of the neon city with glowing magenta and violet lights, a single standing building. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/tower-b.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__tower-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/tower-c.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). One tall dark crystal-and-metal tower of the neon city with glowing magenta and violet lights, a single standing building. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/tower-c.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__tower-d",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/tower-d.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). One tall dark crystal-and-metal tower of the neon city with glowing magenta and violet lights, a single standing building. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/tower-d.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__tower-e",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/tower-e.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). One tall dark crystal-and-metal tower of the neon city with glowing magenta and violet lights, a single standing building. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/tower-e.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__tower-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/tower-f.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). One tall dark crystal-and-metal tower of the neon city with glowing magenta and violet lights, a single standing building. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/tower-f.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__tower-g",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/tower-g.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). One tall dark crystal-and-metal tower of the neon city with glowing magenta and violet lights, a single standing building. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/tower-g.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__tower-h",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/tower-h.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). One tall dark crystal-and-metal tower of the neon city with glowing magenta and violet lights, a single standing building. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/tower-h.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__tower-i",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/tower-i.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). One tall dark crystal-and-metal tower of the neon city with glowing magenta and violet lights, a single standing building. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/tower-i.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__screen-frame",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/screen-frame.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). An ornate neon movie screen frame (the inside of the screen is empty and transparent). It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/screen-frame.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__board-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/board-a.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). An ornate neon billboard frame (the inside of the board is empty and transparent). It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/board-a.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__board-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/board-b.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). An ornate neon billboard frame (the inside of the board is empty and transparent). It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/board-b.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__board-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/board-c.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). An ornate square neon billboard frame (the inside of the board is empty and transparent). It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/board-c.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__sky-screen",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/sky-screen.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A floating neon screen frame in the sky (the inside of the screen is empty and transparent). It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/sky-screen.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__arch-ring",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/arch-ring.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A glowing neon ring gate made of crystal and metal. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/arch-ring.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__arch-holo",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/arch-holo.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A glowing neon arch gate over a road, made of crystal spires and a light bridge. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/arch-holo.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__bridge",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/bridge.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A long neon sky bridge seen from the side. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/bridge.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__ufo-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/ufo-back.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A sleek flying saucer (UFO) seen from behind and slightly above, a ride for one person, glowing neon rim and engines. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/ufo-back.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__deck-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/deck-front.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A long low glass-and-metal railing deck seen from the front with small glowing lamps. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/deck-front.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__disc-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/disc-a.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small round hovering neon energy disc (a floating platform to stand on), seen from slightly above. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/disc-a.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__disc-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/disc-b.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small round hovering neon energy disc (a floating platform to stand on), seen from slightly above. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/disc-b.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__disc-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/disc-c.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small round hovering neon energy disc (a floating platform to stand on), seen from slightly above. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/disc-c.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mars-show__disc-d",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mars-show/disc-d.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small round hovering neon energy disc (a floating platform to stand on), seen from slightly above. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mars-show/disc-d.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mode-logos__logo-mars-drivein",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mode-logos/logo-mars-drivein.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). An ornate empty title plate for the drive-in theater mode: film reels, a star and neon marquee lights around an empty plate (the plate itself is plain, no words). It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mode-logos/logo-mars-drivein.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mode-logos__logo-mars-ufo",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mode-logos/logo-mars-ufo.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). An ornate empty title plate for the UFO ride mode: a flying saucer crest with rings and sparkles around an empty plate (the plate itself is plain, no words). It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/mode-logos/logo-mars-ufo.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mars__sea",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/sea.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The view from high above the Mars sky: a vast night landscape of neon crystal cities and canyons far below, seen from the sky (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/sea.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__me",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/me.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small floating island seen from above at an angle (isometric): a neon crystal city block with a grand movie theater, your own place in the sky. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/me.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mars__anison-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/anison-land.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). Standing in the Mars anime-song district with bright idol stages, a movie theater at its heart, looking up at the buildings and the night sky (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/anison-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__anison-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/anison-shore.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The street leading into the Mars anime-song district with bright idol stages, wet reflective ground, looking up toward its glowing buildings (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/anison-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__anison-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/anison-sky.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small floating island seen from above at an angle (isometric): the Mars anime-song district with bright idol stages with its movie theater. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/anison-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mars__ballad-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/ballad-land.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). Standing in the Mars quiet romantic ballad district with soft lamps, a movie theater at its heart, looking up at the buildings and the night sky (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/ballad-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__ballad-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/ballad-shore.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The street leading into the Mars quiet romantic ballad district with soft lamps, wet reflective ground, looking up toward its glowing buildings (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/ballad-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__ballad-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/ballad-sky.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small floating island seen from above at an angle (isometric): the Mars quiet romantic ballad district with soft lamps with its movie theater. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/ballad-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mars__chill-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/chill-land.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). Standing in the Mars calm chill district with rooftop gardens and soft lights, a movie theater at its heart, looking up at the buildings and the night sky (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/chill-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__chill-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/chill-shore.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The street leading into the Mars calm chill district with rooftop gardens and soft lights, wet reflective ground, looking up toward its glowing buildings (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/chill-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__chill-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/chill-sky.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small floating island seen from above at an angle (isometric): the Mars calm chill district with rooftop gardens and soft lights with its movie theater. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/chill-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mars__citypop-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/citypop-land.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). Standing in the Mars retro city-pop district with pastel neon and palm trees, a movie theater at its heart, looking up at the buildings and the night sky (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/citypop-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__citypop-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/citypop-shore.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The street leading into the Mars retro city-pop district with pastel neon and palm trees, wet reflective ground, looking up toward its glowing buildings (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/citypop-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__citypop-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/citypop-sky.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small floating island seen from above at an angle (isometric): the Mars retro city-pop district with pastel neon and palm trees with its movie theater. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/citypop-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mars__edm-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/edm-land.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). Standing in the Mars electronic dance district with laser lights and big speakers, a movie theater at its heart, looking up at the buildings and the night sky (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/edm-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__edm-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/edm-shore.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The street leading into the Mars electronic dance district with laser lights and big speakers, wet reflective ground, looking up toward its glowing buildings (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/edm-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__edm-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/edm-sky.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small floating island seen from above at an angle (isometric): the Mars electronic dance district with laser lights and big speakers with its movie theater. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/edm-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mars__hiphop-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/hiphop-land.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). Standing in the Mars hip-hop street district with graffiti and boom boxes, a movie theater at its heart, looking up at the buildings and the night sky (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/hiphop-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__hiphop-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/hiphop-shore.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The street leading into the Mars hip-hop street district with graffiti and boom boxes, wet reflective ground, looking up toward its glowing buildings (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/hiphop-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__hiphop-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/hiphop-sky.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small floating island seen from above at an angle (isometric): the Mars hip-hop street district with graffiti and boom boxes with its movie theater. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/hiphop-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mars__jazz-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/jazz-land.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). Standing in the Mars smoky jazz district with a golden old theater, a movie theater at its heart, looking up at the buildings and the night sky (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/jazz-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__jazz-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/jazz-shore.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The street leading into the Mars smoky jazz district with a golden old theater, wet reflective ground, looking up toward its glowing buildings (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/jazz-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__jazz-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/jazz-sky.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small floating island seen from above at an angle (isometric): the Mars smoky jazz district with a golden old theater with its movie theater. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/jazz-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mars__matsuri-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/matsuri-land.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). Standing in the Mars festival district with lanterns and stalls, a movie theater at its heart, looking up at the buildings and the night sky (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/matsuri-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__matsuri-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/matsuri-shore.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The street leading into the Mars festival district with lanterns and stalls, wet reflective ground, looking up toward its glowing buildings (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/matsuri-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__matsuri-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/matsuri-sky.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small floating island seen from above at an angle (isometric): the Mars festival district with lanterns and stalls with its movie theater. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/matsuri-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mars__rain-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/rain-land.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). Standing in the Mars rainy night district with reflections and umbrellas, a movie theater at its heart, looking up at the buildings and the night sky (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/rain-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__rain-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/rain-shore.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The street leading into the Mars rainy night district with reflections and umbrellas, wet reflective ground, looking up toward its glowing buildings (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/rain-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__rain-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/rain-sky.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small floating island seen from above at an angle (isometric): the Mars rainy night district with reflections and umbrellas with its movie theater. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/rain-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mars__rock-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/rock-land.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). Standing in the Mars rock district with a big concert hall and stage lights, a movie theater at its heart, looking up at the buildings and the night sky (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/rock-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__rock-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/rock-shore.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). The street leading into the Mars rock district with a big concert hall and stage lights, wet reflective ground, looking up toward its glowing buildings (portrait). A full painted scene that fills the whole picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/rock-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mars__rock-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mars/rock-sky.webp",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "The first reference picture is the old picture to repaint: keep its content, composition, shapes, proportions and placement closely (same subject, same framing, same silhouette). A small floating island seen from above at an angle (isometric): the Mars rock district with a big concert hall and stage lights with its movie theater. It is a cut-out element on a fully transparent background: only the object itself, nothing behind it, clean edges, no ground, no shadow box, no frame around the picture. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, with richer light and a more mystical atmosphere. Match the palette, light and mood of the third reference picture (Mars: a dark neon night — deep red starry sky with red galaxy clouds, the huge red ringed planet, dark crystal spires, a polished stone plaza reflecting strong magenta and violet neon). Empty: no people, no characters, no creatures, no animals. No text, no letters, no numbers, no logos.",
+   "target": "planets/continents/mars/rock-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  }
+ ]
+}

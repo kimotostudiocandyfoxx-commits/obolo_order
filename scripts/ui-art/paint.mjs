@@ -82,11 +82,17 @@ async function paint(x) {
         includeCost: true,
         // OpenAI's GPT-Image models on Runware (client 2026-12-05 lab, design/gpt-test-art-queue.json) take their
         // pictures under `inputs` — `mask` (white = edit, the same size as the first ref) — and a quality tier
-        ...(String(x.model ?? '').startsWith('openai:')
+        // adStyle: true (the AC level-up test, 2026-12-12) — sent exactly like the ad film's scripts/mv-art/paint.mjs:
+        // references at the top level and no quality tier (Runware's own default)
+        ...(x.adStyle
+          ? refsOf(x).length
+            ? { referenceImages: refsOf(x).map(dataUri) }
+            : {}
+          : String(x.model ?? '').startsWith('openai:')
           ? {
               // a text-only picture sends no referenceImages (an empty list is refused, 2026-12-06)
               inputs: { ...(refsOf(x).length ? { referenceImages: refsOf(x).map(dataUri) } : {}), ...(x.mask ? { maskImage: dataUri(x.mask) } : {}) },
-              settings: { quality: x.quality ?? queue.quality ?? 'medium', ...(x.background ? { background: x.background } : {}) },
+              settings: { ...((x.quality ?? queue.quality) === 'default' ? {} : { quality: x.quality ?? queue.quality ?? 'medium' }), ...(x.background ? { background: x.background } : {}) },
             }
           : refsOf(x).length
             ? { referenceImages: refsOf(x).map(dataUri) }

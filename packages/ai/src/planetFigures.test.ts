@@ -15,7 +15,7 @@ const LAB_ID: Record<PlanetFigureStyle, string> = {
   pluto: 'pluto-book',
   neptune: 'neptune-bubble',
 };
-const fill = (p: string) => p.replace('{pattern}', FIGURE_SLOTS.pattern).replace('{accessory}', FIGURE_SLOTS.accessory).replace('{top}', FIGURE_SLOTS.top);
+const fill = (p: string) => p.replaceAll('{pattern}', FIGURE_SLOTS.pattern).replaceAll('{accessory}', FIGURE_SLOTS.accessory).replaceAll('{top}', FIGURE_SLOTS.top);
 
 describe('client 2026-11-25: the planet figures are the lab prompts (scripts/art-lab/planet_avatar_prompts.json)', () => {
   for (const [style, id] of Object.entries(LAB_ID) as [PlanetFigureStyle, string][]) {
@@ -43,9 +43,9 @@ describe('client 2026-11-25: the planet figures are the lab prompts (scripts/art
     expect(b).toContain('crystal-glass orb');
     expect(b).toContain('NO ring, NO band');
     expect(b).toContain('swirl like a tiny glowing galaxy');
-    expect(PLANET_FIGURE_PROMPT_VERSION.saturnBall).toBe(5);
+    expect(PLANET_FIGURE_PROMPT_VERSION.saturnBall).toBe(6);
     expect(planetFigurePrompt('mercury')).toContain('jellyfish-shaped boat');
-    expect(PLANET_FIGURE_PROMPT_VERSION.mercury).toBe(2);
+    expect(PLANET_FIGURE_PROMPT_VERSION.mercury).toBe(3);
   });
   it('M-R328: the Mars UFO has no light under the saucer (prompt version 2); the touch and the pattern are as before', () => {
     const p = planetFigurePrompt('mars');
@@ -65,5 +65,26 @@ describe('client 2026-11-25: the planet figures are the lab prompts (scripts/art
       expect(planetFigurePrompt(style, 'pure red (#FF0000)', 'red', undefined, true)).toBe(p);
     }
     expect(planetFigurePrompt('saturnBall', 'pure red (#FF0000)', 'red')).toContain('nothing on the character or its vehicle is red');
+  });
+});
+
+import { FIGURE_SLOTS, FIGURE_WORDS_PROMPT, parseFigureWords, planetFigurePrompt as figurePromptOf } from './prompts/planetFigures';
+describe('client 2026-12-12: the member own colour and feature words in the figures (design/style-ac/satmer U2)', () => {
+  it('reads the vision model answer, even wrapped in text, and drops what could break the prompt', () => {
+    expect(FIGURE_WORDS_PROMPT).toContain('JSON');
+    const w = parseFigureWords('Sure: {"pattern": "ivory white and gold, from a white-and-gold robe", "accessory": "none", "top": "long brown hair"} ok');
+    expect(w).toEqual({ pattern: 'ivory white and gold, from a white-and-gold robe', accessory: 'no glasses', top: 'long brown hair' });
+    expect(parseFigureWords('{"pattern": "red {x} \\"y\\"", "top": "black hair"}')?.pattern).toBe('red x y');
+    expect(parseFigureWords('no json here')).toBeNull();
+    expect(parseFigureWords('{"pattern": "none", "top": "x"}')).toBeNull();
+    expect(parseFigureWords(null)).toBeNull();
+  });
+  it('puts the words into every painted figure, the default words without them', () => {
+    const w = { pattern: 'emerald green and copper', accessory: 'round glasses', top: 'short silver hair' };
+    for (const f of ['saturnBall', 'jupiter', 'mercury', 'venus', 'uranus', 'pluto', 'neptune'] as const) {
+      expect(figurePromptOf(f, 'green', 'green', w)).toContain('emerald green and copper');
+      expect(figurePromptOf(f, 'green', 'green')).toContain(FIGURE_SLOTS.pattern);
+    }
+    expect(figurePromptOf('saturnBall', 'green', 'green', w)).toContain('short silver hair');
   });
 });

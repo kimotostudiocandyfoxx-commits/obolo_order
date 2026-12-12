@@ -24,11 +24,24 @@ describe('the stage light on the figures (client 2026-12-12)', () => {
   });
   it('client 2026-12-12: the grade is light — Saturn only a touch, the others about half', () => {
     expect(AC_GRADE_STRENGTH.saturn).toBeLessThan(0.3);
-    for (const [p, k] of Object.entries(AC_GRADE_STRENGTH)) if (p !== 'saturn') expect(k).toBeLessThanOrEqual(0.6);
+    // (Mercury's values are the crisp look itself, applied whole — below)
+    for (const [p, k] of Object.entries(AC_GRADE_STRENGTH)) if (p !== 'saturn' && p !== 'mercury') expect(k).toBeLessThanOrEqual(0.6);
     const g = AC_GRADES.saturn;
     expect(g.tintK).toBeLessThan(0.08);
     expect(Math.abs(1 - g.sat)).toBeLessThan(0.05);
     const full = soften(g, 1);
     expect(full.tintK).toBe(g.tintK);
+  });
+  it('client 2026-12-12: no whitish rim or glow around the Saturn kororins; Mercury crisp and vivid — no haze, no veil, no rim', () => {
+    const sat = gradeFilter(AC_GRADES.saturn, 0);
+    expect(sat).not.toMatch(/drop-shadow/);
+    const mer = AC_GRADES.mercury;
+    expect(gradeFilter(mer, 2)).not.toMatch(/drop-shadow/);
+    expect(mer.sat).toBeGreaterThan(1);
+    expect(mer.con).toBeGreaterThanOrEqual(1);
+    expect(mer.tintK).toBe(0);
+    expect(mer.hazeK).toEqual([0, 0, 0]);
+    // the others keep their light rim
+    expect(gradeFilter(AC_GRADES.jupiter, 0)).toMatch(/drop-shadow/);
   });
 });
