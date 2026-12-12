@@ -35,6 +35,41 @@ BLOCKS = {
                  "(he says a single short word); fast camera whip and shake; dust bursts in the sunbeams. ", 5),
  },
 }
+
+GEAR = ("Mikie keeps her gear exactly: right forearm a gatling gauntlet, left forearm a chrome J-hook, never human hands, right lower leg a silver "
+        "spiral drill, left leg a navy sock and white sneaker; round black sunglasses stay on; her mouth stays closed the whole time. ")
+TALK = lambda who: f"Only {who} talks: {who}'s mouth moves naturally with short speech; every other mouth stays closed. "
+BLOCKS['2'] = {  # late for school -> classroom -> the transfer student arrives (until the OP)
+ 's1-d02-gate': ("Fast tracking shot from behind: the boy sprints through the school gate, his bag swinging, cherry petals whirling in his wake, "
+                 "the camera racing after him. " + SILENT, 5),
+ 's1-d03-shoes': ("In a hurry he yanks his indoor shoes out of the shoe locker and drops his outdoor shoes in, quick hands, slight handheld shake. " + SILENT, 5),
+ 's1-d04-feet': ("Low fast tracking shot chasing his running feet down the glossy corridor, sunlight flashing on the floor, reflections streaking. " + SILENT, 5),
+ 's1-d05-doorhand': ("His hand slams the classroom sliding door open to the right in one quick move; dust sparkles in the light. " + SILENT, 5),
+ 's1-d06-peek': ("He leans in through the door gap, catching his breath, his eyes darting around the room to check for the teacher. " + SILENT, 5),
+ 's1-d08-sit': ("He drops into his seat and slumps back with relief, exhaling; classmates around glance at him. " + TALK('the boy in the centre'), 5),
+ 's1-d09-girl-k': ("The ponytail girl leans over and points at him with a teasing grin; he turns toward her, annoyed. " + TALK('the ponytail girl'), 5),
+ 's1-d13-yui-pov-c': ("Over his shoulder: she rests her cheek on her hand and keeps smirking at him; soft breeze in her hair; slow push-in. " + SILENT, 5),
+ 's1-d11-teacher-in': ("The teacher slides the front door open and walks briskly toward the lectern; the students straighten up in their seats. " + TALK('the teacher'), 5),
+ 's1-d12-teacher': ("The teacher leans on the lectern and talks seriously to the class; slow push-in toward him. " + TALK('the teacher'), 5),
+ 's1-d17-teacher-turn': ("The teacher turns his head toward the class and announces something with a sly grin. " + TALK('the teacher'), 5),
+ 's1-d20-faces': ("The students turn to each other in excitement, whispering and murmuring; the girl in front looks around wide-eyed; quick camera drift. ", 5),
+ 's1-d15-dream': ("Chin on his hand, the boy gazes up dreamily with a hopeful little smile, talking to himself. " + TALK('the boy'), 5),
+ 's1-d16-meh': ("The ponytail girl rolls her eyes and says something dismissive, unimpressed. " + TALK('the ponytail girl'), 5),
+ 's1-d12b-teacher-call': ("The teacher turns toward the door and waves the newcomer in. " + TALK('the teacher'), 5),
+ 'p1-01-door-i': ("The door at the back slides open and a backlit silhouette steps into the classroom; heads turn toward the door one after another; "
+                  "light floods in. " + SILENT, 5),
+ 's1-d19-drill': ("Heavy impact: the silver spiral drill leg slams down onto the wooden floor, the boards crack, splinters and dust burst up into "
+                  "the sunbeams, the camera shakes with the impact. " + SILENT, 5),
+ 's1-d21-doorway': ("She stands in the doorway, then takes one slow, confident step forward; her hair stirs, the metal of her gear gleams; slow low "
+                    "push-in. " + GEAR, 5),
+ 's1-d23-walk': ("She walks across the front of the classroom toward the teacher with steady steps, the drill clunking; the students' heads "
+                 "follow her; the teacher stares. " + GEAR, 5),
+ 's1-d24-calm2': ("The teacher, keeping calm, gestures toward the newcomer. " + TALK('the teacher'), 5),
+ 's1-d25-glasses-b': ("Extreme close-up of the round sunglasses: the reflected classroom shifts slightly as she turns her head a little; very slow "
+                      "push-in; her mouth is not in frame and nothing else moves. ", 5),
+ 's1-d22c-backs': ("Slow push-in between the rows of students seen from behind; at the front she stands still beside the teacher, the light "
+                   "glinting on her gear; the students sit frozen. " + SILENT + GEAR, 5),
+}
 if __name__ == '__main__':
     blk = sys.argv[1]; q = json.load(open(Q)); ids = []
     for c, (pr, sec) in BLOCKS[blk].items():

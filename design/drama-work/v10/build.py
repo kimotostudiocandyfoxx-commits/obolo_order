@@ -213,7 +213,17 @@ def still_clip(im, ov, n, out, shake=False, zoomin=None, fadein=False, fadeout=F
     if fadeout: vf += f",fade=t=out:st={max(0, n / FPS - 1.0)}:d=1.0"
     ff(ins + ['-filter_complex', vf + ',format=yuv420p', '-frames:v', str(n), '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', out])
 VIDD = '/home/user/obolo_order/design/mv-art/video/'; VPOS = {}
-VSTART = {'s0-09-eyes': 2.2}  # where the action starts inside a clip (production video, M-R517)
+VSTART = {'s0-09-eyes': 2.2, 'p1-01-wake': 0.3}
+_MS = {}
+def motion_start(v):
+    # AI clips ease in: the first 0.5-1 s look frozen next to hand-drawn animation. Cut the head: 0.5 s, or 1.0 s when the
+    # first half second moves much less than the second after it (user note, M-R517).
+    if v in _MS: return _MS[v]
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', v, '-t', '2.5', '-vf', 'scale=160:90,format=gray', '-f', 'rawvideo', '-'], capture_output=True).stdout
+    f = np.frombuffer(raw, np.uint8).reshape(-1, 90, 160).astype(np.float32); d = np.abs(np.diff(f, axis=0)).mean(axis=(1, 2)); d = d[d > 0.05]
+    fps = len(d) / 2.5 if len(d) else 24; e, l = d[:int(.5 * fps)].mean(), d[int(1 * fps):int(2 * fps)].mean()
+    st = 1.0 if e < 0.6 * l else 0.5
+    _MS[v] = round(st, 2); return _MS[v]  # where the action starts inside a clip (production video, M-R517)
 def vid_of(img):
     if not isinstance(img, str): return None
     v = VIDD + os.environ.get('VIDPREFIX', 'sd25') + '-' + img + '.mp4'; return v if os.path.exists(v) else None
@@ -228,7 +238,7 @@ def video_clip(v, n, out, start=0.0, fadein=False):
 def beat_clips(s, part, f0, f1, first):
     bt = s['bt']
     vid = vid_of(bt['img']) if not bt.get('seq') else None
-    vstart = VPOS.get(bt['img'], 0.0) if (vid and VPOS.get('_last') == bt['img']) else VSTART.get(bt['img'], 0.0)
+    vstart = VPOS.get(bt['img'], 0.0) if (vid and VPOS.get('_last') == bt['img']) else VSTART.get(bt['img'], motion_start(vid) if vid else 0.0)
     def src(nm):
         if isinstance(nm, tuple): nm = nm[1]
         if isinstance(nm, str) and nm.startswith('PAN:'): nm = nm[4:]

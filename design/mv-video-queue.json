@@ -2327,7 +2327,316 @@
     1080
    ],
    "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d02-gate",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d02-gate.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Fast tracking shot from behind: the boy sprints through the school gate, his bag swinging, cherry petals whirling in his wake, the camera racing after him. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d03-shoes",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d03-shoes.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. In a hurry he yanks his indoor shoes out of the shoe locker and drops his outdoor shoes in, quick hands, slight handheld shake. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d04-feet",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d04-feet.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Low fast tracking shot chasing his running feet down the glossy corridor, sunlight flashing on the floor, reflections streaking. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d05-doorhand",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d05-doorhand.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. His hand slams the classroom sliding door open to the right in one quick move; dust sparkles in the light. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d06-peek",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d06-peek.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. He leans in through the door gap, catching his breath, his eyes darting around the room to check for the teacher. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d08-sit",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d08-sit.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. He drops into his seat and slumps back with relief, exhaling; classmates around glance at him. Only the boy in the centre talks: the boy in the centre's mouth moves naturally with short speech; every other mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d09-girl-k",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d09-girl-k.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. The ponytail girl leans over and points at him with a teasing grin; he turns toward her, annoyed. Only the ponytail girl talks: the ponytail girl's mouth moves naturally with short speech; every other mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d13-yui-pov-c",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d13-yui-pov-c.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Over his shoulder: she rests her cheek on her hand and keeps smirking at him; soft breeze in her hair; slow push-in. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d11-teacher-in",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d11-teacher-in.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. The teacher slides the front door open and walks briskly toward the lectern; the students straighten up in their seats. Only the teacher talks: the teacher's mouth moves naturally with short speech; every other mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d12-teacher",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d12-teacher.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. The teacher leans on the lectern and talks seriously to the class; slow push-in toward him. Only the teacher talks: the teacher's mouth moves naturally with short speech; every other mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d17-teacher-turn",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d17-teacher-turn.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. The teacher turns his head toward the class and announces something with a sly grin. Only the teacher talks: the teacher's mouth moves naturally with short speech; every other mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d20-faces",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d20-faces.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. The students turn to each other in excitement, whispering and murmuring; the girl in front looks around wide-eyed; quick camera drift. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d15-dream",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d15-dream.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Chin on his hand, the boy gazes up dreamily with a hopeful little smile, talking to himself. Only the boy talks: the boy's mouth moves naturally with short speech; every other mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d16-meh",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d16-meh.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. The ponytail girl rolls her eyes and says something dismissive, unimpressed. Only the ponytail girl talks: the ponytail girl's mouth moves naturally with short speech; every other mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d12b-teacher-call",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d12b-teacher-call.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. The teacher turns toward the door and waves the newcomer in. Only the teacher talks: the teacher's mouth moves naturally with short speech; every other mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-p1-01-door-i",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-01-door-i.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. The door at the back slides open and a backlit silhouette steps into the classroom; heads turn toward the door one after another; light floods in. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d19-drill",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d19-drill.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Heavy impact: the silver spiral drill leg slams down onto the wooden floor, the boards crack, splinters and dust burst up into the sunbeams, the camera shakes with the impact. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d21-doorway",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d21-doorway.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. She stands in the doorway, then takes one slow, confident step forward; her hair stirs, the metal of her gear gleams; slow low push-in. Mikie keeps her gear exactly: right forearm a gatling gauntlet, left forearm a chrome J-hook, never human hands, right lower leg a silver spiral drill, left leg a navy sock and white sneaker; round black sunglasses stay on; her mouth stays closed the whole time. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d23-walk",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d23-walk.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. She walks across the front of the classroom toward the teacher with steady steps, the drill clunking; the students' heads follow her; the teacher stares. Mikie keeps her gear exactly: right forearm a gatling gauntlet, left forearm a chrome J-hook, never human hands, right lower leg a silver spiral drill, left leg a navy sock and white sneaker; round black sunglasses stay on; her mouth stays closed the whole time. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d24-calm2",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d24-calm2.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. The teacher, keeping calm, gestures toward the newcomer. Only the teacher talks: the teacher's mouth moves naturally with short speech; every other mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d25-glasses-b",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d25-glasses-b.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Extreme close-up of the round sunglasses: the reflected classroom shifts slightly as she turns her head a little; very slow push-in; her mouth is not in frame and nothing else moves. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "v1-s1-d22c-backs",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d22c-backs.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Slow push-in between the rows of students seen from behind; at the front she stands still beside the teacher, the light glinting on her gear; the students sit frozen. Nobody speaks: every mouth stays closed. Mikie keeps her gear exactly: right forearm a gatling gauntlet, left forearm a chrome J-hook, never human hands, right lower leg a silver spiral drill, left leg a navy sock and white sneaker; round black sunglasses stay on; her mouth stays closed the whole time. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
   }
  ],
- "redo": []
+ "redo": [
+  "v1-s1-d02-gate",
+  "v1-s1-d03-shoes",
+  "v1-s1-d04-feet",
+  "v1-s1-d05-doorhand",
+  "v1-s1-d06-peek",
+  "v1-s1-d08-sit",
+  "v1-s1-d09-girl-k",
+  "v1-s1-d13-yui-pov-c",
+  "v1-s1-d11-teacher-in",
+  "v1-s1-d12-teacher",
+  "v1-s1-d17-teacher-turn",
+  "v1-s1-d20-faces",
+  "v1-s1-d15-dream",
+  "v1-s1-d16-meh",
+  "v1-s1-d12b-teacher-call",
+  "v1-p1-01-door-i",
+  "v1-s1-d19-drill",
+  "v1-s1-d21-doorway",
+  "v1-s1-d23-walk",
+  "v1-s1-d24-calm2",
+  "v1-s1-d25-glasses-b",
+  "v1-s1-d22c-backs"
+ ]
 }
