@@ -89,3 +89,4 @@
 - R85 2026-12-12T05:01Z 51cb1ae5 — AC homes polish (perspective, objects, Saturn K1 kororins + stool, Mercury raft, Neptune underwater, cinemagraph loops), story AC backgrounds with per-speaker angles, AC characters and stills, AC chat/group plates and group layout, remaining UI art
 - R86 2026-12-12T06:12Z 91bef3fc — AC homes fixes (drag, Jupiter wings, crowd motion, clean object cut-outs, own figure), review-round layout fixes, Seedream planet minis with the look's own words (profile look 42.1 mana), Saturn/Mercury touch-ups, chat-style lab
 - R87 2026-12-12T07:49Z fb49e8c9 — Chat styles in production (per-sender アニメ/神々しい/バトル漫画, bought, poses on purchase), AC restyle pass (homes, objects, story plates, cast), shows/rides/sky repainted for 7 planets, AC persona pipeline (off)
+- R88 2026-12-12T08:41Z 904ad441 — Home overlay fix (no old stage under opened views on any planet), silver-white Moon temple and Mercury stages
