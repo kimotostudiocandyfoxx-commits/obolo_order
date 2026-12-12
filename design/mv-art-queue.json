@@ -78634,12 +78634,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: ONLY the walls of the room: (1) the FAR wall straight ahead in the background (now grey lockers and a cork board) becomes a row of TALL BRIGHT WINDOWS with fresh green leaves outside, the golden morning sun pouring in through them toward the camera as backlight; (2) the wall on the frame LEFT (now windows with trees) becomes a plain pale-blue classroom wall with grey lockers and a cork board, no windows; (3) the green chalkboard stays on the frame RIGHT. The three people, their faces, gear, desks and the classmates stay exactly as they are. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/hw-p1-03-teacher-scold",
-    "mikiemv/ac/raw/hw-s1-d17-teacher-turn",
-    "mikiemv/ac/raw/hw-s1-d09-girl-k",
-    "mikiemv/ac/raw/hw-p1-03-three-c"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/hw-p1-03-teacher-scold",
     "mikiemv/ac/raw/hw-s1-d17-teacher-turn",
