@@ -1,0 +1,207 @@
+{
+ "model": "openai:gpt-image@2.5-sunburst",
+ "size": [
+  1024,
+  1536
+ ],
+ "usd": 0.6316,
+ "people": [
+  {
+   "person": "p1-teen-girl",
+   "type": "test-oracle",
+   "stand": {
+    "usd": 0.2711,
+    "ms": 31601,
+    "palm": [
+     0.88,
+     0.24106787109375
+    ],
+    "method": "vision",
+    "aspect": 0.6416
+   },
+   "fly": {
+    "usd": 0.2871,
+    "ms": 33115,
+    "palm": [
+     0.927,
+     0.25230029296875
+    ],
+    "method": "vision",
+    "aspect": 0.7236
+   }
+  },
+  {
+   "person": "p2-teen-boy",
+   "type": "test-street",
+   "stand": {
+    "usd": 0.2625,
+    "ms": 23290,
+    "palm": [
+     0.88,
+     0.2753662109375
+    ],
+    "method": "vision",
+    "aspect": 0.541
+   },
+   "fly": {
+    "usd": 0.0824,
+    "ms": 26058,
+    "palm": [
+     0.894,
+     0.2482197265625
+    ],
+    "method": "vision",
+    "aspect": 0.7246
+   }
+  },
+  {
+   "person": "p3-woman-20s",
+   "type": "test-navigator",
+   "stand": {
+    "usd": 0.274,
+    "ms": 34795,
+    "palm": [
+     0.88,
+     0.21183544921875
+    ],
+    "method": "vision",
+    "aspect": 0.5596
+   },
+   "fly": {
+    "usd": 0.2825,
+    "ms": 25057,
+    "palm": [
+     0.923,
+     0.19352783203125
+    ],
+    "method": "vision",
+    "aspect": 0.7451
+   }
+  },
+  {
+   "person": "p4-man-20s",
+   "type": "test-battlemage",
+   "stand": {
+    "usd": 0.2701,
+    "ms": 31215,
+    "palm": [
+     0.82,
+     0.2739208984375
+    ],
+    "method": "vision",
+    "aspect": 0.6191
+   },
+   "fly": {
+    "usd": 0.289,
+    "ms": 34299,
+    "palm": [
+     0.917,
+     0.25849462890625
+    ],
+    "method": "vision",
+    "aspect": 0.7334
+   }
+  },
+  {
+   "person": "p5-woman-40s",
+   "type": "test-alchemist",
+   "stand": {
+    "usd": 0.272,
+    "ms": 31741,
+    "palm": [
+     0.883,
+     0.2434990234375
+    ],
+    "method": "vision",
+    "aspect": 0.5879
+   },
+   "fly": {
+    "usd": 0.2835,
+    "ms": 27216,
+    "failed": "not a clean cut of one figure"
+   },
+   "fly1": {
+    "usd": 0.0751,
+    "ms": 26897,
+    "failed": "not a clean cut of one figure"
+   }
+  },
+  {
+   "person": "p6-man-50s",
+   "type": "test-archmage",
+   "stand": {
+    "usd": 0.273,
+    "ms": 32005,
+    "palm": [
+     0.887,
+     0.274626953125
+    ],
+    "method": "vision",
+    "aspect": 0.5742
+   },
+   "fly": {
+    "usd": 0.2474,
+    "ms": 25784,
+    "failed": "not a clean cut of one figure"
+   },
+   "fly1": {
+    "usd": 0.1111,
+    "ms": 33047,
+    "palm": [
+     0.915,
+     0.26920068359375
+    ],
+    "method": "vision",
+    "aspect": 0.6885
+   }
+  },
+  {
+   "person": "p7-woman-70s",
+   "type": "test-monk",
+   "stand": {
+    "usd": 0.2635,
+    "ms": 25137,
+    "palm": [
+     0.887,
+     0.28231884765625004
+    ],
+    "method": "vision",
+    "aspect": 0.5537
+   },
+   "fly": {
+    "usd": 0.2564,
+    "ms": 30246,
+    "palm": [
+     0.922,
+     0.2611865234375
+    ],
+    "method": "vision",
+    "aspect": 0.7129
+   }
+  },
+  {
+   "person": "p8-nb-20s",
+   "type": "test-bard",
+   "stand": {
+    "usd": 0.3094,
+    "ms": 40175,
+    "palm": [
+     0.869,
+     0.30280224609374995
+    ],
+    "method": "vision",
+    "aspect": 0.5479
+   },
+   "fly": {
+    "usd": 0.2513,
+    "ms": 30873,
+    "palm": [
+     0.915,
+     0.2824140625
+    ],
+    "method": "vision",
+    "aspect": 0.7344
+   }
+  }
+ ]
+}
