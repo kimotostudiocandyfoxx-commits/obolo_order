@@ -52,7 +52,7 @@ export const PLANET_FIGURE_BACKGROUND: Record<PlanetFigureStyle, 'key' | 'white'
  */
 // client 2026-12-02: Saturn's ball 2 (the character's one or two signature features sticking out of the ball) and the mini
 // with a microphone (design/cast/kororin-lab ball2-*, design/cast/kororin-mini mini-*: the cast's, painted by the lab)
-export const PLANET_FIGURE_PROMPT_VERSION: Partial<Record<PlanetFigureStyle, number>> = { mars: 2, mercury: 2, saturnBall: 4, saturnChibi: 2 };
+export const PLANET_FIGURE_PROMPT_VERSION: Partial<Record<PlanetFigureStyle, number>> = { mars: 2, mercury: 2, saturnBall: 5, saturnChibi: 2 };
 
 /** the lab's default slot words (runware_planet_avatar.py) */
 export const FIGURE_SLOTS = {
@@ -95,17 +95,16 @@ function figurePrompt(style: PlanetFigureStyle, key: string, keyName: string, sl
     case 'saturnChibi':
       return saturnChibiPrompt(key);
     case 'saturnBall':
-      // client 2026-12-12 (the AC Saturn home, K1 — understated, version 4): a clear crystal-glass orb with only a soft
-      // pale wash of the member's main colour and a small face, NO ring, no swirls or decoration — painted after the
-      // master design (apps/api/assets/kororin-k1-master.png, made once on Seedream), on the same cheap model
-      // (design/style-ac/depth)
+      // client 2026-12-12 (version 5): back to the colourful K1 of version 3 — the member's colours clearly visible inside a
+      // clear crystal-glass orb, NO ring (the understated version 4 looked washed out on the Saturn stage). Painted after
+      // the version-3 master (apps/api/assets/kororin-k1-master.png, Seedream) on the same cheap model (design/style-ac/satmer)
       return (
-        "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. " +
-        'One soft window highlight at the upper left and a thin bright rim of light. ' +
-        `The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. ` +
-        `Its one soft colour comes from the character in the FIRST reference picture (${pattern}), and the character is recognisable because ONE small signature feature sticks OUT of the ball: ${top}; ${accessory} on the face. ` +
-        'Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). ' +
-        `Front view, centered, the ball AND its feature fully inside the frame with a margin. ${keyEnd(key, keyName)}`
+        "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. " +
+        'NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. ' +
+        `The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. ` +
+        `Its colours and patterns come from the character in the FIRST reference picture (${pattern}), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: ${top}; ${accessory} on the face. ` +
+        'Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). ' +
+        `Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. ${keyEnd(key, keyName)}`
       );
     case 'jupiter':
       return (

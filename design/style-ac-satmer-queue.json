@@ -1,0 +1,748 @@
+{
+ "note": "依頼主 2026-12-12：土星のコロリンを色のはっきりした K1（v3の文・v3の大元）に戻す（物語のキャラ20人）／土星のバーのスツール・乗り物、水星の海に浮かぶ丸い木の台と椅子／ユーザーのミニの出来の差の試し（木星：Qwen＋本人の色の言葉、Seedream）。",
+ "dir": "../../../design/style-ac/satmer",
+ "png": true,
+ "quality": "medium",
+ "maxYen": 200,
+ "expectYen": 4,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "ball/cast-bossg",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/bossg.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-brother",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/takoyaki-brother.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-croco",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/crocopatra.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-ebi",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ebi.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-freezy",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/freezy.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-gari",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-gari.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-hatg",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/hatg.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-hipokin",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/hipokin.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-ika",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-kaiser",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/kaiser1.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-kani",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-kani.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-kimorin",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/kimorin-1.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-longg",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/longg.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-mikie",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-monban",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/monban.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-onimonk",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/onimonk.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-sapon",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-sapon.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-shari",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-shari.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-sister",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/takoyaki-sister.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-uni",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-uni.webp",
+    "apps/api/assets/kororin-k1-master.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (the character's outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "obj/saturn-stool-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/saturn.webp"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will sit in: match its exact painting style, palette, brushwork, level of detail, lighting and CAMERA (the same low camera height and the same perspective of the floor/sea) so the object looks painted into that scene by the same hand — never copy the scene itself and never draw any person. This is the planet's SEAT for sitting and watching shows — ONE person only. The object: a single, slightly luxurious bar-counter stool like in a stylish modern bar, a little futuristic: a slim polished brass and pearl-white pedestal with a gentle curve, a round footrest ring, a small round seat in soft lilac velvet with a thin rim of gold, a faint glowing pastel record-groove pattern on the seat's side. Elegant and simple, NOT a sofa, NOT bulky. Warm pastel sunset light from the upper left with soft rainbow reflections as in the scene. Seen at the scene's eye level, slightly from the front-left three-quarter, standing upright on the floor plane of the scene (its base sits flat on that floor, in that floor's perspective). Painterly animated feature film look with visible brush strokes, not glossy 3D, not cartoony, not plastic. Single isolated object on a fully transparent background, no scenery, no cast shadow beyond a faint soft contact glow. Empty: no people, no characters, no creatures. No text."
+  },
+  {
+   "id": "obj/saturn-stool-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/saturn.webp"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will sit in: match its exact painting style, palette, brushwork, level of detail, lighting and CAMERA (the same low camera height and the same perspective of the floor/sea) so the object looks painted into that scene by the same hand — never copy the scene itself and never draw any person. This is the planet's SEAT for sitting and watching shows — ONE person only. The object: a single, slightly luxurious bar-counter stool like in a stylish modern bar, a little futuristic: a slim polished brass and pearl-white pedestal with a gentle curve, a round footrest ring, a small round seat in soft lilac velvet with a thin rim of gold, a faint glowing pastel record-groove pattern on the seat's side. Elegant and simple, NOT a sofa, NOT bulky. Warm pastel sunset light from the upper left with soft rainbow reflections as in the scene. Seen at the scene's eye level, slightly from the front-left three-quarter, standing upright on the floor plane of the scene (its base sits flat on that floor, in that floor's perspective). Painterly animated feature film look with visible brush strokes, not glossy 3D, not cartoony, not plastic. Single isolated object on a fully transparent background, no scenery, no cast shadow beyond a faint soft contact glow. Empty: no people, no characters, no creatures. No text."
+  },
+  {
+   "id": "obj/saturn-stool-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/saturn.webp"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will sit in: match its exact painting style, palette, brushwork, level of detail, lighting and CAMERA (the same low camera height and the same perspective of the floor/sea) so the object looks painted into that scene by the same hand — never copy the scene itself and never draw any person. This is the planet's SEAT for sitting and watching shows — ONE person only. The object: a single, slightly luxurious bar-counter stool like in a stylish modern bar, a little futuristic: a slim polished brass and pearl-white pedestal with a gentle curve, a round footrest ring, a small round seat in soft lilac velvet with a thin rim of gold, a faint glowing pastel record-groove pattern on the seat's side. Elegant and simple, NOT a sofa, NOT bulky. Warm pastel sunset light from the upper left with soft rainbow reflections as in the scene. Seen at the scene's eye level, slightly from the front-left three-quarter, standing upright on the floor plane of the scene (its base sits flat on that floor, in that floor's perspective). Painterly animated feature film look with visible brush strokes, not glossy 3D, not cartoony, not plastic. Single isolated object on a fully transparent background, no scenery, no cast shadow beyond a faint soft contact glow. Empty: no people, no characters, no creatures. No text."
+  },
+  {
+   "id": "obj/saturn-ride-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/saturn.webp"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will sit in: match its exact painting style, palette, brushwork, level of detail, lighting and CAMERA (the same low camera height and the same perspective of the floor/sea) so the object looks painted into that scene by the same hand — never copy the scene itself and never draw any person. This is the planet's VEHICLE for travelling and playing. The object: a sleek little one-seat hover racer that belongs to a pastel record-music world — a smooth streamlined body in pearl white and lilac with gold trim, two vinyl-record discs as glowing side fins, a small curved glass windscreen, a soft pastel glow underneath because it hovers. Stylish and new, not a toy, not bulky. Warm pastel sunset light from the upper left with soft rainbow reflections as in the scene. Seen at the scene's eye level in three-quarter view from the front-left, level with the floor plane of the scene, as if hovering a hand's width above it. Painterly animated feature film look with visible brush strokes, not glossy 3D, not cartoony, not plastic. Single isolated object on a fully transparent background, no scenery, no cast shadow beyond a faint soft contact glow. Empty: no people, no characters, no creatures. No text."
+  },
+  {
+   "id": "obj/saturn-ride-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/saturn.webp"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will sit in: match its exact painting style, palette, brushwork, level of detail, lighting and CAMERA (the same low camera height and the same perspective of the floor/sea) so the object looks painted into that scene by the same hand — never copy the scene itself and never draw any person. This is the planet's VEHICLE for travelling and playing. The object: a sleek little one-seat hover racer that belongs to a pastel record-music world — a smooth streamlined body in pearl white and lilac with gold trim, two vinyl-record discs as glowing side fins, a small curved glass windscreen, a soft pastel glow underneath because it hovers. Stylish and new, not a toy, not bulky. Warm pastel sunset light from the upper left with soft rainbow reflections as in the scene. Seen at the scene's eye level in three-quarter view from the front-left, level with the floor plane of the scene, as if hovering a hand's width above it. Painterly animated feature film look with visible brush strokes, not glossy 3D, not cartoony, not plastic. Single isolated object on a fully transparent background, no scenery, no cast shadow beyond a faint soft contact glow. Empty: no people, no characters, no creatures. No text."
+  },
+  {
+   "id": "obj/mercury-chair-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mercury.webp"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will sit in: match its exact painting style, palette, brushwork, level of detail, lighting and CAMERA (the same low camera height and the same perspective of the floor/sea) so the object looks painted into that scene by the same hand — never copy the scene itself and never draw any person. This is the planet's SEAT for sitting and watching: a small round floating wooden platform on the night sea — a little round raft deck of warm old planks with a rope edge and one small glowing lantern — and on it one elegant wooden deck chair with a striped canvas seat (deep blue and cream). The platform floats ON the water: its lower edge sits in the water with gentle ripples and a soft reflection of the lantern. Lit by cool moonlight and green-violet aurora light from above and behind, warm lantern glow on the wood. Drawn at the sea's perspective: a LOW camera just above the water looking slightly across the sea, the platform's round deck seen as a wide flat ellipse (not from above), the chair facing three-quarter toward the viewer's left. Painterly animated feature film look with visible brush strokes, not glossy 3D, not cartoony, not plastic. Single isolated object on a fully transparent background, no scenery, no cast shadow beyond a faint soft contact glow. Empty: no people, no characters, no creatures. No text."
+  },
+  {
+   "id": "obj/mercury-chair-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mercury.webp"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will sit in: match its exact painting style, palette, brushwork, level of detail, lighting and CAMERA (the same low camera height and the same perspective of the floor/sea) so the object looks painted into that scene by the same hand — never copy the scene itself and never draw any person. This is the planet's SEAT for sitting and watching: a small round floating wooden platform on the night sea — a little round raft deck of warm old planks with a rope edge and one small glowing lantern — and on it one elegant wooden deck chair with a striped canvas seat (deep blue and cream). The platform floats ON the water: its lower edge sits in the water with gentle ripples and a soft reflection of the lantern. Lit by cool moonlight and green-violet aurora light from above and behind, warm lantern glow on the wood. Drawn at the sea's perspective: a LOW camera just above the water looking slightly across the sea, the platform's round deck seen as a wide flat ellipse (not from above), the chair facing three-quarter toward the viewer's left. Painterly animated feature film look with visible brush strokes, not glossy 3D, not cartoony, not plastic. Single isolated object on a fully transparent background, no scenery, no cast shadow beyond a faint soft contact glow. Empty: no people, no characters, no creatures. No text."
+  },
+  {
+   "id": "obj/mercury-chair-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "apps/web/public/ac/stage/mercury.webp"
+   ],
+   "prompt": "The first reference picture shows ONLY the painting style (brushwork, canvas texture). The SECOND reference picture is the planet's home scene this object will sit in: match its exact painting style, palette, brushwork, level of detail, lighting and CAMERA (the same low camera height and the same perspective of the floor/sea) so the object looks painted into that scene by the same hand — never copy the scene itself and never draw any person. This is the planet's SEAT for sitting and watching: a small round floating wooden platform on the night sea — a little round raft deck of warm old planks with a rope edge and one small glowing lantern — and on it one elegant wooden deck chair with a striped canvas seat (deep blue and cream). The platform floats ON the water: its lower edge sits in the water with gentle ripples and a soft reflection of the lantern. Lit by cool moonlight and green-violet aurora light from above and behind, warm lantern glow on the wood. Drawn at the sea's perspective: a LOW camera just above the water looking slightly across the sea, the platform's round deck seen as a wide flat ellipse (not from above), the chair facing three-quarter toward the viewer's left. Painterly animated feature film look with visible brush strokes, not glossy 3D, not cartoony, not plastic. Single isolated object on a fully transparent background, no scenery, no cast shadow beyond a faint soft contact glow. Empty: no people, no characters, no creatures. No text."
+  },
+  {
+   "id": "mini/u1-qwen-p1-teen-girl",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: ivory white and gold, taken from her white-and-gold priestess robe and gold staff (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u2-seedream-p1-teen-girl",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: ivory white and gold, taken from her white-and-gold priestess robe and gold staff (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u1-qwen-p2-teen-boy",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: bright red and charcoal, taken from his red hoodie and dark jeans (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u2-seedream-p2-teen-boy",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: bright red and charcoal, taken from his red hoodie and dark jeans (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u1-qwen-p3-woman-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: deep navy and silver with little stars, taken from her navy star-embroidered captain's coat (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u2-seedream-p3-woman-20s",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: deep navy and silver with little stars, taken from her navy star-embroidered captain's coat (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u1-qwen-p4-man-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: dark leather brown and crimson, taken from his leather armour and torn crimson cape (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u2-seedream-p4-man-20s",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: dark leather brown and crimson, taken from his leather armour and torn crimson cape (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u1-qwen-p5-woman-40s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: forest green and warm brown leather, taken from her green alchemist coat and brown belts (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u2-seedream-p5-woman-40s",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: forest green and warm brown leather, taken from her green alchemist coat and brown belts (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u1-qwen-p6-man-50s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: crimson and gold, taken from his red wizard robe with gold embroidery (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u2-seedream-p6-man-50s",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: crimson and gold, taken from his red wizard robe with gold embroidery (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u1-qwen-p7-woman-70s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: warm earthy brown with a rope beige, taken from her brown monk robe and rope belt (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u2-seedream-p7-woman-70s",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: warm earthy brown with a rope beige, taken from her brown monk robe and rope belt (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u1-qwen-p8-nb-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: violet and purple with silver, taken from their purple bard coat (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "mini/u2-seedream-p8-nb-20s",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+    "design/style-ac/mini-users/refs/bstyle-1.jpg",
+    "design/style-ac/mini-users/refs/bstyle-2.jpg"
+   ],
+   "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: violet and purple with silver, taken from their purple bard coat (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it, no shadow. Safe for children. No text, no letters.",
+   "always": false,
+   "cut": true
+  }
+ ]
+}
