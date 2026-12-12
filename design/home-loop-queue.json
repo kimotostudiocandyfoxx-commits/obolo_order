@@ -4,22 +4,63 @@
   {
    "id": "uranus-whole",
    "first": "design/style-ac/motion/in/uranus-stage.jpg",
-   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no cut. Only gentle ambient motion, slow and calm, so the clip loops seamlessly: clouds drift slowly, the big striped balloon and its basket sway and bob very gently, the small distant balloons float, ribbons flutter, waterfalls flow, petals and sparkles drift, warm light shimmers. Keep the painting exactly as it is \u2014 same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves."
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no cut. Only gentle ambient motion, slow and calm, so the clip loops seamlessly: clouds drift slowly, the big striped balloon and its basket sway and bob very gently, the small distant balloons float, ribbons flutter, waterfalls flow, petals and sparkles drift, warm light shimmers. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves."
   },
   {
    "id": "pluto-whole",
    "first": "design/style-ac/motion/in/pluto-stage.jpg",
-   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no cut. Only gentle ambient motion, slow and calm, so the clip loops seamlessly: the aurora ripples softly, stars twinkle, the giant open book floats and its pages lift slightly, the small glowing books flutter by, snow sparkles drift, lantern lights flicker warmly. Keep the painting exactly as it is \u2014 same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves."
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no cut. Only gentle ambient motion, slow and calm, so the clip loops seamlessly: the aurora ripples softly, stars twinkle, the giant open book floats and its pages lift slightly, the small glowing books flutter by, snow sparkles drift, lantern lights flicker warmly. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves."
   },
   {
    "id": "uranus-plate",
    "first": "design/style-ac/motion/uranus-plate.jpg",
-   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no cut. Only gentle ambient motion, slow and calm, so the clip loops seamlessly: clouds drift slowly, the small distant balloons float, waterfalls flow, petals and sparkles drift, warm light shimmers. Keep the painting exactly as it is \u2014 same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves."
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no cut. Only gentle ambient motion, slow and calm, so the clip loops seamlessly: clouds drift slowly, the small distant balloons float, waterfalls flow, petals and sparkles drift, warm light shimmers. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves."
   },
   {
    "id": "pluto-plate",
    "first": "design/style-ac/motion/pluto-plate.jpg",
-   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no cut. Only gentle ambient motion, slow and calm, so the clip loops seamlessly: the aurora ripples softly, stars twinkle, the small glowing books flutter by, snow sparkles drift, lantern lights flicker warmly. Keep the painting exactly as it is \u2014 same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves."
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no cut. Only gentle ambient motion, slow and calm, so the clip loops seamlessly: the aurora ripples softly, stars twinkle, the small glowing books flutter by, snow sparkles drift, lantern lights flicker warmly. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves."
+  },
+  {
+   "id": "uranus-b2",
+   "first": "apps/web/public/ac/stage/uranus.webp",
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no dolly, no cut — the frame stays exactly the same. Only very slow, calm, gentle ambient motion so the clip loops seamlessly; large objects stay where they are and only breathe very slightly. Motion: the light of the day breathes softly: sunbeams shimmer, the far waterfalls flow, petals and tiny sparkles drift slowly on the breeze, the clouds creep very slowly; the big balloon only sways a tiny bit. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves, no people, no characters."
+  },
+  {
+   "id": "pluto-b1",
+   "first": "apps/web/public/ac/stage/pluto.webp",
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no dolly, no cut — the frame stays exactly the same. Only very slow, calm, gentle ambient motion so the clip loops seamlessly; large objects stay where they are and only breathe very slightly. Motion: the aurora ripples softly, stars twinkle, snow sparkles drift down slowly, the lantern windows glow and flicker warmly; the giant open book stays still and closed pages do not turn — only a soft glow breathes over it, and the small books hover very gently. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves, no people, no characters."
+  },
+  {
+   "id": "pluto-b2",
+   "first": "apps/web/public/ac/stage/pluto.webp",
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no dolly, no cut — the frame stays exactly the same. Only very slow, calm, gentle ambient motion so the clip loops seamlessly; large objects stay where they are and only breathe very slightly. Motion: a calm snowy night: slow snowfall, faint mist drifting over the ground, the stars and the glowing letters twinkling softly, warm window light breathing; the giant book floats perfectly calm, its pages never flip. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves, no people, no characters."
+  },
+  {
+   "id": "moon-b1",
+   "first": "apps/web/public/ac/stage/moon.webp",
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no dolly, no cut — the frame stays exactly the same. Only very slow, calm, gentle ambient motion so the clip loops seamlessly; large objects stay where they are and only breathe very slightly. Motion: moonlight shafts shimmer slowly through the crystal pillars, tiny star motes drift upward, the crystals sparkle softly, the Earth in the sky glows gently, the reflective floor shimmers. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves, no people, no characters."
+  },
+  {
+   "id": "moon-b2",
+   "first": "apps/web/public/ac/stage/moon.webp",
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no dolly, no cut — the frame stays exactly the same. Only very slow, calm, gentle ambient motion so the clip loops seamlessly; large objects stay where they are and only breathe very slightly. Motion: a mystical hush: soft silver light pulses very slowly through the crystal hall, faint mist glides across the floor, a few stars twinkle in the arches. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves, no people, no characters."
+  },
+  {
+   "id": "saturn-b1",
+   "first": "apps/web/public/ac/stage/saturn.webp",
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no dolly, no cut — the frame stays exactly the same. Only very slow, calm, gentle ambient motion so the clip loops seamlessly; large objects stay where they are and only breathe very slightly. Motion: the pastel clouds drift slowly, the rainbow rings of Saturn shimmer, the waterfalls flow, soft bubbles and sparkles float up, warm sunlight glints on the glossy record floor; the record does not spin fast — at most it turns very slowly. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves, no people, no characters."
+  },
+  {
+   "id": "saturn-b2",
+   "first": "apps/web/public/ac/stage/saturn.webp",
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no dolly, no cut — the frame stays exactly the same. Only very slow, calm, gentle ambient motion so the clip loops seamlessly; large objects stay where they are and only breathe very slightly. Motion: golden hour calm: light glows and fades softly across the sky, distant floating islands bob very gently, a few sparkles twinkle, the waterfalls flow slowly. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves, no people, no characters."
+  },
+  {
+   "id": "neptune-b1",
+   "first": "apps/web/public/ac/stage/neptune.webp",
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no dolly, no cut — the frame stays exactly the same. Only very slow, calm, gentle ambient motion so the clip loops seamlessly; large objects stay where they are and only breathe very slightly. Motion: underwater calm: light rays from the surface sway slowly, the water surface shimmers, bubbles rise gently, the jellyfish pulse and drift slowly, the coral sways, the giant bubble wobbles softly; the submarine stays in place. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves, no people, no characters."
   }
- ]
+ ],
+ "note": "依頼主 2026-12-12：ホームの動きは B（背景全体のループ動画だけ）。激しい動きは作り直し、ゆっくり静かな動きに。1つの星に2〜3パターン。1本 約176円。1回目は約1,500円まで（8本）。"
 }
