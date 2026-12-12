@@ -1,6 +1,8 @@
-# UI art — 2026-12-12T07:02:13.735Z
+# UI art — 2026-12-12T07:59:20.362Z
 
-openai:gpt-image@2.5-sunburst / 2枚 / 約20円
+openai:gpt-image@2.5-sunburst / 4枚 / 約12円
 
-- ✅ saturn/restyle/p1-teen-girl__ringmage (31.7s, 約9.9円)
-- ✅ saturn/restyle/p4-man-20s__velvet (35.3s, 約9.9円)
+- ✅ saturn/bg-detective (21.2s, 約3.5円)
+- ✅ saturn/bg-musician (18.6s, 約3.5円)
+- ✅ saturn/bg-pilot (16.1s, 約2.6円)
+- ✅ saturn/bg-wanderer (15.8s, 約2.6円)
