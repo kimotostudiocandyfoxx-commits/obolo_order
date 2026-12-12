@@ -70,6 +70,11 @@
    "id": "mars-film-drive",
    "first": "design/style-ac/marsfilm/drive-loop-first.jpg",
    "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no dolly, no cut — the frame stays exactly the same. Only very slow, calm, gentle ambient motion so the clip loops seamlessly; large objects stay where they are and only breathe very slightly. Motion: the green aurora ripples and drifts slowly across the night sky, the stars twinkle, the golden projector light beam shimmers softly with drifting dust in it, the haze and low clouds in the canyon drift slowly, the distant city lights twinkle, the gold lights on the hover seats and the screen frame glow and pulse very gently, reflections shimmer on the polished deck; the dark empty movie screen, the moons, the cliffs and the seats stay still. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves, no people, no characters, nothing on the screen."
+  },
+  {
+   "id": "mars-loop-low",
+   "first": "design/style-ac/marsloop/out/loop-low.jpg",
+   "prompt": "Seamless looping first-person flight: the camera flies FAST and steadily forward straight down the centre of the deep red Mars canyon, gliding low above the golden mist river, the carved cliff-city walls with glowing windows, balconies, hanging gardens and the high bridges rushing past on both sides and overhead, a strong exhilarating sense of speed, smooth constant forward motion with no turning back, the canyon repeating endlessly so the end of the clip flows exactly into its start. Light shafts and drifting mist streaming past. Keep the painterly anime film brushwork, the colours and the golden dusk light of the painting exactly; no people, no characters, no vehicles, no text."
   }
  ],
  "note": "依頼主 2026-12-12：ホームの動きはシネマグラフ（止まった絵の、動くべき所だけ動画）。まずは1つの星に1本だけ。この回：月・土星・海王星・木星・金星（5本・約880円）。水星・火星は合計が約1,500円をこえるので、OK をもらってから。 2026-12-12：水星・火星も OK（各1本）。 2026-12-12：火星の「映画みたい」ためしのドライブインシアター1本（mars-film-drive、約176円）。"
