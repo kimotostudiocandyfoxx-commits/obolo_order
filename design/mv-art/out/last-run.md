@@ -1,8 +1,6 @@
-# UI art — 2026-12-12T03:20:26.292Z
+# UI art — 2026-12-12T03:25:03.311Z
 
-openai:gpt-image@2.5-sunburst / 4枚 / 約71円
+openai:gpt-image@2.5-sunburst / 2枚 / 約26円
 
-- ✅ mikiemv/ac/raw/p2-x-10-01-wide
-- ✅ mikiemv/ac/raw/p2-x-13-03-nolyrics
-- ✅ mikiemv/ac/raw/p2-x-16-02-terms
-- ✅ mikiemv/ac/raw/p2-x-r06-cheeky
+- ✅ mikiemv/ac/raw/p2-x-12-03-host
+- ✅ mikiemv/ac/raw/p2-x-12-04-name
