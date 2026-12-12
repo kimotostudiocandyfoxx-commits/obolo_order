@@ -89,3 +89,10 @@ export const PLACE_BG: Record<string, string> = {
 export const PLACE_ASPECT: Record<string, number> = { moon: 1152 / 2048, moonChat: 1152 / 2048, moonPlaza: 1152 / 2048 };
 /** client 2026-12-09: where the walkable ground is in each place picture (0..1 of its height): the front row's feet go there */
 export const PLACE_FLOOR: Record<string, number> = { moon: 0.865, moonChat: 0.865, moonPlaza: 0.865 };
+/**
+ * client 2026-12-12: the same place painted wide, for a screen wider than tall (iPad sideways) — the tall picture cut to
+ * a wide screen showed only floor; the wide one keeps the sky (design/style-ac/chatac/plaza-wide-*)
+ */
+export const PLACE_WIDE: Record<string, { src: string; aspect: number; floor: number }> = {
+  moonPlaza: { src: '/talk/bg-moon-plaza-wide.webp', aspect: 1536 / 1024, floor: 0.86 },
+};

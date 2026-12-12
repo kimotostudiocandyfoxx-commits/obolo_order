@@ -57,7 +57,7 @@ import { moodShape } from '@/lib/talk/mangaType';
 import { moodOf, strongOf } from '@/lib/talk/chatFx';
 import { GroupSheet, type GroupFriend } from './GroupSheets';
 import { usePersonaColor } from '@/lib/talk/personaColor';
-import { characterLook, colorOf, DACHI_COLOR, PLACE_ASPECT, PLACE_BG, PLACE_FLOOR, SELF_COLOR, selfLook, selfTone, toneOf } from '@/lib/talk/looks';
+import { characterLook, colorOf, DACHI_COLOR, PLACE_ASPECT, PLACE_BG, PLACE_FLOOR, PLACE_WIDE, SELF_COLOR, selfLook, selfTone, toneOf } from '@/lib/talk/looks';
 import { dachiLookOr } from '@/lib/talk/silhouette';
 import { greetPeople, lastOpened, markOpened, shouldGreet } from '@/lib/talk/greet';
 
@@ -813,6 +813,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         framing={day ? undefined : 'ots'}
         otsAt={0.46}
         placeAspect={stagePlace ? PLACE_ASPECT[stagePlace] : undefined}
+        placeWide={stagePlace ? PLACE_WIDE[stagePlace] : undefined}
         placeFloor={stagePlace ? PLACE_FLOOR[stagePlace] : undefined}
         // client 2026-12-10: the Moon alive — twinkling stars, a rare shooting star, the gold circle breathing (still for 演出ひかえめ)
         placeFx={stagePlace === 'moonChat' || stagePlace === 'moonPlaza' ? (m) => <MoonSkyFx at={m.at} scale={m.scale} kind={stagePlace} still={reduced || chatFx.settings.show === 'calm'} /> : undefined}
