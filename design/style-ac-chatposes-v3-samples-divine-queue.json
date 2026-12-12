@@ -1,0 +1,373 @@
+{
+ "note": "依頼主 2026-12-13：チャットの演出の試し（購入前のプレビュー）の8人（架空）・神々しいを新しいポーズの決まり（手に何も持たない・持ち物は身につけるか浮かせる・手はシンプル・カメラは膝より下に行かない／服の下を映さない）で描きなおす。",
+ "dir": "../../../design/style-ac/chatposes-v3",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "maxYen": 110,
+ "expectYen": 4,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "p1-divine-l1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p1-teen-girl__oracle.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one open hand raised beside the face (fingers together, not covering the eyes), the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p1-divine-l2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p1-teen-girl__oracle.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, clothes and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p1-divine-l3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p1-teen-girl__oracle.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm (five clean fingers, nothing in it) thrust toward the lens, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p2-divine-l1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p2-teen-boy__street.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one open hand raised beside the face (fingers together, not covering the eyes), the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p2-divine-l2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p2-teen-boy__street.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, clothes and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p2-divine-l3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p2-teen-boy__street.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm (five clean fingers, nothing in it) thrust toward the lens, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p3-divine-l1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p3-woman-20s__navigator.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one open hand raised beside the face (fingers together, not covering the eyes), the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p3-divine-l2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p3-woman-20s__navigator.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, clothes and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p3-divine-l3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p3-woman-20s__navigator.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm (five clean fingers, nothing in it) thrust toward the lens, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p4-divine-l1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p4-man-20s__battlemage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one open hand raised beside the face (fingers together, not covering the eyes), the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p4-divine-l2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p4-man-20s__battlemage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, clothes and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p4-divine-l3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p4-man-20s__battlemage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm (five clean fingers, nothing in it) thrust toward the lens, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p5-divine-l1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p5-woman-40s__alchemist.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one open hand raised beside the face (fingers together, not covering the eyes), the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p5-divine-l2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p5-woman-40s__alchemist.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, clothes and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p5-divine-l3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p5-woman-40s__alchemist.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm (five clean fingers, nothing in it) thrust toward the lens, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p6-divine-l1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p6-man-50s__archmage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one open hand raised beside the face (fingers together, not covering the eyes), the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p6-divine-l2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p6-man-50s__archmage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, clothes and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p6-divine-l3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p6-man-50s__archmage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm (five clean fingers, nothing in it) thrust toward the lens, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p7-divine-l1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p7-woman-70s__monk.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one open hand raised beside the face (fingers together, not covering the eyes), the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p7-divine-l2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p7-woman-70s__monk.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, clothes and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p7-divine-l3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p7-woman-70s__monk.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm (five clean fingers, nothing in it) thrust toward the lens, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p8-divine-l1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p8-nb-20s__bard.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one open hand raised beside the face (fingers together, not covering the eyes), the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p8-divine-l2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p8-nb-20s__bard.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, clothes and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "p8-divine-l3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p8-nb-20s__bard.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit and colours so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm (five clean fingers, nothing in it) thrust toward the lens, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. BOTH HANDS ARE EMPTY: the character holds nothing at all (no weapon, no microphone, no wand, no staff, no phone, no cup, no item of any kind). If the reference shows a signature item, it may be worn (hanging on the belt, strapped on the back) or float in the air near them, but never in a hand. Hands are simple and anatomically clean: five fingers each, natural proportions, clear open or relaxed shapes, no tangled or overlapping fingers. Slightly low heroic camera at knee height looking a little up, mild wide-angle lens, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Dignified, modest framing: the camera is never below knee height and never looks up under a skirt, dress or coat; hems hang closed and nothing under the clothing is visible. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  }
+ ]
+}
