@@ -1,0 +1,25 @@
+{
+ "model": "bytedance:seedance@2.5",
+ "items": [
+  {
+   "id": "uranus-whole",
+   "first": "design/style-ac/motion/in/uranus-stage.jpg",
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no cut. Only gentle ambient motion, slow and calm, so the clip loops seamlessly: clouds drift slowly, the big striped balloon and its basket sway and bob very gently, the small distant balloons float, ribbons flutter, waterfalls flow, petals and sparkles drift, warm light shimmers. Keep the painting exactly as it is \u2014 same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves."
+  },
+  {
+   "id": "pluto-whole",
+   "first": "design/style-ac/motion/in/pluto-stage.jpg",
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no cut. Only gentle ambient motion, slow and calm, so the clip loops seamlessly: the aurora ripples softly, stars twinkle, the giant open book floats and its pages lift slightly, the small glowing books flutter by, snow sparkles drift, lantern lights flicker warmly. Keep the painting exactly as it is \u2014 same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves."
+  },
+  {
+   "id": "uranus-plate",
+   "first": "design/style-ac/motion/uranus-plate.jpg",
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no cut. Only gentle ambient motion, slow and calm, so the clip loops seamlessly: clouds drift slowly, the small distant balloons float, waterfalls flow, petals and sparkles drift, warm light shimmers. Keep the painting exactly as it is \u2014 same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves."
+  },
+  {
+   "id": "pluto-plate",
+   "first": "design/style-ac/motion/pluto-plate.jpg",
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no cut. Only gentle ambient motion, slow and calm, so the clip loops seamlessly: the aurora ripples softly, stars twinkle, the small glowing books flutter by, snow sparkles drift, lantern lights flicker warmly. Keep the painting exactly as it is \u2014 same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves."
+  }
+ ]
+}
