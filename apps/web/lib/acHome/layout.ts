@@ -114,7 +114,13 @@ export function acPlan(stage: AcStage, W: number, H: number, n: number, opts: { 
   const form = portraitAt ? { l: fx0 / W, r: fx1 / W, t: fy0 / H, b: fy1 / H } : { l: WIDE_FORM_BOX.x, r: WIDE_FORM_BOX.x + WIDE_FORM_BOX.w, t: WIDE_FORM_BOX.y, b: WIDE_FORM_BOX.y + WIDE_FORM_BOX.h };
   /** sideways only: a spot whose middle would sit in the portrait form */
   const inForm = (cx: number, cy: number) => cx > form.l - 0.04 && cx < form.r + 0.04 && cy > form.t - 0.04 && cy < form.b + 0.04;
-  const free = <T extends { cx: number; cy: number }>(xs: readonly T[]) => xs.find((x) => !inForm(x.cx, x.cy)) ?? xs[0];
+  // a thing's spot clear of the portrait form with all of it (its middle and its four sides), not only its middle
+  const clearOf = (x: { cx: number; cy: number; h?: number }) => {
+    const hh = (x.h ?? 0) / 2;
+    const hw = hh * (H / W);
+    return [[0, 0], [-hw, 0], [hw, 0], [0, -hh], [0, hh]].every(([dx, dy]) => !inForm(x.cx + dx, x.cy + dy));
+  };
+  const free = <T extends { cx: number; cy: number; h?: number }>(xs: readonly T[]) => xs.find(clearOf) ?? xs.find((x) => !inForm(x.cx, x.cy)) ?? xs[0];
   type Stand = { cx: number; feet: number; h: number; z: number };
   type Fly = { cx: number; cy: number; h: number; z: number };
   let floor: Stand[];
@@ -217,6 +223,7 @@ function crowdSpots(stage: AcStage, wide: boolean): Spot[] {
       ...sky(WIDE_FLY_MORE, 0.14, 2),
       ...row(2, [0.45, 0.58, 0.72, 0.3, 0.86, 0.16], 0.73, 0.13),
     ];
+  if (stage.crowd) return [...stage.crowd.flatMap((r) => row(r.tier, [...r.xs], r.feet, r.h)), ...sky(stage.fly, 0.12)];
   return [
     ...row(0, [0.14, 0.86], 0.985, 0.19),
     ...sky(stage.fly, 0.12),

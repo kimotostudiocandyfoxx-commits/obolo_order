@@ -552,3 +552,12 @@
 | 2026-12-11T23:12 | neptune-seat-b | 約3.9円 |
 | 2026-12-11T23:12 | neptune-ride-a | 約3.9円 |
 | 2026-12-11T23:12 | neptune-mine-a | 約3.9円 |
+| 2026-12-11T23:39 | mars-neon-a | 約4.5円 |
+| 2026-12-11T23:39 | mercury-pier-a | 約4.5円 |
+| 2026-12-11T23:39 | mercury-pier-b | 約4.5円 |
+| 2026-12-11T23:39 | mars-neon-b | 約4.5円 |
+| 2026-12-11T23:59 | kimorin-xs-talk | 約11.3円 |
+| 2026-12-11T23:59 | kimorin-xs-talk-o | 約7.9円 |
+| 2026-12-11T23:59 | kimorin-xs-talk-notail | 約7.9円 |
+| 2026-12-12T00:05 | kimorin-xs-talk-notail.sd | 約14.4円 |
+| 2026-12-12T00:05 | kimorin-xs-talk-o.sd | 約14.4円 |
