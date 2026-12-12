@@ -120,6 +120,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   // the crystal temple (client 2026-12-11: B) — design/style-ac/homes/stage/moon-a.jpg
   moon: {
     src: '/ac/stage/moon.webp', ...P, focus: [0, 0.4], focusWide: [0.3, 0.17], live: true,
+    // client 2026-12-12 (a cinemagraph): the moonlight shafts, the sky with the Earth and the mirror floor shimmer; the crystal pillars stay
+    motion: { loops: [{ mp4: '/ac/motion/moon-1.mp4', webm: '/ac/motion/moon-1.webm', mask: '/ac/motion/moon-1-mask.png' }] },
     // client 2026-12-12: the glass sits in the lancet window painted on the left wall (its light falls down to the right)
     portrait: { form: 'stained', box: { x: 0.0801, y: 0.1276, w: 0.1465, h: 0.2318 }, quad: [[0.1592, 0.1276], [0.2266, 0.1393], [0.1641, 0.3594], [0.0801, 0.3216]] },
     item: { glyph: 'crystal', glow: '#b9c8ff' }, rim: '#c8d7ff',
@@ -128,6 +130,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   saturn: {
     src: '/ac/stage/saturn.webp', ...P, figures: 'kororin', focus: [1, 0.4], focusWide: [0.8, 0.15], live: true,
+    // client 2026-12-12 (a cinemagraph): the pastel sky and the rings drift; the record floor, the arm and the palace stay
+    motion: { loops: [{ mp4: '/ac/motion/saturn-1.mp4', webm: '/ac/motion/saturn-1.webm', mask: '/ac/motion/saturn-1-mask.png' }] },
     portraitOff: true, portrait: { form: 'label', c: [0.84, 0.173], r: 0.062 },
     item: { glyph: 'ring', glow: '#ffc9ea' }, rim: '#ffd7eb',
     floor: T({ cx: 0.756, feet: 1.089, h: 0.568 }, { cx: 0.36, feet: 0.69, h: 0.195 }, { cx: 0.62, feet: 0.575, h: 0.101 }),
@@ -137,6 +141,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   jupiter: {
     src: '/ac/stage/jupiter.webp', ...P, figures: 'mini', floaters: true, focus: [0.5, 0.4], focusWide: [0.5, 0.12], live: true,
+    // client 2026-12-12 (a cinemagraph): the sky and Jupiter, the far falls move; the great tree and its door stay
+    motion: { loops: [{ mp4: '/ac/motion/jupiter-1.mp4', webm: '/ac/motion/jupiter-1.webm', mask: '/ac/motion/jupiter-1-mask.png' }] },
     portraitOff: true, portrait: { form: 'constellation', box: { x: 0.44, y: 0.112, w: 0.18, h: 0.178 } },
     item: { glyph: 'leaf', glow: '#ffd889' }, rim: '#ffd696',
     floor: T({ cx: 0.769, feet: 1.101, h: 0.58 }, { cx: 0.33, feet: 0.86, h: 0.195 }, { cx: 0.62, feet: 0.74, h: 0.095 }),
@@ -174,6 +180,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   venus: {
     src: '/ac/stage/venus.webp', ...P, figures: 'mini', floaters: true, focus: [0.6, 0.4], focusWide: [0.5, 0.13], live: true,
+    // client 2026-12-12 (a cinemagraph): the sunset sky and the sea of clouds drift; the palace stays
+    motion: { loops: [{ mp4: '/ac/motion/venus-1.mp4', webm: '/ac/motion/venus-1.webm', mask: '/ac/motion/venus-1-mask.png' }] },
     portraitOff: true, portrait: { form: 'light', box: { x: 0.31, y: 0.118, w: 0.2, h: 0.33 } },
     item: { glyph: 'spark', glow: '#ffd39a' }, rim: '#ffdca0',
     floor: T({ cx: 0.244, feet: 1.101, h: 0.568 }, { cx: 0.76, feet: 0.83, h: 0.178 }, { cx: 0.56, feet: 0.79, h: 0.08 }),
@@ -206,6 +214,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   // spot (the floating submarine sits right over it — never two); your place pulses on the painted arcade hut
   neptune: {
     src: '/ac/stage/neptune.webp', ...P, figures: 'mini', floaters: true, focus: [0.5, 0.4], focusWide: [0.5, 0.2], live: true,
+    // client 2026-12-12 (a cinemagraph): the light rays, the water and the bubbles sway, the seabed shimmers; the castle, the arcade hut and the submarine stay
+    motion: { loops: [{ mp4: '/ac/motion/neptune-1.mp4', webm: '/ac/motion/neptune-1.webm', mask: '/ac/motion/neptune-1-mask.png' }] },
     portraitOff: true, portrait: { form: 'bubble', c: [0.47, 0.17], r: 0.15 },
     item: { glyph: 'drop', glow: '#8fe6ff' }, rim: '#a8e8ff',
     floor: T({ cx: 0.244, feet: 1.095, h: 0.568 }, { cx: 0.78, feet: 0.86, h: 0.178 }, { cx: 0.36, feet: 0.8, h: 0.089 }),
