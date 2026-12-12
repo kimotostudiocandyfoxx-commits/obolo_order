@@ -289,7 +289,8 @@ export const acMiniFilter = (mode: AcStage['figures'], rim: string, haze: number
 export const acCrowdFilter = (stage: AcStage, depth: number) => {
   const g = stage.grade;
   if (!g) return acMiniFilter(stage.figures, stage.rim, [1, 0.94, 0.86][depth] ?? 0.86);
-  if (stage.figures === 'dedicated') return `${gradeFilter({ ...g, sat: 1, con: 1 }, depth, false, 1.2)}`;
+  if (stage.figures === 'dedicated')
+    return `${gradeFilter({ ...g, sat: 1, con: 1 }, depth, false, 1.2)}${stage.hover ? ` drop-shadow(0 0 7px ${stage.hover.neon}55)` : ''}`;
   return gradeFilter(g, depth, false, 1.2);
 };
 
@@ -329,6 +330,7 @@ function AcCrowdFigure({
       {slot.role === 'stand' && (
         <i className="pointer-events-none absolute block rounded-[50%]" style={{ left: left + w * 0.2, top: top + h - h * 0.05, width: w * 0.6, height: Math.max(4, h * 0.07), background: stage.grade?.contact ?? 'rgba(5,8,24,.45)', filter: 'blur(5px)', zIndex: slot.z - 1 }} />
       )}
+      {stage.hover && <AcHover hover={stage.hover} left={left} top={top} w={w} h={h} z={slot.z} H={H} fly={slot.role === 'fly'} delay={-(slot.cx * 7 + slot.tier) % 5} move={float ? 'ac-float' : 'ac-bob'} duration={float ? `${7 + slot.tier * 1.5}s` : `${3 + slot.tier * 0.6}s`} />}
       <div
         className={`pointer-events-none absolute ${float ? 'ac-float' : 'ac-bob'}`}
         style={{ left, top, width: w, height: h, zIndex: slot.z, animationDelay: `${-(slot.cx * 7 + slot.tier) % 5}s`, animationDuration: float ? `${7 + slot.tier * 1.5}s` : `${3 + slot.tier * 0.6}s` } as CSSProperties}
@@ -386,6 +388,69 @@ function AcCrowdFigure({
   );
 }
 
+/**
+ * Client 2026-12-12 (Mars: keep the full-size riders, blend them as if on a UFO): under the rider's own disc a glowing
+ * energy saucer in the neon palette (pulsing softly), a faint tractor-beam cone below it, shimmer rings, and the glow's
+ * reflection on the wet floor. Behind the figure; static gradients (only opacity / transform animate); reduced motion:
+ * still.
+ */
+function AcHover({ hover, left, top, w, h, z, H, fly, delay, move, duration }: { hover: NonNullable<AcStage['hover']>; left: number; top: number; w: number; h: number; z: number; H: number; fly: boolean; delay: number; move: string; duration: string }) {
+  const cx = left + w / 2;
+  const discY = top + h * 0.95;
+  const sw = w * 1.05;
+  // a floater's beam reaches down toward the floor; a standing one's light pools right under it
+  const beamH = fly ? Math.min(h * 0.9, H - discY - 8) : h * 0.12;
+  const reflY = discY + beamH;
+  return (
+    <>
+      {beamH > 6 && (
+        <i
+          aria-hidden
+          className="ac-beam pointer-events-none absolute block"
+          style={{
+            left: cx - sw * 0.32,
+            top: discY,
+            width: sw * 0.64,
+            height: beamH,
+            background: `linear-gradient(to bottom, ${hover.beam}66, ${hover.beam}18 70%, transparent)`,
+            clipPath: 'polygon(30% 0, 70% 0, 100% 100%, 0 100%)',
+            filter: 'blur(3px)',
+            zIndex: z - 2,
+            animationDelay: `${delay}s`,
+          }}
+        />
+      )}
+      <i
+        aria-hidden
+        className="pointer-events-none absolute block rounded-[50%]"
+        style={{ left: cx - sw * 0.6, top: reflY - h * 0.03, width: sw * 1.2, height: Math.max(6, h * 0.07), background: `radial-gradient(closest-side, ${hover.neon}66, ${hover.neon}22 60%, transparent)`, filter: 'blur(6px)', zIndex: z - 3 }}
+      />
+      {/* the saucer rides with the figure (the same float) */}
+      <div className={`pointer-events-none absolute ${move}`} style={{ left, top, width: w, height: h, zIndex: z - 1, animationDelay: `${delay}s`, animationDuration: duration }}>
+        <i
+          aria-hidden
+          className="ac-saucer pointer-events-none absolute block rounded-[50%]"
+          style={{
+            left: w / 2 - sw / 2,
+            top: h * 0.95 - h * 0.045,
+            width: sw,
+            height: Math.max(8, h * 0.09),
+            background: `radial-gradient(closest-side, ${hover.core}cc, ${hover.neon}99 45%, ${hover.neon}33 75%, transparent)`,
+            boxShadow: `0 0 ${Math.round(w * 0.18)}px ${hover.neon}66`,
+            mixBlendMode: 'screen',
+            animationDelay: `${delay}s`,
+          }}
+        />
+        <i
+          aria-hidden
+          className="ac-ripple pointer-events-none absolute block rounded-[50%] border"
+          style={{ left: w / 2 - sw * 0.45, top: h * 0.95 - h * 0.02, width: sw * 0.9, height: Math.max(6, h * 0.05), borderColor: `${hover.core}88`, animationDelay: `${delay}s` }}
+        />
+      </div>
+    </>
+  );
+}
+
 const AC_CSS = `
 @keyframes ac-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
 @keyframes ac-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
@@ -411,5 +476,11 @@ const AC_CSS = `
 .ac-aura{animation:ac-aura 6s ease-in-out infinite}
 .ac-mote{animation:ac-mote 6s ease-out infinite;opacity:0}
 .ac-rune{animation:ac-rune 9s linear infinite}
-@media (prefers-reduced-motion: reduce){.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune{animation:none}.ac-rise,.ac-mote{animation:none;opacity:0}}
+@keyframes ac-saucer{0%,100%{opacity:.8;transform:scaleX(1)}50%{opacity:1;transform:scaleX(1.06)}}
+@keyframes ac-beam{0%,100%{opacity:.55}50%{opacity:.9}}
+@keyframes ac-ripple{0%{opacity:.7;transform:scale(.7)}100%{opacity:0;transform:scale(1.25)}}
+.ac-saucer{animation:ac-saucer 3.4s ease-in-out infinite}
+.ac-beam{animation:ac-beam 4.2s ease-in-out infinite}
+.ac-ripple{animation:ac-ripple 3s ease-out infinite;opacity:0}
+@media (prefers-reduced-motion: reduce){.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune,.ac-saucer,.ac-beam{animation:none}.ac-rise,.ac-mote,.ac-ripple{animation:none;opacity:0}}
 `;

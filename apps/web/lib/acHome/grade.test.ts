@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AC_GRADES, gradeFilter, mirrorAngle, rimOffset } from './grade';
+import { AC_GRADES, AC_GRADE_STRENGTH, gradeFilter, mirrorAngle, rimOffset, soften } from './grade';
 import { AC_STAGES } from './stages';
 
 describe('the stage light on the figures (client 2026-12-12)', () => {
@@ -21,5 +21,14 @@ describe('the stage light on the figures (client 2026-12-12)', () => {
   it('the far rows are dimmer', () => {
     const b = (s: string) => Number(/brightness\(([\d.]+)\)/.exec(s)![1]);
     expect(b(gradeFilter(AC_GRADES.saturn, 2))).toBeLessThan(b(gradeFilter(AC_GRADES.saturn, 0)));
+  });
+  it('client 2026-12-12: the grade is light — Saturn only a touch, the others about half', () => {
+    expect(AC_GRADE_STRENGTH.saturn).toBeLessThan(0.3);
+    for (const [p, k] of Object.entries(AC_GRADE_STRENGTH)) if (p !== 'saturn') expect(k).toBeLessThanOrEqual(0.6);
+    const g = AC_GRADES.saturn;
+    expect(g.tintK).toBeLessThan(0.08);
+    expect(Math.abs(1 - g.sat)).toBeLessThan(0.05);
+    const full = soften(g, 1);
+    expect(full.tintK).toBe(g.tintK);
   });
 });

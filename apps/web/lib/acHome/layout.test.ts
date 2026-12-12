@@ -209,7 +209,9 @@ describe('the seat and the vehicle sit at about the same spots on every planet (
       expect(Math.abs(seat.cx - AC_SEAT_AT.cx), place).toBeLessThan(0.15);
       expect(Math.abs(seat.cy - AC_SEAT_AT.cy), place).toBeLessThan(0.06);
       expect(ride.cx, place).toBeLessThan(0.45);
-      expect(Math.abs(ride.cy - AC_RIDE_AT.cy), place).toBeLessThan(0.15);
+      // Neptune (client 2026-12-12, B): the painting has its submarine higher in the sky on the left — the floating
+      // vehicle sits right over it (never two submarines), still the same side of the sky
+      expect(Math.abs(ride.cy - AC_RIDE_AT.cy), place).toBeLessThan(place === 'neptune' ? 0.2 : 0.15);
       // no member stands on them
       for (const sl of plan.slots) {
         if (sl.role === 'portrait') continue;

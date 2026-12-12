@@ -28,6 +28,8 @@ export type AcGrade = {
   hazeK: readonly [number, number, number];
   /** the contact shadow under the feet */
   contact: string;
+  /** client 2026-12-12 (色合わせはやりすぎ — 少しするぐらいで): how much of the grade is applied, 0..1 (AC_GRADE_STRENGTH) */
+  k?: number;
 };
 
 /**
@@ -36,7 +38,7 @@ export type AcGrade = {
  */
 export type AcAura = { glow: string; pool: string; ring: string; mote: string };
 
-export const AC_GRADES = {
+const AC_GRADES_FULL = {
   // the crystal temple: cool silver-violet, the light pouring from the upper left and the far doorway
   moon: { from: 140, light: '#e4eaff', lightK: 0.26, shade: '#2c2f78', shadeK: 0.3, tint: '#9aa6ff', tintK: 0.16, sat: 0.9, con: 0.95, bri: 0.98, haze: '#c9d2ff', hazeK: [0, 0.1, 0.2], contact: 'rgba(18,22,70,.55)' },
   // warm sun from above-left over pastel clouds; the floor is a dark glossy record
@@ -53,9 +55,38 @@ export const AC_GRADES = {
   uranus: { from: 135, light: '#fff3da', lightK: 0.26, shade: '#3f5464', shadeK: 0.22, tint: '#d6f2ea', tintK: 0.14, sat: 0.9, con: 0.92, bri: 1, haze: '#e4f2ef', hazeK: [0, 0.14, 0.28], contact: 'rgba(30,40,50,.4)' },
   // snowy night: cool blue moonlight from above, warm windows behind
   pluto: { from: 180, light: '#d3e2ff', lightK: 0.28, shade: '#17204c', shadeK: 0.3, tint: '#9fb4ff', tintK: 0.2, sat: 0.86, con: 0.92, bri: 0.94, haze: '#aab8e6', hazeK: [0, 0.16, 0.32], contact: 'rgba(10,14,40,.55)' },
-  // stormy night sea: electric cyan and violet from above
-  neptune: { from: 180, light: '#9ee9ff', lightK: 0.28, shade: '#170f4a', shadeK: 0.3, tint: '#8a7cff', tintK: 0.18, sat: 0.86, con: 0.92, bri: 0.94, haze: '#8fb0e6', hazeK: [0, 0.16, 0.32], contact: 'rgba(8,8,40,.55)' },
+  // underwater (client 2026-12-12: B): sunlit water from above, light rays, blue-violet depths
+  neptune: { from: 180, light: '#c8f4ff', lightK: 0.28, shade: '#1a2a6e', shadeK: 0.28, tint: '#7fb4ff', tintK: 0.18, sat: 0.88, con: 0.94, bri: 0.98, haze: '#9cc8f0', hazeK: [0, 0.16, 0.3], contact: 'rgba(10,20,60,.45)' },
 } as const satisfies Record<string, AcGrade>;
+
+/**
+ * Client 2026-12-12 (色合わせはちょっとやりすぎ — 少しするぐらいで。土星のコロリンはほんのちょっとだけ、はっきり): the share of each
+ * planet's grade that is applied. Saturn's kororins stay crisp and clear (only a touch); the other planets about half of
+ * the first pass.
+ */
+export const AC_GRADE_STRENGTH: Record<keyof typeof AC_GRADES_FULL, number> = {
+  moon: 0.55, saturn: 0.22, jupiter: 0.5, mercury: 0.5, mars: 0.5, venus: 0.5, uranus: 0.5, pluto: 0.5, neptune: 0.5,
+};
+
+/** a grade at strength k: every overlay's share and every colour shift scaled toward none */
+export function soften(g: AcGrade, k: number): AcGrade {
+  const toward1 = (v: number) => 1 + (v - 1) * k;
+  return {
+    ...g,
+    lightK: g.lightK * k,
+    shadeK: g.shadeK * k,
+    tintK: g.tintK * k,
+    sat: toward1(g.sat),
+    con: toward1(g.con),
+    bri: toward1(g.bri),
+    hazeK: [g.hazeK[0] * k, g.hazeK[1] * k, g.hazeK[2] * k],
+    k,
+  };
+}
+
+export const AC_GRADES = Object.fromEntries(
+  Object.entries(AC_GRADES_FULL).map(([place, g]) => [place, soften(g, AC_GRADE_STRENGTH[place as keyof typeof AC_GRADES_FULL])]),
+) as Record<keyof typeof AC_GRADES_FULL, AcGrade>;
 
 export const AC_AURAS: Partial<Record<keyof typeof AC_GRADES, AcAura>> = {
   moon: { glow: 'rgba(188,198,255,.6)', pool: 'rgba(206,216,255,.8)', ring: 'rgba(236,240,255,.8)', mote: '#f2f4ff' },
@@ -77,12 +108,15 @@ export function rimOffset(deg: number, px: number, mirror = false): [number, num
 /** the picture's own filter: colour toward the painting, the rim on the lit edge, a soft glow of the light */
 export function gradeFilter(g: AcGrade, depth: number, mirror = false, rimPx = 1.6): string {
   const [dx, dy] = rimOffset(g.from, rimPx, mirror);
-  const bri = g.bri * [1, 0.97, 0.92][Math.max(0, Math.min(2, depth))];
+  const k = g.k ?? 1;
+  // the far rows a little dimmer (scaled with the grade's strength)
+  const bri = g.bri * (1 - (1 - [1, 0.97, 0.92][Math.max(0, Math.min(2, depth))]) * k);
+  const hex = (a: number) => Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, '0');
   return [
-    `saturate(${g.sat})`,
-    `contrast(${g.con})`,
+    `saturate(${+g.sat.toFixed(3)})`,
+    `contrast(${+g.con.toFixed(3)})`,
     `brightness(${bri.toFixed(3)})`,
-    `drop-shadow(${dx}px ${dy}px 0.6px ${g.light}cc)`,
-    `drop-shadow(0 0 6px ${g.light}40)`,
+    `drop-shadow(${dx}px ${dy}px 0.6px ${g.light}${hex(0.8 * Math.max(k, 0.35))})`,
+    `drop-shadow(0 0 6px ${g.light}${hex(0.25 * k)})`,
   ].join(' ');
 }
