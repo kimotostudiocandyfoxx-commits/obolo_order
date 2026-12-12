@@ -1,0 +1,1677 @@
+{
+ "note": "AC の塗りなおし（依頼主 OK 2026-12-12、design/style-ac/LOOK_AC.md）：oldart",
+ "dir": "../../../design/style-ac/rs/oldart",
+ "png": false,
+ "always": "",
+ "maxYen": 505,
+ "expectYen": 12,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "ui/chatfx/arm-demon",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/chatfx/arm-demon.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/chatfx/arm-muscle-crossed",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/chatfx/arm-muscle-crossed.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/chatfx/arm-muscle-fist",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/chatfx/arm-muscle-fist.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/chatfx/arm-muscle-flex",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/chatfx/arm-muscle-flex.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/chatfx/arm-muscle-peace",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/chatfx/arm-muscle-peace.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/chatfx/arm-muscle-thumbs",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/chatfx/arm-muscle-thumbs.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/chatfx/arm-robot",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/chatfx/arm-robot.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/chatfx/arm-rune",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/chatfx/arm-rune.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/chatfx/fx-heroic-eyes",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/chatfx/fx-heroic-eyes.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/chatfx/fx-tears",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/chatfx/fx-tears.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/bluena/orb-closed",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/bluena/orb-closed.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. Keep the Moon's cool violet, silver and moon-white palette; warm golden light only as small accents. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/bluena/orb-open",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/bluena/orb-open.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. Keep the Moon's cool violet, silver and moon-white palette; warm golden light only as small accents. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/bluena/orb-opening",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/bluena/orb-opening.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. Keep the Moon's cool violet, silver and moon-white palette; warm golden light only as small accents. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/bluena/phone",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/bluena/phone.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. Keep the Moon's cool violet, silver and moon-white palette; warm golden light only as small accents. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/book/cover",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/book/cover.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/book/spread",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/book/spread.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "ui/parts/button",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/ui/parts/button.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bati/spellbook/book-closed",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/bati/spellbook/book-closed.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bati/spellbook/book-open",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/bati/spellbook/book-open.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bati/spellbook/m-art",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/bati/spellbook/m-art.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bati/spellbook/m-book",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/bati/spellbook/m-book.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bati/spellbook/m-craft",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/bati/spellbook/m-craft.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bati/spellbook/m-game",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/bati/spellbook/m-game.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bati/spellbook/m-movie",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/bati/spellbook/m-movie.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bati/spellbook/m-radio",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/bati/spellbook/m-radio.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bati/spellbook/m-sealed",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/bati/spellbook/m-sealed.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bati/spellbook/m-search",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/bati/spellbook/m-search.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bati/spellbook/m-song",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/bati/spellbook/m-song.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bati/spellbook/m-voice",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/bati/spellbook/m-voice.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bati/spellbook/page",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/bati/spellbook/page.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "atelier/bookshelf",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/atelier/bookshelf.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A UI part of a mystical app: keep its shape, frame and every empty area exactly so text can sit on it. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "atelier/cat",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/atelier/cat.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "atelier/clock",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/atelier/clock.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "atelier/crystal",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/atelier/crystal.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "atelier/easel",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/atelier/easel.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "atelier/garland",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/atelier/garland.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "atelier/lamp",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/atelier/lamp.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "atelier/plant",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/atelier/plant.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "atelier/rocket",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/atelier/rocket.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "atelier/rug",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/atelier/rug.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "atelier/shelf",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/atelier/shelf.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "atelier/sofa",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/atelier/sofa.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "atelier/table",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/atelier/table.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "atelier/window",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/atelier/window.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "places/neptune-arcade",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/places/neptune-arcade.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "places/pluto-door",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/places/pluto-door.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "places/pluto-library",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/places/pluto-library.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "places/venus-radio",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/places/venus-radio.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "saturn/kororin-brother",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/saturn/kororin-brother.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "saturn/kororin-dachi-sing",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/saturn/kororin-dachi-sing.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "saturn/kororin-dachi",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/saturn/kororin-dachi.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "saturn/kororin-kimorin-sing",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/saturn/kororin-kimorin-sing.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "saturn/kororin-kimorin",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/saturn/kororin-kimorin.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "saturn/kororin-mine-sing",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/saturn/kororin-mine-sing.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "saturn/kororin-mine",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/saturn/kororin-mine.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "saturn/kororin-monban",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/saturn/kororin-monban.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "saturn/kororin-sister",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/saturn/kororin-sister.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "half/bati2-ref-summer-cat",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/half/bati2-ref-summer-cat.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "half/bati2-ref-summer-dragon",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/half/bati2-ref-summer-dragon.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "half/bati2-ref-winter-penguin",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/half/bati2-ref-winter-penguin.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "half/bati2-ref-winter-wolf",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/half/bati2-ref-winter-wolf.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "half/egg-pick-summer",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/half/egg-pick-summer.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "half/egg-pick-winter",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/half/egg-pick-winter.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "half/gem-full",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/half/gem-full.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "half/gem-half",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/half/gem-half.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "half/gem-new",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/half/gem-new.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "art/cover-candy",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/art/cover-candy.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "art/cover-city",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/art/cover-city.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "art/cover-dawn",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/art/cover-dawn.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "art/cover-fire",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/art/cover-fire.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "art/cover-forest",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/art/cover-forest.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "art/cover-moon",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/art/cover-moon.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "art/cover-ocean",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/art/cover-ocean.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "art/cover-rain",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/art/cover-rain.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "art/cover-sakura",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/art/cover-sakura.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "art/cover-space",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/art/cover-space.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "look/gacha/orbs/black",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/look/gacha/orbs/black.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "look/gacha/orbs/blue",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/look/gacha/orbs/blue.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "look/gacha/orbs/green",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/look/gacha/orbs/green.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "look/gacha/orbs/omakase",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/look/gacha/orbs/omakase.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "look/gacha/orbs/orange",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/look/gacha/orbs/orange.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "look/gacha/orbs/pink",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/look/gacha/orbs/pink.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "look/gacha/orbs/purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/look/gacha/orbs/purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "look/gacha/orbs/red",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/look/gacha/orbs/red.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "look/gacha/orbs/sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/look/gacha/orbs/sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "look/gacha/orbs/white",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/look/gacha/orbs/white.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "look/gacha/orbs/yellow",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/look/gacha/orbs/yellow.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no labels, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "icon-512",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/icon-512.png",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The app icon: keep it bold, simple and readable at small sizes. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "og",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "apps/web/public/og.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "medium",
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. No text, no labels, no letters, no numbers, no logos."
+  }
+ ]
+}

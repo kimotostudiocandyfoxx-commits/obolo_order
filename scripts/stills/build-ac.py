@@ -15,7 +15,8 @@ import cv2
 import numpy as np
 from PIL import Image
 
-SRC = 'design/style-ac/stills'
+# STILLS_SRC: the AC restyle pass (design/style-ac/rs/stills, scripts/style-ac/restyle.py)
+SRC = os.environ.get('STILLS_SRC', 'design/style-ac/stills')
 OUT = 'apps/web/public/onboarding/s'
 spec = importlib.util.spec_from_file_location('q', 'scripts/stills/make-queue-ac.py')
 Q = importlib.util.module_from_spec(spec)

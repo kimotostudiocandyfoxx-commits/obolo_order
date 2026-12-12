@@ -1,0 +1,620 @@
+{
+ "note": "AC の塗りなおし（依頼主 OK 2026-12-12、design/style-ac/LOOK_AC.md）：chars2",
+ "dir": "../../../design/style-ac/rs/chars",
+ "png": false,
+ "always": "",
+ "maxYen": 250,
+ "expectYen": 12,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "kimorin/kimorin-sun-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-sun.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the sunglasses, not the face marks, not the cheeks or any blush on them, not the paws. No text."
+  },
+  {
+   "id": "kimorin/kimorin-sun-notail",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-sun.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — but remove the whole fan of tail feathers behind him, so the transparent background shows where they were. Everything else stays exactly as it is. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-blush-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-blush.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the sunglasses, not the face marks, not the cheeks or any blush on them, not the paws. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-blush-notail",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-blush.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — but remove the whole fan of tail feathers behind him, so the transparent background shows where they were. Everything else stays exactly as it is. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-joy-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-joy.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the sunglasses, not the face marks, not the cheeks or any blush on them, not the paws. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-joy-notail",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-joy.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — but remove the whole fan of tail feathers behind him, so the transparent background shows where they were. Everything else stays exactly as it is. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-lecture-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-lecture.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the sunglasses, not the face marks, not the cheeks or any blush on them, not the paws. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-lecture-notail",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-lecture.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — but remove the whole fan of tail feathers behind him, so the transparent background shows where they were. Everything else stays exactly as it is. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-point-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-point.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the sunglasses, not the face marks, not the cheeks or any blush on them, not the paws. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-point-notail",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-point.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — but remove the whole fan of tail feathers behind him, so the transparent background shows where they were. Everything else stays exactly as it is. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-shock-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-shock.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the sunglasses, not the face marks, not the cheeks or any blush on them, not the paws. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-shock-notail",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-shock.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — but remove the whole fan of tail feathers behind him, so the transparent background shows where they were. Everything else stays exactly as it is. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-smug-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-smug.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the sunglasses, not the face marks, not the cheeks or any blush on them, not the paws. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-smug-notail",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-smug.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — but remove the whole fan of tail feathers behind him, so the transparent background shows where they were. Everything else stays exactly as it is. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-talk-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-talk.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the sunglasses, not the face marks, not the cheeks or any blush on them, not the paws. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-talk-notail",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-talk.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — but remove the whole fan of tail feathers behind him, so the transparent background shows where they were. Everything else stays exactly as it is. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-tears-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-tears.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the sunglasses, not the face marks, not the cheeks or any blush on them, not the paws. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-tears-notail",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-tears.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — but remove the whole fan of tail feathers behind him, so the transparent background shows where they were. Everything else stays exactly as it is. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-think-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-think.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY his tiny mouth: it is now open as if saying 'a', a small rounded open mouth with dark red inside and a little pink tongue, in the same place as the closed mouth. Nothing else changes: not the sunglasses, not the face marks, not the cheeks or any blush on them, not the paws. No text."
+  },
+  {
+   "id": "kimorin/kimorin-xs-think-notail",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/kimorin/kimorin-xs-think.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — but remove the whole fan of tail feathers behind him, so the transparent background shows where they were. Everything else stays exactly as it is. No text."
+  },
+  {
+   "id": "cast/freezy-x-joy-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/freezy-x-joy.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/freezy-x-shock-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/freezy-x-shock.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/freezy-x-talk-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/freezy-x-talk.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/hipokin-x-joy-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/hipokin-x-joy.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/hipokin-x-shock-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/hipokin-x-shock.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/hipokin-x-talk-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/hipokin-x-talk.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/kaiser1-x-joy-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/kaiser1-x-joy.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/kaiser1-x-shock-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/kaiser1-x-shock.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/kaiser1-x-talk-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/kaiser1-x-talk.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/takoyaki-brother-x-joy-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/takoyaki-brother-x-joy.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/takoyaki-brother-x-shock-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/takoyaki-brother-x-shock.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/takoyaki-brother-x-talk-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/takoyaki-brother-x-talk.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/takoyaki-sister-x-joy-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/takoyaki-sister-x-joy.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/takoyaki-sister-x-shock-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/takoyaki-sister-x-shock.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/takoyaki-sister-x-talk-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/takoyaki-sister-x-talk.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/unchi-pinpon-x-joy-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/unchi-pinpon-x-joy.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/unchi-pinpon-x-shock-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/unchi-pinpon-x-shock.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "cast/unchi-pinpon-x-talk-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rs/chars/cast/unchi-pinpon-x-talk.alpha.png"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same, pixel for pixel — the same character, pose, framing, size, colours, brushwork, light and the transparent background — and change ONLY the mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  }
+ ]
+}
