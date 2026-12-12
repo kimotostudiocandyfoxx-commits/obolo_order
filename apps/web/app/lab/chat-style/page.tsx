@@ -2,71 +2,90 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RpgCutIn } from '@/components/talk/RpgCutIn';
-import { CrystalBubble, FONT_HREF, RuneText } from '@/components/talk/RuneText';
+import { CrystalBubble, FONT_HREF } from '@/components/talk/RuneText';
+import { ImpactText, MANGA_FONT_HREF, MangaBackdrop, MangaBubble, MangaCutIn, Onomatopoeia } from '@/components/talk/StyleFx';
 import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
+import { CHAT_STYLE_LABEL, CHAT_STYLE_NOTE, CHAT_STYLES, memberStyleYen, readChatStyle, saveChatStyle, type ChatStyle } from '@/lib/talk/chatStyle';
+import { playImpact, playSpecial } from '@/lib/talk/impactSfx';
 import { lineSeconds, melodyBus, melodyOf, playMelody, timbreOf, type Timbre } from '@/lib/talk/melody';
 import type { PoseLevel } from '@/lib/talk/poseLevel';
 import { isTalkMuted } from '@/lib/talk/talkSound';
 
 /**
- * client 2026-12-12 — the chat style lab (synthetic people only): ordinary chat delivered absurdly majestically.
- * Each line: the speaker strikes a pose (L1 elegant / L2 dramatic / L3 special move with the RPG cut-in) and the
- * bubble types while the line sings as a little melody in the persona's instrument (lib/talk/melody).
- * In the real chat the level comes from the chat's own escalation (lib/talk/poseLevel ← chatFx fxPlan); here the
- * demo's levels are written out so every level shows.
+ * client 2026-12-13 — the chat style lab v2 (synthetic people only). Two new styles, switchable (the setting
+ * 「チャットの演出」, lib/talk/chatStyle — production reads the same key later; today the real chat stays as it is):
+ *  - 神々しい (divine): the AC painterly personas in JoJo-stand-level poses, melody talk sound, RPG cut-in
+ *  - バトル漫画 (manga): the same people inked in a battle-manga touch, screentone + speed lines, manga cut-in, ドンッ
+ * Motion: the speaker breathes and sways; the camera pushes in on them; an L2 line snap-zooms with a short shake and
+ * the others jump in reaction; an L3 line plays the cut-in then FREEZES (a flash, held pose, vignette).
+ * Text: L1 calm ink, L2 / L3 characters slam in with emphasis words huge; ゴゴゴ / ドドド by the speaker.
  *
- * /lab/chat-style — tap ▶ to play with sound. ?t=12.3 freezes the frame at 12.3 s (the recording drives
- * window.__seek(t) and window.__renderAudio() renders the whole demo's sound offline as a WAV).
+ * /lab/chat-style?style=divine|manga — ▶ plays with sound. ?t=12.3 freezes a frame; the recording drives
+ * window.__seek(t) and window.__renderAudio() (the whole demo's sound rendered offline as a WAV).
  */
 
-type Cast = { id: string; pid: string; name: string; type: string; hue: number };
+type Look = 'divine' | 'manga';
+type Cast = { id: string; name: string; type: string; hue: number };
 const CAST: Cast[] = [
-  { id: 'p1', pid: 'p1-teen-girl__oracle', name: 'みお', type: 'oracle', hue: 45 },
-  { id: 'p4', pid: 'p4-man-20s__battlemage', name: 'けんと', type: 'battlemage', hue: 350 },
-  { id: 'p8', pid: 'p8-nb-20s__bard', name: 'るい', type: 'bard', hue: 275 },
-  { id: 'p6', pid: 'p6-man-50s__archmage', name: 'ひろし', type: 'archmage', hue: 15 },
+  { id: 'p1', name: 'みお', type: 'oracle', hue: 45 },
+  { id: 'p4', name: 'けんと', type: 'battlemage', hue: 350 },
+  { id: 'p8', name: 'るい', type: 'bard', hue: 275 },
+  { id: 'p6', name: 'ひろし', type: 'archmage', hue: 15 },
 ];
-type Line = { who: string; text: string; level: PoseLevel; move?: string; bg?: string };
+type Line = { who: string; text: string; level: PoseLevel; move?: string; bg?: string; sfx?: [string, string] };
 const SCRIPT: Line[] = [
   { who: 'p1', text: 'ねえ、今日のお昼なに食べた？', level: 1 },
   { who: 'p4', text: 'コンビニのおにぎり。', level: 1 },
   { who: 'p8', text: 'ツナマヨ？', level: 1 },
-  { who: 'p4', text: '……シャケ！', level: 2, bg: 'bg-surprise-b' },
-  { who: 'p1', text: 'しぶい！最高じゃん！', level: 2, bg: 'bg-celebrate' },
+  { who: 'p4', text: '……シャケ！', level: 2, bg: 'bg-surprise-b', sfx: ['キラァ', 'ドドド'] },
+  { who: 'p1', text: 'しぶい！最高じゃん！', level: 2, bg: 'bg-celebrate', sfx: ['ゴゴゴ', 'ゴゴゴ'] },
   { who: 'p6', text: 'わしは、カップ麺を三分待てずに食べた。', level: 1 },
-  { who: 'p8', text: 'それ、ただの固い麺じゃん（笑）', level: 2, bg: 'bg-laugh' },
-  { who: 'p1', text: 'でも、みんなでしゃべるの大好き。', level: 2, bg: 'bg-love' },
-  { who: 'p6', text: '月の魔法で、テスト範囲を覚えるのじゃ。', level: 2, bg: 'bg-magic' },
-  { who: 'p4', text: 'あした、テストあるの忘れてた！！！', level: 3, move: '秘奥義・忘却ノ審判', bg: 'bg-surprise' },
+  { who: 'p8', text: 'それ、ただの固い麺じゃん（笑）', level: 2, bg: 'bg-laugh', sfx: ['キラァ', 'ババーン'] },
+  { who: 'p1', text: 'でも、みんなでしゃべるの大好き。', level: 2, bg: 'bg-love', sfx: ['キラァ', 'ドキィ'] },
+  { who: 'p6', text: '月の魔法で、テスト範囲を覚えるのじゃ。', level: 2, bg: 'bg-magic', sfx: ['ゴゴゴ', 'ゴゴゴ'] },
+  { who: 'p4', text: 'あした、テストあるの忘れてた！！！', level: 3, move: '秘奥義・忘却ノ審判', bg: 'bg-surprise', sfx: ['ゴゴゴゴ', 'ドドドド'] },
 ];
-const MS_PER_CHAR = 60;
-const CUT = 1.7; // the cut-in before an L3 line
-const HOLD = 1.1; // the pause after a line
+const MS = { 1: 60, 2: 75, 3: 85 } as const;
+const CUT = 1.8; // the cut-in before an L3 line
+const HOLD = 1.1;
 
-type Beat = { line: Line; cast: Cast; t0: number; textAt: number; end: number; timbre: Timbre };
+type Beat = { line: Line; cast: Cast; t0: number; textAt: number; end: number; timbre: Timbre; ms: number };
 function timeline(): { beats: Beat[]; total: number } {
   let t = 0.6;
   const beats = SCRIPT.map((line) => {
     const cast = CAST.find((c) => c.id === line.who)!;
+    const ms = MS[line.level];
     const t0 = t;
-    const textAt = t0 + (line.level === 3 ? CUT : 0.35);
-    const end = textAt + lineSeconds(line.text, MS_PER_CHAR) + HOLD;
+    const textAt = t0 + (line.level === 3 ? CUT : line.level === 2 ? 0.45 : 0.35);
+    const end = textAt + lineSeconds(line.text, ms) + HOLD + (line.level === 3 ? 0.8 : 0);
     t = end;
-    return { line, cast, t0, textAt, end, timbre: timbreOf(cast.type, cast.id) };
+    return { line, cast, t0, textAt, end, timbre: timbreOf(cast.type, cast.id), ms };
   });
   return { beats, total: t + 0.6 };
 }
 
-const pose = (c: Cast, lv: PoseLevel) => `/lab/chatstyle/${c.id}-l${lv}.webp`;
-const stand = (c: Cast) => `/ac/personas/${c.id}-stand.webp`;
+const pose = (look: Look, c: Cast, lv: PoseLevel) => `/lab/chatstyle2/${look}/${c.id}-l${lv}.webp`;
+const lookOf = (): Look => {
+  if (typeof window === 'undefined') return 'divine';
+  const q = new URLSearchParams(window.location.search).get('style');
+  if (q === 'manga' || q === 'divine') return q;
+  return readChatStyle() === 'manga' ? 'manga' : 'divine';
+};
 
-/** the whole demo's sound, rendered offline (for the recording) → a 16-bit WAV as base64 */
-async function renderWav(): Promise<string> {
+function schedule(c: BaseAudioContext, dest: AudioNode, beats: Beat[], look: Look, at: number, volume = 1) {
+  const bus = melodyBus(c, dest, volume);
+  for (const b of beats) {
+    playMelody(c, bus, melodyOf(b.line.text, b.cast.id, b.ms), b.timbre, at + b.textAt);
+    if (b.line.level === 2) playImpact(c, dest, at + b.t0 + 0.05, look);
+    if (b.line.level === 3) playSpecial(c, dest, at + b.t0, at + b.t0 + 0.4, look);
+  }
+}
+
+async function renderWav(look: Look): Promise<string> {
   const { beats, total } = timeline();
   const rate = 44100;
   const c = new OfflineAudioContext(2, Math.ceil(total * rate) + rate, rate);
-  const bus = melodyBus(c, c.destination, 1.6);
-  for (const b of beats) playMelody(c, bus, melodyOf(b.line.text, b.cast.id, MS_PER_CHAR), b.timbre, b.textAt);
+  schedule(c, c.destination, beats, look, 0, 1.6);
   const buf = await c.startRendering();
   const n = buf.length;
   const data = new DataView(new ArrayBuffer(44 + n * 4));
@@ -95,33 +114,36 @@ async function renderWav(): Promise<string> {
   return btoa(s);
 }
 
+const clamp = (x: number) => Math.max(0, Math.min(1, x));
+const ease = (x: number) => 1 - (1 - clamp(x)) ** 3;
+
 export default function ChatStyleLab() {
   const { beats, total } = useMemo(timeline, []);
-  const [t, setT] = useState(() => {
-    if (typeof window === 'undefined') return 0;
-    const q = new URLSearchParams(window.location.search).get('t');
-    return q ? Number(q) : 0;
-  });
+  const [look, setLook] = useState<Look>('divine');
+  const [setting, setSetting] = useState<ChatStyle>('anime');
+  const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [reduced, setReduced] = useState(false);
-  useEffect(() => setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches), []);
   const raf = useRef(0);
 
   useEffect(() => {
+    setLook(lookOf());
+    setSetting(readChatStyle());
+    setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const q = new URLSearchParams(window.location.search).get('t');
+    if (q) setT(Number(q));
+  }, []);
+  useEffect(() => {
     const w = window as unknown as { __seek?: (x: number) => void; __renderAudio?: () => Promise<string>; __total?: number };
     w.__seek = (x: number) => setT(x);
-    w.__renderAudio = renderWav;
+    w.__renderAudio = () => renderWav(look);
     w.__total = total;
-  }, [total]);
+  }, [total, look]);
 
   const play = useCallback(() => {
     const c = unlockAudio() ?? audioCtx();
     const start = performance.now();
-    if (c && !isTalkMuted()) {
-      const bus = melodyBus(c, masterBus(c));
-      const at = c.currentTime + 0.05;
-      for (const b of beats) playMelody(c, bus, melodyOf(b.line.text, b.cast.id, MS_PER_CHAR), b.timbre, at + b.textAt);
-    }
+    if (c && !isTalkMuted()) schedule(c, masterBus(c), beats, look, c.currentTime + 0.05);
     setPlaying(true);
     const tick = () => {
       const x = (performance.now() - start) / 1000;
@@ -131,87 +153,172 @@ export default function ChatStyleLab() {
     };
     cancelAnimationFrame(raf.current);
     raf.current = requestAnimationFrame(tick);
-  }, [beats, total]);
+  }, [beats, total, look]);
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
+
+  const choose = (s: ChatStyle) => {
+    saveChatStyle(s);
+    setSetting(s);
+    if (s !== 'anime') {
+      setLook(s);
+      setT(0);
+      const u = new URL(window.location.href);
+      u.searchParams.set('style', s);
+      window.history.replaceState(null, '', u);
+    }
+  };
 
   const idx = Math.max(0, beats.findIndex((b) => t < b.end));
   const beat = beats[idx] ?? beats[beats.length - 1];
   const { line, cast } = beat;
-  const inCut = line.level === 3 && t >= beat.t0 && t < beat.textAt + 0.15;
-  const enter = Math.min(1, Math.max(0, (t - beat.t0) / 0.35));
+  const age = t - beat.t0;
+  const lv = line.level;
+  const inCut = lv === 3 && t >= beat.t0 && t < beat.textAt + 0.15;
+  const frozen = lv === 3 && t >= beat.textAt + 0.15;
+  const enter = clamp(age / 0.3);
+  const still = reduced;
+  const manga = look === 'manga';
+
+  // the camera: a slow push-in on the speaker; L2 snaps in with a short shake; L3 holds close (the freeze)
+  const push = 0.05 * ease(age / Math.max(1, beat.end - beat.t0));
+  const snap = lv === 2 && !still ? 0.12 * Math.exp(-age * 6) : 0;
+  const cam = frozen ? 1.1 : 1 + push + snap + (lv === 2 ? 0.04 : 0);
+  const shakeK = lv === 2 && !still ? Math.exp(-age * 7) : 0;
+  const shake = { x: Math.sin(age * 70) * 9 * shakeK, y: Math.cos(age * 55) * 6 * shakeK };
+  const freezeFlash = frozen && !still ? clamp(1 - (t - beat.textAt - 0.15) / 0.18) : 0;
+
+  // the speaker: breathes and sways (not in the freeze)
+  const breathe = frozen || still ? 1 : 1 + 0.016 * Math.sin(t * 2.4);
+  const sway = frozen || still ? 0 : Math.sin(t * 1.3) * 0.9;
   const others = CAST.filter((c) => c.id !== cast.id);
-  const bob = (i: number) => Math.sin(t * 1.3 + i * 1.7) * 6;
+  const react = lv >= 2 && !still ? Math.exp(-age * 4.5) : 0;
+  const bob = (i: number) => (still ? 0 : Math.sin(t * 1.3 + i * 1.7) * 6);
+  const otherSrc = (c: Cast) => (manga ? pose('manga', c, 1) : `/ac/personas/${c.id}-stand.webp`);
+  const sfxWord = line.sfx ? line.sfx[manga ? 1 : 0] : null;
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black">
+    <div className="fixed inset-0 flex flex-col items-center justify-center bg-black">
       <link rel="stylesheet" href={FONT_HREF} precedence="default" />
-      {/* every picture loaded up front, so a jump in time (the recording) never shows a half-loaded frame */}
+      <link rel="stylesheet" href={MANGA_FONT_HREF} precedence="default" />
       <div className="hidden" aria-hidden>
-        {CAST.flatMap((c) => [1, 2, 3].map((lv) => <link key={`${c.id}${lv}`} rel="preload" as="image" href={pose(c, lv as PoseLevel)} />))}
+        {(['divine', 'manga'] as Look[]).flatMap((lk) => CAST.flatMap((c) => [1, 2, 3].map((l) => <link key={`${lk}${c.id}${l}`} rel="preload" as="image" href={pose(lk, c, l as PoseLevel)} />)))}
         {SCRIPT.filter((l) => l.bg).map((l) => <link key={l.bg} rel="preload" as="image" href={`/lab/chatstyle/mood/${l.bg}.webp`} />)}
       </div>
-      <div className="relative h-full max-h-[932px] w-full max-w-[430px] overflow-hidden" style={{ aspectRatio: '430 / 932' }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/talk/bg-moon-plaza.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
-        {/* the mood backdrop of a lively line (AC: divine / mystical, people-free) */}
-        {line.bg && (
-          // eslint-disable-next-line @next/next/no-img-element
+      <div className="relative h-full max-h-[932px] w-full max-w-[430px] overflow-hidden" style={{ aspectRatio: '430 / 932', background: manga ? '#f4eedf' : '#000' }}>
+        {/* the world, through the camera */}
+        <div className="absolute inset-0" style={{ transform: `translate(${shake.x}px, ${shake.y}px) scale(${cam})`, transformOrigin: '50% 70%', filter: frozen ? 'saturate(1.25) contrast(1.08)' : undefined }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/talk/bg-moon-plaza.webp" alt="" className="absolute inset-0 h-full w-full object-cover" style={manga ? { filter: 'grayscale(0.9) contrast(1.5) brightness(1.15)' } : undefined} />
+          {!manga && line.bg && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={`bg${idx}`}
+              src={`/lab/chatstyle/mood/${line.bg}.webp`}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+              style={{ opacity: Math.min(enter, clamp((beat.end - t) / 0.4)), transform: `scale(${1.06 - 0.06 * clamp(age / 4)})` }}
+            />
+          )}
+          {manga && <MangaBackdrop level={lv} t={t} still={still} />}
+          {!manga && <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.45), transparent 40%)' }} />}
+
+          {/* the others float in the sky and react to a big line */}
+          {others.map((c, i) => {
+            const hop = -18 * react * Math.abs(Math.sin(age * 11 + i));
+            const lean = (i === 0 ? 1 : -1) * 8 * react;
+            return (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={c.id}
+                src={otherSrc(c)}
+                alt={c.name}
+                className="absolute h-[17%] select-none"
+                style={{
+                  left: `${[6, 64, 36][i]}%`,
+                  top: `${[23, 19, 33][i]}%`,
+                  transform: `translateY(${bob(i) + hop}px) rotate(${lean}deg) scaleX(${i === 1 ? -1 : 1})`,
+                  filter: manga ? 'drop-shadow(2px 0 0 #000) drop-shadow(-2px 0 0 #000) drop-shadow(0 2px 0 #000) drop-shadow(0 -2px 0 #000)' : 'drop-shadow(0 0 10px rgba(190,200,255,0.55)) brightness(0.92)',
+                }}
+              />
+            );
+          })}
+
+          {/* the speaker lands in the middle and strikes the pose */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            key={`bg${idx}`}
-            src={`/lab/chatstyle/mood/${line.bg}.webp`}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover"
-            style={{ opacity: Math.min(enter, Math.max(0, Math.min(1, (beat.end - t) / 0.4))), transform: `scale(${1.06 - 0.06 * Math.min(1, (t - beat.t0) / 4)})` }}
+            key={`${look}${idx}`}
+            src={pose(look, cast, lv)}
+            alt={cast.name}
+            className="absolute bottom-[2%] left-1/2 h-[64%] max-w-none select-none"
+            style={{
+              transform: `translateX(-50%) translateY(${(1 - ease(enter)) * (lv >= 2 ? 60 : 24)}px) scale(${(lv >= 2 ? 1.12 - 0.12 * ease(enter) : 0.95 + 0.05 * enter) * (frozen ? 1.06 : 1)}) scaleY(${breathe}) rotate(${sway}deg)`,
+              transformOrigin: '50% 100%',
+              opacity: Math.min(1, enter * 1.6),
+              filter: manga
+                ? 'drop-shadow(3px 0 0 #000) drop-shadow(-3px 0 0 #000) drop-shadow(0 3px 0 #000) drop-shadow(0 -3px 0 #000) drop-shadow(8px 8px 0 rgba(0,0,0,.35))'
+                : `drop-shadow(0 0 ${lv === 1 ? 14 : 28}px hsl(${cast.hue} 85% 65% / 0.8))`,
+            }}
           />
+          {!manga && <div className="absolute bottom-[1%] left-1/2 h-[6%] w-[64%] -translate-x-1/2 rounded-[50%]" style={{ background: `radial-gradient(closest-side, hsl(${cast.hue} 90% 70% / ${0.6 * enter}), transparent)` }} />}
+        </div>
+
+        {sfxWord && !inCut && <Onomatopoeia word={sfxWord} age={age} style={look} hue={cast.hue} side={idx % 2 ? 1 : -1} top={lv === 3 ? '22%' : '34%'} still={still} />}
+
+        {/* the freeze of a special move: a flash, then a held, framed moment */}
+        {frozen && (
+          <>
+            <div className="pointer-events-none absolute inset-0 z-10" style={{ boxShadow: manga ? 'inset 0 0 0 14px #000' : 'inset 0 0 120px 40px rgba(0,0,0,.75)' }} />
+            <div className="pointer-events-none absolute inset-0 z-30 bg-white" style={{ opacity: freezeFlash }} />
+          </>
         )}
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.45), transparent 40%)' }} />
 
-        {/* the others float in the sky, small */}
-        {others.map((c, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={c.id}
-            src={stand(c)}
-            alt={c.name}
-            className="absolute h-[17%] select-none"
-            style={{ left: `${[8, 64, 36][i]}%`, top: `${[24, 20, 33][i]}%`, transform: `translateY(${bob(i)}px)`, filter: 'drop-shadow(0 0 10px rgba(190,200,255,0.55)) brightness(0.92)', opacity: 0.92 }}
-          />
-        ))}
-
-        {/* the speaker lands in the middle and strikes the pose */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          key={`${idx}`}
-          src={pose(cast, line.level)}
-          onError={(e) => ((e.target as HTMLImageElement).src = stand(cast))}
-          alt={cast.name}
-          className="absolute bottom-[3%] left-1/2 h-[62%] max-w-none select-none"
-          style={{
-            transform: `translateX(-50%) translateY(${(1 - enter) * 24}px) scale(${0.94 + 0.06 * enter + (line.level === 2 ? 0.02 * Math.sin(t * 6) : 0)})`,
-            opacity: enter,
-            filter: `drop-shadow(0 0 ${line.level === 1 ? 12 : 22}px hsl(${cast.hue} 85% 65% / 0.75))`,
-          }}
-        />
-        {/* a glow pool at the feet */}
-        <div className="absolute bottom-[1%] left-1/2 h-[6%] w-[60%] -translate-x-1/2 rounded-[50%]" style={{ background: `radial-gradient(closest-side, hsl(${cast.hue} 90% 70% / ${0.55 * enter}), transparent)` }} />
-
-        {/* the bubble: crystal glass, the line written in glowing ink in step with its melody */}
+        {/* the bubble */}
         {t >= beat.textAt && (
-          <div className="absolute inset-x-5 top-[9%]">
-            <CrystalBubble name={cast.name} hue={cast.hue} level={line.level}>
-              <RuneText text={line.text} ms={(t - beat.textAt) * 1000} msPerChar={MS_PER_CHAR} hue={cast.hue} level={line.level} still={reduced} />
-            </CrystalBubble>
+          <div className="absolute inset-x-5 top-[8%] z-20" style={{ transform: lv >= 2 && !still ? `scale(${1 + 0.08 * Math.exp(-(t - beat.textAt) * 8)})` : undefined }}>
+            {manga ? (
+              <MangaBubble name={cast.name} level={lv}>
+                <ImpactText text={line.text} ms={(t - beat.textAt) * 1000} msPerChar={beat.ms} hue={cast.hue} level={lv} style="manga" still={still} />
+              </MangaBubble>
+            ) : (
+              <CrystalBubble name={cast.name} hue={cast.hue} level={lv}>
+                <ImpactText text={line.text} ms={(t - beat.textAt) * 1000} msPerChar={beat.ms} hue={cast.hue} level={lv} style="divine" still={still} />
+              </CrystalBubble>
+            )}
           </div>
         )}
 
-        {inCut && <RpgCutIn p={(t - beat.t0) / (CUT + 0.15)} pose={pose(cast, 3)} name={cast.name} shout={line.move ?? ''} hue={cast.hue} />}
+        {inCut &&
+          (manga ? (
+            <MangaCutIn p={age / (CUT + 0.15)} pose={pose('manga', cast, 3)} name={cast.name} shout={line.move ?? ''} hue={cast.hue} still={still} />
+          ) : (
+            <RpgCutIn p={age / (CUT + 0.15)} pose={pose('divine', cast, 3)} name={cast.name} shout={line.move ?? ''} hue={cast.hue} still={still} />
+          ))}
 
         {!playing && t === 0 && (
-          <button type="button" onClick={play} className="absolute inset-x-0 bottom-[38%] mx-auto w-fit rounded-full border border-[#f5d27a] bg-black/70 px-6 py-3 text-[15px] font-bold text-[#f5d27a]">
+          <button type="button" onClick={play} className="absolute inset-x-0 bottom-[38%] z-50 mx-auto w-fit rounded-full border border-[#f5d27a] bg-black/70 px-6 py-3 text-[15px] font-bold text-[#f5d27a]">
             ▶ 再生（音あり）
           </button>
         )}
       </div>
+
+      {/* 「チャットの演出」: the per-user setting (only before playing, so the recording never shows it) */}
+      {!playing && t === 0 && (
+        <div className="absolute bottom-3 z-50 flex gap-2 rounded-2xl bg-black/70 p-2">
+          {CHAT_STYLES.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => choose(s)}
+              className="rounded-xl px-3 py-2 text-left text-[12px]"
+              style={{ border: `1px solid ${setting === s ? '#f5d27a' : 'rgba(255,255,255,.2)'}`, color: setting === s ? '#f5d27a' : '#ddd' }}
+            >
+              <div className="text-[13px] font-bold">{CHAT_STYLE_LABEL[s]}</div>
+              <div className="opacity-70">{CHAT_STYLE_NOTE[s]}</div>
+              {s !== 'anime' && <div className="opacity-60">1人 約{memberStyleYen(s)}円（はじめて使うとき）</div>}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
