@@ -1,0 +1,1380 @@
+{
+ "png": false,
+ "always": "",
+ "ledger": "design/style-ac/costs.md",
+ "quality": "medium",
+ "note": "依頼主 2026-12-12：neptune の見て楽しむ・旅して楽しむ・上空を、AC レベルアップの作り方（広告の手本＋①②全文、塗りなおし1回）で。",
+ "dir": "../../../design/style-ac/showride2/neptune",
+ "maxYen": 403,
+ "expectYen": 5,
+ "redo": [],
+ "items": [
+  {
+   "id": "neptune-show__angler",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/angler.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (angler). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/angler.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__cabinet-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/cabinet-a.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (cabinet a). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/cabinet-a.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__cabinet-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/cabinet-b.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (cabinet b). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/cabinet-b.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__cabinet-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/cabinet-c.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (cabinet c). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/cabinet-c.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__card-aquarium",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/card-aquarium.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the neptune show (card aquarium). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/card-aquarium.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "neptune-show__card-dive",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/card-dive.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the neptune show (card dive). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/card-dive.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "neptune-show__deep-wide",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/deep-wide.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the neptune show (deep wide). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/deep-wide.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "neptune-show__deep",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/deep.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the neptune show (deep). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/deep.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "neptune-show__fish",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/fish.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (fish). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/fish.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__jelly-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/jelly-a.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (jelly a). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/jelly-a.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__jelly-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/jelly-b.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (jelly b). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/jelly-b.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__kelp",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/kelp.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (kelp). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/kelp.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__manta",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/manta.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (manta). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/manta.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__reef",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/reef.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (reef). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/reef.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__rock-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/rock-a.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (rock a). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/rock-a.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__rock-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/rock-b.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (rock b). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/rock-b.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__seabed",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/seabed.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (seabed). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/seabed.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__sub",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/sub.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (sub). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/sub.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__tunnel-h",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/tunnel-h.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (tunnel h). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/tunnel-h.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__tunnel-v",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/tunnel-v.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (tunnel v). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/tunnel-v.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-show__whale",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/neptune-show/whale.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (whale). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/neptune-show/whale.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mode-logos__logo-neptune-aquarium",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mode-logos/logo-neptune-aquarium.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. An ornate empty title plate for a show mode (the plate itself is plain, no words). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/mode-logos/logo-neptune-aquarium.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mode-logos__logo-neptune-dive",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mode-logos/logo-neptune-dive.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. An ornate empty title plate for a show mode (the plate itself is plain, no words). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/mode-logos/logo-neptune-dive.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "sky-jump__neptune-whale",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sky-jump/neptune-whale.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the neptune show (neptune whale). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/sky-jump/neptune-whale.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__neptune__action-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/action-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"action\" district of neptune, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/action-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__action-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/action-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"action\" district of neptune, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/action-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__action-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/action-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"action\" district of neptune. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/action-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__neptune__me",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/me.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): your own place in the sky. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/me.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__neptune__party-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/party-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"party\" district of neptune, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/party-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__party-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/party-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"party\" district of neptune, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/party-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__party-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/party-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"party\" district of neptune. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/party-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__neptune__puzzle-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/puzzle-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"puzzle\" district of neptune, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/puzzle-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__puzzle-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/puzzle-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"puzzle\" district of neptune, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/puzzle-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__puzzle-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/puzzle-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"puzzle\" district of neptune. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/puzzle-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__neptune__quick-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/quick-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"quick\" district of neptune, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/quick-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__quick-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/quick-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"quick\" district of neptune, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/quick-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__quick-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/quick-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"quick\" district of neptune. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/quick-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__neptune__quiz-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/quiz-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"quiz\" district of neptune, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/quiz-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__quiz-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/quiz-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"quiz\" district of neptune, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/quiz-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__quiz-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/quiz-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"quiz\" district of neptune. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/quiz-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__neptune__race-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/race-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"race\" district of neptune, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/race-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__race-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/race-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"race\" district of neptune, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/race-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__race-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/race-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"race\" district of neptune. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/race-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__neptune__retro-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/retro-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"retro\" district of neptune, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/retro-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__retro-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/retro-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"retro\" district of neptune, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/retro-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__retro-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/retro-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"retro\" district of neptune. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/retro-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__neptune__rhythm-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/rhythm-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"rhythm\" district of neptune, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/rhythm-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__rhythm-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/rhythm-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"rhythm\" district of neptune, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/rhythm-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__rhythm-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/rhythm-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"rhythm\" district of neptune. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/rhythm-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__neptune__sea",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/sea.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The view from high above the neptune sky: a vast night-or-dusk landscape far below, seen from the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/sea.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__shoot-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/shoot-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"shoot\" district of neptune, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/shoot-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__shoot-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/shoot-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"shoot\" district of neptune, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/shoot-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__shoot-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/shoot-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"shoot\" district of neptune. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/shoot-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__neptune__solo-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/solo-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"solo\" district of neptune, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/solo-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__solo-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/solo-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"solo\" district of neptune, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/solo-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__neptune__solo-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/neptune/solo-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"solo\" district of neptune. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/neptune/solo-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "rooms__neptune__a-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/a-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on neptune (room type a), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/neptune/a-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/neptune",
+    "prefix": "a-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__neptune__b-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/b-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on neptune (room type b), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/neptune/b-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/neptune",
+    "prefix": "b-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__neptune__c-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/c-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on neptune (room type c), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/neptune/c-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/neptune",
+    "prefix": "c-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__neptune__d-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/d-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on neptune (room type d), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/neptune/d-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/neptune",
+    "prefix": "d-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__neptune__e-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/e-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on neptune (room type e), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/neptune/e-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/neptune",
+    "prefix": "e-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__neptune__f-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/f-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on neptune (room type f), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Neptune: deep underwater, light rays from the shimmering surface far above, coral, glowing jellyfish and bubbles of many sizes. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/neptune/f-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/neptune",
+    "prefix": "f-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,1312 @@
+{
+ "png": false,
+ "always": "",
+ "ledger": "design/style-ac/costs.md",
+ "quality": "medium",
+ "note": "依頼主 2026-12-12：uranus の見て楽しむ・旅して楽しむ・上空を、AC レベルアップの作り方（広告の手本＋①②全文、塗りなおし1回）で。",
+ "dir": "../../../design/style-ac/showride2/uranus",
+ "maxYen": 384,
+ "expectYen": 5,
+ "redo": [],
+ "items": [
+  {
+   "id": "uranus-show__card-gacha",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-show/card-gacha.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the uranus show (card gacha). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-show/card-gacha.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "uranus-show__card-runway",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-show/card-runway.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the uranus show (card runway). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-show/card-runway.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "uranus-show__knob",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-show/knob.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the uranus show (knob). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-show/knob.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "uranus-show__machine",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-show/machine.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the uranus show (machine). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-show/machine.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "uranus-show__room-wide",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-show/room-wide.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the uranus show (room wide). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-show/room-wide.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "uranus-show__room",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-show/room.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the uranus show (room). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-show/room.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "uranus-show__runway-wide",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-show/runway-wide.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the uranus show (runway wide). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-show/runway-wide.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "uranus-show__runway",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-show/runway.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the uranus show (runway). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-show/runway.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "uranus-walk__booth-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-walk/booth-a.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the uranus show (booth a). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-walk/booth-a.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "uranus-walk__booth-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-walk/booth-b.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the uranus show (booth b). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-walk/booth-b.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "uranus-walk__card-walk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-walk/card-walk.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the uranus show (card walk). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-walk/card-walk.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "uranus-walk__lamp",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-walk/lamp.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the uranus show (lamp). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-walk/lamp.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "uranus-walk__street-wide",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-walk/street-wide.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the uranus show (street wide). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-walk/street-wide.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "uranus-walk__street",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-walk/street.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the uranus show (street). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-walk/street.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "uranus-walk__tree",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-walk/tree.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the uranus show (tree). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-walk/tree.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "uranus-walk__walker-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-walk/walker-a.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the uranus show (walker a). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-walk/walker-a.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "uranus-walk__walker-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-walk/walker-b.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the uranus show (walker b). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-walk/walker-b.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "uranus-walk__walker-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-walk/walker-c.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the uranus show (walker c). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-walk/walker-c.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "uranus-walk__walker-d",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/uranus-walk/walker-d.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the uranus show (walker d). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/uranus-walk/walker-d.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mode-logos__logo-uranus-runway",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mode-logos/logo-uranus-runway.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. An ornate empty title plate for a show mode (the plate itself is plain, no words). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/mode-logos/logo-uranus-runway.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mode-logos__logo-uranus-walk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mode-logos/logo-uranus-walk.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. An ornate empty title plate for a show mode (the plate itself is plain, no words). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/mode-logos/logo-uranus-walk.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__uranus__acst-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/acst-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"acst\" district of uranus, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/acst-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__acst-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/acst-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"acst\" district of uranus, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/acst-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__acst-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/acst-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"acst\" district of uranus. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/acst-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__uranus__me",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/me.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): your own place in the sky. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/me.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__uranus__mono-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/mono-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"mono\" district of uranus, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/mono-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__mono-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/mono-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"mono\" district of uranus, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/mono-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__mono-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/mono-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"mono\" district of uranus. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/mono-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__uranus__mug-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/mug-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"mug\" district of uranus, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/mug-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__mug-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/mug-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"mug\" district of uranus, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/mug-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__mug-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/mug-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"mug\" district of uranus. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/mug-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__uranus__neko-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/neko-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"neko\" district of uranus, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/neko-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__neko-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/neko-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"neko\" district of uranus, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/neko-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__neko-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/neko-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"neko\" district of uranus. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/neko-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__uranus__retro-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/retro-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"retro\" district of uranus, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/retro-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__retro-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/retro-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"retro\" district of uranus, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/retro-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__retro-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/retro-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"retro\" district of uranus. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/retro-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__uranus__sea",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/sea.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The view from high above the uranus sky: a vast night-or-dusk landscape far below, seen from the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/sea.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__sticker-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/sticker-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"sticker\" district of uranus, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/sticker-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__sticker-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/sticker-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"sticker\" district of uranus, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/sticker-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__sticker-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/sticker-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"sticker\" district of uranus. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/sticker-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__uranus__tee-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/tee-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"tee\" district of uranus, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/tee-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__tee-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/tee-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"tee\" district of uranus, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/tee-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__tee-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/tee-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"tee\" district of uranus. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/tee-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__uranus__tote-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/tote-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"tote\" district of uranus, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/tote-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__tote-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/tote-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"tote\" district of uranus, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/tote-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__tote-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/tote-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"tote\" district of uranus. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/tote-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__uranus__wa-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/wa-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"wa\" district of uranus, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/wa-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__wa-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/wa-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"wa\" district of uranus, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/wa-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__wa-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/wa-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"wa\" district of uranus. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/wa-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__uranus__yume-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/yume-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"yume\" district of uranus, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/yume-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__yume-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/yume-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"yume\" district of uranus, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/yume-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__uranus__yume-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/uranus/yume-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"yume\" district of uranus. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/uranus/yume-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "rooms__uranus__a-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/uranus/a-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on uranus (room type a), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/uranus/a-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/uranus",
+    "prefix": "a-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__uranus__b-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/uranus/b-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on uranus (room type b), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/uranus/b-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/uranus",
+    "prefix": "b-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__uranus__c-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/uranus/c-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on uranus (room type c), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/uranus/c-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/uranus",
+    "prefix": "c-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__uranus__d-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/uranus/d-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on uranus (room type d), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/uranus/d-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/uranus",
+    "prefix": "d-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__uranus__e-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/uranus/e-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on uranus (room type e), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/uranus/e-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/uranus",
+    "prefix": "e-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__uranus__f-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/uranus/f-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on uranus (room type f), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Uranus: a bright pastel sky with a huge ringed planet, hot-air balloons, a fashion street of boutiques and lamps. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/uranus/f-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/uranus",
+    "prefix": "f-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  }
+ ]
+}

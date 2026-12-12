@@ -1,0 +1,853 @@
+{
+ "png": false,
+ "always": "",
+ "ledger": "design/style-ac/costs.md",
+ "quality": "medium",
+ "note": "依頼主 2026-12-12：mercury の見て楽しむ・旅して楽しむ・上空を、AC レベルアップの作り方（広告の手本＋①②全文、塗りなおし1回）で。",
+ "dir": "../../../design/style-ac/showride2/mercury",
+ "maxYen": 266,
+ "expectYen": 5,
+ "redo": [],
+ "items": [
+  {
+   "id": "mercury-ship__hop-boat",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mercury-ship/hop-boat.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the mercury show (hop boat). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/mercury-ship/hop-boat.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "ships__ship-1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/ships/ship-1.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the mercury show (ship 1). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/ships/ship-1.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "ships__ship-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/ships/ship-2.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the mercury show (ship 2). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/ships/ship-2.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "ships__ship-3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/ships/ship-3.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the mercury show (ship 3). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/ships/ship-3.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "ships__ship-4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/ships/ship-4.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the mercury show (ship 4). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/ships/ship-4.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mode-logos__logo-mercury-islands",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mode-logos/logo-mercury-islands.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. An ornate empty title plate for a show mode (the plate itself is plain, no words). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/mode-logos/logo-mercury-islands.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mode-logos__logo-mercury-parade",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mode-logos/logo-mercury-parade.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. An ornate empty title plate for a show mode (the plate itself is plain, no words). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/mode-logos/logo-mercury-parade.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "sky-jump__mercury-circle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sky-jump/mercury-circle.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the mercury show (mercury circle). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/sky-jump/mercury-circle.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "sky-jump__mercury-wing",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/sky-jump/mercury-wing.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the mercury show (mercury wing). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/sky-jump/mercury-wing.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mercury__anison-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/anison-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"anison\" district of mercury, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/anison-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__anison-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/anison-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"anison\" district of mercury, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/anison-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__anison-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/anison-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"anison\" district of mercury. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/anison-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mercury__ballad-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/ballad-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"ballad\" district of mercury, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/ballad-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__ballad-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/ballad-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"ballad\" district of mercury, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/ballad-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__ballad-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/ballad-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"ballad\" district of mercury. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/ballad-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mercury__chill-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/chill-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"chill\" district of mercury, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/chill-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__chill-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/chill-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"chill\" district of mercury, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/chill-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__chill-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/chill-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"chill\" district of mercury. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/chill-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mercury__citypop-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/citypop-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"citypop\" district of mercury, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/citypop-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__citypop-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/citypop-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"citypop\" district of mercury, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/citypop-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__citypop-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/citypop-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"citypop\" district of mercury. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/citypop-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mercury__edm-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/edm-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"edm\" district of mercury, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/edm-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__edm-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/edm-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"edm\" district of mercury, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/edm-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__edm-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/edm-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"edm\" district of mercury. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/edm-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mercury__hiphop-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/hiphop-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"hiphop\" district of mercury, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/hiphop-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__hiphop-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/hiphop-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"hiphop\" district of mercury, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/hiphop-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__hiphop-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/hiphop-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"hiphop\" district of mercury. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/hiphop-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mercury__jazz-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/jazz-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"jazz\" district of mercury, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/jazz-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__jazz-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/jazz-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"jazz\" district of mercury, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/jazz-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__jazz-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/jazz-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"jazz\" district of mercury. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/jazz-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mercury__matsuri-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/matsuri-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"matsuri\" district of mercury, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/matsuri-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__matsuri-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/matsuri-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"matsuri\" district of mercury, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/matsuri-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__matsuri-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/matsuri-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"matsuri\" district of mercury. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/matsuri-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mercury__me",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/me.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): your own place in the sky. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/me.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mercury__rain-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/rain-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"rain\" district of mercury, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/rain-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__rain-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/rain-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"rain\" district of mercury, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/rain-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__rain-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/rain-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"rain\" district of mercury. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/rain-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mercury__rock-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/rock-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"rock\" district of mercury, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/rock-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__rock-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/rock-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"rock\" district of mercury, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/rock-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__mercury__rock-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/rock-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"rock\" district of mercury. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/rock-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__mercury__sea",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/mercury/sea.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The view from high above the mercury sky: a vast night-or-dusk landscape far below, seen from the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Mercury: a night sea under a vivid green-violet aurora and a big golden moon, castle towns glowing on the far shores, music in the air. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/mercury/sea.webp",
+   "kind": "plate",
+   "fit": "fit"
+  }
+ ]
+}
