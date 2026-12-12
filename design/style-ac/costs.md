@@ -1026,14 +1026,5 @@
 | 2026-12-12T06:48 | saturn/p7-woman-70s__cosmoidol | 約6.0円 |
 | 2026-12-12T06:48 | saturn/p7-woman-70s__ringknight | 約9.5円 |
 | 2026-12-12T06:48 | saturn/p7-woman-70s__hoodie | 約6.0円 |
-| 2026-12-12T07:02 | cast/bossg-side | 約5.3円 |
-| 2026-12-12T07:02 | cast/monban-close | 約5.3円 |
-| 2026-12-12T07:02 | cast/bossg-q3 | 約5.3円 |
-| 2026-12-12T07:02 | cast/monban-x-arms | 約5.3円 |
-| 2026-12-12T07:02 | cast/monban-x-point | 約5.3円 |
-| 2026-12-12T07:02 | cast/monban-x-stop | 約5.3円 |
-| 2026-12-12T07:02 | cast/monban-x-talk | 約5.3円 |
-| 2026-12-12T07:02 | charref/bossg/front | 約5.3円 |
-| 2026-12-12T07:02 | charref/monban/front | 約5.3円 |
-| 2026-12-12T07:02 | charref/bossg/back | 約5.3円 |
-| 2026-12-12T07:02 | charref/monban/back | 約5.3円 |
+| 2026-12-12T07:02 | saturn/restyle/p1-teen-girl__ringmage | 約9.9円 |
+| 2026-12-12T07:02 | saturn/restyle/p4-man-20s__velvet | 約9.9円 |

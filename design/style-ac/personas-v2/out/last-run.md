@@ -1,28 +1,6 @@
-# UI art — 2026-12-12T06:48:38.159Z
+# UI art — 2026-12-12T07:02:13.735Z
 
-openai:gpt-image@2.5-sunburst / 24枚 / 約176円
+openai:gpt-image@2.5-sunburst / 2枚 / 約20円
 
-- ✅ saturn/p1-teen-girl__beatrider (22.2s, 約6.0円)
-- ✅ saturn/p1-teen-girl__cosmoidol (31.1s, 約9.5円)
-- ✅ saturn/p1-teen-girl__hoodie (20.3s, 約6.0円)
-- ✅ saturn/p1-teen-girl__ringdiva (31.8s, 約9.5円)
-- ✅ saturn/p1-teen-girl__ringknight (21.5s, 約6.0円)
-- ✅ saturn/p1-teen-girl__ringmage (28.7s, 約6.0円)
-- ✅ saturn/p1-teen-girl__streetlux (20.9s, 約6.0円)
-- ✅ saturn/p1-teen-girl__velvet (22.4s, 約6.0円)
-- ✅ saturn/p4-man-20s__beatrider (22.2s, 約6.0円)
-- ✅ saturn/p4-man-20s__cosmoidol (30.2s, 約9.5円)
-- ✅ saturn/p4-man-20s__hoodie (22.2s, 約6.0円)
-- ✅ saturn/p4-man-20s__ringdiva (30.4s, 約9.5円)
-- ✅ saturn/p4-man-20s__ringknight (33.3s, 約9.5円)
-- ✅ saturn/p4-man-20s__ringmage (22.6s, 約6.0円)
-- ✅ saturn/p4-man-20s__streetlux (21.6s, 約6.0円)
-- ✅ saturn/p4-man-20s__velvet (27.7s, 約9.5円)
-- ✅ saturn/p7-woman-70s__beatrider (21.9s, 約6.0円)
-- ✅ saturn/p7-woman-70s__cosmoidol (24.6s, 約6.0円)
-- ✅ saturn/p7-woman-70s__hoodie (20.4s, 約6.0円)
-- ✅ saturn/p7-woman-70s__ringdiva (24.6s, 約6.0円)
-- ✅ saturn/p7-woman-70s__ringknight (33.1s, 約9.5円)
-- ✅ saturn/p7-woman-70s__ringmage (33.3s, 約9.5円)
-- ✅ saturn/p7-woman-70s__streetlux (22.6s, 約6.0円)
-- ✅ saturn/p7-woman-70s__velvet (30.2s, 約9.5円)
+- ✅ saturn/restyle/p1-teen-girl__ringmage (31.7s, 約9.9円)
+- ✅ saturn/restyle/p4-man-20s__velvet (35.3s, 約9.9円)
