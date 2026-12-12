@@ -1023,11 +1023,15 @@ export function PlanetTemplateHome({
   // step 4 (時間帯): the set home in the real time's band (朝・昼・夕・夜) — or the band Bati was asked for — crossfading
   // when it turns; the story keeps its own picture
   const band = story || firstVisit ? HOME_NATIVE[planet] : homeBand(realBand, lookTime);
-  const homeArt = setLay ? setBackgroundAt(planet, setLay, band) : cfg.art.home;
+  // client 2026-12-12 (本番：土星のコロリンを押すと前のホームに切り替わる): on an AC home the picture under everything is the AC
+  // painting too — the AC scene steps aside while a work, the profile, a show or the sky is open, and the old stage set
+  // used to show through there (the old Saturn home behind the kororin's player). The old stage now carries the AC
+  // painting, covering the screen at the stage's focus, and none of the old stage's own buttons.
+  const homeArt = acStage ? acStage.src : setLay ? setBackgroundAt(planet, setLay, band) : cfg.art.home;
   const fadeFrom = useFadeFrom(homeArt);
   // Saturn sideways keeps its old picture: the band as a light wash over it
-  const bandWash = !story && !firstVisit && !setLay && planet === "saturn" ? objectLight(planet, band) : null;
-  const sat = planet === "saturn" && !(setLay === "w") ? saturnHomeBox(size.W, size.H) : null;
+  const bandWash = !acStage && !story && !firstVisit && !setLay && planet === "saturn" ? objectLight(planet, band) : null;
+  const sat = !acStage && planet === "saturn" && !(setLay === "w") ? saturnHomeBox(size.W, size.H) : null;
   const box = sat ? { w: sat.w, h: sat.h } : setBox ? { w: setBox.w, h: setBox.h } : coverBox(size.W, size.H);
   const vars = {
     "--accent": cfg.accent,
@@ -1103,12 +1107,16 @@ export function PlanetTemplateHome({
           backgroundImage: `url(${homeArt})`,
           // client 2026-12-06 (H2): Saturn sideways — the record's back half under the floor, not below the screen
           ...(sat ? { top: sat.y0 + box.h / 2 } : {}),
+          // an AC home: the painting covers the screen at its focus (as the AC scene draws it)
+          ...(acStage
+            ? { width: size.W, height: size.H, backgroundSize: "cover", backgroundPosition: `${acStage.focus[0] * 100}% ${acStage.focus[1] * 100}%` }
+            : {}),
         }}
         data-band={setLay || bandWash ? band : undefined}
       >
-        {fadeFrom && <i key={fadeFrom} className={s.bandFade} style={{ backgroundImage: `url(${fadeFrom})` }} aria-hidden />}
+        {fadeFrom && !acStage && <i key={fadeFrom} className={s.bandFade} style={{ backgroundImage: `url(${fadeFrom})` }} aria-hidden />}
         {bandWash && <i className={s.bandWash} style={{ background: bandWash.wash, mixBlendMode: bandWash.blend, opacity: bandWash.alpha * 0.8 }} aria-hidden />}
-        {!firstVisit && !cfg.placeMark?.corner && (
+        {!firstVisit && !acStage && !cfg.placeMark?.corner && (
           <button
             type="button"
             className={cfg.placeMark ? s.placeMark : s.place}
@@ -1123,7 +1131,7 @@ export function PlanetTemplateHome({
             {cfg.placeMark && <span className={s.placeLabel}>{cfg.placeMark.label}</span>}
           </button>
         )}
-        {!firstVisit && cfg.placeArm && (
+        {!firstVisit && !acStage && cfg.placeArm && (
           <button
             type="button"
             className={s.arm}
