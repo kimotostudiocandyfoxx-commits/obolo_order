@@ -79111,12 +79111,27 @@
         "design/mv-art/out/mikiemv/ac/raw/hw-s1-d20-faces.jpg"
       ],
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the side walls: (1) the tall bright windows on the frame LEFT become the plain pale-blue CORRIDOR wall with a wooden sliding door and small frosted panes high up, no sunlight from the left; (2) the wall on the frame RIGHT becomes a row of TALL BRIGHT WINDOWS with fresh green leaves outside, and the golden sunlight and light shafts come in from the RIGHT. The lockers and cork board on the far back wall stay. The people, their faces, poses, desks and everything else stay exactly as they are. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d12-teacher-k",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/hw-s1-d12-teacher.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: remove ALL writing: the small framed sign above the chalkboard becomes a blank pale panel in its frame, and any papers on the walls are blank. The teacher, students, room and light stay exactly as they are. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/hw-s1-d12-teacher-k"
+  ],
   "only": [
-    "mikiemv/ac/raw/hw-p1-03-gap-g3-k",
-    "mikiemv/ac/raw/hw-s1-d08-sit-k",
-    "mikiemv/ac/raw/hw-s1-d20-faces-k"
+    "mikiemv/ac/raw/hw-s1-d12-teacher-k"
   ]
 }
