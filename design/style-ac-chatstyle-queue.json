@@ -1,0 +1,205 @@
+{
+ "note": "依頼主 2026-12-12：チャットの神々しい決めポーズ（L1 上品／L2 大げさ／L3 必殺）。試しの8人（架空）。",
+ "dir": "../../../design/style-ac/chatstyle",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "maxYen": 160,
+ "expectYen": 5,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "p1-teen-girl__oracle__l1__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p1-teen-girl__oracle.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a flowing pure WHITE priestly robe with gold trim and a thin golden circlet (main colours: white and gold), the RIGHT hand holding a slender golden staff, a few petals drifting. POSE (elegant, majestic, for everyday talk): a graceful god-like statue pose — body turned three-quarters, weight on one leg in a refined contrapposto, chin slightly raised, one hand lifted near the chest with long elegant fingers posed theatrically, the other arm extended low and open with a flowing gesture, robe and hair drifting gently as if in a soft magical wind, a calm, confident, faintly smug expression with the mouth slightly open as if speaking. Over-the-top dignified, like a divine fashion pose. Dramatic LOW camera angle looking up, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p1-teen-girl__oracle__l1__flash",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "design/style-ac/palm/stand/p1-teen-girl__oracle.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a flowing pure WHITE priestly robe with gold trim and a thin golden circlet (main colours: white and gold), the RIGHT hand holding a slender golden staff, a few petals drifting. POSE (elegant, majestic, for everyday talk): a graceful god-like statue pose — body turned three-quarters, weight on one leg in a refined contrapposto, chin slightly raised, one hand lifted near the chest with long elegant fingers posed theatrically, the other arm extended low and open with a flowing gesture, robe and hair drifting gently as if in a soft magical wind, a calm, confident, faintly smug expression with the mouth slightly open as if speaking. Over-the-top dignified, like a divine fashion pose. Dramatic LOW camera angle looking up, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly plain flat light grey background, no scenery, no floor, no shadow. ",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "p1-teen-girl__oracle__l2__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p1-teen-girl__oracle.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a flowing pure WHITE priestly robe with gold trim and a thin golden circlet (main colours: white and gold), the RIGHT hand holding a slender golden staff, a few petals drifting. POSE (big dramatic reaction, for excitement and laughter): an extravagant, gravity-defying, majestic manga-hero stance — the torso strongly twisted, hips cocked, one arm sweeping high overhead with fingers spread, the other hand framing the face, the back arched, one knee bent, robes, cape and hair billowing wildly upward, sparkles bursting around, a delighted, glowing expression with the mouth open in a laugh. Theatrical and absurdly grand, funny in its seriousness. Dramatic LOW camera angle looking up, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p1-teen-girl__oracle__l2__flash",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "design/style-ac/palm/stand/p1-teen-girl__oracle.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a flowing pure WHITE priestly robe with gold trim and a thin golden circlet (main colours: white and gold), the RIGHT hand holding a slender golden staff, a few petals drifting. POSE (big dramatic reaction, for excitement and laughter): an extravagant, gravity-defying, majestic manga-hero stance — the torso strongly twisted, hips cocked, one arm sweeping high overhead with fingers spread, the other hand framing the face, the back arched, one knee bent, robes, cape and hair billowing wildly upward, sparkles bursting around, a delighted, glowing expression with the mouth open in a laugh. Theatrical and absurdly grand, funny in its seriousness. Dramatic LOW camera angle looking up, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly plain flat light grey background, no scenery, no floor, no shadow. ",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "p1-teen-girl__oracle__l3__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p1-teen-girl__oracle.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a flowing pure WHITE priestly robe with gold trim and a thin golden circlet (main colours: white and gold), the RIGHT hand holding a slender golden staff, a few petals drifting. POSE (ultimate special move, for the climax cut-in): leaning powerfully toward the camera with dramatic foreshortening, one arm thrust straight at the viewer with the open palm unleashing a blazing burst of magic in the character's main colour, the other arm pulled back, feet planted wide, the outfit and hair exploding outward in the blast wind, an intense fierce determined face shouting a spell, a radiant aura around the whole body. Epic like the special-attack art of a top-tier fantasy RPG. Dramatic LOW camera angle looking up, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p1-teen-girl__oracle__l3__flash",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "design/style-ac/palm/stand/p1-teen-girl__oracle.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a flowing pure WHITE priestly robe with gold trim and a thin golden circlet (main colours: white and gold), the RIGHT hand holding a slender golden staff, a few petals drifting. POSE (ultimate special move, for the climax cut-in): leaning powerfully toward the camera with dramatic foreshortening, one arm thrust straight at the viewer with the open palm unleashing a blazing burst of magic in the character's main colour, the other arm pulled back, feet planted wide, the outfit and hair exploding outward in the blast wind, an intense fierce determined face shouting a spell, a radiant aura around the whole body. Epic like the special-attack art of a top-tier fantasy RPG. Dramatic LOW camera angle looking up, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly plain flat light grey background, no scenery, no floor, no shadow. ",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "p4-man-20s__battlemage__l1__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p4-man-20s__battlemage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing dark layered BLACK and OXBLOOD leather armour with bracers and a long tattered oxblood-red cape (main colours: black and dark oxblood red), the RIGHT fist crackling with small ELECTRIC BLUE lightning. POSE (elegant, majestic, for everyday talk): a graceful god-like statue pose — body turned three-quarters, weight on one leg in a refined contrapposto, chin slightly raised, one hand lifted near the chest with long elegant fingers posed theatrically, the other arm extended low and open with a flowing gesture, robe and hair drifting gently as if in a soft magical wind, a calm, confident, faintly smug expression with the mouth slightly open as if speaking. Over-the-top dignified, like a divine fashion pose. Dramatic LOW camera angle looking up, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p4-man-20s__battlemage__l1__flash",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "design/style-ac/palm/stand/p4-man-20s__battlemage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing dark layered BLACK and OXBLOOD leather armour with bracers and a long tattered oxblood-red cape (main colours: black and dark oxblood red), the RIGHT fist crackling with small ELECTRIC BLUE lightning. POSE (elegant, majestic, for everyday talk): a graceful god-like statue pose — body turned three-quarters, weight on one leg in a refined contrapposto, chin slightly raised, one hand lifted near the chest with long elegant fingers posed theatrically, the other arm extended low and open with a flowing gesture, robe and hair drifting gently as if in a soft magical wind, a calm, confident, faintly smug expression with the mouth slightly open as if speaking. Over-the-top dignified, like a divine fashion pose. Dramatic LOW camera angle looking up, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly plain flat light grey background, no scenery, no floor, no shadow. ",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "p4-man-20s__battlemage__l2__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p4-man-20s__battlemage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing dark layered BLACK and OXBLOOD leather armour with bracers and a long tattered oxblood-red cape (main colours: black and dark oxblood red), the RIGHT fist crackling with small ELECTRIC BLUE lightning. POSE (big dramatic reaction, for excitement and laughter): an extravagant, gravity-defying, majestic manga-hero stance — the torso strongly twisted, hips cocked, one arm sweeping high overhead with fingers spread, the other hand framing the face, the back arched, one knee bent, robes, cape and hair billowing wildly upward, sparkles bursting around, a delighted, glowing expression with the mouth open in a laugh. Theatrical and absurdly grand, funny in its seriousness. Dramatic LOW camera angle looking up, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p4-man-20s__battlemage__l2__flash",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "design/style-ac/palm/stand/p4-man-20s__battlemage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing dark layered BLACK and OXBLOOD leather armour with bracers and a long tattered oxblood-red cape (main colours: black and dark oxblood red), the RIGHT fist crackling with small ELECTRIC BLUE lightning. POSE (big dramatic reaction, for excitement and laughter): an extravagant, gravity-defying, majestic manga-hero stance — the torso strongly twisted, hips cocked, one arm sweeping high overhead with fingers spread, the other hand framing the face, the back arched, one knee bent, robes, cape and hair billowing wildly upward, sparkles bursting around, a delighted, glowing expression with the mouth open in a laugh. Theatrical and absurdly grand, funny in its seriousness. Dramatic LOW camera angle looking up, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly plain flat light grey background, no scenery, no floor, no shadow. ",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "p4-man-20s__battlemage__l3__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p4-man-20s__battlemage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing dark layered BLACK and OXBLOOD leather armour with bracers and a long tattered oxblood-red cape (main colours: black and dark oxblood red), the RIGHT fist crackling with small ELECTRIC BLUE lightning. POSE (ultimate special move, for the climax cut-in): leaning powerfully toward the camera with dramatic foreshortening, one arm thrust straight at the viewer with the open palm unleashing a blazing burst of magic in the character's main colour, the other arm pulled back, feet planted wide, the outfit and hair exploding outward in the blast wind, an intense fierce determined face shouting a spell, a radiant aura around the whole body. Epic like the special-attack art of a top-tier fantasy RPG. Dramatic LOW camera angle looking up, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p4-man-20s__battlemage__l3__flash",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "design/style-ac/palm/stand/p4-man-20s__battlemage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing dark layered BLACK and OXBLOOD leather armour with bracers and a long tattered oxblood-red cape (main colours: black and dark oxblood red), the RIGHT fist crackling with small ELECTRIC BLUE lightning. POSE (ultimate special move, for the climax cut-in): leaning powerfully toward the camera with dramatic foreshortening, one arm thrust straight at the viewer with the open palm unleashing a blazing burst of magic in the character's main colour, the other arm pulled back, feet planted wide, the outfit and hair exploding outward in the blast wind, an intense fierce determined face shouting a spell, a radiant aura around the whole body. Epic like the special-attack art of a top-tier fantasy RPG. Dramatic LOW camera angle looking up, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly plain flat light grey background, no scenery, no floor, no shadow. ",
+   "cut": true,
+   "always": false
+  }
+ ]
+}

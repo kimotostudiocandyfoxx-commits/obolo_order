@@ -1,9 +1,6 @@
-# UI art — 2026-12-12T03:36:56.633Z
+# UI art — 2026-12-12T03:56:18.724Z
 
-openai:gpt-image@2.5-sunburst / 5枚 / 約27円
+openai:gpt-image@2.5-sunburst / 2枚 / 約13円
 
-- ✅ chat-a (18.0s, 約5.4円)
-- ✅ chat-b (19.9s, 約5.4円)
-- ✅ moon-a (19.9s, 約5.3円)
-- ✅ plaza-a (19.1s, 約5.4円)
-- ✅ plaza-b (17.9s, 約5.4円)
+- ✅ plaza-wide-a (17.3s, 約6.4円)
+- ✅ plaza-wide-b (17.6s, 約6.4円)
