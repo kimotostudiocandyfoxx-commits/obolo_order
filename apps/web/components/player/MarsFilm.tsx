@@ -306,14 +306,26 @@ export function FilmIcon({ name, size = 18 }: { name: 'back' | 'prev' | 'next' |
   );
 }
 
-/** a round glass button with a hairline gold ring */
+/**
+ * a quiet control (client 2026-12-12: the glass-and-gold buttons read cheap over the loops): no glass, no ring — a thin
+ * line icon in warm white with a soft dark halo behind it, so it melts into the edge of the picture and still reads on
+ * bright clouds. The hit area stays ≥ 44 px (the caller's size).
+ */
 export const filmGlass: CSSProperties = {
-  background: 'linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03))',
-  border: `1px solid ${tint(FILM_GOLD, 0.45)}`,
-  backdropFilter: 'blur(10px) saturate(1.2)',
-  WebkitBackdropFilter: 'blur(10px) saturate(1.2)',
-  boxShadow: 'inset 0 1px 0 rgba(255,255,255,.12), 0 6px 24px rgba(0,0,0,.35)',
-  color: '#f6ead2',
+  background: 'radial-gradient(circle, rgba(12,6,4,.34) 0%, rgba(12,6,4,.16) 45%, rgba(12,6,4,0) 72%)',
+  borderWidth: 0,
+  color: 'rgba(255,246,232,.9)',
+  filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.55))',
+};
+
+/** a quiet text button (シアターで観る, 飛びつづける, the hint): a hairline, a faint dark veil, no blur */
+export const filmPill: CSSProperties = {
+  background: 'linear-gradient(180deg, rgba(10,6,4,.34), rgba(10,6,4,.22))',
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: 'rgba(255,240,220,.32)',
+  color: 'rgba(255,246,232,.94)',
+  textShadow: '0 1px 3px rgba(0,0,0,.6)',
 };
 
 /** the title in the top bar: the place in small serif between two gold hairlines */

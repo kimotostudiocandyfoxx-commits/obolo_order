@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coverBox, marsFilmOn, marsLoopMove, MARS_FILM_SCREEN, MARS_FILM_SIZE, MARS_LOOP_LEVELS } from './marsFilm';
+import { coverBox, depthOf, heroPace, marsFilmOn, marsLoopMove, MARS_FILM_SCREEN, MARS_FILM_SIZE, MARS_LOOP_GRADE, MARS_LOOP_LEVELS } from './marsFilm';
 
 describe('marsFilmOn', () => {
   it('is off by default (production)', () => {
@@ -50,5 +50,31 @@ describe('marsLoopMove (the chase as height loops)', () => {
     expect(marsLoopMove(1, 1)).toBeNull();
     expect(marsLoopMove(2, 3)).toBeNull();
     expect(marsLoopMove(0, -1)).toBeNull();
+  });
+});
+
+describe('the overlays lit as if in the loops (client 2026-12-12)', () => {
+  it('every height has its light', () => {
+    for (const l of MARS_LOOP_LEVELS) {
+      const g = MARS_LOOP_GRADE[l.id];
+      expect(g.shadeK).toBeGreaterThan(0);
+      expect(g.shadeK).toBeLessThan(0.5);
+      expect(g.streak.split(',')).toHaveLength(3);
+    }
+  });
+  it('the hero fly-by eases down near the billboard and back to full once passed', () => {
+    expect(heroPace(null)).toBe(1);
+    expect(heroPace(20)).toBe(1);
+    expect(heroPace(-1)).toBe(1);
+    expect(heroPace(7)).toBeLessThan(1);
+    expect(heroPace(7)).toBeGreaterThan(heroPace(3.5));
+    for (let d = 0.1; d < 11; d += 0.3) expect(heroPace(d)).toBeGreaterThanOrEqual(0.6);
+  });
+  it('far is soft and a little smaller, near is sharp', () => {
+    expect(depthOf(5)).toEqual({ soft: 0, size: 1 });
+    expect(depthOf(40).soft).toBe(1);
+    expect(depthOf(40).size).toBeCloseTo(0.88);
+    expect(depthOf(20).soft).toBeGreaterThan(0);
+    expect(depthOf(20).soft).toBeLessThan(1);
   });
 });

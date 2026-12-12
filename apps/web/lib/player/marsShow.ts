@@ -270,10 +270,13 @@ export function boardsIn(z0: number, z1: number, films: number): BoardSlot[] {
   return out;
 }
 
-/** did the disc pass through this billboard's screen (its centre within the screen as it crossed the board's z)? */
-export function throughBoard(prevZ: number, f: Flyer, b: BoardSlot): boolean {
+/**
+ * did the disc pass through this billboard's screen (its centre within the screen as it crossed the board's z)? `scale`:
+ * the board is drawn that much bigger (the film look's hero sign), and so is what counts
+ */
+export function throughBoard(prevZ: number, f: Flyer, b: BoardSlot, scale = 1): boolean {
   if (!(prevZ < b.z && f.z >= b.z)) return false;
-  return Math.abs(f.x - b.x) <= BOARD_W * 0.62 && Math.abs(f.y - b.y) <= BOARD_H * 0.75;
+  return Math.abs(f.x - b.x) <= BOARD_W * 0.62 * scale && Math.abs(f.y - b.y) <= BOARD_H * 0.75 * scale;
 }
 
 /** the billboard coming up (the nearest ahead within `reach`), else null */

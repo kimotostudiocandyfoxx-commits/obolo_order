@@ -148,6 +148,8 @@ describe('UFOチェイス', () => {
     const b = boardsIn(0, 30, 2)[0];
     expect(throughBoard(b.z - 0.2, { x: b.x, y: b.y, vx: 0, vy: 0, z: b.z + 0.1 }, b)).toBe(true);
     expect(throughBoard(b.z - 0.2, { x: b.x + BOARD_W, y: b.y, vx: 0, vy: 0, z: b.z + 0.1 }, b)).toBe(false);
+    // the film look's hero sign is twice the size, and so is what counts
+    expect(throughBoard(b.z - 0.2, { x: b.x + BOARD_W, y: b.y, vx: 0, vy: 0, z: b.z + 0.1 }, b, 2)).toBe(true);
     expect(throughBoard(b.z - 0.2, { x: b.x, y: b.y + BOARD_H * 2, vx: 0, vy: 0, z: b.z + 0.1 }, b)).toBe(false);
     expect(throughBoard(b.z + 0.1, { x: b.x, y: b.y, vx: 0, vy: 0, z: b.z + 0.3 }, b)).toBe(false);
   });

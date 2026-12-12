@@ -60,8 +60,8 @@ import { carried, isHandoff, saveOnHandoff } from '@/lib/player/skyJump';
 import { AnimeCutIn, useStageScale } from './stage';
 import { TheaterRoom } from './TheaterRoom';
 import { EmptyState } from './stage/EmptyState';
-import { FILM_GOLD, FilmCredit, FilmCurtain, FilmIcon, FilmLight, FilmStage, FilmTitle, filmCue, filmGlass, lessMotion, LoopSky } from './MarsFilm';
-import { isMarsFilm, MARS_FILM_LOOP, MARS_FILM_PIC, MARS_FILM_SCREEN, MARS_FILM_SIZE, MARS_FILM_SPOTS, MARS_LOOP_LEVELS } from '@/lib/player/marsFilm';
+import { FILM_GOLD, FilmCredit, FilmCurtain, FilmIcon, FilmLight, FilmStage, FilmTitle, filmCue, filmGlass, filmPill, lessMotion, LoopSky } from './MarsFilm';
+import { depthOf, FILM_TRAFFIC, heroPace, HERO_SCALE, isMarsFilm, MARS_FILM_LOOP, MARS_FILM_PIC, MARS_FILM_SCREEN, MARS_FILM_SIZE, MARS_FILM_SPOTS, MARS_LOOP_GRADE, MARS_LOOP_LEVELS, type LoopGrade } from '@/lib/player/marsFilm';
 
 /**
  * Mars's ショー (client 2026-12-07) — opened from 〔ショー〕 by マイシアター on the Mars home and inside your own theater:
@@ -385,7 +385,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
   const screen = useRef<DigestScreen | null>(null);
   const beat = useRef<MarsBeat | null>(null);
   // client 2026-12-08 (上空ジャンプ): the UFO shoots up a light pillar; landed on a theater district, its films come first
-  const jump = useSkyJump({ planet: 'mars', active: mounted && phase === 'chase' && !theater, people, continues: true, tilt });
+  const jump = useSkyJump({ planet: 'mars', active: mounted && phase === 'chase' && !theater, people, continues: true, tilt, quiet: film });
   const films = useMemo(() => {
     const list = showFilms(jump.people);
     // the local preview only: ?showFilm=<url> puts a member's film first (a digest seen playing from its point)
@@ -522,13 +522,13 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
           {/* top bar */}
           {film && phase !== 'pick' ? (
             <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + min(3.2vh, 26px) + 8px)', zIndex: 8 }}>
-              <button type="button" onClick={leave} aria-label="もどる" className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full" style={filmGlass} data-testid="show-back">
+              <button type="button" onClick={leave} aria-label="もどる" className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full outline-none focus-visible:ring-1 focus-visible:ring-white/50" style={filmGlass} data-testid="show-back">
                 <FilmIcon name="back" />
               </button>
               {phase === 'chase' ? <FilmTitle text="UFOチェイス" /> : <span className="sr-only">空のドライブインシアター</span>}
               <div className="flex items-center gap-2">
                 {phase === 'chase' && isDeviceOrientation() && !hoverMouse() && (
-                  <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full px-3 text-[11px] tracking-[0.2em]" style={{ ...filmGlass, borderColor: tilt ? FILM_GOLD : undefined }} aria-pressed={tilt} data-testid="show-tilt">
+                  <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full px-3 text-[11px] tracking-[0.2em]" style={tilt ? { ...filmPill, borderColor: FILM_GOLD } : filmPill} aria-pressed={tilt} data-testid="show-tilt">
                     {tilt ? 'かたむけ：オン' : 'かたむけ'}
                   </button>
                 )}
@@ -690,6 +690,83 @@ function graded(c: HTMLCanvasElement | null): HTMLCanvasElement | null {
   x.filter = 'sepia(0.72) saturate(0.95) hue-rotate(-10deg) brightness(0.96) contrast(1.03) blur(0.4px)';
   x.drawImage(c, 0, 0);
   return o;
+}
+
+/**
+ * the film look (client 2026-12-12: 「出てくるアイコンがちょっと安く見えちゃう」): a cut-out lit as if it flew IN a height's
+ * loop — the sun is low ahead, so it is shaded a little in that height's colour and gets a bright rim along its upper
+ * edges. Drawn once per height (no canvas filter: Safari has none), so a frame only copies it.
+ */
+function litFor(c: HTMLCanvasElement | null, g: LoopGrade): HTMLCanvasElement | null {
+  if (!c) return c;
+  const W = c.width;
+  const H = c.height;
+  const o = document.createElement('canvas');
+  o.width = W;
+  o.height = H;
+  const x = o.getContext('2d')!;
+  x.drawImage(c, 0, 0);
+  // the shade: multiplied in at shadeK, then the cut-out's own shape back
+  x.globalCompositeOperation = 'multiply';
+  x.globalAlpha = g.shadeK;
+  x.fillStyle = g.shade;
+  x.fillRect(0, 0, W, H);
+  x.globalAlpha = 1;
+  x.globalCompositeOperation = 'destination-in';
+  x.drawImage(c, 0, 0);
+  // the rim: what is left of the shape once it is moved down a little = its upper edges, in the rim's colour, soft
+  const r = document.createElement('canvas');
+  r.width = Math.max(1, Math.round(W / 2));
+  r.height = Math.max(1, Math.round(H / 2));
+  const rx = r.getContext('2d')!;
+  const d = Math.max(1.5, r.height * 0.03);
+  rx.drawImage(c, 0, 0, r.width, r.height);
+  rx.globalCompositeOperation = 'destination-out';
+  rx.drawImage(c, 0, d, r.width, r.height);
+  rx.globalCompositeOperation = 'source-in';
+  rx.fillStyle = g.rim;
+  rx.fillRect(0, 0, r.width, r.height);
+  x.globalCompositeOperation = 'lighter';
+  x.globalAlpha = 0.85;
+  x.drawImage(r, 0, 0, W, H);
+  return o;
+}
+
+/** a soft copy (depth of field for far things): drawn small and scaled back up, once */
+function softOf(c: HTMLCanvasElement | null): HTMLCanvasElement | null {
+  if (!c) return c;
+  const s = document.createElement('canvas');
+  s.width = Math.max(1, Math.round(c.width / 6));
+  s.height = Math.max(1, Math.round(c.height / 6));
+  const sx = s.getContext('2d')!;
+  sx.imageSmoothingQuality = 'high';
+  sx.drawImage(c, 0, 0, s.width, s.height);
+  const o = document.createElement('canvas');
+  o.width = c.width;
+  o.height = c.height;
+  const x = o.getContext('2d')!;
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(s, 0, 0, o.width, o.height);
+  return o;
+}
+
+/** faint scanlines for the holographic signs (white lines on clear, tiled down a tall strip) */
+function scanSprite(): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = 4;
+  c.height = 600;
+  const x = c.getContext('2d')!;
+  x.fillStyle = 'rgba(255,255,255,.16)';
+  for (let y = 0; y < c.height; y += 4) x.fillRect(0, y, 4, 1);
+  return c;
+}
+
+/** the film look's art per height (the order of MARS_LOOP_LEVELS): lit traffic (sharp and soft), your racer, the glow */
+interface FilmLit {
+  discs: { sharp: HTMLCanvasElement | null; soft: HTMLCanvasElement | null }[][];
+  rider: (HTMLCanvasElement | null)[];
+  glow: HTMLCanvasElement[];
+  scan: HTMLCanvasElement | null;
 }
 
 /** a strip mirrored side by side, so it repeats with no seam */
@@ -954,6 +1031,115 @@ const FILM_PIP_TOP = 'calc(env(safe-area-inset-top) + min(3.2vh, 26px) + 60px)';
 const PIP_W = 'min(46vw, 340px, 38vh * 16 / 9)';
 const PIP_W_WIDE = 'min(32vw, 420px, 34vh * 16 / 9)';
 
+/**
+ * The film look's billboard (client 2026-12-12): a floating holographic sign instead of a neon frame — the film in it a
+ * little see-through, shaded by the height's light; a thin luminous frame with corner marks in the rim's colour; faint
+ * scanlines drifting; a sheen sweeping across now and then; its light pooled below it like a reflection; a soft glow
+ * behind. Drawn centred at (0, 0) of the caller's transform. As it passes the camera (dz under ~3.4) it smears outwards
+ * (a quick ghost and light streaks), so it leaves with speed instead of just vanishing.
+ */
+function heroSign(
+  ctx: CanvasRenderingContext2D,
+  content: (x: number, y: number, w: number, h: number) => void,
+  w: number,
+  h: number,
+  a: number,
+  t: number,
+  g: LoopGrade,
+  glow: HTMLCanvasElement | null,
+  scan: HTMLCanvasElement | null,
+  dz: number,
+  still: boolean,
+): void {
+  const x0 = -w / 2;
+  const y0 = -h / 2;
+  // the light it throws: behind it, and pooled under it (its reflection on the haze)
+  if (glow) {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = a * 0.34;
+    ctx.drawImage(glow, -w, -h * 1.1, w * 2, h * 2.2);
+    ctx.globalAlpha = a * 0.22;
+    ctx.drawImage(glow, -w * 0.7, h * 0.48, w * 1.4, h * 0.34);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  // the film, a little see-through
+  ctx.globalAlpha = a * 0.88;
+  content(x0, y0, w, h);
+  // passing the camera: a ghost of it, larger, going out
+  const pass = still ? 0 : Math.max(0, Math.min(1, (3.4 - dz) / 2.2));
+  if (pass > 0) {
+    ctx.globalAlpha = a * 0.22 * pass;
+    const k = 1 + 0.12 * pass;
+    content(x0 * k, y0 * k, w * k, h * k);
+  }
+  // the height's shade over it (it is IN that light)
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = a * g.shadeK * 0.7;
+  ctx.fillStyle = g.shade;
+  ctx.fillRect(x0, y0, w, h);
+  // scanlines and the sheen, added light inside the sign
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x0, y0, w, h);
+  ctx.clip();
+  if (scan) {
+    const drift = still ? 0 : ((t * 14) % 4) * (h / 600);
+    ctx.globalAlpha = a * 0.45;
+    ctx.drawImage(scan, x0, y0 - drift, w, h + drift);
+  }
+  const ph = still ? 0.35 : ((t * 0.16) % 1.5) - 0.25;
+  const sx = x0 + ph * w * 1.3;
+  const sg = ctx.createLinearGradient(sx - w * 0.22, y0, sx + w * 0.22, y0 + h);
+  sg.addColorStop(0, 'rgba(255,255,255,0)');
+  sg.addColorStop(0.5, 'rgba(255,255,255,.2)');
+  sg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.globalAlpha = a;
+  ctx.fillStyle = sg;
+  ctx.fillRect(x0, y0, w, h);
+  ctx.restore();
+  // the frame: a soft wide line under a thin bright one, and corner marks
+  ctx.strokeStyle = g.rim;
+  ctx.globalAlpha = a * 0.22;
+  ctx.lineWidth = Math.max(3, w * 0.014);
+  ctx.strokeRect(x0, y0, w, h);
+  ctx.globalAlpha = a * 0.9;
+  ctx.lineWidth = Math.max(1, w * 0.0032);
+  ctx.strokeRect(x0, y0, w, h);
+  const c = Math.min(w, h) * 0.14;
+  ctx.lineWidth = Math.max(1.5, w * 0.008);
+  ctx.beginPath();
+  for (const [px, py, dx, dy] of [
+    [x0, y0, 1, 1],
+    [x0 + w, y0, -1, 1],
+    [x0, y0 + h, 1, -1],
+    [x0 + w, y0 + h, -1, -1],
+  ] as const) {
+    ctx.moveTo(px + dx * c, py);
+    ctx.lineTo(px, py);
+    ctx.lineTo(px, py + dy * c);
+  }
+  ctx.stroke();
+  // leaving: light streaks out of its corners, away from the middle
+  if (pass > 0) {
+    ctx.globalAlpha = a * 0.5 * pass;
+    ctx.lineWidth = Math.max(1, w * 0.004);
+    ctx.beginPath();
+    for (const [px, py] of [
+      [x0, y0],
+      [x0 + w, y0],
+      [x0, y0 + h],
+      [x0 + w, y0 + h],
+    ] as const) {
+      ctx.moveTo(px, py);
+      ctx.lineTo(px * (1 + 0.5 * pass), py * (1 + 0.5 * pass));
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+}
+
 interface Burst {
   k: number;
   film: number;
@@ -1001,10 +1187,18 @@ function UfoChase({
   const [height, setHeight] = useState(0);
   const [heightAt, setHeightAt] = useState(0);
   const art = useRef<ChaseArt>({ sky: null, skyWide: null, key: null, keyWide: null, far: null, mid: null, haze: null, towers: [], arch: null, ring: null, bridge: null, frames: [], discs: [], rider: null, glow: null, posters: [] });
+  // the film look: the overlays lit per height, and which height's light is on (eased from the last one over ~0.7 s)
+  const lit = useRef<FilmLit | null>(null);
+  const light = useRef({ from: 0, to: 0, at: -1e9 });
+  useEffect(() => {
+    const l = light.current;
+    if (heightAt === l.to) return;
+    light.current = { from: l.to, to: heightAt, at: performance.now() / 1000 };
+  }, [heightAt]);
   const input = useRef({ drag: null as null | { x: number; y: number }, keys: { l: false, r: false, u: false, d: false }, tiltX: 0, tiltY: 0 });
   // landed from a sky jump: back where you were across and up (the canyon starts again with that place's films first)
   const kept0 = carried<{ x: number; y: number } | null>(carry?.current, 'marsChase', null);
-  const st = useRef({ f: { x: kept0?.x ?? 0, y: kept0?.y ?? -0.1, vx: 0, vy: 0, z: 0 } as Flyer, live: -1, burstAt: -1e9, burstFilm: -1, saidAt: 0, W: 390, H: 844, dpr: 1, discX: 0, discY: 0, ducked: null as boolean | null });
+  const st = useRef({ f: { x: kept0?.x ?? 0, y: kept0?.y ?? -0.1, vx: 0, vy: 0, z: 0 } as Flyer, live: -1, burstAt: -1e9, burstFilm: -1, saidAt: 0, W: 390, H: 844, dpr: 1, discX: 0, discY: 0, ducked: null as boolean | null, hero: null as null | { x: number; y: number; w: number; h: number; film: number; dz: number }, heroN: -1, heroAt: 0 });
   const n = films.length;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -1094,6 +1288,18 @@ function UfoChase({
       A.discs = rest.slice(nt + nb, nt + nb + nd).map((t) => shrink(t, 360));
       A.posters = films.map((f, i) => posterOf(f, rest[nt + nb + nd + i] ?? null, colourOf(f.person.id, f.work)));
       A.glow = glowSprite(colour);
+      if (film) {
+        lit.current = {
+          discs: MARS_LOOP_LEVELS.map((l) => A.discs.map((d) => {
+            const sharp = litFor(d, MARS_LOOP_GRADE[l.id]);
+            return { sharp, soft: softOf(sharp) };
+          })),
+          // your racer is the biggest thing on screen: shaded a little more into the height's light than the rest
+          rider: MARS_LOOP_LEVELS.map((l) => litFor(A.rider, { ...MARS_LOOP_GRADE[l.id], shadeK: Math.min(0.6, MARS_LOOP_GRADE[l.id].shadeK * 1.6) })),
+          glow: MARS_LOOP_LEVELS.map((l) => glowSprite(MARS_LOOP_GRADE[l.id].glow)),
+          scan: scanSprite(),
+        };
+      }
       setReady(true);
     })();
     return () => {
@@ -1181,7 +1387,8 @@ function UfoChase({
     // the shared adaptive quality (client 2026-12-08: 「旅の重くてカタカタする部分」)
     const q = adaptiveQuality('mars-ufo', { maxPx: 2.4e6 });
     let frames = 0;
-    const traffic = trafficOf(7);
+    const traffic = trafficOf(film ? FILM_TRAFFIC : 7);
+    const still = lessMotion();
     const fit = () => {
       const W = window.innerWidth;
       const H = window.innerHeight;
@@ -1263,14 +1470,24 @@ function UfoChase({
         ay = inp.tiltY;
       }
       const prevZ = s.f.z;
+      // the film look: the hero billboard's fly-by eases the pace while it is close (you can tap it there)
+      const heroAhead = film && n ? boardAhead(s.f.z, n, 12) : null;
+      const pace = heroAhead ? heroPace(heroAhead.z - s.f.z) : 1;
       // a little slower while a digest plays big (the city still moving behind it)
-      const f = stepFlyer(s.f, ax, ay, dt, bursting ? CHASE.speed * 0.45 : CHASE.speed);
+      const f = stepFlyer(s.f, ax, ay, dt, bursting ? CHASE.speed * 0.45 : CHASE.speed * pace);
       s.f = f;
       // under an arch, a ring or a bridge: a whoosh (quiet, the beat stays on top)
       if (!film && spansIn(prevZ, f.z).length) playSample('warp', bursting ? 0.12 : 0.28);
       const cam = { x: f.x * 0.5, y: f.y * 0.5 + 0.3 };
       const xk = xScale(W, H);
       const camZ = f.z - CHASE.camBack;
+      // the film look: this height's light (and the last one's, fading, for ~0.7 s after a climb or a dive)
+      const L = lit.current;
+      const lt = light.current;
+      const lk = Math.min(1, Math.max(0, (now - lt.at) / 0.7));
+      // (the old light underneath at full, the new one over it coming in: no see-through dip in the middle)
+      const lights: [number, number][] = lk >= 1 || lt.from === lt.to ? [[lt.to, 1]] : [[lt.from, 1], [lt.to, lk]];
+      const G = MARS_LOOP_GRADE[MARS_LOOP_LEVELS[lt.to].id];
 
       // the billboard ahead plays its digest live (muted until you fly through it)
       if (n) {
@@ -1280,7 +1497,7 @@ function UfoChase({
           screen.show(films[ahead.film], false);
         }
         for (const b of boardsIn(prevZ - 0.01, f.z + 0.01, n))
-          if (throughBoard(prevZ, f, b)) {
+          if (throughBoard(prevZ, f, b, film ? HERO_SCALE : 1)) {
             fire(b.film);
             bursting = true;
           }
@@ -1401,7 +1618,57 @@ function UfoChase({
           },
         });
       }
-      for (const b of n ? boardsIn(z0, z1, n) : []) {
+      // the film look: ONE billboard at a time, a floating holographic sign lit by the height's light (heroSign)
+      s.hero = null;
+      const hb = film && n ? boardsIn(z0, z1, n)[0] : undefined;
+      if (hb) {
+        if (hb.n !== s.heroN) {
+          s.heroN = hb.n;
+          s.heroAt = now;
+        }
+        const dz = hb.z - camZ;
+        items.push({
+          dz,
+          draw: () => {
+            const p = project(hb.x, hb.y, dz, cam, W, H);
+            if (!p) return;
+            const sw = BOARD_W * p.s * xk * HERO_SCALE;
+            const sh = sw * (9 / 16);
+            // in from nothing when it becomes the one (no pop), out as it passes the camera
+            const fade = fadeOf(dz) * (dz < 2.4 ? Math.max(0, (dz - 0.7) / 1.7) : 1) * Math.min(1, (now - s.heroAt) / 0.9);
+            if (fade <= 0.01) return;
+            const bob = still ? 0 : Math.sin(t * 1.3 + hb.n) * sh * 0.03;
+            const cx = p.sx;
+            const cy = p.sy + bob;
+            if (dz < 14) s.hero = { x: cx - sw / 2, y: cy - sh / 2, w: sw, h: sh, film: hb.film, dz };
+            const live = hb.film === s.live ? screen.frame : null;
+            const po = A.posters[hb.film];
+            const content = (x0: number, y0: number, w: number, h: number) => {
+              if (live) {
+                const k = Math.max(w / live.videoWidth, h / live.videoHeight);
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(x0, y0, w, h);
+                ctx.clip();
+                ctx.drawImage(live, x0 + w / 2 - (live.videoWidth * k) / 2, y0 + h / 2 - (live.videoHeight * k) / 2, live.videoWidth * k, live.videoHeight * k);
+                ctx.restore();
+              } else if (po) {
+                const k = Math.max(w / po.width, h / po.height);
+                const cw = Math.min(po.width, w / k);
+                const ch = Math.min(po.height, h / k);
+                ctx.drawImage(po, (po.width - cw) / 2, (po.height - ch) / 2, cw, ch, x0, y0, w, h);
+              }
+            };
+            ctx.save();
+            ctx.translate(cx, cy);
+            // it turns a little to face the camera's axis (a flat card sliding past reads pasted on)
+            ctx.transform(1, ((cx - W / 2) / W) * -0.1, 0, 1, 0, 0);
+            heroSign(ctx, content, sw, sh, fade, t + hb.n * 1.7, G, L?.glow[lt.to] ?? A.glow, L?.scan ?? null, dz, still);
+            ctx.restore();
+          },
+        });
+      }
+      for (const b of n && !film ? boardsIn(z0, z1, n) : []) {
         const fr = A.frames[b.frame];
         const dz = b.z - camZ;
         const box = MARS_SCREENS[FRAME_KEYS[b.frame]];
@@ -1463,9 +1730,35 @@ function UfoChase({
           draw: () => {
             const p = project(c.x + Math.sin(t * 0.6 + c.z0) * 0.25, c.y + Math.sin(t * 1.3 + c.z0) * 0.08, dz, cam, W, H);
             if (!p) return;
+            const a = fadeOf(dz) * Math.min(1, (dz - 0.8) / 1.2);
+            if (film && L) {
+              // lit by the height, soft when far (depth of field), a faint smear back towards the vanishing point
+              const d = depthOf(dz);
+              const w = (c.pic === 2 ? 1.1 : 0.75) * p.s * xk * d.size;
+              const h = w * (img.height / img.width);
+              const vx = W / 2 - cam.x * W * 0.1;
+              const vy = H * 0.46;
+              for (const [li, lw] of lights) {
+                const pic = L.discs[li][c.pic];
+                if (!pic?.sharp) continue;
+                if (!still && dz < 26) {
+                  ctx.globalAlpha = a * lw * 0.28;
+                  ctx.drawImage(pic.soft ?? pic.sharp, p.sx - (p.sx - vx) * 0.07 - w * 0.53, p.sy - (p.sy - vy) * 0.07 - h * 0.53, w * 1.06, h * 1.06);
+                }
+                if (d.soft < 1) {
+                  ctx.globalAlpha = a * lw * (1 - d.soft);
+                  ctx.drawImage(sized(pic.sharp, w * dpr, h * dpr)!, p.sx - w / 2, p.sy - h / 2, w, h);
+                }
+                if (d.soft > 0 && pic.soft) {
+                  ctx.globalAlpha = a * lw * d.soft;
+                  ctx.drawImage(pic.soft, p.sx - w / 2, p.sy - h / 2, w, h);
+                }
+              }
+              return;
+            }
             const w = (c.pic === 2 ? 1.1 : 0.75) * p.s * xk;
             const h = w * (img.height / img.width);
-            ctx.globalAlpha = fadeOf(dz) * Math.min(1, (dz - 0.8) / 1.2);
+            ctx.globalAlpha = a;
             ctx.drawImage(sized(img, w * dpr, h * dpr)!, p.sx - w / 2, p.sy - h / 2, w, h);
           },
         });
@@ -1483,7 +1776,7 @@ function UfoChase({
         const r0 = Math.min(W, H) * (0.18 + ph * 0.9);
         const r1 = r0 + Math.min(W, H) * (0.05 + ph * 0.18);
         const vx = W / 2 - cam.x * W * 0.1;
-        ctx.strokeStyle = `rgba(${i % 2 ? '255,150,230' : '150,220,255'},${(0.28 * ph).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(${film ? G.streak : i % 2 ? '255,150,230' : '150,220,255'},${((film ? 0.2 : 0.28) * ph).toFixed(3)})`;
         ctx.lineWidth = 1 + ph * 2;
         ctx.beginPath();
         ctx.moveTo(vx + Math.cos(ang) * r0, horizon + Math.sin(ang) * r0 * 0.7);
@@ -1542,7 +1835,24 @@ function UfoChase({
           ctx.rotate(bank);
           // a touch shorter while climbing (seen a little more from below), taller while diving
           ctx.scale(1, 1 - Math.max(-0.05, Math.min(0.05, f.vy * 0.03)));
-          ctx.drawImage(sized(A.rider, w * dpr, h * dpr)!, -w / 2, -h, w, h);
+          // the film look: your racer lit by the height it flies in (its rim and shade), eased between two heights
+          if (film && L) {
+            for (const [li, lw] of lights) {
+              const r = L.rider[li];
+              if (!r) continue;
+              ctx.globalAlpha = lw;
+              ctx.drawImage(sized(r, w * dpr, h * dpr)!, -w / 2, -h, w, h);
+            }
+            // its lower part sinks into the height's mist (added light over its belly: it flies IN the air, not on it)
+            const mist = L.glow[lt.to];
+            if (mist) {
+              ctx.globalCompositeOperation = 'lighter';
+              ctx.globalAlpha = 0.3;
+              ctx.drawImage(mist, -w * 0.75, -h * 0.42, w * 1.5, h * 0.62);
+              ctx.globalCompositeOperation = 'source-over';
+            }
+            ctx.globalAlpha = 1;
+          } else ctx.drawImage(sized(A.rider, w * dpr, h * dpr)!, -w / 2, -h, w, h);
           ctx.restore();
         }
       }
@@ -1556,6 +1866,20 @@ function UfoChase({
   }, [ready, n, films, screen, fire, endBurst, beat, film]);
 
   const onDown = (e: RPointerEvent) => {
+    // the film look: a tap on the hero sign while it is close plays it, as flying through it does
+    const hs = st.current.hero;
+    if (film && hs && performance.now() / 1000 - st.current.burstAt >= DIGEST_S) {
+      const r = (e.currentTarget as Element).getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      const m = Math.max(8, hs.w * 0.06);
+      if (x >= hs.x - m && x <= hs.x + hs.w + m && y >= hs.y - m && y <= hs.y + hs.h + m) {
+        st.current.hero = null;
+        fire(hs.film);
+        setHint(false);
+        return;
+      }
+    }
     (e.target as Element).setPointerCapture?.(e.pointerId);
     input.current.drag = { x: e.clientX, y: e.clientY };
     setHint(false);
@@ -1598,15 +1922,16 @@ function UfoChase({
               type="button"
               aria-label="上へ"
               disabled={height >= MARS_LOOP_LEVELS.length - 1}
-              onClick={() => {
+              onClick={(e) => {
+                e.currentTarget.blur();
                 setHeight((h) => Math.min(MARS_LOOP_LEVELS.length - 1, h + 1));
                 filmCue('enter');
               }}
-              className="flex h-12 w-12 items-center justify-center rounded-full transition-opacity disabled:opacity-30"
+              className="flex h-12 w-12 items-center justify-center rounded-full outline-none transition-opacity focus-visible:ring-1 focus-visible:ring-white/50 disabled:opacity-30"
               style={filmGlass}
               data-testid="chase-up"
             >
-              <FilmIcon name="up" size={20} />
+              <FilmIcon name="up" size={22} />
             </button>
             <span className="text-[11px] tracking-[0.2em]" style={{ color: '#f3e6cc', fontFamily: MAGIC_SERIF, textShadow: '0 1px 6px rgba(0,0,0,.7)', writingMode: 'vertical-rl' }} data-testid="chase-height-name">
               {MARS_LOOP_LEVELS[heightAt].ja}
@@ -1615,15 +1940,16 @@ function UfoChase({
               type="button"
               aria-label="下へ"
               disabled={height <= 0}
-              onClick={() => {
+              onClick={(e) => {
+                e.currentTarget.blur();
                 setHeight((h) => Math.max(0, h - 1));
                 filmCue('leave');
               }}
-              className="flex h-12 w-12 items-center justify-center rounded-full transition-opacity disabled:opacity-30"
+              className="flex h-12 w-12 items-center justify-center rounded-full outline-none transition-opacity focus-visible:ring-1 focus-visible:ring-white/50 disabled:opacity-30"
               style={filmGlass}
               data-testid="chase-down"
             >
-              <FilmIcon name="down" size={20} />
+              <FilmIcon name="down" size={22} />
             </button>
           </div>
           <style>{`.mfStreaks{background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,236,210,.05) 46px 47px);mask-image:radial-gradient(ellipse 60% 55% at 50% 46%,transparent 55%,#000 100%);-webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 46%,transparent 55%,#000 100%);animation:mfStreak .35s linear infinite;opacity:.8}@keyframes mfStreak{from{background-position:0 0}to{background-position:47px 0}}@media (prefers-reduced-motion: reduce){.mfStreaks{animation:none;opacity:.4}}`}</style>
@@ -1655,7 +1981,7 @@ function UfoChase({
       )}
       {ready && hint && (
         <div className="pointer-events-none absolute left-0 right-0 text-center" style={{ top: film ? 'calc(env(safe-area-inset-top) + min(3.2vh, 26px) + 70px)' : 'calc(env(safe-area-inset-top) + 66px)', zIndex: 4, zoom: ov }}>
-          <span className="inline-block rounded-full px-4 py-1.5 text-[clamp(12px,3.4vw,16px)]" style={film ? { ...filmGlass, fontFamily: MAGIC_SERIF, letterSpacing: '0.08em' } : { background: 'rgba(0,0,0,.55)' }}>
+          <span className="inline-block rounded-full px-4 py-1.5 text-[clamp(12px,3.4vw,16px)]" style={film ? { ...filmPill, fontFamily: MAGIC_SERIF, letterSpacing: '0.08em' } : { background: 'rgba(0,0,0,.55)' }}>
             {hoverMouse() ? '← ↑ → ↓ で円盤を動かして、看板をくぐろう' : '指の方へ円盤が飛ぶよ。看板をくぐると映像が大きく流れる'}
           </span>
         </div>
@@ -1681,11 +2007,11 @@ function UfoChase({
       )}
       {burst && bf && !burst.out && (
         <div className="absolute inset-x-0 flex justify-center gap-2 px-3" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 16px)', zIndex: 7, zoom: Math.min(1.3, ov) }}>
-          <button type="button" onClick={() => onTheater(bf)} className={film ? 'flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[13px] tracking-[0.2em]' : 'min-h-[48px] rounded-full px-5 text-sm font-black'} style={film ? { ...filmGlass, fontFamily: MAGIC_SERIF, borderColor: FILM_GOLD } : { background: bColour, color: '#12051f', boxShadow: `0 0 18px ${tint(bColour, 0.5)}` }} data-testid="chase-theater">
+          <button type="button" onClick={() => onTheater(bf)} className={film ? 'flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[13px] tracking-[0.2em]' : 'min-h-[48px] rounded-full px-5 text-sm font-black'} style={film ? { ...filmPill, fontFamily: MAGIC_SERIF, borderColor: tint(FILM_GOLD, 0.7) } : { background: bColour, color: '#12051f', boxShadow: `0 0 18px ${tint(bColour, 0.5)}` }} data-testid="chase-theater">
             {film && <FilmIcon name="play" size={14} />}
             シアターで観る
           </button>
-          <button type="button" onClick={endBurst} className={film ? 'min-h-[48px] rounded-full px-4 text-[13px] tracking-[0.2em]' : 'min-h-[48px] rounded-full border border-white/25 bg-black/50 px-4 text-sm font-bold'} style={film ? { ...filmGlass, fontFamily: MAGIC_SERIF } : undefined} data-testid="chase-resume">
+          <button type="button" onClick={endBurst} className={film ? 'min-h-[48px] rounded-full px-4 text-[13px] tracking-[0.2em]' : 'min-h-[48px] rounded-full border border-white/25 bg-black/50 px-4 text-sm font-bold'} style={film ? { ...filmPill, fontFamily: MAGIC_SERIF } : undefined} data-testid="chase-resume">
             飛びつづける
           </button>
         </div>
@@ -2059,7 +2385,7 @@ function DriveIn({
             <button type="button" onClick={() => skip(-1)} disabled={n < 2} aria-label="まえの映像" className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full disabled:opacity-30" style={filmGlass} data-testid="drive-prev">
               <FilmIcon name="prev" />
             </button>
-            <button type="button" onClick={() => onTheater(f)} className="flex min-h-[48px] min-w-0 flex-1 items-center justify-center gap-2 truncate rounded-full px-4 text-[13px] tracking-[0.24em]" style={{ ...filmGlass, borderColor: FILM_GOLD, fontFamily: MAGIC_SERIF }} data-testid="drive-theater">
+            <button type="button" onClick={() => onTheater(f)} className="flex min-h-[48px] min-w-0 flex-1 items-center justify-center gap-2 truncate rounded-full px-4 text-[13px] tracking-[0.24em]" style={{ ...filmPill, borderColor: tint(FILM_GOLD, 0.7), fontFamily: MAGIC_SERIF }} data-testid="drive-theater">
               <FilmIcon name="play" size={14} />
               シアターで観る
             </button>

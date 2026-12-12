@@ -96,6 +96,8 @@ export function useSkyJump<P extends { id: string } = HomePerson>(o: {
   continues?: boolean;
   /** the ride's tilt steering is on: the sky steers by tilt too (and offers its own toggle either way) */
   tilt?: boolean;
+  /** client 2026-12-12 (火星の映画モード): the button drawn quiet — a thin line cloud, no white disc (SkyButton `quiet`) */
+  quiet?: boolean;
 }): SkyJumpState<P> {
   const env = useContext(SkyJumpContext);
   const [phase, setPhase] = useState<SkyJumpPhase>('idle');
@@ -146,7 +148,7 @@ export function useSkyJump<P extends { id: string } = HomePerson>(o: {
     can && (o.active || phase !== 'idle') && typeof document !== 'undefined'
       ? createPortal(
           <>
-            {phase === 'idle' && o.active && gate !== 'hidden' && <SkyButton planet={o.planet} onPress={start} beckon={gate === 'beckon'} />}
+            {phase === 'idle' && o.active && gate !== 'hidden' && <SkyButton planet={o.planet} onPress={start} beckon={gate === 'beckon'} quiet={!!o.quiet} />}
             {phase !== 'idle' && env && (
               <SkyJumpLayer
                 planet={o.planet}
@@ -166,8 +168,31 @@ export function useSkyJump<P extends { id: string } = HomePerson>(o: {
 }
 
 /** the cloud button: the same on every ride (right edge, above the middle — clear of the top chips, the PiP and Bati) */
-export function SkyButton({ planet, onPress, beckon = false }: { planet: HomePlanet; onPress: () => void; /** M-R421: the story's spotlight — the screen dimmed but for the button, two rings, a finger, 「タップ！」 */ beckon?: boolean }) {
+export function SkyButton({ planet, onPress, beckon = false, quiet = false }: { planet: HomePlanet; onPress: () => void; /** M-R421: the story's spotlight — the screen dimmed but for the button, two rings, a finger, 「タップ！」 */ beckon?: boolean; /** a thin line cloud on a soft dark halo, melting into the picture (the story's spotlight keeps the bright one) */ quiet?: boolean }) {
   const g = LIFT[planet].glow;
+  if (quiet && !beckon)
+    return (
+      <button
+        type="button"
+        data-show-over=""
+        data-testid="sky-jump-button"
+        data-quiet="1"
+        aria-label="上空へ"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          onPress();
+        }}
+        className="fixed flex flex-col items-center justify-center"
+        style={{ right: 'calc(env(safe-area-inset-right) + 6px)', top: '38%', zIndex: 1005, width: 60, minHeight: 60, border: 0, padding: 0, touchAction: 'manipulation', fontFamily: MAGIC_ROUND, color: 'rgba(255,246,232,.92)', background: 'radial-gradient(circle at 50% 42%, rgba(12,6,4,.34) 0%, rgba(12,6,4,.14) 46%, rgba(12,6,4,0) 72%)', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.6))' }}
+      >
+        <svg width="30" height="24" viewBox="0 0 34 26" aria-hidden>
+          <path d="M9 22h17a6 6 0 0 0 .8-11.95A8.5 8.5 0 0 0 10.4 8.3 6.9 6.9 0 0 0 9 22z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+          <path d="M17 18V10m0 0-3.2 3M17 10l3.2 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </svg>
+        <span style={{ marginTop: 2, fontSize: 10, letterSpacing: '.28em', paddingLeft: '.28em', opacity: 0.85 }}>上空へ</span>
+      </button>
+    );
   return (
     <>
     {beckon && <SkySpotlight />}

@@ -119,3 +119,56 @@ export function marsLoopMove(from: number, to: number): { src: string; next: num
 /** the loops run a little faster than painted (speed), the moves faster still (a quick climb) */
 export const MARS_LOOP_RATE = 1.15;
 export const MARS_MOVE_RATE = 1.6;
+
+/**
+ * 火星の映画モード、アイコンをなじませる (client 2026-12-12: 「出てくるアイコンがちょっと安く見えちゃう」): what flies over
+ * the loops is lit as if it were IN them. Each height has its own light: the sun is low ahead in all three (back light),
+ * so the things coming at you are a little shaded in that height's colour, with a bright rim on their upper edges and a
+ * glow in its colour. `shade` multiplies the picture by `shadeK`; `rim` and `glow` are added light; `streak` the speed
+ * lines' colour (r,g,b).
+ */
+export interface LoopGrade {
+  shade: string;
+  shadeK: number;
+  rim: string;
+  glow: string;
+  streak: string;
+}
+export const MARS_LOOP_GRADE: Record<MarsLoopLevel['id'], LoopGrade> = {
+  // the canyon: warm dusk, the walls' shadow orange-brown
+  low: { shade: '#a8562e', shadeK: 0.34, rim: '#ffcf8f', glow: '#ff9a52', streak: '255,200,140' },
+  // over the mesas: the sun's own light, nearly neutral
+  mid: { shade: '#8c6a58', shadeK: 0.18, rim: '#fff0d6', glow: '#ffc98e', streak: '255,234,204' },
+  // above the clouds: cool blue-white shade under a warm-white rim
+  high: { shade: '#4a5f9c', shadeK: 0.3, rim: '#eef5ff', glow: '#a9c8ff', streak: '214,232,255' },
+};
+
+/** how many traffic discs fly in the film look (fewer, so each one reads; the old look keeps its seven) */
+export const FILM_TRAFFIC = 3;
+/**
+ * the hero billboard is this much bigger than a billboard of the old look — drawn AND hit (throughBoard's `scale`), so
+ * the one sign on screen reads from afar and flying through what you see counts
+ */
+export const HERO_SCALE = 2;
+
+/**
+ * The hero fly-by's pace (the film look): the chase eases to ~60 % speed while the billboard ahead is close (from 11 to
+ * 3 units away, where you can tap it), then back to full once it is passed. `dz` = the billboard's z − yours; null = none.
+ */
+export function heroPace(dz: number | null): number {
+  if (dz == null || dz <= 0 || dz >= 11) return 1;
+  if (dz <= 3) return 0.6 + 0.4 * (1 - dz / 3) * 0.5;
+  const k = (11 - dz) / 8;
+  const s = k * k * (3 - 2 * k);
+  return 1 - 0.4 * s;
+}
+
+/**
+ * Depth of field (the film look): far things are drawn soft and a little smaller, near ones sharp. Returns the share of
+ * the soft copy (0 sharp … 1 soft) and the size factor, by the distance ahead.
+ */
+export function depthOf(dz: number): { soft: number; size: number } {
+  const soft = Math.max(0, Math.min(1, (dz - 12) / 18));
+  return { soft, size: 1 - soft * 0.12 };
+}
+
