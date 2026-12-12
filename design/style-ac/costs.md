@@ -561,3 +561,9 @@
 | 2026-12-11T23:59 | kimorin-xs-talk-notail | 約7.9円 |
 | 2026-12-12T00:05 | kimorin-xs-talk-notail.sd | 約14.4円 |
 | 2026-12-12T00:05 | kimorin-xs-talk-o.sd | 約14.4円 |
+| 2026-12-12T00:20 | fig/p3-woman-20s__mars | 約2.2円 |
+| 2026-12-12T00:20 | fig/p2-teen-boy__mars | 約2.3円 |
+| 2026-12-12T00:20 | fig/p1-teen-girl__mars | 約2.2円 |
+| 2026-12-12T00:21 | fig/p5-woman-40s__mars | 約2.2円 |
+| 2026-12-12T00:21 | fig/p8-nb-20s__mars | 約2.2円 |
+| 2026-12-12T00:21 | fig/p6-man-50s__mars | 約2.2円 |
