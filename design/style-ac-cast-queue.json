@@ -4,10 +4,12 @@
  "png": false,
  "always": "",
  "quality": "high",
- "maxYen": 900,
+ "maxYen": 30,
  "expectYen": 9,
  "ledger": "design/style-ac/costs.md",
- "redo": [],
+ "redo": [
+  "monban-close"
+ ],
  "items": [
   {
    "id": "takoyaki-brother-x-talk",
@@ -1213,7 +1215,7 @@
     "design/style-ac/refs/style-ref-2.jpg",
     "design/style-ac/charref/monban/front.alpha.png"
    ],
-   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is MONBAN: a tall faceless gatekeeper in a long black hooded robe with gold sigil embroidery, a single polished gold eye glinting in the hood. A close-up from the chest up, the hooded head large, the gold eye glinting, looking down at the viewer. (Not full body: this one is a chest-up close-up filling the picture.) Full body, centred, from the top of the head to the feet with a small margin, the figure fills about 88% of the picture's height. Seen from a slightly low, heroic camera angle. Transparent background: nothing around the character — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. No text, no letters, no logos."
+   "prompt": "The first two reference pictures are ONLY for the painting style (thick painterly brushwork, canvas texture, rich light, the look of a newest hand-painted anime feature film) — never copy their scenery or any person. The THIRD reference picture is the character design to keep: its exact identity — silhouette, species and body type, face, colours, outfit, materials, accessories and props — so it is instantly the same character, only painted in this style. This is MONBAN: a tall faceless gatekeeper in a long black hooded robe with gold sigil embroidery, a single polished gold eye glinting in the hood. A cinematic CLOSE-UP, NOT full body: only his hooded head and chest fill the picture, cut off at the middle of the chest at the bottom edge; the hood fills the top half, the gold eye glinting in the shadow of the hood, looking down at the viewer from a slightly low camera angle. Transparent background: nothing around him, no glow, no halo. No text, no letters, no logos."
   },
   {
    "id": "obolon-back",

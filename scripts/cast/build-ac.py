@@ -158,12 +158,32 @@ def mouth_patch(base, opened):
     return out, (x - bw * 0.3, y - bh * 0.3, bw * 1.6, bh * 1.6)
 
 
+def align(base, other):
+    """`other` (an edit of `base`, maybe nudged a few pixels) warped onto `base` (ECC, affine, on the alpha)"""
+    warp = np.eye(2, 3, dtype=np.float32)
+    try:
+        _, warp = cv2.findTransformECC(base[..., 3] / 255, other[..., 3] / 255, warp, cv2.MOTION_AFFINE,
+                                       (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6), None, 5)
+    except cv2.error:
+        return other
+    h, w = base.shape[:2]
+    return cv2.warpAffine(other, warp, (w, h), flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_CONSTANT)
+
+
 def tail_split(base, notail):
-    """body = the figure without the tail (the edit), tail = what only the pose has"""
+    """body = the figure without the tail (the edit, aligned), tail = what only the pose has (thin slivers dropped)"""
+    notail = align(base, notail)
     t = base.copy()
-    t[..., 3] = np.clip(base[..., 3] - notail[..., 3] * 1.2, 0, 255)
-    t[..., 3] = cv2.morphologyEx(t[..., 3], cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-    return notail.copy(), t
+    a = np.clip(base[..., 3] - notail[..., 3] * 1.2, 0, 255)
+    solid = cv2.morphologyEx((a > 60).astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(solid, 8)
+    keep = np.zeros_like(solid)
+    for i in range(1, n):
+        if stats[i, cv2.CC_STAT_AREA] >= 1500:
+            keep[lab == i] = 1
+    keep = cv2.dilate(keep, np.ones((5, 5), np.uint8))
+    t[..., 3] = a * keep
+    return notail, t
 
 
 def metrics(al, head_frac):
@@ -245,7 +265,11 @@ def main():
         entry = views['characters'].get(cid)
         if entry:
             hf = HEAD.get(cid, 0.3)
-            entry['front'].update({'w': int(f_img.shape[1]), 'h': int(f_img.shape[0]), **metrics(f_img[..., 3], hf)})
+            # the front the views follow is the file the entry names (kaiser1's is its talk pose, kaiser1-x-talk)
+            fsrc = f"{OUT}/{os.path.basename(entry['front']['src'])}"
+            fa = np.asarray(Image.open(fsrc).convert('RGBA')).astype(np.float32) if os.path.exists(fsrc) else f_img
+            entry['front'].update({'w': int(fa.shape[1]), 'h': int(fa.shape[0]), **metrics(fa[..., 3], hf)})
+            f_img = fa
             for v in ('q3', 'side', 'back'):
                 if v in entry['views'] and entry['views'][v].get('same') != 'front' and f'{cid}-{v}' in made:
                     im = np.asarray(Image.open(f'{OUT}/{cid}-{v}.webp').convert('RGBA')).astype(np.float32)
