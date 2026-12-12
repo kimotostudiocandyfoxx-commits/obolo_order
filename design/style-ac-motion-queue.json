@@ -1,0 +1,561 @@
+{
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "dir": "../../../design/style-ac/motion",
+ "quality": "medium",
+ "items": [
+  {
+   "id": "uranus-hero",
+   "cutFrom": "design/style-ac/motion/in/uranus-hero-src.jpg"
+  },
+  {
+   "id": "pluto-hero",
+   "cutFrom": "design/style-ac/motion/in/pluto-hero-src.jpg"
+  },
+  {
+   "id": "uranus-plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "always": false,
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/motion/in/uranus-stage.jpg"
+   ],
+   "mask": "design/style-ac/motion/in/uranus-mask.png",
+   "prompt": "Edit this painting: remove the large striped hot-air balloon, its basket, ropes and pink ribbons in the upper left. Repaint that area as the open pastel sky with soft clouds, light and the distant floating islands continuing naturally behind where the balloon was. Keep every other part of the painting exactly as it is: same composition, same brushwork, same colours and light. "
+  },
+  {
+   "id": "pluto-plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "always": false,
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/motion/in/pluto-stage.jpg"
+   ],
+   "mask": "design/style-ac/motion/in/pluto-mask.png",
+   "prompt": "Edit this painting: remove the giant open flying book in the upper left. Repaint that area as the deep starry night sky with the soft aurora glow and a few tiny glowing flying books, continuing naturally. Keep every other part of the painting exactly as it is: same composition, same brushwork, same colours and light. "
+  },
+  {
+   "id": "ship-lantern-p1",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p1-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a tiny round paper-lantern boat that glows warm from inside, the lantern's paper and trim coloured and patterned from the character's outfit, a little string of fairy lights. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-lantern-p2",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p2-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a tiny round paper-lantern boat that glows warm from inside, the lantern's paper and trim coloured and patterned from the character's outfit, a little string of fairy lights. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-lantern-p3",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p3-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a tiny round paper-lantern boat that glows warm from inside, the lantern's paper and trim coloured and patterned from the character's outfit, a little string of fairy lights. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-lantern-p4",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p4-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a tiny round paper-lantern boat that glows warm from inside, the lantern's paper and trim coloured and patterned from the character's outfit, a little string of fairy lights. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-lantern-p5",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p5-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a tiny round paper-lantern boat that glows warm from inside, the lantern's paper and trim coloured and patterned from the character's outfit, a little string of fairy lights. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-lantern-p6",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p6-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a tiny round paper-lantern boat that glows warm from inside, the lantern's paper and trim coloured and patterned from the character's outfit, a little string of fairy lights. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-lantern-p7",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p7-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a tiny round paper-lantern boat that glows warm from inside, the lantern's paper and trim coloured and patterned from the character's outfit, a little string of fairy lights. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-lantern-p8",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p8-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a tiny round paper-lantern boat that glows warm from inside, the lantern's paper and trim coloured and patterned from the character's outfit, a little string of fairy lights. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-crescent-p1",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p1-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), sitting on a small glowing crescent moon that floats like a boat, tiny stars dangling from its tips, the crescent tinted with the character's outfit colours, the chibi wearing little headphones. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-crescent-p2",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p2-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), sitting on a small glowing crescent moon that floats like a boat, tiny stars dangling from its tips, the crescent tinted with the character's outfit colours, the chibi wearing little headphones. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-crescent-p3",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p3-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), sitting on a small glowing crescent moon that floats like a boat, tiny stars dangling from its tips, the crescent tinted with the character's outfit colours, the chibi wearing little headphones. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-crescent-p4",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p4-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), sitting on a small glowing crescent moon that floats like a boat, tiny stars dangling from its tips, the crescent tinted with the character's outfit colours, the chibi wearing little headphones. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-crescent-p5",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p5-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), sitting on a small glowing crescent moon that floats like a boat, tiny stars dangling from its tips, the crescent tinted with the character's outfit colours, the chibi wearing little headphones. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-crescent-p6",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p6-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), sitting on a small glowing crescent moon that floats like a boat, tiny stars dangling from its tips, the crescent tinted with the character's outfit colours, the chibi wearing little headphones. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-crescent-p7",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p7-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), sitting on a small glowing crescent moon that floats like a boat, tiny stars dangling from its tips, the crescent tinted with the character's outfit colours, the chibi wearing little headphones. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-crescent-p8",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p8-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), sitting on a small glowing crescent moon that floats like a boat, tiny stars dangling from its tips, the crescent tinted with the character's outfit colours, the chibi wearing little headphones. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-jelly-p1",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p1-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern in the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-jelly-p2",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p2-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern in the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-jelly-p3",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p3-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern in the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-jelly-p4",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p4-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern in the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-jelly-p5",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p5-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern in the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-jelly-p6",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p6-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern in the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-jelly-p7",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p7-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern in the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-jelly-p8",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p8-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern in the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-notesail-p1",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p1-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), in a tiny round wooden tub boat with a sail shaped like a music note and a string of warm fairy lights, hull and sail coloured and patterned from the character's outfit, holding a tiny microphone. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-notesail-p2",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p2-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), in a tiny round wooden tub boat with a sail shaped like a music note and a string of warm fairy lights, hull and sail coloured and patterned from the character's outfit, holding a tiny microphone. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-notesail-p3",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p3-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), in a tiny round wooden tub boat with a sail shaped like a music note and a string of warm fairy lights, hull and sail coloured and patterned from the character's outfit, holding a tiny microphone. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-notesail-p4",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p4-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), in a tiny round wooden tub boat with a sail shaped like a music note and a string of warm fairy lights, hull and sail coloured and patterned from the character's outfit, holding a tiny microphone. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-notesail-p5",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p5-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), in a tiny round wooden tub boat with a sail shaped like a music note and a string of warm fairy lights, hull and sail coloured and patterned from the character's outfit, holding a tiny microphone. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-notesail-p6",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p6-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), in a tiny round wooden tub boat with a sail shaped like a music note and a string of warm fairy lights, hull and sail coloured and patterned from the character's outfit, holding a tiny microphone. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-notesail-p7",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p7-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), in a tiny round wooden tub boat with a sail shaped like a music note and a string of warm fairy lights, hull and sail coloured and patterned from the character's outfit, holding a tiny microphone. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  },
+  {
+   "id": "ship-notesail-p8",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "cut": true,
+   "refs": [
+    "apps/web/public/ac/personas/p8-stand.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the second reference picture (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark outlines, a soft magical glow): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face, hair, skin tone, age and identity recognisable, same outfit colours), in a tiny round wooden tub boat with a sail shaped like a music note and a string of warm fairy lights, hull and sail coloured and patterned from the character's outfit, holding a tiny microphone. Made for a mystical night sea under an aurora: soft glowing light, dreamy. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a plain flat light grey background, no water, no shadow, no ground."
+  }
+ ]
+}
