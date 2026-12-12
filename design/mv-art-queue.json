@@ -77284,13 +77284,7 @@
       "prompt": "Repaint the FIRST reference image (a square storyboard) as a finished WIDE 16:9 still: keep Mikie's side profile, pose and the koi pond garden at night with stone lanterns, extending the garden naturally to the left and right. Her outfit follows the second reference (white embroidered kimono-style jacket, pink blouse, necklace), face the third reference.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the warm lantern colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/op-hero-snow",
-    "mikiemv/ac/raw/op-neon-a-dynamic",
-    "mikiemv/ac/raw/op-neon-b-aerial",
-    "mikiemv/ac/raw/op-neon-c-wide",
-    "mikiemv/ac/raw/op-op6-g09-side"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/op-hero-snow",
     "mikiemv/ac/raw/op-neon-a-dynamic",
