@@ -10,8 +10,13 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 /** the fonts the app already loads (app/layout.tsx): Shippori Mincho for the magic words, the rounded face for the rest */
-export const MAGIC_SERIF = "'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif";
-export const MAGIC_ROUND = "'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif";
+/**
+ * client 2026-12-12 (見て楽しむ・旅して楽しむ・上空 at production level): the shows, rides and the sky share the chat's
+ * AC type system (components/talk/RuneText.tsx) — titles / names in Shippori Mincho B1, labels and buttons in
+ * Zen Maru Gothic; the old faces stay as fallbacks
+ */
+export const MAGIC_SERIF = "'Shippori Mincho B1', 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif";
+export const MAGIC_ROUND = "'Zen Maru Gothic', 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif";
 
 export const CONTROL_KEYFRAMES = `
 @keyframes ctlBreath{0%,100%{box-shadow:0 0 14px var(--glow-a),inset 0 0 12px var(--glow-b)}50%{box-shadow:0 0 26px var(--glow-a),inset 0 0 18px var(--glow-b)}}

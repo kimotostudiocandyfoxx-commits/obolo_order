@@ -55,6 +55,16 @@ export function ModeTitle({ planet, mode, onDone }: { planet: string; mode: Mode
   return createPortal(
     <div data-testid="mode-title" data-mode={t.id} aria-live="polite" className="mtWrap" style={{ ['--ed' as string]: edge, ['--ac' as string]: accent } as CSSProperties}>
       <style>{MT_CSS}</style>
+      {/* client 2026-12-12 (AC world): the seat's / vehicle's light opens into a magic circle as the show begins */}
+      <svg className="mtCircle" viewBox="-100 -100 200 200" aria-hidden>
+        <circle r="92" className="mtC1" />
+        <circle r="78" className="mtC2" />
+        <circle r="58" className="mtC3" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <path key={i} className="mtRune" transform={`rotate(${i * 30}) translate(0 -85)`} d="M0 -5 L3 0 L0 5 L-3 0 Z" />
+        ))}
+        <path className="mtStar" d="M0 -58 L50 29 L-50 29 Z M0 58 L-50 -29 L50 -29 Z" />
+      </svg>
       <div className="mtCol">
         <span className="mtSub" style={{ fontFamily: MAGIC_ROUND }}>
           {t.sub}
@@ -99,5 +109,16 @@ const MT_CSS = `
 .mtShine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:18%;left:-30%;transform:skewX(-20deg);
  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:mtShineA 1.1s .45s ease-out both}
 @keyframes mtShineA{to{left:120%}}
-@media (prefers-reduced-motion: reduce){.mtCol{animation:none}.mtShine::after{animation:none;display:none}}
+.mtCircle{position:absolute;left:50%;top:50%;width:min(130vw,1100px);height:min(130vw,1100px);transform:translate(-50%,-50%);
+ fill:none;stroke:var(--ac);opacity:0;filter:drop-shadow(0 0 6px var(--ac)) drop-shadow(0 0 18px var(--ac));
+ animation:mtCircleA ${MODE_TITLE_MS}ms cubic-bezier(.2,.9,.3,1) both}
+.mtCircle .mtC1{stroke-width:.8;stroke-dasharray:2 3}
+.mtCircle .mtC2{stroke-width:1.4}
+.mtCircle .mtC3{stroke-width:.6;stroke-dasharray:6 2}
+.mtCircle .mtRune{fill:var(--ac);stroke:none}
+.mtCircle .mtStar{stroke-width:.7;opacity:.8}
+@keyframes mtCircleA{0%{opacity:0;transform:translate(-50%,-50%) scale(.12) rotate(-40deg)}
+ 18%{opacity:.95}70%{opacity:.6;transform:translate(-50%,-50%) scale(1) rotate(18deg)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(1.15) rotate(30deg)}}
+@media (prefers-reduced-motion: reduce){.mtCol{animation:none}.mtShine::after{animation:none;display:none}.mtCircle{display:none}}
 `;
