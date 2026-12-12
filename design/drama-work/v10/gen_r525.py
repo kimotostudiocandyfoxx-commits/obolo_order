@@ -63,7 +63,7 @@ SHOTS = {
  'op-hw-20-field': ('op9-c-field', BZ, "An aerial drone shot sweeping over the schoolyard: a huge crowd of students dancing in formation around Mikie, "
      "cherry trees lining the yard, the school building behind, golden afternoon light."),
  'op-hw-21-impact': ('op3-c4b-feet', BZ, "A ground-level shot right at the asphalt, wide lens: the drill leg slams into the ground in slow motion, a ring "
-     "of debris and dust bursting outward, students' running feet around it, sun flare. (Feet-level insert; heads not needed.)"),
+     "of debris and dust bursting outward, boys' running feet in grey uniform TROUSERS and sneakers around it, sun flare; NO skirts and no bare legs anywhere in the frame (only the drill, trouser legs and shoes). (Feet-level insert; heads not needed.)"),
  'op-hw-22-park': ('op9-c5-park-kids', BZ, "A wide shot in a playground at golden hour: Mikie and a row of small children in yellow caps strike the same "
      "pose together, full body, the play structure and cherry trees behind, long shadows toward the camera."),
  'op-hw-23-gym-hero': ('op-hero-6-gym', BZ, "A hero shot in the gym: Mikie raises the gatling high, full body, students blurred in motion all around her "
