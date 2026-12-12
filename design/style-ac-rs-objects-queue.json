@@ -1,472 +1,468 @@
 {
- "note": "AC の塗りなおし（依頼主 OK 2026-12-12、design/style-ac/LOOK_AC.md）：objects",
- "dir": "../../../design/style-ac/rs/objects",
- "png": false,
- "always": "",
- "maxYen": 56,
- "expectYen": 12,
- "redo": [
-  "mars-mine",
-  "mars-ride",
-  "mars-seat"
- ],
- "ledger": "design/style-ac/costs.md",
- "items": [
-  {
-   "id": "jupiter-mine",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/jupiter-mine.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "jupiter-ride",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/jupiter-ride.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "jupiter-seat",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1536,
-   "size": [
-    1024,
-    1536
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/jupiter-seat.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "mars-mine",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1536,
-   "size": [
-    1024,
-    1536
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/mars-mine.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "mars-ride",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/mars-ride.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "mars-seat",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/mars-seat.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "mercury-mine",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/mercury-mine.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "mercury-ride",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/mercury-ride.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "mercury-seat",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/mercury-seat.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "neptune-mine",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1536,
-   "size": [
-    1024,
-    1536
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/neptune-mine.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "neptune-ride",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/neptune-ride.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "neptune-seat",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/neptune-seat.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "pluto-mine",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/pluto-mine.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "pluto-ride",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/pluto-ride.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "pluto-seat",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/pluto-seat.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "saturn-mine",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1536,
-   "size": [
-    1024,
-    1536
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/saturn-mine.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "saturn-ride",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/saturn-ride.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "saturn-seat",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1536,
-   "size": [
-    1024,
-    1536
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/saturn-seat.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "uranus-mine",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/uranus-mine.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "uranus-ride",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/uranus-ride.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "uranus-seat",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/uranus-seat.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "venus-mine",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/venus-mine.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "venus-ride",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/venus-ride.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  },
-  {
-   "id": "venus-seat",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "refs": [
-    "apps/web/public/ac/objects/venus-seat.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "quality": "medium",
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
-   "background": "transparent"
-  }
- ]
+  "note": "AC の塗りなおし（依頼主 OK 2026-12-12、design/style-ac/LOOK_AC.md）：objects",
+  "dir": "../../../design/style-ac/rs/objects",
+  "png": false,
+  "always": "",
+  "maxYen": 56,
+  "expectYen": 12,
+  "redo": [],
+  "ledger": "design/style-ac/costs.md",
+  "items": [
+    {
+      "id": "jupiter-mine",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/jupiter-mine.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "jupiter-ride",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/jupiter-ride.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "jupiter-seat",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/jupiter-seat.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "mars-mine",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/mars-mine.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "mars-ride",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/mars-ride.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "mars-seat",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/mars-seat.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "mercury-mine",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/mercury-mine.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "mercury-ride",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/mercury-ride.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "mercury-seat",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/mercury-seat.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "neptune-mine",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/neptune-mine.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "neptune-ride",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/neptune-ride.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "neptune-seat",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/neptune-seat.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "pluto-mine",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/pluto-mine.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "pluto-ride",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/pluto-ride.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "pluto-seat",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/pluto-seat.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "saturn-mine",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/saturn-mine.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "saturn-ride",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/saturn-ride.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "saturn-seat",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/saturn-seat.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "uranus-mine",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/uranus-mine.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "uranus-ride",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/uranus-ride.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "uranus-seat",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/uranus-seat.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "venus-mine",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/venus-mine.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "venus-ride",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/venus-ride.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "venus-seat",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "apps/web/public/ac/objects/venus-seat.webp",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. A single enchanted object (a magical seat, vehicle or place on a planet), floating, whole object inside the frame. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    }
+  ]
 }
