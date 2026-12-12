@@ -38,11 +38,12 @@ describe('client 2026-11-25: the planet figures are the lab prompts (scripts/art
     expect(p).toContain('Not 3D, not a figure, not a render');
     expect(p).not.toMatch(/vinyl|studio lighting/);
   });
-  it('client 2026-12-12: the Saturn ball is the K1 crystal orb with no ring (version 3); Mercury is the jellyfish boat (version 2)', () => {
+  it('client 2026-12-12: the Saturn ball is the understated K1 crystal orb with no ring (version 4); Mercury is the jellyfish boat (version 2)', () => {
     const b = planetFigurePrompt('saturnBall');
     expect(b).toContain('crystal-glass orb');
-    expect(b).toContain('NO ring, NO band');
-    expect(PLANET_FIGURE_PROMPT_VERSION.saturnBall).toBe(3);
+    expect(b).toContain('no ring, no band');
+    expect(b).toContain('UNDERSTATED and SIMPLE');
+    expect(PLANET_FIGURE_PROMPT_VERSION.saturnBall).toBe(4);
     expect(planetFigurePrompt('mercury')).toContain('jellyfish-shaped boat');
     expect(PLANET_FIGURE_PROMPT_VERSION.mercury).toBe(2);
   });

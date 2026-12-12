@@ -1,0 +1,779 @@
+{
+ "note": "依頼主 2026-12-12：ひかえめな K1 コロリン（大元 master-subtle-b）を試しの8人と物語のキャラ20人に／物語のキャラの水星クラゲ舟。本番と同じ Qwen・本番と同じ文。",
+ "dir": "../../../design/style-ac/depth",
+ "png": true,
+ "maxYen": 160,
+ "expectYen": 3,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "ball/p1-teen-girl",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/p2-teen-boy",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/p3-woman-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/p4-man-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/p5-woman-40s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/p6-man-50s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/p7-woman-70s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/p8-nb-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-bossg",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/bossg.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-brother",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/takoyaki-brother.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-croco",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/crocopatra.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-ebi",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ebi.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-freezy",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/freezy.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-gari",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-gari.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-hatg",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/hatg.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-hipokin",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/hipokin.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-ika",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-kaiser",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/kaiser1.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-kani",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-kani.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-kimorin",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/kimorin-1.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-longg",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/longg.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-mikie",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-monban",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/monban.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-onimonk",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/onimonk.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-sapon",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-sapon.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-shari",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-shari.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-sister",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/takoyaki-sister.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "ball/cast-uni",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-uni.webp",
+    "design/style-ac/depth/master-subtle-b.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb, UNDERSTATED and SIMPLE: the clean glass holds only a soft, pale wash of the member's main colour and two or three tiny sparkles — no galaxy, no swirls, no patterns, no ring, no band, no belt, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The body is a ROUND BALL first, about 60% of the frame wide, with the same small simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its one soft colour comes from the character in the FIRST reference picture (the character's outfit colours), and the character is recognisable because ONE small signature feature sticks OUT of the ball: the character's hair, ears or hood; the character's glasses or sunglasses, if any on the face. Keep the feature small, cute and attached to the ball, no arms or legs. The glass orb is painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: soft oil-paint brushwork, a luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND its feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-bossg",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/bossg.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-brother",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/takoyaki-brother.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-croco",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/crocopatra.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-ebi",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ebi.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-freezy",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/freezy.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-gari",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-gari.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-hatg",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/hatg.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-hipokin",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/hipokin.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-ika",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-ika.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-kaiser",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/kaiser1.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-kani",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-kani.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-kimorin",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/kimorin-1.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-longg",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/longg.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-mikie",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-monban",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/monban.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-onimonk",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/onimonk.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-sapon",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-sapon.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-shari",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-shari.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-sister",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/takoyaki-sister.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  },
+  {
+   "id": "jelly/cast-uni",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "apps/web/public/onboarding/sushi-uni.webp",
+    "apps/api/assets/butterfly-style.jpg"
+   ],
+   "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: the character's outfit colours. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+   "cut": true
+  }
+ ]
+}
