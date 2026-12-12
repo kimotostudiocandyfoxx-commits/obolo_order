@@ -77984,12 +77984,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the man on the RIGHT, seen from behind, wears his black cap BACKWARDS: we see the cap's brim pointing toward the camera over the back of his neck, and the cap's front faces the stage. Everything else stays exactly the same. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/p2-x-13-01c-host",
-    "mikiemv/ac/raw/p2-x-16-03c-judgec",
-    "mikiemv/ac/raw/p2-r01-overjudges-m",
-    "mikiemv/ac/raw/p2-x-16-02-terms"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/p2-x-13-01c-host",
     "mikiemv/ac/raw/p2-x-16-03c-judgec",
