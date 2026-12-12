@@ -1,0 +1,78 @@
+{
+ "note": "依頼主 2026-12-12：コロリン K1 をひかえめに（大元を作り直し）／水星の手前の丸い桟橋をなくす。",
+ "dir": "../../../design/style-ac/depth",
+ "png": true,
+ "maxYen": 40,
+ "expectYen": 6,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "quality": "medium",
+ "items": [
+  {
+   "id": "master-subtle-a",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "THE MASTER DESIGN of a kororin, UNDERSTATED and SIMPLE. A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb: the glass is clean and clear, with only a very soft, pale wash of one gentle colour (here a pale lavender-pearl) and two or three tiny sparkles inside — no galaxy, no swirls, no patterns, no ring, no band, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The ball is about 60% of the frame wide. On the front, a small simple kororin face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush — the face looks exactly like the face in the FIRST reference picture. No hair, no ears, no accessories. Painted in the art style of the SECOND reference picture, a painterly fantasy anime-film illustration (soft oil-paint brushwork, luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true,
+   "png": true
+  },
+  {
+   "id": "master-subtle-b",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "THE MASTER DESIGN of a kororin, UNDERSTATED and SIMPLE. A round ball-shaped mascot that is a clear, mostly transparent crystal-glass orb: the glass is clean and clear, with only a very soft, pale wash of one gentle colour (here a pale lavender-pearl) and two or three tiny sparkles inside — no galaxy, no swirls, no patterns, no ring, no band, no filigree, no decoration. One soft window highlight at the upper left and a thin bright rim of light. The ball is about 60% of the frame wide. On the front, a small simple kororin face: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush — the face looks exactly like the face in the FIRST reference picture. No hair, no ears, no accessories. Painted in the art style of the SECOND reference picture, a painterly fantasy anime-film illustration (soft oil-paint brushwork, luminous glaze, soft light from the upper left — calm, clean and elegant, crisp clear colours; NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true,
+   "png": true
+  },
+  {
+   "id": "mercury-nopier-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/kororin-k1/mercury-strong-a.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "Repaint the FIRST reference picture WITHOUT the round wooden pier, its posts, its lanterns and the deck chair in the foreground: where the pier was, continue the open night sea — gentle waves glittering with the aurora and moonlight reflections, coming close to the viewer at the bottom of the picture. Keep everything else exactly in place: the aurora, the full moon, the castle towns with their lights on the far shores, the mountains, the clouds, the colours and the camera. Make the brushwork a little stronger and clearly painterly — oil-paint and gouache strokes, luminous glazes, glowing atmospheric light — exactly the painting style of the SECOND reference picture, an animated feature film background. Empty scene: no people, no characters, no creatures, no animals, no boats, no ships, no pier, no dock, no posts. No text, no letters.",
+   "png": false
+  },
+  {
+   "id": "mercury-nopier-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/kororin-k1/mercury-strong-a.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "Repaint the FIRST reference picture WITHOUT the round wooden pier, its posts, its lanterns and the deck chair in the foreground: where the pier was, continue the open night sea — gentle waves glittering with the aurora and moonlight reflections, coming close to the viewer at the bottom of the picture. Keep everything else exactly in place: the aurora, the full moon, the castle towns with their lights on the far shores, the mountains, the clouds, the colours and the camera. Make the brushwork a little stronger and clearly painterly — oil-paint and gouache strokes, luminous glazes, glowing atmospheric light — exactly the painting style of the SECOND reference picture, an animated feature film background. Empty scene: no people, no characters, no creatures, no animals, no boats, no ships, no pier, no dock, no posts. No text, no letters.",
+   "png": false
+  }
+ ]
+}
