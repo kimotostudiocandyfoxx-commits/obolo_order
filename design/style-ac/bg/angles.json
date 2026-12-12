@@ -1,5 +1,5 @@
 {
- "note": "依頼主 2026-12-11：ストーリーの背景を AC 画風に。場所ごとに base（全体）＋話すキャラごとのアングル。stills: いまの静止画 → 場所（angle を書いたものはその静止画のアングル）。speakers: 台本の話し手 → アングルのキー。",
+ "note": "依頼主 2026-12-11：ストーリーの背景を AC 画風に。場所ごとに base（全体）＋話すキャラごとのアングル。stills: いまの静止画 → 場所（angle を書いたものはその静止画のアングル）。speakers: 台本の話し手 → アングルのキー。 2026-12-12：アングルは「場所の見取り図＋カメラの位置と向き＋写るもの／写らないもの」で描き直し（同じ場所の別の向き）。2周目（天王星・冥王星・海王星）を追加。",
  "stills": {
   "s/moon-hall": "moonhall",
   "s/moon-bowl": "moonbowl",
@@ -13,39 +13,187 @@
   "s/gh-wall-open-b": "greathall",
   "s/gh-hall-wide": "launchhall",
   "s/rocket-space": "rocket",
-  "s/rocket-jupiter": { "place": "rocket", "angle": "rocket-jupiter" },
-  "s/rocket-mercury": { "place": "rocket", "angle": "rocket-mercury" },
-  "s/rocket-mars": { "place": "rocket", "angle": "rocket-mars" },
-  "s/rocket-venus": { "place": "rocket", "angle": "rocket-venus" },
-  "s/rocket-earth": { "place": "rocket", "angle": "rocket-earth" },
+  "s/rocket-jupiter": {
+   "place": "rocket",
+   "angle": "rocket-jupiter"
+  },
+  "s/rocket-mercury": {
+   "place": "rocket",
+   "angle": "rocket-mercury"
+  },
+  "s/rocket-mars": {
+   "place": "rocket",
+   "angle": "rocket-mars"
+  },
+  "s/rocket-venus": {
+   "place": "rocket",
+   "angle": "rocket-venus"
+  },
+  "s/rocket-earth": {
+   "place": "rocket",
+   "angle": "rocket-earth"
+  },
   "s/saturn-records": "saturn",
-  "s/bg-saturn-brother-1": { "place": "saturn", "angle": "saturn-brother" },
-  "s/bg-saturn-sister-1": { "place": "saturn", "angle": "saturn-sister" },
-  "s/bg-saturn-kimorin-1": { "place": "saturn", "angle": "saturn-kimorin" },
+  "s/bg-saturn-brother-1": {
+   "place": "saturn",
+   "angle": "saturn-brother"
+  },
+  "s/bg-saturn-sister-1": {
+   "place": "saturn",
+   "angle": "saturn-sister"
+  },
+  "s/bg-saturn-kimorin-1": {
+   "place": "saturn",
+   "angle": "saturn-kimorin"
+  },
   "s/arr-jupiter-canopy": "jupiter",
-  "s/bg-jupiter-a-1": { "place": "jupiter", "angle": "jupiter-kimorin" },
+  "s/bg-jupiter-a-1": {
+   "place": "jupiter",
+   "angle": "jupiter-kimorin"
+  },
   "s/arr-mercury-sea": "mercury",
-  "s/bg-mercury-a-1": { "place": "mercury", "angle": "mercury-kimorin" },
+  "s/bg-mercury-a-1": {
+   "place": "mercury",
+   "angle": "mercury-kimorin"
+  },
   "s/arr-mars-city": "marscity",
   "s/mars-sand": "mars",
   "s/bg-mars-a-1": "mars",
   "s/arr-venus": "venus",
   "s/bg-venus-a-1": "venus",
   "s/earth-hall-empty-1": "earthhq",
-  "s/bg-earth-o-1": { "place": "earthhq", "angle": "earthhq-obolon" },
-  "s/bg-earth-k-1": { "place": "earthhq", "angle": "earthhq-kimorin" },
+  "s/bg-earth-o-1": {
+   "place": "earthhq",
+   "angle": "earthhq-obolon"
+  },
+  "s/bg-earth-k-1": {
+   "place": "earthhq",
+   "angle": "earthhq-kimorin"
+  },
   "s/sun-black-sphere-1": "sunsphere",
   "s/sun-black-sphere-inside-2": "sunin",
   "s/sun-gold4-tree-2": "suntree",
   "s/bluena": "bluena",
-  "s/half-eggs-winter-summer-1": "halfeggs"
+  "s/half-eggs-winter-summer-1": "halfeggs",
+  "s/uranus-field": "uranusfield",
+  "s/uranus-shop": "uranusshop",
+  "s/uranus-press": "uranuspress",
+  "s/pluto-plain": "plutoplain",
+  "s/neptune-town": "neptunetown",
+  "s/earth-hall": "earthbeam"
  },
  "speakers": {
-  "KIMORIN": "kimorin", "OBOLON": "obolon", "MONBAN": "monban", "バティ": "bati", "バティ2": "bati2",
-  "たこ焼きブラザー": "brother", "たこ焼きシスター": "sister",
-  "サーぽん": "sushi", "かにぶぅ": "sushi", "えびすけ": "sushi", "しゃりお": "sushi", "ガリみ♡": "sushi",
-  "大根カイザー": "daikon", "フリージー": "freezy", "ヒポキン": "hipo",
-  "ボスG": "bossg", "ハットG": "bossg", "ロングG": "bossg", "ボスG・ハットG・ロングG": "bossg",
-  "MIKIE⭐︎DRILL": "guest", "{inviter}": "guest", "うんちピンポンくん": "guest"
+  "KIMORIN": "kimorin",
+  "OBOLON": "obolon",
+  "MONBAN": "monban",
+  "バティ": "bati",
+  "バティ2": "bati2",
+  "たこ焼きブラザー": "brother",
+  "たこ焼きシスター": "sister",
+  "サーぽん": "sushi",
+  "かにぶぅ": "sushi",
+  "えびすけ": "sushi",
+  "しゃりお": "sushi",
+  "ガリみ♡": "sushi",
+  "大根カイザー": "daikon",
+  "フリージー": "freezy",
+  "ヒポキン": "hipo",
+  "ボスG": "bossg",
+  "ハットG": "bossg",
+  "ロングG": "bossg",
+  "ボスG・ハットG・ロングG": "bossg",
+  "MIKIE⭐︎DRILL": "guest",
+  "{inviter}": "guest",
+  "うんちピンポンくん": "guest",
+  "クロコパトラ": "croco"
+ },
+ "cameras": {
+  "moonhall": {
+   "base": "北：祭壇と地球のアーチ",
+   "obolon": "祭壇の足もとから見上げ（星空と地球）",
+   "kimorin": "逆向き：南の入口（月の平原と水晶の塔、地球は見えない）",
+   "bati": "床すれすれ：東のルーンの壁と紫のステンドグラス",
+   "guest": "西：水晶の群れと回り階段・バルコニー"
+  },
+  "moonbowl": {
+   "obolon": "真上：星の天窓",
+   "kimorin": "器の向こう：地球の見える高い窓",
+   "bati": "水面の高さ：器のふちと星の映り",
+   "bati2": "水晶の林と暗い回廊のアーチ"
+  },
+  "moonwall": {
+   "kimorin": "壁を背に：柱の列と地球",
+   "monban": "光る板の真下から見上げ"
+  },
+  "earthgate": {
+   "monban": "門の真下：輪の紋章を見上げ",
+   "kimorin": "門から外を見る：夜の大通りと塔の街"
+  },
+  "greathall": {
+   "monban": "巨大な金の輪の足もと",
+   "kimorin": "逆向き：閉じた入口の扉",
+   "obolon": "真上：天井の星の穴"
+  },
+  "rocket": {
+   "kimorin": "前：操縦席と計器",
+   "obolon": "上：ドームの天井",
+   "bati": "後ろ：小窓の下のクッション"
+  },
+  "saturn": {
+   "brother": "音楽の塔の根もと",
+   "sister": "パステルの滝と泡",
+   "kimorin": "逆向き：雲の上のお城",
+   "sushi": "レコードの溝すれすれ"
+  },
+  "jupiter": {
+   "daikon": "大樹の根の玉座",
+   "kimorin": "滝とつり橋の側"
+  },
+  "mercury": {
+   "freezy": "桟橋の先：オーロラと海",
+   "kimorin": "水ぎわから島の家"
+  },
+  "mars": {
+   "hipo": "ネオンの切符売り場",
+   "kimorin": "逆向き：ネオンの谷の街",
+   "obolon": "大スクリーンを見上げ",
+   "bati": "床の光る円盤"
+  },
+  "venus": {
+   "bossg": "バルコニーのラジオブース",
+   "kimorin": "逆向き：雲の海と夕日",
+   "obolon": "ガラスのドームを見上げ",
+   "bati": "雲のふちのテラス"
+  },
+  "earthhq": {
+   "obolon": "金の天球儀を見上げ",
+   "monban": "彫刻の柱と床の紋章",
+   "kimorin": "逆向き：大きな扉"
+  },
+  "sunsphere": {
+   "obolon": "黒い球の真下",
+   "kimorin": "逆向き：光の平原（球は小さく）"
+  },
+  "suntree": {
+   "kimorin": "幹の根もと",
+   "obolon": "枝を見上げ"
+  },
+  "uranusfield": {
+   "croco": "草の上：お店の家と風船"
+  },
+  "uranusshop": {
+   "croco": "カウンターと棚",
+   "kimorin": "逆向き：丸い窓とピンクの雲",
+   "bati": "カウンターの上"
+  },
+  "plutoplain": {
+   "brother": "氷の尾根と天の川",
+   "kimorin": "図書館の家の扉",
+   "bati": "雪の上から星空"
+  },
+  "neptunetown": {
+   "kimorin": "小道と家々",
+   "bati": "橋の上から島の門"
+  }
  }
 }

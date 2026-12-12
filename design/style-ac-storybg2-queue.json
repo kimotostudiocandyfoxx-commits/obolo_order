@@ -265,9 +265,10 @@
       "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: the Earth HQ's long black-and-gold hall: a single vertical beam of white-gold light falling through the hall, golden armillary spheres on pedestals along both sides, a polished floor of sigils. Low camera looking UP (見上げる), grand scale, strong depth. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
     },
     {
-      "id": "talk-temple-bati",
+      "id": "talk-temple-bati-916",
       "refs": [
-        "design/style-ac/bg2ref/temple-bati-23.jpg",
+        "design/style-ac/bg2ref/temple-bati-pad.jpg",
+        "design/style-ac/bg/talk-temple-bati.jpg",
         "design/style-ac/temple2/stage/crystal-b.jpg",
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
@@ -280,12 +281,13 @@
         1536
       ],
       "always": false,
-      "prompt": "The FIRST reference picture is the exact composition to keep: same camera, same layout and the same positions of every element (the floor, steps and any bowl stay exactly where they are). Repaint it as the Moon's CRYSTAL temple: the white marble architecture becomes tall transparent star-filled crystal columns and gothic crystal arches with quartz clusters, the floor a dark mirror with glowing silver grid lines. the wide shallow water bowl stays exactly in the same place and size (pale stone, water reflecting stars). The SECOND reference shows the crystal temple look. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos. COLOUR: the approved Moon crystal temple palette — cool violet, silver and moon-white light, deep blue-violet night, star-filled transparent crystal; NO warm gold or yellow light anywhere."
+      "prompt": "The FIRST reference picture is the exact composition to keep: same camera, same layout and the same positions of every element (the floor, steps and any bowl stay exactly where they are). Repaint it as the Moon's CRYSTAL temple: the white marble architecture becomes tall transparent star-filled crystal columns and gothic crystal arches with quartz clusters, the floor a dark mirror with glowing silver grid lines. the wide shallow water bowl stays exactly in the same place and size (pale stone, water reflecting stars). The SECOND reference is an approved repaint of the same view (copy its crystal materials, colours and brushwork exactly); the THIRD shows the crystal temple look. Keep the WHOLE frame of the first picture, including the sky and everything at the very top, in the same places. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos. COLOUR: the approved Moon crystal temple palette — cool violet, silver and moon-white light, deep blue-violet night, star-filled transparent crystal; NO warm gold or yellow light anywhere."
     },
     {
-      "id": "talk-temple-hall",
+      "id": "talk-temple-hall-916",
       "refs": [
-        "design/style-ac/bg2ref/temple-hall-23.jpg",
+        "design/style-ac/bg2ref/temple-hall-pad.jpg",
+        "design/style-ac/bg/talk-temple-hall.jpg",
         "design/style-ac/temple2/stage/crystal-b.jpg",
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
@@ -298,12 +300,13 @@
         1536
       ],
       "always": false,
-      "prompt": "The FIRST reference picture is the exact composition to keep: same camera, same layout and the same positions of every element (the floor, steps and any bowl stay exactly where they are). Repaint it as the Moon's CRYSTAL temple: the white marble architecture becomes tall transparent star-filled crystal columns and gothic crystal arches with quartz clusters, the floor a dark mirror with glowing silver grid lines. the short steps and the great circular hall below stay where they are; the blue Earth in the sky stays. The SECOND reference shows the crystal temple look. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos. COLOUR: the approved Moon crystal temple palette — cool violet, silver and moon-white light, deep blue-violet night, star-filled transparent crystal; NO warm gold or yellow light anywhere."
+      "prompt": "The FIRST reference picture is the exact composition to keep: same camera, same layout and the same positions of every element (the floor, steps and any bowl stay exactly where they are). Repaint it as the Moon's CRYSTAL temple: the white marble architecture becomes tall transparent star-filled crystal columns and gothic crystal arches with quartz clusters, the floor a dark mirror with glowing silver grid lines. the short steps and the great circular hall below stay where they are; the blue Earth in the sky stays. The SECOND reference is an approved repaint of the same view (copy its crystal materials, colours and brushwork exactly); the THIRD shows the crystal temple look. Keep the WHOLE frame of the first picture, including the sky and everything at the very top, in the same places. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos. COLOUR: the approved Moon crystal temple palette — cool violet, silver and moon-white light, deep blue-violet night, star-filled transparent crystal; NO warm gold or yellow light anywhere."
     },
     {
-      "id": "talk-temple-outside",
+      "id": "talk-temple-outside-916",
       "refs": [
-        "design/style-ac/bg2ref/temple-outside-23.jpg",
+        "design/style-ac/bg2ref/temple-outside-pad.jpg",
+        "design/style-ac/bg/talk-temple-outside.jpg",
         "design/style-ac/temple2/stage/crystal-b.jpg",
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
@@ -316,7 +319,7 @@
         1536
       ],
       "always": false,
-      "prompt": "The FIRST reference picture is the exact composition to keep: same camera, same layout and the same positions of every element (the floor, steps and any bowl stay exactly where they are). Repaint it as the Moon's CRYSTAL temple: the white marble architecture becomes tall transparent star-filled crystal columns and gothic crystal arches with quartz clusters, the floor a dark mirror with glowing silver grid lines. the lunar plain stays below; the temple on the horizon becomes a crystal temple with violet-silver spires. The SECOND reference shows the crystal temple look. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos. COLOUR: the approved Moon crystal temple palette — cool violet, silver and moon-white light, deep blue-violet night, star-filled transparent crystal; NO warm gold or yellow light anywhere."
+      "prompt": "The FIRST reference picture is the exact composition to keep: same camera, same layout and the same positions of every element (the floor, steps and any bowl stay exactly where they are). Repaint it as the Moon's CRYSTAL temple: the white marble architecture becomes tall transparent star-filled crystal columns and gothic crystal arches with quartz clusters, the floor a dark mirror with glowing silver grid lines. the lunar plain stays below; the temple on the horizon becomes a crystal temple with violet-silver spires. The SECOND reference is an approved repaint of the same view (copy its crystal materials, colours and brushwork exactly); the THIRD shows the crystal temple look. Keep the WHOLE frame of the first picture, including the sky and everything at the very top, in the same places. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos. COLOUR: the approved Moon crystal temple palette — cool violet, silver and moon-white light, deep blue-violet night, star-filled transparent crystal; NO warm gold or yellow light anywhere."
     }
   ]
 }
