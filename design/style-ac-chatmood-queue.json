@@ -1,0 +1,205 @@
+{
+ "note": "依頼主 2026-12-12：チャットの気分の背景（お祝い・かなしい・好き・びっくり・魔法・笑い）を AC の画風で。人なし。",
+ "dir": "../../../design/style-ac/chatstyle/mood",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "maxYen": 90,
+ "expectYen": 6,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "bg-celebrate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, texture, colour handling) — never copy their scenery. A people-free background plate for a chat screen in a fantasy world (the Moon's crystal temple world): no people, no characters, no creatures, no text, no letters. Painterly animated feature film look (like a moving oil/gouache painting: thick visible brush strokes and canvas texture, simplified bold shapes, rich painterly colour), low camera looking UP into a vast sky, majestic, divine and mystical, like the background art of a legendary RPG special move. Portrait phone composition: the dramatic effect fills the upper two thirds; the lower third is a calmer floor of glossy crystal tiles reflecting the light (characters will stand there later). MOOD celebration: a golden divine light bursting from the heavens, radiant god-rays fanning out, golden petals and sparkling motes drifting down, warm gold and white.",
+   "always": false
+  },
+  {
+   "id": "bg-celebrate-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, texture, colour handling) — never copy their scenery. A people-free background plate for a chat screen in a fantasy world (the Moon's crystal temple world): no people, no characters, no creatures, no text, no letters. Painterly animated feature film look (like a moving oil/gouache painting: thick visible brush strokes and canvas texture, simplified bold shapes, rich painterly colour), low camera looking UP into a vast sky, majestic, divine and mystical, like the background art of a legendary RPG special move. Portrait phone composition: the dramatic effect fills the upper two thirds; the lower third is a calmer floor of glossy crystal tiles reflecting the light (characters will stand there later). MOOD celebration: celestial fireworks made of pure light blooming over crystal spires in a deep blue night sky, gold, rose and starlight colours.",
+   "always": false
+  },
+  {
+   "id": "bg-storm",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, texture, colour handling) — never copy their scenery. A people-free background plate for a chat screen in a fantasy world (the Moon's crystal temple world): no people, no characters, no creatures, no text, no letters. Painterly animated feature film look (like a moving oil/gouache painting: thick visible brush strokes and canvas texture, simplified bold shapes, rich painterly colour), low camera looking UP into a vast sky, majestic, divine and mystical, like the background art of a legendary RPG special move. Portrait phone composition: the dramatic effect fills the upper two thirds; the lower third is a calmer floor of glossy crystal tiles reflecting the light (characters will stand there later). MOOD sadness: soft moonlit rain falling inside a vast crystal hall open to the night sky, silver rain streaks, puddles on the crystal floor reflecting the moon, melancholic blue-violet.",
+   "always": false
+  },
+  {
+   "id": "bg-storm-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, texture, colour handling) — never copy their scenery. A people-free background plate for a chat screen in a fantasy world (the Moon's crystal temple world): no people, no characters, no creatures, no text, no letters. Painterly animated feature film look (like a moving oil/gouache painting: thick visible brush strokes and canvas texture, simplified bold shapes, rich painterly colour), low camera looking UP into a vast sky, majestic, divine and mystical, like the background art of a legendary RPG special move. Portrait phone composition: the dramatic effect fills the upper two thirds; the lower third is a calmer floor of glossy crystal tiles reflecting the light (characters will stand there later). MOOD sadness: a lonely lantern glowing on a crystal terrace in gentle moonlit rain, mist, cool blue and silver, a quiet tender mood.",
+   "always": false
+  },
+  {
+   "id": "bg-love",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, texture, colour handling) — never copy their scenery. A people-free background plate for a chat screen in a fantasy world (the Moon's crystal temple world): no people, no characters, no creatures, no text, no letters. Painterly animated feature film look (like a moving oil/gouache painting: thick visible brush strokes and canvas texture, simplified bold shapes, rich painterly colour), low camera looking UP into a vast sky, majestic, divine and mystical, like the background art of a legendary RPG special move. Portrait phone composition: the dramatic effect fills the upper two thirds; the lower third is a calmer floor of glossy crystal tiles reflecting the light (characters will stand there later). MOOD love: rose-gold aurora curtains rippling across a starry sky, floating rose petals and tiny heart-shaped motes of light (subtle), warm rose-gold and soft pink.",
+   "always": false
+  },
+  {
+   "id": "bg-love-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, texture, colour handling) — never copy their scenery. A people-free background plate for a chat screen in a fantasy world (the Moon's crystal temple world): no people, no characters, no creatures, no text, no letters. Painterly animated feature film look (like a moving oil/gouache painting: thick visible brush strokes and canvas texture, simplified bold shapes, rich painterly colour), low camera looking UP into a vast sky, majestic, divine and mystical, like the background art of a legendary RPG special move. Portrait phone composition: the dramatic effect fills the upper two thirds; the lower third is a calmer floor of glossy crystal tiles reflecting the light (characters will stand there later). MOOD love: rose-gold sky lanterns rising in their hundreds above crystal towers at dusk, warm glow, petals in the air.",
+   "always": false
+  },
+  {
+   "id": "bg-surprise",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, texture, colour handling) — never copy their scenery. A people-free background plate for a chat screen in a fantasy world (the Moon's crystal temple world): no people, no characters, no creatures, no text, no letters. Painterly animated feature film look (like a moving oil/gouache painting: thick visible brush strokes and canvas texture, simplified bold shapes, rich painterly colour), low camera looking UP into a vast sky, majestic, divine and mystical, like the background art of a legendary RPG special move. Portrait phone composition: the dramatic effect fills the upper two thirds; the lower third is a calmer floor of glossy crystal tiles reflecting the light (characters will stand there later). MOOD surprise: a lightning rune storm — violet and white lightning cracking the sky, glowing ancient runes flashing inside the bolts, dramatic swirling clouds.",
+   "always": false
+  },
+  {
+   "id": "bg-surprise-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, texture, colour handling) — never copy their scenery. A people-free background plate for a chat screen in a fantasy world (the Moon's crystal temple world): no people, no characters, no creatures, no text, no letters. Painterly animated feature film look (like a moving oil/gouache painting: thick visible brush strokes and canvas texture, simplified bold shapes, rich painterly colour), low camera looking UP into a vast sky, majestic, divine and mystical, like the background art of a legendary RPG special move. Portrait phone composition: the dramatic effect fills the upper two thirds; the lower third is a calmer floor of glossy crystal tiles reflecting the light (characters will stand there later). MOOD surprise: a shattering burst of crystal shards exploding outward from a blinding point of light in the sky, rune fragments flying, impact rays.",
+   "always": false
+  },
+  {
+   "id": "bg-magic",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, texture, colour handling) — never copy their scenery. A people-free background plate for a chat screen in a fantasy world (the Moon's crystal temple world): no people, no characters, no creatures, no text, no letters. Painterly animated feature film look (like a moving oil/gouache painting: thick visible brush strokes and canvas texture, simplified bold shapes, rich painterly colour), low camera looking UP into a vast sky, majestic, divine and mystical, like the background art of a legendary RPG special move. Portrait phone composition: the dramatic effect fills the upper two thirds; the lower third is a calmer floor of glossy crystal tiles reflecting the light (characters will stand there later). MOOD magic: a gigantic magic circle of stars and runes spinning in the night sky, swirling galaxies of light around it, deep blue and cyan with gold glyphs.",
+   "always": false
+  },
+  {
+   "id": "bg-magic-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, texture, colour handling) — never copy their scenery. A people-free background plate for a chat screen in a fantasy world (the Moon's crystal temple world): no people, no characters, no creatures, no text, no letters. Painterly animated feature film look (like a moving oil/gouache painting: thick visible brush strokes and canvas texture, simplified bold shapes, rich painterly colour), low camera looking UP into a vast sky, majestic, divine and mystical, like the background art of a legendary RPG special move. Portrait phone composition: the dramatic effect fills the upper two thirds; the lower third is a calmer floor of glossy crystal tiles reflecting the light (characters will stand there later). MOOD magic: streams of falling stars pouring down like a waterfall of light from a swirling nebula, deep violet, cyan and gold.",
+   "always": false
+  },
+  {
+   "id": "bg-laugh",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, texture, colour handling) — never copy their scenery. A people-free background plate for a chat screen in a fantasy world (the Moon's crystal temple world): no people, no characters, no creatures, no text, no letters. Painterly animated feature film look (like a moving oil/gouache painting: thick visible brush strokes and canvas texture, simplified bold shapes, rich painterly colour), low camera looking UP into a vast sky, majestic, divine and mystical, like the background art of a legendary RPG special move. Portrait phone composition: the dramatic effect fills the upper two thirds; the lower third is a calmer floor of glossy crystal tiles reflecting the light (characters will stand there later). MOOD laughter: a radiant confetti of light — prismatic sparkles, ribbons of rainbow light and twinkling stars bursting joyfully across a bright twilight sky.",
+   "always": false
+  },
+  {
+   "id": "bg-laugh-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The two reference pictures are ONLY for the painting style (brushwork, texture, colour handling) — never copy their scenery. A people-free background plate for a chat screen in a fantasy world (the Moon's crystal temple world): no people, no characters, no creatures, no text, no letters. Painterly animated feature film look (like a moving oil/gouache painting: thick visible brush strokes and canvas texture, simplified bold shapes, rich painterly colour), low camera looking UP into a vast sky, majestic, divine and mystical, like the background art of a legendary RPG special move. Portrait phone composition: the dramatic effect fills the upper two thirds; the lower third is a calmer floor of glossy crystal tiles reflecting the light (characters will stand there later). MOOD laughter: hundreds of glowing bubbles of light rising and popping into sparkles, pastel rainbow shimmer, playful and bright.",
+   "always": false
+  }
+ ]
+}

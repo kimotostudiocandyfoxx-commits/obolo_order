@@ -19,7 +19,7 @@ import { unlockAudio } from '@/lib/onboarding/audio';
 import { playClip, stopClip, type Clip } from '@/lib/voice/webVoice';
 import { miniVoiceOf, playMiniVoice } from '@/lib/voice/miniVoice';
 import { zoomSpots } from '@/lib/talk/speakerZoom';
-import { groupSpots, type GroupSpot } from '@/lib/talk/groupLayout';
+import { GROUP_SPEAKER_MAX, groupSpots, type GroupSpot } from '@/lib/talk/groupLayout';
 import { freshPush, planPush, pushAt, pushFrame, PUSH, type PushMemory, type PushShot } from '@/lib/talk/speakerPush';
 import { arcNudge, camCss, camSpeed, driftK, REST, restCam, settled, snapCam, speedBlur, stepCam, zoomAbout, type Cam, type CamMotion, type CamState } from '@/lib/talk/camRig';
 import { useHeads } from '@/lib/talk/figureBox';
@@ -290,7 +290,9 @@ export function TalkScene({
   placePush,
   castBy,
   listening = false,
-  place,
+  place: placeTall,
+  placeWide,
+  groupRule = 'b',
   group,
   composer,
   keyboard = false,
@@ -322,8 +324,8 @@ export function TalkScene({
   framing,
   otsAt = 0.44,
   otsStand,
-  placeAspect,
-  placeFloor,
+  placeAspect: placeAspectTall,
+  placeFloor: placeFloorTall,
   placeFx,
   stage,
   onReachTop,
@@ -422,6 +424,10 @@ export function TalkScene({
   listening?: boolean;
   /** the place behind them (an image URL); none = what is behind the talk */
   place?: string;
+  /** client 2026-12-12: the same place painted wide, used on a screen wider than tall (iPad sideways) so its sky shows */
+  placeWide?: { src: string; aspect: number; floor?: number };
+  /** client 2026-12-12: the group's floor rule (lib/talk/groupLayout.ts): b = the speaker + two at the sides, a = the speaker alone */
+  groupRule?: 'a' | 'b';
   group?: { name: string; count: number };
   composer?: ReactNode;
   /** the keyboard is up: chest up and moved up */
@@ -1212,6 +1218,11 @@ export function TalkScene({
 
   // the layout (phone portrait first; the client's prototype, design/talk/proto.html)
   const { w, h } = size;
+  // client 2026-12-12: a wide screen takes the wide painting of the place (its floor and sky fit the screen's shape)
+  const wideShot = !!placeWide && w > h * 1.05;
+  const place = wideShot ? placeWide!.src : placeTall;
+  const placeAspect = wideShot ? placeWide!.aspect : placeAspectTall;
+  const placeFloor = wideShot ? placeWide!.floor : placeFloorTall;
   // Moon UI round 1: the row under the bar is measured (the Moon's planets + tabs are taller than BELOW_H) — the log
   // never scrolls under it
   const barH = bar ? (bar.below ? 62 + Math.max(BELOW_H, belowH - 4) : 62) : 0;
@@ -1327,6 +1338,7 @@ export function TalkScene({
   if (floorLift && !backRow.length) for (const [id, sp] of spots) spots.set(id, { ...sp, bottom: sp.bottom + floorLift });
   /** client 2026-12-12: a big group's rest, shown as stars with a +N (lib/talk/groupLayout.ts) */
   let starIds: string[] = [];
+  let starsAt: { x: number; bottom: number } | null = null;
   if (otsG) {
     const others = row.filter((p) => !p.self);
     const k = others.length;
@@ -1336,13 +1348,14 @@ export function TalkScene({
     // a little behind the front line (further back on the ground), spread over the left three quarters
     const backFeet = placeFloor != null ? placeYAt(placeFloor - 0.035) : null;
     const gb = backFeet != null ? stageTop + stageH - backFeet : stageH * 0.05;
-    if (k >= 4) {
-      // client 2026-12-12: 5 or more — depth tiers on the plaza's floor, some floating in the sky, a big group's rest as
-      // stars (lib/talk/groupLayout.ts); the one speaking always in front
+    if (k >= 2) {
+      // client 2026-12-12: the one speaking big in the centre of the plaza's floor, the others clearly smaller — two at
+      // the floor's sides (rule B) and the rest floating in the sky, a big group's rest as stars (lib/talk/groupLayout.ts)
       const feetAt = (dv: number) => (placeFloor != null && cover ? stageTop + stageH - placeYAt(placeFloor - dv)! : stageH * (0.05 + dv * 2.2));
-      const g = groupSpots(others.map((p) => p.id), lead && lead !== self!.id ? lead : null, { tall, feetAt, skyRoom: stageTop + stageH - (barH + top), stageH, narrow, wide });
+      const g = groupSpots(others.map((p) => p.id), lead && lead !== self!.id ? lead : null, { tall, feetAt, skyRoom: stageTop + stageH - (barH + top), stageH, narrow, wide }, groupRule);
       for (const [id, sp] of g.spots) spots.set(id, sp);
       starIds = g.stars;
+      starsAt = g.starsAt;
     } else others.forEach((p, i) => spots.set(p.id, { x: k === 1 ? 0.42 : (narrow ? 0.18 : 0.16) + ((narrow ? 0.4 : 0.46) * i) / (k - 1), bottom: gb, h: gh, z: 2, w: Math.min(0.42, 0.86 / k), chest: false }));
     spots.set(self!.id, { ...backSpot, z: 6 });
   }
@@ -1381,7 +1394,9 @@ export function TalkScene({
   // overlapped at rest)
   const zoomActive = talkingId ?? thinking ?? null;
   const zoomOn = zoomSpeaker && !backRow.length ? (zoomActive ?? (n >= 3 ? (lead ?? row.find((p) => !p.self)?.id ?? null) : null)) : null;
-  if (zoomOn && backSelf) {
+  if (zoomOn && otsG) {
+    // a group: the layout already stands the one speaking big in the centre (lib/talk/groupLayout.ts) — no zoom on top
+  } else if (zoomOn && backSelf) {
     // over the shoulder: your back stays put (the camera's foreground); the one speaking comes forward among the others
     const front = new Map([...spots].filter(([id]) => id !== self!.id));
     const calm = reduced || !zoomActive;
@@ -1392,6 +1407,13 @@ export function TalkScene({
       spots.set(zoomOn, { ...s0, x: s0.x + (0.5 - s0.x) * 0.6 * k, h: s0.h * (1 + 0.1 * k), z: 4 });
     }
   } else if (zoomOn) for (const [id, s] of zoomSpots(spots, zoomOn, stageH, { calm: reduced || !zoomActive })) spots.set(id, s);
+  // client 2026-12-12: in a group the one speaking comes forward but never hides the rows behind — capped to a share of
+  // the screen's height (a phone 55%, a wide screen 60%)
+  if (otsG && zoomOn && zoomOn !== self!.id) {
+    const sp = spots.get(zoomOn);
+    const cap = h * (wide ? GROUP_SPEAKER_MAX.wide : GROUP_SPEAKER_MAX.phone);
+    if (sp && sp.h > cap) spots.set(zoomOn, { ...sp, h: cap });
+  }
   spotsRef.current = spots;
   // with the keyboard up the bubbles sit over the canvas's top edge, clear of the two faces
   // the tallest in the row sets where the bubbles start (a small one alone lets them come down to its head)
@@ -2197,9 +2219,9 @@ export function TalkScene({
           }
         >
         {starIds.length > 0 && (() => {
-          const fly = [...spots.values()].filter((x) => x.fly);
-          const at = (fly.length ? Math.max(...fly.map((x) => x.bottom + x.h)) : stageH * 1.1) + 12;
-          return <StarCrowd count={starIds.length} bottom={at} reduced={reduced} onOpen={onCrowd} />;
+          // high in the sky at the place the layout kept for it (a constellation of the rest, not a chip)
+          const at = starsAt ?? { x: 0.5, bottom: stageTop + stageH - (barH + top) - 230 };
+          return <StarCrowd count={starIds.length} x={at.x} bottom={at.bottom - 40} reduced={reduced} onOpen={onCrowd} />;
         })()}
         {[...row, ...gone.filter((g) => !row.some((p) => p.id === g.p.id)).map((g) => g.p)].map((p, k) => {
           const g = gone.find((x) => x.p.id === p.id && !row.some((r) => r.id === p.id));
@@ -2213,7 +2235,7 @@ export function TalkScene({
           const motion = { animation: g ? `talk-exit .6s ease-in forwards` : enter && !reduced ? `talk-enter .7s cubic-bezier(.2,.8,.25,1) both` : arriving && p.self ? 'talk-arrive 1.1s ease-out both' : undefined, ['--ex' as string]: `${(g ? g.side : enter) === 'l' ? -w * 0.6 : w * 0.6}px` };
           const casting = castBy === p.id && !past && !g;
           return (
-            <div key={p.id} data-talk-person={p.id} data-rack={speechCut?.rack && !past && !g && speech && speech.who !== p.id && !(backSelf && p.self) ? '1' : undefined} data-step={speechCut?.step && !past && !g && speech?.who === p.id ? String(speechCut.step) : undefined} data-zoom={zoomOn ? (zoomOn === p.id ? 'on' : 'aside') : undefined} data-casting={casting ? '1' : undefined} className={`absolute flex -translate-x-1/2 items-end justify-center transition-[bottom,left,height,filter] ${arriving || (wasFirst.current && !firstPerson) ? 'duration-[900ms] ease-out' : 'duration-300'}`} style={{ ...(ots && !p.self && !arriving ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...(zoomSpeaker && !arriving && !enter ? { transitionDuration: '560ms', transitionTimingFunction: 'cubic-bezier(.22,.9,.3,1)' } : {}), left: `${s.x * 100}%`, bottom: s.bottom, width: `${s.w * 100}%`, height: s.h, zIndex: speaking || zoomOn === p.id ? 5 : s.z, filter: [s.dim ? (zoomSpeaker ? 'brightness(.74) saturate(.86)' : 'brightness(.68) saturate(.85)') : '', ag?.blur ? `blur(${ag.blur}px)` : backSelf && p.self ? (cineTier.dof && !reduced ? `blur(${backBlur(directed ? frame.s : liveCam.s)}px) brightness(.88)` : OTS_BACK.filter) : '', moonLight && !talkLite && !ag?.blur && !(backSelf && p.self) ? (anyCut && cineTier.rays ? rimFilter({ x: s.x, aim: cineCut ? cineX : 0.5, grade: cineGrade, strength: cineGrade.strength }) : MOON_LIGHT) : ''].join(' ').trim() || undefined, opacity: ag?.hide || s.gone ? 0 : undefined, pointerEvents: s.gone ? 'none' : undefined, transitionDuration: angle || lastAngled.current ? (shotChanged ? '0ms' : undefined) : undefined, ...(ots && !p.self && !angle ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...motion }}>
+            <div key={p.id} data-talk-person={p.id} data-rack={speechCut?.rack && !past && !g && speech && speech.who !== p.id && !(backSelf && p.self) ? '1' : undefined} data-step={speechCut?.step && !past && !g && speech?.who === p.id ? String(speechCut.step) : undefined} data-zoom={zoomOn ? (zoomOn === p.id ? 'on' : 'aside') : undefined} data-casting={casting ? '1' : undefined} className={`absolute flex -translate-x-1/2 items-end justify-center transition-[bottom,left,height,filter] ${arriving || (wasFirst.current && !firstPerson) ? 'duration-[900ms] ease-out' : 'duration-300'}`} style={{ ...(ots && !p.self && !arriving ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...(zoomSpeaker && !arriving && !enter ? { transitionDuration: '560ms', transitionTimingFunction: 'cubic-bezier(.22,.9,.3,1)' } : {}), left: `${s.x * 100}%`, bottom: s.bottom, width: `${s.w * 100}%`, height: s.h, zIndex: speaking || zoomOn === p.id ? 5 : s.z, filter: [s.dim ? (zoomSpeaker ? 'brightness(.74) saturate(.86)' : 'brightness(.68) saturate(.85)') : '', ag?.blur ? `blur(${ag.blur}px)` : backSelf && p.self ? (cineTier.dof && !reduced ? `blur(${backBlur(directed ? frame.s : liveCam.s)}px) brightness(.88)` : OTS_BACK.filter) : '', moonLight && !talkLite && !ag?.blur && !(backSelf && p.self) ? (anyCut && cineTier.rays ? rimFilter({ x: s.x, aim: cineCut ? cineX : 0.5, grade: cineGrade, strength: cineGrade.strength }) : MOON_LIGHT) : '', backSelf && p.self && !isAcBack(p) ? BACK_SILHOUETTE : ''].join(' ').trim() || undefined, opacity: ag?.hide || s.gone ? 0 : undefined, pointerEvents: s.gone ? 'none' : undefined, transitionDuration: angle || lastAngled.current ? (shotChanged ? '0ms' : undefined) : undefined, ...(ots && !p.self && !angle ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...motion }}>
               {/* client 2026-12-09: a soft shadow where they stand (the Moon's light from above) */}
               {/* client 2026-12-12: one floating in the group's sky stands on a soft disc of moonlight, not on the floor */}
               {s.fly && !s.gone && <span aria-hidden className="pointer-events-none absolute bottom-[-3%] left-1/2 h-[7%] w-[62%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(closest-side,rgba(214,220,255,.55),rgba(170,160,255,.18) 60%,rgba(170,160,255,0))', filter: 'blur(1px)' }} />}
@@ -3072,6 +3094,14 @@ const MANGA_CSS = `
 @media (prefers-reduced-motion: reduce){.tmFx{animation:none!important}}
 `;
 
+/**
+ * client 2026-12-12: your back in the foreground of a talk, when it is not yet an AC-world picture (the old stand-in
+ * chibi): drawn as a dark silhouette with a thin moonlight rim — a film's foreground shoulder — so it never clashes
+ */
+const BACK_SILHOUETTE = 'brightness(.42) saturate(.3) contrast(.85) drop-shadow(-2px -1px 1.5px rgba(215,222,255,.9)) drop-shadow(0 0 14px rgba(150,140,255,.45)) opacity(.62)';
+/** your back view is an AC-world picture (public/ac/…) */
+const isAcBack = (p: { views?: { back?: string } }) => /\/ac\//.test(p.views?.back ?? '');
+
 /** client 2026-12-10: the speaker push's motion (lib/talk/speakerPush.ts) */
 const PUSH_CSS = `@keyframes talk-zoomlines{0%{opacity:0;transform:scale(1.3)}22%{opacity:.9}100%{opacity:0;transform:scale(1)}}`;
 
@@ -3079,13 +3109,26 @@ const PUSH_CSS = `@keyframes talk-zoomlines{0%{opacity:0;transform:scale(1.3)}22
  * client 2026-12-12: a big group's members who are not on the stage now — a small cluster of glowing stars in the sky
  * with "+N"; a tap opens the members (the group's sheet). One who speaks comes down onto the stage (lib/talk/groupLayout.ts).
  */
-function StarCrowd({ count, bottom, reduced, onOpen }: { count: number; bottom: number; reduced: boolean; onOpen?: () => void }) {
-  const n = Math.min(14, Math.max(5, count));
-  // a fixed, pleasant scatter (golden-angle spiral), the same every time
+function StarCrowd({ count, x, bottom, reduced, onOpen }: { count: number; x: number; bottom: number; reduced: boolean; onOpen?: () => void }) {
+  // client 2026-12-12: a real constellation — one star per member up to 26, in a loose, pleasant scatter (golden-angle
+  // spiral stretched wide), joined into a figure by faint lines, a soft nebula glow behind; the same every time
+  const n = Math.min(26, Math.max(8, count));
   const dots = Array.from({ length: n }, (_, i) => {
     const a = i * 2.39996;
-    const r = 6 + 4.6 * Math.sqrt(i);
-    return { x: 50 + Math.cos(a) * r * 1.5, y: 50 + Math.sin(a) * r, s: i % 4 === 0 ? 5 : i % 3 === 0 ? 4 : 3, d: (i * 0.37) % 2.4 };
+    const r = 5 + 6.2 * Math.sqrt(i);
+    // (rounded: the server's and the browser's trig can differ in the last digit, which would break hydration)
+    const q = (v: number) => Math.round(v * 100) / 100;
+    return { x: q(50 + Math.cos(a) * r * 1.55), y: q(48 + Math.sin(a) * r * 0.95), s: i % 5 === 0 ? 3.4 : i % 3 === 0 ? 2.5 : 1.7, d: q((i * 0.37) % 2.8) };
+  });
+  // the figure: each star joined to its nearest earlier star (a tree, so it reads as one constellation)
+  const links = dots.slice(1).map((d, i) => {
+    let best = 0;
+    let bd = Infinity;
+    for (let j = 0; j <= i; j++) {
+      const e = (dots[j].x - d.x) ** 2 + (dots[j].y - d.y) ** 2;
+      if (e < bd) (bd = e), (best = j);
+    }
+    return [dots[best], d] as const;
   });
   return (
     <button
@@ -3093,21 +3136,22 @@ function StarCrowd({ count, bottom, reduced, onOpen }: { count: number; bottom: 
       onClick={onOpen}
       aria-label={`ほか${count}人のメンバー`}
       data-testid="group-stars"
-      className="absolute z-[1] flex min-h-[44px] min-w-[44px] items-center justify-center"
-      style={{ left: '84%', bottom, width: 104, height: 76, transform: 'translateX(-50%)' }}
+      className="absolute z-[1] flex min-h-[44px] min-w-[44px] flex-col items-center justify-end"
+      style={{ left: `${x * 100}%`, bottom, width: 200, height: 150, transform: 'translateX(-50%)' }}
     >
+      <span aria-hidden className="pointer-events-none absolute inset-[8%] rounded-[50%]" style={{ background: 'radial-gradient(closest-side,rgba(170,160,255,.22),rgba(120,140,255,.08) 55%,rgba(120,140,255,0))', filter: 'blur(6px)' }} />
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full overflow-visible">
-        {dots.slice(1).map((d, i) => (
-          <line key={`l${i}`} x1={dots[i].x} y1={dots[i].y} x2={d.x} y2={d.y} stroke="rgba(214,220,255,.22)" strokeWidth=".6" />
+        {links.map(([p, q], i) => (
+          <line key={`l${i}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="rgba(214,220,255,.28)" strokeWidth=".45" />
         ))}
         {dots.map((d, i) => (
-          <circle key={i} cx={d.x} cy={d.y} r={d.s / 2} fill="#eef1ff" style={{ filter: 'drop-shadow(0 0 3px rgba(190,200,255,.95))', animation: reduced ? undefined : `group-star-tw 3.2s ${d.d}s ease-in-out infinite` }} />
+          <circle key={i} cx={d.x} cy={d.y} r={d.s / 2} fill="#f2f4ff" style={{ filter: 'drop-shadow(0 0 2.5px rgba(200,208,255,.95))', animation: reduced ? undefined : `group-star-tw 3.6s ${d.d}s ease-in-out infinite` }} />
         ))}
       </svg>
-      <span className="relative rounded-full border border-white/25 bg-[rgba(14,16,40,.55)] px-2 py-0.5 text-[12px] font-bold tracking-wide text-white/90 backdrop-blur-sm" style={{ textShadow: '0 0 6px rgba(160,170,255,.8)' }}>
+      <span className="relative mb-[-4px] text-[13px] font-bold tracking-[.12em] text-white/90" style={{ textShadow: '0 0 8px rgba(170,180,255,.95), 0 0 2px rgba(0,0,0,.6)' }}>
         +{count}
       </span>
-      <style>{'@keyframes group-star-tw{0%,100%{opacity:.55}50%{opacity:1}}'}</style>
+      <style>{'@keyframes group-star-tw{0%,100%{opacity:.5}50%{opacity:1}}'}</style>
     </button>
   );
 }

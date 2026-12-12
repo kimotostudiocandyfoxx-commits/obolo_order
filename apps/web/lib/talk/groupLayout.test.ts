@@ -1,41 +1,47 @@
 import { describe, expect, it } from 'vitest';
-import { groupShown, groupSpots, groupTiers } from './groupLayout';
+import { GROUP_SCALE, groupShown, groupSpots } from './groupLayout';
 
 const g = { tall: 500, feetAt: (dv: number) => 40 + dv * 900, skyRoom: 900, stageH: 420, narrow: true, wide: false };
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `m${i}`);
+const of = (n: number, rule: 'a' | 'b' = 'b', lead: string | null = null) => [...groupSpots(ids(n), lead, g, rule).spots.values()];
 
-describe('group layout by member count (client 2026-12-12)', () => {
-  it('5–8 people: near, middle and sky, nobody in the stars', () => {
-    for (const n of [4, 5, 6, 7]) {
-      const t = groupTiers(n);
-      expect(t.near + t.mid + t.far + t.sky).toBe(n);
-      expect(groupSpots(ids(n), null, g).stars).toEqual([]);
-    }
+describe('group layout (client 2026-12-12: the speaker big in the centre, nobody of a size overlapping)', () => {
+  it('rule B: the speaker in the centre, two small at the sides, the rest in the sky', () => {
+    const s = of(5);
+    expect(s.filter((x) => x.tier === 0)).toHaveLength(1);
+    expect(s.filter((x) => x.tier === 1)).toHaveLength(2);
+    expect(s.filter((x) => x.fly)).toHaveLength(2);
   });
-  it('9–20 people: four tiers, the rest are stars', () => {
-    expect(groupShown(11)).toBe(10);
-    const r = groupSpots(ids(19), null, g);
-    expect(r.stars.length).toBe(9);
-    expect([...r.spots.values()].filter((s) => s.gone).length).toBe(9);
+  it('rule A: only the speaker on the floor', () => {
+    const s = of(5, 'a');
+    expect(s.filter((x) => !x.fly && !x.gone)).toHaveLength(1);
+    expect(s.filter((x) => x.fly)).toHaveLength(4);
   });
-  it('21+: about 7 on the stage, the rest as stars', () => {
-    expect(groupShown(29)).toBe(7);
-    expect(groupSpots(ids(29), null, g).stars.length).toBe(22);
+  it('the speaker is clearly the biggest; the sides clearly smaller', () => {
+    const s = of(8);
+    const sp = s.find((x) => x.tier === 0)!;
+    for (const o of s.filter((x) => x.tier !== 0)) expect(o.h).toBeLessThan(sp.h * 0.5);
+    expect(GROUP_SCALE.side).toBeLessThan(GROUP_SCALE.speaker / 2);
   });
-  it('the one speaking always stands in the near tier, even from the stars', () => {
+  it('the one speaking always stands in the centre, even from the stars', () => {
     const r = groupSpots(ids(29), 'm27', g);
     expect(r.spots.get('m27')!.tier).toBe(0);
     expect(r.stars).not.toContain('m27');
   });
-  it('depth: near is tallest and lowest, the far smaller and higher, the sky small and floating', () => {
-    const r = groupSpots(ids(12), null, g);
-    const t = (k: number) => [...r.spots.values()].filter((s) => s.tier === k);
-    expect(Math.min(...t(0).map((s) => s.h))).toBeGreaterThan(Math.max(...t(1).map((s) => s.h)));
-    expect(Math.min(...t(1).map((s) => s.h))).toBeGreaterThan(Math.max(...t(2).map((s) => s.h)));
-    expect(Math.max(...t(0).map((s) => s.bottom))).toBeLessThan(Math.min(...t(2).map((s) => s.bottom)));
-    expect(t(3).every((s) => s.fly)).toBe(true);
+  it('a big group: up to 9 in the sky, the rest as stars', () => {
+    expect(groupShown(29)).toBe(12);
+    expect(groupSpots(ids(29), null, g).stars).toHaveLength(17);
+    expect(groupShown(29, true)).toBeGreaterThan(groupShown(29));
   });
-  it('a wide screen shows a few more', () => {
-    expect(groupShown(19, true)).toBeGreaterThan(groupShown(19, false));
+  it('the sky: no two flyers of a similar size overlap, and higher ones are smaller', () => {
+    const fl = of(11).filter((x) => x.fly);
+    for (const a of fl)
+      for (const b of fl) {
+        if (a === b) continue;
+        const close = Math.abs(a.x - b.x) < 0.12 && Math.abs(a.bottom - b.bottom) < Math.max(a.h, b.h) * 0.8;
+        expect(close).toBe(false);
+      }
+    const byH = [...fl].sort((a, b) => a.bottom - b.bottom);
+    expect(byH[0].h).toBeGreaterThan(byH[byH.length - 1].h);
   });
 });
