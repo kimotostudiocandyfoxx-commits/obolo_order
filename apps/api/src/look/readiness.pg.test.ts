@@ -1,9 +1,11 @@
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AppConfig } from '../config';
+import { PLANET_FIGURE_PROMPT_VERSION } from '@obolo/ai';
 import { PAINTED_PLANET_FIGURES } from '@obolo/shared';
 import { Database } from '../db/db';
 import { ChibiBackfillController } from './chibi-backfill.controller';
+import { versionKey } from './figures';
 
 /**
  * The planets' readiness report and the figure backfills' own SQL, on a real Postgres with every migration applied.
@@ -35,9 +37,9 @@ describe.skipIf(!URL)('GET /admin/planets-readiness on Postgres (M-R326)', () =>
   const ALL = (extra: Record<string, string> = {}) => ({
     ...Object.fromEntries(['saturnChibi', 'saturnBall', 'jupiter', 'mercury', 'mars', 'venus', 'uranus', 'pluto', 'neptune'].flatMap((f) => [[f, `https://x/${f}.png`], [`${f}#cut`, '3:colour']])),
     'jupiter#wings': '20,76',
-    // the figures painted on a newer prompt carry its version (PLANET_FIGURE_PROMPT_VERSION: the Saturn chibi and ball, v2)
-    'saturnChibi#v': '2',
-    'saturnBall#v': '2',
+    // the figures painted on the prompt of now carry its version (PLANET_FIGURE_PROMPT_VERSION; since the Seedream minis of
+    // 2026-12-12 every painted figure has one, so a member painted before them counts as an old prompt)
+    ...Object.fromEntries(Object.entries(PLANET_FIGURE_PROMPT_VERSION).map(([f, v]) => [versionKey(f as never), String(v)])),
     ...extra,
   });
 
