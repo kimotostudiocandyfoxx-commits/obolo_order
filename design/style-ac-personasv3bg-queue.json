@@ -1,0 +1,76 @@
+{
+ "note": "依頼主 2026-12-12（v3）：新しい4つの選ぶ画面の背景。",
+ "dir": "../../../design/style-ac/personas-v2/out",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "maxYen": 40,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "saturn/bg-musician",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The reference frames are ONLY for the painting style — never copy their scenery, buildings, furniture or people. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. A portrait background plate (vertical, for a phone screen): a small underground live house on a music planet at night: a low stage with warm tungsten spotlights and haze, amplifiers and cables, brick walls with old posters showing only abstract shapes, a round window high up showing a ringed planet. Main colours: warm amber, charcoal, soft teal haze. Low camera looking slightly up. The centre and lower-middle of the picture are an open, calm space with a clear floor or ground area where one full-body character will later be placed standing (keep that area uncluttered). NO people, NO characters, NO figures, NO silhouettes, NO animals. Original design. "
+  },
+  {
+   "id": "saturn/bg-detective",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The reference frames are ONLY for the painting style — never copy their scenery, buildings, furniture or people. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. A portrait background plate (vertical, for a phone screen): a rainy night street on a music planet: wet cobblestones reflecting street lamps and a glowing record shop window (no letters), old stone buildings, a huge ringed planet faint behind the clouds. Main colours: deep blue-grey, warm lamp amber, cool teal reflections. Low camera looking slightly up. The centre and lower-middle of the picture are an open, calm space with a clear floor or ground area where one full-body character will later be placed standing (keep that area uncluttered). NO people, NO characters, NO figures, NO silhouettes, NO animals. Original design. "
+  },
+  {
+   "id": "saturn/bg-pilot",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The reference frames are ONLY for the painting style — never copy their scenery, buildings, furniture or people. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. A portrait background plate (vertical, for a phone screen): a spaceship hangar deck on a music planet: a large curved window showing Saturn-like pastel rings across space, a sleek parked starfighter in the background, metal floor with soft guide lights. Main colours: gunmetal, warm white light, pastel ring colours. Low camera looking slightly up. The centre and lower-middle of the picture are an open, calm space with a clear floor or ground area where one full-body character will later be placed standing (keep that area uncluttered). NO people, NO characters, NO figures, NO silhouettes, NO animals. Original design. "
+  },
+  {
+   "id": "saturn/bg-wanderer",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The reference frames are ONLY for the painting style — never copy their scenery, buildings, furniture or people. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. A portrait background plate (vertical, for a phone screen): a misty high plateau at dawn on a music planet: an old stone bridge and standing stones, tall grass moving in the wind, a vast ringed planet rising pale over distant mountains. Main colours: slate blue, soft gold dawn, mist white. Low camera looking slightly up. The centre and lower-middle of the picture are an open, calm space with a clear floor or ground area where one full-body character will later be placed standing (keep that area uncluttered). NO people, NO characters, NO figures, NO silhouettes, NO animals. Original design. "
+  }
+ ]
+}

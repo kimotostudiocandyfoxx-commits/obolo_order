@@ -1,0 +1,444 @@
+{
+ "note": "依頼主 2026-12-12：前のユーモアのあるペルソナ8つを AC の絵のタッチで（試しの3人×8＝24枚）。本番は変えない。",
+ "dir": "../../../design/style-ac/humor/out",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "maxYen": 220,
+ "expectYen": 8,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "villain/p1-teen-girl",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a charismatic movie-villain actor who is secretly the nicest person on set: a sweeping high-collared black-and-crimson cape over a sharp baroque tailcoat with gold buttons, black gloves, polished boots — genuinely cool and menacing in silhouette — but with a gentle, warm smile that breaks the menace, a tiny striped popcorn-bucket pin on the lapel and a few popcorn kernels drifting in the air around the cape. Main colours: black, deep crimson, gold. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "villain/p4-man-20s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a charismatic movie-villain actor who is secretly the nicest person on set: a sweeping high-collared black-and-crimson cape over a sharp baroque tailcoat with gold buttons, black gloves, polished boots — genuinely cool and menacing in silhouette — but with a gentle, warm smile that breaks the menace, a tiny striped popcorn-bucket pin on the lapel and a few popcorn kernels drifting in the air around the cape. Main colours: black, deep crimson, gold. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "villain/p7-woman-70s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a charismatic movie-villain actor who is secretly the nicest person on set: a sweeping high-collared black-and-crimson cape over a sharp baroque tailcoat with gold buttons, black gloves, polished boots — genuinely cool and menacing in silhouette — but with a gentle, warm smile that breaks the menace, a tiny striped popcorn-bucket pin on the lapel and a few popcorn kernels drifting in the air around the cape. Main colours: black, deep crimson, gold. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "antenna/p1-teen-girl",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a grand radio-wave wizard: an elegant long midnight-violet wizard robe with silver star embroidery and a high collar, and a tall pointed wizard hat whose tip is secretly a slim silver radio antenna with a tiny blinking light; faint pink heart-shaped radio waves ripple out from the antenna tip, and small floating musical notes drift by. Stylish and mysterious with a playful twist. Main colours: midnight violet, silver, soft pink accents. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "antenna/p4-man-20s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a grand radio-wave wizard: an elegant long midnight-violet wizard robe with silver star embroidery and a high collar, and a tall pointed wizard hat whose tip is secretly a slim silver radio antenna with a tiny blinking light; faint pink heart-shaped radio waves ripple out from the antenna tip, and small floating musical notes drift by. Stylish and mysterious with a playful twist. Main colours: midnight violet, silver, soft pink accents. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "antenna/p7-woman-70s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a grand radio-wave wizard: an elegant long midnight-violet wizard robe with silver star embroidery and a high collar, and a tall pointed wizard hat whose tip is secretly a slim silver radio antenna with a tiny blinking light; faint pink heart-shaped radio waves ripple out from the antenna tip, and small floating musical notes drift by. Stylish and mysterious with a playful twist. Main colours: midnight violet, silver, soft pink accents. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "futon/p1-teen-girl",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as the holy guardian of sleep posed like a noble paladin: soft cream pajamas with a small star pattern worn like a knight's tunic, a thick quilted duvet worn as a grand flowing cape with a gold-embroidered edge, a fluffy pillow strapped on the BACK like a shield, cosy fluffy slippers, a sleeping mask pushed up on the forehead like a circlet, and a few tiny floating 'Zzz'-like soft cloud puffs (no letters) around the head. Dignified heroic stance, sleepy but proud expression. Main colours: cream, sky blue, soft gold. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "futon/p4-man-20s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as the holy guardian of sleep posed like a noble paladin: soft cream pajamas with a small star pattern worn like a knight's tunic, a thick quilted duvet worn as a grand flowing cape with a gold-embroidered edge, a fluffy pillow strapped on the BACK like a shield, cosy fluffy slippers, a sleeping mask pushed up on the forehead like a circlet, and a few tiny floating 'Zzz'-like soft cloud puffs (no letters) around the head. Dignified heroic stance, sleepy but proud expression. Main colours: cream, sky blue, soft gold. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "futon/p7-woman-70s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as the holy guardian of sleep posed like a noble paladin: soft cream pajamas with a small star pattern worn like a knight's tunic, a thick quilted duvet worn as a grand flowing cape with a gold-embroidered edge, a fluffy pillow strapped on the BACK like a shield, cosy fluffy slippers, a sleeping mask pushed up on the forehead like a circlet, and a few tiny floating 'Zzz'-like soft cloud puffs (no letters) around the head. Dignified heroic stance, sleepy but proud expression. Main colours: cream, sky blue, soft gold. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "goldfish/p1-teen-girl",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a legendary festival goldfish-scooping master: a sharp indigo festival happi coat with gold leaf patterns over a modest fitted outfit, a twisted headband, wooden geta-style sandals, a paper-scoop (poi) tucked into the sash at the waist, and a little school of bright orange goldfish swimming in the air around them inside floating bubbles of water. Cool, confident festival hero vibe. Main colours: indigo, gold, goldfish orange. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "goldfish/p4-man-20s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a legendary festival goldfish-scooping master: a sharp indigo festival happi coat with gold leaf patterns over a modest fitted outfit, a twisted headband, wooden geta-style sandals, a paper-scoop (poi) tucked into the sash at the waist, and a little school of bright orange goldfish swimming in the air around them inside floating bubbles of water. Cool, confident festival hero vibe. Main colours: indigo, gold, goldfish orange. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "goldfish/p7-woman-70s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a legendary festival goldfish-scooping master: a sharp indigo festival happi coat with gold leaf patterns over a modest fitted outfit, a twisted headband, wooden geta-style sandals, a paper-scoop (poi) tucked into the sash at the waist, and a little school of bright orange goldfish swimming in the air around them inside floating bubbles of water. Cool, confident festival hero vibe. Main colours: indigo, gold, goldfish orange. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "maou/p1-teen-girl",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a majestic Demon Lord heading into a night club: a grand high-collared black-and-violet Demon Lord cape and robe with spiky shoulder plates and gold trim, small elegant curved horns, glowing amber eyes — imposing and stylish — plus a neon club wristband on the wrist and a neon 'entry stamp' star glowing on the back of the other hand, and a few tiny neon light motes drifting around. Main colours: black, deep violet, neon magenta accent. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "maou/p4-man-20s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a majestic Demon Lord heading into a night club: a grand high-collared black-and-violet Demon Lord cape and robe with spiky shoulder plates and gold trim, small elegant curved horns, glowing amber eyes — imposing and stylish — plus a neon club wristband on the wrist and a neon 'entry stamp' star glowing on the back of the other hand, and a few tiny neon light motes drifting around. Main colours: black, deep violet, neon magenta accent. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "maou/p7-woman-70s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a majestic Demon Lord heading into a night club: a grand high-collared black-and-violet Demon Lord cape and robe with spiky shoulder plates and gold trim, small elegant curved horns, glowing amber eyes — imposing and stylish — plus a neon club wristband on the wrist and a neon 'entry stamp' star glowing on the back of the other hand, and a few tiny neon light motes drifting around. Main colours: black, deep violet, neon magenta accent. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "iceknight/p1-teen-girl",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a noble ice knight who melts when praised: elegant crystalline armour in pale ice blue with silver trim and a glowing heart-shaped crystal on the chest, a frosty translucent cape, a slight shy blush on the cheeks, and the tips of the shoulder plates and cape edge gently melting into a few glittering droplets falling. Beautiful and cool with a sweet twist. Main colours: ice blue, silver, white. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "iceknight/p4-man-20s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a noble ice knight who melts when praised: elegant crystalline armour in pale ice blue with silver trim and a glowing heart-shaped crystal on the chest, a frosty translucent cape, a slight shy blush on the cheeks, and the tips of the shoulder plates and cape edge gently melting into a few glittering droplets falling. Beautiful and cool with a sweet twist. Main colours: ice blue, silver, white. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "iceknight/p7-woman-70s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a noble ice knight who melts when praised: elegant crystalline armour in pale ice blue with silver trim and a glowing heart-shaped crystal on the chest, a frosty translucent cape, a slight shy blush on the cheeks, and the tips of the shoulder plates and cape edge gently melting into a few glittering droplets falling. Beautiful and cool with a sweet twist. Main colours: ice blue, silver, white. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "courier/p1-teen-girl",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as the fastest delivery courier of the planets: a sleek racing jacket in bright red with white stripes and a high collar, fitted racing trousers, sneakers with small glowing wing motifs, a polished wooden ramen delivery box (okamochi) strapped on the BACK, aviator goggles on the head, motion streaks and a few floating steam swirls behind them as if they just stopped at supersonic speed. Cool and dynamic. Main colours: red, white, warm wood. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "courier/p4-man-20s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as the fastest delivery courier of the planets: a sleek racing jacket in bright red with white stripes and a high collar, fitted racing trousers, sneakers with small glowing wing motifs, a polished wooden ramen delivery box (okamochi) strapped on the BACK, aviator goggles on the head, motion streaks and a few floating steam swirls behind them as if they just stopped at supersonic speed. Cool and dynamic. Main colours: red, white, warm wood. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "courier/p7-woman-70s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as the fastest delivery courier of the planets: a sleek racing jacket in bright red with white stripes and a high collar, fitted racing trousers, sneakers with small glowing wing motifs, a polished wooden ramen delivery box (okamochi) strapped on the BACK, aviator goggles on the head, motion streaks and a few floating steam swirls behind them as if they just stopped at supersonic speed. Cool and dynamic. Main colours: red, white, warm wood. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "pirate/p1-teen-girl",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a dashing pirate captain of the deep-blue sea who always gets lost: a long navy captain's coat with gold buttons and teal lining, a tricorn hat with a feather, tall boots, a sash, a compass worn on the belt whose needle spins, and a large old sea map floating in the air beside them UPSIDE-DOWN with a tiny hand-drawn 'you are here' star marker (no letters). Swashbuckling and confident. Main colours: navy, gold, teal. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "pirate/p4-man-20s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a dashing pirate captain of the deep-blue sea who always gets lost: a long navy captain's coat with gold buttons and teal lining, a tricorn hat with a feather, tall boots, a sash, a compass worn on the belt whose needle spins, and a large old sea map floating in the air beside them UPSIDE-DOWN with a tiny hand-drawn 'you are here' star marker (no letters). Swashbuckling and confident. Main colours: navy, gold, teal. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "pirate/p7-woman-70s",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation, skin tone, hair style and hair colour so they are clearly recognisable as the same person — do not make them younger or older and do not change their gender; only the outfit is new. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Camera: slightly low, heroic but dignified, at about waist height looking a little up, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, as a dashing pirate captain of the deep-blue sea who always gets lost: a long navy captain's coat with gold buttons and teal lining, a tricorn hat with a feather, tall boots, a sash, a compass worn on the belt whose needle spins, and a large old sea map floating in the air beside them UPSIDE-DOWN with a tiny hand-drawn 'you are here' star marker (no letters). Swashbuckling and confident. Main colours: navy, gold, teal. Good-looking and genuinely stylish; the humour is affectionate and witty, never ugly or embarrassing. HANDS (most important): both hands are EMPTY — nothing is held in either hand; no staff, no microphone, no instrument, no cup, no item in the hands. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side or on the hip, also empty, with clean simple fingers. Confident, cool pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background; any glow fades cleanly into transparency with no dark fringe. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  }
+ ]
+}

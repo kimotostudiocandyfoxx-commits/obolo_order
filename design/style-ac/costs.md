@@ -1207,3 +1207,7 @@
 | 2026-12-12T07:28 | look/gacha/orbs/yellow | 約4.4円 |
 | 2026-12-12T07:28 | og | 約6.4円 |
 | 2026-12-12T07:28 | icon-512 | 約5.1円 |
+| 2026-12-12T07:59 | saturn/bg-wanderer | 約2.6円 |
+| 2026-12-12T07:59 | saturn/bg-pilot | 約2.6円 |
+| 2026-12-12T07:59 | saturn/bg-musician | 約3.5円 |
+| 2026-12-12T07:59 | saturn/bg-detective | 約3.5円 |
