@@ -1,0 +1,1317 @@
+{
+ "png": false,
+ "always": "",
+ "ledger": "design/style-ac/costs.md",
+ "quality": "medium",
+ "note": "依頼主 2026-12-12：jupiter の見て楽しむ・旅して楽しむ・上空を、AC レベルアップの作り方（広告の手本＋①②全文、塗りなおし1回）で。",
+ "dir": "../../../design/style-ac/showride2/jupiter",
+ "maxYen": 384,
+ "expectYen": 5,
+ "redo": [],
+ "items": [
+  {
+   "id": "jupiter__kakejiku-1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/kakejiku-1.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (kakejiku 1). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/kakejiku-1.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "jupiter__kakejiku-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/kakejiku-2.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (kakejiku 2). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/kakejiku-2.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "jupiter__kakejiku-3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/kakejiku-3.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (kakejiku 3). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/kakejiku-3.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "jupiter__kakejiku-4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/kakejiku-4.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (kakejiku 4). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/kakejiku-4.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "jupiter__show__a-far",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/a-far.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the jupiter show (a far). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/a-far.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "jupiter__show__a-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/a-front.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (a front). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/a-front.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "jupiter__show__a-mid",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/a-mid.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (a mid). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/a-mid.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "jupiter__show__b-trunk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/b-trunk.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the jupiter show (b trunk). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/b-trunk.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "jupiter__show__bfly-gold",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/bfly-gold.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (bfly gold). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/bfly-gold.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "jupiter__show__bfly-pink",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/bfly-pink.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (bfly pink). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/bfly-pink.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "jupiter__show__bfly-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/bfly-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (bfly sky). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/bfly-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "jupiter__show__floor-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/floor-back.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the jupiter show (floor back). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/floor-back.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "jupiter__show__floor-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/floor-front.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (floor front). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/floor-front.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "jupiter__show__frame",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/frame.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (frame). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/frame.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "jupiter__show__gift",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/gift.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (gift). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/gift.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "jupiter__show__party",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/party.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the jupiter show (party). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/party.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "jupiter__show__plane-rear",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/plane-rear.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (plane rear). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/plane-rear.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "jupiter__show__plane-side",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/plane-side.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (plane side). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/plane-side.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "jupiter__show__throne",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/jupiter/show/throne.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A picture from the jupiter show (throne). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/jupiter/show/throne.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "mode-logos__logo-jupiter-party",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mode-logos/logo-jupiter-party.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. An ornate empty title plate for a show mode (the plate itself is plain, no words). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/mode-logos/logo-jupiter-party.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "mode-logos__logo-jupiter-trip",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/mode-logos/logo-jupiter-trip.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. An ornate empty title plate for a show mode (the plate itself is plain, no words). Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/mode-logos/logo-jupiter-trip.webp",
+   "kind": "cut",
+   "fit": "fill",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__jupiter__anime-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/anime-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"anime\" district of jupiter, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/anime-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__anime-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/anime-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"anime\" district of jupiter, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/anime-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__anime-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/anime-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"anime\" district of jupiter. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/anime-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__jupiter__cats-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/cats-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"cats\" district of jupiter, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/cats-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__cats-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/cats-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"cats\" district of jupiter, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/cats-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__cats-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/cats-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"cats\" district of jupiter. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/cats-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__jupiter__me",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/me.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): your own place in the sky. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/me.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__jupiter__mono-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/mono-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"mono\" district of jupiter, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/mono-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__mono-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/mono-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"mono\" district of jupiter, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/mono-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__mono-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/mono-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"mono\" district of jupiter. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/mono-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__jupiter__nightview-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/nightview-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"nightview\" district of jupiter, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/nightview-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__nightview-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/nightview-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"nightview\" district of jupiter, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/nightview-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__nightview-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/nightview-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"nightview\" district of jupiter. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/nightview-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__jupiter__oil-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/oil-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"oil\" district of jupiter, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/oil-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__oil-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/oil-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"oil\" district of jupiter, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/oil-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__oil-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/oil-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"oil\" district of jupiter. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/oil-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__jupiter__pixel-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/pixel-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"pixel\" district of jupiter, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/pixel-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__pixel-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/pixel-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"pixel\" district of jupiter, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/pixel-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__pixel-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/pixel-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"pixel\" district of jupiter. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/pixel-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__jupiter__retropop-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/retropop-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"retropop\" district of jupiter, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/retropop-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__retropop-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/retropop-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"retropop\" district of jupiter, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/retropop-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__retropop-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/retropop-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"retropop\" district of jupiter. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/retropop-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__jupiter__sea",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/sea.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The view from high above the jupiter sky: a vast night-or-dusk landscape far below, seen from the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/sea.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__wamodern-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/wamodern-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"wamodern\" district of jupiter, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/wamodern-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__wamodern-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/wamodern-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"wamodern\" district of jupiter, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/wamodern-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__wamodern-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/wamodern-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"wamodern\" district of jupiter. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/wamodern-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__jupiter__watercolor-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/watercolor-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"watercolor\" district of jupiter, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/watercolor-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__watercolor-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/watercolor-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"watercolor\" district of jupiter, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/watercolor-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__watercolor-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/watercolor-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"watercolor\" district of jupiter. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/watercolor-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "continents__jupiter__yumekawa-land",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/yumekawa-land.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Standing in the \"yumekawa\" district of jupiter, looking up at its buildings and the sky (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/yumekawa-land.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__yumekawa-shore",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/yumekawa-shore.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. The way leading into the \"yumekawa\" district of jupiter, looking up toward it (portrait). A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/yumekawa-shore.webp",
+   "kind": "plate",
+   "fit": "fit"
+  },
+  {
+   "id": "continents__jupiter__yumekawa-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/web/public/planets/continents/jupiter/yumekawa-sky.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A small floating island seen from above at an angle (isometric): the \"yumekawa\" district of jupiter. Repaint only the object itself on a fully transparent background: nothing behind it, clean edges, no ground, no shadow box, no frame around the picture; any empty window or screen inside it stays empty and transparent. Palette and light of Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. Empty: no people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/continents/jupiter/yumekawa-sky.webp",
+   "kind": "cut",
+   "fit": "fit",
+   "background": "transparent"
+  },
+  {
+   "id": "rooms__jupiter__a-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/jupiter/a-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on jupiter (room type a), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/jupiter/a-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/jupiter",
+    "prefix": "a-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__jupiter__b-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/jupiter/b-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on jupiter (room type b), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/jupiter/b-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/jupiter",
+    "prefix": "b-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__jupiter__c-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/jupiter/c-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on jupiter (room type c), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/jupiter/c-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/jupiter",
+    "prefix": "c-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__jupiter__d-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/jupiter/d-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on jupiter (room type d), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/jupiter/d-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/jupiter",
+    "prefix": "d-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__jupiter__e-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/jupiter/e-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on jupiter (room type e), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/jupiter/e-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/jupiter",
+    "prefix": "e-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  },
+  {
+   "id": "rooms__jupiter__f-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "apps/web/public/planets/rooms/jupiter/f-purple.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A cosy room of your own on jupiter (room type f), the inside of a room seen in one picture. A full painted scene that fills the whole picture, looking up, mystical. Jupiter: a giant enchanted forest with an ancient tree, glowing mushrooms and lanterns, floating islands with waterfalls, the banded planet Jupiter in a starry dusk sky. No people. No text, no labels, no letters, no numbers, no logos.",
+   "always": false,
+   "target": "planets/rooms/jupiter/f-purple.webp",
+   "kind": "plate",
+   "fit": "fit",
+   "room": {
+    "dir": "planets/rooms/jupiter",
+    "prefix": "f-",
+    "colours": [
+     "black",
+     "blue",
+     "green",
+     "orange",
+     "pink",
+     "purple",
+     "red",
+     "sky",
+     "white",
+     "yellow"
+    ]
+   }
+  }
+ ]
+}
