@@ -1,0 +1,28 @@
+# UI art — 2026-12-12T06:39:07.394Z
+
+bytedance:seedream@5.0-flash / 24枚 / 約69円
+
+- ✅ p1-manga-l1 (21.1s, 約2.9円)
+- ✅ p1-manga-l2 (17.4s, 約2.9円)
+- ✅ p1-manga-l3 (17.9s, 約2.9円)
+- ✅ p2-manga-l1 (18.2s, 約2.9円)
+- ✅ p2-manga-l2 (20.9s, 約2.9円)
+- ✅ p2-manga-l3 (16.8s, 約2.9円)
+- ✅ p3-manga-l1 (21.1s, 約2.9円)
+- ✅ p3-manga-l2 (18.6s, 約2.9円)
+- ✅ p3-manga-l3 (22.1s, 約2.9円)
+- ✅ p4-manga-l1 (19.7s, 約2.9円)
+- ✅ p4-manga-l2 (16.8s, 約2.9円)
+- ✅ p4-manga-l3 (20.7s, 約2.9円)
+- ✅ p5-manga-l1 (17.8s, 約2.9円)
+- ✅ p5-manga-l2 (17.3s, 約2.9円)
+- ✅ p5-manga-l3 (19.0s, 約2.9円)
+- ✅ p6-manga-l1 (23.1s, 約2.9円)
+- ✅ p6-manga-l2 (17.2s, 約2.9円)
+- ✅ p6-manga-l3 (17.6s, 約2.9円)
+- ✅ p7-manga-l1 (15.6s, 約2.9円)
+- ✅ p7-manga-l2 (18.6s, 約2.9円)
+- ✅ p7-manga-l3 (20.0s, 約2.9円)
+- ✅ p8-manga-l1 (16.8s, 約2.9円)
+- ✅ p8-manga-l2 (17.7s, 約2.9円)
+- ✅ p8-manga-l3 (18.0s, 約2.9円)
