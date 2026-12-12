@@ -684,3 +684,5 @@
 | 2026-12-12T01:01 | sunsphere-kimorin | 約5.3円 |
 | 2026-12-12T01:01 | suntree-kimorin | 約5.3円 |
 | 2026-12-12T01:01 | suntree-obolon | 約5.3円 |
+| 2026-12-12T01:18 | jupiter-kimorin | 約5.3円 |
+| 2026-12-12T01:18 | jupiter-daikon | 約5.3円 |

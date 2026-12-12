@@ -6,10 +6,7 @@
   "quality": "medium",
   "maxYen": 900,
   "expectYen": 9,
-  "redo": [
-    "jupiter-daikon",
-    "jupiter-kimorin"
-  ],
+  "redo": [],
   "ledger": "design/style-ac/costs.md",
   "items": [
     {
