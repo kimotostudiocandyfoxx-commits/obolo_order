@@ -373,6 +373,8 @@ export interface Api {
   testerChapter(chapter: number | 'cosmos'): Promise<Me>;
   /** 〔バティを新しい絵で〕 (client 2026-12-11): this tester's own {bati} / {bati2} births in the AC world touch (Me.story['sys.batiAc']) */
   testerBatiAc(on: boolean): Promise<Me>;
+  /** client 2026-12-12: this tester's own AC persona (the look gacha paints the planet's AC types; the persona + its flying pose) */
+  testerAcPersona(on: boolean, again?: boolean): Promise<Me>;
   /** Start the next day (skip = "明日まで待てへん"). */
   advanceJourney(skip: boolean): Promise<Me>;
   /** Day 9 Eclipse payment: Stripe Embedded Checkout, or demo mode when billing is not configured. */

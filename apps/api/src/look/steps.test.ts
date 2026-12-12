@@ -1,4 +1,4 @@
-import { gachaArchetypesOf, gachaV3ArchetypesOf, gachaV1plusArchetypesOf, LOOK_ANIMAL_KEY, LOOK_STEP_MAX, MAKE_COST, MEDIA_CONSENT_VERSION } from '@obolo/shared';
+import { AC_LOOKS_KEY, acPersonaTypesOf, gachaArchetypesOf, gachaV3ArchetypesOf, gachaV1plusArchetypesOf, LOOK_ANIMAL_KEY, LOOK_STEP_MAX, MAKE_COST, MEDIA_CONSENT_VERSION } from '@obolo/shared';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { LookStepsService, stepsOf } from './steps.service';
@@ -10,7 +10,7 @@ async function pic(fill = '#e05050') {
   return sharp(dot).png().toBuffer();
 }
 
-function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail?: boolean; confirmed?: boolean; /** the cut-out fails every retry */ badCut?: boolean; /** pictures may be used (the agreement, an adult) */ media?: boolean; /** under 13 with the agreement */ child?: boolean; /** the painter gives back the picture it was given: always, or only the first time */ same?: 'always' | 'once'; /** these calls (1-based) throw */ failCalls?: number[]; /** the planet's first look fails every time (its seed is 0, and 10 when painted again) */ failFirst?: boolean; /** more than this many at once: Runware's concurrentRequestLimitExceeded */ refuseAbove?: number; /** the gacha's generation (LOOK_GEN) */ gen?: 'v1' | 'v2' | 'v3' | 'v1plus' } = {}) {
+function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail?: boolean; confirmed?: boolean; /** the cut-out fails every retry */ badCut?: boolean; /** pictures may be used (the agreement, an adult) */ media?: boolean; /** under 13 with the agreement */ child?: boolean; /** the painter gives back the picture it was given: always, or only the first time */ same?: 'always' | 'once'; /** these calls (1-based) throw */ failCalls?: number[]; /** the planet's first look fails every time (its seed is 0, and 10 when painted again) */ failFirst?: boolean; /** more than this many at once: Runware's concurrentRequestLimitExceeded */ refuseAbove?: number; /** the gacha's generation (LOOK_GEN) */ gen?: 'v1' | 'v2' | 'v3' | 'v1plus'; /** the AC persona on (its gacha painter) */ ac?: boolean } = {}) {
   const user: Record<string, unknown> = {
     id: 'u',
     email: 'u@example.com',
@@ -109,8 +109,15 @@ function make(o: { member?: boolean; journeyDay?: number; balance?: number; fail
     },
   };
   const cfg = o.gen ? { LOOK_GEN: o.gen, LOOK_SKIN_FILTER: 'off' } : undefined;
-  const s = new LookStepsService(db as never, media as never, painter as never, { name: 'mock' } as never, ledger as never, look as never, painter as never, cfg as never);
-  return { s, user, prompts, charged, refunded, worn, confirmed, stored, cuts, balance: () => balance, peak: () => peak, peakAfterRefusal: () => peakAfter };
+  const acPaints: { type: string; key: string; photo: boolean; wish: string }[] = [];
+  const personas = o.ac
+    ? {
+        gachaOn: () => true,
+        gachaPaint: async (a: { type: { id: string }; key: string; photo?: unknown; wish: string }) => (acPaints.push({ type: a.type.id, key: a.key, photo: !!a.photo, wish: a.wish }), { data: await pic('#5050e0'), mime: 'image/png' }),
+      }
+    : undefined;
+  const s = new LookStepsService(db as never, media as never, painter as never, { name: 'mock' } as never, ledger as never, look as never, painter as never, cfg as never, personas as never);
+  return { s, acPaints, user, prompts, charged, refunded, worn, confirmed, stored, cuts, balance: () => balance, peak: () => peak, peakAfterRefusal: () => peakAfter };
 }
 
 describe('{bati} の進化 (D03-S005b)', () => {
@@ -547,5 +554,33 @@ describe('the own look’s steps (client 2026-11-30, R28 playtest)', () => {
     expect(t.refunded).toEqual(['lookStep']);
     expect(t.balance()).toBe(88);
     expect(stepsOf(t.user as never, 'self').used).toBe(0);
+  });
+});
+
+describe('the AC persona gacha (client 2026-12-12, generation ac behind its switch)', () => {
+  it('paints the planet’s AC types on the AC painter, keys and cuts them like the others, and keeps which look is which type', async () => {
+    const t = make({ ac: true, gen: 'v1plus' });
+    expect(await t.s.gachaGenOf('u')).toBe('ac');
+    const r = await t.s.gacha('u', { wish: '銀色の髪の旅人', planet: 'saturn', colour: 'red' }, 'https://x');
+    expect(r.gen).toBe('ac');
+    const types = acPersonaTypesOf('saturn').map((x) => x.id);
+    expect(r.candidates.map((c) => c.archetype).sort()).toEqual([...types].sort());
+    expect(t.prompts).toHaveLength(0);
+    expect(t.acPaints).toHaveLength(types.length);
+    // a green type on magenta, every other on green; no photo: the member's words
+    for (const p of t.acPaints) expect(p.key).toBe(acPersonaTypesOf('saturn').find((x) => x.id === p.type)!.colour === 'green' ? 'magenta' : 'green');
+    expect(t.acPaints.every((p) => !p.photo && p.wish === '銀色の髪の旅人')).toBe(true);
+    const looks = JSON.parse((t.user.onboardingJson as Record<string, string>)[AC_LOOKS_KEY]) as Record<string, string>;
+    expect(Object.keys(looks).sort()).toEqual(r.candidates.map((c) => c.url).sort());
+    // the pick becomes the round's picture like any pulled look
+    const b = await t.s.base('u', r.candidates[0].id);
+    expect(b.steps.url).toBe(r.candidates[0].url);
+  });
+  it('off: the usual generation, and the AC looks of an older pull are forgotten', async () => {
+    const t = make({ gen: 'v1plus' });
+    (t.user.onboardingJson as Record<string, string>)[AC_LOOKS_KEY] = JSON.stringify({ old: 'test-bard' });
+    expect(await t.s.gachaGenOf('u')).toBe('v1plus');
+    await t.s.gacha('u', { wish: '旅人', planet: 'saturn', colour: 'red', lean: 'cool' }, 'https://x');
+    expect((t.user.onboardingJson as Record<string, string>)[AC_LOOKS_KEY]).toBeUndefined();
   });
 });

@@ -15,8 +15,7 @@ import {
   type DachiMessageView,
   type InviteGroupBody,
   type SendDachiMessageBody,
-  type UpdateGroupBody,
-} from '@obolo/shared';
+  type UpdateGroupBody, acPersonaViewOf } from '@obolo/shared';
 import { and, desc, eq, gt, gte, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
@@ -32,7 +31,7 @@ export type GroupMemberRow = { userId: string; admin: boolean; muted: boolean; j
 type GroupRow = { id: string; name: string; createdBy: string; createdAt: Date; deletedAt: Date | null; characters?: string[] | null };
 /** the story characters in a group row (kimorin | mikie | misako; anything else in the column is ignored) */
 const charactersOf = (g: Pick<GroupRow, 'characters'>): DachiCharacter[] => (Array.isArray(g.characters) ? g.characters.filter(isGroupCharacter) : []);
-type Person = { id: string; name: string; pic: string | null; talk: DachiGroupMember['talk'] };
+type Person = { id: string; name: string; pic: string | null; talk: DachiGroupMember['talk']; acPersona?: DachiGroupMember['acPersona'] };
 
 const notFound = () => apiError(HttpStatus.NOT_FOUND, 'GROUP_NOT_FOUND', 'Not found');
 const textOf = (j: unknown): string | null => (j && typeof j === 'object' && typeof (j as { text?: unknown }).text === 'string' ? (j as { text: string }).text : null);
@@ -89,7 +88,7 @@ export class DachiGroupService {
   protected async people(ids: string[]): Promise<Person[]> {
     if (!ids.length) return [];
     const rows = await this.db.read.select({ id: users.id, displayName: users.displayName, avatarUrl: users.avatarUrl, j: users.onboardingJson }).from(users).where(inArray(users.id, ids));
-    return rows.map((r) => ({ id: r.id, name: r.displayName || 'ダチ', pic: r.avatarUrl ?? null, talk: talkLookOf((r.j ?? {}) as Record<string, string>, 'me', r.avatarUrl) }));
+    return rows.map((r) => ({ id: r.id, name: r.displayName || 'ダチ', pic: r.avatarUrl ?? null, talk: talkLookOf((r.j ?? {}) as Record<string, string>, 'me', r.avatarUrl), acPersona: acPersonaViewOf(r.j as Record<string, unknown> | null, r.avatarUrl) }));
   }
 
   /** everyone blocked by `userId` or blocking them (the primary: a block just made counts at once) */
@@ -194,7 +193,7 @@ export class DachiGroupService {
       .sort((a, b) => Number(b.admin) - Number(a.admin) || a.joinedAt.getTime() - b.joinedAt.getTime())
       .map((m) => {
         const p = people.get(m.userId);
-        return { id: m.userId, name: p?.name ?? 'ダチ', pic: p?.pic ?? null, ...(p?.talk ? { talk: p.talk } : {}), admin: m.admin, me: m.userId === userId, dachi: dachi.has(m.userId) };
+        return { id: m.userId, name: p?.name ?? 'ダチ', pic: p?.pic ?? null, ...(p?.talk ? { talk: p.talk } : {}), ...(p?.acPersona ? { acPersona: p.acPersona } : {}), admin: m.admin, me: m.userId === userId, dachi: dachi.has(m.userId) };
       });
     // client 2026-12-09: the story characters in it, after the people (their look is the talk's own character art)
     for (const c of charactersOf(g)) members.push({ id: c, name: DACHI_CHARACTER_NAMES[c], pic: null, admin: false, me: false, dachi: true, character: c });

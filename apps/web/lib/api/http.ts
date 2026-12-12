@@ -616,6 +616,9 @@ export class HttpApi implements Api {
   testerBatiAc(on: boolean) {
     return this.req<Me>('POST', '/me/tester/bati-ac', { on });
   }
+  testerAcPersona(on: boolean, again?: boolean) {
+    return this.req<Me>('POST', '/me/tester/ac-persona', { on, ...(again ? { again } : {}) });
+  }
   advanceJourney(skip: boolean) {
     return this.req<Awaited<ReturnType<Api['advanceJourney']>>>('POST', '/me/journey/advance', { skip });
   }

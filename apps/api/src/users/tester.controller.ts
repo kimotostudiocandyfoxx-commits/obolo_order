@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
-import { TesterBatiAcBody, TesterChapterBody, TesterJumpBody } from '@obolo/shared';
+import { TesterBatiAcBody, TesterAcPersonaBody, TesterChapterBody, TesterJumpBody } from '@obolo/shared';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { parseBody } from '../common/validate';
 import { TesterService } from './tester.service';
@@ -60,6 +60,15 @@ export class TesterController {
   async batiAc(@UserId() userId: string, @Body() body: unknown) {
     await this.tester.guard(userId);
     return this.tester.batiAc(userId, parseBody(TesterBatiAcBody, body).on);
+  }
+
+  /** client 2026-12-12 〔ACペルソナ〕: { on, again? } — this tester's own AC persona (painted for the look worn now) */
+  @Post('ac-persona')
+  @HttpCode(200)
+  async acPersona(@UserId() userId: string, @Body() body: unknown, @Req() req: Request) {
+    await this.tester.guard(userId);
+    const b = parseBody(TesterAcPersonaBody, body);
+    return this.tester.acPersona(userId, b.on, !!b.again, origin(req));
   }
 
   /** 〔次の日へ〕: the next day now */

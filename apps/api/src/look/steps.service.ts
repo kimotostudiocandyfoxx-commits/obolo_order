@@ -8,6 +8,11 @@ import {
   EMPTY_LOOK_STEPS,
   gachaArchetype, gachaArchetypesOf, gachaV2ArchetypesOf, gachaV3ArchetypesOf, gachaV1plusArchetypesOf, isV1plusArchetype, leanOf, type LookLean, LOOK_ANIMAL_KEY, LOOK_V3_PROPORTION_REF, LOOK_V3_BODY_DEFAULT, type LookBody, type LookGen,
   gachaPullsOf,
+  AC_CHOSEN_KEY,
+  AC_LOOKS_KEY,
+  acLooksOf,
+  acPersonaType,
+  acPersonaTypesOf,
   LOOK_GACHA_KEY,
   BATI_TOUCH_COLOUR_KEY,
   BATI_TOUCH_PLANET_KEY,
@@ -24,7 +29,7 @@ import {
   type LookStepWho,
   type Me,
 } from '@obolo/shared';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { apiError } from '../common/errors';
@@ -45,6 +50,7 @@ import { LOOK_STEP_MIN_CHANGE, pictureChange } from './change';
 import { batiLookLocked, batiRoundLockedOf, lookConfirmedOf, lookLocked, lookLockedOf } from './lock';
 import { AdaptivePool, eachOnceMore } from './gacha-pool';
 import { LookService } from './look.service';
+import { AcPersonaService } from './ac-persona.service';
 
 type Row = typeof users.$inferSelect;
 
@@ -113,6 +119,8 @@ export class LookStepsService {
     /** client 2026-12-01: the own-look gacha's painter (Seedream 5.0 Flash, 3:4); the step painter without it (tests) */
     @Optional() @Inject(LOOK_GACHA_IMAGES) private readonly gachaPainter?: ImageProvider,
     @Optional() @Inject(CONFIG) private readonly cfg?: AppConfig,
+    /** client 2026-12-12 (AC art, step 3): the AC persona's gacha (generation 'ac', behind its switch) */
+    @Optional() private readonly personas?: AcPersonaService,
   ) {
     // client 2026-12-01: the local skin filter on the gacha's looks (none in the tests: no config)
     this.skin = cfg && cfg.LOOK_SKIN_FILTER !== 'off' ? new SkinFilter(cfg.LOOK_SKIN_MODEL_URL || undefined) : null;
@@ -157,6 +165,11 @@ export class LookStepsService {
   /** client 2026-12-08: the own-look gacha's generation, so the screen knows before the pull whether to ask for the animal (v3) */
   gachaGen(): LookGen {
     return this.cfg?.LOOK_GEN ?? 'v1';
+  }
+  /** client 2026-12-12: the member's own — 'ac' while their AC persona is on */
+  async gachaGenOf(userId: string): Promise<LookGen> {
+    if (this.personas && this.personas.gachaOn(await this.user(userId).catch(() => null))) return 'ac';
+    return this.gachaGen();
   }
 
   async info(userId: string): Promise<LookStepsInfo> {
@@ -279,8 +292,12 @@ export class LookStepsService {
     // to the painter as a proportion-only reference (the last reference picture)
     // client 2026-12-09 (LOOK_GEN=v1plus): the v1 line made great — curated designs per planet and lean (shared
     // lookGachaV1plus.ts), the colour as an accent only; a planet not curated yet keeps its v1 archetypes
-    const gen: LookGen = this.cfg?.LOOK_GEN === 'v3' ? 'v3' : this.cfg?.LOOK_GEN === 'v2' ? 'v2' : this.cfg?.LOOK_GEN === 'v1plus' ? 'v1plus' : 'v1';
-    const v2 = gen !== 'v1';
+    // client 2026-12-12 (AC art, step 3): with the AC persona on (AC_PERSONA=on, or a tester's own), the pull paints the
+    // planet's AC persona types (shared acPersonaTypesOf: the design's table, 8 per planet) — the pick IS the member's
+    // standing persona (AcPersonaService then only finds its palm and paints the flying pose)
+    const acOn = !!this.personas?.gachaOn(u);
+    const gen: LookGen = acOn ? 'ac' : this.cfg?.LOOK_GEN === 'v3' ? 'v3' : this.cfg?.LOOK_GEN === 'v2' ? 'v2' : this.cfg?.LOOK_GEN === 'v1plus' ? 'v1plus' : 'v1';
+    const v2 = gen !== 'v1' && gen !== 'ac';
     const body3 = (body.body as LookBody | undefined) ?? LOOK_V3_BODY_DEFAULT;
     const shape = gen === 'v3' && body3 === 'sd45' ? await proportionRef().catch(() => null) : null;
     let caption = '';
@@ -295,13 +312,15 @@ export class LookStepsService {
       }
     }
     const lean = leanOf(body.lean as LookLean | undefined, guess);
-    const all = gen === 'v3' ? gachaV3ArchetypesOf(body.planet) : gen === 'v1plus' ? gachaV1plusArchetypesOf(body.planet, lean) : v2 ? gachaV2ArchetypesOf(body.planet) : gachaArchetypesOf(body.planet);
+    const all = gen === 'ac' ? acPersonaTypesOf(body.planet) : gen === 'v3' ? gachaV3ArchetypesOf(body.planet) : gen === 'v1plus' ? gachaV1plusArchetypesOf(body.planet, lean) : v2 ? gachaV2ArchetypesOf(body.planet) : gachaArchetypesOf(body.planet);
     const pool = new AdaptivePool();
     const t0 = Date.now();
     const sec = (t: number) => ((t - t0) / 1000).toFixed(1);
     const one = async (archetype: string, i: number, attempt: number): Promise<LookGachaCandidate | null> => {
-      const { prompt, key } =
-        gen === 'v3'
+      const ac = gen === 'ac' ? acPersonaType(archetype) : undefined;
+      const { prompt, key } = ac
+        ? { prompt: '', key: ac.colour === 'green' ? 'magenta' : 'green' }
+        : gen === 'v3'
           ? lookGachaPromptV3({ archetype, colour: body.colour, animal: body.animal, photo: refs.length > 0, wish, lean, caption, variant: i, body: body3, proportionRef: !!shape })
           : gen === 'v1plus'
             ? isV1plusArchetype(archetype)
@@ -310,7 +329,9 @@ export class LookStepsService {
             : v2
               ? lookGachaPromptV2({ archetype, colour: body.colour, photo: refs.length > 0, wish, lean, caption, variant: i })
               : lookGachaPrompt({ archetype, colour: body.colour, photo: refs.length > 0, wish });
-      const painted0 = await pool.run(() => painter.generate(prompt, i + attempt * 10, shape ? [...refs, shape] : refs));
+      const painted0 = await pool.run(() =>
+        ac ? this.personas!.gachaPaint({ type: ac, photo: refs[0], wish, key, variant: i + attempt * 10 }) : painter.generate(prompt, i + attempt * 10, shape ? [...refs, shape] : refs),
+      );
       // client 2026-12-02: a background that is not the flat key (a glow, a gradient) is painted flat before the cut
       const img = await this.look.flatKey(painted0, key as KeyName, `look gacha ${archetype} of ${userId}`);
       const painted = Date.now();
@@ -336,11 +357,14 @@ export class LookStepsService {
       );
     const candidates = await costScope.run({ ...costScope.get(), userId, feature: 'lookGachaFirst', kind: undefined, paid: false }, run);
     this.log.log(`look gacha of ${userId} (${body.planet}, ${body.colour}, pull ${pulls + 1}): ${candidates.length}/${all.length} in ${sec(Date.now())} s${pool.narrowed ? ` (narrowed to ${pool.limit} at once)` : ''}`);
-    const genOut = v2 ? { gen } : {};
+    const genOut = gen !== 'v1' ? { gen } : {};
     if (!candidates.length) return { candidates, pulls, ...genOut };
     // a new pull starts the round over; counted on the account
     const cur = await this.user(userId);
-    const j = { ...((cur.onboardingJson ?? {}) as Record<string, string>), [stepsKey('self')]: JSON.stringify({ ...EMPTY_LOOK_STEPS, back: [] }), [LOOK_GACHA_KEY]: String(pulls + 1), [BATI_TOUCH_COLOUR_KEY]: String(body.colour), [BATI_TOUCH_PLANET_KEY]: String(body.planet), ...(gen === 'v3' && body.animal ? { [LOOK_ANIMAL_KEY]: String(body.animal) } : {}) };
+    const j: Record<string, string> = { ...((cur.onboardingJson ?? {}) as Record<string, string>), [stepsKey('self')]: JSON.stringify({ ...EMPTY_LOOK_STEPS, back: [] }), [LOOK_GACHA_KEY]: String(pulls + 1), [BATI_TOUCH_COLOUR_KEY]: String(body.colour), [BATI_TOUCH_PLANET_KEY]: String(body.planet), ...(gen === 'v3' && body.animal ? { [LOOK_ANIMAL_KEY]: String(body.animal) } : {}) };
+    // the AC looks of this pull (url → type): the pick's type, and its picture as the standing persona
+    if (gen === 'ac') j[AC_LOOKS_KEY] = JSON.stringify(Object.fromEntries(candidates.map((c) => [c.url, c.archetype])));
+    else delete j[AC_LOOKS_KEY];
     await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
     return { candidates, pulls: pulls + 1, ...genOut };
   }
@@ -370,6 +394,9 @@ export class LookStepsService {
     if (!m) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Image not found');
     const next: LookStepState = { used: 0, fixed: false, url: m.url };
     await this.save(userId, 'self', next);
+    // client 2026-12-12: an AC gacha look chosen — its type is the member's persona type (kept through the round's steps)
+    const acType = acLooksOf((u.onboardingJson ?? {}) as Record<string, unknown>)[m.url];
+    if (acType) await this.db.write.update(users).set({ onboardingJson: sql`jsonb_set(coalesce(${users.onboardingJson}, '{}'::jsonb), ARRAY[${AC_CHOSEN_KEY}]::text[], to_jsonb(${acType}::text), true)` }).where(eq(users.id, userId));
     return { who: 'self', steps: lookStepView(next, u.avatarUrl), mana: 0 };
   }
 

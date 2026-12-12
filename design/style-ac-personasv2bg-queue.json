@@ -1,0 +1,140 @@
+{
+ "note": "依頼主 2026-12-12：ガチャの選ぶ画面で、8択それぞれに合う背景（人なし・全員共通）。土星の8枚。",
+ "dir": "../../../design/style-ac/personas-v2/out",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "maxYen": 60,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "saturn/bg-ringdiva",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The reference frames are ONLY for the painting style — never copy their scenery, buildings, furniture or people. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. A portrait background plate (vertical, for a phone screen): a celestial choir temple floating in the sky of a music planet: tall pearl-white arches and pillars, a huge pastel-rainbow planetary ring arcing across a soft golden sky, drifting light motes and faint musical-staff patterns of light. Low camera looking slightly up. Main colours: pearl white, champagne gold, soft rainbow. The centre and lower-middle of the picture are an open, calm space with a clear floor or ground area where one full-body character will later be placed standing (keep that area uncluttered). NO people, NO characters, NO figures, NO silhouettes, NO animals. Original design. "
+  },
+  {
+   "id": "saturn/bg-beatrider",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The reference frames are ONLY for the painting style — never copy their scenery, buildings, furniture or people. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. A portrait background plate (vertical, for a phone screen): a futuristic neon sky-city at night on a music planet: sleek lavender-chrome towers with glowing cyan equalizer light strips, elevated light-roads, holographic rings in the sky, a giant ringed planet on the horizon. Low camera looking slightly up. Main colours: chrome lavender, electric cyan, deep navy. The centre and lower-middle of the picture are an open, calm space with a clear floor or ground area where one full-body character will later be placed standing (keep that area uncluttered). NO people, NO characters, NO figures, NO silhouettes, NO animals. Original design. "
+  },
+  {
+   "id": "saturn/bg-ringmage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The reference frames are ONLY for the painting style — never copy their scenery, buildings, furniture or people. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. A portrait background plate (vertical, for a phone screen): a mystical observatory library at midnight: deep indigo vaulted space with silver star charts, floating glowing vinyl discs drifting like moons, a ringed planet seen through a tall round window, violet haze. Low camera looking slightly up. Main colours: midnight indigo, silver, violet. The centre and lower-middle of the picture are an open, calm space with a clear floor or ground area where one full-body character will later be placed standing (keep that area uncluttered). NO people, NO characters, NO figures, NO silhouettes, NO animals. Original design. "
+  },
+  {
+   "id": "saturn/bg-velvet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The reference frames are ONLY for the painting style — never copy their scenery, buildings, furniture or people. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. A portrait background plate (vertical, for a phone screen): an elegant grand ballroom at night: deep plum velvet curtains, gold chandeliers shaped like ringed planets, a polished black floor with a gold spiral record-groove inlay, warm candle glow. Low camera looking slightly up. Main colours: deep plum, gold, black. The centre and lower-middle of the picture are an open, calm space with a clear floor or ground area where one full-body character will later be placed standing (keep that area uncluttered). NO people, NO characters, NO figures, NO silhouettes, NO animals. Original design. "
+  },
+  {
+   "id": "saturn/bg-streetlux",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The reference frames are ONLY for the painting style — never copy their scenery, buildings, furniture or people. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. A portrait background plate (vertical, for a phone screen): a stylish night street on a music planet: an alley with iridescent pastel graffiti-like abstract shapes (no letters), glowing vinyl-shop windows (blank signs), wet asphalt reflecting neon, a ringed planet above the rooftops. Low camera looking slightly up. Main colours: black, iridescent pastel, silver. The centre and lower-middle of the picture are an open, calm space with a clear floor or ground area where one full-body character will later be placed standing (keep that area uncluttered). NO people, NO characters, NO figures, NO silhouettes, NO animals. Original design. "
+  },
+  {
+   "id": "saturn/bg-ringknight",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The reference frames are ONLY for the painting style — never copy their scenery, buildings, furniture or people. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. A portrait background plate (vertical, for a phone screen): a heroic golden fortress gate on a music planet at sunrise: ivory and gold ramparts, banners with abstract ring emblems (no letters), a vast pastel-rainbow ring across the dawn sky, light shafts. Low camera looking slightly up. Main colours: gold, ivory, rainbow cape. The centre and lower-middle of the picture are an open, calm space with a clear floor or ground area where one full-body character will later be placed standing (keep that area uncluttered). NO people, NO characters, NO figures, NO silhouettes, NO animals. Original design. "
+  },
+  {
+   "id": "saturn/bg-cosmoidol",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The reference frames are ONLY for the painting style — never copy their scenery, buildings, furniture or people. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. A portrait background plate (vertical, for a phone screen): a dazzling space-idol concert stage: pastel pink and lilac stage lights, holographic silver ring-shaped trusses, sparkles and confetti of light, a giant ringed planet as the stage backdrop, empty stage. Low camera looking slightly up. Main colours: pastel pink, lilac, holographic silver. The centre and lower-middle of the picture are an open, calm space with a clear floor or ground area where one full-body character will later be placed standing (keep that area uncluttered). NO people, NO characters, NO figures, NO silhouettes, NO animals. Original design. "
+  },
+  {
+   "id": "saturn/bg-hoodie",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The reference frames are ONLY for the painting style — never copy their scenery, buildings, furniture or people. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. A portrait background plate (vertical, for a phone screen): a cosy ordinary evening street corner on a music planet: a small calm residential lane with warm window lights, a vending machine and a bus stop (blank signs), a faint pastel ring in the twilight sky — pleasant but plain. Low camera looking slightly up. Main colours: heather grey, denim, white. The centre and lower-middle of the picture are an open, calm space with a clear floor or ground area where one full-body character will later be placed standing (keep that area uncluttered). NO people, NO characters, NO figures, NO silhouettes, NO animals. Original design. "
+  }
+ ]
+}

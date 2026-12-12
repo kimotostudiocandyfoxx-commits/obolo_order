@@ -103,6 +103,11 @@ const Env = z.object({
    * (POST /me/tester/bati-ac, shared batiAcOn). New births only.
    */
   BATI_LOOK: z.enum(['classic', 'ac']).default('ac'),
+  /**
+   * Client 2026-12-12 (AC art, step 3): the members' AC personas (look.persona, AcPersonaService) — off until the client's
+   * OK; on = every confirmed look gets one. A tester can turn it on for their own account (POST /me/tester/ac-persona).
+   */
+  AC_PERSONA: z.enum(['off', 'on']).default('off'),
   KORORIN_MODEL: z.string().default('runware:400@4'),
   /** client 2026-11-25 (art/lab/runware-planet-avatar): the member's planet figures — the Saturn chibi on FLUX.2 klein 4B, the Saturn ball and the seven planets' chibis on Qwen-Image 2.1 Turbo */
   SATURN_CHIBI_MODEL: z.string().default('runware:400@4'),

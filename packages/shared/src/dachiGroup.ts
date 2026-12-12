@@ -52,6 +52,8 @@ export interface DachiGroupMember {
   pic: string | null;
   /** their look in the talk (as in a ダチ talk) */
   talk?: TalkLook | null;
+  /** client 2026-12-12 (AC art, step 3): their AC persona for the look worn now, once made */
+  acPersona?: import('./acPersona').AcPersonaView | null;
   admin: boolean;
   /** this is you */
   me: boolean;

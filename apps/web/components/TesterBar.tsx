@@ -53,6 +53,7 @@ export function TesterBar() {
 
   const tester = !!me?.tester;
   const batiAc = me?.story?.['sys.batiAc'] === '1';
+  const acPersona = me?.story?.['sys.acPersona'] === '1';
   useEffect(() => {
     if (!open || !tester) return;
     let alive = true;
@@ -181,6 +182,23 @@ export function TesterBar() {
             {batiAc ? 'バティを新しい絵で：オン' : 'バティを新しい絵で'}
           </button>
           <p className="mt-1 text-[10px] leading-relaxed text-white/45">これから生まれるバティ（1体目・2体目）を、新しい世界の絵で描きます（このアカウントだけ）</p>
+          {/* client 2026-12-12 (AC art, step 3): this tester's own AC persona (the look gacha paints the planet's AC types) */}
+          <button
+            disabled={busy}
+            onClick={() => (acPersona ? run('新しい世界の姿をオフにした', () => api.testerAcPersona(false), 'stay', 'none') : run('新しい世界の姿をオンにした', () => api.testerAcPersona(true), 'stay', 'none'))}
+            className={`${btn} mt-2 w-full font-bold ${acPersona ? 'bg-sky-300 text-black' : 'bg-white/10'}`}
+            data-testid="tester-ac-persona"
+          >
+            {acPersona ? '新しい世界の姿：オン' : '新しい世界の姿'}
+          </button>
+          {acPersona && (
+            <button disabled={busy} onClick={() => run('新しい世界の姿を描きなおしている', () => api.testerAcPersona(true, true), 'stay', 'none')} className={`${btn} mt-2 w-full bg-white/10 font-bold`} data-testid="tester-ac-persona-again">
+              新しい世界の姿を描きなおす
+            </button>
+          )}
+          <p className="mt-1 text-[10px] leading-relaxed text-white/45">
+            自分の姿を新しい世界の絵で作ります（立ち姿と飛ぶ姿、このアカウントだけ）。オンのあいだ、器の水の8つの姿も新しい世界の絵になります{me?.acPersona ? '（できています）' : ''}
+          </p>
 
           {/* client 2026-12-11 (AC art, step 2): the new home template filled with the 8 sample personas, this device only */}
           <div className="mt-3 border-t border-white/10 pt-3" data-testid="tester-ac">

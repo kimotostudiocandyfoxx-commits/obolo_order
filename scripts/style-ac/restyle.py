@@ -24,6 +24,8 @@ MOONISH = re.compile(r'(^|/)(moon|temple|greathall|moonhall|moonbowl|moonwall|mo
 MOON_NOTE = (" Keep the Moon's cool violet, silver and moon-white palette; warm golden light only as small accents.")
 CUT = ("Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it "
        "— no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. ")
+PALETTE = ("Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays "
+           "night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. ")
 KEEP_ID = "Same character: the same face, body, colours, costume, props and details as in the first reference. "
 
 
@@ -47,7 +49,7 @@ def item(area, iid, src, kind, *, quality='medium', cut=False, note=''):
     w, h = size_of(src)
     look = SCENE if kind == 'scene' else CALM
     moon = MOON_NOTE if MOONISH.search(iid) or MOONISH.search(src) else ''
-    p = REPAINT + look + ' ' + (CUT if cut else '') + (KEEP_ID if kind == 'char' else '') + note + moon + ' ' + END
+    p = REPAINT + look + ' ' + PALETTE + (CUT if cut else '') + (KEEP_ID if kind == 'char' else '') + note + moon + ' ' + END
     it = {'id': iid, 'model': MODEL, 'w': w, 'h': h, 'size': [w, h], 'always': False, 'refs': [src, *REFS], 'quality': quality,
           'prompt': p.replace('  ', ' ').strip()}
     if cut:

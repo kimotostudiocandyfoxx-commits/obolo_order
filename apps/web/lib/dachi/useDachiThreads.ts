@@ -10,7 +10,7 @@ import { kimorinName, kimorinStarOfMe } from '@/lib/story/kimorinStar';
 export const CHARACTER_AVATAR: Record<string, string> = { kimorin: '/story/avatars/kimorin.webp', mikie: '/onboarding/mikie.webp', misako: '/onboarding/misako.webp' };
 
 /** one row of the atelier's conversation list (components/atelier/threads.ts ThreadInfo, kept structurally the same) */
-export type DachiThreadInfo = { id: string; name: string; avatar?: string; unread?: number; /** R9: the full figure */ stand?: string; recent?: number; lastAt?: string | null };
+export type DachiThreadInfo = { id: string; name: string; avatar?: string; unread?: number; /** R9: the full figure */ stand?: string; recent?: number; lastAt?: string | null; /** client 2026-12-12 (AC art, step 3): their AC persona once made (the AC home stands it) */ acPersona?: import('@/lib/acHome/personas').AcPersona | null };
 
 const POLL_MS = 30_000;
 
@@ -51,7 +51,7 @@ export function useDachiThreads() {
   const kimorin = kimorinName(kimorinStarOfMe(me));
   const named = list.map((t) => (t.kind === 'kimorin' ? { ...t, name: kimorin } : t));
   const all: DachiThreadView[] = on && !named.some((t) => t.id === 'kimorin') ? [...named, { id: 'kimorin', kind: 'kimorin', name: kimorin, pic: null, unread: false, lastAt: null }] : named;
-  const threads: DachiThreadInfo[] = all.map((t) => ({ id: t.id, name: t.name, avatar: t.pic ?? CHARACTER_AVATAR[t.kind], unread: t.unread ? 1 : 0, stand: t.talk?.stand, recent: t.recent ?? 0, lastAt: t.lastAt }));
+  const threads: DachiThreadInfo[] = all.map((t) => ({ id: t.id, name: t.name, avatar: t.pic ?? CHARACTER_AVATAR[t.kind], unread: t.unread ? 1 : 0, stand: t.talk?.stand, recent: t.recent ?? 0, lastAt: t.lastAt, acPersona: t.acPersona ?? null }));
   /** a thread was opened and heard: its dot goes */
   const markRead = useCallback((id: string) => setList((l) => l.map((t) => (t.id === id ? { ...t, unread: false } : t))), []);
   return { threads, list: all, reload, markRead };
