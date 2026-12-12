@@ -56,6 +56,7 @@ AUD = {
  'K': ['……そうか、開けなかったか'],
 }
 SAY = {  # spoken form only (subtitle keeps the board text)
+ 'じゃあ、自己紹介を頼む': 'じゃあ、じこしょうかいを頼む。',  # kana keeps 自己紹介 as one word
  '歌がうまくて、ダンスもうまいK-POPが誕生して、それは本当に、新時代かしら？': '歌がうまくて、ダンスもうまいケーポップが誕生して、それは本当に、新時代かしら？',
  'では、最後の方、どうぞ': 'では、最後のかた、どうぞ',
  'ええっと、合格者は……エントリーナンバー5番と、19番の方です！': 'ええっと、合格者は……エントリーナンバー五番と、十九番のかたです！',
@@ -91,7 +92,7 @@ TAG = {
  '転校生か。……可愛い子だといいな': '[daydreaming, quietly hopeful, mumbling to himself]',
  '何それー': '[unimpressed, mocking]',
  '入ってきていいぞ': '[calling toward the door, casual]',
- 'じゃあ、自己紹介を頼む': '[slightly nervous, trying to act normal]',
+ 'じゃあ、自己紹介を頼む': '[casual, matter-of-fact]',  # nervous made him stop at 自己、紹介 (M-R519)
  '俺の人生が変わったのは、この転校生が来てからだ': '[narration, quiet, meaningful, slow]',
  '……とはいえ、机はパンパンだ。ミキエドリルの席は……': '[troubled, scratching head, trailing off]',
  'この個性的な転校生のせいで、その日の授業は、何も頭に入らなかった': '[narration, dazed, wry humor]',
