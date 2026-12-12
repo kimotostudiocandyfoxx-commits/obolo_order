@@ -75097,23 +75097,6 @@
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch). JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt). JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone). SEATING: the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage JUDGE B is on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT (seen from behind: C left, A center, B right). Behind the judges is only the dark studio, never another table or empty chairs.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
-      "id": "mikiemv/ac/raw/p2-10-06-rina-st",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p2-10-06-rina-st.jpg",
-        "design/mv-art/out/mikiemv/d/ch-rina.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): RINA (the 20-year-old contestant of her reference).  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
       "id": "mikiemv/ac/raw/p2-10-07-judgea-v3",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -75885,24 +75868,6 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch). JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt). JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone). SEATING: the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage JUDGE B is on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT (seen from behind: C left, A center, B right). Behind the judges is only the dark studio, never another table or empty chairs.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
-      "id": "mikiemv/ac/raw/p2-17-02-announce-v2",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/h/p2-17-02-announce-v2.jpg",
-        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
-        "design/mv-art/out/mikiemv/d/ch-judge-c.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch). JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone). SEATING: the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage JUDGE B is on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT (seen from behind: C left, A center, B right). Behind the judges is only the dark studio, never another table or empty chairs.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
       "id": "mikiemv/ac/raw/p2-17-02b-host-look",
@@ -77001,10 +76966,205 @@
         "design/mv-art/out/mikiemv/ac/raw/c6-r05-lens-reflect.jpg"
       ],
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: remove the small white oval pad attached to the LEFT side of the round frame (the side near her hair): the thin black round rim there is clean and unbroken, and the temple arm leaves the rim smoothly toward her ear. The lens tint is a dark smoky glass so the reflected scene of the laughing girl looks like a reflection on dark sunglasses, with the reflection itself unchanged. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-r11-lips-ecu",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p2-r11-lips-ecu.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): MISAKO (a 98-year-old Japanese woman, same face as her reference: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top and black trousers, long layered pearl necklaces, a small gold trumpet brooch; slim, small and upright). JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch). JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt). JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone). SEATING: the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage JUDGE B is on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT (seen from behind: C left, A center, B right). Behind the judges is only the dark studio, never another table or empty chairs.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-r12-topdown",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p2-r12-topdown.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): MISAKO (a 98-year-old Japanese woman, same face as her reference: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top and black trousers, long layered pearl necklaces, a small gold trumpet brooch; slim, small and upright). JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch). JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt). JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone). SEATING: the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage JUDGE B is on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT (seen from behind: C left, A center, B right). Behind the judges is only the dark studio, never another table or empty chairs.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-r13-silhouette",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p2-r13-silhouette.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): MISAKO (a 98-year-old Japanese woman, same face as her reference: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top and black trousers, long layered pearl necklaces, a small gold trumpet brooch; slim, small and upright). JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch). JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt). JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone). SEATING: the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage JUDGE B is on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT (seen from behind: C left, A center, B right). Behind the judges is only the dark studio, never another table or empty chairs.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-r14-pearls",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p2-r14-pearls.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): MISAKO (a 98-year-old Japanese woman, same face as her reference: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top and black trousers, long layered pearl necklaces, a small gold trumpet brooch; slim, small and upright). JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch). JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt). JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone). SEATING: the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage JUDGE B is on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT (seen from behind: C left, A center, B right). Behind the judges is only the dark studio, never another table or empty chairs.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-r15-judgeb-gape",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/h/p2-r15-judgeb-gape.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-c2.jpg",
+        "design/mv-art/out/mikiemv/d/ch-misako-face.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-a.jpg",
+        "design/mv-art/out/mikiemv/d/ch-judge-b.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures, expressions and facing directions; the same layout of the set, furniture, stage, lights and props, and which side of the frame they are on. Do not move, add, remove or mirror anything. Keep every face recognisably the same person as in the first reference. Keep the storyboard's time of day and its light colours (a night scene stays a deep blue night, never golden; neon stays neon). Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the storyboard's own light colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Characters (costume and face notes only): MISAKO (a 98-year-old Japanese woman, same face as her reference: graceful elderly face, black hair with silver strands in a high bun, black cat-eye sunglasses with a thin gold rim, a long OVERSIZED deep wine-red wool coat worn open over a loose black knit top and black trousers, long layered pearl necklaces, a small gold trumpet brooch; slim, small and upright). JUDGE A (70s man, slicked silver-white hair, tinted sunglasses, black double-breasted suit, black shirt, gold watch). JUDGE B (40s man, black cap worn backwards, round black glasses, goatee, black blazer over a white T-shirt). JUDGE C / host (40s man, neatly parted black hair, navy suit, bright yellow tie, holding a microphone). SEATING: the three judges sit side by side at ONE long black judges' table facing the stage; seen from the stage JUDGE B is on the LEFT, JUDGE A in the CENTER, JUDGE C on the RIGHT (seen from behind: C left, A center, B right). Behind the judges is only the dark studio, never another table or empty chairs.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-10-06-rina-st",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p2-10-06-rina-st.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: there is NO audience anywhere: this is a closed TV audition studio with only judges. Replace the crowd in the dark seating area on the left with empty dark studio space, black stage set walls and lighting rigs. The girl, her pose and the stage lights stay exactly the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-17-02-announce-v2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p2-17-02-announce-v2.jpg",
+        "design/mv-art/out/mikiemv/look/cs-judge-b.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the empty seat at the LEFT of the judges' desk is now taken: Judge B from the second reference image (black cap worn backwards, round glasses, short beard, black jacket over a white T-shirt) sits there at the desk, hands on the desk, looking toward the stage, the same size as the white-haired judge. The white-haired judge and the standing host stay exactly the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-18-plate-street",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/p2-18-04s-rina.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. A location plate with NO people: the REVERSE ANGLE of the first reference image. We stand at the top of the steps in front of the glass audition building's entrance and look AWAY from it, out across the same wet stone plaza at night: the same planters, small trees and wet tiles with reflections, the plaza opening onto a city street with blurred car light trails, a row of tall city towers with lit windows and magenta and cyan neon (no readable letters) across the street, a lamp post and a stone pillar of the building's canopy at the right edge. Warm golden light from the building behind the camera spills across the plaza floor toward the street; the sky is a deep blue night. Eye-level camera, 35mm lens. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/p2-r11-lips-ecu",
+    "mikiemv/ac/raw/p2-r12-topdown",
+    "mikiemv/ac/raw/p2-r13-silhouette",
+    "mikiemv/ac/raw/p2-r14-pearls",
+    "mikiemv/ac/raw/p2-r15-judgeb-gape",
+    "mikiemv/ac/raw/p2-10-06-rina-st",
+    "mikiemv/ac/raw/p2-17-02-announce-v2",
+    "mikiemv/ac/raw/p2-18-plate-street",
+    "mikiemv/ac/raw/p2-10-01-wide",
+    "mikiemv/ac/raw/p2-17-04-two-st",
+    "mikiemv/ac/raw/p2-10-03-dance-st",
+    "mikiemv/ac/raw/p2-14-04-profile-pk",
+    "mikiemv/ac/raw/p2-r02-walk-profile",
+    "mikiemv/ac/raw/p2-r04-high",
+    "mikiemv/ac/raw/p2-17-01-empty",
+    "mikiemv/ac/raw/c6-r06-yui-cup",
+    "mikiemv/ac/raw/p1-00-crossing",
+    "mikiemv/ac/raw/p1-00-river",
+    "mikiemv/ac/raw/p1-00-train",
+    "mikiemv/ac/raw/p1-05-01-wide",
+    "mikiemv/ac/raw/p1-05-09-curry",
+    "mikiemv/ac/raw/p1-05-13c-glasses-off",
+    "mikiemv/ac/raw/op-op7-f3-face-crop",
+    "mikiemv/ac/raw/op-op7-k-car"
+  ],
   "only": [
-    "mikiemv/ac/raw/c6-r05-lens-reflect"
+    "mikiemv/ac/raw/p2-r11-lips-ecu",
+    "mikiemv/ac/raw/p2-r12-topdown",
+    "mikiemv/ac/raw/p2-r13-silhouette",
+    "mikiemv/ac/raw/p2-r14-pearls",
+    "mikiemv/ac/raw/p2-r15-judgeb-gape",
+    "mikiemv/ac/raw/p2-10-06-rina-st",
+    "mikiemv/ac/raw/p2-17-02-announce-v2",
+    "mikiemv/ac/raw/p2-18-plate-street",
+    "mikiemv/ac/raw/p2-10-01-wide",
+    "mikiemv/ac/raw/p2-17-04-two-st",
+    "mikiemv/ac/raw/p2-10-03-dance-st",
+    "mikiemv/ac/raw/p2-14-04-profile-pk",
+    "mikiemv/ac/raw/p2-r02-walk-profile",
+    "mikiemv/ac/raw/p2-r04-high",
+    "mikiemv/ac/raw/p2-17-01-empty",
+    "mikiemv/ac/raw/c6-r06-yui-cup",
+    "mikiemv/ac/raw/p1-00-crossing",
+    "mikiemv/ac/raw/p1-00-river",
+    "mikiemv/ac/raw/p1-00-train",
+    "mikiemv/ac/raw/p1-05-01-wide",
+    "mikiemv/ac/raw/p1-05-09-curry",
+    "mikiemv/ac/raw/p1-05-13c-glasses-off",
+    "mikiemv/ac/raw/op-op7-f3-face-crop",
+    "mikiemv/ac/raw/op-op7-k-car"
   ]
 }
