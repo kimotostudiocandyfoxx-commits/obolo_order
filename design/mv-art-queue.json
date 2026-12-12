@@ -79066,11 +79066,61 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: An over-the-shoulder shot past Souta's blurred hair in the near foreground onto Yui in sharp focus, waist up over her desk, the windows behind her flooding her with a warm halo, light shafts and dust. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. YUI at her desk, chin on her palm, looking at Souta with a soft smile; Souta's blurred head and shoulder in the near foreground. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-p1-03-gap-g3-k",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/hw-p1-03-gap-g3.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the dark green board high on the far back wall becomes grey metal lockers and a plain brown cork bulletin board (empty, no writing): there is NO chalkboard on that back wall. The tall windows stay on the RIGHT. The people, their faces, poses, desks and everything else stay exactly as they are. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d08-sit-k",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/hw-s1-d08-sit.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the wall on the frame LEFT: its tall bright windows become the plain pale-blue CORRIDOR wall of the classroom with a wooden sliding door and only small frosted glass panes high up, no sunlight coming from that side. The windows on the frame RIGHT, with the sunlight, stay. The people, their faces, poses, desks and everything else stay exactly as they are. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d20-faces-k",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/hw-s1-d20-faces.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the side walls: (1) the tall bright windows on the frame LEFT become the plain pale-blue CORRIDOR wall with a wooden sliding door and small frosted panes high up, no sunlight from the left; (2) the wall on the frame RIGHT becomes a row of TALL BRIGHT WINDOWS with fresh green leaves outside, and the golden sunlight and light shafts come in from the RIGHT. The lockers and cork board on the far back wall stay. The people, their faces, poses, desks and everything else stay exactly as they are. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/hw-p1-03-gap-g3-k",
+    "mikiemv/ac/raw/hw-s1-d08-sit-k",
+    "mikiemv/ac/raw/hw-s1-d20-faces-k"
+  ],
   "only": [
-    "mikiemv/ac/raw/hw-s1-d12-teacher",
-    "mikiemv/ac/raw/hw-s1-d13-yui-pov-c"
+    "mikiemv/ac/raw/hw-p1-03-gap-g3-k",
+    "mikiemv/ac/raw/hw-s1-d08-sit-k",
+    "mikiemv/ac/raw/hw-s1-d20-faces-k"
   ]
 }
