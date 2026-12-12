@@ -1,1217 +1,1229 @@
 {
-  "note": "依頼主 2026-12-11：ストーリーの背景を全部 AC 画風に。場所ごとに基本の1枚＋話すキャラごとのアングル。人は入れない（合成は後）。",
-  "dir": "../../../design/style-ac/bg",
-  "png": false,
-  "always": "No text, no labels, no letters, no numbers, no logos.",
-  "quality": "medium",
-  "maxYen": 900,
-  "expectYen": 9,
-  "redo": [],
-  "ledger": "design/style-ac/costs.md",
-  "items": [
-    {
-      "id": "moonhall-base",
-      "refs": [
-        "design/style-ac/temple2/stage/crystal-b.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: the great hall of the Moon's crystal temple: tall star-filled crystal columns, gothic arches, quartz clusters, a mirror floor with glowing grid lines, a high central altar with open starry space above it where a floating black orb usually hovers, the blue Earth visible through the arches.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "moonhall-obolon",
-      "refs": [
-        "design/style-ac/bg/moonhall-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: steep low angle looking up at the high altar and the open starry space above it, light pouring down. This is the background behind a floating black orb spirit (OBOLON) hovering high above the altar (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "moonhall-kimorin",
-      "refs": [
-        "design/style-ac/bg/moonhall-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot toward the entrance arches on the other side of the hall, the Earth glowing through them, mid height. This is the background behind a fox-like mage (KIMORIN) standing on the mirror floor, centre (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "moonhall-bati",
-      "refs": [
-        "design/style-ac/bg/moonhall-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: very low camera close to the mirror floor near a crystal cluster, looking up at the columns, intimate. This is the background behind a small round companion creature sitting on the floor, lower centre (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "moonhall-guest",
-      "refs": [
-        "design/style-ac/bg/moonhall-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: side aisle between the crystal columns, three-quarter view of the hall. This is the background behind a visiting person standing in the aisle (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "moonbowl-base",
-      "refs": [
-        "design/style-ac/temple2/stage/crystal-b.jpg",
-        "apps/web/public/onboarding/s/moon-bowl.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a wide shallow sacred water bowl of pale stone set on the starry mirror floor inside the Moon's crystal temple, the water reflecting stars, crystal columns and arches around, soft silver-violet light.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "moonbowl-obolon",
-      "refs": [
-        "design/style-ac/bg/moonbowl-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle from the bowl's rim looking up into the starry vault above the water. This is the background behind a floating black orb spirit (OBOLON) hovering above the bowl (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "moonbowl-kimorin",
-      "refs": [
-        "design/style-ac/bg/moonbowl-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: from the opposite side of the bowl, mid height, columns behind. This is the background behind a fox-like mage (KIMORIN) standing beside the bowl (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "moonbowl-bati",
-      "refs": [
-        "design/style-ac/bg/moonbowl-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: very low angle at the water's edge, the bowl's rim large in the foreground. This is the background behind a small round companion creature on the rim of the bowl (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "moonbowl-bati2",
-      "refs": [
-        "design/style-ac/bg/moonbowl-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: the far side of the bowl from a low three-quarter angle, crystal clusters behind. This is the background behind a second small companion creature beside the bowl (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "moonwall-base",
-      "refs": [
-        "design/style-ac/temple2/stage/crystal-b.jpg",
-        "apps/web/public/onboarding/s/moon-wall-new.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a tall rune-carved crystal wall inside the Moon's crystal temple, glowing star runes, a large blank luminous panel set into the wall like a window of light, mirror floor.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "moonwall-kimorin",
-      "refs": [
-        "design/style-ac/bg/moonwall-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: angled view along the rune wall, the glowing panel at the side. This is the background behind a fox-like mage (KIMORIN) standing by the wall (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "moonwall-monban",
-      "refs": [
-        "design/style-ac/bg/moonwall-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: looking up at the glowing panel from directly below, the runes towering. This is the background behind a tall hooded gatekeeper (MONBAN) seen on the panel or standing before it (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "moonnight-base",
-      "refs": [
-        "design/style-ac/temple2/stage/crystal-b.jpg",
-        "apps/web/public/onboarding/s/moon-night-new.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: the Moon's crystal temple seen from outside at night on the silvery lunar surface: crystal spires and arches glowing violet-silver, a huge blue Earth in the black starry sky.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "moonpad-base",
-      "refs": [
-        "apps/web/public/onboarding/s/moon-rocket-walk.jpg",
-        "design/style-ac/temple2/stage/crystal-b.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a sleek rocket standing on a glowing launch circle on the lunar surface beside the crystal temple, huge Earth in the starry sky, a path of light leading to it.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "earthgate-base",
-      "refs": [
-        "apps/web/public/onboarding/s/bg-hqgate-a-1.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a colossal ornate golden-black gothic gate at night, a huge ring sigil above the doorway, warm light spilling out from the open doors onto wet black stone, towering spires.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "earthgate-monban",
-      "refs": [
-        "design/style-ac/bg/earthgate-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle right in front of the open doorway looking up at the ring sigil. This is the background behind a tall hooded gatekeeper (MONBAN) standing in the doorway (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "earthgate-kimorin",
-      "refs": [
-        "design/style-ac/bg/earthgate-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot from the doorway looking back out to the night avenue and spires. This is the background behind a fox-like mage (KIMORIN) standing on the steps (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "greathall-base",
-      "refs": [
-        "apps/web/public/onboarding/s/gh-wall-open-b.jpg",
-        "apps/web/public/onboarding/s/d2-hall.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a vast secret great hall behind the gate: black and gold gothic architecture, rings of golden sigils floating in the air, a polished black floor reflecting candle-gold light, a high starry opening above.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "greathall-monban",
-      "refs": [
-        "design/style-ac/bg/greathall-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle at the foot of a giant golden ring sigil, looking up. This is the background behind a tall hooded gatekeeper (MONBAN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "greathall-kimorin",
-      "refs": [
-        "design/style-ac/bg/greathall-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot toward the entrance wall, warm light, mid height. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "greathall-obolon",
-      "refs": [
-        "design/style-ac/bg/greathall-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: steep upward view into the high starry opening of the hall. This is the background behind a floating black orb spirit (OBOLON) high above (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "launchhall-base",
-      "refs": [
-        "apps/web/public/onboarding/s/gh-hall-wide.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a giant launch hall with a sleek black-and-gold rocket standing in a ring of golden light, stairs leading up to it, star sky through the open roof.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "launchhall-kimorin",
-      "refs": [
-        "design/style-ac/bg/launchhall-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: from the foot of the stairs looking up at the rocket from a three-quarter side. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "rocket-base",
-      "refs": [
-        "apps/web/public/onboarding/s/rocket-space.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: inside a magical brass-and-wood rocket cabin: a large round porthole showing deep space and stars, warm lantern light, curved polished walls, rivets and gentle golden glow.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "rocket-kimorin",
-      "refs": [
-        "design/style-ac/bg/rocket-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: facing the pilot seat and controls with glowing dials, the porthole to the side. This is the background behind a fox-like mage (KIMORIN) at the controls (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "rocket-obolon",
-      "refs": [
-        "design/style-ac/bg/rocket-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: looking up at the cabin's domed ceiling with a small star window. This is the background behind a floating black orb spirit (OBOLON) near the ceiling (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "rocket-bati",
-      "refs": [
-        "design/style-ac/bg/rocket-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle on a cosy cushioned bench under the porthole. This is the background behind a small round companion creature on the bench (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "rocket-jupiter",
-      "refs": [
-        "design/style-ac/bg/rocket-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact rocket cabin; keep everything, only the view through the porthole changes: the green-and-amber banded giant planet Jupiter filling the porthole, glowing, approaching. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "rocket-mercury",
-      "refs": [
-        "design/style-ac/bg/rocket-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact rocket cabin; keep everything, only the view through the porthole changes: a glittering night ocean world under aurora filling the porthole, glowing, approaching. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "rocket-mars",
-      "refs": [
-        "design/style-ac/bg/rocket-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact rocket cabin; keep everything, only the view through the porthole changes: a red planet with neon-lit cities filling the porthole, glowing, approaching. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "rocket-venus",
-      "refs": [
-        "design/style-ac/bg/rocket-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact rocket cabin; keep everything, only the view through the porthole changes: a golden cloud world at sunset filling the porthole, glowing, approaching. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "rocket-earth",
-      "refs": [
-        "design/style-ac/bg/rocket-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact rocket cabin; keep everything, only the view through the porthole changes: the blue Earth filling the porthole, glowing, approaching. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "saturn-base",
-      "refs": [
-        "design/style-ac/homes/stage/saturn-a.jpg",
-        "apps/web/public/onboarding/s/saturn-records.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Saturn's dreamy pastel plaza in the clouds: a giant record-shaped floor, rainbow rings across the sky, pastel castles and waterfalls, bubbles, jukebox-like music towers.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "saturn-brother",
-      "refs": [
-        "design/style-ac/bg/saturn-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle by a big music tower, the rings arching overhead. This is the background behind a big muscular takoyaki creature (たこ焼きブラザー) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "saturn-sister",
-      "refs": [
-        "design/style-ac/bg/saturn-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: three-quarter angle by a pastel waterfall and bubbles. This is the background behind an elegant takoyaki creature (たこ焼きシスター) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "saturn-kimorin",
-      "refs": [
-        "design/style-ac/bg/saturn-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot across the record floor toward the castles. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "saturn-sushi",
-      "refs": [
-        "design/style-ac/bg/saturn-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: very low angle on the record floor's edge, small and close. This is the background behind small sushi creatures (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "jupiter-base",
-      "refs": [
-        "design/style-ac/homes/stage/jupiter-a.jpg",
-        "apps/web/public/onboarding/s/arr-jupiter-canopy.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Jupiter's colossal enchanted forest under the canopy of a giant ancient tree, glowing leaves, floating spores, waterfalls, the banded planet Jupiter huge in the sky through the branches.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "jupiter-daikon",
-      "refs": [
-        "design/style-ac/bg/jupiter-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle at the roots of the giant tree, like a throne of roots. This is the background behind a regal radish king (大根カイザー) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "jupiter-kimorin",
-      "refs": [
-        "design/style-ac/bg/jupiter-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot down the forest path with an easel of paints by the roots. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "mercury-base",
-      "refs": [
-        "design/style-ac/figmodes/stage/mercury-night-a.jpg",
-        "apps/web/public/onboarding/s/arr-mercury-sea.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Mercury's glittering night sea under a sky of aurora: a lit island house on stilts, a wooden pier, a big moon, lanterns reflected in glassy water.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "mercury-freezy",
-      "refs": [
-        "design/style-ac/bg/mercury-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle at the end of the pier looking up at the aurora. This is the background behind a frosty creature (フリージー) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "mercury-kimorin",
-      "refs": [
-        "design/style-ac/bg/mercury-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot from the water's edge toward the island house. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "marscity-base",
-      "refs": [
-        "design/style-ac/homes/stage/mars-a.jpg",
-        "apps/web/public/onboarding/s/arr-mars-city.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Mars at night: a red-rock canyon city of neon theatres and towering screens, glowing magenta and cyan signs, red dust, a red moon in the sky.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "mars-base",
-      "refs": [
-        "design/style-ac/homes/stage/mars-a.jpg",
-        "apps/web/public/onboarding/s/bg-mars-a-1.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Mars' grand neon theatre plaza: a giant movie screen, glowing floor discs, a red planet in the purple night sky, neon arches.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "mars-hipo",
-      "refs": [
-        "design/style-ac/bg/mars-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle in front of a glowing ticket booth with neon. This is the background behind a dapper hippo in a suit (ヒポキン) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "mars-kimorin",
-      "refs": [
-        "design/style-ac/bg/mars-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot from the screen toward the neon city. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "mars-obolon",
-      "refs": [
-        "design/style-ac/bg/mars-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: steep upward view to the giant screen and the purple sky. This is the background behind a floating black orb spirit (OBOLON) high above (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "mars-bati",
-      "refs": [
-        "design/style-ac/bg/mars-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: very low angle on a glowing floor disc, neon reflections. This is the background behind a small round companion creature (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "venus-base",
-      "refs": [
-        "design/style-ac/homes/stage/venus-a.jpg",
-        "apps/web/public/onboarding/s/bg-venus-a-1.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Venus above a sea of golden clouds at sunset: a radio-tower palace with a glass dome, golden spirals of sound waves in the sky, floating balconies.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "venus-bossg",
-      "refs": [
-        "design/style-ac/bg/venus-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle on a grand balcony with a radio booth and microphones. This is the background behind a trio of gorilla radio hosts (ボスG・ハットG・ロングG) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "venus-kimorin",
-      "refs": [
-        "design/style-ac/bg/venus-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot toward the cloud sea and the sun. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "venus-obolon",
-      "refs": [
-        "design/style-ac/bg/venus-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: steep upward view to the glass dome and the golden sky. This is the background behind a floating black orb spirit (OBOLON) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "venus-bati",
-      "refs": [
-        "design/style-ac/bg/venus-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: very low angle on a cloud-edge terrace. This is the background behind a small round companion creature (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "earthhq-base",
-      "refs": [
-        "apps/web/public/onboarding/s/bg-earth-o-1.jpg",
-        "apps/web/public/onboarding/s/earth-hall-empty-1.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: the hidden headquarters hall on Earth: black-and-gold gothic chamber, a floating golden armillary globe, rings of sigils on the floor, candlelight, a starry ceiling opening.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "earthhq-obolon",
-      "refs": [
-        "design/style-ac/bg/earthhq-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: steep upward view to the floating armillary globe and starry opening. This is the background behind a floating black orb spirit (OBOLON) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "earthhq-monban",
-      "refs": [
-        "design/style-ac/bg/earthhq-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle beside a tall carved pillar, sigils glowing on the floor. This is the background behind a tall hooded gatekeeper (MONBAN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "earthhq-kimorin",
-      "refs": [
-        "design/style-ac/bg/earthhq-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot toward the great doors, warm candle light. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "sunsphere-base",
-      "refs": [
-        "apps/web/public/onboarding/s/sun-black-sphere-1.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: the surface of the Sun at the edge of space: a colossal perfectly black sphere hanging over a sea of white-gold light, solar flares, a quiet glowing horizon.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "sunsphere-obolon",
-      "refs": [
-        "design/style-ac/bg/sunsphere-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: steep upward view right under the black sphere. This is the background behind a floating black orb spirit (OBOLON) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "sunsphere-kimorin",
-      "refs": [
-        "design/style-ac/bg/sunsphere-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot across the glowing plain with the sphere small behind. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "sunin-base",
-      "refs": [
-        "apps/web/public/onboarding/s/sun-black-sphere-inside-2.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: inside the black sphere: an infinite dark space with a single soft white sun-light, floating dust of light, a reflective dark floor.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "sunin-kimorin",
-      "refs": [
-        "design/style-ac/bg/sunin-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: an infinite, empty dark space inside a black sphere — NO architecture, NO arches, NO columns, NO buildings, only darkness, floating motes of light, one soft white sun-light and a dark reflective floor: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: three-quarter view near the light. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "sunin-monban",
-      "refs": [
-        "design/style-ac/bg/sunin-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: an infinite, empty dark space inside a black sphere — NO architecture, NO arches, NO columns, NO buildings, only darkness, floating motes of light, one soft white sun-light and a dark reflective floor: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle facing away from the light, long shadows. This is the background behind a tall hooded gatekeeper (MONBAN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "suntree-base",
-      "refs": [
-        "apps/web/public/onboarding/s/sun-gold4-tree-2.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a gigantic tree made of white-gold light rising from a mirror sea of light, branches filling the sky, sparkling, sacred.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "suntree-kimorin",
-      "refs": [
-        "design/style-ac/bg/suntree-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle at the base of the trunk, roots of light. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "suntree-obolon",
-      "refs": [
-        "design/style-ac/bg/suntree-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: steep upward view into the shining branches. This is the background behind a floating black orb spirit (OBOLON) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "bluena-base",
-      "refs": [
-        "apps/web/public/onboarding/s/bluena.jpg",
-        "design/style-ac/temple2/stage/crystal-b.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a mystical crystal chamber of the Moon with a glowing blue orb phone-device on a pedestal, star light, crystal columns.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    },
-    {
-      "id": "halfeggs-base",
-      "refs": [
-        "design/style-ac/bg/moonbowl-base.jpg",
-        "apps/web/public/onboarding/s/half-eggs-winter-summer-1.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: the sacred water bowl on the starry floor of the Moon's crystal temple with two magical eggs floating above the water — one frosty blue winter egg and one warm golden summer egg — glowing softly.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false
-    }
-  ]
+ "note": "依頼主 2026-12-11：ストーリーの背景を全部 AC 画風に。場所ごとに基本の1枚＋話すキャラごとのアングル。人は入れない（合成は後）。",
+ "dir": "../../../design/style-ac/bg",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 900,
+ "expectYen": 9,
+ "redo": [
+  "moonhall-obolon",
+  "moonhall-kimorin",
+  "moonhall-bati",
+  "moonhall-guest",
+  "moonbowl-obolon",
+  "moonbowl-kimorin",
+  "moonbowl-bati",
+  "moonbowl-bati2",
+  "moonwall-kimorin",
+  "moonwall-monban",
+  "halfeggs-base"
+ ],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "moonhall-base",
+   "refs": [
+    "design/style-ac/temple2/stage/crystal-b.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: the great hall of the Moon's crystal temple: tall star-filled crystal columns, gothic arches, quartz clusters, a mirror floor with glowing grid lines, a high central altar with open starry space above it where a floating black orb usually hovers, the blue Earth visible through the arches.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "moonhall-obolon",
+   "refs": [
+    "design/style-ac/bg/moonhall-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: steep low angle looking up at the high altar and the open starry space above it, light pouring down. This is the background behind a floating black orb spirit (OBOLON) hovering high above the altar (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "moonhall-kimorin",
+   "refs": [
+    "design/style-ac/bg/moonhall-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot toward the entrance arches on the other side of the hall, the Earth glowing through them, mid height. This is the background behind a fox-like mage (KIMORIN) standing on the mirror floor, centre (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "moonhall-bati",
+   "refs": [
+    "design/style-ac/bg/moonhall-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: very low camera close to the mirror floor near a crystal cluster, looking up at the columns, intimate. This is the background behind a small round companion creature sitting on the floor, lower centre (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "moonhall-guest",
+   "refs": [
+    "design/style-ac/bg/moonhall-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: side aisle between the crystal columns, three-quarter view of the hall. This is the background behind a visiting person standing in the aisle (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "moonbowl-base",
+   "refs": [
+    "design/style-ac/temple2/stage/crystal-b.jpg",
+    "apps/web/public/onboarding/s/moon-bowl.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a wide shallow sacred water bowl of pale stone set on the starry mirror floor inside the Moon's crystal temple, the water reflecting stars, crystal columns and arches around, soft silver-violet light.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "moonbowl-obolon",
+   "refs": [
+    "design/style-ac/bg/moonbowl-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle from the bowl's rim looking up into the starry vault above the water. This is the background behind a floating black orb spirit (OBOLON) hovering above the bowl (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "moonbowl-kimorin",
+   "refs": [
+    "design/style-ac/bg/moonbowl-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: from the opposite side of the bowl, mid height, columns behind. This is the background behind a fox-like mage (KIMORIN) standing beside the bowl (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "moonbowl-bati",
+   "refs": [
+    "design/style-ac/bg/moonbowl-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: very low angle at the water's edge, the bowl's rim large in the foreground. This is the background behind a small round companion creature on the rim of the bowl (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "moonbowl-bati2",
+   "refs": [
+    "design/style-ac/bg/moonbowl-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: the far side of the bowl from a low three-quarter angle, crystal clusters behind. This is the background behind a second small companion creature beside the bowl (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "moonwall-base",
+   "refs": [
+    "design/style-ac/temple2/stage/crystal-b.jpg",
+    "apps/web/public/onboarding/s/moon-wall-new.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a tall rune-carved crystal wall inside the Moon's crystal temple, glowing star runes, a large blank luminous panel set into the wall like a window of light, mirror floor.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "moonwall-kimorin",
+   "refs": [
+    "design/style-ac/bg/moonwall-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: angled view along the rune wall, the glowing panel at the side. This is the background behind a fox-like mage (KIMORIN) standing by the wall (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "moonwall-monban",
+   "refs": [
+    "design/style-ac/bg/moonwall-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: looking up at the glowing panel from directly below, the runes towering. This is the background behind a tall hooded gatekeeper (MONBAN) seen on the panel or standing before it (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "moonnight-base",
+   "refs": [
+    "design/style-ac/temple2/stage/crystal-b.jpg",
+    "apps/web/public/onboarding/s/moon-night-new.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: the Moon's crystal temple seen from outside at night on the silvery lunar surface: crystal spires and arches glowing violet-silver, a huge blue Earth in the black starry sky.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "moonpad-base",
+   "refs": [
+    "apps/web/public/onboarding/s/moon-rocket-walk.jpg",
+    "design/style-ac/temple2/stage/crystal-b.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a sleek rocket standing on a glowing launch circle on the lunar surface beside the crystal temple, huge Earth in the starry sky, a path of light leading to it.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "earthgate-base",
+   "refs": [
+    "apps/web/public/onboarding/s/bg-hqgate-a-1.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a colossal ornate golden-black gothic gate at night, a huge ring sigil above the doorway, warm light spilling out from the open doors onto wet black stone, towering spires.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "earthgate-monban",
+   "refs": [
+    "design/style-ac/bg/earthgate-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle right in front of the open doorway looking up at the ring sigil. This is the background behind a tall hooded gatekeeper (MONBAN) standing in the doorway (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "earthgate-kimorin",
+   "refs": [
+    "design/style-ac/bg/earthgate-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot from the doorway looking back out to the night avenue and spires. This is the background behind a fox-like mage (KIMORIN) standing on the steps (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "greathall-base",
+   "refs": [
+    "apps/web/public/onboarding/s/gh-wall-open-b.jpg",
+    "apps/web/public/onboarding/s/d2-hall.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a vast secret great hall behind the gate: black and gold gothic architecture, rings of golden sigils floating in the air, a polished black floor reflecting candle-gold light, a high starry opening above.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "greathall-monban",
+   "refs": [
+    "design/style-ac/bg/greathall-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle at the foot of a giant golden ring sigil, looking up. This is the background behind a tall hooded gatekeeper (MONBAN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "greathall-kimorin",
+   "refs": [
+    "design/style-ac/bg/greathall-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot toward the entrance wall, warm light, mid height. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "greathall-obolon",
+   "refs": [
+    "design/style-ac/bg/greathall-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: steep upward view into the high starry opening of the hall. This is the background behind a floating black orb spirit (OBOLON) high above (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "launchhall-base",
+   "refs": [
+    "apps/web/public/onboarding/s/gh-hall-wide.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a giant launch hall with a sleek black-and-gold rocket standing in a ring of golden light, stairs leading up to it, star sky through the open roof.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "launchhall-kimorin",
+   "refs": [
+    "design/style-ac/bg/launchhall-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: from the foot of the stairs looking up at the rocket from a three-quarter side. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "rocket-base",
+   "refs": [
+    "apps/web/public/onboarding/s/rocket-space.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: inside a magical brass-and-wood rocket cabin: a large round porthole showing deep space and stars, warm lantern light, curved polished walls, rivets and gentle golden glow.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "rocket-kimorin",
+   "refs": [
+    "design/style-ac/bg/rocket-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: facing the pilot seat and controls with glowing dials, the porthole to the side. This is the background behind a fox-like mage (KIMORIN) at the controls (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "rocket-obolon",
+   "refs": [
+    "design/style-ac/bg/rocket-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: looking up at the cabin's domed ceiling with a small star window. This is the background behind a floating black orb spirit (OBOLON) near the ceiling (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "rocket-bati",
+   "refs": [
+    "design/style-ac/bg/rocket-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle on a cosy cushioned bench under the porthole. This is the background behind a small round companion creature on the bench (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "rocket-jupiter",
+   "refs": [
+    "design/style-ac/bg/rocket-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact rocket cabin; keep everything, only the view through the porthole changes: the green-and-amber banded giant planet Jupiter filling the porthole, glowing, approaching. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "rocket-mercury",
+   "refs": [
+    "design/style-ac/bg/rocket-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact rocket cabin; keep everything, only the view through the porthole changes: a glittering night ocean world under aurora filling the porthole, glowing, approaching. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "rocket-mars",
+   "refs": [
+    "design/style-ac/bg/rocket-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact rocket cabin; keep everything, only the view through the porthole changes: a red planet with neon-lit cities filling the porthole, glowing, approaching. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "rocket-venus",
+   "refs": [
+    "design/style-ac/bg/rocket-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact rocket cabin; keep everything, only the view through the porthole changes: a golden cloud world at sunset filling the porthole, glowing, approaching. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "rocket-earth",
+   "refs": [
+    "design/style-ac/bg/rocket-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact rocket cabin; keep everything, only the view through the porthole changes: the blue Earth filling the porthole, glowing, approaching. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "saturn-base",
+   "refs": [
+    "design/style-ac/homes/stage/saturn-a.jpg",
+    "apps/web/public/onboarding/s/saturn-records.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Saturn's dreamy pastel plaza in the clouds: a giant record-shaped floor, rainbow rings across the sky, pastel castles and waterfalls, bubbles, jukebox-like music towers.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "saturn-brother",
+   "refs": [
+    "design/style-ac/bg/saturn-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle by a big music tower, the rings arching overhead. This is the background behind a big muscular takoyaki creature (たこ焼きブラザー) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "saturn-sister",
+   "refs": [
+    "design/style-ac/bg/saturn-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: three-quarter angle by a pastel waterfall and bubbles. This is the background behind an elegant takoyaki creature (たこ焼きシスター) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "saturn-kimorin",
+   "refs": [
+    "design/style-ac/bg/saturn-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot across the record floor toward the castles. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "saturn-sushi",
+   "refs": [
+    "design/style-ac/bg/saturn-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: very low angle on the record floor's edge, small and close. This is the background behind small sushi creatures (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "jupiter-base",
+   "refs": [
+    "design/style-ac/homes/stage/jupiter-a.jpg",
+    "apps/web/public/onboarding/s/arr-jupiter-canopy.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Jupiter's colossal enchanted forest under the canopy of a giant ancient tree, glowing leaves, floating spores, waterfalls, the banded planet Jupiter huge in the sky through the branches.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "jupiter-daikon",
+   "refs": [
+    "design/style-ac/bg/jupiter-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle at the roots of the giant tree, like a throne of roots. This is the background behind a regal radish king (大根カイザー) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "jupiter-kimorin",
+   "refs": [
+    "design/style-ac/bg/jupiter-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot down the forest path with an easel of paints by the roots. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "mercury-base",
+   "refs": [
+    "design/style-ac/figmodes/stage/mercury-night-a.jpg",
+    "apps/web/public/onboarding/s/arr-mercury-sea.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Mercury's glittering night sea under a sky of aurora: a lit island house on stilts, a wooden pier, a big moon, lanterns reflected in glassy water.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "mercury-freezy",
+   "refs": [
+    "design/style-ac/bg/mercury-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle at the end of the pier looking up at the aurora. This is the background behind a frosty creature (フリージー) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "mercury-kimorin",
+   "refs": [
+    "design/style-ac/bg/mercury-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot from the water's edge toward the island house. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "marscity-base",
+   "refs": [
+    "design/style-ac/homes/stage/mars-a.jpg",
+    "apps/web/public/onboarding/s/arr-mars-city.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Mars at night: a red-rock canyon city of neon theatres and towering screens, glowing magenta and cyan signs, red dust, a red moon in the sky.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "mars-base",
+   "refs": [
+    "design/style-ac/homes/stage/mars-a.jpg",
+    "apps/web/public/onboarding/s/bg-mars-a-1.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Mars' grand neon theatre plaza: a giant movie screen, glowing floor discs, a red planet in the purple night sky, neon arches.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "mars-hipo",
+   "refs": [
+    "design/style-ac/bg/mars-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle in front of a glowing ticket booth with neon. This is the background behind a dapper hippo in a suit (ヒポキン) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "mars-kimorin",
+   "refs": [
+    "design/style-ac/bg/mars-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot from the screen toward the neon city. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "mars-obolon",
+   "refs": [
+    "design/style-ac/bg/mars-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: steep upward view to the giant screen and the purple sky. This is the background behind a floating black orb spirit (OBOLON) high above (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "mars-bati",
+   "refs": [
+    "design/style-ac/bg/mars-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: very low angle on a glowing floor disc, neon reflections. This is the background behind a small round companion creature (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "venus-base",
+   "refs": [
+    "design/style-ac/homes/stage/venus-a.jpg",
+    "apps/web/public/onboarding/s/bg-venus-a-1.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Venus above a sea of golden clouds at sunset: a radio-tower palace with a glass dome, golden spirals of sound waves in the sky, floating balconies.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "venus-bossg",
+   "refs": [
+    "design/style-ac/bg/venus-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle on a grand balcony with a radio booth and microphones. This is the background behind a trio of gorilla radio hosts (ボスG・ハットG・ロングG) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "venus-kimorin",
+   "refs": [
+    "design/style-ac/bg/venus-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot toward the cloud sea and the sun. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "venus-obolon",
+   "refs": [
+    "design/style-ac/bg/venus-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: steep upward view to the glass dome and the golden sky. This is the background behind a floating black orb spirit (OBOLON) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "venus-bati",
+   "refs": [
+    "design/style-ac/bg/venus-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: very low angle on a cloud-edge terrace. This is the background behind a small round companion creature (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "earthhq-base",
+   "refs": [
+    "apps/web/public/onboarding/s/bg-earth-o-1.jpg",
+    "apps/web/public/onboarding/s/earth-hall-empty-1.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: the hidden headquarters hall on Earth: black-and-gold gothic chamber, a floating golden armillary globe, rings of sigils on the floor, candlelight, a starry ceiling opening.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "earthhq-obolon",
+   "refs": [
+    "design/style-ac/bg/earthhq-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: steep upward view to the floating armillary globe and starry opening. This is the background behind a floating black orb spirit (OBOLON) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "earthhq-monban",
+   "refs": [
+    "design/style-ac/bg/earthhq-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle beside a tall carved pillar, sigils glowing on the floor. This is the background behind a tall hooded gatekeeper (MONBAN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "earthhq-kimorin",
+   "refs": [
+    "design/style-ac/bg/earthhq-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot toward the great doors, warm candle light. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "sunsphere-base",
+   "refs": [
+    "apps/web/public/onboarding/s/sun-black-sphere-1.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: the surface of the Sun at the edge of space: a colossal perfectly black sphere hanging over a sea of white-gold light, solar flares, a quiet glowing horizon.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "sunsphere-obolon",
+   "refs": [
+    "design/style-ac/bg/sunsphere-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: steep upward view right under the black sphere. This is the background behind a floating black orb spirit (OBOLON) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "sunsphere-kimorin",
+   "refs": [
+    "design/style-ac/bg/sunsphere-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: reverse shot across the glowing plain with the sphere small behind. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "sunin-base",
+   "refs": [
+    "apps/web/public/onboarding/s/sun-black-sphere-inside-2.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: inside the black sphere: an infinite dark space with a single soft white sun-light, floating dust of light, a reflective dark floor.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "sunin-kimorin",
+   "refs": [
+    "design/style-ac/bg/sunin-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: an infinite, empty dark space inside a black sphere — NO architecture, NO arches, NO columns, NO buildings, only darkness, floating motes of light, one soft white sun-light and a dark reflective floor: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: three-quarter view near the light. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "sunin-monban",
+   "refs": [
+    "design/style-ac/bg/sunin-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: an infinite, empty dark space inside a black sphere — NO architecture, NO arches, NO columns, NO buildings, only darkness, floating motes of light, one soft white sun-light and a dark reflective floor: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle facing away from the light, long shadows. This is the background behind a tall hooded gatekeeper (MONBAN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "suntree-base",
+   "refs": [
+    "apps/web/public/onboarding/s/sun-gold4-tree-2.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a gigantic tree made of white-gold light rising from a mirror sea of light, branches filling the sky, sparkling, sacred.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "suntree-kimorin",
+   "refs": [
+    "design/style-ac/bg/suntree-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: low angle at the base of the trunk, roots of light. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "suntree-obolon",
+   "refs": [
+    "design/style-ac/bg/suntree-base.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture is this exact place: keep the same architecture, materials, colours, time of day and light direction, so it reads as the same location. Show it from a DIFFERENT camera angle: steep upward view into the shining branches. This is the background behind a floating black orb spirit (OBOLON) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "bluena-base",
+   "refs": [
+    "apps/web/public/onboarding/s/bluena.jpg",
+    "design/style-ac/temple2/stage/crystal-b.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: a mystical crystal chamber of the Moon with a glowing blue orb phone-device on a pedestal, star light, crystal columns.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  },
+  {
+   "id": "halfeggs-base",
+   "refs": [
+    "design/style-ac/bg/moonbowl-base.jpg",
+    "apps/web/public/onboarding/s/half-eggs-winter-summer-1.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: the sacred water bowl on the starry floor of the Moon's crystal temple with two magical eggs floating above the water — one frosty blue winter egg and one warm golden summer egg — glowing softly.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false
+  }
+ ]
 }
