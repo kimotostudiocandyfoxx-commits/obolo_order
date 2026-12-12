@@ -1,0 +1,397 @@
+{
+ "note": "依頼主 2026-12-13：チャットの演出 v2（神々しい・インパクト強め／バトル漫画）。試しの8人（架空）。",
+ "dir": "../../../design/style-ac/chatstyle2",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "maxYen": 110,
+ "expectYen": 5,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "p1-teen-girl__oracle__ac__l1__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p1-teen-girl__oracle.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a flowing pure WHITE priestly robe with gold trim and a thin golden circlet (main colours: white and gold), the RIGHT hand holding a slender golden staff, a few petals drifting. POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one hand splayed across the face with fingers spread between the eyes, the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p1-teen-girl__oracle__ac__l2__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p1-teen-girl__oracle.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a flowing pure WHITE priestly robe with gold trim and a thin golden circlet (main colours: white and gold), the RIGHT hand holding a slender golden staff, a few petals drifting. POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, the cape and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p1-teen-girl__oracle__ac__l3__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p1-teen-girl__oracle.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a flowing pure WHITE priestly robe with gold trim and a thin golden circlet (main colours: white and gold), the RIGHT hand holding a slender golden staff, a few petals drifting. POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm thrust right at the lens, filling a big part of the frame, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p2-teen-boy__street__ac__l1__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p2-teen-boy__street.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing an oversized vivid RED hooded sweatshirt (main colour: strong red), dark charcoal trousers and dark boots, the right hand casually in the front pocket, a confident relaxed stance. POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one hand splayed across the face with fingers spread between the eyes, the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p2-teen-boy__street__ac__l2__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p2-teen-boy__street.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing an oversized vivid RED hooded sweatshirt (main colour: strong red), dark charcoal trousers and dark boots, the right hand casually in the front pocket, a confident relaxed stance. POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, the cape and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p2-teen-boy__street__ac__l3__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p2-teen-boy__street.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing an oversized vivid RED hooded sweatshirt (main colour: strong red), dark charcoal trousers and dark boots, the right hand casually in the front pocket, a confident relaxed stance. POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm thrust right at the lens, filling a big part of the frame, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p3-woman-20s__navigator__ac__l1__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p3-woman-20s__navigator.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a long NAVY BLUE coat embroidered with SILVER constellations, silver buttons, a silver astrolabe on the belt (main colours: navy and silver), the RIGHT hand holding a rolled star chart. POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one hand splayed across the face with fingers spread between the eyes, the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p3-woman-20s__navigator__ac__l2__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p3-woman-20s__navigator.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a long NAVY BLUE coat embroidered with SILVER constellations, silver buttons, a silver astrolabe on the belt (main colours: navy and silver), the RIGHT hand holding a rolled star chart. POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, the cape and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p3-woman-20s__navigator__ac__l3__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p3-woman-20s__navigator.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a long NAVY BLUE coat embroidered with SILVER constellations, silver buttons, a silver astrolabe on the belt (main colours: navy and silver), the RIGHT hand holding a rolled star chart. POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm thrust right at the lens, filling a big part of the frame, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p4-man-20s__battlemage__ac__l1__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p4-man-20s__battlemage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing dark layered BLACK and OXBLOOD leather armour with bracers and a long tattered oxblood-red cape (main colours: black and dark oxblood red), the RIGHT fist crackling with small ELECTRIC BLUE lightning. POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one hand splayed across the face with fingers spread between the eyes, the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p4-man-20s__battlemage__ac__l2__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p4-man-20s__battlemage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing dark layered BLACK and OXBLOOD leather armour with bracers and a long tattered oxblood-red cape (main colours: black and dark oxblood red), the RIGHT fist crackling with small ELECTRIC BLUE lightning. POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, the cape and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p4-man-20s__battlemage__ac__l3__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p4-man-20s__battlemage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing dark layered BLACK and OXBLOOD leather armour with bracers and a long tattered oxblood-red cape (main colours: black and dark oxblood red), the RIGHT fist crackling with small ELECTRIC BLUE lightning. POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm thrust right at the lens, filling a big part of the frame, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p5-woman-40s__alchemist__ac__l1__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p5-woman-40s__alchemist.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a long DEEP FOREST-GREEN coat over a brown leather waistcoat and a cream shirt, brown leather straps with small brass vials on the belt (main colours: deep green and brown leather), the RIGHT hand holding a glowing potion flask. POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one hand splayed across the face with fingers spread between the eyes, the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p5-woman-40s__alchemist__ac__l2__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p5-woman-40s__alchemist.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a long DEEP FOREST-GREEN coat over a brown leather waistcoat and a cream shirt, brown leather straps with small brass vials on the belt (main colours: deep green and brown leather), the RIGHT hand holding a glowing potion flask. POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, the cape and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p5-woman-40s__alchemist__ac__l3__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p5-woman-40s__alchemist.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a long DEEP FOREST-GREEN coat over a brown leather waistcoat and a cream shirt, brown leather straps with small brass vials on the belt (main colours: deep green and brown leather), the RIGHT hand holding a glowing potion flask. POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm thrust right at the lens, filling a big part of the frame, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p6-man-50s__archmage__ac__l1__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p6-man-50s__archmage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing an ornate CRIMSON wizard robe with gold embroidery and a high collar (main colour: deep crimson, accents gold), the RIGHT hand holding a tall twisted wooden staff topped with a glowing amber crystal. POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one hand splayed across the face with fingers spread between the eyes, the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p6-man-50s__archmage__ac__l2__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p6-man-50s__archmage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing an ornate CRIMSON wizard robe with gold embroidery and a high collar (main colour: deep crimson, accents gold), the RIGHT hand holding a tall twisted wooden staff topped with a glowing amber crystal. POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, the cape and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p6-man-50s__archmage__ac__l3__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p6-man-50s__archmage.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing an ornate CRIMSON wizard robe with gold embroidery and a high collar (main colour: deep crimson, accents gold), the RIGHT hand holding a tall twisted wooden staff topped with a glowing amber crystal. POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm thrust right at the lens, filling a big part of the frame, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p7-woman-70s__monk__ac__l1__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p7-woman-70s__monk.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a simple EARTHY BROWN monk robe with the hood resting down on the shoulders so the hair shows (main colour: warm earth brown, undyed wool), a rope belt, wooden prayer beads hanging from the right hand. POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one hand splayed across the face with fingers spread between the eyes, the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p7-woman-70s__monk__ac__l2__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p7-woman-70s__monk.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a simple EARTHY BROWN monk robe with the hood resting down on the shoulders so the hair shows (main colour: warm earth brown, undyed wool), a rope belt, wooden prayer beads hanging from the right hand. POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, the cape and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p7-woman-70s__monk__ac__l3__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p7-woman-70s__monk.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a simple EARTHY BROWN monk robe with the hood resting down on the shoulders so the hair shows (main colour: warm earth brown, undyed wool), a rope belt, wooden prayer beads hanging from the right hand. POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm thrust right at the lens, filling a big part of the frame, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p8-nb-20s__bard__ac__l1__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p8-nb-20s__bard.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a VIOLET performer's jacket with a short violet half-cape and light silver trim (main colour: rich violet), a glowing crystal lute slung across the back on a strap (NOT being played), the right hand resting on the strap at the chest. POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one hand splayed across the face with fingers spread between the eyes, the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p8-nb-20s__bard__ac__l2__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p8-nb-20s__bard.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a VIOLET performer's jacket with a short violet half-cape and light silver trim (main colour: rich violet), a glowing crystal lute slung across the back on a strap (NOT being played), the right hand resting on the strap at the chest. POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, the cape and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  },
+  {
+   "id": "p8-nb-20s__bard__ac__l3__sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/palm/stand/p8-nb-20s__bard.jpg"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). The character is wearing a VIOLET performer's jacket with a short violet half-cape and light silver trim (main colour: rich violet), a glowing crystal lute slung across the back on a strap (NOT being played), the right hand resting on the strap at the chest. POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm thrust right at the lens, filling a big part of the frame, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. ",
+   "always": false
+  }
+ ]
+}
