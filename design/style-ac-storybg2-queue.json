@@ -1,0 +1,322 @@
+{
+  "note": "依頼主 2026-12-12：2周目（天王星・冥王星・海王星・地球の光の間）の背景と話す人ごとのアングル、バティの部屋（月の神殿）の絵を水晶の神殿Bに。人は入れない。",
+  "dir": "../../../design/style-ac/bg",
+  "png": false,
+  "always": "No text, no labels, no letters, no numbers, no logos.",
+  "quality": "medium",
+  "maxYen": 500,
+  "expectYen": 9,
+  "redo": [],
+  "ledger": "design/style-ac/costs.md",
+  "items": [
+    {
+      "id": "uranusfield-base",
+      "refs": [
+        "apps/web/public/onboarding/s/uranus-field.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Uranus' sky meadow: a floating green island in a turquoise sky above soft clouds, round white seed-pods like little houses dotting the grass, a cosy shop house on the island's edge, the pale ringed planet Uranus huge in the sky, balloons drifting. Low camera looking UP (見上げる), grand scale, strong depth. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "uranusfield-croco",
+      "refs": [
+        "design/style-ac/bg/uranusfield-base.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows this place's architecture, materials, colours and light ONLY. Do NOT copy its composition or viewpoint: the camera now stands somewhere else in the same place and faces a different direction, so the picture must look clearly different from the reference at first glance, while still being the same location. Set map: a floating grass island in a turquoise sky; round white seed-pod houses on the grass; a cosy shop house at the island's edge; the ringed planet Uranus in the sky; drifting balloons; cloud sea below. CAMERA: camera on the grass among the seed-pod houses; camera height: low, upward. IN FRAME, behind the speaker: the cosy shop house and its warm windows, balloons above. NOT IN FRAME: the ringed planet. This is the background behind an elegant crocodile queen shopkeeper (クロコパトラ) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "uranusshop-base",
+      "refs": [
+        "apps/web/public/onboarding/s/uranus-shop.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: inside a cosy magical goods shop on Uranus: wooden shelves full of mugs, plushies, badges and little treasures, a big round window showing pink clouds, warm lamplight, a counter. Low camera looking UP (見上げる), grand scale, strong depth. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "uranusshop-croco",
+      "refs": [
+        "design/style-ac/bg/uranusshop-base.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows this place's architecture, materials, colours and light ONLY. Do NOT copy its composition or viewpoint: the camera now stands somewhere else in the same place and faces a different direction, so the picture must look clearly different from the reference at first glance, while still being the same location. Set map of the shop: one wall = the big round window with pink clouds; the back = tall shelves full of goods; the front = the wooden counter with a little brass bell and wrapping paper; the ceiling = hanging lamps and ribbons. CAMERA: camera in front of the counter facing the back wall; camera height: eye level. IN FRAME, behind the speaker: the counter and the tall shelves of goods behind it, warm lamps. NOT IN FRAME: the round window. This is the background behind an elegant crocodile queen shopkeeper (クロコパトラ) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "uranusshop-kimorin",
+      "refs": [
+        "design/style-ac/bg/uranusshop-base.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows this place's architecture, materials, colours and light ONLY. Do NOT copy its composition or viewpoint: the camera now stands somewhere else in the same place and faces a different direction, so the picture must look clearly different from the reference at first glance, while still being the same location. Set map of the shop: one wall = the big round window with pink clouds; the back = tall shelves full of goods; the front = the wooden counter with a little brass bell and wrapping paper; the ceiling = hanging lamps and ribbons. CAMERA: reverse shot facing the big round window; camera height: low, upward. IN FRAME, behind the speaker: the round window with pink clouds and a sky town, a window seat with cushions. NOT IN FRAME: the counter. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "uranusshop-bati",
+      "refs": [
+        "design/style-ac/bg/uranusshop-base.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows this place's architecture, materials, colours and light ONLY. Do NOT copy its composition or viewpoint: the camera now stands somewhere else in the same place and faces a different direction, so the picture must look clearly different from the reference at first glance, while still being the same location. Set map of the shop: one wall = the big round window with pink clouds; the back = tall shelves full of goods; the front = the wooden counter with a little brass bell and wrapping paper; the ceiling = hanging lamps and ribbons. CAMERA: camera low on the counter top; camera height: counter level, upward. IN FRAME, behind the speaker: goods close in the foreground, the hanging lamps above, soft bokeh. NOT IN FRAME: the window. This is the background behind a small round companion creature (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "uranuspress-base",
+      "refs": [
+        "apps/web/public/onboarding/s/uranus-press.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: an old iron printing press standing on a small floating stone island in a turquoise sky, the pale ringed planet Uranus behind, round seed-pods floating, magical and quiet. Low camera looking UP (見上げる), grand scale, strong depth. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "plutoplain-base",
+      "refs": [
+        "apps/web/public/onboarding/s/pluto-plain.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Pluto's vast frozen plain at night: a small lit stone library house alone on the snow, deep starry sky with the Milky Way, ice ridges, a faint aurora, lonely and magical. Low camera looking UP (見上げる), grand scale, strong depth. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "plutoplain-brother",
+      "refs": [
+        "design/style-ac/bg/plutoplain-base.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows this place's architecture, materials, colours and light ONLY. Do NOT copy its composition or viewpoint: the camera now stands somewhere else in the same place and faces a different direction, so the picture must look clearly different from the reference at first glance, while still being the same location. Set map: a vast frozen plain; a small lit stone library house; ice ridges and frozen pillars on one side; the open starry sky with the Milky Way above; far snowy horizon. CAMERA: camera beside the ice ridges and frozen pillars; camera height: very low, upward. IN FRAME, behind the speaker: jagged glowing ice ridges towering, the Milky Way above. NOT IN FRAME: the house. This is the background behind a big muscular takoyaki creature (たこ焼きブラザー) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "plutoplain-kimorin",
+      "refs": [
+        "design/style-ac/bg/plutoplain-base.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows this place's architecture, materials, colours and light ONLY. Do NOT copy its composition or viewpoint: the camera now stands somewhere else in the same place and faces a different direction, so the picture must look clearly different from the reference at first glance, while still being the same location. Set map: a vast frozen plain; a small lit stone library house; ice ridges and frozen pillars on one side; the open starry sky with the Milky Way above; far snowy horizon. CAMERA: camera close to the little house's door; camera height: eye level, upward. IN FRAME, behind the speaker: the warm lit door and windows of the stone library house, snow on the roof. NOT IN FRAME: the ice ridges. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "plutoplain-bati",
+      "refs": [
+        "design/style-ac/bg/plutoplain-base.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows this place's architecture, materials, colours and light ONLY. Do NOT copy its composition or viewpoint: the camera now stands somewhere else in the same place and faces a different direction, so the picture must look clearly different from the reference at first glance, while still being the same location. Set map: a vast frozen plain; a small lit stone library house; ice ridges and frozen pillars on one side; the open starry sky with the Milky Way above; far snowy horizon. CAMERA: camera on the snow, looking up at the sky; camera height: ground level, upward. IN FRAME, behind the speaker: the vast starry sky and faint aurora over the snowy horizon. NOT IN FRAME: the house. This is the background behind a small round companion creature (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "neptunetown-base",
+      "refs": [
+        "apps/web/public/onboarding/s/neptune-town.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: Neptune's floating island town in a violet storm sky: little cottages along a winding path with a stone bridge over a pond, lightning in the clouds, the blue planet curving below, glowing windows. Low camera looking UP (見上げる), grand scale, strong depth. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "neptunetown-kimorin",
+      "refs": [
+        "design/style-ac/bg/neptunetown-base.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows this place's architecture, materials, colours and light ONLY. Do NOT copy its composition or viewpoint: the camera now stands somewhere else in the same place and faces a different direction, so the picture must look clearly different from the reference at first glance, while still being the same location. Set map: a floating island town; cottages along a winding path; a stone bridge over a pond; an arched gate at the island's edge; lightning in the violet storm clouds above. CAMERA: camera on the path in front of the cottages; camera height: eye level, upward. IN FRAME, behind the speaker: cottages with glowing windows and the winding path, lightning above. NOT IN FRAME: the gate. This is the background behind a fox-like mage (KIMORIN) (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "neptunetown-bati",
+      "refs": [
+        "design/style-ac/bg/neptunetown-base.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows this place's architecture, materials, colours and light ONLY. Do NOT copy its composition or viewpoint: the camera now stands somewhere else in the same place and faces a different direction, so the picture must look clearly different from the reference at first glance, while still being the same location. Set map: a floating island town; cottages along a winding path; a stone bridge over a pond; an arched gate at the island's edge; lightning in the violet storm clouds above. CAMERA: camera on the stone bridge facing the arched gate; camera height: low, upward. IN FRAME, behind the speaker: the arched gate at the island's edge and the storm sky beyond. NOT IN FRAME: the cottages. This is the background behind a small round companion creature (the figure is added later — leave that spot empty but beautifully lit). Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "earthbeam-base",
+      "refs": [
+        "apps/web/public/onboarding/s/earth-hall.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: the Earth HQ's long black-and-gold hall: a single vertical beam of white-gold light falling through the hall, golden armillary spheres on pedestals along both sides, a polished floor of sigils. Low camera looking UP (見上げる), grand scale, strong depth. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text, no letters, no logos."
+    },
+    {
+      "id": "talk-temple-bati",
+      "refs": [
+        "design/style-ac/bg2ref/temple-bati-23.jpg",
+        "design/style-ac/temple2/stage/crystal-b.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture is the exact composition to keep: same camera, same layout and the same positions of every element (the floor, steps and any bowl stay exactly where they are). Repaint it as the Moon's CRYSTAL temple: the white marble architecture becomes tall transparent star-filled crystal columns and gothic crystal arches with quartz clusters, the floor a dark mirror with glowing silver grid lines. the wide shallow water bowl stays exactly in the same place and size (pale stone, water reflecting stars). The SECOND reference shows the crystal temple look. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos. COLOUR: the approved Moon crystal temple palette — cool violet, silver and moon-white light, deep blue-violet night, star-filled transparent crystal; NO warm gold or yellow light anywhere."
+    },
+    {
+      "id": "talk-temple-hall",
+      "refs": [
+        "design/style-ac/bg2ref/temple-hall-23.jpg",
+        "design/style-ac/temple2/stage/crystal-b.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture is the exact composition to keep: same camera, same layout and the same positions of every element (the floor, steps and any bowl stay exactly where they are). Repaint it as the Moon's CRYSTAL temple: the white marble architecture becomes tall transparent star-filled crystal columns and gothic crystal arches with quartz clusters, the floor a dark mirror with glowing silver grid lines. the short steps and the great circular hall below stay where they are; the blue Earth in the sky stays. The SECOND reference shows the crystal temple look. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos. COLOUR: the approved Moon crystal temple palette — cool violet, silver and moon-white light, deep blue-violet night, star-filled transparent crystal; NO warm gold or yellow light anywhere."
+    },
+    {
+      "id": "talk-temple-outside",
+      "refs": [
+        "design/style-ac/bg2ref/temple-outside-23.jpg",
+        "design/style-ac/temple2/stage/crystal-b.jpg",
+        "design/style-ac/refs/style-ref-1.jpg",
+        "design/style-ac/refs/style-ref-2.jpg"
+      ],
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "prompt": "The FIRST reference picture is the exact composition to keep: same camera, same layout and the same positions of every element (the floor, steps and any bowl stay exactly where they are). Repaint it as the Moon's CRYSTAL temple: the white marble architecture becomes tall transparent star-filled crystal columns and gothic crystal arches with quartz clusters, the floor a dark mirror with glowing silver grid lines. the lunar plain stays below; the temple on the horizon becomes a crystal temple with violet-silver spires. The SECOND reference shows the crystal temple look. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos. COLOUR: the approved Moon crystal temple palette — cool violet, silver and moon-white light, deep blue-violet night, star-filled transparent crystal; NO warm gold or yellow light anywhere."
+    }
+  ]
+}
