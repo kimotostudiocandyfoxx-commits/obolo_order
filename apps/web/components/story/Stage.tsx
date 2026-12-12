@@ -87,10 +87,11 @@ const CHAR: Record<string, CharSpec> = {
     height: 62,
     face: 0.12,
     tint: '#c99a4a',
-    eye: [0.5, 0.103],
+    // client 2026-12-11 (AC repaint, scripts/cast/build-ac.py): the gold eye sits higher and a touch right of centre
+    eye: [0.515, 0.077],
     faces: MONBAN_FACES,
     poise: 'still',
-    halo: { file: 'monban-halo', x: 0.5, y: 0.057, size: 0.38 },
+    halo: { file: 'monban-halo', x: 0.515, y: 0.068, size: 0.38 },
     close: { file: 'monban-close', height: 74, face: 0.29, fade: 0.8, halo: { x: 0.503, y: 0.138, size: 0.96 } },
   },
   // M-R382 (client 2026-12-01): in the cinema close-up he came out far too big and cut off at the left — pushed in less
@@ -109,7 +110,8 @@ const CHAR: Record<string, CharSpec> = {
   'kimorin-3': { bottom: 10, height: 58, face: 0.22, tint: '#8a3a2e' },
   'kimorin-8': { bottom: 10, height: 58, face: 0.22, tint: '#8a3a2e' },
   'kimorin-dragon': { bottom: 14, height: 70, face: 0.2, tint: '#7a2a20' },
-  // the client's own picture (design/refs/2026-11-27-story/05): a pitch-black orb in a thin white corona
+  // the client's own picture (design/refs/2026-11-27-story/05): a pitch-black orb — since the AC repaint (client 2026-12-11,
+  // design/style-ac/charref/obolon) in a blazing gold corona
   obolon: { bottom: 38, height: 28, face: 0.5, tint: '#cfd3e6', bustMax: 1.35, poise: 'divine' },
   // at the launch pit, lower and smaller: clear of MONBAN's halo in the still behind (QA 7, R3)
   'obolon-pit': { bottom: 22, height: 21, face: 0.5, tint: '#cfd3e6', bustMax: 1.8, poise: 'divine' },
