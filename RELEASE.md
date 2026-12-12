@@ -91,3 +91,4 @@
 - R87 2026-12-12T07:49Z fb49e8c9 — Chat styles in production (per-sender アニメ/神々しい/バトル漫画, bought, poses on purchase), AC restyle pass (homes, objects, story plates, cast), shows/rides/sky repainted for 7 planets, AC persona pipeline (off)
 - R88 2026-12-12T08:41Z 904ad441 — Home overlay fix (no old stage under opened views on any planet), silver-white Moon temple and Mercury stages
 - R89 2026-12-12T10:42Z 511538a1 — Mars film mode behind the tester switch (high-quality loop videos for the UFO chase, three heights), readiness test fix, persona v4 design sheets
+- R90 2026-12-12T23:28Z dc4eb9fc — Mars film mode polish: overlays lit per height, one hero holographic sign, quiet line-icon controls (tester switch, off for everyone else)
