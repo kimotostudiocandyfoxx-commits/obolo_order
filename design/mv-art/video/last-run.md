@@ -1,6 +1,16 @@
-# MV video — 2026-12-11T10:48:27.151Z
+# MV video — 2026-12-12T01:11:59.934Z
 
-2 clips / about $3.07
+12 clips / about $12.27
 
-- ✅ sd25-p1-05-13b-eyes-k
-- ✅ sd25-p1-05-r11-souta-smile
+- ✅ v1-intro-a
+- ✅ v1-intro-b
+- ✅ v1-intro-c
+- ✅ v1-p1-00-crossing
+- ✅ v1-p1-00-living
+- ✅ v1-p1-00-river
+- ✅ v1-p1-00-smoke
+- ✅ v1-p1-00-train
+- ✅ v1-p1-01-wake
+- ✅ v1-s0-07-sleep
+- ✅ v1-s0-08-phone
+- ✅ v1-s0-09-eyes

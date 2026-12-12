@@ -2329,18 +2329,5 @@
    "resolution": "1080p"
   }
  ],
- "redo": [
-  "v1-s0-08-phone",
-  "v1-intro-a",
-  "v1-intro-b",
-  "v1-intro-c",
-  "v1-p1-00-living",
-  "v1-p1-00-train",
-  "v1-p1-00-crossing",
-  "v1-p1-00-smoke",
-  "v1-p1-00-river",
-  "v1-s0-07-sleep",
-  "v1-s0-09-eyes",
-  "v1-p1-01-wake"
- ]
+ "redo": []
 }
