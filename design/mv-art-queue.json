@@ -77333,24 +77333,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. Characters: HOST C (his sheet): neat black hair, navy suit, yellow tie, white pocket square, a handheld microphone and small white cue cards (blank). JUDGE A (his sheet): a stern older man with swept-back white hair, tinted brown sunglasses, black suit over a black shirt, gold watch. JUDGE B (his sheet): black cap worn backwards, round black glasses, short beard, black jacket over a white T-shirt. The shot: HOST C at the end of the judges' desk, seen three-quarter from the front-left, microphone raised, friendly; along the desk behind him JUDGE A and JUDGE B sit in soft focus under their lamps. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
-      "id": "mikiemv/ac/raw/p2-x-11-04-call",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/loc-audition-hall.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-c.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-a.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. Characters: HOST C (his sheet): neat black hair, navy suit, yellow tie, white pocket square, a handheld microphone and small white cue cards (blank). JUDGE A (his sheet): a stern older man with swept-back white hair, tinted brown sunglasses, black suit over a black shirt, gold watch. The shot: Over the shoulder of HOST C from behind (his navy suit and the microphone in his raised hand in the foreground): he calls toward the big studio door at the far side of the dark stage; JUDGE A in soft focus at the edge. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
       "id": "mikiemv/ac/raw/p2-x-12-01-walk",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -77976,11 +77958,32 @@
         "design/mv-art/out/mikiemv/look/cs-judge-a.jpg"
       ],
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the white-haired judge in the MIDDLE of the desk in the background wears tinted brown sunglasses, like the second reference. Everything else stays exactly the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-x-11-04-call",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-audition-hall.jpg",
+        "design/mv-art/out/mikiemv/look/cs-judge-c.jpg",
+        "design/mv-art/out/mikiemv/look/cs-judge-a.jpg",
+        "design/mv-art/out/mikiemv/look/cs-judge-b.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/p2-x-11-05-door.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. The ONLY people at the judges' desk are the three judges: JUDGE B (backwards black cap), JUDGE A (white hair) and HOST C (short neat black hair, navy suit); nobody with long hair sits there. Characters: HOST C (his sheet): neat black hair, navy suit, yellow tie, white pocket square, a handheld microphone and small white cue cards (blank). JUDGE A (his sheet): a stern older man with swept-back white hair, tinted brown sunglasses, black suit over a black shirt, gold watch. JUDGE B (his sheet): black cap worn backwards, round black glasses, short beard, black jacket over a white T-shirt. The shot: Seen from behind and slightly to the left of the ONE judges' desk, low: HOST C sits at the LEFT end of the desk, seen from behind over his shoulder in the foreground left, half-turned, raising his microphone toward the stage and calling out; JUDGE A (white hair, from behind) sits next to him in the middle and JUDGE B (black cap worn backwards, brim toward the camera) at the right end; all three sit at this single desk facing the stage. Beyond the desk the empty glossy round stage in its spotlight, and at the BACK RIGHT of the stage, set into the LED wall, a tall closed stage door with a thin line of white light at its edge (the same door and position as in the reference showing the door opening). No other desk, nobody on the stage. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/p2-x-11-04-call"
+  ],
   "only": [
-    "mikiemv/ac/raw/p2-x-10-05-judgeb",
-    "mikiemv/ac/raw/p2-x-10-02-sing"
+    "mikiemv/ac/raw/p2-x-11-04-call"
   ]
 }
