@@ -166,6 +166,12 @@ OPSHOTS = [(0.0, 'op9-g01-car-aerial'), (2.40, 'op9-g01-car'), (4.43, 'op7-f1-fa
            (18.93, 'op6-g11-necklace-crop'), (21.36, 'op7-k-car'), (23.00, 'op7-k-phone'), (24.00, 'op6-k5-change'), (25.30, 'op8-k6-run'),
            (26.63, 'op6-c4-bust'), (28.10, 'op9-c4-wide'), (29.50, 'op9-c-gym'), (31.30, 'op9-c-field'), (33.10, 'op3-c4b-feet'),
            (34.73, 'op9-c5-park-kids'), (35.90, HERO[35.90]), (36.90, 'op9-c6-gym-wide-b'), (38.28, HERO[38.28]), (40.10, 'op9-c10-pose-b'), (43.20, 'op7-c8-solo')]
+# M-R522 Hollywood OP pass: one re-shot still per OPSHOTS slot (gen_r525). Used when OPHW=1 (default once approved).
+OPHW = ['op-hw-01-estate', 'op-hw-02-gate', 'op-hw-03-silhouette', 'op-hw-04-tracking', 'op-hw-05-hero-walk', 'op-hw-06-waist', 'op-hw-07-hokkaido',
+        'op-hw-08-neon-crane', 'op-hw-09-neon-low', 'op-hw-10-pond', 'op-hw-11-profile', 'op-hw-12-necklace', 'op-hw-13-drive', 'op-hw-14-phone',
+        'op-hw-15-leap', 'op-hw-16-run', 'op-hw-17-lead', 'op-hw-18-charge', 'op-hw-19-gym-top', 'op-hw-20-field', 'op-hw-21-impact', 'op-hw-22-park',
+        'op-hw-23-gym-hero', 'op-hw-24-line', 'op-hw-25-drill', 'op-hw-26-pose', 'op-hw-27-gate']
+if os.environ.get('OPHW', '0') == '1': OPSHOTS = [(st, hw[3:]) for (st, _), hw in zip(OPSHOTS, OPHW)]
 def opimg(nm):
     try: return find('op-' + nm, 'op')
     except FileNotFoundError: return find(nm, 'op')
