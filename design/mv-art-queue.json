@@ -79128,9 +79128,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: remove ALL writing: the small framed sign above the chalkboard becomes a blank pale panel in its frame, and any papers on the walls are blank. The teacher, students, room and light stay exactly as they are. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/hw-s1-d12-teacher-k"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/hw-s1-d12-teacher-k"
   ]
