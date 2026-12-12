@@ -1,0 +1,172 @@
+{
+  "note": "依頼主 2026-12-12：土星の玉（版6：本人の色を玉いっぱいに・白いふちなし）の確かめ2回目と、物語キャラ4人の作り直し（Qwen）",
+  "dir": "../../../design/style-ac/minis2",
+  "png": true,
+  "quality": "medium",
+  "maxYen": 40,
+  "expectYen": 2.3,
+  "redo": [],
+  "ledger": "design/style-ac/costs.md",
+  "items": [
+    {
+      "id": "val2/ball-p1",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        512,
+        512
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+        "apps/api/assets/kororin-k1-master.png"
+      ],
+      "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (ivory white and gold, taken from her white-and-gold priestess robe and gold staff), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: long dark brown hair with a thin gold circlet; no glasses on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). COLOUR RULE: the swirling galaxy inside the glass is painted densely and MAINLY in these colours: ivory white and gold, taken from her white-and-gold priestess robe and gold staff — they fill most of the orb and are instantly visible; do NOT use the pale blue / lavender of the SECOND reference picture (copy only its glass, face and painting style, never its colours). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "val2/ball-p5",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        512,
+        512
+      ],
+      "refs": [
+        "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+        "apps/api/assets/kororin-k1-master.png"
+      ],
+      "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (forest green and warm brown leather, taken from her green alchemist coat and brown belts), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: long curly dark hair; no glasses on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). COLOUR RULE: the swirling galaxy inside the glass is painted densely and MAINLY in these colours: forest green and warm brown leather, taken from her green alchemist coat and brown belts — they fill most of the orb and are instantly visible; do NOT use the pale blue / lavender of the SECOND reference picture (copy only its glass, face and painting style, never its colours). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "cast2/ball-brother-c",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        512,
+        512
+      ],
+      "refs": [
+        "design/style-ac/satmer/castref/brother.jpg",
+        "apps/api/assets/kororin-k1-master.png"
+      ],
+      "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (steel blue-grey and warm bronze, from his scaly brute body and bronze chains), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: a small round golden-brown takoyaki ball with thin whiskers sitting on top of the orb like a head; no glasses on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). COLOUR RULE: the swirling galaxy inside the glass is painted densely and MAINLY in these colours: steel blue-grey and warm bronze, from his scaly brute body and bronze chains — they fill most of the orb and are instantly visible; do NOT use the pale blue / lavender of the SECOND reference picture (copy only its glass, face and painting style, never its colours). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "cast2/ball-brother-d",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        512,
+        512
+      ],
+      "refs": [
+        "design/style-ac/satmer/castref/brother.jpg",
+        "apps/api/assets/kororin-k1-master.png"
+      ],
+      "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (steel blue-grey and warm bronze, from his scaly brute body and bronze chains), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: a small round golden-brown takoyaki ball with thin whiskers sitting on top of the orb like a head; no glasses on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). COLOUR RULE: the swirling galaxy inside the glass is painted densely and MAINLY in these colours: steel blue-grey and warm bronze, from his scaly brute body and bronze chains — they fill most of the orb and are instantly visible; do NOT use the pale blue / lavender of the SECOND reference picture (copy only its glass, face and painting style, never its colours). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "cast2/ball-hipokin-c",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        512,
+        512
+      ],
+      "refs": [
+        "design/style-ac/satmer/castref/hipokin.jpg",
+        "apps/api/assets/kororin-k1-master.png"
+      ],
+      "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (charcoal grey with gold pinstripes and a little burgundy, from his three-piece suit and tie), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: two small round dark grey hippo ears and a tiny gold tie pin; no glasses on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). COLOUR RULE: the swirling galaxy inside the glass is painted densely and MAINLY in these colours: charcoal grey with gold pinstripes and a little burgundy, from his three-piece suit and tie — they fill most of the orb and are instantly visible; do NOT use the pale blue / lavender of the SECOND reference picture (copy only its glass, face and painting style, never its colours). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "cast2/ball-hipokin-d",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        512,
+        512
+      ],
+      "refs": [
+        "design/style-ac/satmer/castref/hipokin.jpg",
+        "apps/api/assets/kororin-k1-master.png"
+      ],
+      "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (charcoal grey with gold pinstripes and a little burgundy, from his three-piece suit and tie), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: two small round dark grey hippo ears and a tiny gold tie pin; no glasses on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). COLOUR RULE: the swirling galaxy inside the glass is painted densely and MAINLY in these colours: charcoal grey with gold pinstripes and a little burgundy, from his three-piece suit and tie — they fill most of the orb and are instantly visible; do NOT use the pale blue / lavender of the SECOND reference picture (copy only its glass, face and painting style, never its colours). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "cast2/ball-ika-c",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        512,
+        512
+      ],
+      "refs": [
+        "design/style-ac/satmer/castref/ika.jpg",
+        "apps/api/assets/kororin-k1-master.png"
+      ],
+      "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (pearl white and silver grey with a soft pink blush, from its white squid body), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: a big pointed white squid fin cap on top and two short white squid tentacles at the bottom; no glasses on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). COLOUR RULE: the swirling galaxy inside the glass is painted densely and MAINLY in these colours: pearl white and silver grey with a soft pink blush, from its white squid body — they fill most of the orb and are instantly visible; do NOT use the pale blue / lavender of the SECOND reference picture (copy only its glass, face and painting style, never its colours). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "cast2/ball-ika-d",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        512,
+        512
+      ],
+      "refs": [
+        "design/style-ac/satmer/castref/ika.jpg",
+        "apps/api/assets/kororin-k1-master.png"
+      ],
+      "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (pearl white and silver grey with a soft pink blush, from its white squid body), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: a big pointed white squid fin cap on top and two short white squid tentacles at the bottom; no glasses on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). COLOUR RULE: the swirling galaxy inside the glass is painted densely and MAINLY in these colours: pearl white and silver grey with a soft pink blush, from its white squid body — they fill most of the orb and are instantly visible; do NOT use the pale blue / lavender of the SECOND reference picture (copy only its glass, face and painting style, never its colours). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "cast2/ball-user-c",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        512,
+        512
+      ],
+      "refs": [
+        "apps/web/public/planets/sample/chibi-user.webp",
+        "apps/api/assets/kororin-k1-master.png"
+      ],
+      "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (deep black and crisp white with a little silver, from a black jacket and a white shirt), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: a tuft of short black hair on top; big black round glasses on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). COLOUR RULE: the swirling galaxy inside the glass is painted densely and MAINLY in these colours: deep black and crisp white with a little silver, from a black jacket and a white shirt — they fill most of the orb and are instantly visible; do NOT use the pale blue / lavender of the SECOND reference picture (copy only its glass, face and painting style, never its colours). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    },
+    {
+      "id": "cast2/ball-user-d",
+      "model": "alibaba:qwen-image@2.1-turbo",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        512,
+        512
+      ],
+      "refs": [
+        "apps/web/public/planets/sample/chibi-user.webp",
+        "apps/api/assets/kororin-k1-master.png"
+      ],
+      "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (deep black and crisp white with a little silver, from a black jacket and a white shirt), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: a tuft of short black hair on top; big black round glasses on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). COLOUR RULE: the swirling galaxy inside the glass is painted densely and MAINLY in these colours: deep black and crisp white with a little silver, from a black jacket and a white shirt — they fill most of the orb and are instantly visible; do NOT use the pale blue / lavender of the SECOND reference picture (copy only its glass, face and painting style, never its colours). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character or its vehicle is green), no shadow, no ground. No text.",
+      "cut": true
+    }
+  ]
+}
