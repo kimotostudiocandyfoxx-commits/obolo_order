@@ -1,0 +1,55 @@
+# UI art — 2026-12-12T02:19:50.755Z
+
+openai:gpt-image@2.5-sunburst / 51枚 / 約250円
+
+- ✅ bw-kimorin (20.3s, 約8.3円)
+- ✅ d2-gate-kimorin-face (20.3s, 約8.3円)
+- ✅ d2-gate-kimorin-face-goggles-up (23.0s, 約8.3円)
+- ✅ d2-gate-near-ots (22.5s, 約8.3円)
+- ✅ d2-hall-noorb-kb (19.1s, 約8.3円)
+- ✅ d2-hall-run-goggles-up (24.7s, 約11.5円)
+- ✅ d2-hall-sky-monban (22.4s, 約11.5円)
+- ✅ d2-invite-hand (23.4s, 約10.2円)
+- ✅ gh-gem-kimorin-c (21.4s, 約8.3円)
+- ✅ gh-gem-monban (18.3s, 約8.3円)
+- ✅ gh-hall-low-b (17.5s, 約6.4円)
+- ✅ gh-ots-base-kb (20.1s, 約8.3円)
+- ✅ gh-reverse (18.5s, 約6.4円)
+- ✅ moonwall-kimorin (28.6s, 約5.2円)
+- ✅ moonwall-monban (17.2s, 約5.2円)
+- ✅ pp-hand (22.0s, 約8.3円)
+- ✅ pp-head (19.2s, 約8.3円)
+- ✅ pp-show-coat (22.2s, 約8.3円)
+- ✅ rv-kimorin (20.7s, 約8.3円)
+- ✅ sun-gold6-eclipse-two-2 (29.5s, 約10.0円)
+- ✅ sun-gold6-tree-two-1 (27.9s, 約10.0円)
+- ✅ sun-gold6-tree-two-2 (30.1s, 約10.0円)
+- ✅ sunsphere-base (16.4s, 約5.2円)
+- ✅ tk-kimorin (19.4s, 約8.3円)
+- ✅ tk-kimorin-cough (20.6s, 約8.3円)
+- ✅ tk-kimorin-shock (21.0s, 約8.3円)
+- ✅ tk-kimorin-sky2 (20.1s, 約8.3円)
+- ✅ tk-kimorin-sly (19.2s, 約8.3円)
+- ✅ tk-kimorin-surprised2 (20.1s, 約8.3円)
+- ✅ tk-kimorin-wary (19.7s, 約8.3円)
+- ❌ cutin-kimorin-thunder-b-2: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ d2-kimorin-after-nowing: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ d2-moon-bed-nowing: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ egg-bowl-crack-moon: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ egg-bowl-crack-sun: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ egg-bowl-float: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ egg-bowl-gem-moon: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ egg-bowl-gem-sun: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ egg-bowl-rise: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ egg-bowl-stir: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ hatch-pinpon-earth: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ hatch-pinpon-sun: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ kimorin-collapse-1: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ kimorin-cough-calm-1: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ kimorin-detective-2: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ kimorin-feet-stop-2: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ kimorin-holds-pinpon: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ kimorin-walkaway-noglobe-2: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ moon-wall-monban: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ pp-hand-robe: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
+- ❌ pp-head-robe: Error: 400 [{"code":"concurrentRequestLimitExceeded","message":"Insufficient available balance. 30.4 credits are currently reserved for requests in progress, and this request needs 0.2 credits. Please wait for those requests to complete before submitting another request.","taskType":"imageInference"
