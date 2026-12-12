@@ -213,6 +213,7 @@ def still_clip(im, ov, n, out, shake=False, zoomin=None, fadein=False, fadeout=F
     if fadeout: vf += f",fade=t=out:st={max(0, n / FPS - 1.0)}:d=1.0"
     ff(ins + ['-filter_complex', vf + ',format=yuv420p', '-frames:v', str(n), '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', out])
 VIDD = '/home/user/obolo_order/design/mv-art/video/'; VPOS = {}
+VSTART = {'s0-09-eyes': 2.2}  # where the action starts inside a clip (production video, M-R517)
 def vid_of(img):
     if not isinstance(img, str): return None
     v = VIDD + os.environ.get('VIDPREFIX', 'sd25') + '-' + img + '.mp4'; return v if os.path.exists(v) else None
@@ -227,7 +228,7 @@ def video_clip(v, n, out, start=0.0, fadein=False):
 def beat_clips(s, part, f0, f1, first):
     bt = s['bt']
     vid = vid_of(bt['img']) if not bt.get('seq') else None
-    vstart = VPOS.get(bt['img'], 0.0) if (vid and VPOS.get('_last') == bt['img']) else 0.0
+    vstart = VPOS.get(bt['img'], 0.0) if (vid and VPOS.get('_last') == bt['img']) else VSTART.get(bt['img'], 0.0)
     def src(nm):
         if isinstance(nm, tuple): nm = nm[1]
         if isinstance(nm, str) and nm.startswith('PAN:'): nm = nm[4:]
