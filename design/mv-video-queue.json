@@ -2472,32 +2472,6 @@
    "resolution": "1080p"
   },
   {
-   "id": "v1-s1-d20-faces",
-   "model": "bytedance:seedance@2.5",
-   "image": "design/mv-art/out/mikiemv/ac/s1-d20-faces.jpg",
-   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. The students turn to each other in excitement, whispering and murmuring; the girl in front looks around wide-eyed; quick camera drift. ",
-   "duration": 5,
-   "always": false,
-   "frameSize": [
-    1920,
-    1080
-   ],
-   "resolution": "1080p"
-  },
-  {
-   "id": "v1-s1-d15-dream",
-   "model": "bytedance:seedance@2.5",
-   "image": "design/mv-art/out/mikiemv/ac/s1-d15-dream.jpg",
-   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Chin on his hand, the boy gazes up dreamily with a hopeful little smile, talking to himself. Only the boy talks: the boy's mouth moves naturally with short speech; every other mouth stays closed. ",
-   "duration": 5,
-   "always": false,
-   "frameSize": [
-    1920,
-    1080
-   ],
-   "resolution": "1080p"
-  },
-  {
    "id": "v1-s1-d16-meh",
    "model": "bytedance:seedance@2.5",
    "image": "design/mv-art/out/mikiemv/ac/s1-d16-meh.jpg",
@@ -2613,10 +2587,142 @@
     1080
    ],
    "resolution": "1080p"
+  },
+  {
+   "id": "ls-p1-p1-01-wake",
+   "kind": "lipsync",
+   "model": "sync:3@0",
+   "video": "design/mv-art/lipsync/p1-p1-01-wake.mp4",
+   "audio": "design/mv-art/lipsync/p1-p1-01-wake.mp3",
+   "settings": {
+    "mode": "lips",
+    "syncMode": "cut_off",
+    "occlusionDetection": true,
+    "activeSpeakerDetection": {
+     "autoDetect": true
+    }
+   }
+  },
+  {
+   "id": "ls-p1-s1-d08-sit",
+   "kind": "lipsync",
+   "model": "sync:3@0",
+   "video": "design/mv-art/lipsync/p1-s1-d08-sit.mp4",
+   "audio": "design/mv-art/lipsync/p1-s1-d08-sit.mp3",
+   "settings": {
+    "mode": "lips",
+    "syncMode": "cut_off",
+    "occlusionDetection": true,
+    "activeSpeakerDetection": {
+     "autoDetect": true
+    }
+   }
+  },
+  {
+   "id": "ls-p1-s1-d09-girl-k",
+   "kind": "lipsync",
+   "model": "sync:3@0",
+   "video": "design/mv-art/lipsync/p1-s1-d09-girl-k.mp4",
+   "audio": "design/mv-art/lipsync/p1-s1-d09-girl-k.mp3",
+   "settings": {
+    "mode": "lips",
+    "syncMode": "cut_off",
+    "occlusionDetection": true,
+    "activeSpeakerDetection": {
+     "autoDetect": true
+    }
+   }
+  },
+  {
+   "id": "ls-p1-s1-d11-teacher-in",
+   "kind": "lipsync",
+   "model": "sync:3@0",
+   "video": "design/mv-art/lipsync/p1-s1-d11-teacher-in.mp4",
+   "audio": "design/mv-art/lipsync/p1-s1-d11-teacher-in.mp3",
+   "settings": {
+    "mode": "lips",
+    "syncMode": "cut_off",
+    "occlusionDetection": true,
+    "activeSpeakerDetection": {
+     "autoDetect": true
+    }
+   }
+  },
+  {
+   "id": "ls-p1-s1-d12-teacher",
+   "kind": "lipsync",
+   "model": "sync:3@0",
+   "video": "design/mv-art/lipsync/p1-s1-d12-teacher.mp4",
+   "audio": "design/mv-art/lipsync/p1-s1-d12-teacher.mp3",
+   "settings": {
+    "mode": "lips",
+    "syncMode": "cut_off",
+    "occlusionDetection": true,
+    "activeSpeakerDetection": {
+     "autoDetect": true
+    }
+   }
+  },
+  {
+   "id": "ls-p1-s1-d17-teacher-turn",
+   "kind": "lipsync",
+   "model": "sync:3@0",
+   "video": "design/mv-art/lipsync/p1-s1-d17-teacher-turn.mp4",
+   "audio": "design/mv-art/lipsync/p1-s1-d17-teacher-turn.mp3",
+   "settings": {
+    "mode": "lips",
+    "syncMode": "cut_off",
+    "occlusionDetection": true,
+    "activeSpeakerDetection": {
+     "autoDetect": true
+    }
+   }
+  },
+  {
+   "id": "ls-p1-s1-d16-meh",
+   "kind": "lipsync",
+   "model": "sync:3@0",
+   "video": "design/mv-art/lipsync/p1-s1-d16-meh.mp4",
+   "audio": "design/mv-art/lipsync/p1-s1-d16-meh.mp3",
+   "settings": {
+    "mode": "lips",
+    "syncMode": "cut_off",
+    "occlusionDetection": true,
+    "activeSpeakerDetection": {
+     "autoDetect": true
+    }
+   }
+  },
+  {
+   "id": "ls-p1-s1-d12b-teacher-call",
+   "kind": "lipsync",
+   "model": "sync:3@0",
+   "video": "design/mv-art/lipsync/p1-s1-d12b-teacher-call.mp4",
+   "audio": "design/mv-art/lipsync/p1-s1-d12b-teacher-call.mp3",
+   "settings": {
+    "mode": "lips",
+    "syncMode": "cut_off",
+    "occlusionDetection": true,
+    "activeSpeakerDetection": {
+     "autoDetect": true
+    }
+   }
+  },
+  {
+   "id": "ls-p1-s1-d24-calm2",
+   "kind": "lipsync",
+   "model": "sync:3@0",
+   "video": "design/mv-art/lipsync/p1-s1-d24-calm2.mp4",
+   "audio": "design/mv-art/lipsync/p1-s1-d24-calm2.mp3",
+   "settings": {
+    "mode": "lips",
+    "syncMode": "cut_off",
+    "occlusionDetection": true,
+    "activeSpeakerDetection": {
+     "autoDetect": true
+    }
+   }
   }
  ],
- "redo": [
-  "v1-s1-d20-faces",
-  "v1-s1-d15-dream"
- ]
+ "redo": []
 }

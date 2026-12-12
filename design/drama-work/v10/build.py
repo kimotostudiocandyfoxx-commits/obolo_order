@@ -227,6 +227,14 @@ def motion_start(v):
 def vid_of(img):
     if not isinstance(img, str): return None
     v = VIDD + os.environ.get('VIDPREFIX', 'sd25') + '-' + img + '.mp4'; return v if os.path.exists(v) else None
+LSD = '/home/user/obolo_order/design/mv-art/lipsync/'
+def lipsynced(part, img, frames):
+    # a lip-synced piece is cut for one beat length: use it only while that beat still has the same length and lines
+    v = VIDD + f'ls-{part}-{img}.mp4'
+    if os.environ.get('LIPSYNC', '1') == '0' or not isinstance(img, str) or not os.path.exists(v): return None
+    try: m = json.load(open(LSD + 'manifest.json'))[img]
+    except Exception: return None
+    return v if abs(m['frames'] - frames) <= 1 else None
 def vlen(v): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout)
 def video_clip(v, n, out, start=0.0, fadein=False):
     # a moving shot: play from `start`; if it runs short, slow it a little (up to 1.4x) and then hold the last frame
@@ -239,6 +247,8 @@ def beat_clips(s, part, f0, f1, first):
     bt = s['bt']
     vid = vid_of(bt['img']) if not bt.get('seq') else None
     vstart = VPOS.get(bt['img'], 0.0) if (vid and VPOS.get('_last') == bt['img']) else VSTART.get(bt['img'], motion_start(vid) if vid else 0.0)
+    ls = lipsynced(part, bt['img'], f1 - f0) if vid else None
+    if ls: vid, vstart = ls, 0.0   # the same piece with mouths synced to the line (M-R519): plays from its first frame
     def src(nm):
         if isinstance(nm, tuple): nm = nm[1]
         if isinstance(nm, str) and nm.startswith('PAN:'): nm = nm[4:]

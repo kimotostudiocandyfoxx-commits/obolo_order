@@ -1,0 +1,65 @@
+{
+ "p1-01-wake": {
+  "part": "p1",
+  "frames": 50,
+  "lines": [
+   "S:やべぇ！"
+  ]
+ },
+ "s1-d08-sit": {
+  "part": "p1",
+  "frames": 133,
+  "lines": [
+   "S:……セーフ。まだ先生、来てない"
+  ]
+ },
+ "s1-d09-girl-k": {
+  "part": "p1",
+  "frames": 42,
+  "lines": [
+   "Y:遅刻じゃん"
+  ]
+ },
+ "s1-d11-teacher-in": {
+  "part": "p1",
+  "frames": 78,
+  "lines": [
+   "T:よーし、朝の会始めるぞ"
+  ]
+ },
+ "s1-d12-teacher": {
+  "part": "p1",
+  "frames": 164,
+  "lines": [
+   "T:……と、その前に。今日はみんなに、伝えなきゃいけないことがある"
+  ]
+ },
+ "s1-d17-teacher-turn": {
+  "part": "p1",
+  "frames": 69,
+  "lines": [
+   "T:なんと、転校生がいる"
+  ]
+ },
+ "s1-d16-meh": {
+  "part": "p1",
+  "frames": 46,
+  "lines": [
+   "Y:何それー"
+  ]
+ },
+ "s1-d12b-teacher-call": {
+  "part": "p1",
+  "frames": 48,
+  "lines": [
+   "T:入ってきていいぞ"
+  ]
+ },
+ "s1-d24-calm2": {
+  "part": "p1",
+  "frames": 86,
+  "lines": [
+   "T:じゃあ、自己紹介を頼む"
+  ]
+ }
+}

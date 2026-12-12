@@ -41,8 +41,25 @@ const frame = (p, size = [960, 960]) => {
   return `data:image/jpeg;base64,${b.toString('base64')}`;
 };
 
+// lip sync (2026-12-12): { kind: 'lipsync', video, audio, model: 'sync:3@0', settings } re-draws only the mouths of a finished
+// clip to its line (the clip's camera and motion stay). Both files are uploaded to Runware media storage first.
+const MIME = { mp4: 'video/mp4', mp3: 'audio/mpeg', wav: 'audio/wav' };
+const upload = async (p) => {
+  const media = `data:${MIME[p.split('.').pop()]};base64,${readFileSync(p).toString('base64')}`;
+  const j = await api([{ taskType: 'mediaStorage', taskUUID: randomUUID(), operation: 'upload', media }]);
+  const d = (j.data ?? [])[0] ?? {};
+  if (!d.mediaUUID) throw new Error(`upload failed: ${JSON.stringify(j).slice(0, 300)}`);
+  return d.mediaUUID;
+};
+
 async function make(x) {
   const taskUUID = randomUUID();
+  if (x.kind === 'lipsync') {
+    const [video, audio] = [await upload(x.video), await upload(x.audio)];
+    await api([{ taskType: 'videoInference', taskUUID, model: x.model ?? 'sync:3@0', deliveryMethod: 'async', outputFormat: 'MP4',
+      includeCost: true, inputs: { video, audio }, settings: x.settings ?? { mode: 'lips', syncMode: 'cut_off' } }]);
+    return poll(x, taskUUID);
+  }
   const frames = [{ image: frame(x.image, x.frameSize), frame: 'first' }];
   if (x.last) frames.push({ image: frame(x.last, x.frameSize), frame: 'last' });
   await api([
@@ -63,6 +80,10 @@ async function make(x) {
       ...(/seedance@2/.test(x.model ?? queue.model ?? '') || !(x.model ?? queue.model) ? { settings: { audio: false } } : {}),
     },
   ]);
+  return poll(x, taskUUID);
+}
+
+async function poll(x, taskUUID) {
   // a clip takes minutes: ask for it by its task (up to ~20 minutes)
   for (let k = 0; k < 160; k++) {
     await new Promise((r) => setTimeout(r, 7500));

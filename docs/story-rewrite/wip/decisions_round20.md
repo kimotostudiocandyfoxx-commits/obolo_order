@@ -2790,3 +2790,20 @@ UI・設計の正本は開発ブランチの `docs/工房とブルーナ_設計.
 
 ## M-R515 会場外の位置関係
 - リナが会場から出てきて、ミサコは会場を正面に向いて立つ。ミサコの正面のカットの背景は、会場の反対側（通りと街のネオン）で統一する。去るミサコは会場から通りへ歩いて行く。
+
+## M-R516 OP: snow road and neon B/C (2026-12-12)
+- The first lyric line goes on the snow road (composition from the user's MV frame); the next line goes on neon B, then neon C, back to back.
+- In all three Mikie wears the white garden kimono jacket and walks. In neon B she looks ahead, not up.
+
+## M-R517 Production video, block by block (2026-12-12)
+- Video is made one block at a time and checked before the next block.
+- Mouth rules hold in every clip: MIKIE and MISAKO never move their mouths; other characters move theirs only while they speak.
+- AI clips start almost still, so 0.5–1 s is cut from each clip's head (build.py `motion_start`, with `VSTART` overrides).
+
+## M-R518 OP: snow road and neon C may face the camera (2026-12-12)
+- In the snow road and neon C, Mikie may walk facing the camera.
+
+## M-R519 Lip sync as a second pass (2026-12-12)
+- The clip is first made without lip sync and approved. sync-3 (Runware) then redraws only the mouths to the line, so the camera work and motion stay as approved.
+- Only on-screen speech gets lip sync. MIKIE, MISAKO and narration never do.
+- `lipsync_prep.py` cuts the exact piece the build plays and places the beat's lines on it. The build uses the synced piece only while the beat keeps the same length.
