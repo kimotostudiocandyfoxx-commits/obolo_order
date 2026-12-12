@@ -4,10 +4,27 @@
   "png": false,
   "always": "",
   "quality": "medium",
-  "maxYen": 300,
+  "maxYen": 130,
   "expectYen": 9,
   "ledger": "design/style-ac/costs.md",
-  "redo": [],
+  "redo": [
+    "d2-kimorin-after-nowing",
+    "egg-bowl-stir",
+    "egg-bowl-rise",
+    "egg-bowl-float",
+    "egg-bowl-gem-sun",
+    "egg-bowl-gem-moon",
+    "pp-hand-robe",
+    "pp-head-robe",
+    "egg-bowl-crack-moon",
+    "hatch-pinpon-earth",
+    "egg-bowl-crack-sun",
+    "hatch-pinpon-sun",
+    "kimorin-holds-pinpon",
+    "d2-moon-bed-nowing",
+    "moon-wall-monban",
+    "tk-kimorin-shock-o"
+  ],
   "items": [
     {
       "id": "d2-kimorin-after-nowing",
@@ -26,7 +43,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN in his red robe standing in the Moon temple hall, the Moon glowing through the arch behind him. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN in his red robe standing in the Moon temple hall, the Moon glowing through the arch behind him. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "egg-bowl-stir",
@@ -44,7 +61,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the great water bowl of the Moon temple, its water slowly swirling with light; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the great water bowl of the Moon temple, its water slowly swirling with light; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "egg-bowl-rise",
@@ -62,7 +79,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: two eggs rise out of the swirling bowl: a blue Earth-patterned egg and a fiery golden Sun egg; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: two eggs rise out of the swirling bowl: a blue Earth-patterned egg and a fiery golden Sun egg; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "egg-bowl-float",
@@ -80,7 +97,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the two eggs (blue Earth egg and fiery Sun egg) float above the bowl, glowing; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the two eggs (blue Earth egg and fiery Sun egg) float above the bowl, glowing; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "egg-bowl-gem-sun",
@@ -98,7 +115,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: a golden gem drops into the bowl toward the fiery Sun egg floating above; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: a golden gem drops into the bowl toward the fiery Sun egg floating above; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "egg-bowl-gem-moon",
@@ -116,7 +133,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the blue Earth egg and a cracked Sun egg float high above the bowl, the Moon temple behind; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the blue Earth egg and a cracked Sun egg float high above the bowl, the Moon temple behind; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "pp-hand-robe",
@@ -135,7 +152,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: close-up: KIMORIN's white paw (red robe sleeve) holding out the small silver gadget toward us. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: close-up: KIMORIN's white paw (red robe sleeve) holding out the small silver gadget toward us. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "pp-head-robe",
@@ -154,7 +171,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: chest-up: KIMORIN in the red robe holding the glowing ring-screen gadget in both paws, showing it. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: chest-up: KIMORIN in the red robe holding the glowing ring-screen gadget in both paws, showing it. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "egg-bowl-crack-moon",
@@ -172,7 +189,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the glowing egg in the bowl cracks open with light pouring out; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the glowing egg in the bowl cracks open with light pouring out; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "hatch-pinpon-earth",
@@ -191,7 +208,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is うんちピンポンくん: a small cute golden swirl-shell mascot with big sparkling brown eyes and a happy smile (the design reference). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: うんちピンポンくん bursts out of the Earth egg in the bowl, joyful, light and shell pieces flying. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is うんちピンポンくん: a small cute golden swirl-shell mascot with big sparkling brown eyes and a happy smile (the design reference). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: うんちピンポンくん bursts out of the Earth egg in the bowl, joyful, light and shell pieces flying. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "egg-bowl-crack-sun",
@@ -209,7 +226,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the fiery Sun egg in the bowl cracks open, golden light bursting out; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the fiery Sun egg in the bowl cracks open, golden light bursting out; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "hatch-pinpon-sun",
@@ -228,7 +245,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is うんちピンポンくん: a small cute golden swirl-shell mascot with big sparkling brown eyes and a happy smile (the design reference). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: うんちピンポンくん pops out of the fiery Sun egg, shell pieces flying, golden light. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is うんちピンポンくん: a small cute golden swirl-shell mascot with big sparkling brown eyes and a happy smile (the design reference). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: うんちピンポンくん pops out of the fiery Sun egg, shell pieces flying, golden light. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "kimorin-holds-pinpon",
@@ -248,7 +265,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference; reference 4 is うんちピンポンくん: a small cute golden swirl-shell mascot with big sparkling brown eyes and a happy smile (the design reference). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN in his red robe holds うんちピンポンくん up in both paws, eyes closed, gentle smile. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference; reference 4 is うんちピンポンくん: a small cute golden swirl-shell mascot with big sparkling brown eyes and a happy smile (the design reference). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN in his red robe holds うんちピンポンくん up in both paws, eyes closed, gentle smile. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "d2-moon-bed-nowing",
@@ -268,7 +285,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference; reference 4 is うんちピンポンくん: a small cute golden swirl-shell mascot with big sparkling brown eyes and a happy smile (the design reference). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: night: KIMORIN asleep in a white bed in the Moon temple, うんちピンポンくん sleeping beside him, the Earth in the sky. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference; reference 4 is うんちピンポンくん: a small cute golden swirl-shell mascot with big sparkling brown eyes and a happy smile (the design reference). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: night: KIMORIN asleep in a white bed in the Moon temple, うんちピンポンくん sleeping beside him, the Earth in the sky. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "moon-wall-monban",
@@ -287,164 +304,7 @@
         "design/style-ac/refs/style-ref-1.jpg",
         "design/style-ac/refs/style-ref-2.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is MONBAN: a tall faceless gatekeeper in a long black hooded robe with gold sigil embroidery, a single gold glint in the dark hood (the MONBAN design reference). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the rune wall of the Moon temple shows MONBAN's image inside a glowing window, like a vision. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "kimorin-cough-calm-1",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/kimorin-cough-calm-1.jpg",
-        "design/style-ac/bg/earthhq-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN in his red robe coughs into his paw, calm and dignified, in the Earth headquarters hall. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "cutin-kimorin-thunder-b-2",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/cutin-kimorin-thunder-b-2.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 2 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: dramatic close-up cut-in: KIMORIN thunderstruck, mouth open in shock, sweat drops, violet lightning bolts and speed lines behind him (gag cut-in background, no place). Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "kimorin-collapse-1",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/kimorin-collapse-1.jpg",
-        "design/style-ac/bg/earthhq-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN collapsed to his knees on the polished floor, exhausted, a glowing Earth sigil high above. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "kimorin-walkaway-noglobe-2",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/kimorin-walkaway-noglobe-2.jpg",
-        "design/style-ac/bg/earthhq-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: from behind: small KIMORIN in his red robe walking away down the long dark hall toward a glowing doorway. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "kimorin-feet-stop-2",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/kimorin-feet-stop-2.jpg",
-        "design/style-ac/bg/earthhq-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: low close-up: KIMORIN's feet and robe hem stopping suddenly on the reflective floor. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "kimorin-detective-2",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/kimorin-detective-2.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 2 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: dramatic close-up: KIMORIN with a sharp detective look, paw at his chin, one eye glinting, radiating gold light rays behind (cut-in background). Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "rv-kimorin-o",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "design/style-ac/stills/rv-kimorin.jpg"
-      ],
-      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
-    },
-    {
-      "id": "d2-gate-kimorin-face-o",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "design/style-ac/stills/d2-gate-kimorin-face.jpg"
-      ],
-      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
-    },
-    {
-      "id": "d2-gate-kimorin-face-goggles-up-o",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "design/style-ac/stills/d2-gate-kimorin-face-goggles-up.jpg"
-      ],
-      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is MONBAN: a tall faceless gatekeeper in a long black hooded robe with gold sigil embroidery, a single gold glint in the dark hood (the MONBAN design reference). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the rune wall of the Moon temple shows MONBAN's image inside a glowing window, like a vision. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions. COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold)."
     },
     {
       "id": "tk-kimorin-shock-o",
@@ -459,127 +319,7 @@
       "refs": [
         "design/style-ac/stills/tk-kimorin-shock.jpg"
       ],
-      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
-    },
-    {
-      "id": "tk-kimorin-o",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "design/style-ac/stills/tk-kimorin.jpg"
-      ],
-      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
-    },
-    {
-      "id": "tk-kimorin-sky2-o",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "design/style-ac/stills/tk-kimorin-sky2.jpg"
-      ],
-      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
-    },
-    {
-      "id": "tk-kimorin-cough-o",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "design/style-ac/stills/tk-kimorin-cough.jpg"
-      ],
-      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
-    },
-    {
-      "id": "tk-kimorin-sly-o",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "design/style-ac/stills/tk-kimorin-sly.jpg"
-      ],
-      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
-    },
-    {
-      "id": "tk-kimorin-surprised2-o",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "design/style-ac/stills/tk-kimorin-surprised2.jpg"
-      ],
-      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
-    },
-    {
-      "id": "tk-kimorin-wary-o",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "design/style-ac/stills/tk-kimorin-wary.jpg"
-      ],
-      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
-    },
-    {
-      "id": "d2-hall-run-goggles-up-o",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "design/style-ac/stills/d2-hall-run-goggles-up.jpg"
-      ],
-      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
-    },
-    {
-      "id": "bw-kimorin-o",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "design/style-ac/stills/bw-kimorin.jpg"
-      ],
-      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text. The open mouth must be clearly visible: a round open 'oh!' of shock."
     }
   ]
 }

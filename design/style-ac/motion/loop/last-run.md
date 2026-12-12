@@ -1,4 +1,4 @@
-# home loops — 2026-12-12T02:29:54.763Z
+# home loops — 2026-12-12T02:43:33.027Z
 
 - model: bytedance:seedance@2.5-flash — Seedance 2.5 Flash 2.5-flash
 - model: bytedance:seedance@2.5 — Seedance 2.5 2.5
@@ -11,6 +11,6 @@
 
 model used: bytedance:seedance@2.5
 
-- mars-b1: 213 s, $1.1706763 (about ¥176), 4140833 bytes
+- mercury-b1: 166 s, $1.1706763 (about ¥176), 12714213 bytes
 
 total: $1.171 (about ¥176)

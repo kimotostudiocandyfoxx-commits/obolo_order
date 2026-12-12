@@ -108,6 +108,8 @@ LOOK = ("The LAST two reference pictures are ONLY for the painting style — nev
         "mystical. ")
 END = ("Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, "
        "no people, no humans. No text, no letters, no numbers, no logos, no captions.")
+MOON = (" COLOUR: the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet "
+        "night, glowing crystal; NO warm gold or yellow light on the architecture (only the Sun egg and gems may glow gold).")
 OPEN = ("Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, "
         "brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural "
         "open mouth in the same place. Nothing else changes. No text.")
@@ -126,7 +128,7 @@ def item(sid):
             n += 1
         chars = "Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): " + '; '.join(parts) + '. '
     return {'id': sid, 'model': SUNBURST, 'w': 1024, 'h': 1536, 'size': [1024, 1536], 'always': False,
-            'refs': refs, 'prompt': BASE + (PLACE if place else '') + chars + LOOK + f"The moment: {moment}. " + END}
+            'refs': refs, 'prompt': BASE + (PLACE if place else '') + chars + LOOK + f"The moment: {moment}. " + END + (MOON if place.startswith('moon') else '')}
 
 
 # the two weak plates of the backgrounds pass (design/style-ac/bg/angles.json cameras)
