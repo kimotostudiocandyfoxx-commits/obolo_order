@@ -86,3 +86,4 @@
 - R82 2026-12-11T08:28Z 06d6b0ac — R82: 章の表とテスター + 最新の部品への総点検 + 物語の会話をバストアップ + 新しい月の神殿 + 神秘的なカウントダウン + 全部のマイクを魔方陣に + 半月編
 - R83 2026-12-11T10:22Z 7aa30320 — R83: 物語の会話（位置・落ち着いた話し方）+ チャットの入力を魔方陣マイクに統一 + 右下のバティ + ムービー魔法を2段階に + 古い神殿の絵の描き直し
 - R84 2026-12-11T22:54Z e80dbc8f — AC world homes (9 planets, per-planet figures, floating seats/vehicles), no top bar or help button, AC Bati births (1st M1a, 2nd N3 + 33 bases), 2nd Bati voices
+- R85 2026-12-12T05:01Z 51cb1ae5 — AC homes polish (perspective, objects, Saturn K1 kororins + stool, Mercury raft, Neptune underwater, cinemagraph loops), story AC backgrounds with per-speaker angles, AC characters and stills, AC chat/group plates and group layout, remaining UI art

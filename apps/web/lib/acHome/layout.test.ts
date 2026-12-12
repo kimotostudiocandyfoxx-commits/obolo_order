@@ -207,7 +207,8 @@ describe('the seat and the vehicle sit at about the same spots on every planet (
       const seat = plan.things.find((t) => t.kind === 'seat')!;
       const ride = plan.things.find((t) => t.kind === 'ride')!;
       expect(Math.abs(seat.cx - AC_SEAT_AT.cx), place).toBeLessThan(0.15);
-      expect(Math.abs(seat.cy - AC_SEAT_AT.cy), place).toBeLessThan(0.06);
+      // Saturn (client 2026-12-12): the bar stool stands ON the record floor, a little higher up toward the horizon
+      expect(Math.abs(seat.cy - AC_SEAT_AT.cy), place).toBeLessThan(place === 'saturn' ? 0.09 : 0.06);
       expect(ride.cx, place).toBeLessThan(0.45);
       // Neptune (client 2026-12-12, B): the painting has its submarine higher in the sky on the left — the floating
       // vehicle sits right over it (never two submarines), still the same side of the sky
