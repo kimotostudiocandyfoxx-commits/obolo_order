@@ -1,8 +1,28 @@
-# UI art — 2026-12-12T07:59:20.362Z
+# UI art — 2026-12-12T08:03:39.032Z
 
-openai:gpt-image@2.5-sunburst / 4枚 / 約12円
+openai:gpt-image@2.5-sunburst / 24枚 / 約198円
 
-- ✅ saturn/bg-detective (21.2s, 約3.5円)
-- ✅ saturn/bg-musician (18.6s, 約3.5円)
-- ✅ saturn/bg-pilot (16.1s, 約2.6円)
-- ✅ saturn/bg-wanderer (15.8s, 約2.6円)
+- ✅ saturn3/p1-teen-girl__detective (25.6s, 約6.1円)
+- ✅ saturn3/p1-teen-girl__hacker (30.7s, 約9.6円)
+- ✅ saturn3/p1-teen-girl__hoodie (28.3s, 約9.5円)
+- ✅ saturn3/p1-teen-girl__musician (29.3s, 約9.6円)
+- ✅ saturn3/p1-teen-girl__pilot (29.7s, 約9.6円)
+- ✅ saturn3/p1-teen-girl__street (30.9s, 約9.6円)
+- ✅ saturn3/p1-teen-girl__velvet (29.2s, 約9.5円)
+- ✅ saturn3/p1-teen-girl__wanderer (23.2s, 約6.1円)
+- ✅ saturn3/p4-man-20s__detective (31.5s, 約9.6円)
+- ✅ saturn3/p4-man-20s__hacker (32.8s, 約9.6円)
+- ✅ saturn3/p4-man-20s__hoodie (19.5s, 約6.1円)
+- ✅ saturn3/p4-man-20s__musician (20.7s, 約6.1円)
+- ✅ saturn3/p4-man-20s__pilot (23.0s, 約6.1円)
+- ✅ saturn3/p4-man-20s__street (23.9s, 約6.1円)
+- ✅ saturn3/p4-man-20s__velvet (23.0s, 約6.1円)
+- ✅ saturn3/p4-man-20s__wanderer (33.4s, 約9.6円)
+- ✅ saturn3/p7-woman-70s__detective (31.0s, 約9.6円)
+- ✅ saturn3/p7-woman-70s__hacker (28.9s, 約9.6円)
+- ✅ saturn3/p7-woman-70s__hoodie (31.6s, 約9.5円)
+- ✅ saturn3/p7-woman-70s__musician (32.8s, 約9.6円)
+- ✅ saturn3/p7-woman-70s__pilot (33.5s, 約9.6円)
+- ✅ saturn3/p7-woman-70s__street (23.4s, 約6.1円)
+- ✅ saturn3/p7-woman-70s__velvet (22.2s, 約6.1円)
+- ✅ saturn3/p7-woman-70s__wanderer (32.6s, 約9.6円)
