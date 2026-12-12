@@ -1,4 +1,4 @@
-# home loops — 2026-12-12T09:21:56.011Z
+# home loops — 2026-12-12T09:38:50.711Z
 
 - model: bytedance:seedance@2.5-flash — Seedance 2.5 Flash 2.5-flash
 - model: bytedance:seedance@2.5 — Seedance 2.5 2.5
@@ -11,6 +11,9 @@
 
 model used: bytedance:seedance@2.5
 
-- mars-loop-low: 236 s, $1.1706763 (about ¥176), 10783120 bytes
+- mars-loop-mid: 191 s, $1.1706763 (about ¥176), 10104209 bytes
+- mars-loop-high: 168 s, $1.1706763 (about ¥176), 9789411 bytes
+- mars-move-low-mid: 152 s, $1.1706763 (about ¥176), 10127090 bytes
+- mars-move-mid-high: 226 s, $1.1706763 (about ¥176), 8666873 bytes
 
-total: $1.171 (about ¥176)
+total: $4.683 (about ¥702)
