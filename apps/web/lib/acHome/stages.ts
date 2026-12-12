@@ -174,6 +174,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   uranus: {
     src: '/ac/stage/uranus.webp', ...P, figures: 'mini', floaters: true, focus: [0.1, 0.4], focusWide: [0.2, 0.18], live: true,
+    // client 2026-12-12 (the hybrid): the painting moving as a loop, the big balloon on its own layer swaying in depth
+    motion: { plate: '/ac/motion/uranus-plate.webp', loop: '/ac/motion/uranus-loop.mp4', webm: '/ac/motion/uranus-loop.webm', hero: { src: '/ac/motion/uranus-hero.webp', box: { x: 0.0605, y: 0.0977, w: 0.3789, h: 0.3529 }, motion: 'balloon' } },
     portraitOff: true, portrait: { form: 'emblem', c: [0.286, 0.201], r: 0.085 },
     item: { glyph: 'ring', glow: '#ffd6e8' }, rim: '#ffecd2',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.79, h: 0.189 }, { cx: 0.5, feet: 0.69, h: 0.083 }),
@@ -182,6 +184,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   pluto: {
     src: '/ac/stage/pluto.webp', ...P, figures: 'mini', floaters: true, focus: [0.3, 0.4], focusWide: [0.3, 0.2], live: true,
+    motion: { plate: '/ac/motion/pluto-plate.webp', loop: '/ac/motion/pluto-loop.mp4', webm: '/ac/motion/pluto-loop.webm', hero: { src: '/ac/motion/pluto-hero.webp', box: { x: 0.041, y: 0.1178, w: 0.6279, h: 0.2493 }, motion: 'book' } },
     portraitOff: true, portrait: { form: 'page', box: { x: 0.399, y: 0.16, w: 0.226, h: 0.154 } },
     item: { glyph: 'star', glow: '#c9d8ff' }, rim: '#d2e1ff',
     floor: T({ cx: 0.769, feet: 1.095, h: 0.568 }, { cx: 0.3, feet: 0.8, h: 0.189 }, { cx: 0.6, feet: 0.71, h: 0.089 }),
