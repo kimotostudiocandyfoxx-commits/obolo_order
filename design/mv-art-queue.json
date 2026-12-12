@@ -77202,18 +77202,7 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Night in the girl's bedroom from the second reference, lit by a warm bedside lamp and a cool blue glow from the window. Close-up from the front at the height of her hands, her face above them: Yui (the girl of the third reference: brown hair in a ponytail, now in soft pastel pajamas) sits on her bed and slowly opens the envelope of the first reference (cream paper, a dark red wax seal). Her LEFT hand holds the envelope flat by its lower edge; the THUMB of her RIGHT hand slides under the flap and lifts it, the wax seal just cracking open, a faint warm light leaking out of the gap. Anatomically correct hands: exactly two hands, five natural fingers each, relaxed and gentle, no extra or merged fingers. Her face at the edge of the frame is softly focused, holding her breath.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/p1-04-ai-souta",
-    "mikiemv/ac/raw/p1-08-souta-look",
-    "mikiemv/ac/raw/p1-04-ai-pov",
-    "mikiemv/ac/raw/p1-08-pov",
-    "mikiemv/ac/raw/p2-18-02-pillar",
-    "mikiemv/ac/raw/p2-18-03r-glassesup",
-    "mikiemv/ac/raw/p2-18-06-leave-pk",
-    "mikiemv/ac/raw/p2-18-05b-envelope-step",
-    "mikiemv/ac/raw/s11-10-open",
-    "mikiemv/ac/raw/s11-10-open-b"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/p1-04-ai-souta",
     "mikiemv/ac/raw/p1-08-souta-look",
