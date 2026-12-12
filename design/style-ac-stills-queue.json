@@ -7,9 +7,7 @@
   "maxYen": 15,
   "expectYen": 9,
   "ledger": "design/style-ac/costs.md",
-  "redo": [
-    "d2-kimorin-after-nowing-o"
-  ],
+  "redo": [],
   "items": [
     {
       "id": "d2-kimorin-after-nowing-o",
