@@ -1,4 +1,4 @@
-# M-R522: MISAKO stills check 3 notes (user). Screen direction: the judges' desk faces the stage, so a shot looking at a performer from
+# M-R521: MISAKO stills check 3 notes (user). Screen direction: the judges' desk faces the stage, so a shot looking at a performer from
 # the judges' side has the stage back (LED wall) behind them, never the desk; a shot looking at the judges has empty seating behind them.
 # Three cuts are regenerated (bow, No.19 on stage from the wing, door from behind the judges); the rest are composition-locked edits.
 # Usage: python3 gen_r522.py
