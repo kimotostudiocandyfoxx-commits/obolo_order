@@ -1,0 +1,274 @@
+{
+ "note": "依頼主 2026-12-13：チャットの演出（神々しい／バトル漫画）を本番に。ストーリーのキャラ（KIMORIN・MIKIE・MISAKO）のポーズを先に作る。",
+ "dir": "../../../design/style-ac/chatposes-cast",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "maxYen": 90,
+ "expectYen": 4,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "kimorin-divine-l1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "apps/web/public/onboarding/kimorin-xs-talk.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one hand splayed across the face with fingers spread between the eyes, the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "kimorin-divine-l2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "apps/web/public/onboarding/kimorin-xs-talk.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, clothes and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "kimorin-divine-l3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "apps/web/public/onboarding/kimorin-xs-talk.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm thrust right at the lens, filling a big part of the frame, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "kimorin-manga-l1",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "apps/web/public/onboarding/kimorin-xs-talk.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Bold BATTLE MANGA illustration style: thick confident black ink outlines with strong line weight variation, heavy dramatic black shadows (high-contrast chiaroscuro), cross-hatching and screentone dot shading, sharp angular folds in the clothes, intense manga eyes, a hand-inked graphic look like a legendary 1990s–2000s battle manga cover in full colour (flat vivid colours under the inks), NOT painterly, NOT soft, NOT 3D. POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one hand splayed across the face with fingers spread between the eyes, the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, battle-manga cover composition, hard rim light. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly flat, plain, pure bright green (#00ff00) background with nothing else: no scenery, no floor, no cast shadow, no glow on the background, no green anywhere on the character, no text, no speech bubbles, no sound-effect letters. Safe for children."
+  },
+  {
+   "id": "kimorin-manga-l2",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "apps/web/public/onboarding/kimorin-xs-talk.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Bold BATTLE MANGA illustration style: thick confident black ink outlines with strong line weight variation, heavy dramatic black shadows (high-contrast chiaroscuro), cross-hatching and screentone dot shading, sharp angular folds in the clothes, intense manga eyes, a hand-inked graphic look like a legendary 1990s–2000s battle manga cover in full colour (flat vivid colours under the inks), NOT painterly, NOT soft, NOT 3D. POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, clothes and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, battle-manga cover composition, hard rim light. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly flat, plain, pure bright green (#00ff00) background with nothing else: no scenery, no floor, no cast shadow, no glow on the background, no green anywhere on the character, no text, no speech bubbles, no sound-effect letters. Safe for children."
+  },
+  {
+   "id": "kimorin-manga-l3",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "apps/web/public/onboarding/kimorin-xs-talk.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Bold BATTLE MANGA illustration style: thick confident black ink outlines with strong line weight variation, heavy dramatic black shadows (high-contrast chiaroscuro), cross-hatching and screentone dot shading, sharp angular folds in the clothes, intense manga eyes, a hand-inked graphic look like a legendary 1990s–2000s battle manga cover in full colour (flat vivid colours under the inks), NOT painterly, NOT soft, NOT 3D. POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm thrust right at the lens, filling a big part of the frame, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, battle-manga cover composition, hard rim light. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly flat, plain, pure bright green (#00ff00) background with nothing else: no scenery, no floor, no cast shadow, no glow on the background, no green anywhere on the character, no text, no speech bubbles, no sound-effect letters. Safe for children."
+  },
+  {
+   "id": "mikie-divine-l1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one hand splayed across the face with fingers spread between the eyes, the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "mikie-divine-l2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, clothes and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "mikie-divine-l3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm thrust right at the lens, filling a big part of the frame, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "mikie-manga-l1",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Bold BATTLE MANGA illustration style: thick confident black ink outlines with strong line weight variation, heavy dramatic black shadows (high-contrast chiaroscuro), cross-hatching and screentone dot shading, sharp angular folds in the clothes, intense manga eyes, a hand-inked graphic look like a legendary 1990s–2000s battle manga cover in full colour (flat vivid colours under the inks), NOT painterly, NOT soft, NOT 3D. POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one hand splayed across the face with fingers spread between the eyes, the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, battle-manga cover composition, hard rim light. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly flat, plain, pure bright green (#00ff00) background with nothing else: no scenery, no floor, no cast shadow, no glow on the background, no green anywhere on the character, no text, no speech bubbles, no sound-effect letters. Safe for children."
+  },
+  {
+   "id": "mikie-manga-l2",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Bold BATTLE MANGA illustration style: thick confident black ink outlines with strong line weight variation, heavy dramatic black shadows (high-contrast chiaroscuro), cross-hatching and screentone dot shading, sharp angular folds in the clothes, intense manga eyes, a hand-inked graphic look like a legendary 1990s–2000s battle manga cover in full colour (flat vivid colours under the inks), NOT painterly, NOT soft, NOT 3D. POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, clothes and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, battle-manga cover composition, hard rim light. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly flat, plain, pure bright green (#00ff00) background with nothing else: no scenery, no floor, no cast shadow, no glow on the background, no green anywhere on the character, no text, no speech bubbles, no sound-effect letters. Safe for children."
+  },
+  {
+   "id": "mikie-manga-l3",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "apps/web/public/onboarding/mikie.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Bold BATTLE MANGA illustration style: thick confident black ink outlines with strong line weight variation, heavy dramatic black shadows (high-contrast chiaroscuro), cross-hatching and screentone dot shading, sharp angular folds in the clothes, intense manga eyes, a hand-inked graphic look like a legendary 1990s–2000s battle manga cover in full colour (flat vivid colours under the inks), NOT painterly, NOT soft, NOT 3D. POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm thrust right at the lens, filling a big part of the frame, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, battle-manga cover composition, hard rim light. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly flat, plain, pure bright green (#00ff00) background with nothing else: no scenery, no floor, no cast shadow, no glow on the background, no green anywhere on the character, no text, no speech bubbles, no sound-effect letters. Safe for children."
+  },
+  {
+   "id": "misako-divine-l1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "apps/web/public/onboarding/misako.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one hand splayed across the face with fingers spread between the eyes, the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "misako-divine-l2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "apps/web/public/onboarding/misako.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, clothes and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "misako-divine-l3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "refs": [
+    "apps/web/public/onboarding/misako.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Painterly animated feature film look (like a moving oil/gouache painting: thick, clearly visible painterly brush strokes and canvas texture across the whole figure, not a smooth digital render, simplified bold shapes, minimal line art, rich painterly colour). POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm thrust right at the lens, filling a big part of the frame, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, movie-poster heroics. Warm rim light from behind, neutral key light on the front so the outfit keeps its own colours. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow, NO text, NO speech bubbles, NO sound-effect letters: a fully transparent background; glows fade cleanly to transparency without dark fringe. Safe for children."
+  },
+  {
+   "id": "misako-manga-l1",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "apps/web/public/onboarding/misako.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Bold BATTLE MANGA illustration style: thick confident black ink outlines with strong line weight variation, heavy dramatic black shadows (high-contrast chiaroscuro), cross-hatching and screentone dot shading, sharp angular folds in the clothes, intense manga eyes, a hand-inked graphic look like a legendary 1990s–2000s battle manga cover in full colour (flat vivid colours under the inks), NOT painterly, NOT soft, NOT 3D. POSE (signature stand, everyday talk — already absurdly stylish): a bizarre, iconic, ultra-stylised fashion-magazine stand in the spirit of legendary manga posing — the whole body twisted into a strong S-curve, hips thrust to one side, shoulders turned the other way, head tilted back looking down the nose at the viewer, one hand splayed across the face with fingers spread between the eyes, the other arm bent behind the head with the elbow high, one leg crossed in front of the other on tiptoe, clothes and hair swept by a wind, a cool, superior, faintly smug expression, mouth slightly open as if speaking. Strange, elegant and unforgettable. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, battle-manga cover composition, hard rim light. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly flat, plain, pure bright green (#00ff00) background with nothing else: no scenery, no floor, no cast shadow, no glow on the background, no green anywhere on the character, no text, no speech bubbles, no sound-effect letters. Safe for children."
+  },
+  {
+   "id": "misako-manga-l2",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "apps/web/public/onboarding/misako.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Bold BATTLE MANGA illustration style: thick confident black ink outlines with strong line weight variation, heavy dramatic black shadows (high-contrast chiaroscuro), cross-hatching and screentone dot shading, sharp angular folds in the clothes, intense manga eyes, a hand-inked graphic look like a legendary 1990s–2000s battle manga cover in full colour (flat vivid colours under the inks), NOT painterly, NOT soft, NOT 3D. POSE (dramatic reaction, excitement and laughter): an EXTREME gravity-defying manga stand — the torso twisted almost 180 degrees, back deeply arched, one arm pointing straight at the viewer with a foreshortened index finger very close to the camera, the other hand flared open behind the head, one knee lifted high, clothes and hair exploding upward, eyes wide, a huge laughing shout. Absurdly grand and funny in its seriousness. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, battle-manga cover composition, hard rim light. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly flat, plain, pure bright green (#00ff00) background with nothing else: no scenery, no floor, no cast shadow, no glow on the background, no green anywhere on the character, no text, no speech bubbles, no sound-effect letters. Safe for children."
+  },
+  {
+   "id": "misako-manga-l3",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1248,
+   "h": 1664,
+   "size": [
+    1248,
+    1664
+   ],
+   "refs": [
+    "apps/web/public/onboarding/misako.webp"
+   ],
+   "prompt": "The reference picture is this exact character: keep the same face, age, gender presentation, skin tone, hair style and colour, and exactly the same outfit, colours and props so they are clearly recognisable as the same person. Change ONLY the pose, the expression and the camera framing. Bold BATTLE MANGA illustration style: thick confident black ink outlines with strong line weight variation, heavy dramatic black shadows (high-contrast chiaroscuro), cross-hatching and screentone dot shading, sharp angular folds in the clothes, intense manga eyes, a hand-inked graphic look like a legendary 1990s–2000s battle manga cover in full colour (flat vivid colours under the inks), NOT painterly, NOT soft, NOT 3D. POSE (ultimate special move, climax cut-in): lunging hard toward the camera with EXTREME foreshortening — one open palm thrust right at the lens, filling a big part of the frame, unleashing a blazing burst of energy in the character's main colour, the other arm pulled far back, feet planted wide, the outfit and hair blasted outward, teeth bared shouting the name of the move, eyes blazing, an aura erupting around the whole body. Dramatic LOW worm's-eye camera angle, wide-angle lens, strong perspective, battle-manga cover composition, hard rim light. Full body from head to feet inside the frame with a small margin, the face clearly visible. One person only. ISOLATED character on a perfectly flat, plain, pure bright green (#00ff00) background with nothing else: no scenery, no floor, no cast shadow, no glow on the background, no green anywhere on the character, no text, no speech bubbles, no sound-effect letters. Safe for children."
+  }
+ ]
+}
