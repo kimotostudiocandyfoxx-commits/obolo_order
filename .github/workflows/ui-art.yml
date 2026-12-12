@@ -28,8 +28,10 @@ on:
     branches: ['claude/**', main]
     paths: ['design/ui-art-queue.json', 'design/story-art-queue.json', 'design/review-art-queue.json', 'design/atelier-art-queue.json', 'design/ui-parts-queue.json', 'design/messenger-art-queue.json', 'design/plaza-art-queue.json', 'design/ui1-art-queue.json']
 
+# one group per queue sent by hand (2026-12-12: several queues at once replaced each other's waiting run — GitHub keeps
+# one waiting run per group); the save step pulls and retries, so different queues can run side by side
 concurrency:
-  group: ui-art-${{ github.ref }}
+  group: ui-art-${{ github.ref }}-${{ github.event.inputs.queue || 'all' }}
   cancel-in-progress: false
 
 env:
