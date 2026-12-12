@@ -146,7 +146,9 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   // shores, the round lantern pier in front) repainted in the AC touch (design/style-ac/stages3/mercury-old-b.jpg; client 2026-12-12: the stronger AC pass design/style-ac/kororin-k1/mercury-strong-a.jpg) —
   // the members' own glowing ships (their DJ boats) spread over the sea; the seat on the pier; your place floats
   mercury: {
-    src: '/ac/stage/mercury.webp', ...P, figures: 'dedicated', figAspect: 1, focus: [0.5, 0.4], focusWide: [0.5, 0.6], live: true,
+    // client 2026-12-12 (pattern C): the members' chibis on glowing jellyfish boats — the planet's painted mini (Qwen,
+    // planetFigurePrompt 'mercury' v2) with the blending, in place of the dedicated DJ ships
+    src: '/ac/stage/mercury.webp', ...P, figures: 'mini', focus: [0.5, 0.4], focusWide: [0.5, 0.6], live: true,
     portraitOff: true, portrait: { form: 'reflect', c: [0.62, 0.55], r: 0.1 },
     item: { glyph: 'note', glow: '#aef0ff' }, rim: '#9ff3e6',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.7, feet: 0.78, h: 0.189 }, { cx: 0.42, feet: 0.66, h: 0.089 }),

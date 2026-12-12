@@ -24,7 +24,7 @@ const figureOfPrompt = (p: string): PlanetFigure =>
       ? 'saturnBall'
       : /butterfly/.test(p)
         ? 'jupiter'
-        : /sailboat/.test(p)
+        : /sailboat|jellyfish-shaped boat/.test(p)
           ? 'mercury'
           : /UFO/.test(p)
             ? 'mars'
@@ -73,14 +73,16 @@ function make(row: { avatarUrl: string | null; chibiPicUrl: string | null; plane
   return { s, painted, removed };
 }
 
-describe('client 2026-11-25: the planet figures of a look (one job; client 2026-12-04: eight — no Mercury boat)', () => {
+describe('client 2026-11-25: the planet figures of a look (one job; client 2026-12-12: eight — Mercury jellyfish boat again, no Mars figure)', () => {
   it('paints all eight from the look (client 2026-12-04: no Mercury boat): the Saturn chibi on klein 4B, the ball and the 6 planets on Qwen; the Saturn chibi becomes the mini figure', async () => {
     const row = { avatarUrl: LOOK, chibiPicUrl: 'https://x/old-3d.png', planetFigures: null as FigureStore | null };
     const { s, painted, removed } = make(row);
     await s.make({ userId: 'u1', origin: 'https://api' });
     expect(new Set(painted.map((p) => p.f))).toEqual(new Set(PAINTED_PLANET_FIGURES));
-    expect(painted.some((p) => p.f === 'mercury')).toBe(false);
-    expect(painted).toHaveLength(7);
+    // client 2026-12-12: the Mercury figure is painted again — the chibi on a glowing jellyfish boat (version 2)
+    expect(painted.some((p) => p.f === 'mercury')).toBe(true);
+    expect(painted.find((p) => p.f === 'mercury')!.prompt).toMatch(/jellyfish-shaped boat/);
+    expect(painted).toHaveLength(8);
     for (const p of painted) expect(p.model).toBe(p.f === 'saturnChibi' ? 'runware:400@4' : 'alibaba:qwen-image@2.1-turbo');
     // the look first, then the style references (the lab's): none for the chibi, the dot ball, three butterfly cells
     const refs = Object.fromEntries(painted.map((p) => [p.f, p.refs]));
@@ -95,7 +97,7 @@ describe('client 2026-11-25: the planet figures of a look (one job; client 2026-
     expect(chibi).not.toMatch(/vinyl/);
     // made: a second job paints nothing
     await s.make({ userId: 'u1', origin: 'https://api' });
-    expect(painted).toHaveLength(7);
+    expect(painted).toHaveLength(8);
   });
 
   it('a partial failure keeps what was made; a figure that failed is retried once in the job, once more by the backfill, then never', async () => {
@@ -103,7 +105,7 @@ describe('client 2026-11-25: the planet figures of a look (one job; client 2026-
     const { s, painted } = make(row, (f) => f === 'venus');
     await s.make({ userId: 'u1', origin: 'https://api', look: LOOK });
     const figs = figuresOf(row.planetFigures, LOOK);
-    expect(Object.keys(figs)).toHaveLength(6);
+    expect(Object.keys(figs)).toHaveLength(7);
     expect(figs.venus).toBeUndefined();
     expect(painted.filter((p) => p.f === 'venus')).toHaveLength(FIGURE_RUN_TRIES);
     expect(row.planetFigures![LOOK][triesKey('venus')]).toBe(String(FIGURE_RUN_TRIES));
@@ -114,7 +116,7 @@ describe('client 2026-11-25: the planet figures of a look (one job; client 2026-
     expect(figuresToMake(row.planetFigures, LOOK)).toEqual([]);
     await s.make({ userId: 'u1', origin: 'https://api', look: LOOK });
     expect(painted.filter((p) => p.f === 'venus')).toHaveLength(FIGURE_TRIES);
-    expect(painted.filter((p) => p.f !== 'venus')).toHaveLength(6);
+    expect(painted.filter((p) => p.f !== 'venus')).toHaveLength(7);
   });
 
   it('a painting that fails once is painted again in the same job', async () => {
@@ -212,7 +214,7 @@ describe('client 2026-11-25: the planet figures of a look (one job; client 2026-
     expect(e.venus).toMatch(/\.png$/);
     expect(e[srcKey('venus')]).toMatch(/\.jpg$/);
     expect(e[cutKey('venus')]).toBe('4:colour');
-    expect(Object.keys(figuresOf(row.planetFigures, LOOK))).toHaveLength(6);
+    expect(Object.keys(figuresOf(row.planetFigures, LOOK))).toHaveLength(7);
     // never painted again (its tries are spent)
     await s.make({ userId: 'u1', origin: 'https://api' });
     expect(painted.filter((p) => p.f === 'saturnChibi')).toHaveLength(FIGURE_TRIES);
@@ -293,7 +295,7 @@ describe('client 2026-11-25: the planet figures of a look (one job; client 2026-
 
   it('client 2026-11-29: the balloons (and a boat painted before) are cut with the paper-gap check; theirs cut before it are cut again, the others are not', async () => {
     // a new look: Uranus goes into the ladder with `gaps`, the others without (Neptune keeps its big holes); client
-    // 2026-12-04: no Mercury boat is painted any more
+    // client 2026-12-12: the Mercury jellyfish boat is painted again (cut with the paper-gap check, like the balloons)
     const seen: Record<string, { gaps?: boolean; bigHoles?: boolean } | undefined> = {};
     ladder.run = async (a) => {
       seen[a.kind] = (a as { opt?: { gaps?: boolean; bigHoles?: boolean } }).opt;
@@ -305,7 +307,7 @@ describe('client 2026-11-25: the planet figures of a look (one job; client 2026-
     } finally {
       ladder.run = null;
     }
-    expect(seen.mercury).toBeUndefined();
+    expect(seen.mercury).toEqual({ bigHoles: false, gaps: true });
     expect(seen.uranus).toEqual({ bigHoles: false, gaps: true });
     expect(seen.venus).toEqual({ bigHoles: false, gaps: false });
     expect(seen.neptune).toEqual({ bigHoles: true, gaps: false });

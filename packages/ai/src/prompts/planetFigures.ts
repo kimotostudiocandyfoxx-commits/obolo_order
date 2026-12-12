@@ -52,7 +52,7 @@ export const PLANET_FIGURE_BACKGROUND: Record<PlanetFigureStyle, 'key' | 'white'
  */
 // client 2026-12-02: Saturn's ball 2 (the character's one or two signature features sticking out of the ball) and the mini
 // with a microphone (design/cast/kororin-lab ball2-*, design/cast/kororin-mini mini-*: the cast's, painted by the lab)
-export const PLANET_FIGURE_PROMPT_VERSION: Partial<Record<PlanetFigureStyle, number>> = { mars: 2, saturnBall: 2, saturnChibi: 2 };
+export const PLANET_FIGURE_PROMPT_VERSION: Partial<Record<PlanetFigureStyle, number>> = { mars: 2, mercury: 2, saturnBall: 2, saturnChibi: 2 };
 
 /** the lab's default slot words (runware_planet_avatar.py) */
 export const FIGURE_SLOTS = {
@@ -108,11 +108,13 @@ function figurePrompt(style: PlanetFigureStyle, key: string, keyName: string, sl
         `On ${keyedBackground(key)}, no shadow. Safe for children. No text, no letters.`
       );
     case 'mercury':
+      // client 2026-12-12 (the AC Mercury home: the mystical night sea under the aurora): the chibi rides a glowing
+      // jellyfish boat (design/style-ac/motion mercury-ships-compare, pattern C) — version 2
       return (
         STYLE_2_4 +
-        `a small cute sailboat seen from the side with a sail shaped like a music note. The boat's hull and sail colours and patterns are designed from the character: ${pattern}. ` +
-        'Riding in the boat is a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), happily carrying a big boombox speaker on its shoulder. No water, no sea. ' +
-        'Centered, the whole boat and character inside the frame with a margin. ' +
+        CHIBI_OF_FIRST.replace('a cute super-deformed chibi', 'a cute super-deformed 2-heads-tall chibi') +
+        `riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: ${pattern}. ` +
+        'Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. ' +
         keyEnd(key, keyName)
       );
     case 'mars':

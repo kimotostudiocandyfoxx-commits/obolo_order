@@ -20,7 +20,10 @@ export const isPlanetFigure = (v: string): v is PlanetFigure => (PLANET_FIGURES 
  * Client 2026-12-05: Mars likewise — the member's own rider (since 2026-12-06: them on a glowing disc, marsRider.ts) instead of the painted
  * Mars figure.
  */
-export const PAINTED_PLANET_FIGURES = PLANET_FIGURES.filter((f) => f !== 'mercury' && f !== 'mars') as readonly PlanetFigure[];
+// Client 2026-12-12 (the AC Mercury home: the members' chibis on glowing jellyfish boats, pattern C): Mercury's figure is
+// painted again — the jellyfish boat (planetFigurePrompt 'mercury', version 2). The member's own DJ ship stays for its
+// own screens (mercuryShip.ts).
+export const PAINTED_PLANET_FIGURES = PLANET_FIGURES.filter((f) => f !== 'mars') as readonly PlanetFigure[];
 
 /** the figure each home planet shows of a member (Saturn: the chibi out of the ball; its ball is `saturnBall`) */
 export const PLANET_FIGURE_OF: Record<HomePlanet, PlanetFigure> = {
