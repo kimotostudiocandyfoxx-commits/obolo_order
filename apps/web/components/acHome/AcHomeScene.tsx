@@ -9,6 +9,8 @@ import { palmOf, type AcPersona, type AcPose } from '@/lib/acHome/personas';
 import type { AcStage } from '@/lib/acHome/stages';
 import { MoonLetter } from '@/components/dachi/MoonLetter';
 import { AcItem } from './AcItem';
+import { AcLit } from './AcLit';
+import { gradeFilter, type AcAura, type AcGrade } from '@/lib/acHome/grade';
 import { AcPortrait } from './AcPortrait';
 import { AcRecord } from './AcRecord';
 
@@ -98,7 +100,7 @@ export function AcHomeScene({
             return <AcPortrait key={m.id} stage={stage} at={plan.portraitAt} cover={cover} W={W} H={H} member={m} onOpen={() => onOpen(m.id)} />;
           if (stage.figures && stage.figures !== 'fullsize')
             return <AcCrowdFigure key={m.id} slot={slot} member={m} W={W} H={H} stage={stage} onOpen={onOpen} onPeek={onPeek} tagDy={shifts[i] ?? 0} />;
-          return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} rim={stage.rim} onOpen={onOpen} onPeek={onPeek} />;
+          return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} rim={stage.rim} grade={stage.grade} aura={stage.aura} onOpen={onOpen} onPeek={onPeek} />;
         })}
       {plan && things?.(plan, W, H)}
     </div>
@@ -113,6 +115,8 @@ function AcFigure({
   H,
   item,
   rim: rimColour,
+  grade,
+  aura,
   onOpen,
   onPeek,
 }: {
@@ -122,6 +126,8 @@ function AcFigure({
   H: number;
   item: AcStage['item'];
   rim: string;
+  grade?: AcGrade;
+  aura?: AcAura;
   onOpen: (id: string) => void;
   onPeek?: (id: string) => void;
 }) {
@@ -155,18 +161,23 @@ function AcFigure({
         data-tier={slot.tier}
         data-mirror={slot.mirror ? '1' : '0'}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={src}
-          alt=""
-          draggable={false}
-          onLoad={(e) => !pose && setAspect(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))}
-          className="absolute inset-0 h-full w-full object-contain object-bottom"
-          style={{
-            transform: slot.mirror ? 'scaleX(-1)' : undefined,
-            filter: `drop-shadow(0 0 ${rim}px ${rimColour}99) drop-shadow(0 10px 14px rgba(0,0,0,.45)) brightness(${haze})`,
-          }}
-        />
+        {aura && <AcAuraFx aura={aura} slot={slot} w={w} h={h} seed={m.id} />}
+        <div className="absolute inset-0" style={{ transform: slot.mirror ? 'scaleX(-1)' : undefined }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={src}
+            alt=""
+            draggable={false}
+            onLoad={(e) => !pose && setAspect(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))}
+            className="absolute inset-0 h-full w-full object-contain object-bottom"
+            style={{
+              filter: grade
+                ? `${gradeFilter(grade, slot.tier, slot.mirror, slot.tier === 0 ? 2.2 : 1.6)} drop-shadow(0 10px 14px rgba(0,0,0,.4))`
+                : `drop-shadow(0 0 ${rim}px ${rimColour}99) drop-shadow(0 10px 14px rgba(0,0,0,.45)) brightness(${haze})`,
+            }}
+          />
+          {grade && <AcLit src={src} grade={grade} depth={slot.role === 'fly' ? Math.min(2, slot.tier + 1) : slot.tier} mirror={slot.mirror} />}
+        </div>
         {palm && (
           <AcItem glyph={item.glyph} glow={item.glow} size={itemSize} style={{ left: palm[0] * w - itemSize / 2, top: palm[1] * h - itemSize * 0.9 }} />
         )}
@@ -205,6 +216,56 @@ function AcFigure({
 }
 
 /**
+ * Client 2026-12-12 (月：背景に合った魔法の光が各キャラから出てる): the temple's magic around a full-size member — a soft
+ * aura breathing behind them, a pool of light where they stand with a faint rune ring turning in it, and a few motes
+ * rising off them. Behind the picture, static colours; the motion is CSS (reduced motion: still, no motes).
+ */
+function AcAuraFx({ aura, slot, w, h, seed }: { aura: AcAura; slot: Extract<AcSlot, { role: 'stand' | 'fly' }>; w: number; h: number; seed: string }) {
+  const stand = slot.role === 'stand';
+  const far = slot.tier >= 2;
+  // a steady scatter per member (no Math.random: the same on every render)
+  let n = 0;
+  for (const c of seed) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+  const rnd = () => ((n = (n * 1103515245 + 12345) >>> 0) % 1000) / 1000;
+  const motes = far ? 2 : stand && slot.tier === 0 ? 9 : 6;
+  return (
+    <>
+      <i
+        aria-hidden
+        className="ac-aura pointer-events-none absolute block rounded-[50%]"
+        style={{ left: -w * 0.28, top: -h * 0.04, width: w * 1.56, height: h * (stand ? 1.04 : 1.0), background: `radial-gradient(ellipse at 50% 50%, ${aura.glow} 0%, ${aura.glow.replace(/[\d.]+\)$/, '0.18)')} 45%, rgba(0,0,0,0) 70%)`, filter: 'blur(10px)' }}
+      />
+      {stand && (
+        <>
+          <i
+            aria-hidden
+            className="pointer-events-none absolute block rounded-[50%]"
+            style={{ left: -w * 0.1, top: h * 0.94, width: w * 1.2, height: Math.max(8, h * 0.1), background: `radial-gradient(ellipse at 50% 50%, ${aura.pool} 0%, rgba(0,0,0,0) 70%)`, mixBlendMode: 'screen', filter: 'blur(2px)' }}
+          />
+          <svg aria-hidden className="pointer-events-none absolute overflow-visible" style={{ left: w * 0.1, top: h * 0.962, width: w * 0.8, height: Math.max(5, h * 0.06) }} viewBox="0 0 100 20" preserveAspectRatio="none">
+            <ellipse className="ac-rune" cx="50" cy="10" rx="48" ry="8.5" fill="none" stroke={aura.ring} strokeWidth="0.8" strokeDasharray="2 3 7 3" vectorEffect="non-scaling-stroke" />
+            <ellipse cx="50" cy="10" rx="36" ry="6.2" fill="none" stroke={aura.ring} strokeWidth="0.5" opacity="0.6" vectorEffect="non-scaling-stroke" />
+          </svg>
+        </>
+      )}
+      {Array.from({ length: motes }, (_, i) => {
+        const x = 0.05 + rnd() * 0.9;
+        const y = stand ? 0.45 + rnd() * 0.45 : 0.3 + rnd() * 0.5;
+        const size = (slot.tier === 0 ? 3 : 2) + rnd() * 3;
+        return (
+          <i
+            key={i}
+            aria-hidden
+            className="ac-mote pointer-events-none absolute block rounded-full"
+            style={{ left: x * w, top: y * h, width: size, height: size, background: aura.mote, boxShadow: `0 0 6px 1px ${aura.mote}`, animationDelay: `${-rnd() * 6}s`, animationDuration: `${5 + rnd() * 3}s` }}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+/**
  * Client 2026-12-11 (the mini-users mock, "A + 加工" chosen): the code-only blending that sits a planet's mini — a flat
  * anime sticker — into the painted stage: colour a little muted and softer in contrast (toward the painting), a thin
  * rim of the stage's light, a soft contact shadow under the feet. One CSS filter on the picture (composited once by the
@@ -214,6 +275,18 @@ export const acMiniFilter = (mode: AcStage['figures'], rim: string, haze: number
   mode === 'dedicated'
     ? `drop-shadow(0 0 5px ${rim}88) brightness(${haze})`
     : `saturate(.78) contrast(.9) brightness(${(haze * 0.98).toFixed(3)}) sepia(.06) drop-shadow(0 0 3px ${rim}aa) drop-shadow(0 0 9px ${rim}44)`;
+
+/**
+ * Client 2026-12-12: the crowd figure's filter in its own stage's light (lib/acHome/grade.ts). A mini or a kororin is
+ * toned toward the painting (and the overlays of AcLit light it); a dedicated figure, painted for its planet, keeps its
+ * colours — only the rim of the light and the depth.
+ */
+export const acCrowdFilter = (stage: AcStage, depth: number) => {
+  const g = stage.grade;
+  if (!g) return acMiniFilter(stage.figures, stage.rim, [1, 0.94, 0.86][depth] ?? 0.86);
+  if (stage.figures === 'dedicated') return `${gradeFilter({ ...g, sat: 1, con: 1 }, depth, false, 1.2)}`;
+  return gradeFilter(g, depth, false, 1.2);
+};
 
 /** a member on a crowd planet: their planet figure (or the planet's own drawing of them), small, in rows of depth */
 function AcCrowdFigure({
@@ -245,12 +318,11 @@ function AcCrowdFigure({
   const w = h * (m.node ? stage.figAspect ?? 1 : aspect);
   const left = slot.cx * W - w / 2;
   const top = slot.top * H;
-  const haze = [1, 0.94, 0.86][slot.tier] ?? 0.86;
   const float = slot.role === 'fly' || stage.figures === 'dedicated' && !!stage.floaters;
   return (
     <>
       {slot.role === 'stand' && (
-        <i className="pointer-events-none absolute block rounded-[50%]" style={{ left: left + w * 0.2, top: top + h - h * 0.05, width: w * 0.6, height: Math.max(4, h * 0.07), background: 'rgba(5,8,24,.45)', filter: 'blur(5px)', zIndex: slot.z - 1 }} />
+        <i className="pointer-events-none absolute block rounded-[50%]" style={{ left: left + w * 0.2, top: top + h - h * 0.05, width: w * 0.6, height: Math.max(4, h * 0.07), background: stage.grade?.contact ?? 'rgba(5,8,24,.45)', filter: 'blur(5px)', zIndex: slot.z - 1 }} />
       )}
       <div
         className={`pointer-events-none absolute ${float ? 'ac-float' : 'ac-bob'}`}
@@ -261,17 +333,20 @@ function AcCrowdFigure({
         data-mode={stage.figures}
       >
         {m.node ? (
-          <div className="absolute inset-0" style={{ filter: acMiniFilter(stage.figures, stage.rim, haze) }}>{m.node}</div>
+          <div className="absolute inset-0" style={{ filter: acCrowdFilter(stage, slot.tier) }}>{m.node}</div>
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={src!}
-            alt=""
-            draggable={false}
-            onLoad={(e) => setAspect(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))}
-            className="absolute inset-0 h-full w-full object-contain object-bottom"
-            style={{ filter: acMiniFilter(stage.figures, stage.rim, haze) }}
-          />
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src!}
+              alt=""
+              draggable={false}
+              onLoad={(e) => setAspect(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))}
+              className="absolute inset-0 h-full w-full object-contain object-bottom"
+              style={{ filter: acCrowdFilter(stage, slot.tier) }}
+            />
+            {stage.grade && <AcLit src={src!} grade={stage.figures === 'dedicated' ? { ...stage.grade, tintK: 0, shadeK: stage.grade.shadeK * 0.6 } : stage.grade} depth={slot.tier} />}
+          </>
         )}
       </div>
       <button
@@ -325,5 +400,11 @@ const AC_CSS = `
 .ac-rise{animation:ac-rise 4s ease-out infinite;opacity:0}
 .ac-bob{animation:ac-bob 3.2s ease-in-out infinite}
 .ac-twinkle{animation:ac-twinkle 2.8s ease-in-out infinite}
-@media (prefers-reduced-motion: reduce){.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker{animation:none}.ac-rise{animation:none;opacity:0}}
+@keyframes ac-aura{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.03)}}
+@keyframes ac-mote{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-70px)}}
+@keyframes ac-rune{to{stroke-dashoffset:-60}}
+.ac-aura{animation:ac-aura 6s ease-in-out infinite}
+.ac-mote{animation:ac-mote 6s ease-out infinite;opacity:0}
+.ac-rune{animation:ac-rune 9s linear infinite}
+@media (prefers-reduced-motion: reduce){.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune{animation:none}.ac-rise,.ac-mote{animation:none;opacity:0}}
 `;
