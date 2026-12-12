@@ -27,6 +27,9 @@ import { HandOverReceive, HandOverSend } from './HandOver';
 import { BLUENA_ORB } from '@/lib/bluena/orb';
 import { BluenaClip } from '@/components/atelier/BluenaClip';
 import { ChatFxLayer, ChatSettingsSheet, useChatFx } from './ChatFx';
+import { useChatStyle } from '@/lib/talk/useChatStyle';
+import { useChatPoses, type PoseWho } from '@/lib/talk/useChatPoses';
+import { hueOfColour, lineLevel } from '@/lib/talk/chatStyle';
 import { BeatBackdrop, BeatLayer, useBeat } from './BeatLayer';
 import { MoonBatiButton } from '@/components/bati/MoonBatiButton';
 import { ChatDock } from './ChatDock';
@@ -122,6 +125,10 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const [msgs, setMsgs] = useState<DachiMessageView[] | null>(null);
   // client 2026-12-08: the viewer's ギャグ / 演出 for this talk (components/dachi/ChatFx.tsx) — for each NEW line only
   const chatFx = useChatFx(day ? null : id, { group: isGroupThread(id) });
+  // client 2026-12-13: 「チャットの演出」 per sender — each one is shown in the style THEY chose (アニメ: the chat as it was;
+  // 神々しい / バトル漫画: their poses, framed words, melody and cut-in); the viewer's own choice from settings
+  const ownStyle = useChatStyle();
+  const [styleCut, setStyleCut] = useState<string | null>(null);
   const miniPrefs = useMiniPrefs();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [quietHint, setQuietHint] = useState(false);
@@ -139,7 +146,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const fxSeen = useRef<Set<string> | null>(null);
   // client 2026-12-08: a strong moment on the stage (the beat recipe's layers; components/dachi/BeatLayer)
   const beat = useBeat();
-  const [fxOf, setFxOf] = useState<Record<string, { fx?: ChatTextFx; gag?: GagFx; badge?: boolean }>>({});
+  const [fxOf, setFxOf] = useState<Record<string, { fx?: ChatTextFx; gag?: GagFx; badge?: boolean; special?: boolean }>>({});
   const [err, setErr] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   /** client 2026-12-08: the group's sheet (its members, or straight to asking ダチ in) */
@@ -564,6 +571,14 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     // client 2026-11-24: you stand beside them, side by side, as in the story (no look yet: the talk cast's stand-in)
     { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon, ...(glass ? { glass: glassMe } : {}), views: { back: myBack } },
   ];
+  // client 2026-12-13: whose poses the chat style needs (a member by their user id, the story cast by their character)
+  const poseWho: PoseWho[] = isGroup
+    ? [...byTalk.map((m) => (m.character ? { pid: m.id, cast: m.character } : { pid: m.id, user: m.id })), { pid: 'me', user: me?.id ?? null }]
+    : [{ pid: 'them', ...(kind === 'dachi' ? { user: thread?.id ?? id } : { cast: kind }) }, ...people.filter((p) => p.id !== 'them' && p.id !== 'me').map((p) => ({ pid: p.id, cast: p.id })), { pid: 'me', user: me?.id ?? null }];
+  const styles = useChatPoses(day ? 'anime' : ownStyle, poseWho);
+  // the viewer's own lines follow their choice at once (the server's answer may be a moment behind)
+  const styleOf: Record<string, 'divine' | 'manga'> = day ? {} : Object.fromEntries(Object.entries({ ...styles.styleOf, me: ownStyle }).filter((e): e is [string, 'divine' | 'manga'] => e[1] !== 'anime'));
+  const stylePoses = styles.poses;
   // R12: what was sent floats as relics — a 📎 file, a work, the portal of each URL in the words (the words stay in the
   // bubble); relics sent together by the same one float as one cluster (one item: the unread line counts in items)
   const fxMsgOf = (m: DachiMessageView): FxMessage => ({
@@ -596,7 +611,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     }
     const fresh = msgs.filter((m) => !fxSeen.current!.has(m.id));
     if (!fresh.length) return;
-    const add: Record<string, { fx?: ChatTextFx; gag?: GagFx; badge?: boolean }> = {};
+    const add: Record<string, { fx?: ChatTextFx; gag?: GagFx; badge?: boolean; special?: boolean }> = {};
     for (const m of fresh) {
       fxSeen.current.add(m.id);
       const { who, listener } = fxWho(m);
@@ -608,7 +623,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         const ladder = plan.cutIn ? 'L3' : strongOf(m.text, moodOf(m.text)) ? 'L2' : 'L1';
         if (sayer) beat.fire({ text: m.text, who: sayer, level: chatFx.settings, ladder });
       }
-      if (plan.textFx || plan.gag || plan.badge) add[dispId(m)] = { ...(plan.textFx ? { fx: plan.textFx } : {}), ...(plan.gag ? { gag: plan.gag } : {}), ...(plan.badge ? { badge: true } : {}) };
+      if (plan.cutIn) setStyleCut(m.fromMe ? 'me' : isGroup ? (groupWho(m) ?? others[0]?.id ?? 'them') : m.character && m.character !== kind ? m.character : 'them');
+      if (plan.textFx || plan.gag || plan.badge || plan.cutIn) add[dispId(m)] = { ...(plan.textFx ? { fx: plan.textFx } : {}), ...(plan.gag ? { gag: plan.gag } : {}), ...(plan.badge ? { badge: true } : {}), ...(plan.cutIn ? { special: true } : {}) };
     }
     if (Object.keys(add).length) setFxOf((o) => ({ ...o, ...add }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -668,6 +684,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       // client 2026-12-09: 演出つよめ — words only (no voice file, no relic): no bubble, they land like lyrics; reduced
       // motion keeps the bubble
       ...(!day && chatFx.settings.show === 'strong' && !reduced && words && (m.kind !== 'voice' || !!m.character || !m.fromMe) && !relics.length ? { lyric: true, lyricGag: chatFx.settings.gag !== 'calm' } : {}),
+      // client 2026-12-13: 神々しい / バトル漫画 — every line with words stands framed around its speaker, at its level (3 = the cut-in's special move)
+      ...(styleOf[who] && words && !relics.length ? { lyric: true, lyricGag: chatFx.settings.gag !== 'calm', styleLevel: fxOf[dispId(m)]?.special ? (3 as const) : lineLevel(words, cuts.get(m.id)) } : {}),
       mark: { kind: 'dachi_message' as const, id: m.id },
       ...(cuts.get(m.id) ? { cut: cuts.get(m.id) } : {}),
       // client 2026-12-08: 演出 typography and the mood's bubble shape (つよめ manga, ふつう milder, ひかえめ none)
@@ -793,6 +811,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       <TalkScene
         key={id}
         people={people}
+        styleOf={styleOf}
+        stylePoses={stylePoses}
         items={items}
         thinking={waiting ? (waitWho ?? 'them') : null}
         greet={greetRef.current ?? null}
@@ -832,7 +852,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         group={isGroup && group ? { name: group.name, count: group.members.length } : undefined}
         noMute
         onCrowd={isGroup && group ? () => setGroupSheet('home') : undefined}
-        behind={<BeatBackdrop beat={beat.now} />}
+        behind={<BeatBackdrop beat={beat.now} styled={!!beat.now && !!styleOf[beat.now.who]} />}
         keyboard={typing && keyboard}
         log
         onReachTop={day ? undefined : () => void loadOlder()}
@@ -910,7 +930,11 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       {quietHint && <FxQuietHint onOpen={() => setSettingsOpen(true)} onDone={endQuietHint} />}
       {settingsOpen && <ChatSettingsSheet chat={id} settings={chatFx.settings} onClose={() => setSettingsOpen(false)} />}
       <BeatLayer beat={beat.now} onDone={beat.clear} />
-      <ChatFxLayer shot={chatFx.shot} onDone={chatFx.clear} />
+      <ChatFxLayer
+        shot={chatFx.shot}
+        onDone={chatFx.clear}
+        styled={styleCut && styleOf[styleCut] ? { style: styleOf[styleCut], pose: stylePoses[styleCut]?.[3] ?? people.find((p) => p.id === styleCut)?.look?.stand ?? null, hue: hueOfColour(people.find((p) => p.id === styleCut)?.color) } : null}
+      />
       {handSend && <HandOverSend title={handSend} onDone={() => setHandSend(null)} />}
       {handRecv?.work && (
         <HandOverReceive

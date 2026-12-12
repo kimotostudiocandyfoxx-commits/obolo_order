@@ -11,6 +11,7 @@ import { MicCheckRow } from '@/components/mic/MicCheck';
 import { AccountData } from '@/components/settings/AccountData';
 import { FloatingBack } from '@/components/FloatingBack';
 import { LangToggle } from '@/components/LangToggle';
+import { ChatStyleSettings } from '@/components/settings/ChatStyleSettings';
 import { MoonPhaseGem } from '@/components/half/MoonPhaseGem';
 import { useHalf } from '@/lib/half/useHalf';
 
@@ -79,6 +80,8 @@ function Settings() {
         </div>
         <LangToggle />
       </section>
+      {/* client 2026-12-13: 「チャットの演出」 — アニメ / 神々しい / バトル漫画 (bought like stickers, tried first) */}
+      <ChatStyleSettings />
       <VoiceAndPhoto />
       <WorksAndTalk />
       <AccountData />

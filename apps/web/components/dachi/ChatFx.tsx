@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimeCutIn, type CutBand } from '@/components/player/stage/AnimeCutIn';
+import { RpgCutIn } from '@/components/talk/RpgCutIn';
+import { MangaCutIn } from '@/components/talk/StyleFx';
 import { pickVariant, type Variant } from '@/lib/talk/variety';
 import { comicCutOf, type ComicCutKind } from '@/lib/talk/comicCut';
 import type { ChatMood } from '@/lib/talk/chatFx';
@@ -189,13 +191,15 @@ export function cutBandOf(mood: ChatMood): CutBand | undefined {
 }
 
 /** the cut-in / the drama shot over the stage; a tap skips */
-export function ChatFxLayer({ shot, onDone }: { shot: FxShot | null; onDone: () => void }) {
+export function ChatFxLayer({ shot, onDone, styled = null }: { shot: FxShot | null; onDone: () => void; /** client 2026-12-13: 神々しい / バトル漫画 — the style's own cut-in, the speaker in their special-move pose */ styled?: { style: 'divine' | 'manga'; pose: string | null; hue: number } | null }) {
   const [out, setOut] = useState(false);
   const words = useRef<HTMLDivElement>(null);
+  const [cutP, setCutP] = useState(0);
   useEffect(() => {
     if (!shot) return;
     setOut(false);
-    const total = shot.kind === 'cut' ? 1700 : shot.ms;
+    // the style's own cut-in (神々しい / バトル漫画) holds a little longer than the anime band
+    const total = shot.kind === 'cut' ? (styled?.pose ? 2400 : 1700) : shot.ms;
     const a = window.setTimeout(() => setOut(true), total - 350);
     const b = window.setTimeout(onDone, total);
     // the anime band's words pop in over ~0.6 s (LyricBurst reads `--said`)
@@ -204,7 +208,9 @@ export function ChatFxLayer({ shot, onDone }: { shot: FxShot | null; onDone: () 
     const step = (t: number) => {
       const k = Math.min(1, (t - t0) / 600);
       words.current?.style.setProperty('--said', String(k));
-      if (k < 1) raf = requestAnimationFrame(step);
+      const p = Math.min(1, (t - t0) / total);
+      if (styled && shot.kind === 'cut') setCutP(p);
+      if (k < 1 || (styled && shot.kind === 'cut' && p < 1)) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     return () => {
@@ -216,12 +222,13 @@ export function ChatFxLayer({ shot, onDone }: { shot: FxShot | null; onDone: () 
   }, [shot?.key]);
   if (!shot || reducedMotion()) return null;
   return (
-    <div className="absolute inset-x-0 top-0 z-[30] h-[min(56svh,520px)] motion-reduce:hidden" onClick={onDone} data-testid="chat-fx" data-shot={shot.kind === 'cut' ? `cut-${shot.style}` : 'drama'}>
+    <div className={`absolute inset-x-0 top-0 z-[30] motion-reduce:hidden ${styled?.pose && shot.kind === 'cut' ? 'h-full' : 'h-[min(56svh,520px)]'}`} onClick={onDone} data-testid="chat-fx" data-shot={shot.kind === 'cut' ? `cut-${shot.style}` : 'drama'}>
       <style>{FX_CSS}</style>
-      {shot.kind === 'cut' && shot.style === 'anime' && (
+      {shot.kind === 'cut' && styled && styled.pose && (styled.style === 'divine' ? <RpgCutIn p={cutP} pose={styled.pose} name={shot.who.name} shout={shot.words} hue={styled.hue} /> : <MangaCutIn p={cutP} pose={styled.pose} name={shot.who.name} shout={shot.words} hue={styled.hue} />)}
+      {shot.kind === 'cut' && !(styled && styled.pose) && shot.style === 'anime' && (
         <AnimeCutIn out={out} name={shot.who.name} face={shot.who.stand ?? shot.who.face} bust band={shot.band} colour={shot.colour} words={shot.words} wordsKey={shot.key} wordsRef={words} style={{ top: '22%', left: '50%', width: 'min(100%, 720px)', translate: '-50% 0', height: 190, zIndex: 31 }} testId="chat-cutin" />
       )}
-      {shot.kind === 'cut' && shot.style === 'comic' && <ComicCut shot={shot} out={out} />}
+      {shot.kind === 'cut' && !(styled && styled.pose) && shot.style === 'comic' && <ComicCut shot={shot} out={out} />}
       {shot.kind === 'drama' && <DramaShot shot={shot} out={out} />}
     </div>
   );

@@ -79,7 +79,7 @@ export function featureOfJob(name: string): UsageFeature {
   // first look was charged) are absorbed (ABSORBED_FEATURES); the first look and every profile look change tag their job
   // as that profileLook making (PlanetFiguresService.make); so do the talk's pictures (LookService.talkLook)
   // M-R398: the Saturn MV's pose pictures are figures of the look too
-  if (name === 'look.figures' || name === 'look.chibi' || name === 'look.mvposes' || name === 'look.ship') return 'figures';
+  if (name === 'look.figures' || name === 'look.chibi' || name === 'look.mvposes' || name === 'look.ship' || name === 'look.chatposes') return 'figures';
   if (name.startsWith('bati.') || name === 'talk.look') return 'look';
   return 'other';
 }

@@ -38,6 +38,14 @@ import { CineFx, cinePin, useCineFxTier } from './CineFx';
 import { backBlur, carryMood, cineTierFor, dofBlur, flareFor, gradeFor, raysFor, rimFilter, type MoodCarry } from '@/lib/talk/cine';
 import { LetterSlam, ReactionBurst, SparkBurst, SplitCut } from './StageFx';
 import type { TalkReaction } from '@obolo/shared';
+import { FramedLyric, MANGA_FONT_HREF } from './StyleFx';
+import { hueOfColour } from '@/lib/talk/chatStyle';
+import { FONT_HREF as RUNE_FONT_HREF } from './RuneText';
+import { audioCtx, masterBus } from '@/lib/onboarding/audio';
+import { melodyBus, melodyOf, playMelody, timbreOf } from '@/lib/talk/melody';
+import { playImpact, playSpecial } from '@/lib/talk/impactSfx';
+import { isTalkMuted } from '@/lib/talk/talkSound';
+import type { StylePoses } from '@/lib/talk/useChatPoses';
 
 const MUTE_KEY = 'obolo.talk.muted';
 /** the talk's own sound button is off (its choice is kept on this device) */
@@ -129,6 +137,8 @@ export type TalkItem = {
   lyric?: boolean;
   /** the lyric line's gags (the SFX word, sweat / vein / gloom): off when ギャグ is ひかえめ */
   lyricGag?: boolean;
+  /** client 2026-12-13: the pose a line strikes in the 神々しい / バトル漫画 chat (1 everyday, 2 big, 3 the special move) */
+  styleLevel?: 1 | 2 | 3;
   chips?: { label: string; onPick: () => void; disabled?: boolean }[];
   /** under the words: the pages looked up, a map, a note */
   extra?: ReactNode;
@@ -332,6 +342,8 @@ export function TalkScene({
   zoomSpeaker = false,
   pushCam,
   moonLight = false,
+  styleOf,
+  stylePoses,
   reactions,
   stageAmbience = false,
 }: {
@@ -351,6 +363,14 @@ export function TalkScene({
    * shadow under the feet (left out on a slow phone)
    */
   moonLight?: boolean;
+  /**
+   * client 2026-12-13: 「チャットの演出」 per sender — each person's own style when it is 神々しい / バトル漫画 (missing:
+   * アニメ, the chat as it is). Their lines strike their poses (`stylePoses`), land as big framed words around them, sound
+   * as their melody; the backdrop, the words, the sound and the cut-in follow the one speaking, with a film cut between styles
+   */
+  styleOf?: Readonly<Record<string, 'divine' | 'manga'>>;
+  /** the poses of the people in their own style (by their id here; a missing one: they stand in their own look) */
+  stylePoses?: StylePoses;
   /** R10: the log scrolled to its top — older lines are asked for (they come in above, where you are reading stays) */
   onReachTop?: () => void;
   /** R9: where the partner stands in the over-the-shoulder framing (0..1 of the width) */
@@ -821,8 +841,10 @@ export function TalkScene({
     const it = items.find((i) => i.id === speech.id);
     const c = cutOf(it);
     if (!c || past) return;
-    if (c.sfx) playSfx(c.sfx, c.holdMs);
-    if (c.stinger) playStinger(c.holdMs + 120);
+    // client 2026-12-13: a line of one in 神々しい / バトル漫画 sounds its own melody and impacts (below), not the anime stings
+    const chatStyle = styleOf?.[speech.who] ?? null;
+    if (c.sfx && !chatStyle) playSfx(c.sfx, c.holdMs);
+    if (c.stinger && !chatStyle) playStinger(c.holdMs + 120);
     if (c.sky) setSky({ kind: c.sky, key });
     if (c.split && it && !pushCam) {
       const k = items.findIndex((i) => i.id === it.id);
@@ -831,14 +853,14 @@ export function TalkScene({
       const self = (w: string) => !!people.find((x) => x.id === w)?.self;
       if (prev && prev.who !== it.who && !self(prev.who) && !self(it.who)) setSplit({ a: prev.who, b: it.who, key });
     }
-    if (c.letter) {
+    if (c.letter && !chatStyle) {
       setLetter({ cut: c.letter, key, x: bloomX(speech.who, 0), delay: c.holdMs });
       window.setTimeout(() => setLetter((l) => (l?.key === key ? null : l)), c.holdMs + 1500);
     }
     if (!reduced) {
       const sp = people.find((x) => x.id === speech.who);
-      if (c.pose && sp && !sp.self) poseFor(sp.id, packPoseFile(sp.look, c.pose), key, c.holdMs, 1500);
-      if (c.listenPose) {
+      if (c.pose && sp && !sp.self && !chatStyle) poseFor(sp.id, packPoseFile(sp.look, c.pose), key, c.holdMs, 1500);
+      if (c.listenPose && !chatStyle) {
         let n = 0;
         for (const p of people) if (p.id !== speech.who && !p.self) poseFor(p.id, packPoseFile(p.look, c.listenPose), key, c.holdMs + 300 + 140 * n++, 1600);
       }
@@ -1035,6 +1057,57 @@ export function TalkScene({
   const end = units.length - back;
   const shown = units.slice(Math.max(0, end - 2), end);
   const past = back > 0;
+  // ── client 2026-12-13: the 神々しい / バトル漫画 chat, per sender (lib/talk/chatStyle; アニメ = no style, as it was) ──
+  // the line in front now: the one being said, else the newest with words — styled when its speaker chose a style
+  const frontItem = !past ? (speech ? items.find((i) => i.id === speech.id) : [...items].reverse().find((i) => !!i.text && !i.voice && !byId.get(i.who)?.offstage)) : undefined;
+  const chatStyle = frontItem ? (styleOf?.[frontItem.who] ?? null) : null;
+  const styleItem = chatStyle ? frontItem : undefined;
+  const styleLen = styleItem?.text ? [...styleItem.text].length : 0;
+  const styleMsPer = speech && styleItem && speech.id === styleItem.id && styleLen ? Math.max(28, Math.min(90, speech.dur / Math.max(1, styleLen))) : 60;
+  const styleMs = speech && styleItem && speech.id === styleItem.id ? now - speech.start : 1e7;
+  /** the pose a person strikes now: the speaker their line's level (the special move only while it lasts), the others their everyday stand */
+  const stylePoseOf = (id: string): string | null => {
+    if (!styleOf?.[id] || !stylePoses) return null;
+    const set = stylePoses[id];
+    if (!set) return null;
+    const lv = styleItem && styleItem.who === id ? (styleItem.styleLevel ?? 1) : 1;
+    const l = lv === 3 && styleMs > 4200 ? 2 : lv;
+    return set[l] ?? set[1] ?? null;
+  };
+  // the film cut between two styles: the speaker's style changed (アニメ ↔ 神々しい ↔ バトル漫画)
+  const styleNow = frontItem ? (styleOf?.[frontItem.who] ?? 'anime') : null;
+  const lastStyle = useRef<string | null>(null);
+  const [styleCut, setStyleCut] = useState<{ key: string; to: string } | null>(null);
+  useEffect(() => {
+    if (!styleNow) return;
+    const was = lastStyle.current;
+    lastStyle.current = styleNow;
+    if (!was || was === styleNow || reduced) return;
+    const key = `${styleNow}:${Date.now()}`;
+    setStyleCut({ key, to: styleNow });
+    const t = window.setTimeout(() => setStyleCut((c) => (c?.key === key ? null : c)), 420);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [styleNow]);
+  const lastStyleSound = useRef('');
+  useEffect(() => {
+    const chatStyle = speech ? (styleOf?.[speech.who] ?? null) : null;
+    if (!chatStyle || !speech || past || reduced) return;
+    const key = `${speech.id}:${speech.start}`;
+    if (key === lastStyleSound.current) return;
+    lastStyleSound.current = key;
+    const it = items.find((i) => i.id === speech.id);
+    if (!it?.text || it.voice || it.mini || mutedRef.current || isTalkMuted()) return;
+    const c = unlockAudio() ?? audioCtx();
+    if (!c) return;
+    const dest = masterBus(c);
+    const t = c.currentTime + 0.04;
+    const per = Math.max(28, Math.min(90, speech.dur / Math.max(1, [...it.text].length)));
+    playMelody(c, melodyBus(c, dest, 0.8), melodyOf(it.text, it.who, per), timbreOf(null, it.who), t);
+    if (it.styleLevel === 2) playImpact(c, dest, t + 0.05, chatStyle);
+    if (it.styleLevel === 3) playSpecial(c, dest, t, t + 0.4, chatStyle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speech?.id, speech?.start, chatStyle, styleOf]);
   /** the face someone had at their last line up to the one in view (their last sentence's) */
   const faceThen = (id: string): TalkFace => {
     for (let i = end - 1; i >= 0; i--) {
@@ -2279,11 +2352,14 @@ export function TalkScene({
               {waitAct?.who === p.id && !g && !past && !casting && dancing?.who !== p.id && <span key={`wait-${waitAct.key}`} className="contents">{waitAct.node}</span>}
               <div className="flex h-full w-full items-end justify-center origin-bottom" style={casting && !reduced ? { animation: 'talk-cast 1.2s ease-in-out infinite' } : dancing?.who === p.id && !g && !past && !reduced ? { animation: 'talk-dance 1.9s ease-in-out infinite', transformOrigin: '50% 85%' } : waitAct?.who === p.id && !g && !past ? waitAct.body : undefined}>
               <div className="flex h-full items-end justify-center" style={mv?.mirror || ag?.mirror || ag?.turn ? { transform: `${mv?.mirror !== !!ag?.mirror && (mv?.mirror || ag?.mirror) ? 'scaleX(-1) ' : ''}${ag?.turn ? `perspective(700px) rotateY(${ag.turn}deg)` : ''}`.trim() } : undefined}>
+              {/* client 2026-12-13: バトル漫画 — the ink outline, thick on the one speaking, thin on the far and small ones */}
+              <div className="flex h-full items-end justify-center" style={styleOf?.[p.id] === 'manga' && !(backSelf && p.self) ? { filter: inkOutline(speaking ? 3.4 : 0.5 + 2.2 * Math.min(1, s.h / Math.max(1, stageH)) ** 2), transition: 'filter .45s ease' } : undefined}>
               <Figure
                 look={ag?.look ?? (backSelf && p.self ? (viewLook(p.id, p.views?.back) ?? p.look) : p.look)}
                 face={faceOf(p)}
                 // a view of its own (the back in an over-the-shoulder, a 3/4 or side view): never a front pose over it
-                named={ag?.look || (backSelf && p.self) ? null : (poseOf(p) ?? (packPose[p.id] && !past ? { kind: 'image' as const, url: packPose[p.id].url } : null))}
+                // client 2026-12-13: the 神々しい / バトル漫画 chat — the pose of the line (stylePoseOf) over everything else
+                named={ag?.look || (backSelf && p.self) ? null : stylePoseOf(p.id) ? { kind: 'image' as const, url: stylePoseOf(p.id)! } : (poseOf(p) ?? (packPose[p.id] && !past ? { kind: 'image' as const, url: packPose[p.id].url } : null))}
                 state={g ? 'idle' : stateOf(p)}
                 motion={past ? undefined : (mv?.motion ?? react[p.id]?.motion)}
                 motionKey={past ? 0 : mv ? dirKey : (react[p.id]?.key ?? 0)}
@@ -2301,6 +2377,7 @@ export function TalkScene({
                 glow={isGroup && speaking && !directed ? p.color : undefined}
                 level={voice?.who === p.id && voice.level ? voice.level : speech?.who === p.id ? speech.level : undefined}
               />
+              </div>
               </div>
               </div>
             </div>
@@ -2371,6 +2448,32 @@ export function TalkScene({
           reduced={reduced}
         />
       )}
+      {styleCut && (
+        // client 2026-12-13: a clean film cut between two speakers' styles — two black frames and a flash, then the new look
+        <div key={styleCut.key} aria-hidden data-testid="style-cut" data-to={styleCut.to} className="pointer-events-none absolute inset-0 z-[9]" style={{ animation: 'talk-style-cut .42s steps(1,end) both' }}>
+          <style href="talk-style-cut" precedence="default">{'@keyframes talk-style-cut{0%{background:#000;opacity:1}28%{background:#000;opacity:1}40%{background:#fff;opacity:.55}56%{opacity:0}100%{opacity:0}}'}</style>
+        </div>
+      )}
+      {chatStyle && styleItem?.text && byId.get(styleItem.who) && (
+        <>
+          <link rel="stylesheet" href={chatStyle === 'manga' ? MANGA_FONT_HREF : RUNE_FONT_HREF} precedence="default" />
+          <StyledLyric
+            key={styleItem.id}
+            who={styleItem.who}
+            text={styleItem.text}
+            name={styleItem.name ?? byId.get(styleItem.who)!.name}
+            colour={byId.get(styleItem.who)!.color}
+            level={styleItem.styleLevel ?? 1}
+            headAt={byId.get(styleItem.who)!.headAt ?? 0.16}
+            style={chatStyle}
+            ms={styleMs}
+            msPerChar={styleMsPer}
+            still={reduced}
+            ceil={barH + top + 6}
+            floor={h - dockH - 8}
+          />
+        </>
+      )}
       {/* the bubbles: two at most over the heads (the newest lower), 62 px from the sides */}
       {staged && <div className="pointer-events-none absolute inset-0 z-[7]">{staged.node}</div>}
       {lines === 'bubbles' && log && (
@@ -2382,6 +2485,8 @@ export function TalkScene({
           keyOf={(u) => u.key}
           render={(u, newest) => {
             const it = u.item;
+            // client 2026-12-13: 神々しい / バトル漫画 — the line being said stands framed around the speaker (StyledLyric), not in the log
+            if (styleItem && it.id === styleItem.id) return <div className="h-0" data-styled-line />;
             const who = byId.get(it.who);
             const live = speech?.id === it.id && outNow != null;
             const view: TalkItem = { ...it, text: u.text, ...(u.first ? {} : { name: undefined }), ...(u.last ? {} : { card: undefined, chips: undefined, extra: undefined, mark: undefined, voice: undefined, relics: undefined }) };
@@ -2428,6 +2533,7 @@ export function TalkScene({
         {leaving && !past && <Ghost key={`g-${leaving.id}`} item={leaving} who={byId.get(leaving.who)} />}
         {(firstPerson ? shown.filter((u) => !byId.get(u.item.who)?.self) : shown).map((u, k, list) => {
           const it = u.item;
+          if (styleItem && it.id === styleItem.id) return null;
           const newest = k === list.length - 1;
           const who = byId.get(it.who);
           const live = speech?.id === it.id && outNow != null;
@@ -2552,6 +2658,12 @@ export function TalkScene({
 }
 
 /** M-R249: light motes gathering into you as you first stand beside the partner (fixed positions: no random in render) */
+/** client 2026-12-13: the バトル漫画 ink line around a figure (px; four hard shadows) */
+const inkOutline = (w: number) => {
+  const d = w.toFixed(1);
+  return `drop-shadow(${d}px 0 0 #0d0a12) drop-shadow(-${d}px 0 0 #0d0a12) drop-shadow(0 ${d}px 0 #0d0a12) drop-shadow(0 -${d}px 0 #0d0a12)`;
+};
+
 const MOTES = Array.from({ length: 22 }, (_, k) => {
   const r = (n: number) => (((Math.sin(k * 12.9898 + n * 78.233) * 43758.5453) % 1) + 1) % 1;
   return { x: 15 + r(1) * 70, y: 10 + r(2) * 80, s: 2 + r(3) * 4, dx: (r(4) - 0.5) * 60, dy: 20 + r(5) * 50, d: r(6) * 0.35 };
@@ -3153,5 +3265,44 @@ function StarCrowd({ count, x, bottom, reduced, onOpen }: { count: number; x: nu
       </span>
       <style>{'@keyframes group-star-tw{0%,100%{opacity:.5}50%{opacity:1}}'}</style>
     </button>
+  );
+}
+
+
+/**
+ * client 2026-12-13 (chat styles 神々しい / バトル漫画): the line framed around the one saying it — line 1 just above the head,
+ * the rest from a little below the bust down. Measured each frame from the speaker's figure ([data-talk-person]) so it follows
+ * the group's layout, a 1:1, a phone or an iPad.
+ */
+function StyledLyric({ who, text, name, colour, level, headAt, style, ms, msPerChar, still, ceil, floor }: { who: string; text: string; name: string; colour?: string; level: 1 | 2 | 3; headAt: number; style: 'divine' | 'manga'; ms: number; msPerChar: number; still: boolean; ceil: number; floor: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ headTop: number; bust: number; cx: number; w: number } | null>(null);
+  useEffect(() => {
+    let raf = 0;
+    let last = '';
+    const tick = () => {
+      const el = ref.current;
+      const root = el?.parentElement;
+      const fig = (root?.parentElement ?? document).querySelector<HTMLElement>(`[data-talk-person="${CSS.escape(who)}"]`) ?? document.querySelector<HTMLElement>(`[data-talk-person="${CSS.escape(who)}"]`);
+      if (el && root && fig) {
+        const r0 = root.getBoundingClientRect();
+        const r = fig.getBoundingClientRect();
+        // the pictures keep headroom: the head's top a little over its centre line (headAt), the bust well under it
+        const next = { headTop: Math.round(r.top - r0.top + r.height * Math.max(0, headAt - 0.09)), bust: Math.round(r.top - r0.top + r.height * (headAt + 0.3)), cx: Math.round(r.left - r0.left + r.width / 2), w: Math.round(r0.width) };
+        const key = `${next.headTop},${next.bust},${next.cx},${next.w}`;
+        if (key !== last) {
+          last = key;
+          setBox(next);
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, [who, headAt]);
+  return (
+    <div ref={ref} className="pointer-events-none absolute inset-0 z-[8]" data-testid="styled-lyric">
+      {box && <FramedLyric text={text} name={name} ms={ms} msPerChar={msPerChar} level={level} hue={hueOfColour(colour)} style={style} still={still} box={{ ...box, floor, ceil }} />}
+    </div>
   );
 }

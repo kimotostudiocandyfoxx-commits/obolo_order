@@ -115,6 +115,8 @@ import { RepaintR75Controller, RepaintR75Service } from './look/repaint-r75';
 import { LookStepsService } from './look/steps.service';
 import { PlanetFiguresService } from './look/figures.service';
 import { MvPosesService } from './look/mv-poses.service';
+import { ChatPosesService } from './look/chat-poses.service';
+import { ChatPosesController } from './look/chat-poses.controller';
 import { MarsRiderService } from './look/mars-rider.service';
 import { MercuryShipService } from './look/mercury-ship.service';
 import { BatiMemoryService } from './look/memory.service';
@@ -185,6 +187,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     AdminRadioController,
     InvitesController,
     LookController,
+    ChatPosesController,
     ChibiBackfillController,
     TitleVoiceBackfillController,
     BillingController,
@@ -263,6 +266,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     LookStepsService,
     PlanetFiguresService,
     MvPosesService,
+    ChatPosesService,
     MercuryShipService,
     MarsRiderService,
     BatiMemoryService,
