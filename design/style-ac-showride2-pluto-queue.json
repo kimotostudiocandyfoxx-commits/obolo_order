@@ -340,26 +340,6 @@
    "background": "transparent"
   },
   {
-   "id": "pluto-book__paper",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "refs": [
-    "apps/web/public/planets/pluto-book/paper.webp",
-    "design/style-ac/levelup/ref/loc-city.jpg",
-    "design/style-ac/levelup/ref/loc-classroom.jpg"
-   ],
-   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. A picture from the pluto show (paper). A full painted scene that fills the whole picture, looking up, mystical. Pluto: a snowy night under an aurora, snow-covered pines, a cosy glowing library house, floating open books and stars. No people. No text, no labels, no letters, no numbers, no logos.",
-   "always": false,
-   "target": "planets/pluto-book/paper.webp",
-   "kind": "plate",
-   "fit": "fit"
-  },
-  {
    "id": "mode-logos__logo-pluto-meteor",
    "model": "openai:gpt-image@2.5-sunburst",
    "w": 1536,

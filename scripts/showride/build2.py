@@ -89,12 +89,18 @@ def build_cut(it, old):
         sy = (ob2[3] - ob2[1]) / (nb2[3] - nb2[1])
         big = new.resize((max(1, round(new.width * sx)), max(1, round(new.height * sy))), Image.LANCZOS)
         canvas.alpha_composite(big, (round(ob2[0] - nb2[0] * sx), round(ob2[1] - nb2[1] * sy))) if False else canvas.paste(big, (round(ob2[0] - nb2[0] * sx), round(ob2[1] - nb2[1] * sy)), big)
-    elif it.get('fit') == 'fill':
+    elif it.get('fit') == 'fill' or bw > W * 0.94:  # wide strips (cloud / skyline layers) keep their full width
         canvas.alpha_composite(new.resize((bw, bh), Image.LANCZOS), (ob[0], ob[1]))
     else:
         r = min(bw / new.width, bh / new.height)
         new = new.resize((max(1, round(new.width * r)), max(1, round(new.height * r))), Image.LANCZOS)
         canvas.alpha_composite(new, (ob[0] + (bw - new.width) // 2, ob[3] - new.height))
+    if hl is None:
+        # the old picture had no opening but the repaint left one (a scroll's paper, a board's face): the old inside comes back
+        ch = holes(canvas)
+        if ch is not None:
+            fill = Image.composite(o, Image.new('RGBA', (W, H), (0, 0, 0, 0)), Image.fromarray((ch * 255).astype('uint8')))
+            canvas = Image.alpha_composite(fill, canvas)
     if hl is not None:
         m = Image.fromarray((hl * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.5))
         a = np.array(canvas.getchannel('A')).astype(np.float32) * (1 - np.array(m).astype(np.float32) / 255)
