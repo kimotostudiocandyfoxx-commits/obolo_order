@@ -1,0 +1,98 @@
+{
+ "note": "依頼主 2026-12-12：ダチとの1対1の会話・グループの広場・月の会話の背景を、新しい絵のタッチ（水晶の神殿Bの世界）に。人は入れない。上の方は吹き出しのために落ち着いた空。",
+ "dir": "../../../design/style-ac/chatac",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 120,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "chat-a",
+   "refs": [
+    "design/style-ac/temple2/stage/crystal-b.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "prompt": "The FIRST reference picture shows the world (the crystal Moon temple: transparent star-filled crystal columns, gothic arches, a dark mirror-like floor with thin glowing lines, the huge blue Earth in the starry sky); the last references are only for the painting style. Paint a QUIET, intimate side chapel of the crystal Moon temple, made for a calm one-to-one conversation between two people: a small round alcove under a crystal dome, a low wide crystal step across the lower part of the picture, a dark polished mirror floor with one thin glowing circle inlaid in it, a few small quartz clusters glowing softly at the sides, a tall pointed arch behind opening onto the starry sky with the big blue Earth low in it. Camera at chest height looking slightly UP. Composition: the floor and the walkable ground in the lower 30% (the ground's front edge at about 85% of the picture's height), the upper 55% calm and dark (night sky, soft arches, gentle star glitter, no bright busy details) so that speech bubbles can sit over it. Portrait 2:3. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Cool, mystical palette of the crystal Moon temple: deep indigo night, violet and silver light, pale moon-white glow, glittering crystal highlights, very little warm colour. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos."
+  },
+  {
+   "id": "chat-b",
+   "refs": [
+    "design/style-ac/temple2/stage/crystal-b.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "prompt": "The FIRST reference picture shows the world (the crystal Moon temple: transparent star-filled crystal columns, gothic arches, a dark mirror-like floor with thin glowing lines, the huge blue Earth in the starry sky); the last references are only for the painting style. Paint a QUIET, intimate side chapel of the crystal Moon temple, made for a calm one-to-one conversation between two people: a small round alcove under a crystal dome, a low wide crystal step across the lower part of the picture, a dark polished mirror floor with one thin glowing circle inlaid in it, a few small quartz clusters glowing softly at the sides, a tall pointed arch behind opening onto the starry sky with the big blue Earth low in it. Camera at chest height looking slightly UP. Composition: the floor and the walkable ground in the lower 30% (the ground's front edge at about 85% of the picture's height), the upper 55% calm and dark (night sky, soft arches, gentle star glitter, no bright busy details) so that speech bubbles can sit over it. A different variation: the arch and the Earth slightly to the left, more violet light. Portrait 2:3. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Cool, mystical palette of the crystal Moon temple: deep indigo night, violet and silver light, pale moon-white glow, glittering crystal highlights, very little warm colour. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos."
+  },
+  {
+   "id": "plaza-a",
+   "refs": [
+    "design/style-ac/temple2/stage/crystal-b.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "prompt": "The FIRST reference picture shows the world (the crystal Moon temple: transparent star-filled crystal columns, gothic arches, a dark mirror-like floor with thin glowing lines, the huge blue Earth in the starry sky); the last references are only for the painting style. Paint the GATHERING PLAZA of the crystal Moon temple, made for a group of friends: a wide open circular crystal terrace under the open starry sky, with deep perspective: a broad near floor across the bottom, a middle terrace a few steps higher, a far balustrade and crystal spires at the back, a huge open sky above with the big blue Earth, a few slow shooting stars and drifting sparkles (lots of open sky where little figures could float), thin glowing lines inlaid in the mirror floor converging toward the far centre to show depth. Low camera looking UP across the terrace. Composition: the near floor's front edge at about 85% of the picture's height, the horizon (far balustrade) at about 45%, the upper 45% open sky, calm enough for speech bubbles. Portrait 2:3. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Cool, mystical palette of the crystal Moon temple: deep indigo night, violet and silver light, pale moon-white glow, glittering crystal highlights, very little warm colour. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos."
+  },
+  {
+   "id": "plaza-b",
+   "refs": [
+    "design/style-ac/temple2/stage/crystal-b.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "prompt": "The FIRST reference picture shows the world (the crystal Moon temple: transparent star-filled crystal columns, gothic arches, a dark mirror-like floor with thin glowing lines, the huge blue Earth in the starry sky); the last references are only for the painting style. Paint the GATHERING PLAZA of the crystal Moon temple, made for a group of friends: a wide open circular crystal terrace under the open starry sky, with deep perspective: a broad near floor across the bottom, a middle terrace a few steps higher, a far balustrade and crystal spires at the back, a huge open sky above with the big blue Earth, a few slow shooting stars and drifting sparkles (lots of open sky where little figures could float), thin glowing lines inlaid in the mirror floor converging toward the far centre to show depth. Low camera looking UP across the terrace. Composition: the near floor's front edge at about 85% of the picture's height, the horizon (far balustrade) at about 45%, the upper 45% open sky, calm enough for speech bubbles. A different variation: the far terrace wraps around in a crescent, more glittering silver. Portrait 2:3. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Cool, mystical palette of the crystal Moon temple: deep indigo night, violet and silver light, pale moon-white glow, glittering crystal highlights, very little warm colour. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos."
+  },
+  {
+   "id": "moon-a",
+   "refs": [
+    "design/style-ac/temple2/stage/crystal-b.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "prompt": "The FIRST reference picture shows the world (the crystal Moon temple: transparent star-filled crystal columns, gothic arches, a dark mirror-like floor with thin glowing lines, the huge blue Earth in the starry sky); the last references are only for the painting style. Paint the front of the crystal Moon temple seen from the lunar plain at night: the temple's crystal stairs and tall star-filled crystal columns rising on the left and right, a wide silver lunar plain with soft dust and small glowing crystals in front, the huge blue Earth and the Milky Way above. Low camera looking UP. The walkable ground in the lower 30% (its front edge at about 85% of the height), the upper half calm night sky. Portrait 2:3. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Cool, mystical palette of the crystal Moon temple: deep indigo night, violet and silver light, pale moon-white glow, glittering crystal highlights, very little warm colour. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos."
+  }
+ ]
+}
