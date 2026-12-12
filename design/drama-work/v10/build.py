@@ -45,10 +45,14 @@ def wide(im):
     sq = im.resize((round(HH * im.width / im.height), HH), Image.LANCZOS)
     bg = ImageEnhance.Brightness(im.resize((WW, HH)).filter(ImageFilter.GaussianBlur(40))).enhance(0.45)
     bg.paste(sq, ((WW - sq.width) // 2, 0)); return bg
+HWCLS = {'p1-01-door-i': 'p1-01-door-i', 'p1-03-teacher-scold': 'p1-03-teacher-scold', 'p1-04-pan': 'p1-04-pan',
+         's1-d17-teacher-turn': 's1-d17-teacher-turn-b'}
 def find(name, part):
     X = __import__('p2_board').X if part == 'p2' else {}
     names = [name[3:]] if name.startswith('P1:') else ([name, 'p2-' + name] if part == 'p2' else [name])
     if name in X: names = ['p2-x-' + X[name]] + names
+    if part != 'p2':  # M-R523: adopted classroom Hollywood stills (cut name -> ac/hw-<still>)
+        names = [('hw-' + HWCLS[n]) if n in HWCLS else n for n in names] + names
     for n in names:
         for d in (DA, DH, D):
             if os.path.exists(d + n + '.jpg'): return d + n + '.jpg'

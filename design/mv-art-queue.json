@@ -78647,10 +78647,473 @@
         "design/mv-art/out/mikiemv/ac/raw/hw-s1-d17-teacher-turn.jpg"
       ],
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: remove ALL writing: the framed sign with letters above the chalkboard becomes a plain empty wooden frame with a blank pale panel (or is removed), the written characters on the right side of the chalkboard are wiped off so the board is clean green, and any papers on the walls are blank. The teacher, students, room and light stay exactly as they are. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-p1-03-gap-g3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-03-gap-g3.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A low over-the-shoulder shot from behind Mikie, her shoulder and gatling big and dark in the foreground, the gap between the two desks in sharp focus, the rows of the class receding, window backlight from frame RIGHT, dust in the shafts.THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; seven columns of desks stand side by side across the room from the window wall to the corridor wall; the side walls are far apart; use a wide lens so the room feels broad.  CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. Seen from directly behind MIKIE (her hair and shoulders in the near foreground, her RIGHT forearm - the gatling gauntlet - on the frame RIGHT, aimed into the room): Souta and Yui sit at their desks facing the camera with a narrow gap between their desks; the class behind them faces the camera. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-p1-03-my-bust",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-03-my-bust.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A tight two-shot from a low angle just above the desk tops, a slow push-in feel; the classmates behind melt into a soft bokeh; strong rim light from the windows on frame RIGHT, glints on the gatling and the necklace; desk tops hide everything below the waist. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. MIKIE (frame LEFT) and YUI (frame RIGHT) side by side at their jammed desks, facing the camera; Yui glances sideways at Mikie; the class behind them. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-p1-03-sm-bust",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-03-sm-bust.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A tight two-shot from a low angle just above the desk tops; the background class falls into soft bokeh; golden rim light from the windows on frame RIGHT; the gatling gleams on the desk; desk tops hide everything below the waist. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. SOUTA (frame LEFT) and MIKIE (frame RIGHT) side by side at their jammed desks, facing the camera; Souta glances sideways at Mikie, uneasy; the class behind them. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-p1-03-souta-startled",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-03-souta-startled.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A punchy close-medium shot at desk height with a slight dutch tilt, Souta sharp, the open book on his desk in the foreground, the class behind in soft focus, window light from frame RIGHT. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. SOUTA at his desk jolts upright, mouth open, one hand raised; MIKIE at the desk beside him on frame RIGHT, cut by the frame edge but with her WHOLE HEAD inside the frame, calm; the class behind faces the camera. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-p1-03-teacher",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-03-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A wide shot from the back of the room over the blurred heads of the last row in the foreground, the teacher in the middle distance, long shafts of light from the LEFT windows crossing the room.THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; seven columns of desks stand side by side across the room from the window wall to the corridor wall; the side walls are far apart; use a wide lens so the room feels broad.  CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the FRONT: chalkboard ahead, windows on frame LEFT, corridor wall and door on frame RIGHT, students seen from behind. THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers) stands at the long green chalkboard scratching his head, holding an open book, looking around the class; students seen from behind. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-p1-04-haze-side-c",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-04-haze-side-c.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A low two-shot just above the desk tops, the phone's cold glow lighting Souta's face from below, the black mist curling up into the warm light shafts from the windows on frame RIGHT, strong contrast of warm and cold light; desk tops hide everything below the waist. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. Lunch: SOUTA (frame LEFT) bows his head over his glowing phone at his desk, a small cloud of INK-BLACK MIST with violet glints swirling above him; MIKIE (frame RIGHT) at the desk beside him looks on calmly; the class behind eats at their desks. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Bright midday sun from the windows, warm light shafts with floating dust.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-p1-04-leave",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-04-leave.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A wide shot from the front of the room down the long aisle, the camera low behind a blurred desk edge in the foreground, Souta in the middle distance, the black mist drifting through the light shafts from the windows on frame RIGHT.THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; seven columns of desks stand side by side across the room from the window wall to the corridor wall; the side walls are far apart; use a wide lens so the room feels broad.  CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. Lunch: SOUTA walks away down the aisle between the desks, his phone in hand, INK-BLACK MIST trailing from it; the classmates eat at their desks, looking at their phones. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Bright midday sun from the windows, warm light shafts with floating dust.  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-p1-04-panic",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-04-panic.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A close shot from slightly below Souta's eye line, his panicked face and the phone sharp, a wide lens exaggerating the phone toward the camera, the class behind in soft focus, window light from frame RIGHT. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. Lunch: SOUTA, blushing and wide-eyed, clutches his loudly ringing phone in both hands at his desk; MIKIE (frame RIGHT, whole head in frame) beside him glances at him; Yui and classmates behind turn to look. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Bright midday sun from the windows, warm light shafts with floating dust.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-p1-04-whisper",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-04-whisper.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: An over-the-shoulder shot past Souta's dark blurred back in the near foreground onto the giggling classmates in sharp focus, the long aisle and light shafts from the windows on frame RIGHT behind them, bento boxes on the desks.THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; seven columns of desks stand side by side across the room from the window wall to the corridor wall; the side walls are far apart; use a wide lens so the room feels broad.  CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. Lunch: several classmates turn in their seats, covering their mouths, giggling and whispering about Souta; Souta's slumped back and messy hair in the near foreground. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Bright midday sun from the windows, warm light shafts with floating dust.  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-p1-04-yui-stop",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-04-yui-stop.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A medium close shot at desk height, the bento box and the dark stream of soy in sharp focus in the foreground, Yui's frozen face behind it, the class in soft focus, window light from frame RIGHT, steam rising. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. Lunch: YUI at her desk freezes with her chopsticks halfway to her mouth, staring sideways at MIKIE (frame LEFT edge, whole head in frame) who pours soy sauce from her gatling's small tank onto her rice; the class behind eats. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Bright midday sun from the windows, warm light shafts with floating dust.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d08-sit",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/s1-d08-sit.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A low shot from desk height a few desks in front of him, a blurred desk edge in the foreground, Souta sharp in the middle, the rows behind him, golden window light from frame RIGHT, dust in the air.THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; seven columns of desks stand side by side across the room from the window wall to the corridor wall; the side walls are far apart; use a wide lens so the room feels broad.  CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. Morning: SOUTA drops into his seat with a tired sigh, his bag on the desk; the classmates around him sit at their desks facing the camera. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d11-teacher-in",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/s1-d11-teacher-in.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A high wide shot from the back corner of the room, the whole classroom laid out below, the long chalkboard across the front wall, the door on the right front glowing with light, light shafts from the LEFT windows.THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; seven columns of desks stand side by side across the room from the window wall to the corridor wall; the side walls are far apart; use a wide lens so the room feels broad.  CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the FRONT: chalkboard ahead, windows on frame LEFT, corridor wall and door on frame RIGHT, students seen from behind. THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers) walks in through the front sliding door (front end of the RIGHT wall, beside the chalkboard), waving lightly; the class seated, seen from behind. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d12-teacher",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/s1-d12-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A medium-wide shot past the blurred heads of the front row in the foreground, the teacher waist-up and sharp, the long chalkboard stretching to both sides behind him, morning sun from the LEFT windows raking across him.THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; seven columns of desks stand side by side across the room from the window wall to the corridor wall; the side walls are far apart; use a wide lens so the room feels broad.  CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the FRONT: chalkboard ahead, windows on frame LEFT, corridor wall and door on frame RIGHT, students seen from behind. THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers) stands behind his desk at the long green chalkboard, hands on the desk, about to speak; students seen from behind. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d12b-teacher-call",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/s1-d12b-teacher-call.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A wide shot from the back of the room at seated eye level, the backs of heads in soft focus in the foreground, the teacher and the bright doorway on the right front, the long chalkboard across the front wall, light shafts from the LEFT windows.THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; seven columns of desks stand side by side across the room from the window wall to the corridor wall; the side walls are far apart; use a wide lens so the room feels broad.  CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the FRONT: chalkboard ahead, windows on frame LEFT, corridor wall and door on frame RIGHT, students seen from behind. THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers) at the front turns toward the door on the RIGHT and gestures toward it, calling someone in; the class seated, seen from behind. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d13-yui-pov-c",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/s1-d13-yui-pov-c.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: An over-the-shoulder shot past Souta's blurred hair in the near foreground onto Yui in sharp focus, waist up over her desk, the windows behind her flooding her with a warm halo, light shafts and dust. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. YUI at her desk, chin on her palm, looking at Souta with a soft smile; Souta's blurred head and shoulder in the near foreground. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d15-dream",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/s1-d15-dream.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A medium close-up at desk height, a blurred pencil cup and books on the nearest desk in the foreground, Souta sharp, the warm window light from frame RIGHT on his face, dust floating, the class behind in soft focus. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. SOUTA at his desk, chin on his hand, gazing out of the window, daydreaming; the classmates around him sit facing the camera. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d16-meh",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/s1-d16-meh.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A medium close-up at desk height, a blurred shoulder in the foreground, Yui sharp, a strong rim light from the windows on frame RIGHT through her ponytail, the class in soft focus behind. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. YUI at her desk gives Souta a sceptical sideways look; the classmates behind her sit facing the camera. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d20-faces",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/s1-d20-faces.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A wide shot from the front corner at desk height, the teacher's desk edge blurred in the foreground, the rows of surprised faces receding toward the back wall, windows on frame RIGHT pouring light.THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; seven columns of desks stand side by side across the room from the window wall to the corridor wall; the side walls are far apart; use a wide lens so the room feels broad.  CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the BACK (from near the chalkboard): lockers and bulletin board ahead, windows on frame RIGHT, corridor wall on frame LEFT, students seen from the front, facing camera. The whole class (students only, no adults) lifts their heads and stares toward the front door in surprise, YUI in the middle row. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d21-doorway",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/s1-d21-doorway.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A low hero shot from inside the room, a little way from the door, the edge of the teacher's desk and the chalkboard in the blurred foreground on frame LEFT, Mikie full body in the doorway, strong backlight from the corridor windows around her, dust and light rays, a lens flare. CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). MIKIE stands in the open front sliding door of the classroom, full body, facing into the room: the chalkboard on the wall to frame LEFT of the door, the bright corridor behind her. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d22c-backs",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/s1-d22c-backs.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A wide shot from the back of the room past the blurred heads of Yui (frame LEFT) and Souta (frame RIGHT) in the foreground, Mikie and the teacher sharp at the front, the long chalkboard across the front wall, windows on the LEFT pouring light.THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; seven columns of desks stand side by side across the room from the window wall to the corridor wall; the side walls are far apart; use a wide lens so the room feels broad.  CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the FRONT: chalkboard ahead, windows on frame LEFT, corridor wall and door on frame RIGHT, students seen from behind. MIKIE stands at the front beside the teacher's desk with THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers) on her left (frame RIGHT); the class seated, seen from behind, Yui's ponytail and Souta's messy hair in the near foreground. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d23-walk",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/s1-d23-walk.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A wide shot from behind the seated students at their eye level, their blurred heads in the foreground, Mikie full body striding with purpose, light shafts from the LEFT windows crossing her path, the long chalkboard behind.THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; seven columns of desks stand side by side across the room from the window wall to the corridor wall; the side walls are far apart; use a wide lens so the room feels broad.  CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the FRONT: chalkboard ahead, windows on frame LEFT, corridor wall and door on frame RIGHT, students seen from behind. MIKIE walks across the front of the room in front of the chalkboard toward frame LEFT where THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers) stands holding a book; the class seated, seen from behind. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d24-calm2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/s1-d24-calm2.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The FIRST reference image is the approved still of this moment: keep WHO is in it, WHERE each person sits or stands, which way each one faces, their expressions and actions, and where the chalkboard, windows, doors, lockers and desks are. Only the CAMERA and the LIGHT become far more cinematic. Every student sits on a chair at a desk facing the FRONT of the room unless the reference shows otherwise. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: A medium shot from slightly below his eye line past blurred heads in the foreground, the teacher waist-up, the long chalkboard behind, morning sun from the LEFT windows raking across him.THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; seven columns of desks stand side by side across the room from the window wall to the corridor wall; the side walls are far apart; use a wide lens so the room feels broad.  CLASSROOM GEOGRAPHY (must be correct): the green chalkboard and the teacher's wooden desk are on the FRONT wall; the tall WINDOWS (green leaves outside) run along the LEFT wall as seen by students facing the front; the sliding entrance DOOR is at the front end of the RIGHT (corridor) wall, next to the chalkboard; a second sliding DOOR is at the back end of the same RIGHT wall; the BACK wall has grey lockers and a cork bulletin board. All students sit facing the front. Souta's desk is in a middle row; YUI sits at the desk on his LEFT, by the windows; after Mikie arrives, her desk is jammed between them, so from the window the order is Yui - Mikie - Souta. Morning sun comes in through the windows (from the students' left). Camera looks toward the FRONT: chalkboard ahead, windows on frame LEFT, corridor wall and door on frame RIGHT, students seen from behind. THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers) at the long green chalkboard calmly gestures with an open hand toward the class, introducing someone; students seen from behind. Every student sits on a chair at a desk that faces the FRONT (chalkboard) wall; no desk is turned sideways. Golden morning sun from the windows, long light shafts with floating dust.  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/hw-p1-03-gap-g3",
+    "mikiemv/ac/raw/hw-p1-03-my-bust",
+    "mikiemv/ac/raw/hw-p1-03-sm-bust",
+    "mikiemv/ac/raw/hw-p1-03-souta-startled",
+    "mikiemv/ac/raw/hw-p1-03-teacher",
+    "mikiemv/ac/raw/hw-p1-04-haze-side-c",
+    "mikiemv/ac/raw/hw-p1-04-leave",
+    "mikiemv/ac/raw/hw-p1-04-panic",
+    "mikiemv/ac/raw/hw-p1-04-whisper",
+    "mikiemv/ac/raw/hw-p1-04-yui-stop",
+    "mikiemv/ac/raw/hw-s1-d08-sit",
+    "mikiemv/ac/raw/hw-s1-d11-teacher-in",
+    "mikiemv/ac/raw/hw-s1-d12-teacher",
+    "mikiemv/ac/raw/hw-s1-d12b-teacher-call",
+    "mikiemv/ac/raw/hw-s1-d13-yui-pov-c",
+    "mikiemv/ac/raw/hw-s1-d15-dream",
+    "mikiemv/ac/raw/hw-s1-d16-meh",
+    "mikiemv/ac/raw/hw-s1-d20-faces",
+    "mikiemv/ac/raw/hw-s1-d21-doorway",
+    "mikiemv/ac/raw/hw-s1-d22c-backs",
+    "mikiemv/ac/raw/hw-s1-d23-walk",
+    "mikiemv/ac/raw/hw-s1-d24-calm2"
+  ],
   "only": [
-    "mikiemv/ac/raw/hw-s1-d17-teacher-turn-b"
+    "mikiemv/ac/raw/hw-p1-03-gap-g3",
+    "mikiemv/ac/raw/hw-p1-03-my-bust",
+    "mikiemv/ac/raw/hw-p1-03-sm-bust",
+    "mikiemv/ac/raw/hw-p1-03-souta-startled",
+    "mikiemv/ac/raw/hw-p1-03-teacher",
+    "mikiemv/ac/raw/hw-p1-04-haze-side-c",
+    "mikiemv/ac/raw/hw-p1-04-leave",
+    "mikiemv/ac/raw/hw-p1-04-panic",
+    "mikiemv/ac/raw/hw-p1-04-whisper",
+    "mikiemv/ac/raw/hw-p1-04-yui-stop",
+    "mikiemv/ac/raw/hw-s1-d08-sit",
+    "mikiemv/ac/raw/hw-s1-d11-teacher-in",
+    "mikiemv/ac/raw/hw-s1-d12-teacher",
+    "mikiemv/ac/raw/hw-s1-d12b-teacher-call",
+    "mikiemv/ac/raw/hw-s1-d13-yui-pov-c",
+    "mikiemv/ac/raw/hw-s1-d15-dream",
+    "mikiemv/ac/raw/hw-s1-d16-meh",
+    "mikiemv/ac/raw/hw-s1-d20-faces",
+    "mikiemv/ac/raw/hw-s1-d21-doorway",
+    "mikiemv/ac/raw/hw-s1-d22c-backs",
+    "mikiemv/ac/raw/hw-s1-d23-walk",
+    "mikiemv/ac/raw/hw-s1-d24-calm2"
   ]
 }
