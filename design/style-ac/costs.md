@@ -1026,6 +1026,14 @@
 | 2026-12-12T06:48 | saturn/p7-woman-70s__cosmoidol | 約6.0円 |
 | 2026-12-12T06:48 | saturn/p7-woman-70s__ringknight | 約9.5円 |
 | 2026-12-12T06:48 | saturn/p7-woman-70s__hoodie | 約6.0円 |
-| 2026-12-12T07:01 | mars-mine | 約4.2円 |
-| 2026-12-12T07:01 | mars-ride | 約4.7円 |
-| 2026-12-12T07:01 | mars-seat | 約4.8円 |
+| 2026-12-12T07:02 | cast/bossg-side | 約5.3円 |
+| 2026-12-12T07:02 | cast/monban-close | 約5.3円 |
+| 2026-12-12T07:02 | cast/bossg-q3 | 約5.3円 |
+| 2026-12-12T07:02 | cast/monban-x-arms | 約5.3円 |
+| 2026-12-12T07:02 | cast/monban-x-point | 約5.3円 |
+| 2026-12-12T07:02 | cast/monban-x-stop | 約5.3円 |
+| 2026-12-12T07:02 | cast/monban-x-talk | 約5.3円 |
+| 2026-12-12T07:02 | charref/bossg/front | 約5.3円 |
+| 2026-12-12T07:02 | charref/monban/front | 約5.3円 |
+| 2026-12-12T07:02 | charref/bossg/back | 約5.3円 |
+| 2026-12-12T07:02 | charref/monban/back | 約5.3円 |
