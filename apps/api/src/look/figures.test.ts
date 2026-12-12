@@ -4,7 +4,7 @@ import { PAINTED_PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
 import { costScope, type CostCtx } from '../wallet/cost-scope';
 import { featureOfJob } from '../wallet/cost-scope';
 import { FIGURE_RUN_TRIES, FIGURE_TRIES, PlanetFiguresService, figuresOf, figuresToMake, triesKey, type FigureStore } from './figures.service';
-import { CUT_VERSION, cutFailKey, cutKey, figuresToRecut, needsRecut, srcKey, versionKey, wingsOf, WINGS_KEY } from './figures';
+import { CUT_VERSION, cutFailKey, cutKey, figuresToRecut, needsRecut, srcKey, versionKey, wingsOf, WINGS_KEY, WORDS_KEY } from './figures';
 
 vi.mock('../media/keying', async (orig) => ({ ...(await orig<typeof import('../media/keying')>()), chooseKey: async () => 'green' }));
 /** the cut-out ladder of the tests: passes at once, or does what `ladder.run` says (M-R326) */
@@ -74,6 +74,26 @@ function make(row: { avatarUrl: string | null; chibiPicUrl: string | null; plane
 }
 
 describe('client 2026-11-25: the planet figures of a look (one job; client 2026-12-12: eight — Mercury jellyfish boat again, no Mars figure)', () => {
+  it('client 2026-12-12 (design/style-ac/satmer U2): the member own colour and feature words, made once per look by the vision model, go into every figure; without the model the default words', async () => {
+    const row = { avatarUrl: LOOK, chibiPicUrl: null, planetFigures: null as FigureStore | null };
+    const { s, painted } = make(row);
+    let asked = 0;
+    Object.assign(s, { llm: { perceive: async () => (asked++, '{"pattern": "emerald green and copper, from a green alchemist coat", "accessory": "round glasses", "top": "curly dark hair"}') } });
+    await s.make({ userId: 'u1', origin: 'https://api' });
+    expect(asked).toBe(1);
+    expect(JSON.parse(row.planetFigures![LOOK][WORDS_KEY])).toMatchObject({ pattern: 'emerald green and copper, from a green alchemist coat' });
+    for (const p of painted.filter((x) => x.f !== 'saturnChibi')) expect(p.prompt).toContain('emerald green and copper');
+    // kept: a repaint asks nothing again
+    await s.repaintOld('u1', 'https://api');
+    expect(asked).toBe(1);
+    // an unclear answer: the default words, marked so it is not asked again; no vision model at all: the default words
+    const row2 = { avatarUrl: LOOK, chibiPicUrl: null, planetFigures: null as FigureStore | null };
+    const b = make(row2);
+    Object.assign(b.s, { llm: { perceive: async () => 'I cannot tell' } });
+    await b.s.make({ userId: 'u1', origin: 'https://api' });
+    expect(row2.planetFigures![LOOK][WORDS_KEY]).toBe('-');
+    expect(b.painted.find((p) => p.f === 'jupiter')!.prompt).toContain("the character's outfit colours");
+  });
   it('paints all eight from the look (client 2026-12-04: no Mercury boat): the Saturn chibi on klein 4B, the ball and the 6 planets on Qwen; the Saturn chibi becomes the mini figure', async () => {
     const row = { avatarUrl: LOOK, chibiPicUrl: 'https://x/old-3d.png', planetFigures: null as FigureStore | null };
     const { s, painted, removed } = make(row);
@@ -350,7 +370,8 @@ describe('client 2026-11-25: the planet figures of a look (one job; client 2026-
     expect(fresh.planetFigures![LOOK].mars).toBeUndefined();
     expect(a.painted.some((p) => p.f === 'mars')).toBe(false);
 
-    const row = { avatarUrl: LOOK, chibiPicUrl: null, planetFigures: { [LOOK]: { mars: 'https://x/mars-beam.png', venus: 'https://x/venus.png' } } as FigureStore };
+    // (the Venus figure is of the prompt of now — client 2026-12-12: every painted figure's prompt is versioned)
+    const row = { avatarUrl: LOOK, chibiPicUrl: null, planetFigures: { [LOOK]: { mars: 'https://x/mars-beam.png', venus: 'https://x/venus.png', 'venus#v': '2' } } as FigureStore };
     const b = make(row);
     expect(await b.s.repaintOld('u1', 'https://api')).toEqual({ repainted: 0, failed: 0, painted: 0 });
     expect(b.painted).toHaveLength(0);

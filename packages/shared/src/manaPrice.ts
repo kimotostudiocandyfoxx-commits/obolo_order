@@ -412,7 +412,7 @@ export interface MakeSetup {
   saturnChibiModel: string;
   /** the member's Saturn kororin ball in their own pattern (SATURN_BALL_MODEL; Qwen-Image 2.1 Turbo) */
   saturnBallModel: string;
-  /** the other seven home planets' chibis of the member (PLANET_CHIBI_MODEL; Qwen-Image 2.1 Turbo) */
+  /** the other home planets' chibis of the member (PLANET_CHIBI_MODEL; Seedream 5.0 Flash since 2026-12-12) */
   planetChibiModel: string;
   /** the Saturn kororin design */
   kororinModel: string;
@@ -433,7 +433,9 @@ export const DEFAULT_MAKE_SETUP: MakeSetup = {
   // client 2026-11-25 (art/lab/runware-planet-avatar): the planet figures
   saturnChibiModel: 'runware:400@4',
   saturnBallModel: 'alibaba:qwen-image@2.1-turbo',
-  planetChibiModel: 'alibaba:qwen-image@2.1-turbo',
+  // client 2026-12-12 (design/style-ac/satmer mini test U2): the planet minis on Seedream 5.0 Flash with the member's own
+  // colour and feature words (about ¥0.8 more a figure than Qwen)
+  planetChibiModel: 'bytedance:seedream@5.0-flash',
   kororinModel: 'runware:400@4',
   paidLookCandidates: 2,
   kororinCandidates: 4,
@@ -550,8 +552,8 @@ export const CUTOUT_VISION_TOKENS = { in: 700, out: 20 } as const;
 export const CUTOUT_VISION_USD = (CUTOUT_VISION_TOKENS.in * GEMINI_PRICES[CUTOUT_VISION_MODEL].inUsd + CUTOUT_VISION_TOKENS.out * GEMINI_PRICES[CUTOUT_VISION_MODEL].outUsd) / 1e6;
 /** the always-on checks of one cut-out picture (the model's cut + the vision model's look), USD */
 export const CUT_CHECK_USD = RUNWARE_PRICES[CUTOUT_CHECK_MODEL] + CUTOUT_VISION_USD;
-/** the cut-out pictures of one profile look: the standee, the small chibi, three expressions, four blink / mouth parts, the back view and the figures (client 2026-12-05: seven — no Mercury boat, no Mars figure) */
-export const LOOK_CUT_PICTURES = LOOK_TALK_PICTURES.standee + LOOK_TALK_PICTURES.chibi + LOOK_TALK_PICTURES.faces + LOOK_TALK_PICTURES.parts + LOOK_BACK_PICTURES + 7;
+/** the cut-out pictures of one profile look: the standee, the small chibi, three expressions, four blink / mouth parts, the back view and the figures (client 2026-12-05: seven — no Mercury boat, no Mars figure; 2026-12-12: eight — the Mercury jellyfish boat again) */
+export const LOOK_CUT_PICTURES = LOOK_TALK_PICTURES.standee + LOOK_TALK_PICTURES.chibi + LOOK_TALK_PICTURES.faces + LOOK_TALK_PICTURES.parts + LOOK_BACK_PICTURES + 8;
 /** M-R325: the painting each figure was cut from is kept beside it (a JPEG, about a quarter of a megabyte), so a later cut-out needs no painting */
 export const FIGURE_SOURCE_STORED_BYTES = 0.25 * MIB;
 
@@ -580,7 +582,10 @@ export function profileLookParts(s: MakeSetup = DEFAULT_MAKE_SETUP): ProfileLook
     look('後ろ姿', LOOK_BACK_PICTURES),
     { label: '土星のちびキャラ', model: s.saturnChibiModel, count: 1, usd: pictureUsd(s.saturnChibiModel, true) },
     { label: '土星のボール', model: s.saturnBallModel, count: 1, usd: pictureUsd(s.saturnBallModel, true) },
-    { label: '5つの星のちびキャラ（水星は自分の船、火星は自分のライダー：下の行）', model: s.planetChibiModel, count: PLANET_FIGURE_COUNT - 2, usd: pictureUsd(s.planetChibiModel, true) },
+    // client 2026-12-12 (design/style-ac/satmer): the member's colour and feature words for the figures, once per look by
+    // the cheap vision model (FIGURE_WORDS_PROMPT)
+    { label: '星のミニの色と特徴の言葉（見る係）', model: CUTOUT_VISION_MODEL, count: 1, usd: CUTOUT_VISION_USD },
+    { label: '6つの星のちびキャラ（水星のクラゲの舟もふくむ。火星は自分のライダー：下の行）', model: s.planetChibiModel, count: PLANET_FIGURE_COUNT - 2, usd: pictureUsd(s.planetChibiModel, true) },
     // client 2026-12-05 (水星の船): the member's own ship scene — a sail-less ship in the night sea with them painted in as
     // a DJ, one picture per look on Seedream Flash (MercuryShipService); checked once by the cheap vision model (a DJ at
     // the booth). A repaint after a failed check is not counted (in the daily p90).
@@ -628,7 +633,8 @@ export const profileLookPictures = (s: MakeSetup = DEFAULT_MAKE_SETUP): number =
 /** client 2026-11-25: the figures of one look — the Saturn chibi, the Saturn ball and the seven other planets' chibis */
 /** client 2026-12-04: 8 — Mercury's figure is no longer painted (the member's own ship instead: mercuryShip.ts) */
 /** client 2026-12-05: 7 — nor Mars's (the member's own rider instead: marsRider.ts) */
-export const PLANET_FIGURE_COUNT = 7;
+/** client 2026-12-12: 8 — Mercury's is painted again (the jellyfish boat; PAINTED_PLANET_FIGURES) */
+export const PLANET_FIGURE_COUNT = 8;
 /** what the figures of one look cost (USD), each painted with the look as reference */
 export function planetFiguresUsd(s: Pick<MakeSetup, 'saturnChibiModel' | 'saturnBallModel' | 'planetChibiModel'> = DEFAULT_MAKE_SETUP): number {
   return pictureUsd(s.saturnChibiModel, true) + pictureUsd(s.saturnBallModel, true) + (PLANET_FIGURE_COUNT - 2) * pictureUsd(s.planetChibiModel, true);

@@ -35,7 +35,9 @@
       "crop:apps/api/assets/butterfly-style.jpg:0,300,300,300",
       "crop:apps/api/assets/butterfly-style.jpg:600,300,300,300"
     ],
-    "kstyle": ["art/lab/runware-planet-avatar/refs/kororin-style-dot.jpg"]
+    "kstyle": [
+      "art/lab/runware-planet-avatar/refs/kororin-style-dot.jpg"
+    ]
   },
   "styles": [
     {
@@ -51,64 +53,80 @@
       "planet": "Saturn",
       "what": "the member's kororin ball in their own pattern (M-R279 proposal)",
       "source": "story design/mv-art-queue.json kor4-user",
-      "style_refs": ["kstyle"],
-      "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture ({pattern}), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: {top}; {accessory} on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain solid pure white background, no shadow, no ground. No text."
+      "style_refs": [
+        "kstyle"
+      ],
+      "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture ({pattern}), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: {top}; {accessory} on the face. Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. Plain solid pure white background, no shadow, no ground. No text."
     },
     {
       "id": "jupiter-butterfly",
       "planet": "Jupiter",
       "what": "kigurumi butterfly chibi hugging a scroll (M-R278/M-R279)",
       "source": "story design/mv-art-queue.json chibi4-user",
-      "style_refs": ["bstyle"],
-      "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face and identity recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: {pattern} (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. Plain solid bright chroma-key green background (#00FF00), no shadow, no text."
+      "style_refs": [
+        "bstyle"
+      ],
+      "prompt": "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, and butterfly wings growing from its back whose colours and patterns are designed from the character's outfit: {pattern} (no green). The chibi is flying gently and hugging a rolled-up old paper scroll with a red cord in both arms. Front view, centered, the whole character and both wings inside the frame with a margin. Plain solid bright chroma-key green background (#00FF00), no shadow, no text."
     },
     {
       "id": "mercury-ship",
       "planet": "Mercury",
       "what": "chibi riding their own music-note sailboat with a boombox (M-R280)",
       "source": "story design/mv-art-queue.json ship4-user",
-      "style_refs": ["bstyle"],
-      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: {pattern}. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. Plain solid pure white background, no shadow, no ground. No text."
+      "style_refs": [
+        "bstyle"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed 2-heads-tall chibi of the character in the FIRST reference picture (keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable), riding a small translucent glowing jellyfish-shaped boat with soft bioluminescent tentacle trails, its glow and pattern designed from the character's outfit: {pattern}. Made for a mystical night sea under an aurora: soft glowing light, dreamy. No water, no sea. Seen slightly from above at three-quarter view, centered, the whole boat and character inside the frame with a margin. Plain solid pure white background, no shadow, no ground. No text."
     },
     {
       "id": "mars-ufo",
       "planet": "Mars",
       "what": "chibi riding a UFO in their colours (M-R293)",
       "source": "story design/mv-art-queue.json p5-mars-user",
-      "style_refs": ["bstyle"],
-      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding a small cute round flying saucer UFO whose colours and patterns are designed from the character's outfit. No light beam, no glow and no sparkles under the saucer; the bottom of the saucer has a clean outline. Centered, everything inside the frame with a margin. Plain solid pure white background, no shadow, no text."
+      "style_refs": [
+        "bstyle"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable), riding a small cute round flying saucer UFO whose colours and patterns are designed from the character's outfit: {pattern}. No light beam, no glow and no sparkles under the saucer; the bottom of the saucer has a clean outline. Centered, everything inside the frame with a margin. Plain solid pure white background, no shadow, no text."
     },
     {
       "id": "venus-dj",
       "planet": "Venus",
       "what": "chibi radio DJ at a tiny booth on a cloud (M-R293 addendum)",
       "source": "story design/mv-art-queue.json p5-venus-user",
-      "style_refs": ["bstyle"],
-      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), working as a radio DJ: sitting at a tiny cute radio DJ booth desk (with a little mixer and an ON AIR lamp) whose colours and patterns are designed from the character's outfit, wearing headphones and talking happily into a microphone on a desk arm that pops up in front, the whole little booth floating on a small fluffy cloud. Centered, everything inside the frame with a margin. Plain solid pure white background, no shadow, no text."
+      "style_refs": [
+        "bstyle"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable), working as a radio DJ: sitting at a tiny cute radio DJ booth desk (with a little mixer and an ON AIR lamp) whose colours and patterns are designed from the character's outfit ({pattern}), wearing headphones and talking happily into a microphone on a desk arm that pops up in front, the whole little booth floating on a small fluffy cloud. Centered, everything inside the frame with a margin. Plain solid pure white background, no shadow, no text."
     },
     {
       "id": "uranus-balloons",
       "planet": "Uranus",
       "what": "chibi hanging from balloons with a gift box (M-R293)",
       "source": "story design/mv-art-queue.json p5-uranus-user",
-      "style_refs": ["bstyle"],
-      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), hanging from a bunch of balloons with a gift box whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. Plain solid pure white background, no shadow, no text."
+      "style_refs": [
+        "bstyle"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable), hanging from a bunch of balloons with a gift box whose colours and patterns are designed from the character's outfit: {pattern}. Centered, everything inside the frame with a margin. Plain solid pure white background, no shadow, no text."
     },
     {
       "id": "pluto-book",
       "planet": "Pluto",
       "what": "chibi riding a flying book (M-R293)",
       "source": "story design/mv-art-queue.json p5-pluto-user",
-      "style_refs": ["bstyle"],
-      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), riding on a big open flying book whose cover colours and patterns are designed from the character's outfit, little glowing letters floating. Centered, everything inside the frame with a margin. Plain solid pure white background, no shadow, no text."
+      "style_refs": [
+        "bstyle"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable), riding on a big open flying book whose cover colours and patterns are designed from the character's outfit ({pattern}), little glowing letters floating. Centered, everything inside the frame with a margin. Plain solid pure white background, no shadow, no text."
     },
     {
       "id": "neptune-bubble",
       "planet": "Neptune",
       "what": "chibi in a bubble holding a game controller (M-R293)",
       "source": "story design/mv-art-queue.json p5-neptune-user",
-      "style_refs": ["bstyle"],
-      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (face and identity recognisable), floating inside a big transparent bubble holding a game controller whose colours and patterns are designed from the character's outfit. Centered, everything inside the frame with a margin. Plain solid pure white background, no shadow, no text."
+      "style_refs": [
+        "bstyle"
+      ],
+      "prompt": "In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): a cute super-deformed chibi of the character in the FIRST reference picture (keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable), floating inside a big transparent bubble holding a game controller whose colours and patterns are designed from the character's outfit: {pattern}. Centered, everything inside the frame with a margin. Plain solid pure white background, no shadow, no text."
     }
   ]
 }
