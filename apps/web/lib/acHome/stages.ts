@@ -177,6 +177,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   // far neon city, the glowing magenta rings in the floor) repainted in the AC touch (design/style-ac/stages3/mars-old-b.jpg)
   mars: {
     src: '/ac/stage/mars.webp', ...P, figures: 'dedicated', floaters: true, figAspect: 2 / 3, focus: [0.5, 0.4], focusWide: [0.5, 0.55], live: true,
+    // client 2026-12-12 (a cinemagraph): the red nebula sky, the far falls and the neon reflections on the wet floor move; the ringed planet, the spires and the rails stay
+    motion: { loops: [{ mp4: '/ac/motion/mars-1.mp4', webm: '/ac/motion/mars-1.webm', mask: '/ac/motion/mars-1-mask.png' }] },
     depth: { hz: 0.58, near: 0.21, sky: [0.08, 0.06, 0.045] },
     portraitOff: true, portrait: { form: 'screen', quad: [[0.422, 0.221], [0.83, 0.15], [0.843, 0.439], [0.428, 0.414]] },
     item: { glyph: 'star', glow: '#ff9ed2' }, rim: '#ff9bb8',
