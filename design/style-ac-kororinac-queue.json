@@ -1,0 +1,691 @@
+{
+ "note": "依頼主 2026-12-12：土星のホームのコロリンを、新しいACの世界に合うデザインに。4つの方向（水晶の玉・土星の輪・ベルベットと金の飾り・星雲のビー玉）×試しの8人（架空）。本番と同じモデル（Qwen-Image 2.1 Turbo）＋比べ用に Seedream 5.0 Flash を2人ずつ。本番はまだ切り替えない。",
+ "dir": "../../../design/style-ac/kororin-ac",
+ "png": true,
+ "maxYen": 130,
+ "expectYen": 3,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "k1-crystal/p1-teen-girl",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles; faint gold filigree catches the light around its equator. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k1-crystal/p2-teen-boy",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles; faint gold filigree catches the light around its equator. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k1-crystal/p3-woman-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles; faint gold filigree catches the light around its equator. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k1-crystal/p4-man-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles; faint gold filigree catches the light around its equator. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k1-crystal/p5-woman-40s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles; faint gold filigree catches the light around its equator. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k1-crystal/p6-man-50s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles; faint gold filigree catches the light around its equator. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k1-crystal/p7-woman-70s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles; faint gold filigree catches the light around its equator. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k1-crystal/p8-nb-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles; faint gold filigree catches the light around its equator. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "sd-k1-crystal/p1-teen-girl",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles; faint gold filigree catches the light around its equator. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "sd-k1-crystal/p2-teen-boy",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles; faint gold filigree catches the light around its equator. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k2-ring/p1-teen-girl",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a tiny painted planet: soft painted bands in the member's colours, with a thin glowing pastel-rainbow ring circling it at a slight tilt like Saturn's rings, tiny sparkles on the ring. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k2-ring/p2-teen-boy",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a tiny painted planet: soft painted bands in the member's colours, with a thin glowing pastel-rainbow ring circling it at a slight tilt like Saturn's rings, tiny sparkles on the ring. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k2-ring/p3-woman-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a tiny painted planet: soft painted bands in the member's colours, with a thin glowing pastel-rainbow ring circling it at a slight tilt like Saturn's rings, tiny sparkles on the ring. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k2-ring/p4-man-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a tiny painted planet: soft painted bands in the member's colours, with a thin glowing pastel-rainbow ring circling it at a slight tilt like Saturn's rings, tiny sparkles on the ring. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k2-ring/p5-woman-40s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a tiny painted planet: soft painted bands in the member's colours, with a thin glowing pastel-rainbow ring circling it at a slight tilt like Saturn's rings, tiny sparkles on the ring. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k2-ring/p6-man-50s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a tiny painted planet: soft painted bands in the member's colours, with a thin glowing pastel-rainbow ring circling it at a slight tilt like Saturn's rings, tiny sparkles on the ring. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k2-ring/p7-woman-70s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a tiny painted planet: soft painted bands in the member's colours, with a thin glowing pastel-rainbow ring circling it at a slight tilt like Saturn's rings, tiny sparkles on the ring. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k2-ring/p8-nb-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a tiny painted planet: soft painted bands in the member's colours, with a thin glowing pastel-rainbow ring circling it at a slight tilt like Saturn's rings, tiny sparkles on the ring. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "sd-k2-ring/p1-teen-girl",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a tiny painted planet: soft painted bands in the member's colours, with a thin glowing pastel-rainbow ring circling it at a slight tilt like Saturn's rings, tiny sparkles on the ring. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "sd-k2-ring/p2-teen-boy",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a tiny painted planet: soft painted bands in the member's colours, with a thin glowing pastel-rainbow ring circling it at a slight tilt like Saturn's rings, tiny sparkles on the ring. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k3-velvet/p1-teen-girl",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot with a soft velvet-plush surface in the member's colours, decorated with delicate hand-painted gold filigree scrolls and a few tiny pearl studs, like a precious magical keepsake. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k3-velvet/p2-teen-boy",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot with a soft velvet-plush surface in the member's colours, decorated with delicate hand-painted gold filigree scrolls and a few tiny pearl studs, like a precious magical keepsake. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k3-velvet/p3-woman-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot with a soft velvet-plush surface in the member's colours, decorated with delicate hand-painted gold filigree scrolls and a few tiny pearl studs, like a precious magical keepsake. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k3-velvet/p4-man-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot with a soft velvet-plush surface in the member's colours, decorated with delicate hand-painted gold filigree scrolls and a few tiny pearl studs, like a precious magical keepsake. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k3-velvet/p5-woman-40s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot with a soft velvet-plush surface in the member's colours, decorated with delicate hand-painted gold filigree scrolls and a few tiny pearl studs, like a precious magical keepsake. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k3-velvet/p6-man-50s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot with a soft velvet-plush surface in the member's colours, decorated with delicate hand-painted gold filigree scrolls and a few tiny pearl studs, like a precious magical keepsake. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k3-velvet/p7-woman-70s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot with a soft velvet-plush surface in the member's colours, decorated with delicate hand-painted gold filigree scrolls and a few tiny pearl studs, like a precious magical keepsake. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k3-velvet/p8-nb-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot with a soft velvet-plush surface in the member's colours, decorated with delicate hand-painted gold filigree scrolls and a few tiny pearl studs, like a precious magical keepsake. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "sd-k3-velvet/p1-teen-girl",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot with a soft velvet-plush surface in the member's colours, decorated with delicate hand-painted gold filigree scrolls and a few tiny pearl studs, like a precious magical keepsake. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "sd-k3-velvet/p2-teen-boy",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot with a soft velvet-plush surface in the member's colours, decorated with delicate hand-painted gold filigree scrolls and a few tiny pearl studs, like a precious magical keepsake. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k4-nebula/p1-teen-girl",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a softly glowing nebula marble: misty painted clouds in the member's colours with tiny twinkling stars inside, a luminous milky highlight at the top left. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k4-nebula/p2-teen-boy",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a softly glowing nebula marble: misty painted clouds in the member's colours with tiny twinkling stars inside, a luminous milky highlight at the top left. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k4-nebula/p3-woman-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a softly glowing nebula marble: misty painted clouds in the member's colours with tiny twinkling stars inside, a luminous milky highlight at the top left. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k4-nebula/p4-man-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a softly glowing nebula marble: misty painted clouds in the member's colours with tiny twinkling stars inside, a luminous milky highlight at the top left. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k4-nebula/p5-woman-40s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a softly glowing nebula marble: misty painted clouds in the member's colours with tiny twinkling stars inside, a luminous milky highlight at the top left. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k4-nebula/p6-man-50s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a softly glowing nebula marble: misty painted clouds in the member's colours with tiny twinkling stars inside, a luminous milky highlight at the top left. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k4-nebula/p7-woman-70s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a softly glowing nebula marble: misty painted clouds in the member's colours with tiny twinkling stars inside, a luminous milky highlight at the top left. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "k4-nebula/p8-nb-20s",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a softly glowing nebula marble: misty painted clouds in the member's colours with tiny twinkling stars inside, a luminous milky highlight at the top left. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "sd-k4-nebula/p1-teen-girl",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p1-teen-girl.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a softly glowing nebula marble: misty painted clouds in the member's colours with tiny twinkling stars inside, a luminous milky highlight at the top left. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "sd-k4-nebula/p2-teen-boy",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p2-teen-boy.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a softly glowing nebula marble: misty painted clouds in the member's colours with tiny twinkling stars inside, a luminous milky highlight at the top left. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, warm golden light from the upper left with a soft rim light, pastel rainbow and gold accents, magical and dreamy — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  }
+ ]
+}
