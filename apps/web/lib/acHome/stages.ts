@@ -1,4 +1,5 @@
 import type { HomePlanet } from '@obolo/shared';
+import { AC_AURAS, AC_GRADES, type AcAura, type AcGrade } from './grade';
 
 /**
  * Client 2026-12-11 (AC art, design/style-ac/LAYOUT.md): every home is one painted stage looked up at (the homes run,
@@ -68,6 +69,10 @@ export type AcStage = {
   record?: { c: Pt; rx: number; ry: number };
   /** the rim light's colour on the figures */
   rim: string;
+  /** client 2026-12-12: how the stage's light falls on its figures (lib/acHome/grade.ts — set below from AC_GRADES) */
+  grade?: AcGrade;
+  /** the Moon: the temple's magic around each full-size member (AC_AURAS) */
+  aura?: AcAura;
   /** who stands here (AcFigureMode) — none: full-size */
   figures?: AcFigureMode;
   /** a crowd planet: its figures float in the sky too */
@@ -133,28 +138,31 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     fly: [{ cx: 0.821, cy: 0.42, h: 0.124 }, { cx: 0.3, cy: 0.4, h: 0.11 }, { cx: 0.2, cy: 0.6, h: 0.08 }],
     things: { seat: 'mid', ride: 1, mine: [0.24, 0.49], rideAt: [0.4, 0.3] },
   },
-  // client 2026-12-11: Mercury at NIGHT under an aurora, a lantern pier in front and the open sea wide either side
-  // (design/style-ac/stages2/mercury-pier-a.jpg) — the members' own glowing ships (their DJ boats) spread over the sea
+  // client 2026-12-12: the ORIGINAL Mercury home (the night sea under the aurora, the moon, the castle towns on the far
+  // shores, the round lantern pier in front) repainted in the AC touch (design/style-ac/stages3/mercury-old-b.jpg) —
+  // the members' own glowing ships (their DJ boats) spread over the sea; the seat on the pier; your place floats
   mercury: {
     src: '/ac/stage/mercury.webp', ...P, figures: 'dedicated', figAspect: 1, focus: [0.5, 0.4], focusWide: [0.5, 0.6], live: true,
-    portraitOff: true, portrait: { form: 'reflect', c: [0.5, 0.53], r: 0.1 },
+    portraitOff: true, portrait: { form: 'reflect', c: [0.62, 0.55], r: 0.1 },
     item: { glyph: 'note', glow: '#aef0ff' }, rim: '#9ff3e6',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.7, feet: 0.78, h: 0.189 }, { cx: 0.42, feet: 0.66, h: 0.089 }),
     fly: [{ cx: 0.3, cy: 0.215, h: 0.136 }, { cx: 0.74, cy: 0.3, h: 0.11 }, { cx: 0.52, cy: 0.37, h: 0.075 }],
-    things: { seat: 'mid', ride: 1, mine: [0.51, 0.43], seatAt: [0.56, 0.73], rideAt: [0.23, 0.3] },
+    things: { seat: 'mid', ride: 1, mine: [-1, -1], seatAt: [0.49, 0.725], rideAt: [0.27, 0.36] },
     crowd: [
-      { tier: 1, xs: [0.11, 0.89], feet: 0.69, h: 0.13 },
-      { tier: 1, xs: [0.13, 0.37, 0.63, 0.87], feet: 0.575, h: 0.09 },
-      { tier: 2, xs: [0.24, 0.76, 0.06, 0.94], feet: 0.505, h: 0.066 },
+      { tier: 0, xs: [0.87], feet: 0.9, h: 0.15 },
+      { tier: 1, xs: [0.86, 0.13, 0.56], feet: 0.6, h: 0.105 },
+      { tier: 2, xs: [0.3, 0.7, 0.92, 0.08, 0.5], feet: 0.5, h: 0.07 },
     ],
   },
+  // client 2026-12-12: the ORIGINAL Mars home (the dark neon plaza under the red ringed planet, the crystal spires, the
+  // far neon city, the glowing magenta rings in the floor) repainted in the AC touch (design/style-ac/stages3/mars-old-b.jpg)
   mars: {
-    src: '/ac/stage/mars.webp', ...P, figures: 'dedicated', floaters: true, figAspect: 2 / 3, focus: [0.7, 0.4], focusWide: [0.6, 0.19], live: true,
+    src: '/ac/stage/mars.webp', ...P, figures: 'dedicated', floaters: true, figAspect: 2 / 3, focus: [0.5, 0.4], focusWide: [0.5, 0.55], live: true,
     portraitOff: true, portrait: { form: 'screen', quad: [[0.422, 0.221], [0.83, 0.15], [0.843, 0.439], [0.428, 0.414]] },
     item: { glyph: 'star', glow: '#ff9ed2' }, rim: '#ff9bb8',
-    floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.8, h: 0.189 }, { cx: 0.45, feet: 0.69, h: 0.095 }),
-    fly: [{ cx: 0.16, cy: 0.33, h: 0.12 }, { cx: 0.8, cy: 0.56, h: 0.083 }, { cx: 0.15, cy: 0.52, h: 0.08 }],
-    things: { seat: 'mid', ride: 0, mine: [0.57, 0.55], rideAt: [0.21, 0.47] },
+    floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.82, h: 0.189 }, { cx: 0.45, feet: 0.72, h: 0.095 }),
+    fly: [{ cx: 0.2, cy: 0.33, h: 0.12 }, { cx: 0.8, cy: 0.5, h: 0.083 }, { cx: 0.6, cy: 0.28, h: 0.08 }],
+    things: { seat: 'mid', ride: 0, mine: [-1, -1], rideAt: [0.24, 0.47] },
   },
   venus: {
     src: '/ac/stage/venus.webp', ...P, figures: 'mini', floaters: true, focus: [0.6, 0.4], focusWide: [0.5, 0.13], live: true,
@@ -166,6 +174,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   uranus: {
     src: '/ac/stage/uranus.webp', ...P, figures: 'mini', floaters: true, focus: [0.1, 0.4], focusWide: [0.2, 0.18], live: true,
+    // client 2026-12-12 (the hybrid): the painting moving as a loop, the big balloon on its own layer swaying in depth
+    motion: { plate: '/ac/motion/uranus-plate.webp', loop: '/ac/motion/uranus-loop.mp4', webm: '/ac/motion/uranus-loop.webm', hero: { src: '/ac/motion/uranus-hero.webp', box: { x: 0.0605, y: 0.0977, w: 0.3789, h: 0.3529 }, motion: 'balloon' } },
     portraitOff: true, portrait: { form: 'emblem', c: [0.286, 0.201], r: 0.085 },
     item: { glyph: 'ring', glow: '#ffd6e8' }, rim: '#ffecd2',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.79, h: 0.189 }, { cx: 0.5, feet: 0.69, h: 0.083 }),
@@ -174,6 +184,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   pluto: {
     src: '/ac/stage/pluto.webp', ...P, figures: 'mini', floaters: true, focus: [0.3, 0.4], focusWide: [0.3, 0.2], live: true,
+    motion: { plate: '/ac/motion/pluto-plate.webp', loop: '/ac/motion/pluto-loop.mp4', webm: '/ac/motion/pluto-loop.webm', hero: { src: '/ac/motion/pluto-hero.webp', box: { x: 0.041, y: 0.1178, w: 0.6279, h: 0.2493 }, motion: 'book' } },
     portraitOff: true, portrait: { form: 'page', box: { x: 0.399, y: 0.16, w: 0.226, h: 0.154 } },
     item: { glyph: 'star', glow: '#c9d8ff' }, rim: '#d2e1ff',
     floor: T({ cx: 0.769, feet: 1.095, h: 0.568 }, { cx: 0.3, feet: 0.8, h: 0.189 }, { cx: 0.6, feet: 0.71, h: 0.089 }),
@@ -189,6 +200,12 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     things: { seat: 'mid', ride: 1, mine: [0.53, 0.38], rideAt: [0.21, 0.55] },
   },
 };
+
+// client 2026-12-12: each stage's own light on its figures (lib/acHome/grade.ts)
+for (const [place, st] of Object.entries(AC_STAGES) as [keyof typeof AC_GRADES, AcStage][]) {
+  st.grade = AC_GRADES[place];
+  st.aura = AC_AURAS[place];
+}
 
 /** the item for a planet without its own yet */
 export const DEFAULT_ITEM: AcStage['item'] = { glyph: 'star', glow: '#ffe7a8' };

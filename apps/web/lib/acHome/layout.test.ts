@@ -58,7 +58,8 @@ describe('acPlan — a planet (the slot swap)', () => {
     }
   });
   it('your place glows on its painted landmark (on the phone it is on the screen)', () => {
-    for (const p of PLANETS) {
+    // (Mercury and Mars since 2026-12-12: no landmark painted — their place floats, see below)
+    for (const p of PLANETS.filter((x) => AC_STAGES[x]!.things!.mine[0] >= 0)) {
       const mine = acPlan(FULL(p), ...PHONE, 5).things.find((t) => t.kind === 'mine')!;
       expect(mine.aura).toBe(true);
       expect(mine.cx).toBeGreaterThan(0.05);
@@ -74,8 +75,14 @@ describe('acPlan — a planet (the slot swap)', () => {
       expect(plan.things.filter((t) => t.kind !== 'mine').length).toBe(2);
     }
   });
-  it('sideways the portrait form is still on its painted place', () => {
-    for (const p of ['moon', ...PLANETS] as AcPlace[]) expect(acPlan(FULL(p), ...IPAD_WIDE, 20).portraitAt).not.toBeNull();
+  it('sideways the portrait form is still on its painted place (where a form is shown: the Moon)', () => {
+    expect(acPlan(moon, ...IPAD_WIDE, 20).portraitAt).not.toBeNull();
+  });
+  it('a planet with no painted landmark for your place: it floats as its own picture', () => {
+    for (const p of ['mercury', 'mars'] as AcPlace[]) {
+      const mine = acPlan(AC_STAGES[p]!, ...PHONE, 20).things.find((t) => t.kind === 'mine')!;
+      expect(mine.aura).toBeUndefined();
+    }
   });
   it('the right-hand ones are mirrored to face the centre', () => {
     for (const p of PLANETS) for (const s of acPlan(FULL(p), ...PHONE, 20).slots) if (s.role !== 'portrait') expect(s.mirror).toBe(s.cx > 0.5);

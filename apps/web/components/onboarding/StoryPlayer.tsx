@@ -84,6 +84,8 @@ import { bgmAt, branchTarget, DAY_TITLE, fill, inviterIsMikie, inviterShown, lab
 import { ChatLog, MessageBar, ReplyChips, SysLine, type Avatar, type ChatEntry, type ChatReveal } from '@/components/story/Chat';
 import { linesOf, stageOf } from '@/lib/onboarding/stage';
 import { plateFor, plateUrl, STILL_CLEAN } from '@/lib/onboarding/plates';
+import { acBackdrop } from '@/lib/story/acBackdrops';
+import { AcPlate } from '@/components/story/AcPlate';
 import { planetOf } from '@/lib/story/ambient';
 import { lineKind } from '@/lib/talk/direction';
 import { SubtitleScrim, SUBTITLE_CSS, TypedSubtitle } from '@/components/story/Subtitle';
@@ -412,6 +414,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
   /** the shot each picture is moved with (lib/onboarding/shots.ts; client 2026-11-28): set by its still step, so a cut
    * that waits for its picture to decode keeps its shot, and a still step on the same picture reframes at once */
   const [stillShots, setStillShots] = useState<Record<string, string>>({});
+  const acWho = useRef<{ still: string | null; who: string | null }>({ still: null, who: null });
   /** a foreground over the background motion ('fore' steps, lib/onboarding/shots.ts FOREGROUNDS) */
   const [fore, setFore] = useState<string | null>(null);
   const shotSpec = (img: string | null | undefined): Shot | null => (img && stillShots[img] ? SHOTS[stillShots[img]] ?? null : null);
@@ -1847,11 +1850,19 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
     im.onload = () => setPlateAspect(im.naturalWidth / im.naturalHeight);
     im.src = plateUrl(plate.image);
   }, [plate]);
-  const cleanStill = (img: string) => (!ownStage && STILL_CLEAN[img] ? STILL_CLEAN[img] : img);
+  // client 2026-12-11 (背景を AC の絵のタッチに / 喋るキャラが替わるたびにアングルを替える): a repainted place's plate,
+  // the angle of whoever spoke last while this still is up (between lines it stays on that speaker's side)
+  if (sayStep && still) acWho.current = { still, who: sayStep.who ?? null };
+  else if (acWho.current.still !== still) acWho.current = { still, who: null };
+  const cleanStill = (img: string) => {
+    const ac = ownStage ? null : acBackdrop(img, img === still ? acWho.current.who : null);
+    if (ac) return ac;
+    return !ownStage && STILL_CLEAN[img] ? STILL_CLEAN[img] : img;
+  };
   // a one-picture cut (the 88-yen stretch, the Sun): the picture alone, sharp; the row steps aside (names stay on the lines)
   const cutNow = !ownStage && isCutStill(still);
   // the per-speaker backgrounds (s/bg-*, M-R472) are painted to sit behind a medium shot: kept sharp, not blurred to mud
-  const speakerPlate = !!still && /^s\/bg-/.test(still);
+  const speakerPlate = !!still && (/^s\/bg-/.test(still) || (!ownStage && !!acBackdrop(still)));
   // the lines are said on a planet's home (its stage set behind the row)
   const onHomeStage = !!homeStageAt(steps, i);
   const speakerBack = !ownStage && speakerPlate;
@@ -1985,6 +1996,8 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             </div>
           );
         // eslint-disable-next-line @next/next/no-img-element
+        if (!ownStage && acBackdrop(img))
+          return <AcPlate key={img} src={stillUrl(cleanStill(img))} className={`story-fit story-still pointer-events-none absolute inset-0 z-[2] h-full w-full${STILL_LOW.has(img) ? ' story-low' : ''}`} style={img === still ? { animation: stillAnim } : undefined} />;
         return <img key={img} src={stillUrl(cleanStill(img))} alt="" className={`story-fit story-still pointer-events-none absolute inset-0 z-[2] h-full w-full${STILL_LOW.has(img) ? ' story-low' : ''}`} style={img === still ? { animation: stillAnim } : undefined} aria-hidden />;
       })}
       {still && STILL_MOUTH[still] && !sprite && !(ownStage && shotSpec(still)) && (
@@ -2109,8 +2122,13 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
           {/* a still that already shows them goes soft behind them (depth of field) */}
           {filmOn && plate && (
             // the planet's home plate, drawn here (not by the row) so the film's figures stand in front of it
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={plateUrl(plate.image)} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ filter: FILM_BACK }} aria-hidden />
+            !ownStage && acBackdrop(still) ? (
+              // client 2026-12-11: a repainted place — its AC plate, the angle of the one speaking (soft cut between angles)
+              <AcPlate src={stillUrl(cleanStill(still!))} className="pointer-events-none absolute inset-0 h-full w-full" style={{ filter: FILM_BACK_SOFT }} />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={plateUrl(plate.image)} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ filter: FILM_BACK }} aria-hidden />
+            )
           )}
           {filmOn && !plate && still && !(ownStage && shotSpec(still)) && (
             // client 2026-12-11 (a phone on its side, an iPad): the still sits whole in its 9:16 box with dark sides —
@@ -2140,7 +2158,7 @@ export function StoryPlayer({ steps, vars, initial, onProgress, onName, onNeo, l
             transparent
             skin="story"
             lines={lineMode}
-            plate={plate && !filmOn ? { src: plateUrl(plate.image), floorY: plate.floorY, horizonY: plate.horizonY, skyMask: plate.skyMask ? plateUrl(plate.skyMask) : undefined, aspect: plateAspect } : undefined}
+            plate={plate && !filmOn ? { src: !ownStage && acBackdrop(still) ? stillUrl(cleanStill(still!)) : plateUrl(plate.image), floorY: plate.floorY, horizonY: plate.horizonY, skyMask: plate.skyMask ? plateUrl(plate.skyMask) : undefined, aspect: plateAspect } : undefined}
             // the living background (day 3 on, the row only): paused while a picture choice covers the talk
             // (the film: no living sky laid over the framed figures — it cut their heads off)
             ambient={ambientPlanet && !filmOn ? { planet: ambientPlanet, sceneId: sceneNow, still, paused: talkHidden } : undefined}

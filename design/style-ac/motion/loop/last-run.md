@@ -1,4 +1,4 @@
-# home loops — 2026-12-12T00:29:04.701Z
+# home loops — 2026-12-12T00:40:48.893Z
 
 - model: bytedance:seedance@2.5-flash — Seedance 2.5 Flash 2.5-flash
 - model: bytedance:seedance@2.5 — Seedance 2.5 2.5
@@ -11,9 +11,7 @@
 
 model used: bytedance:seedance@2.5
 
-- uranus-whole: 150 s, $1.1706763 (about ¥176), 3238077 bytes
-- pluto-whole: 148 s, $1.1706763 (about ¥176), 4861087 bytes
-- uranus-plate: waiting for design/style-ac/motion/uranus-plate.jpg
-- pluto-plate: waiting for design/style-ac/motion/pluto-plate.jpg
+- uranus-plate: 149 s, $1.1706763 (about ¥176), 3771273 bytes
+- pluto-plate: 151 s, $1.1706763 (about ¥176), 4886936 bytes
 
 total: $2.341 (about ¥351)

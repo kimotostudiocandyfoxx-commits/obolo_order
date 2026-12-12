@@ -19,7 +19,9 @@ export function AcStageMotion({ stage, cover, W, H }: { stage: AcStage; cover: A
   const [still, setStill] = useState(true);
   useEffect(() => {
     const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => setStill(rm.matches);
+    // `?acloop=off`: the still plate with only the hero moving (the comparison in design/style-ac/motion)
+    const off = new URLSearchParams(window.location.search).get('acloop') === 'off';
+    const sync = () => setStill(rm.matches || off);
     sync();
     rm.addEventListener('change', sync);
     return () => rm.removeEventListener('change', sync);

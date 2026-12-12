@@ -1,0 +1,249 @@
+{
+ "note": "written by scripts/bg-plates.py from design/style-ac/bg/angles.json",
+ "stills": {
+  "s/moon-hall": "moonhall",
+  "s/moon-bowl": "moonbowl",
+  "s/moon-wall-new": "moonwall",
+  "s/moon-bluena-light-1": "moonwall",
+  "s/moon-night-new": "moonnight",
+  "s/moon-rocket-walk": "moonpad",
+  "s/bg-hqgate-a-1": "earthgate",
+  "s/d2-gate-inside": "greathall",
+  "s/d2-hall": "greathall",
+  "s/gh-wall-open-b": "greathall",
+  "s/gh-hall-wide": "launchhall",
+  "s/rocket-space": "rocket",
+  "s/rocket-jupiter": {
+   "place": "rocket",
+   "angle": "rocket-jupiter"
+  },
+  "s/rocket-mercury": {
+   "place": "rocket",
+   "angle": "rocket-mercury"
+  },
+  "s/rocket-mars": {
+   "place": "rocket",
+   "angle": "rocket-mars"
+  },
+  "s/rocket-venus": {
+   "place": "rocket",
+   "angle": "rocket-venus"
+  },
+  "s/rocket-earth": {
+   "place": "rocket",
+   "angle": "rocket-earth"
+  },
+  "s/saturn-records": "saturn",
+  "s/bg-saturn-brother-1": {
+   "place": "saturn",
+   "angle": "saturn-brother"
+  },
+  "s/bg-saturn-sister-1": {
+   "place": "saturn",
+   "angle": "saturn-sister"
+  },
+  "s/bg-saturn-kimorin-1": {
+   "place": "saturn",
+   "angle": "saturn-kimorin"
+  },
+  "s/arr-jupiter-canopy": "jupiter",
+  "s/bg-jupiter-a-1": {
+   "place": "jupiter",
+   "angle": "jupiter-kimorin"
+  },
+  "s/arr-mercury-sea": "mercury",
+  "s/bg-mercury-a-1": {
+   "place": "mercury",
+   "angle": "mercury-kimorin"
+  },
+  "s/arr-mars-city": "marscity",
+  "s/mars-sand": "mars",
+  "s/bg-mars-a-1": "mars",
+  "s/arr-venus": "venus",
+  "s/bg-venus-a-1": "venus",
+  "s/earth-hall-empty-1": "earthhq",
+  "s/bg-earth-o-1": {
+   "place": "earthhq",
+   "angle": "earthhq-obolon"
+  },
+  "s/bg-earth-k-1": {
+   "place": "earthhq",
+   "angle": "earthhq-kimorin"
+  },
+  "s/sun-black-sphere-1": "sunsphere",
+  "s/sun-black-sphere-inside-2": "sunin",
+  "s/sun-gold4-tree-2": "suntree",
+  "s/bluena": "bluena",
+  "s/half-eggs-winter-summer-1": "halfeggs"
+ },
+ "places": {
+  "moonhall": {
+   "base": "moonhall-base",
+   "by": {
+    "bati": "moonhall-bati",
+    "guest": "moonhall-guest",
+    "kimorin": "moonhall-kimorin",
+    "obolon": "moonhall-obolon"
+   }
+  },
+  "moonbowl": {
+   "base": "moonbowl-base",
+   "by": {
+    "bati": "moonbowl-bati",
+    "bati2": "moonbowl-bati2",
+    "kimorin": "moonbowl-kimorin",
+    "obolon": "moonbowl-obolon"
+   }
+  },
+  "moonwall": {
+   "base": "moonwall-base",
+   "by": {
+    "kimorin": "moonwall-kimorin",
+    "monban": "moonwall-monban"
+   }
+  },
+  "moonnight": {
+   "base": "moonnight-base",
+   "by": {}
+  },
+  "moonpad": {
+   "base": "moonpad-base",
+   "by": {}
+  },
+  "earthgate": {
+   "base": "earthgate-base",
+   "by": {
+    "kimorin": "earthgate-kimorin",
+    "monban": "earthgate-monban"
+   }
+  },
+  "greathall": {
+   "base": "greathall-base",
+   "by": {
+    "kimorin": "greathall-kimorin",
+    "monban": "greathall-monban",
+    "obolon": "greathall-obolon"
+   }
+  },
+  "launchhall": {
+   "base": "launchhall-base",
+   "by": {
+    "kimorin": "launchhall-kimorin"
+   }
+  },
+  "rocket": {
+   "base": "rocket-base",
+   "by": {
+    "bati": "rocket-bati",
+    "kimorin": "rocket-kimorin",
+    "obolon": "rocket-obolon"
+   }
+  },
+  "saturn": {
+   "base": "saturn-base",
+   "by": {
+    "brother": "saturn-brother",
+    "kimorin": "saturn-kimorin",
+    "sister": "saturn-sister",
+    "sushi": "saturn-sushi"
+   }
+  },
+  "jupiter": {
+   "base": "jupiter-base",
+   "by": {
+    "daikon": "jupiter-daikon",
+    "kimorin": "jupiter-kimorin"
+   }
+  },
+  "mercury": {
+   "base": "mercury-base",
+   "by": {
+    "freezy": "mercury-freezy",
+    "kimorin": "mercury-kimorin"
+   }
+  },
+  "marscity": {
+   "base": "marscity-base",
+   "by": {}
+  },
+  "mars": {
+   "base": "mars-base",
+   "by": {
+    "bati": "mars-bati",
+    "hipo": "mars-hipo",
+    "kimorin": "mars-kimorin",
+    "obolon": "mars-obolon"
+   }
+  },
+  "venus": {
+   "base": "venus-base",
+   "by": {
+    "bati": "venus-bati",
+    "bossg": "venus-bossg",
+    "kimorin": "venus-kimorin",
+    "obolon": "venus-obolon"
+   }
+  },
+  "earthhq": {
+   "base": "earthhq-base",
+   "by": {
+    "kimorin": "earthhq-kimorin",
+    "monban": "earthhq-monban",
+    "obolon": "earthhq-obolon"
+   }
+  },
+  "sunsphere": {
+   "base": "sunsphere-base",
+   "by": {
+    "kimorin": "sunsphere-kimorin",
+    "obolon": "sunsphere-obolon"
+   }
+  },
+  "sunin": {
+   "base": "sunin-base",
+   "by": {
+    "kimorin": "sunin-kimorin",
+    "monban": "sunin-monban"
+   }
+  },
+  "suntree": {
+   "base": "suntree-base",
+   "by": {
+    "kimorin": "suntree-kimorin",
+    "obolon": "suntree-obolon"
+   }
+  },
+  "bluena": {
+   "base": "bluena-base",
+   "by": {}
+  },
+  "halfeggs": {
+   "base": "halfeggs-base",
+   "by": {}
+  }
+ },
+ "speakers": {
+  "KIMORIN": "kimorin",
+  "OBOLON": "obolon",
+  "MONBAN": "monban",
+  "バティ": "bati",
+  "バティ2": "bati2",
+  "たこ焼きブラザー": "brother",
+  "たこ焼きシスター": "sister",
+  "サーぽん": "sushi",
+  "かにぶぅ": "sushi",
+  "えびすけ": "sushi",
+  "しゃりお": "sushi",
+  "ガリみ♡": "sushi",
+  "大根カイザー": "daikon",
+  "フリージー": "freezy",
+  "ヒポキン": "hipo",
+  "ボスG": "bossg",
+  "ハットG": "bossg",
+  "ロングG": "bossg",
+  "ボスG・ハットG・ロングG": "bossg",
+  "MIKIE⭐︎DRILL": "guest",
+  "{inviter}": "guest",
+  "うんちピンポンくん": "guest"
+ }
+}
