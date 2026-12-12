@@ -1,0 +1,47 @@
+{
+ "note": "依頼主 2026-12-12：グループの広場を iPad 横向き用に横長で（空が見えるように）。人は入れない。",
+ "dir": "../../../design/style-ac/chatac",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "quality": "medium",
+ "maxYen": 20,
+ "expectYen": 6,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "plaza-wide-a",
+   "refs": [
+    "design/style-ac/chatac/plaza-a.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "prompt": "The FIRST reference picture is the group terrace to repaint WIDE: keep its place, light, palette and details exactly (same crystal terrace, same floor lines, same Earth and sky). The world is the crystal Moon temple world (the crystal Moon temple: transparent star-filled crystal columns, gothic arches, a dark mirror-like floor with thin glowing lines, the huge blue Earth in the starry sky); the other references are only for the painting style. Paint the GATHERING PLAZA of the crystal Moon temple, made for a group of friends: a wide open circular crystal terrace under the open starry sky, with deep perspective: a broad near floor across the bottom, a middle terrace a few steps higher, a far balustrade and crystal spires at the back, a huge open sky above with the big blue Earth, a few slow shooting stars and drifting sparkles (lots of open sky where little figures could float), thin glowing lines inlaid in the mirror floor converging toward the far centre to show depth. Low camera looking UP across the terrace. Composition: the near floor's front edge at about 85% of the picture's height, the horizon (far balustrade) at about 45%, the upper 45% open sky, calm enough for speech bubbles. Landscape 3:2, a WIDE view of the same terrace for a sideways tablet screen: the open starry sky with the big blue Earth fills the upper half and stretches wide, the terrace floor spreads wide across the lower part with crystal balustrades receding to both sides. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Cool, mystical palette of the crystal Moon temple: deep indigo night, violet and silver light, pale moon-white glow, glittering crystal highlights, very little warm colour. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos."
+  },
+  {
+   "id": "plaza-wide-b",
+   "refs": [
+    "design/style-ac/chatac/plaza-a.jpg",
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "prompt": "The FIRST reference picture is the group terrace to repaint WIDE: keep its place, light, palette and details exactly (same crystal terrace, same floor lines, same Earth and sky). The world is the crystal Moon temple world (the crystal Moon temple: transparent star-filled crystal columns, gothic arches, a dark mirror-like floor with thin glowing lines, the huge blue Earth in the starry sky); the other references are only for the painting style. Paint the GATHERING PLAZA of the crystal Moon temple, made for a group of friends: a wide open circular crystal terrace under the open starry sky, with deep perspective: a broad near floor across the bottom, a middle terrace a few steps higher, a far balustrade and crystal spires at the back, a huge open sky above with the big blue Earth, a few slow shooting stars and drifting sparkles (lots of open sky where little figures could float), thin glowing lines inlaid in the mirror floor converging toward the far centre to show depth. Low camera looking UP across the terrace. Composition: the near floor's front edge at about 85% of the picture's height, the horizon (far balustrade) at about 45%, the upper 45% open sky, calm enough for speech bubbles. Landscape 3:2, a WIDE view of the same terrace for a sideways tablet screen: the open starry sky with the big blue Earth fills the upper half and stretches wide, the terrace floor spreads wide across the lower part with crystal balustrades receding to both sides. Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Cool, mystical palette of the crystal Moon temple: deep indigo night, violet and silver light, pale moon-white glow, glittering crystal highlights, very little warm colour. Everything empty: no people, no figures, no creatures, no characters, no animals. No text, no letters, no logos."
+  }
+ ]
+}
