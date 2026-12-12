@@ -1,0 +1,103 @@
+{
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "ledger": "design/style-ac/costs.md",
+ "note": "依頼主 2026-12-12：水星・火星は前のホーム（AC前）の絵がよかった → その絵の構図のまま AC のタッチで描き直す。3案ずつ。",
+ "dir": "../../../design/style-ac/stages3",
+ "quality": "medium",
+ "maxYen": 60,
+ "expectYen": 7,
+ "redo": [],
+ "items": [
+  {
+   "id": "mercury-old-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/stages3/ref/mercury-p-old.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The first reference picture is the planet Mercury's home at night. Keep its composition, layout and content closely: the big glowing aurora curtains (teal, green, violet) across the starry sky, the bright full moon at the upper right, the distant fairy-tale castle towns with warm lights along the far shores and mountains, the wide calm sea sparkling with blue, turquoise and gold reflections filling the middle, the small lantern-lit wooden landing at the far left, and the round wooden pier platform with rope-wrapped posts and glowing lanterns at the near lower left. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, richer light and more mystical atmosphere. Portrait phone composition, the camera a little lower so it feels like looking up (見上げる), with clear depth planes: a near foreground at the bottom, a middle area, a far background and a wide open sky. Keep the bottom fifth calm and simple (an on-screen microphone button sits there). Empty scene: no people, no characters, no creatures, no animals, no boats. No text, no letters."
+  },
+  {
+   "id": "mars-old-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/stages3/ref/mars-p-old.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The first reference picture is the planet Mars's home at night. Keep its composition, layout and content closely: the huge red ringed planet in the deep red starry sky, the red galaxy clouds, the tall dark crystal spires and cliffs at the left and right, the far neon-lit crystal city and bridges, the dark polished stone plaza that reflects everything, the crystal-topped lamp posts with violet glow along the railing, and the curved glowing magenta neon rings set into the floor in the foreground and middle. Dark neon-night mood, strong magenta and violet neon. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, richer light and more mystical atmosphere. Portrait phone composition, the camera a little lower so it feels like looking up (見上げる), with clear depth planes: a near foreground at the bottom, a middle area, a far background and a wide open sky. Keep the bottom fifth calm and simple (an on-screen microphone button sits there). Empty scene: no people, no characters, no creatures, no animals, no boats. No text, no letters."
+  },
+  {
+   "id": "mercury-old-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/stages3/ref/mercury-p-old.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The first reference picture is the planet Mercury's home at night. Keep its composition, layout and content closely: the big glowing aurora curtains (teal, green, violet) across the starry sky, the bright full moon at the upper right, the distant fairy-tale castle towns with warm lights along the far shores and mountains, the wide calm sea sparkling with blue, turquoise and gold reflections filling the middle, the small lantern-lit wooden landing at the far left, and the round wooden pier platform with rope-wrapped posts and glowing lanterns at the near lower left. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, richer light and more mystical atmosphere. Portrait phone composition, the camera a little lower so it feels like looking up (見上げる), with clear depth planes: a near foreground at the bottom, a middle area, a far background and a wide open sky. Keep the bottom fifth calm and simple (an on-screen microphone button sits there). Empty scene: no people, no characters, no creatures, no animals, no boats. No text, no letters."
+  },
+  {
+   "id": "mars-old-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/stages3/ref/mars-p-old.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "The first reference picture is the planet Mars's home at night. Keep its composition, layout and content closely: the huge red ringed planet in the deep red starry sky, the red galaxy clouds, the tall dark crystal spires and cliffs at the left and right, the far neon-lit crystal city and bridges, the dark polished stone plaza that reflects everything, the crystal-topped lamp posts with violet glow along the railing, and the curved glowing magenta neon rings set into the floor in the foreground and middle. Dark neon-night mood, strong magenta and violet neon. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, richer light and more mystical atmosphere. Portrait phone composition, the camera a little lower so it feels like looking up (見上げる), with clear depth planes: a near foreground at the bottom, a middle area, a far background and a wide open sky. Keep the bottom fifth calm and simple (an on-screen microphone button sits there). Empty scene: no people, no characters, no creatures, no animals, no boats. No text, no letters."
+  },
+  {
+   "id": "mercury-old-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/stages3/ref/mercury-p-old.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The first reference picture is the planet Mercury's home at night. Keep its composition, layout and content closely: the big glowing aurora curtains (teal, green, violet) across the starry sky, the bright full moon at the upper right, the distant fairy-tale castle towns with warm lights along the far shores and mountains, the wide calm sea sparkling with blue, turquoise and gold reflections filling the middle, the small lantern-lit wooden landing at the far left, and the round wooden pier platform with rope-wrapped posts and glowing lanterns at the near lower left. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, richer light and more mystical atmosphere. Portrait phone composition, the camera a little lower so it feels like looking up (見上げる), with clear depth planes: a near foreground at the bottom, a middle area, a far background and a wide open sky. Keep the bottom fifth calm and simple (an on-screen microphone button sits there). Empty scene: no people, no characters, no creatures, no animals, no boats. No text, no letters."
+  },
+  {
+   "id": "mars-old-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/stages3/ref/mars-p-old.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "The first reference picture is the planet Mars's home at night. Keep its composition, layout and content closely: the huge red ringed planet in the deep red starry sky, the red galaxy clouds, the tall dark crystal spires and cliffs at the left and right, the far neon-lit crystal city and bridges, the dark polished stone plaza that reflects everything, the crystal-topped lamp posts with violet glow along the railing, and the curved glowing magenta neon rings set into the floor in the foreground and middle. Dark neon-night mood, strong magenta and violet neon. Repaint it in a painterly animated feature film look with thick visible brush strokes and canvas texture, the same painting style as the second reference picture, richer light and more mystical atmosphere. Portrait phone composition, the camera a little lower so it feels like looking up (見上げる), with clear depth planes: a near foreground at the bottom, a middle area, a far background and a wide open sky. Keep the bottom fifth calm and simple (an on-screen microphone button sits there). Empty scene: no people, no characters, no creatures, no animals, no boats. No text, no letters."
+  }
+ ]
+}
