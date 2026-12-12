@@ -77194,24 +77194,6 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: there is NO audience anywhere: this is a closed TV audition studio. Replace the crowd of spectators in the background on the right with empty dark studio space, black set walls, lighting rigs and a camera crane. The judge, his expression and the stage lights stay exactly the same. No text, no letters, no numbers, no logos, no watermark."
     },
     {
-      "id": "mikiemv/ac/raw/op-hero-snow",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/ref-snow-road.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Use the FIRST reference image for the location and the composition only: a long straight road through deep snow fields in Hokkaido at night, seen from slightly above, high snow banks on both sides, a row of street lamps with cold white light going to the horizon, falling snow, a faint magenta glow on the horizon and on the snow bank, a long shadow on the snow. Mikie walks toward the camera down the middle of the road, full body, the same size and place as in the first reference. Her costume and gear follow the SECOND reference (not the first): Mikie (a dignified Japanese woman in her fifties, shoulder-length wavy black hair, the face from the second reference) wears a navy blazer, a pink blouse, a sparkling necklace and a KNEE-LENGTH floral skirt; relaxed shoulders. Show her WHOLE HEAD in frame, never cropped. Camera at chest or waist height, never looking up her skirt.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Her face follows the third reference. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Wide horizontal frame, the road and the lamps leading the eye to her.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
       "id": "mikiemv/ac/raw/op-neon-a-dynamic",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -77230,42 +77212,6 @@
       "prompt": "An original, jaw-dropping shot for the opening of an animated feature. Night: a rain-soaked neon shopping street, magenta and cyan neon signs (no readable letters), wet pavement mirroring the lights, steam rising from a grate, paper lanterns, people with umbrellas as soft silhouettes. Mikie (the face of the third reference) wears the outfit of the FIRST reference: a long WHITE kimono-style jacket with pink cherry-blossom embroidery over a pink blouse, a sparkling necklace, a KNEE-LENGTH floral skirt; round black sunglasses; relaxed shoulders; whole head in frame.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Camera: a dynamic, dramatic angle: wide-angle lens close to her at chest height, a strong dutch tilt, she strides toward us and past the lens, the gatling gauntlet big in the foreground, rain streaks and neon flares cutting across the frame. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
-      "id": "mikiemv/ac/raw/op-neon-b-aerial",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/op-op9-g07-bust-qa.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "An original, jaw-dropping shot for the opening of an animated feature. Night: a rain-soaked neon shopping street, magenta and cyan neon signs (no readable letters), wet pavement mirroring the lights, steam rising from a grate, paper lanterns, people with umbrellas as soft silhouettes. Mikie (the face of the third reference) wears the outfit of the FIRST reference: a long WHITE kimono-style jacket with pink cherry-blossom embroidery over a pink blouse, a sparkling necklace, a KNEE-LENGTH floral skirt; round black sunglasses; relaxed shoulders; whole head in frame.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Camera: an aerial drone shot looking steeply down on the narrow neon street from high above: the glowing signs and rooftops frame the street, umbrellas like dots, and Mikie alone in the middle of the wet street, small but clearly readable, her white jacket shining among the dark umbrellas, the drill leaving a ripple in a puddle. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
-      "id": "mikiemv/ac/raw/op-neon-c-wide",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/op-op9-g07-bust-qa.jpg",
-        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
-        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "An original, jaw-dropping shot for the opening of an animated feature. Night: a rain-soaked neon shopping street, magenta and cyan neon signs (no readable letters), wet pavement mirroring the lights, steam rising from a grate, paper lanterns, people with umbrellas as soft silhouettes. Mikie (the face of the third reference) wears the outfit of the FIRST reference: a long WHITE kimono-style jacket with pink cherry-blossom embroidery over a pink blouse, a sparkling necklace, a KNEE-LENGTH floral skirt; round black sunglasses; relaxed shoulders; whole head in frame.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Camera: a wide, deep establishing shot at eye level from far down the street: the neon canyon of signs stretching into the distance, Mikie walking toward us in the centre, full body, small in the frame, the whole street reflected on the wet ground. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
       "id": "mikiemv/ac/raw/op-op6-g09-side",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -77282,14 +77228,62 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "Repaint the FIRST reference image (a square storyboard) as a finished WIDE 16:9 still: keep Mikie's side profile, pose and the koi pond garden at night with stone lanterns, extending the garden naturally to the left and right. Her outfit follows the second reference (white embroidered kimono-style jacket, pink blouse, necklace), face the third reference.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight in the warm lantern colours and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/op-hero-snow",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hero-snow.jpg",
+        "design/mv-art/out/mikiemv/ac/op-op9-g07-bust-qa.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: her outfit: she now wears the long WHITE kimono-style jacket with pink cherry-blossom embroidery from the second reference image over her pink blouse and knee-length floral skirt (no navy blazer). Also she is caught mid-stride, walking naturally, her head level and her face turned the way she is walking, eyes looking ahead along her path behind the round black sunglasses - NOT looking up and NOT looking into the camera. Her right forearm stays the gatling gauntlet, her left forearm the chrome J-hook, her right lower leg the drill, her left leg a navy sock and white sneaker. The snowy road, the lamps and the light stay the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/op-neon-b-aerial",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-neon-b-aerial.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: she is caught mid-stride, walking naturally, her head level and her face turned the way she is walking, eyes looking ahead along her path behind the round black sunglasses - NOT looking up and NOT looking into the camera. Seen from above, we see the top of her head and her face only slightly, turned forward down the street. Her right forearm stays the gatling gauntlet, her left forearm the chrome J-hook, her right lower leg the drill, her left leg a navy sock and white sneaker. The street, the umbrellas, the neon and the camera angle stay the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/op-neon-c-wide",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-neon-c-wide.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: she is caught mid-stride, walking naturally, her head level and her face turned the way she is walking, eyes looking ahead along her path behind the round black sunglasses - NOT looking up and NOT looking into the camera. Her right forearm stays the gatling gauntlet, her left forearm the chrome J-hook, her right lower leg the drill, her left leg a navy sock and white sneaker. The neon street, the people with umbrellas and the camera stay the same. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/op-hero-snow",
+    "mikiemv/ac/raw/op-neon-b-aerial",
+    "mikiemv/ac/raw/op-neon-c-wide"
+  ],
   "only": [
     "mikiemv/ac/raw/op-hero-snow",
-    "mikiemv/ac/raw/op-neon-a-dynamic",
     "mikiemv/ac/raw/op-neon-b-aerial",
-    "mikiemv/ac/raw/op-neon-c-wide",
-    "mikiemv/ac/raw/op-op6-g09-side"
+    "mikiemv/ac/raw/op-neon-c-wide"
   ]
 }
