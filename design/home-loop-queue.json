@@ -75,6 +75,28 @@
    "id": "mars-loop-low",
    "first": "design/style-ac/marsloop/out/loop-low.jpg",
    "prompt": "Seamless looping first-person flight: the camera flies FAST and steadily forward straight down the centre of the deep red Mars canyon, gliding low above the golden mist river, the carved cliff-city walls with glowing windows, balconies, hanging gardens and the high bridges rushing past on both sides and overhead, a strong exhilarating sense of speed, smooth constant forward motion with no turning back, the canyon repeating endlessly so the end of the clip flows exactly into its start. Light shafts and drifting mist streaming past. Keep the painterly anime film brushwork, the colours and the golden dusk light of the painting exactly; no people, no characters, no vehicles, no text."
+  },
+  {
+   "id": "mars-loop-mid",
+   "first": "design/style-ac/marsloop/out/loop-mid.jpg",
+   "prompt": "Seamless looping first-person flight: the camera flies FAST and steadily forward at mid altitude over the endless field of red Mars mesas, the flat mesa tops with their glowing golden city terraces and the deep hazy canyons between them rushing past underneath and on both sides, a strong exhilarating sense of speed, smooth constant forward motion straight toward the low sun with no turning back, the mesas repeating endlessly so the end of the clip flows exactly into its start. Drifting haze and light streaming past. Keep the painterly anime film brushwork, the colours and the golden dusk light of the paintings exactly; no people, no characters, no vehicles, no text."
+  },
+  {
+   "id": "mars-loop-high",
+   "first": "design/style-ac/marsloop/out/loop-high.jpg",
+   "prompt": "Seamless looping first-person flight: the camera flies FAST and steadily forward high above the sea of glowing golden-pink clouds at the edge of space, the towering cloud pillars on both sides and the cloud tops below rushing past, the curved horizon, the moons, the stars and the aurora far ahead staying calm, a strong exhilarating sense of speed, smooth constant forward motion with no turning back, the clouds repeating endlessly so the end of the clip flows exactly into its start. Sunlight glittering along the cloud tops. Keep the painterly anime film brushwork, the colours and the golden dusk light of the paintings exactly; no people, no characters, no vehicles, no text."
+  },
+  {
+   "id": "mars-move-low-mid",
+   "first": "design/style-ac/marsloop/out/loop-low.jpg",
+   "last": "design/style-ac/marsloop/out/loop-mid.jpg",
+   "prompt": "One continuous camera move, no cut: the camera rises steadily STRAIGHT UP out of the deep red Mars canyon like a fast elevator, still looking forward toward the low sun, the carved cliff-city walls and bridges sliding down past the frame, the canyon opening up below into a vast field of red mesas with glowing city terraces, ending high above the mesas. A purely vertical climb with almost no forward travel. Keep the painterly anime film brushwork, the colours and the golden dusk light of the paintings exactly; no people, no characters, no vehicles, no text."
+  },
+  {
+   "id": "mars-move-mid-high",
+   "first": "design/style-ac/marsloop/out/loop-mid.jpg",
+   "last": "design/style-ac/marsloop/out/loop-high.jpg",
+   "prompt": "One continuous camera move, no cut: the camera rises steadily STRAIGHT UP from above the red Mars mesas like a fast elevator, still looking forward toward the sun, climbing through a layer of glowing golden-pink clouds that rush down past the frame, bursting out above the sea of clouds at the edge of space with the curved horizon, the moons, the stars and the aurora. A purely vertical climb with almost no forward travel. Keep the painterly anime film brushwork, the colours and the golden dusk light of the paintings exactly; no people, no characters, no vehicles, no text."
   }
  ],
  "note": "依頼主 2026-12-12：ホームの動きはシネマグラフ（止まった絵の、動くべき所だけ動画）。まずは1つの星に1本だけ。この回：月・土星・海王星・木星・金星（5本・約880円）。水星・火星は合計が約1,500円をこえるので、OK をもらってから。 2026-12-12：水星・火星も OK（各1本）。 2026-12-12：火星の「映画みたい」ためしのドライブインシアター1本（mars-film-drive、約176円）。"
