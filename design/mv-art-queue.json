@@ -77950,20 +77950,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: remove the silver-haired young man in the black sleeveless top (his chair stays empty); the ponytail girl in the grey hoodie now leans forward in SHOCK, eyes wide, lips parted, staring toward the bright stage on the right, and the contestants next to her also turn their heads toward the stage, startled. Same people, same seats, same light. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/p2-x-10-09-bow",
-    "mikiemv/ac/raw/p2-x-11-03-glance",
-    "mikiemv/ac/raw/p2-x-11-05-door",
-    "mikiemv/ac/raw/p2-x-11-02-no5",
-    "mikiemv/ac/raw/p2-x-11-01-wait",
-    "mikiemv/ac/raw/p2-x-12-04-name",
-    "mikiemv/ac/raw/p2-x-15-01-genre",
-    "mikiemv/ac/raw/p2-x-13-02-angry",
-    "mikiemv/ac/raw/p2-x-14-11-judgeb",
-    "mikiemv/ac/raw/p2-x-12-05c-cards",
-    "mikiemv/ac/raw/p2-x-14-04-profile",
-    "mikiemv/ac/raw/p2-x-12-02-rina"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/p2-x-10-09-bow",
     "mikiemv/ac/raw/p2-x-11-03-glance",
