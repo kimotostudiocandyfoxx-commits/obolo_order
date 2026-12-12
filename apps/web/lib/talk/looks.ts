@@ -79,8 +79,9 @@ export function characterLook(kind: string): TalkLook | null {
 export const PLACE_BG: Record<string, string> = {
   moon: '/talk/bg-moon.webp',
   saturn: '/onboarding/s/saturn-inside.jpg',
-  // client 2026-12-10 ("月の背景が少し安く見える"): the ダチ talk's own Moon (Milky Way, the Earth's rim, the old gold
-  // circle in the dust) and the group's gathering plaza
+  // client 2026-12-10 ("月の背景が少し安く見える"): the ダチ talk's own Moon and the group's gathering plaza — 2026-12-12 in
+  // the AC touch: the crystal temple's quiet chapel (the Earth in the arch) and its open terrace under a wide sky (room
+  // for the group's floaters, lib/talk/groupLayout.ts); design/style-ac/chatac
   moonChat: '/talk/bg-moon-chat.webp',
   moonPlaza: '/talk/bg-moon-plaza.webp',
 };

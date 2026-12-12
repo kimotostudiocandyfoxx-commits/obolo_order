@@ -545,9 +545,16 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const groupWho = (m: DachiMessageView) => (m.senderId && memberIds.has(m.senderId) ? m.senderId : m.character && memberIds.has(m.character) ? m.character : null);
   // client 2026-12-09: you are always seen from behind in the front (your own back, else the talk cast's)
   const myBack = me?.lookBack ?? viewsOf('talk-user')?.back ?? '/talk/user/back.webp';
+  // client 2026-12-12: a big group shows who talked last (lib/talk/groupLayout.ts) — the others in that order, newest first
+  const lastSaid = new Map<string, number>();
+  (msgs ?? []).forEach((m, i) => {
+    const who = groupWho(m);
+    if (who) lastSaid.set(who, i);
+  });
+  const byTalk = [...others].sort((a, b) => (lastSaid.get(b.id) ?? -1) - (lastSaid.get(a.id) ?? -1));
   const people: TalkPerson[] = isGroup ? [
     // client 2026-12-09: the story characters in the group stand in their story art, in their own colour
-    ...others.map((m) => (m.character ? { id: m.id, name: charName(m.character), look: characterLook(m.character), color: colorOf(m.character, 3), avatar: CHARACTER_AVATAR[m.character] } : { id: m.id, name: m.name, look: dachiLookOr(m.talk, m.id, toneOf(m.id).line), color: DACHI_COLOR, avatar: m.pic ?? undefined })),
+    ...byTalk.map((m) => (m.character ? { id: m.id, name: charName(m.character), look: characterLook(m.character), color: colorOf(m.character, 3), avatar: CHARACTER_AVATAR[m.character] } : { id: m.id, name: m.name, look: dachiLookOr(m.talk, m.id, toneOf(m.id).line), color: DACHI_COLOR, avatar: m.pic ?? undefined })),
     { id: 'me', name: me?.displayName ?? '', look: selfLook(me) ?? castLook('user'), color: SELF_COLOR, tone: selfTone(me), self: true, avatar: me?.lookIcon, views: { back: myBack } },
   ] : [
     // client 2026-12-09: a story character stands in their own story art first (a thread's stored look may be the
@@ -823,6 +830,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         }}
         group={isGroup && group ? { name: group.name, count: group.members.length } : undefined}
         noMute
+        onCrowd={isGroup && group ? () => setGroupSheet('home') : undefined}
         behind={<BeatBackdrop beat={beat.now} />}
         keyboard={typing && keyboard}
         log

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOON_GLOW, MOON_STARS } from './MoonSkyFx';
+import { MOON_EARTHS, MOON_GLOW, MOON_STARS } from './MoonSkyFx';
 import { PLACE_ASPECT, PLACE_BG, PLACE_FLOOR } from '@/lib/talk/looks';
 
 describe('the chat Moon (client 2026-12-10)', () => {
@@ -7,7 +7,7 @@ describe('the chat Moon (client 2026-12-10)', () => {
     expect(MOON_STARS.length).toBeGreaterThan(12);
     for (const s of MOON_STARS) {
       expect(s.v).toBeLessThan(0.56);
-      expect(s.u > 0.1 && s.u < 0.56 && s.v > 0.08 && s.v < 0.39).toBe(false);
+      expect(MOON_EARTHS.some((e) => s.u > e.u0 && s.u < e.u1 && s.v > e.v0 && s.v < e.v1)).toBe(false);
     }
   });
   it('has its own picture, shape and floor for the ダチ talk and the group plaza', () => {

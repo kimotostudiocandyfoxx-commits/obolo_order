@@ -11,15 +11,24 @@ import { useEffect, useState } from 'react';
 
 type At = (u: number, v: number) => { x: number; y: number };
 
-/** the stars' spots on the picture (u, v of its width / height): the sky only, clear of the Earth (upper left) */
+/**
+ * client 2026-12-12: the crystal temple plates (the ダチ talk's chapel: the Earth low in the middle arch; the plaza: the
+ * Earth upper right) — the twinkling stars keep clear of both Earths
+ */
+export const MOON_EARTHS = [
+  { u0: 0.18, u1: 0.72, v0: 0.32, v1: 0.62 },
+  { u0: 0.48, u1: 1, v0: 0, v1: 0.34 },
+] as const;
+const inEarth = (u: number, v: number) => MOON_EARTHS.some((e) => u > e.u0 && u < e.u1 && v > e.v0 && v < e.v1);
+/** the stars' spots on the picture (u, v of its width / height): the sky only, clear of the Earth */
 export const MOON_STARS: { u: number; v: number; r: number; d: number; t: number }[] = (() => {
   const out: { u: number; v: number; r: number; d: number; t: number }[] = [];
   let s = 7;
   const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
-  while (out.length < 22) {
+  while (out.length < 18) {
     const u = 0.03 + rnd() * 0.94;
     const v = 0.02 + rnd() * 0.52;
-    if (u > 0.1 && u < 0.56 && v > 0.08 && v < 0.39) continue; // the Earth
+    if (inEarth(u, v)) continue; // the Earth
     out.push({ u, v, r: 0.8 + rnd() * 1.4, d: 2.6 + rnd() * 3.6, t: -rnd() * 6 });
   }
   return out;
@@ -94,7 +103,7 @@ export function MoonSkyFx({ at, scale, kind = 'moonChat', still = false }: { at:
           }}
         />
       )}
-      {/* the old magic circle in the ground, breathing gold */}
+      {/* the magic circle in the crystal floor, breathing moonlight (client 2026-12-12: the crystal temple's cool light) */}
       <span
         className="absolute rounded-[50%]"
         style={{
@@ -102,7 +111,7 @@ export function MoonSkyFx({ at, scale, kind = 'moonChat', still = false }: { at:
           top: c.y - (g.h * scale * (16 / 9)) / 2,
           width: g.w * scale,
           height: g.h * scale * (16 / 9),
-          background: 'radial-gradient(ellipse at center,rgba(255,206,120,.55) 0%,rgba(255,190,90,.22) 40%,rgba(255,180,80,0) 70%)',
+          background: 'radial-gradient(ellipse at center,rgba(210,214,255,.5) 0%,rgba(176,170,255,.2) 40%,rgba(160,150,255,0) 70%)',
           mixBlendMode: 'screen',
           opacity: still ? 0.12 : undefined,
           animation: still ? undefined : 'msBreathe 7.5s ease-in-out infinite',
