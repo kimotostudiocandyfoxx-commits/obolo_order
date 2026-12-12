@@ -82,10 +82,10 @@ export type AcStage = {
   /** a crowd home's own rows (portrait), in place of the usual near / middle / far rows — Mercury: its ships spread over the
    * open sea either side of the pier, none on the pier (client 2026-12-11) */
   crowd?: readonly { tier: number; xs: readonly number[]; feet: number; h: number }[];
-  /** client 2026-12-12 (the homes that move): the painting without its hero object (`plate`, also the poster and the
-   *  fallback) as a seamless loop video, and the hero object cut out on its own layer at `box` (fractions of the picture),
-   *  moving slowly in depth — components/acHome/AcStageMotion.tsx */
-  motion?: { plate: string; loop: string; webm?: string; hero: { src: string; box: AcBox; motion: 'balloon' | 'book' } };
+  /** client 2026-12-12 (the homes that move — B: the whole background as a seamless loop only): the stage's loops
+   *  (each the whole painting, camera locked, calm; warped back onto the painting), one picked per visit —
+   *  components/acHome/AcStageMotion.tsx. The painting (src) is the poster and the fallback. */
+  motion?: { loops: readonly { mp4: string; webm?: string }[] };
   /** client 2026-12-12 (Mars: the full-size riders, blended for a UFO): under each rider a glowing energy saucer in the
    *  neon palette, a faint tractor-beam light below it, a soft neon rim and its reflection on the wet floor
    *  (components/acHome/AcHomeScene.tsx AcHover) */
@@ -181,8 +181,6 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   uranus: {
     src: '/ac/stage/uranus.webp', ...P, figures: 'mini', floaters: true, focus: [0.1, 0.4], focusWide: [0.2, 0.18], live: true,
-    // client 2026-12-12 (the hybrid): the painting moving as a loop, the big balloon on its own layer swaying in depth
-    motion: { plate: '/ac/motion/uranus-plate.webp', loop: '/ac/motion/uranus-loop.mp4', webm: '/ac/motion/uranus-loop.webm', hero: { src: '/ac/motion/uranus-hero.webp', box: { x: 0.0605, y: 0.0977, w: 0.3789, h: 0.3529 }, motion: 'balloon' } },
     portraitOff: true, portrait: { form: 'emblem', c: [0.286, 0.201], r: 0.085 },
     item: { glyph: 'ring', glow: '#ffd6e8' }, rim: '#ffecd2',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.79, h: 0.189 }, { cx: 0.5, feet: 0.69, h: 0.083 }),
@@ -191,7 +189,6 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   pluto: {
     src: '/ac/stage/pluto.webp', ...P, figures: 'mini', floaters: true, focus: [0.3, 0.4], focusWide: [0.3, 0.2], live: true,
-    motion: { plate: '/ac/motion/pluto-plate.webp', loop: '/ac/motion/pluto-loop.mp4', webm: '/ac/motion/pluto-loop.webm', hero: { src: '/ac/motion/pluto-hero.webp', box: { x: 0.041, y: 0.1178, w: 0.6279, h: 0.2493 }, motion: 'book' } },
     portraitOff: true, portrait: { form: 'page', box: { x: 0.399, y: 0.16, w: 0.226, h: 0.154 } },
     item: { glyph: 'star', glow: '#c9d8ff' }, rim: '#d2e1ff',
     floor: T({ cx: 0.769, feet: 1.095, h: 0.568 }, { cx: 0.3, feet: 0.8, h: 0.189 }, { cx: 0.6, feet: 0.71, h: 0.089 }),

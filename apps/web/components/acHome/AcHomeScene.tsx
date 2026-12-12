@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { AcStageMotion, AC_HERO_CSS } from './AcStageMotion';
+import { AcStageMotion } from './AcStageMotion';
 import { AC_MAX_SHOWN, acPlan, coverOf, poseSize, tagShifts, type AcPlan, type AcSlot } from '@/lib/acHome/layout';
 
 /** does the member who would be the special one (the last of the most shown) have an AC persona */
@@ -87,8 +87,8 @@ export function AcHomeScene({
     : [];
   return (
     <div ref={box} className={`${className} overflow-hidden`} data-testid={testId} data-ac-count={shown.length}>
-      <style>{AC_CSS + (stage.motion ? AC_HERO_CSS : '')}</style>
-      {stage.motion ? (
+      <style>{AC_CSS}</style>
+      {stage.motion?.loops.length ? (
         <AcStageMotion stage={stage} cover={cover} W={W} H={H} />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
