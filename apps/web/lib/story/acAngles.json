@@ -74,7 +74,13 @@
   "s/sun-black-sphere-inside-2": "sunin",
   "s/sun-gold4-tree-2": "suntree",
   "s/bluena": "bluena",
-  "s/half-eggs-winter-summer-1": "halfeggs"
+  "s/half-eggs-winter-summer-1": "halfeggs",
+  "s/uranus-field": "uranusfield",
+  "s/uranus-shop": "uranusshop",
+  "s/uranus-press": "uranuspress",
+  "s/pluto-plain": "plutoplain",
+  "s/neptune-town": "neptunetown",
+  "s/earth-hall": "earthbeam"
  },
  "places": {
   "moonhall": {
@@ -220,6 +226,43 @@
   "halfeggs": {
    "base": "halfeggs-base",
    "by": {}
+  },
+  "uranusfield": {
+   "base": "uranusfield-base",
+   "by": {
+    "croco": "uranusfield-croco"
+   }
+  },
+  "uranusshop": {
+   "base": "uranusshop-base",
+   "by": {
+    "bati": "uranusshop-bati",
+    "croco": "uranusshop-croco",
+    "kimorin": "uranusshop-kimorin"
+   }
+  },
+  "uranuspress": {
+   "base": "uranuspress-base",
+   "by": {}
+  },
+  "plutoplain": {
+   "base": "plutoplain-base",
+   "by": {
+    "bati": "plutoplain-bati",
+    "brother": "plutoplain-brother",
+    "kimorin": "plutoplain-kimorin"
+   }
+  },
+  "neptunetown": {
+   "base": "neptunetown-base",
+   "by": {
+    "bati": "neptunetown-bati",
+    "kimorin": "neptunetown-kimorin"
+   }
+  },
+  "earthbeam": {
+   "base": "earthbeam-base",
+   "by": {}
   }
  },
  "speakers": {
@@ -244,6 +287,7 @@
   "ボスG・ハットG・ロングG": "bossg",
   "MIKIE⭐︎DRILL": "guest",
   "{inviter}": "guest",
-  "うんちピンポンくん": "guest"
+  "うんちピンポンくん": "guest",
+  "クロコパトラ": "croco"
  }
 }
