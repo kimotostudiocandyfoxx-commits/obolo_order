@@ -135,7 +135,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     item: { glyph: 'note', glow: '#aef0ff' }, rim: '#9ff3e6',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.7, feet: 0.78, h: 0.189 }, { cx: 0.42, feet: 0.66, h: 0.089 }),
     fly: [{ cx: 0.3, cy: 0.215, h: 0.136 }, { cx: 0.74, cy: 0.3, h: 0.11 }, { cx: 0.52, cy: 0.37, h: 0.075 }],
-    things: { seat: 'mid', ride: 1, mine: [-1, -1], seatAt: [0.5, 0.7], rideAt: [0.27, 0.36] },
+    things: { seat: 'mid', ride: 1, mine: [-1, -1], seatAt: [0.49, 0.725], rideAt: [0.27, 0.36] },
     crowd: [
       { tier: 0, xs: [0.87], feet: 0.9, h: 0.15 },
       { tier: 1, xs: [0.86, 0.13, 0.56], feet: 0.6, h: 0.105 },
