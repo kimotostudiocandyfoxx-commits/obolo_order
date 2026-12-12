@@ -847,3 +847,4 @@
 | 2026-12-12T04:19 | ball3/cast-monban | 約2.2円 |
 | 2026-12-12T04:19 | ball3/cast-shari | 約2.2円 |
 | 2026-12-12T04:19 | ball3/cast-sister | 約2.2円 |
+| 2026-12-12T04:29 | kororin-kimorin | 約5.4円 |
