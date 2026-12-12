@@ -27,14 +27,15 @@ WINGS = ("Location: the dark stage wing at the side of the same studio (second r
          "chairs where waiting contestants sit; the bright stage and LED glow spill in from one side. No audience. ")
 EXT = ("Location: the glass audition building of the second reference (its glass entrance, stone steps, planters and small trees, wet stone plaza) at night, "
        "deep blue sky, warm golden light pouring out of the glass, city towers with lit windows and magenta and cyan neon around (no readable letters). ")
+DESK = ("The ONLY people at the judges' desk are the three judges: JUDGE B (backwards black cap), JUDGE A (white hair) and HOST C (short neat black hair, navy suit); nobody with long hair sits there. ")
 LOOK = ("Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong "
         "light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. ")
 SHOTS = {
  # 10 Rina's turn
  'p2-x-00-exterior': (EXT, [], "A sweeping high crane shot looking down at the glass audition building and its wet plaza: a short queue of young contestants with "
      "badges waits on the steps, tiny figures, the glass tower glowing gold against the blue night."),
- 'p2-x-10-01-wide': (SET, ['rina'], "An extreme wide from the very back of the dark studio, behind and above the judges' desk: the three judges are dark "
-     "silhouettes against the lamps in the foreground, and far away on the glowing stage RINA sings into a handheld microphone in the spotlight, small, "
+ 'p2-x-10-01-wide': (SET, ['rina'], "An extreme wide from the very back of the dark studio, behind and above the judges' desk: the three judges are seen from "
+     "behind against the lamps in the foreground (from behind: B's backwards cap on the right, A's white hair in the middle, C's short black hair on the left), and far away on the glowing stage RINA sings into a handheld microphone in the spotlight, small, "
      "LED panels blazing behind her."),
  'p2-x-10-03-dance': (SET, ['rina', 'judge-a', 'judge-b', 'judge-c'], "From the side of the stage at floor level: RINA in mid dance move in the foreground "
      "right, her ponytail flying, and across the glossy floor the judges' desk with its three lamps sits small in the background left."),
@@ -72,8 +73,8 @@ SHOTS = {
      "stage; music seems to fill the haze."),
  'p2-x-13-02-angry': (SET, ['judge-a', 'judge-b'], "A low dramatic angle at desk level: JUDGE A half rises, one hand slapping the desk, pointing at the stage "
      "and shouting, the desk lamp rattling, score sheets lifting; JUDGE B flinches beside him in soft focus."),
- 'p2-x-13-03-nolyrics': (SET, ['misako', 'judge-a'], "Over the shoulder of JUDGE A (his white hair and black shoulder blurred in the foreground right): MISAKO "
-     "stands on the stage in the middle distance, perfectly calm, looking straight back at him."),
+ 'p2-x-13-03-nolyrics': (SET, ['misako', 'judge-a'], "Over the shoulder of JUDGE A (his white hair and black shoulder blurred in the foreground right; JUDGE B's backwards cap at the "
+     "far left edge): MISAKO stands on the stage in the middle distance, perfectly calm, looking straight back at him."),
  'p2-x-13-04-judgeb': (SET, ['judge-b', 'judge-a', 'judge-c'], "JUDGE B three-quarter from the front-right, fingers at his round glasses, thinking; JUDGE A "
      "and HOST C behind him along the desk in soft focus, the lamps glowing."),
  'p2-x-13-05-nodance': (SET, ['misako'], "MISAKO in side profile on the stage, a medium-wide shot from stage right: she stands still, hands in her coat "
@@ -102,9 +103,9 @@ SHOTS = {
  'p2-x-r08-host': (SET, ['judge-c', 'judge-a', 'judge-b', 'misako'], "A wide side angle of the judges' desk: HOST C stands up with the microphone, startled, "
      "JUDGE A and JUDGE B seated beside him; MISAKO small on the stage at the edge of the frame."),
  'p2-x-16-02-terms': (SET, ['judge-b', 'misako'], "Over the shoulder of JUDGE B (his backwards cap and shoulder blurred in the foreground left): MISAKO on the "
-     "stage in the middle distance, holding up one hand calmly as she states her terms."),
- 'p2-x-r06-cheeky': (SET, ['misako'], "A close three-quarter shot of MISAKO with a small cheeky smile, head tilted, sunglasses gleaming, the stage beams and "
-     "LED glow behind her."),
+     "stage in the middle distance, holding up one hand calmly as she states her terms. Only Judge B is in the foreground; no other person in front of the camera."),
+ 'p2-x-r06-cheeky': (SET, ['misako'], "A close three-quarter shot of MISAKO STANDING on the stage (never sitting), a small cheeky smile, head tilted, one hand "
+     "touching her pearls, sunglasses gleaming; behind her the stage beams and the LED wall glow, the judges' desk is not in the frame."),
 }
 def queue(names):
     q = json.load(open(Q)); ids = []
@@ -112,7 +113,7 @@ def queue(names):
         loc, who, shot = SHOTS[k]
         refs = [BACK if loc in (EXT, WINGS) else HALL] + [CS[w] for w in who][:4] + [STYLE]
         chars = ('Characters: ' + ' '.join(WHO[w] for w in who) + ' ') if who else 'No named characters. '
-        p = AC + LOOK + loc + chars + 'The shot: ' + shot + END
+        p = AC + LOOK + loc + (DESK if loc is SET else '') + chars + 'The shot: ' + shot + END
         it = {"id": f"mikiemv/ac/raw/{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False, "refs": refs, "prompt": p}
         q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
     q['only'] = ids; q['redo'] = ids
