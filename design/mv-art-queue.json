@@ -77978,9 +77978,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: Judge A (the shouting white-haired man) sits in the MIDDLE seat, so only ONE judge sits beyond him along the desk: keep the man in the black cap worn backwards right behind him, and remove the young man in the navy suit next to the cap man completely (his seat area becomes the continuing desk with its lamp and microphone). Everything else stays exactly the same. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/p2-x-13-02b-angry"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/p2-x-13-02b-angry"
   ]
