@@ -44,5 +44,15 @@ put('p2-18-05b-envelope-step', [O + 'h/p2-18-05b-envelope-step.jpg', PL, CS, L +
     "the second reference image with neon towers and car light trails; behind the girl (right edge) the warm golden glass entrance of the audition "
     "building she has just come out of. Deep blue night, wet reflective tiles. MISAKO as in the third reference (round black sunglasses, red coat, "
     "pearls, hair bun); the girl as in the fourth (grey zip hoodie over a white top, black cargo trousers, ID badge)." + END2)
+# Yui opens the envelope: made fresh (no storyboard ref, its hands were wrong from the start); two options
+YO = ("Night in the girl's bedroom from the second reference, lit by a warm bedside lamp and a cool blue glow from the window. Close-up from slightly over "
+      "her shoulder: Yui (the girl of the third reference: brown hair in a ponytail, now in soft pastel pajamas) sits on her bed and slowly opens the "
+      "envelope of the first reference (cream paper, a dark red wax seal). Her LEFT hand holds the envelope flat by its lower edge; the THUMB of her RIGHT "
+      "hand slides under the flap and lifts it, the wax seal just cracking open, a faint warm light leaking out of the gap. Anatomically correct hands: "
+      "exactly two hands, five natural fingers each, relaxed and gentle, no extra or merged fingers. Her face at the edge of the frame is softly "
+      "focused, holding her breath. ")
+put('s11-10-open', [L + 'prop-envelope.jpg', L + 'loc-yui-room.jpg', L + 'cs-yui.jpg', STYLE], AC + YO + END2)
+put('s11-10-open-b', [L + 'prop-envelope.jpg', L + 'loc-yui-room.jpg', L + 'cs-yui.jpg', STYLE],
+    AC + YO.replace('Close-up from slightly over her shoulder', 'Close-up from the front at the height of her hands, her face above them') + END2)
 q['only'] = ids; q['redo'] = ids
 open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(len(ids), ids)
