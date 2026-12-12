@@ -1,0 +1,87 @@
+name: AC persona lab
+
+# client 2026-12-12 (AC art, step 3): the production AC persona pipeline on the 8 SYNTHETIC test people
+# (design/style-ac/personas/people — never a member's photo): the look gacha's AC look → the standing persona (cut,
+# checked, palm) → the flying pose, all with the app's own code (apps/api/scripts/ac-persona-lab.ts); then the palm
+# point checked against MediaPipe (design/style-ac/palm/tools/palm.py). Dispatch only; about 16 Sunburst paintings
+# (≈ $0.7). Saved to design/style-ac/acpersona-lab.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'comma list of people (p1-teen-girl,...) — empty = all 8'
+        default: ''
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build shared and ai
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @obolo/shared build
+          pnpm --filter @obolo/ai build
+      - name: Paint the personas
+        env:
+          LAB_ONLY: ${{ inputs.only }}
+        run: |
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          cd apps/api && npx --yes tsx@4.19.2 scripts/ac-persona-lab.ts
+      - name: Palm against MediaPipe
+        if: always()
+        run: |
+          pip install -q mediapipe pillow numpy
+          M=design/style-ac/palm/mpmodels; mkdir -p $M /tmp/mp
+          curl -sSL -o $M/hand.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+          curl -sSL -o $M/pose.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task
+          python3 - <<'EOF'
+          import glob, os
+          from PIL import Image
+          for f in glob.glob('design/style-ac/acpersona-lab/*.webp'):
+              Image.open(f).save('/tmp/mp/' + os.path.basename(f)[:-5] + '.alpha.png')
+          EOF
+          python3 design/style-ac/palm/tools/palm.py /tmp/mp/*.alpha.png || true
+          python3 - <<'EOF'
+          import glob, json, os
+          from PIL import Image
+          out = {}
+          for f in sorted(glob.glob('/tmp/mp/*.palm.json')):
+              n = os.path.basename(f)[:-10]
+              mp = json.load(open(f)); ours = json.load(open(f'design/style-ac/acpersona-lab/{n}.palm.json'))
+              w, h = Image.open(f'/tmp/mp/{n}.alpha.png').size
+              hand = mp['size'] * w
+              dx = abs(ours['palm'][0] - mp['palm'][0]) * w; dy = abs(ours['palm'][1] - mp['palm'][1]) * h
+              out[n] = dict(ours=ours, mediapipe=mp, dx_px=round(dx), dy_px=round(dy), hand_px=round(hand), within_hand=bool(dx <= hand and dy <= hand))
+          json.dump(out, open('design/style-ac/acpersona-lab/mediapipe.json', 'w'), indent=1)
+          print(json.dumps({k: (v['dx_px'], v['dy_px'], v['hand_px'], v['mediapipe']['method'], v['ours']['method']) for k, v in out.items()}, indent=1))
+          EOF
+      - name: Save to the branch
+        if: always()
+        run: |
+          git config user.name "ac-persona-lab"
+          git config user.email "ac-persona-lab@users.noreply.github.com"
+          [ -d design/style-ac/acpersona-lab ] && git add -f design/style-ac/acpersona-lab
+          git diff --cached --quiet && exit 0
+          git commit -m "AC persona lab: the 8 test people [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
