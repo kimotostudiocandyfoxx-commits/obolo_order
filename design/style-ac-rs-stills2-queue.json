@@ -1,0 +1,207 @@
+{
+ "note": "AC の塗りなおし（依頼主 OK 2026-12-12、design/style-ac/LOOK_AC.md）：stills2",
+ "dir": "../../../design/style-ac/rs/stills",
+ "png": false,
+ "always": "",
+ "maxYen": 125,
+ "expectYen": 12,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "bw-kimorin-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/rs/stills/bw-kimorin.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "d2-gate-kimorin-face-goggles-up-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/rs/stills/d2-gate-kimorin-face-goggles-up.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "d2-gate-kimorin-face-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/rs/stills/d2-gate-kimorin-face.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "d2-hall-run-goggles-up-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/rs/stills/d2-hall-run-goggles-up.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "d2-kimorin-after-nowing-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/rs/stills/d2-kimorin-after-nowing.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "rv-kimorin-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/rs/stills/rv-kimorin.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "tk-kimorin-cough-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/rs/stills/tk-kimorin-cough.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "tk-kimorin-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/rs/stills/tk-kimorin.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "tk-kimorin-shock-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/rs/stills/tk-kimorin-shock.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "tk-kimorin-sky2-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/rs/stills/tk-kimorin-sky2.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "tk-kimorin-sly-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/rs/stills/tk-kimorin-sly.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "tk-kimorin-surprised2-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/rs/stills/tk-kimorin-surprised2.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  },
+  {
+   "id": "tk-kimorin-wary-o",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/rs/stills/tk-kimorin-wary.jpg"
+   ],
+   "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+  }
+ ]
+}
