@@ -77883,19 +77883,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the judges' desk in the background is empty: seat the three judges at it, small and in scale with the desk, lit warmly by their lamps and looking toward the stage: from left to right JUDGE B (second reference: black cap worn backwards, round glasses, beard, black jacket over a white T-shirt), JUDGE A (third reference: swept-back white hair, tinted brown sunglasses, black suit) and HOST C (fourth reference: navy suit, yellow tie, microphone). Nothing else changes; the main figure stays exactly the same. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/p2-x-10-05-judgeb",
-    "mikiemv/ac/raw/p2-x-10-07-judgea",
-    "mikiemv/ac/raw/p2-x-13-06-judgec",
-    "mikiemv/ac/raw/p2-x-16-01-host",
-    "mikiemv/ac/raw/p2-x-14-11-judgeb",
-    "mikiemv/ac/raw/p2-x-10-09-bow",
-    "mikiemv/ac/raw/p2-x-13-05-nodance",
-    "mikiemv/ac/raw/p2-x-13-09-shh",
-    "mikiemv/ac/raw/p2-x-14-04-profile",
-    "mikiemv/ac/raw/p2-x-15-05-dream",
-    "mikiemv/ac/raw/p2-x-15-01-genre"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/p2-x-10-05-judgeb",
     "mikiemv/ac/raw/p2-x-10-07-judgea",
