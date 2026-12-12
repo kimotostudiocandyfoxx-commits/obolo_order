@@ -1,0 +1,210 @@
+{
+ "note": "依頼主 2026-12-12：土星のコロリンは K1（水晶の玉・輪なし）。大元だけ Seedream、量産はクライン（klein）で。比べ：Seedream 1人ずつ／クライン（大元から）／いまの Qwen。水星・火星はいまの描き直し（B）をもう一段 AC のタッチに。",
+ "dir": "../../../design/style-ac/kororin-k1",
+ "png": true,
+ "maxYen": 80,
+ "expectYen": 4,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "quality": "medium",
+ "items": [
+  {
+   "id": "master-a",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "THE MASTER DESIGN of a kororin. A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is a ROUND BALL about 62% of the frame wide, with the same simple kororin face painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours here are a soft lavender, sky blue and pearl swirl. No hair, no ears, no accessories. The face looks exactly like the face in the FIRST reference picture. Painted in the art style of the SECOND reference picture, a painterly fantasy anime-film illustration style (rich oil-paint brushwork, luminous glazes, soft light from the upper left with a soft rim light, magical and dreamy, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "master-b",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "THE MASTER DESIGN of a kororin. A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is a ROUND BALL about 62% of the frame wide, with the same simple kororin face painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours here are a soft lavender, sky blue and pearl swirl. No hair, no ears, no accessories. The face looks exactly like the face in the FIRST reference picture. Painted in the art style of the SECOND reference picture, a painterly fantasy anime-film illustration style (rich oil-paint brushwork, luminous glazes, soft light from the upper left with a soft rim light, magical and dreamy, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "sd/p3-woman-20s",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p3-woman-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture, painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture, a painterly fantasy anime-film illustration style (rich oil-paint brushwork, luminous glazes, soft light from the upper left with a soft rim light, magical and dreamy, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "sd/p4-man-20s",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p4-man-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture, painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture, a painterly fantasy anime-film illustration style (rich oil-paint brushwork, luminous glazes, soft light from the upper left with a soft rim light, magical and dreamy, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "sd/p5-woman-40s",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p5-woman-40s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture, painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture, a painterly fantasy anime-film illustration style (rich oil-paint brushwork, luminous glazes, soft light from the upper left with a soft rim light, magical and dreamy, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "sd/p6-man-50s",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p6-man-50s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture, painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture, a painterly fantasy anime-film illustration style (rich oil-paint brushwork, luminous glazes, soft light from the upper left with a soft rim light, magical and dreamy, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "sd/p7-woman-70s",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p7-woman-70s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture, painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture, a painterly fantasy anime-film illustration style (rich oil-paint brushwork, luminous glazes, soft light from the upper left with a soft rim light, magical and dreamy, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "sd/p8-nb-20s",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "refs": [
+    "design/style-ac/mini-users/refs/look-p8-nb-20s.jpg",
+    "apps/api/assets/kororin-style-dot.jpg",
+    "design/style-ac/objects2/saturn-seat-a.jpg"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture, painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. Its colours and patterns come from the character in the FIRST reference picture (their outfit colours), and the character is instantly recognisable because ONE OR TWO of their signature features stick out of the ball: their hair, ears or hood on top; their glasses or sunglasses, if any, on the face. Keep the features small, cute and attached to the ball, no arms or legs. Painted in exactly the art style of the THIRD reference picture, a painterly fantasy anime-film illustration style (rich oil-paint brushwork, luminous glazes, soft light from the upper left with a soft rim light, magical and dreamy, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). Front view, centered, the ball and every feature fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the ball is green. Safe for children. No text, no letters.",
+   "cut": true
+  },
+  {
+   "id": "mercury-strong-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/stages3/mercury-old-b.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "Repaint the FIRST reference picture with a STRONGER painterly animated feature film touch: keep its composition, layout, every landmark and its colours exactly in place, but make the brushwork clearly visible — thick oil-paint and gouache strokes, canvas texture, luminous glazes, painterly clouds and water, glowing atmospheric light and soft bloom, exactly the painting style of the SECOND reference picture. Same camera, same framing, nothing added or removed. Empty scene: no people, no characters, no creatures, no animals, no boats. No text, no letters.",
+   "png": false
+  },
+  {
+   "id": "mercury-strong-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/stages3/mercury-old-b.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "Repaint the FIRST reference picture with a STRONGER painterly animated feature film touch: keep its composition, layout, every landmark and its colours exactly in place, but make the brushwork clearly visible — thick oil-paint and gouache strokes, canvas texture, luminous glazes, painterly clouds and water, glowing atmospheric light and soft bloom, exactly the painting style of the SECOND reference picture. Same camera, same framing, nothing added or removed. Empty scene: no people, no characters, no creatures, no animals, no boats. No text, no letters.",
+   "png": false
+  },
+  {
+   "id": "mars-strong-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/stages3/mars-old-b.jpg",
+    "design/style-ac/refs/style-ref-2.jpg"
+   ],
+   "prompt": "Repaint the FIRST reference picture with a STRONGER painterly animated feature film touch: keep its composition, layout, every landmark and its colours exactly in place, but make the brushwork clearly visible — thick oil-paint and gouache strokes, canvas texture, luminous glazes, painterly clouds and water, glowing atmospheric light and soft bloom, exactly the painting style of the SECOND reference picture. Same camera, same framing, nothing added or removed. Empty scene: no people, no characters, no creatures, no animals, no boats. No text, no letters.",
+   "png": false
+  },
+  {
+   "id": "mars-strong-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/stages3/mars-old-b.jpg",
+    "design/style-ac/refs/style-ref-1.jpg"
+   ],
+   "prompt": "Repaint the FIRST reference picture with a STRONGER painterly animated feature film touch: keep its composition, layout, every landmark and its colours exactly in place, but make the brushwork clearly visible — thick oil-paint and gouache strokes, canvas texture, luminous glazes, painterly clouds and water, glowing atmospheric light and soft bloom, exactly the painting style of the SECOND reference picture. Same camera, same framing, nothing added or removed. Empty scene: no people, no characters, no creatures, no animals, no boats. No text, no letters.",
+   "png": false
+  }
+ ]
+}
