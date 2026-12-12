@@ -1,14 +1,8 @@
-# UI art — 2026-12-12T00:14:03.445Z
+# UI art — 2026-12-12T00:18:59.835Z
 
-openai:gpt-image@2.5-sunburst / 10枚 / 約109円
+openai:gpt-image@2.5-sunburst / 4枚 / 約57円
 
-- ✅ mikiemv/ac/raw/p1-04-ai-pov
-- ✅ mikiemv/ac/raw/p1-04-ai-souta
-- ✅ mikiemv/ac/raw/p1-08-pov
-- ✅ mikiemv/ac/raw/p1-08-souta-look
-- ✅ mikiemv/ac/raw/p2-18-02-pillar
-- ✅ mikiemv/ac/raw/p2-18-03r-glassesup
-- ✅ mikiemv/ac/raw/p2-18-05b-envelope-step
-- ✅ mikiemv/ac/raw/p2-18-06-leave-pk
-- ✅ mikiemv/ac/raw/s11-10-open
-- ✅ mikiemv/ac/raw/s11-10-open-b
+- ✅ mikiemv/ac/raw/p1-00-crossing
+- ✅ mikiemv/ac/raw/p1-00-river
+- ✅ mikiemv/ac/raw/p2-r15-judgeb-gape
+- ❌ mikiemv/ac/raw/p1-05-09-curry: Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_21d5a1c71f224024a2ae2d1c9eb94dc3. safety_violation
