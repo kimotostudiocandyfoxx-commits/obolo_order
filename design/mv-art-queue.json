@@ -77349,60 +77349,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. Characters: HOST C (his sheet): neat black hair, navy suit, yellow tie, white pocket square, a handheld microphone and small white cue cards (blank). JUDGE A (his sheet): a stern older man with swept-back white hair, tinted brown sunglasses, black suit over a black shirt, gold watch. JUDGE B (his sheet): black cap worn backwards, round black glasses, short beard, black jacket over a white T-shirt. The shot: HOST C at the end of the judges' desk, seen three-quarter from the front-left, microphone raised, friendly; along the desk behind him JUDGE A and JUDGE B sit in soft focus under their lamps. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
-      "id": "mikiemv/ac/raw/p2-x-11-02-no5",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/loc-audition-hall.jpg",
-        "design/mv-art/out/mikiemv/look/cs-no5.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. Characters: NO.19 (his sheet): a young male idol trainee with silver hair, black sleeveless top, black trousers. The shot: A dramatic low angle from the stage floor: NO.19 in a powerful dance move against the blazing LED wall, light beams and haze behind him, the judges' desk lamps tiny in the far background. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
-      "id": "mikiemv/ac/raw/p2-x-11-01-wait",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/loc-audition-backstage.jpg",
-        "design/mv-art/out/mikiemv/look/cs-rina.jpg",
-        "design/mv-art/out/mikiemv/look/cs-contestants.jpg",
-        "design/mv-art/out/mikiemv/look/cs-no5.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the dark stage wing at the side of the same studio (second reference: backstage): black flight cases, cables, a curtain edge, folding chairs where waiting contestants sit; the bright stage and LED glow spill in from one side. No audience. Characters: RINA (her sheet): a young woman with brown hair in a high ponytail, grey zip hoodie over a white top, black cargo trousers, white sneakers, a white contestant badge on a lanyard (blank). Other contestants (their sheet): young trainees in casual dance wear with blank white badges. NO.19 (his sheet): a young male idol trainee with silver hair, black sleeveless top, black trousers. The shot: A side view along a row of folding chairs in the dark stage wing: waiting contestants sit in a line receding into the dark; RINA sits in the near middle, tense, NO.19 further down the row; bright stage light spills in from the right. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
-      "id": "mikiemv/ac/raw/p2-x-11-03-glance",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/loc-audition-backstage.jpg",
-        "design/mv-art/out/mikiemv/look/cs-rina.jpg",
-        "design/mv-art/out/mikiemv/look/cs-no5.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the dark stage wing at the side of the same studio (second reference: backstage): black flight cases, cables, a curtain edge, folding chairs where waiting contestants sit; the bright stage and LED glow spill in from one side. No audience. Characters: RINA (her sheet): a young woman with brown hair in a high ponytail, grey zip hoodie over a white top, black cargo trousers, white sneakers, a white contestant badge on a lanyard (blank). NO.19 (his sheet): a young male idol trainee with silver hair, black sleeveless top, black trousers. The shot: Over RINA's shoulder in the dark wing: she glances sideways at NO.19, who sits a few chairs away, calm and confident, lit by the stage spill; Rina's ponytail and badge are sharp in the foreground. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
       "id": "mikiemv/ac/raw/p2-x-11-04-call",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -77479,24 +77425,6 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. Characters: MISAKO (her sheet): an elegant 98-year-old Japanese woman, black hair in a high bun with a few grey strands, black cat-eye sunglasses, a long burgundy wool coat, black sweater, long multi-strand pearl necklaces, a small gold brooch, black trousers, black heeled ankle boots; calm, dignified, never exaggerated. JUDGE A (his sheet): a stern older man with swept-back white hair, tinted brown sunglasses, black suit over a black shirt, gold watch. JUDGE B (his sheet): black cap worn backwards, round black glasses, short beard, black jacket over a white T-shirt. HOST C (his sheet): neat black hair, navy suit, yellow tie, white pocket square, a handheld microphone and small white cue cards (blank). The shot: An enormous wide from high in the back of the empty dark seating: the whole studio, the truss full of beams, the LED walls, the tiny judges' desk with its three lamps, and MISAKO a small still figure in the spotlight on the stage; music seems to fill the haze. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
-      "id": "mikiemv/ac/raw/p2-x-13-02-angry",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/loc-audition-hall.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-a.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-b.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. Characters: JUDGE A (his sheet): a stern older man with swept-back white hair, tinted brown sunglasses, black suit over a black shirt, gold watch. JUDGE B (his sheet): black cap worn backwards, round black glasses, short beard, black jacket over a white T-shirt. The shot: A low dramatic angle at desk level: JUDGE A half rises, one hand slapping the desk, pointing at the stage and shouting, the desk lamp rattling, score sheets lifting; JUDGE B flinches beside him in soft focus. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
       "id": "mikiemv/ac/raw/p2-x-13-04-judgeb",
@@ -77665,23 +77593,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. The ONLY people at the judges' desk are the three judges: JUDGE B (backwards black cap), JUDGE A (white hair) and HOST C (short neat black hair, navy suit); nobody with long hair sits there. Characters: MISAKO (her sheet): an elegant 98-year-old Japanese woman, black hair in a high bun with a few grey strands, black cat-eye sunglasses, a long burgundy wool coat, black sweater, long multi-strand pearl necklaces, a small gold brooch, black trousers, black heeled ankle boots; calm, dignified, never exaggerated. The shot: A close three-quarter shot of MISAKO STANDING on the stage (never sitting), a small cheeky smile, head tilted, one hand touching her pearls, sunglasses gleaming; behind her the stage beams and the LED wall glow, the judges' desk is not in the frame. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
-      "id": "mikiemv/ac/raw/p2-x-12-04-name",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/loc-audition-hall.jpg",
-        "design/mv-art/out/mikiemv/look/cs-misako.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. The ONLY people at the judges' desk are the three judges: JUDGE B (backwards black cap), JUDGE A (white hair) and HOST C (short neat black hair, navy suit); nobody with long hair sits there. Characters: MISAKO (her sheet): an elegant 98-year-old Japanese woman, black hair in a high bun with a few grey strands, black cat-eye sunglasses, a long burgundy wool coat, black sweater, long multi-strand pearl necklaces, a small gold brooch, black trousers, black heeled ankle boots; calm, dignified, never exaggerated. The shot: A low-angle medium shot of MISAKO on the stage, standing tall with her hands in her coat pockets, chin slightly raised, the spotlight from straight above making a halo in the haze, the LED wall blazing violet and magenta behind her. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
       "id": "mikiemv/ac/raw/p2-x-12-03-host",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -77760,39 +77671,6 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: there is NO second stage behind the judges. The judges' desk faces the stage, which is BEHIND THE CAMERA here, so remove the round glossy platform and its spotlight circle that appear behind the judges and replace them with empty dark tiered audience seating (no audience, no people) climbing into the dark, with lighting rigs above. The judges, the desk, the lamps and the LED panels high up stay the same. No text, no letters, no numbers, no logos, no watermark."
     },
     {
-      "id": "mikiemv/ac/raw/p2-x-14-11-judgeb",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/raw/p2-x-14-11-judgeb.jpg"
-      ],
-      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: there is NO second stage behind the judges. The judges' desk faces the stage, which is BEHIND THE CAMERA here, so remove the round glossy platform and its spotlight circle that appear behind the judges and replace them with empty dark tiered audience seating (no audience, no people) climbing into the dark, with lighting rigs above. The judges, the desk, the lamps and the LED panels high up stay the same. No text, no letters, no numbers, no logos, no watermark."
-    },
-    {
-      "id": "mikiemv/ac/raw/p2-x-10-09-bow",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/raw/p2-x-10-09-bow.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-b.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-a.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-c.jpg"
-      ],
-      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the judges' desk in the background is empty: seat the three judges at it, small and in scale with the desk, lit warmly by their lamps and looking toward the stage: from left to right JUDGE B (second reference: black cap worn backwards, round glasses, beard, black jacket over a white T-shirt), JUDGE A (third reference: swept-back white hair, tinted brown sunglasses, black suit) and HOST C (fourth reference: navy suit, yellow tie, microphone). Nothing else changes; the main figure stays exactly the same. No text, no letters, no numbers, no logos, no watermark."
-    },
-    {
       "id": "mikiemv/ac/raw/p2-x-13-05-nodance",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -77829,24 +77707,6 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the judges' desk in the background is empty: seat the three judges at it, small and in scale with the desk, lit warmly by their lamps and looking toward the stage: from left to right JUDGE B (second reference: black cap worn backwards, round glasses, beard, black jacket over a white T-shirt), JUDGE A (third reference: swept-back white hair, tinted brown sunglasses, black suit) and HOST C (fourth reference: navy suit, yellow tie, microphone). Nothing else changes; the main figure stays exactly the same. No text, no letters, no numbers, no logos, no watermark."
     },
     {
-      "id": "mikiemv/ac/raw/p2-x-14-04-profile",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/raw/p2-x-14-04-profile.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-b.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-a.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-c.jpg"
-      ],
-      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the judges' desk in the background is empty: seat the three judges at it, small and in scale with the desk, lit warmly by their lamps and looking toward the stage: from left to right JUDGE B (second reference: black cap worn backwards, round glasses, beard, black jacket over a white T-shirt), JUDGE A (third reference: swept-back white hair, tinted brown sunglasses, black suit) and HOST C (fourth reference: navy suit, yellow tie, microphone). Nothing else changes; the main figure stays exactly the same. No text, no letters, no numbers, no logos, no watermark."
-    },
-    {
       "id": "mikiemv/ac/raw/p2-x-15-05-dream",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -77858,24 +77718,6 @@
       "always": false,
       "refs": [
         "design/mv-art/out/mikiemv/ac/raw/p2-x-15-05-dream.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-b.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-a.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-c.jpg"
-      ],
-      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the judges' desk in the background is empty: seat the three judges at it, small and in scale with the desk, lit warmly by their lamps and looking toward the stage: from left to right JUDGE B (second reference: black cap worn backwards, round glasses, beard, black jacket over a white T-shirt), JUDGE A (third reference: swept-back white hair, tinted brown sunglasses, black suit) and HOST C (fourth reference: navy suit, yellow tie, microphone). Nothing else changes; the main figure stays exactly the same. No text, no letters, no numbers, no logos, no watermark."
-    },
-    {
-      "id": "mikiemv/ac/raw/p2-x-15-01-genre",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/raw/p2-x-15-01-genre.jpg",
         "design/mv-art/out/mikiemv/look/cs-judge-b.jpg",
         "design/mv-art/out/mikiemv/look/cs-judge-a.jpg",
         "design/mv-art/out/mikiemv/look/cs-judge-c.jpg"
@@ -77900,57 +77742,6 @@
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. The ONLY people at the judges' desk are the three judges: JUDGE B (backwards black cap), JUDGE A (white hair) and HOST C (short neat black hair, navy suit); nobody with long hair sits there. Characters: RINA (her sheet): a young woman with brown hair in a high ponytail, grey zip hoodie over a white top, black cargo trousers, white sneakers, a white contestant badge on a lanyard (blank). The shot: A close medium shot of RINA singing with full heart into a handheld microphone, eyes half closed, ponytail swinging, lit by a warm spotlight from above with violet and blue LED glow and beams in the haze behind her. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
-      "id": "mikiemv/ac/raw/p2-x-11-05-door",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/loc-audition-hall.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. The ONLY people at the judges' desk are the three judges: JUDGE B (backwards black cap), JUDGE A (white hair) and HOST C (short neat black hair, navy suit); nobody with long hair sits there. No named characters. The shot: From the dark stage looking toward the side wall of the studio: the big studio door bursts open and blinding white light pours across the glossy floor in a long wedge; a small figure in a long coat stands as a black silhouette in the doorway, no face visible. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
-      "id": "mikiemv/ac/raw/p2-x-12-02-rina",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/loc-audition-backstage.jpg",
-        "design/mv-art/out/mikiemv/look/cs-rina.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the dark stage wing at the side of the same studio (second reference: backstage): black flight cases, cables, a curtain edge, folding chairs where waiting contestants sit; the bright stage and LED glow spill in from one side. No audience. Characters: RINA (her sheet): a young woman with brown hair in a high ponytail, grey zip hoodie over a white top, black cargo trousers, white sneakers, a white contestant badge on a lanyard (blank). The shot: RINA sitting on a folding chair in the dark stage wing, leaning forward in shock, staring toward the stage door off-frame, her face lit by the white light spilling in; other contestants dim behind her. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
-      "id": "mikiemv/ac/raw/p2-x-12-05c-cards",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/look/loc-audition-hall.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-c.jpg",
-        "design/mv-art/out/mikiemv/look/cs-judge-a.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. The ONLY people at the judges' desk are the three judges: JUDGE B (backwards black cap), JUDGE A (white hair) and HOST C (short neat black hair, navy suit); nobody with long hair sits there. Characters: HOST C (his sheet): neat black hair, navy suit, yellow tie, white pocket square, a handheld microphone and small white cue cards (blank). JUDGE A (his sheet): a stern older man with swept-back white hair, tinted brown sunglasses, black suit over a black shirt, gold watch. The shot: A close shot at desk height: HOST C fumbles his small white cue cards, two cards slipping out of his fingers onto the glossy desk, microphone in the other hand, a nervous smile; JUDGE A beside him in soft focus; the desk lamp lights his hands. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
       "id": "mikiemv/ac/raw/p2-x-13-02b-angry",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -77966,10 +77757,225 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. The ONLY people at the judges' desk are the three judges: JUDGE B (backwards black cap), JUDGE A (white hair) and HOST C (short neat black hair, navy suit); nobody with long hair sits there. Characters: JUDGE A (his sheet): a stern older man with swept-back white hair, tinted brown sunglasses, black suit over a black shirt, gold watch. The shot: JUDGE A in side profile, very close, shouting toward the stage, a vein at his temple, his tinted sunglasses catching the beams; behind him the dark empty seating and lighting rigs. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-x-10-09-bow",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-audition-hall.jpg",
+        "design/mv-art/out/mikiemv/look/cs-rina.jpg",
+        "design/mv-art/out/mikiemv/look/cs-judge-a.jpg",
+        "design/mv-art/out/mikiemv/look/cs-judge-b.jpg",
+        "design/mv-art/out/mikiemv/look/cs-judge-c.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. The ONLY people at the judges' desk are the three judges: JUDGE B (backwards black cap), JUDGE A (white hair) and HOST C (short neat black hair, navy suit); nobody with long hair sits there. Characters: RINA (her sheet): a young woman with brown hair in a high ponytail, grey zip hoodie over a white top, black cargo trousers, white sneakers, a white contestant badge on a lanyard (blank). JUDGE A (his sheet): a stern older man with swept-back white hair, tinted brown sunglasses, black suit over a black shirt, gold watch. JUDGE B (his sheet): black cap worn backwards, round black glasses, short beard, black jacket over a white T-shirt. HOST C (his sheet): neat black hair, navy suit, yellow tie, white pocket square, a handheld microphone and small white cue cards (blank). The shot: A high angle from the lighting truss BEHIND RINA: she bows deeply toward the judges' desk, her back and bowed head toward the camera, in the spotlight circle on the glossy stage; across the floor in front of her the three judges sit at their desk FACING HER (and the camera), lit by their lamps, the judges' chairs BEHIND the desk; empty dark seating rises behind the judges. No chairs on the stage side of the desk. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-x-11-03-glance",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-audition-backstage.jpg",
+        "design/mv-art/out/mikiemv/look/cs-no5.jpg",
+        "design/mv-art/out/mikiemv/look/cs-rina.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the dark stage wing at the side of the same studio (second reference: backstage): black flight cases, cables, a curtain edge, folding chairs where waiting contestants sit; the bright stage and LED glow spill in from one side. No audience. Characters: NO.19 (his sheet): a young male idol trainee with silver hair, black sleeveless top, black trousers. RINA (her sheet): a young woman with brown hair in a high ponytail, grey zip hoodie over a white top, black cargo trousers, white sneakers, a white contestant badge on a lanyard (blank). The shot: From the dark stage wing looking out past the curtain edge onto the bright stage: NO.19 dances a powerful move in the spotlight in the middle distance, haze and light beams around him, the LED wall glowing; RINA's ponytail and shoulder are a dark blurred silhouette in the near foreground left, watching. Beyond the stage, small and far, the judges' desk lamps glow. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-x-11-05-door",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-audition-hall.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Big-screen anime feature drama: bold cinematic composition with real depth (foreground, middle ground, background), a clear camera idea, strong light: volumetric beams in haze, rim light, glossy floor reflections, deep shadows. Location: the audition studio of the location sheet (first reference): a CLOSED TV studio with NO audience at all (only empty dark seating far back), a round glossy black stage with a soft spotlight circle, tall LED panels glowing deep blue, violet and magenta in painterly abstract patterns (no letters), a lighting truss with beams cutting through haze, two camera cranes; the long dark judges' desk with three brown leather chairs, small brass desk lamps with warm light, gooseneck microphones and blank score sheets, facing the stage. Seen FROM THE STAGE, Judge B sits on the left, Judge A in the middle and Host C on the right. The ONLY people at the judges' desk are the three judges: JUDGE B (backwards black cap), JUDGE A (white hair) and HOST C (short neat black hair, navy suit); nobody with long hair sits there. No named characters. The shot: From BEHIND the judges' desk, looking over the three judges' backs (B's backwards cap on the left, A's white hair in the middle, C's short black hair on the right) toward the empty glossy stage they face: at the back corner of the stage a tall stage door bursts open and blinding white light pours across the stage floor in a long wedge; a small figure in a long coat stands as a black silhouette in the doorway, no face visible. Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-x-11-02-no5",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p2-x-11-02-no5.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: remove the judges' desk, its lamps and the small seated people at the bottom centre: behind him there is only the glossy stage floor and the LED wall (the judges are behind the camera). He stays exactly the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-x-11-01-wait",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p2-x-11-01-wait.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: remove the silver-haired young man in the black sleeveless top (he is on stage now): his folding chair stays, EMPTY. Everyone else stays exactly the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-x-12-04-name",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p2-x-12-04-name.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: there is NO judges' desk and NO judges behind her: this shot looks at her FROM the judges' side, so behind her is only the back of the stage - remove the desk, the lamps, the chairs and the seated men, and continue the glossy stage floor, the dark tiered empty seating and the glowing LED panels there instead. She stays exactly the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-x-15-01-genre",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p2-x-15-01-genre.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: there is NO judges' desk and NO judges behind her: this shot looks at her FROM the judges' side, so behind her is only the back of the stage - remove the desk, the lamps, the chairs and the seated men, and continue the glossy stage floor, the dark tiered empty seating and the glowing LED panels there instead. She stays exactly the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-x-13-02-angry",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p2-x-13-02-angry.jpg",
+        "design/mv-art/out/mikiemv/look/cs-judge-c.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the empty brown leather chair on the right at the judges' desk is now occupied by HOST C (second reference: neat short black hair, navy suit, yellow tie, white pocket square, handheld microphone), seated, reacting with surprise, in scale and lighting with the others. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-x-14-11-judgeb",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p2-x-14-11-judgeb.jpg",
+        "design/mv-art/out/mikiemv/look/cs-judge-c.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the empty brown leather chair on the right at the judges' desk is now occupied by HOST C (second reference: neat short black hair, navy suit, yellow tie, white pocket square, handheld microphone), seated, reacting with surprise, in scale and lighting with the others. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-x-12-05c-cards",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p2-x-12-05c-cards.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: there is NO second stage behind the judges. The judges' desk faces the stage, which is BEHIND THE CAMERA here, so remove the round glossy platform and its spotlight circle that appear behind the judges and replace them with empty dark tiered audience seating (no audience, no people) climbing into the dark, with lighting rigs above. The judges, the desk, the lamps and the LED panels high up stay the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-x-14-04-profile",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p2-x-14-04-profile.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: she is NOT walking: she stands still in profile on the stage edge, feet together and planted, coat hanging still, hands in her coat pockets, looking toward the judges. Everything else stays the same. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-x-12-02-rina",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p2-x-11-01-wait.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: remove the silver-haired young man in the black sleeveless top (his chair stays empty); the ponytail girl in the grey hoodie now leans forward in SHOCK, eyes wide, lips parted, staring toward the bright stage on the right, and the contestants next to her also turn their heads toward the stage, startled. Same people, same seats, same light. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/p2-x-10-09-bow",
+    "mikiemv/ac/raw/p2-x-11-03-glance",
+    "mikiemv/ac/raw/p2-x-11-05-door",
+    "mikiemv/ac/raw/p2-x-11-02-no5",
+    "mikiemv/ac/raw/p2-x-11-01-wait",
+    "mikiemv/ac/raw/p2-x-12-04-name",
+    "mikiemv/ac/raw/p2-x-15-01-genre",
+    "mikiemv/ac/raw/p2-x-13-02-angry",
+    "mikiemv/ac/raw/p2-x-14-11-judgeb",
+    "mikiemv/ac/raw/p2-x-12-05c-cards",
+    "mikiemv/ac/raw/p2-x-14-04-profile",
+    "mikiemv/ac/raw/p2-x-12-02-rina"
+  ],
   "only": [
-    "mikiemv/ac/raw/p2-x-11-05-door"
+    "mikiemv/ac/raw/p2-x-10-09-bow",
+    "mikiemv/ac/raw/p2-x-11-03-glance",
+    "mikiemv/ac/raw/p2-x-11-05-door",
+    "mikiemv/ac/raw/p2-x-11-02-no5",
+    "mikiemv/ac/raw/p2-x-11-01-wait",
+    "mikiemv/ac/raw/p2-x-12-04-name",
+    "mikiemv/ac/raw/p2-x-15-01-genre",
+    "mikiemv/ac/raw/p2-x-13-02-angry",
+    "mikiemv/ac/raw/p2-x-14-11-judgeb",
+    "mikiemv/ac/raw/p2-x-12-05c-cards",
+    "mikiemv/ac/raw/p2-x-14-04-profile",
+    "mikiemv/ac/raw/p2-x-12-02-rina"
   ]
 }

@@ -8,7 +8,7 @@ c = lambda *a: [(next(_N), t) for t in a]
 # 10
 b('00-exterior', d=2.2, bgm=('stage_rina', 'start'), sfx='hall')
 b(('ov','10-01-wide',12480,c('うまっ','この子推せる','声きれい')), d=2.6, note='配信タイトル「New Generation K-POP」。歌って踊るリナ', title=True)
-b('10-02-sing-st', d=1.6); b('10-03-dance-st', d=1.6, note='歌が終わる', bgm=('stage_rina', 'stop'), sfx='applause')
+b('10-02-sing-st', d=1.6); b('10-03-dance-st', d=1.6, note='歌が終わる', bgm=('stage_rina', 'stop'))
 b('10-05-judgeb-v2', ('B','すごい上手だったよ'))
 b('10-06-rina-st', ('R','ありがとうございます！　毎日朝から晩まで、頑張って頑張って、頑張り続けました！'))
 b('10-07-judgea-v3', ('A','君の努力は伝わった。期待してるよ'), haze=(.50, .25, 1))
@@ -25,7 +25,7 @@ b(('ov','12-01-walk-pk',19410,c('え？','おばあちゃん？？','スタッ�
 b('12-02r-rina', d=1.2)
 b('12-03-center', ('C','……か、簡単な自己紹介を'))
 b('12-04-close-st', ('M','MISAKO⭐︎FANFARE・HARD・TRANCE。98歳'))
-b(('ov','12-05b-judgea-v2',31204,c('98歳！？','放送事故？','名前強すぎww')), d=2.2, note='ざわっ', sfx='murmur')
+b(('ov','12-05b-judgea-v2',31204,c('98歳！？','放送事故？','名前強すぎww')), d=2.2, note='ざわっ')
 b('12-05c-cards-v2', ('C','そ、それでは披露曲をどうぞ'))
 # 13 (music starts)
 b('13-01r-still-st', d=2.4, note='曲が流れる。MISAKO、立ったまま動かない', music='start')
@@ -60,11 +60,11 @@ b('15-05-dream-pk', ('M','歌がうまくて、ダンスもうまいK-POPが誕�
 b('r04-high', ('M','歌いも踊りもしない98歳の私が、夢を見せる'))
 b('r01-overjudges-m', ('M','……私が、新時代のアイドルよ'), music='end')
 b('r16-hush', d=2.0, sfx='hall')
-b(('ov','15-02-silent',64812,c('……','拍手','拍手拍手拍手','拍手')), d=2.4, note='静寂 → 拍手のコメントが埋め尽くす', sfx='applause')
+b(('ov','15-02-silent',64812,c('……','拍手','拍手拍手拍手','拍手')), d=2.4, note='静寂 → 拍手のコメントが埋め尽くす')
 # 16
 b('r08-host-stand-v3', ('C','あ！　さ、最後に、審査員に伝えたいことがあればどうぞ'))
 b('16-02-terms-pk', ('M','取り分は私が92%、事務所が8%'), seq=['r15-judgeb-gape'])
-b('16-03c-judgec-v3', d=1.4, note='ざわめく会場', sfx='murmur')
+b('16-03c-judgec-v3', d=1.4, note='ざわめく会場')
 b(('ov','r06-cheeky',62118,c('92%ｗｗｗ','強すぎる','恋愛は自由')), ('M','それと、恋愛禁止は受け付けない。恋愛は自由にさせていただくわね'))
 b('black', d=0.8)
 # 17
