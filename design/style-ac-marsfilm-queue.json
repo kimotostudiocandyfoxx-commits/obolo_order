@@ -3,8 +3,8 @@
  "dir": "../../../design/style-ac/marsfilm/out",
  "png": false,
  "always": "",
- "maxYen": 100,
- "expectYen": 60,
+ "maxYen": 60,
+ "expectYen": 12,
  "redo": [],
  "ledger": "design/style-ac/costs.md",
  "items": [
