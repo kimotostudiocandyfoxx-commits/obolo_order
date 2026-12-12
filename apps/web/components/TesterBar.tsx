@@ -1,5 +1,6 @@
 'use client';
 
+import { isMarsFilm, setMarsFilm } from '@/lib/player/marsFilm';
 import Link from 'next/link';
 import { ARC_JA, CHAPTERS, chapter as chapterAt, chapterOf, opensBefore, type DachiThreadView, type Me } from '@obolo/shared';
 import { useEffect, useState } from 'react';
@@ -54,6 +55,8 @@ export function TesterBar() {
   const tester = !!me?.tester;
   const batiAc = me?.story?.['sys.batiAc'] === '1';
   const acPersona = me?.story?.['sys.acPersona'] === '1';
+  const [marsFilm, setMarsFilmState] = useState(false);
+  useEffect(() => setMarsFilmState(isMarsFilm()), []);
   useEffect(() => {
     if (!open || !tester) return;
     let alive = true;
@@ -199,6 +202,25 @@ export function TesterBar() {
           <p className="mt-1 text-[10px] leading-relaxed text-white/45">
             自分の姿を新しい世界の絵で作ります（立ち姿と飛ぶ姿、このアカウントだけ）。オンのあいだ、器の水の8つの姿も新しい世界の絵になります{me?.acPersona ? '（できています）' : ''}
           </p>
+
+          {/* client 2026-12-12: 火星の「映画みたい」ためし — the drive-in and the UFO chase drawn as a film, this device only */}
+          <div className="mt-3 border-t border-white/10 pt-3" data-testid="tester-mars-film">
+            <button
+              onClick={() => {
+                setMarsFilm(!marsFilm);
+                setMarsFilmState(!marsFilm);
+              }}
+              className={`${btn} w-full font-bold ${marsFilm ? 'bg-amber-200 text-black' : 'bg-white/10'}`}
+            >
+              {marsFilm ? '火星の映画モード：オン' : '火星の映画モード'}
+            </button>
+            <div className="mt-1.5 flex gap-1.5">
+              <Link href="/mars" onClick={() => setOpen(false)} className={`${btn} flex-1 bg-white/10 text-center`}>
+                火星へ
+              </Link>
+            </div>
+            <p className="mt-1 text-[10px] leading-relaxed text-white/45">火星の席（ドライブインシアター）と乗り物（UFOチェイス）を、映画のような1まいの絵と光で見せます。この端末だけ。オフでいつもの絵にもどります</p>
+          </div>
 
           {/* client 2026-12-11 (AC art, step 2): the new home template filled with the 8 sample personas, this device only */}
           <div className="mt-3 border-t border-white/10 pt-3" data-testid="tester-ac">

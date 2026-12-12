@@ -527,6 +527,15 @@ export function playSample(k: Sample, level = 1): void {
   }
 }
 
+/**
+ * the effects bus to play a code-made cue into (the Mars film's swells and whooshes), at the device's levels and the
+ * 効果音の音量 setting; null while muted, before the first tap, or with no Web Audio
+ */
+export function sfxOut(): { c: AudioContext; bus: GainNode } | null {
+  const c = ready();
+  return c && sfxBus && sfxBus.gain.value > 0 ? { c, bus: sfxBus } : null;
+}
+
 /** a looping recorded bed (the race's engine hum); stop() fades it out */
 export function loopSample(k: Sample, level = 0.6): { stop(): void; set(level: number): void } {
   const c = ready();
