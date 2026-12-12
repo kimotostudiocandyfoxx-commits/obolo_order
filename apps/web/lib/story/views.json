@@ -11,80 +11,80 @@
    "name": "KIMORIN",
    "front": {
     "src": "/onboarding/kimorin-sun.webp",
-    "w": 735,
+    "w": 737,
     "h": 1087,
     "box": [
-     11,
+     12,
      10,
      713,
      1067
     ],
     "foot": 1077,
     "head": [
-     88,
+     86,
      10,
-     526,
+     531,
      427
     ]
    },
    "views": {
     "back": {
      "src": "/onboarding/kimorin-sun-back.webp",
-     "w": 735,
+     "w": 737,
      "h": 1087,
      "padX": 0,
      "box": [
-      9,
+      11,
       10,
-      717,
+      714,
       1067
      ],
      "foot": 1077,
      "head": [
       82,
       10,
-      567,
+      572,
       427
      ],
      "by": "scripts/cast/build-ac.py"
     },
     "q3": {
      "src": "/onboarding/kimorin-sun-q3.webp",
-     "w": 735,
+     "w": 737,
      "h": 1087,
      "padX": 0,
      "box": [
       17,
       10,
-      702,
+      703,
       1067
      ],
      "foot": 1077,
      "head": [
-      88,
+      87,
       10,
-      496,
+      499,
       427
      ],
      "by": "scripts/cast/build-ac.py"
     },
     "side": {
      "src": "/onboarding/kimorin-sun-side.webp",
-     "w": 735,
+     "w": 737,
      "h": 1087,
      "padX": 0,
      "box": [
-      63,
-      10,
+      64,
+      11,
       609,
-      1067
+      1066
      ],
      "foot": 1077,
      "head": [
       129,
-      10,
-      441,
-      427
+      11,
+      443,
+      426
      ],
      "by": "scripts/cast/build-ac.py"
     }
@@ -94,37 +94,37 @@
    "name": "たこ焼きブラザー",
    "front": {
     "src": "/onboarding/takoyaki-brother.webp",
-    "w": 891,
+    "w": 892,
     "h": 1319,
     "box": [
-     11,
+     12,
      2,
-     869,
+     868,
      1315
     ],
     "foot": 1317,
     "head": [
      46,
      2,
-     799,
+     800,
      224
     ]
    },
    "views": {
     "back": {
      "src": "/onboarding/takoyaki-brother-back.webp",
-     "w": 891,
+     "w": 892,
      "h": 1319,
      "padX": 0,
      "box": [
-      22,
+      23,
       2,
       847,
       1315
      ],
      "foot": 1317,
      "head": [
-      22,
+      23,
       2,
       847,
       224
@@ -133,13 +133,13 @@
     },
     "q3": {
      "src": "/onboarding/takoyaki-brother-q3.webp",
-     "w": 891,
+     "w": 892,
      "h": 1319,
      "padX": 0,
      "box": [
-      7,
+      8,
       2,
-      878,
+      876,
       1315
      ],
      "foot": 1317,
@@ -153,20 +153,20 @@
     },
     "side": {
      "src": "/onboarding/takoyaki-brother-side.webp",
-     "w": 891,
+     "w": 892,
      "h": 1319,
      "padX": 0,
      "box": [
-      54,
+      53,
       2,
-      783,
+      786,
       1315
      ],
      "foot": 1317,
      "head": [
-      54,
+      53,
       2,
-      783,
+      786,
       224
      ],
      "by": "scripts/cast/build-ac.py"
@@ -177,79 +177,79 @@
    "name": "たこ焼きシスター",
    "front": {
     "src": "/onboarding/takoyaki-sister.webp",
-    "w": 898,
+    "w": 905,
     "h": 1334,
     "box": [
-     11,
+     13,
      2,
-     877,
+     880,
      1329
     ],
     "foot": 1331,
     "head": [
-     269,
+     272,
      2,
-     357,
+     362,
      199
     ]
    },
    "views": {
     "back": {
      "src": "/onboarding/takoyaki-sister-back.webp",
-     "w": 898,
+     "w": 905,
      "h": 1334,
      "padX": 0,
      "box": [
-      16,
-      2,
-      866,
-      1329
-     ],
-     "foot": 1331,
-     "head": [
-      265,
-      2,
-      346,
-      199
-     ],
-     "by": "scripts/cast/build-ac.py"
-    },
-    "q3": {
-     "src": "/onboarding/takoyaki-sister-q3.webp",
-     "w": 898,
-     "h": 1334,
-     "padX": 0,
-     "box": [
-      4,
-      2,
-      891,
-      1329
-     ],
-     "foot": 1331,
-     "head": [
-      272,
-      2,
-      331,
-      199
-     ],
-     "by": "scripts/cast/build-ac.py"
-    },
-    "side": {
-     "src": "/onboarding/takoyaki-sister-side.webp",
-     "w": 898,
-     "h": 1334,
-     "padX": 0,
-     "box": [
-      15,
+      19,
       2,
       867,
       1329
      ],
      "foot": 1331,
      "head": [
-      283,
+      268,
       2,
-      304,
+      349,
+      199
+     ],
+     "by": "scripts/cast/build-ac.py"
+    },
+    "q3": {
+     "src": "/onboarding/takoyaki-sister-q3.webp",
+     "w": 905,
+     "h": 1334,
+     "padX": 0,
+     "box": [
+      7,
+      2,
+      891,
+      1329
+     ],
+     "foot": 1331,
+     "head": [
+      269,
+      2,
+      334,
+      199
+     ],
+     "by": "scripts/cast/build-ac.py"
+    },
+    "side": {
+     "src": "/onboarding/takoyaki-sister-side.webp",
+     "w": 905,
+     "h": 1334,
+     "padX": 0,
+     "box": [
+      18,
+      2,
+      869,
+      1329
+     ],
+     "foot": 1331,
+     "head": [
+      286,
+      2,
+      305,
       199
      ],
      "by": "scripts/cast/build-ac.py"
@@ -260,79 +260,79 @@
    "name": "うんちピンポンくん",
    "front": {
     "src": "/onboarding/unchi-pinpon.webp",
-    "w": 689,
+    "w": 684,
     "h": 995,
     "box": [
-     11,
+     12,
      2,
-     667,
+     660,
      991
     ],
     "foot": 993,
     "head": [
-     11,
+     12,
      2,
-     667,
+     660,
      991
     ]
    },
    "views": {
     "back": {
      "src": "/onboarding/unchi-pinpon-back.webp",
-     "w": 689,
+     "w": 684,
      "h": 995,
      "padX": 0,
      "box": [
       11,
       2,
-      667,
+      662,
       991
      ],
      "foot": 993,
      "head": [
       11,
       2,
-      667,
+      662,
       991
      ],
      "by": "scripts/cast/build-ac.py"
     },
     "q3": {
      "src": "/onboarding/unchi-pinpon-q3.webp",
-     "w": 689,
+     "w": 684,
      "h": 995,
      "padX": 0,
      "box": [
-      25,
+      24,
       2,
-      639,
+      636,
       991
      ],
      "foot": 993,
      "head": [
-      25,
+      24,
       2,
-      639,
+      636,
       991
      ],
      "by": "scripts/cast/build-ac.py"
     },
     "side": {
      "src": "/onboarding/unchi-pinpon-side.webp",
-     "w": 689,
+     "w": 684,
      "h": 995,
      "padX": 0,
      "box": [
-      30,
+      31,
       2,
-      629,
+      622,
       991
      ],
      "foot": 993,
      "head": [
-      30,
+      31,
       2,
-      629,
+      622,
       991
      ],
      "by": "scripts/cast/build-ac.py"
@@ -343,77 +343,77 @@
    "name": "大根カイザー",
    "front": {
     "src": "/onboarding/kaiser1-x-talk.webp",
-    "w": 634,
+    "w": 639,
     "h": 1040,
     "box": [
-     7,
+     9,
      20,
-     620,
+     622,
      1000
     ],
     "foot": 1020,
     "head": [
-     72,
+     74,
      20,
-     486,
+     489,
      350
     ]
    },
    "views": {
     "back": {
      "src": "/onboarding/kaiser1-back.webp",
-     "w": 634,
+     "w": 639,
      "h": 1040,
      "padX": 0,
      "box": [
-      10,
+      12,
       20,
-      614,
+      615,
       1000
      ],
      "foot": 1020,
      "head": [
-      42,
+      43,
       20,
-      557,
+      559,
       350
      ],
      "by": "scripts/cast/build-ac.py"
     },
     "q3": {
      "src": "/onboarding/kaiser1-q3.webp",
-     "w": 648,
+     "w": 653,
      "h": 1040,
      "padX": 7,
      "box": [
       1,
       20,
-      646,
+      651,
       1000
      ],
      "foot": 1020,
      "head": [
-      65,
+      63,
       20,
-      535,
+      540,
       350
      ],
      "by": "scripts/cast/build-ac.py"
     },
     "side": {
      "src": "/onboarding/kaiser1-side.webp",
-     "w": 634,
+     "w": 639,
      "h": 1040,
      "padX": 0,
      "box": [
-      23,
+      26,
       20,
-      589,
+      588,
       1000
      ],
      "foot": 1020,
      "head": [
-      96,
+      99,
       20,
       474,
       350
@@ -426,79 +426,79 @@
    "name": "フリージー",
    "front": {
     "src": "/onboarding/freezy.webp",
-    "w": 877,
+    "w": 873,
     "h": 1299,
     "box": [
-     11,
+     13,
      2,
-     855,
+     848,
      1296
     ],
     "foot": 1298,
     "head": [
-     12,
+     13,
      2,
-     847,
+     843,
      583
     ]
    },
    "views": {
     "back": {
      "src": "/onboarding/freezy-back.webp",
-     "w": 877,
+     "w": 873,
      "h": 1299,
      "padX": 0,
      "box": [
       2,
       2,
-      873,
+      869,
       1296
      ],
      "foot": 1298,
      "head": [
-      32,
+      27,
       2,
-      837,
+      841,
       583
      ],
      "by": "scripts/cast/build-ac.py"
     },
     "q3": {
      "src": "/onboarding/freezy-q3.webp",
-     "w": 877,
+     "w": 873,
      "h": 1299,
      "padX": 0,
      "box": [
-      12,
+      11,
       2,
-      853,
+      851,
       1296
      ],
      "foot": 1298,
      "head": [
-      33,
+      31,
       2,
-      832,
+      831,
       583
      ],
      "by": "scripts/cast/build-ac.py"
     },
     "side": {
      "src": "/onboarding/freezy-side.webp",
-     "w": 877,
+     "w": 873,
      "h": 1299,
      "padX": 0,
      "box": [
-      41,
+      39,
       2,
       795,
       1296
      ],
      "foot": 1298,
      "head": [
-      41,
+      39,
       2,
-      767,
+      770,
       583
      ],
      "by": "scripts/cast/build-ac.py"
@@ -509,17 +509,17 @@
    "name": "ヒポキン",
    "front": {
     "src": "/onboarding/hipokin.webp",
-    "w": 768,
+    "w": 766,
     "h": 1326,
     "box": [
-     11,
+     12,
      3,
-     746,
+     742,
      1321
     ],
     "foot": 1324,
     "head": [
-     213,
+     211,
      3,
      464,
      264
@@ -528,60 +528,60 @@
    "views": {
     "back": {
      "src": "/onboarding/hipokin-back.webp",
-     "w": 768,
+     "w": 766,
      "h": 1326,
      "padX": 0,
      "box": [
-      47,
-      2,
+      45,
+      3,
       675,
-      1322
+      1321
      ],
      "foot": 1324,
      "head": [
-      111,
-      2,
-      520,
+      108,
+      3,
+      522,
       264
      ],
      "by": "scripts/cast/build-ac.py"
     },
     "q3": {
      "src": "/onboarding/hipokin-q3.webp",
-     "w": 768,
+     "w": 766,
      "h": 1326,
      "padX": 0,
      "box": [
       5,
-      2,
-      757,
-      1322
+      3,
+      756,
+      1321
      ],
      "foot": 1324,
      "head": [
       210,
-      2,
-      487,
+      3,
+      485,
       264
      ],
      "by": "scripts/cast/build-ac.py"
     },
     "side": {
      "src": "/onboarding/hipokin-side.webp",
-     "w": 768,
+     "w": 766,
      "h": 1326,
      "padX": 0,
      "box": [
-      53,
-      2,
-      662,
-      1322
+      49,
+      3,
+      667,
+      1321
      ],
      "foot": 1324,
      "head": [
-      153,
-      2,
-      494,
+      151,
+      3,
+      496,
       264
      ],
      "by": "scripts/cast/build-ac.py"
@@ -592,37 +592,37 @@
    "name": "ボスG",
    "front": {
     "src": "/onboarding/bossg.webp",
-    "w": 855,
+    "w": 857,
     "h": 1290,
     "box": [
-     11,
+     12,
      6,
      833,
      1282
     ],
     "foot": 1288,
     "head": [
-     38,
+     40,
      6,
-     684,
+     681,
      256
     ]
    },
    "views": {
     "back": {
      "src": "/onboarding/bossg-back.webp",
-     "w": 855,
+     "w": 857,
      "h": 1290,
      "padX": 0,
      "box": [
-      1,
+      3,
       6,
-      853,
+      851,
       1282
      ],
      "foot": 1288,
      "head": [
-      141,
+      142,
       6,
       575,
       256
@@ -631,40 +631,40 @@
     },
     "q3": {
      "src": "/onboarding/bossg-q3.webp",
-     "w": 855,
+     "w": 857,
      "h": 1290,
      "padX": 0,
      "box": [
       12,
       6,
-      831,
+      833,
       1282
      ],
      "foot": 1288,
      "head": [
       29,
       6,
-      732,
+      734,
       256
      ],
      "by": "scripts/cast/build-ac.py"
     },
     "side": {
      "src": "/onboarding/bossg-side.webp",
-     "w": 855,
+     "w": 857,
      "h": 1290,
      "padX": 0,
      "box": [
-      26,
+      29,
       6,
-      803,
+      799,
       1282
      ],
      "foot": 1288,
      "head": [
-      32,
+      34,
       6,
-      711,
+      708,
       256
      ],
      "by": "scripts/cast/build-ac.py"
@@ -675,79 +675,79 @@
    "name": "MIKIE⭐︎DRILL",
    "front": {
     "src": "/onboarding/mikie.webp",
-    "w": 648,
+    "w": 653,
     "h": 1021,
     "box": [
-     12,
+     13,
      9,
-     625,
+     627,
      1003
     ],
     "foot": 1012,
     "head": [
-     12,
+     13,
      9,
-     434,
+     435,
      301
     ]
    },
    "views": {
     "back": {
      "src": "/onboarding/mikie-back.webp",
-     "w": 654,
+     "w": 653,
      "h": 1021,
-     "padX": 3,
+     "padX": 0,
      "box": [
       1,
       9,
-      653,
+      652,
       1003
      ],
      "foot": 1012,
      "head": [
       191,
       9,
-      463,
+      462,
       301
      ],
      "by": "scripts/cast/build-ac.py"
     },
     "q3": {
      "src": "/onboarding/mikie-q3.webp",
-     "w": 648,
+     "w": 653,
      "h": 1021,
      "padX": 0,
      "box": [
-      15,
+      17,
       9,
       619,
       1003
      ],
      "foot": 1012,
      "head": [
-      15,
+      17,
       9,
-      428,
+      430,
       301
      ],
      "by": "scripts/cast/build-ac.py"
     },
     "side": {
      "src": "/onboarding/mikie-side.webp",
-     "w": 648,
+     "w": 653,
      "h": 1021,
      "padX": 0,
      "box": [
-      31,
+      33,
       9,
-      586,
+      588,
       1003
      ],
      "foot": 1012,
      "head": [
-      31,
+      33,
       9,
-      434,
+      433,
       301
      ],
      "by": "scripts/cast/build-ac.py"
@@ -758,39 +758,39 @@
    "name": "MONBAN",
    "front": {
     "src": "/onboarding/monban.webp",
-    "w": 970,
+    "w": 987,
     "h": 1397,
     "box": [
-     26,
+     27,
      12,
-     918,
+     933,
      1372
     ],
     "foot": 1384,
     "head": [
-     299,
+     305,
      12,
-     324,
+     327,
      233
     ]
    },
    "views": {
     "back": {
      "src": "/onboarding/monban-back.webp",
-     "w": 970,
+     "w": 987,
      "h": 1397,
      "padX": 0,
      "box": [
-      28,
+      35,
       12,
-      914,
+      917,
       1372
      ],
      "foot": 1384,
      "head": [
-      302,
+      307,
       12,
-      363,
+      369,
       233
      ],
      "by": "scripts/cast/build-ac.py"
@@ -930,19 +930,19 @@
    "name": "OBOLON",
    "front": {
     "src": "/onboarding/obolon.webp",
-    "w": 807,
+    "w": 782,
     "h": 1000,
     "box": [
-     43,
+     41,
      136,
-     722,
+     700,
      727
     ],
     "foot": 863,
     "head": [
-     43,
+     41,
      136,
-     722,
+     700,
      727
     ]
    },
