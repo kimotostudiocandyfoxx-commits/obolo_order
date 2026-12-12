@@ -1118,3 +1118,16 @@
 | 2026-12-12T07:08 | talk/bg-moon | 約5.0円 |
 | 2026-12-12T07:08 | talk/temple-hall | 約5.0円 |
 | 2026-12-12T07:08 | talk/temple-outside | 約5.0円 |
+| 2026-12-12T07:21 | bw-kimorin-o | 約3.4円 |
+| 2026-12-12T07:21 | d2-gate-kimorin-face-o | 約3.4円 |
+| 2026-12-12T07:21 | d2-gate-kimorin-face-goggles-up-o | 約3.4円 |
+| 2026-12-12T07:21 | d2-hall-run-goggles-up-o | 約3.4円 |
+| 2026-12-12T07:21 | rv-kimorin-o | 約3.4円 |
+| 2026-12-12T07:21 | d2-kimorin-after-nowing-o | 約3.4円 |
+| 2026-12-12T07:21 | tk-kimorin-cough-o | 約3.4円 |
+| 2026-12-12T07:21 | tk-kimorin-o | 約3.4円 |
+| 2026-12-12T07:21 | tk-kimorin-sky2-o | 約3.4円 |
+| 2026-12-12T07:21 | tk-kimorin-shock-o | 約3.4円 |
+| 2026-12-12T07:21 | tk-kimorin-sly-o | 約3.4円 |
+| 2026-12-12T07:21 | tk-kimorin-surprised2-o | 約3.4円 |
+| 2026-12-12T07:22 | tk-kimorin-wary-o | 約3.4円 |
