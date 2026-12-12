@@ -1,4 +1,4 @@
-# home loops — 2026-12-12T08:19:01.379Z
+# home loops — 2026-12-12T08:23:49.465Z
 
 - model: bytedance:seedance@2.5-flash — Seedance 2.5 Flash 2.5-flash
 - model: bytedance:seedance@2.5 — Seedance 2.5 2.5
@@ -11,6 +11,6 @@
 
 model used: bytedance:seedance@2.5
 
-- mars-film-drive: 147 s, $1.1706763 (about ¥176), 3700101 bytes
+- mars-film-drive: 154 s, $1.1706763 (about ¥176), 4058065 bytes
 
 total: $1.171 (about ¥176)
