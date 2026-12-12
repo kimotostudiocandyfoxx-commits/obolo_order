@@ -7,15 +7,7 @@
  "maxYen": 900,
  "expectYen": 9,
  "redo": [
-  "moonhall-base",
-  "moonbowl-base",
-  "moonwall-base",
-  "moonnight-base",
-  "moonpad-base",
-  "bluena-base",
-  "halfeggs-base",
-  "sunin-kimorin",
-  "sunin-monban"
+  "halfeggs-base"
  ],
  "ledger": "design/style-ac/costs.md",
  "items": [
@@ -1213,7 +1205,7 @@
     "design/style-ac/refs/style-ref-1.jpg",
     "design/style-ac/refs/style-ref-2.jpg"
    ],
-   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: the sacred water bowl on the starry floor of the Moon's crystal temple with two magical eggs floating above the water — one frosty blue winter egg and one warm golden summer egg — glowing softly.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; NO warm gold or yellow light anywhere (any light is silvery-white or pale lavender).",
+   "prompt": "The FIRST reference picture shows the place and its layout; the last references are only for the painting style. Paint this place: the sacred water bowl on the starry floor of the Moon's crystal temple with two magical eggs floating above the water — one frosty blue winter egg and one warm golden summer egg — glowing softly.  Painterly animated feature film look (thick, clearly visible painterly brush strokes and canvas texture, not a smooth digital render), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles, deep atmosphere. Low camera looking UP (見上げる), grand scale, strong depth. Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters, no animals. Keep the lower third fairly calm and readable (figures and subtitles are placed there later). No text. COLOUR: keep the approved Moon temple palette exactly — cool violet, silver and moon-white light, deep blue-violet night, glowing crystal; the ONLY warm colour in the picture is the summer egg itself: a warm golden-orange glowing egg; the winter egg is frosty pale blue.",
    "model": "openai:gpt-image@2.5-sunburst",
    "w": 1024,
    "h": 1536,

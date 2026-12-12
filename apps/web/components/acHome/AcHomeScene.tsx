@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { AcStageMotion, AC_HERO_CSS } from './AcStageMotion';
 import { AC_MAX_SHOWN, acPlan, coverOf, poseSize, tagShifts, type AcPlan, type AcSlot } from '@/lib/acHome/layout';
 
 /** does the member who would be the special one (the last of the most shown) have an AC persona */
@@ -86,9 +87,13 @@ export function AcHomeScene({
     : [];
   return (
     <div ref={box} className={`${className} overflow-hidden`} data-testid={testId} data-ac-count={shown.length}>
-      <style>{AC_CSS}</style>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={stage.src} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: cover ? `${cover.f[0] * 100}% ${cover.f[1] * 100}%` : `${stage.focus[0] * 100}% 40%` }} draggable={false} />
+      <style>{AC_CSS + (stage.motion ? AC_HERO_CSS : '')}</style>
+      {stage.motion ? (
+        <AcStageMotion stage={stage} cover={cover} W={W} H={H} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={stage.src} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: cover ? `${cover.f[0] * 100}% ${cover.f[1] * 100}%` : `${stage.focus[0] * 100}% 40%` }} draggable={false} />
+      )}
       {/* the top and the foot a little darker, so the bars and the dock read (the middle keeps the painting) */}
       <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.5) 0%,rgba(7,11,36,0) 20%,rgba(7,11,36,0) 70%,rgba(7,11,36,.45) 100%)' }} />
       {stage.record && cover && <AcRecord stage={stage} cover={cover} W={W} H={H} />}
