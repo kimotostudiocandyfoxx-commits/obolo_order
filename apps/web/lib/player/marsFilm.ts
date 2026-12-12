@@ -1,0 +1,92 @@
+/**
+ * 火星の「映画みたい」ためし (client 2026-12-12): the drive-in show and the UFO chase drawn as one painted key-art
+ * scene each — a slow camera push, a cinemagraph loop, light passes, film cuts in and out, quiet glass-and-gold
+ * controls — instead of many small cut-outs. Every function and data flow of the show stays as it is; only how it is
+ * drawn changes. Behind a switch so the client can compare: off in production unless the build turns it on
+ * (NEXT_PUBLIC_MARS_FILM=on), a tester's own toggle (this browser), or ?marsfilm=1 / ?marsfilm=0 for a link.
+ */
+export const MARS_FILM_KEY = 'obolo.marsFilm';
+export const MARS_FILM_DIR = '/planets/mars-film';
+
+export const MARS_FILM_PIC = {
+  drive: `${MARS_FILM_DIR}/drive-key.webp`,
+  driveWide: `${MARS_FILM_DIR}/drive-wide.webp`,
+  chase: `${MARS_FILM_DIR}/chase-key.webp`,
+  chaseWide: `${MARS_FILM_DIR}/chase-wide.webp`,
+} as const;
+
+/** the cinemagraph loops (sky, neon, haze move; the rest holds still), the same frame as the key art */
+export const MARS_FILM_LOOP = {
+  drive: `${MARS_FILM_DIR}/drive-loop.mp4`,
+  driveMask: `${MARS_FILM_DIR}/drive-loop-mask.png`,
+  driveWide: null as string | null,
+} as const;
+
+/** [left, top, width, height] of the painted screen in each key art, as fractions of the picture */
+export type FilmBox = readonly [number, number, number, number];
+export const MARS_FILM_SCREEN: { drive: FilmBox; driveWide: FilmBox } = {
+  drive: [0.2246, 0.1608, 0.543, 0.209],
+  driveWide: [0.3079, 0.1006, 0.3835, 0.2646],
+};
+/**
+ * Where the riders stand in each key art: [x, feet y, height] as fractions of the picture — the maker whose film is on
+ * first (front and centre), then two on the painted hover seats left and right
+ */
+export const MARS_FILM_SPOTS: { drive: readonly (readonly [number, number, number])[]; driveWide: readonly (readonly [number, number, number])[] } = {
+  drive: [
+    [0.5, 0.875, 0.3],
+    [0.19, 0.705, 0.17],
+    [0.775, 0.72, 0.17],
+  ],
+  driveWide: [
+    [0.5, 0.73, 0.33],
+    [0.256, 0.725, 0.27],
+    [0.742, 0.725, 0.27],
+  ],
+};
+/** the key arts' own sizes (the screen box is placed on the picture as `object-fit: cover` shows it) */
+export const MARS_FILM_SIZE = { drive: [1024, 1536], driveWide: [1536, 1024], chase: [1024, 1536], chaseWide: [1536, 1024] } as const;
+
+/** on or off: the link (?marsfilm=1/0, kept for this browser), then this browser's toggle, then the build's default */
+export function marsFilmOn(search?: string, stored?: string | null, env?: string): boolean {
+  const q = search ? new URLSearchParams(search).get('marsfilm') : null;
+  if (q === '1' || q === 'on') return true;
+  if (q === '0' || q === 'off') return false;
+  if (stored === '1') return true;
+  if (stored === '0') return false;
+  return env === 'on' || env === '1';
+}
+
+export function isMarsFilm(): boolean {
+  if (typeof window === 'undefined') return false;
+  let stored: string | null = null;
+  try {
+    stored = localStorage.getItem(MARS_FILM_KEY);
+    const q = new URLSearchParams(window.location.search).get('marsfilm');
+    if (q === '1' || q === '0') localStorage.setItem(MARS_FILM_KEY, q);
+  } catch {
+    // blocked storage: the link and the build decide
+  }
+  return marsFilmOn(window.location.search, stored, process.env.NEXT_PUBLIC_MARS_FILM);
+}
+
+export function setMarsFilm(on: boolean): void {
+  try {
+    localStorage.setItem(MARS_FILM_KEY, on ? '1' : '0');
+  } catch {
+    // private window: nothing kept
+  }
+}
+
+/**
+ * Where a box on a picture shown with `object-fit: cover` (centred at `pos`) lands in a W×H view, in px.
+ * The screen's video sits exactly on the painted screen at any phone or iPad size.
+ */
+export function coverBox(box: FilmBox, img: readonly [number, number], W: number, H: number, pos: readonly [number, number] = [0.5, 0.5], zoom = 1): { l: number; t: number; w: number; h: number } {
+  const k = Math.max(W / img[0], H / img[1]) * zoom;
+  const iw = img[0] * k;
+  const ih = img[1] * k;
+  const ox = (W - iw) * pos[0];
+  const oy = (H - ih) * pos[1];
+  return { l: ox + box[0] * iw, t: oy + box[1] * ih, w: box[2] * iw, h: box[3] * ih };
+}

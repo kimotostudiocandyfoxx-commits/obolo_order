@@ -60,6 +60,8 @@ import { carried, isHandoff, saveOnHandoff } from '@/lib/player/skyJump';
 import { AnimeCutIn, useStageScale } from './stage';
 import { TheaterRoom } from './TheaterRoom';
 import { EmptyState } from './stage/EmptyState';
+import { FILM_GOLD, FilmCredit, FilmCurtain, FilmIcon, FilmLight, FilmStage, FilmTitle, filmCue, filmGlass, lessMotion } from './MarsFilm';
+import { isMarsFilm, MARS_FILM_LOOP, MARS_FILM_PIC, MARS_FILM_SCREEN, MARS_FILM_SIZE, MARS_FILM_SPOTS } from '@/lib/player/marsFilm';
 
 /**
  * Mars's ショー (client 2026-12-07) — opened from 〔ショー〕 by マイシアター on the Mars home and inside your own theater:
@@ -371,6 +373,9 @@ const colourOf = (personId: string, w: HomeWork | null) => marsColourHex(marsCol
 
 export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people: HomePerson[]; own: ProfilePerson | null; onOpenPerson?: (id: string) => void; onClose: () => void; /** client 2026-12-08: started from a thing on the home — watch (the seat) or play (the vehicle); no picker */ auto?: ShowAuto }) {
   const [mounted, setMounted] = useState(false);
+  // 火星の「映画みたい」ためし (lib/player/marsFilm): the same show drawn as a film, behind its switch
+  const [film, setFilm] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [phase, setPhase] = useState<Phase>('pick');
   const [mode, setMode] = useState<MarsShowMode>(auto === 'play' ? 'chase' : 'drive');
   const [tilt, setTilt] = useState(false);
@@ -405,6 +410,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
   const ov = Math.min(1.6, stageK);
 
   useEffect(() => {
+    setFilm(isMarsFilm());
     setMounted(true);
     document.body.dataset.raceCover = '1';
     const release = holdMusic(0);
@@ -418,10 +424,20 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
     };
   }, []);
 
+  const leaving$ = useRef(false);
   const leave = useCallback(() => {
-    playSample('tap');
-    onClose();
-  }, [onClose]);
+    if (!film) {
+      playSample('tap');
+      onClose();
+      return;
+    }
+    // the film's cut out: a light wipe, the bars closing, a breath of air — then back to the home
+    if (leaving$.current) return;
+    leaving$.current = true;
+    filmCue('leave');
+    setLeaving(true);
+    setTimeout(onClose, lessMotion() ? 220 : 680);
+  }, [onClose, film]);
 
   const askTilt = async () => {
     if (tilt) return setTilt(false);
@@ -440,7 +456,8 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
     unlockAudio();
     screen.current ??= new DigestScreen();
     beat.current ??= new MarsBeat(mode === 'chase');
-    playSample('confirm');
+    if (isMarsFilm()) filmCue('enter');
+    else playSample('confirm');
     setPhase(mode);
   };
 
@@ -494,13 +511,31 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
           data-phase={phase}
         >
           {phase === 'chase' && !jump.away && screen.current && beat.current && (
-            <UfoChase key={jump.rideKey} carry={jump.carry} films={films} screen={screen.current} gen={gen} paused={paused || held || jump.busy} beat={beat.current} disc={ownDisc} colour={ownColour} ov={ov} tilt={tilt} onTheater={openTheater} />
+            <UfoChase key={jump.rideKey} film={film} carry={jump.carry} films={films} screen={screen.current} gen={gen} paused={paused || held || jump.busy} beat={beat.current} disc={ownDisc} colour={ownColour} ov={ov} tilt={tilt} onTheater={openTheater} />
           )}
           {phase === 'drive' && screen.current && beat.current && (
-            <DriveIn films={films} people={people} ownId={own?.id ?? null} ownRider={ownRider} screen={screen.current} gen={gen} paused={paused || held} beat={beat.current} ov={ov} onTheater={openTheater} onLeave={leave} />
+            <DriveIn film={film} films={films} people={people} ownId={own?.id ?? null} ownRider={ownRider} screen={screen.current} gen={gen} paused={paused || held} beat={beat.current} ov={ov} onTheater={openTheater} onLeave={leave} />
           )}
 
+          {film && phase !== 'pick' && <FilmCurtain key={phase} title={phase === 'drive' ? '空のドライブインシアター' : 'UFOチェイス'} sub={phase === 'drive' ? 'みんなの映像が、夜空に映る' : '看板をくぐって、映像の中へ'} leaving={leaving} />}
+
           {/* top bar */}
+          {film && phase !== 'pick' ? (
+            <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + min(3.2vh, 26px) + 8px)', zIndex: 8 }}>
+              <button type="button" onClick={leave} aria-label="もどる" className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full" style={filmGlass} data-testid="show-back">
+                <FilmIcon name="back" />
+              </button>
+              {phase === 'chase' ? <FilmTitle text="UFOチェイス" /> : <span className="sr-only">空のドライブインシアター</span>}
+              <div className="flex items-center gap-2">
+                {phase === 'chase' && isDeviceOrientation() && !hoverMouse() && (
+                  <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full px-3 text-[11px] tracking-[0.2em]" style={{ ...filmGlass, borderColor: tilt ? FILM_GOLD : undefined }} aria-pressed={tilt} data-testid="show-tilt">
+                    {tilt ? 'かたむけ：オン' : 'かたむけ'}
+                  </button>
+                )}
+                <SfxVolumeButton />
+              </div>
+            </div>
+          ) : (
           <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
             <button type="button" onClick={leave} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/45 px-4 text-sm font-bold" data-testid="show-back">
               ←
@@ -518,6 +553,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
               <SfxVolumeButton />
             </div>
           </div>
+          )}
 
           {phase === 'pick' && (
             <div className="absolute inset-0 flex flex-col items-center overflow-y-auto px-5 pb-6 pt-[calc(env(safe-area-inset-top)+64px)] text-center" style={{ zIndex: 6 }} data-testid="show-pick">
@@ -601,6 +637,9 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
 interface ChaseArt {
   sky: HTMLImageElement | null;
   skyWide: HTMLImageElement | null;
+  /** the film look's key art (portrait / wide), in place of the sky and the skylines */
+  key: HTMLImageElement | null;
+  keyWide: HTMLImageElement | null;
   far: HTMLCanvasElement | null;
   mid: HTMLCanvasElement | null;
   haze: HTMLImageElement | null;
@@ -638,6 +677,19 @@ function fadeFoot(c: HTMLCanvasElement | null, share: number): HTMLCanvasElement
   x.fillRect(0, c.height * (1 - share), c.width, c.height * share);
   x.globalCompositeOperation = 'source-over';
   return c;
+}
+
+/** a cut-out graded once into the film's warm dusk (where the canvas filter is not there, as it is) */
+function graded(c: HTMLCanvasElement | null): HTMLCanvasElement | null {
+  if (!c) return c;
+  const o = document.createElement('canvas');
+  o.width = c.width;
+  o.height = c.height;
+  const x = o.getContext('2d')!;
+  if (!('filter' in x)) return c;
+  x.filter = 'sepia(0.72) saturate(0.95) hue-rotate(-10deg) brightness(0.96) contrast(1.03) blur(0.4px)';
+  x.drawImage(c, 0, 0);
+  return o;
 }
 
 /** a strip mirrored side by side, so it repeats with no seam */
@@ -896,6 +948,8 @@ function posterOf(f: ShowFilm, pic: HTMLImageElement | null, colour: string): HT
  * cut-in sits beside it on the left, in the same strip of sky.
  */
 const PIP_TOP = 'calc(env(safe-area-inset-top) + 60px)';
+/** the film look: under its letterbox too */
+const FILM_PIP_TOP = 'calc(env(safe-area-inset-top) + min(3.2vh, 26px) + 60px)';
 /** upright: under half the width; sideways: a third of the width, and never more than ~38 % of the height */
 const PIP_W = 'min(46vw, 340px, 38vh * 16 / 9)';
 const PIP_W_WIDE = 'min(32vw, 420px, 34vh * 16 / 9)';
@@ -918,7 +972,10 @@ function UfoChase({
   tilt,
   onTheater,
   carry,
+  film = false,
 }: {
+  /** 火星の「映画みたい」ためし: the canyon's backplate is one painted key art, with the film's light over it */
+  film?: boolean;
   films: ShowFilm[];
   screen: DigestScreen;
   gen: number;
@@ -940,7 +997,7 @@ function UfoChase({
   const [hint, setHint] = useState(true);
   const [burst, setBurst] = useState<Burst | null>(null);
   const [passed, setPassed] = useState(0);
-  const art = useRef<ChaseArt>({ sky: null, skyWide: null, far: null, mid: null, haze: null, towers: [], arch: null, ring: null, bridge: null, frames: [], discs: [], rider: null, glow: null, posters: [] });
+  const art = useRef<ChaseArt>({ sky: null, skyWide: null, key: null, keyWide: null, far: null, mid: null, haze: null, towers: [], arch: null, ring: null, bridge: null, frames: [], discs: [], rider: null, glow: null, posters: [] });
   const input = useRef({ drag: null as null | { x: number; y: number }, keys: { l: false, r: false, u: false, d: false }, tiltX: 0, tiltY: 0 });
   // landed from a sky jump: back where you were across and up (the canyon starts again with that place's films first)
   const kept0 = carried<{ x: number; y: number } | null>(carry?.current, 'marsChase', null);
@@ -988,7 +1045,9 @@ function UfoChase({
     let live = true;
     void (async () => {
       const P = MARS_SHOW_PIC;
-      const [sky, skyWide, far, mid, haze, arch, ring, bridge, ufo, me, ...rest] = await Promise.all([
+      const [key, keyWide, sky, skyWide, far, mid, haze, arch, ring, bridge, ufo, me, ...rest] = await Promise.all([
+        film ? loadDecoded(MARS_FILM_PIC.chase) : Promise.resolve(null),
+        film ? loadDecoded(MARS_FILM_PIC.chaseWide) : Promise.resolve(null),
         loadDecoded(P.sky),
         loadDecoded(P.skyWide),
         loadDecoded(P.skylineFar),
@@ -1014,14 +1073,18 @@ function UfoChase({
       const nd = P.discs.length;
       A.sky = sky;
       A.skyWide = skyWide;
+      A.key = key;
+      A.keyWide = keyWide;
       A.far = fadeFoot(mirrorStrip(far, 480), 0.35);
       A.mid = fadeFoot(mirrorStrip(mid, 560), 0.4);
       A.haze = haze;
-      A.arch = shrink(arch, 1200);
-      A.ring = shrink(ring, 1200);
-      A.bridge = shrink(bridge, 1200);
+      // the film look: the canyon's pieces graded once into the key art's warm dusk (no neon pink against the gold)
+      const g = film ? graded : (c: HTMLCanvasElement | null) => c;
+      A.arch = g(shrink(arch, 1200));
+      A.ring = g(shrink(ring, 1200));
+      A.bridge = g(shrink(bridge, 1200));
       A.rider = ufo ? ufoRider(ufo, me.img, isSilhouette(me.b)) : backRider(me.disc, me.img, isSilhouette(me.b));
-      A.towers = rest.slice(0, nt).map((t) => fadeFoot(shrink(t, 900), 0.22));
+      A.towers = rest.slice(0, nt).map((t) => g(fadeFoot(shrink(t, 900), 0.22)));
       A.frames = rest.slice(nt, nt + nb).map((t) => shrink(t, 900));
       A.discs = rest.slice(nt + nb, nt + nb + nd).map((t) => shrink(t, 360));
       A.posters = films.map((f, i) => posterOf(f, rest[nt + nb + nd + i] ?? null, colourOf(f.person.id, f.work)));
@@ -1031,7 +1094,7 @@ function UfoChase({
     return () => {
       live = false;
     };
-  }, [films, disc, colour]);
+  }, [films, disc, colour, film]);
 
   // tilt: the shared gravity steering, one per axis
   useEffect(() => {
@@ -1080,7 +1143,8 @@ function UfoChase({
       s.burstAt = performance.now() / 1000;
       s.burstFilm = film;
       s.saidAt = s.burstAt + 0.35;
-      playSample('power', 0.7);
+      if (film) filmCue('climax');
+      else playSample('power', 0.7);
       buzz('cheer');
       if (s.live !== film) {
         s.live = film;
@@ -1135,7 +1199,8 @@ function UfoChase({
       return o;
     };
     function prescale(W: number, H: number, dpr: number) {
-      const sky = W > H * 1.05 ? (A.skyWide ?? A.sky) : (A.sky ?? A.skyWide);
+      const keyArt = W > H * 1.05 ? (A.keyWide ?? A.key) : (A.key ?? A.keyWide);
+      const sky = keyArt ?? (W > H * 1.05 ? (A.skyWide ?? A.sky) : (A.sky ?? A.skyWide));
       if (sky) {
         const k = Math.max(W / sky.naturalWidth, H / sky.naturalHeight) * 1.1;
         const sw = sky.naturalWidth * k;
@@ -1145,7 +1210,7 @@ function UfoChase({
         o.height = Math.round(sh * dpr);
         const x = o.getContext('2d', { alpha: false })!;
         x.drawImage(sky, 0, 0, o.width, o.height);
-        if (A.haze) {
+        if (A.haze && !keyArt) {
           x.globalCompositeOperation = 'lighter';
           x.globalAlpha = 0.22;
           const hk = Math.max(o.width / A.haze.naturalWidth, o.height / A.haze.naturalHeight);
@@ -1153,8 +1218,9 @@ function UfoChase({
         }
         Object.assign(pre, { bg: o, bgW: sw, bgH: sh });
       }
-      pre.far = scaled(A.far, Math.min(W, H) * 0.42, dpr);
-      pre.mid = scaled(A.mid, Math.min(W, H) * 0.5, dpr);
+      // the film's key art already holds the canyon to its end: no cut-out skylines over it
+      pre.far = keyArt ? null : scaled(A.far, Math.min(W, H) * 0.42, dpr);
+      pre.mid = keyArt ? null : scaled(A.mid, Math.min(W, H) * 0.5, dpr);
     }
     fit();
     window.addEventListener('resize', fit);
@@ -1269,7 +1335,7 @@ function UfoChase({
           const b = project(lx, -2.4, za + 1.6 - camZ, cam, W, H);
           if (!a || !b || z1 < 0) continue;
           const fade = Math.max(0, 1 - (za - camZ) / 42);
-          ctx.strokeStyle = `rgba(150,110,255,${(0.55 * fade).toFixed(3)})`;
+          ctx.strokeStyle = film ? `rgba(255,214,160,${(0.3 * fade).toFixed(3)})` : `rgba(150,110,255,${(0.55 * fade).toFixed(3)})`;
           ctx.lineWidth = Math.max(1, a.s * 0.02);
           ctx.beginPath();
           ctx.moveTo(a.sx, a.sy);
@@ -1480,7 +1546,7 @@ function UfoChase({
       window.removeEventListener('resize', fit);
       q.dispose();
     };
-  }, [ready, n, films, screen, fire, endBurst, beat]);
+  }, [ready, n, films, screen, fire, endBurst, beat, film]);
 
   const onDown = (e: RPointerEvent) => {
     (e.target as Element).setPointerCapture?.(e.pointerId);
@@ -1512,12 +1578,23 @@ function UfoChase({
   return (
     <div className="absolute inset-0" data-testid="show-chase" data-films={n} data-passed={passed}>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => (input.current.drag = null)} onPointerCancel={() => (input.current.drag = null)} data-testid="chase-canvas" />
+      {film && (
+        <>
+          {/* the film's light over the canyon: the sun's rays down its end, the bloom, the vignette, the grain; speed
+              streaks at the edges of the frame */}
+          <FilmLight colour={bf && burst && !burst.out ? bColour : '#ffb27a'} from={[50, 44]} />
+          <div className="mfStreaks pointer-events-none absolute inset-0" aria-hidden />
+          <style>{`.mfStreaks{background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,236,210,.05) 46px 47px);mask-image:radial-gradient(ellipse 60% 55% at 50% 46%,transparent 55%,#000 100%);-webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 46%,transparent 55%,#000 100%);animation:mfStreak .35s linear infinite;opacity:.8}@keyframes mfStreak{from{background-position:0 0}to{background-position:47px 0}}@media (prefers-reduced-motion: reduce){.mfStreaks{animation:none;opacity:.4}}`}</style>
+        </>
+      )}
       {/* the digest's video: tiny and hidden while it plays on a billboard, big when you flew through it */}
       <div
         className="pointer-events-none absolute overflow-hidden rounded-2xl transition-all duration-500"
         style={
           burst && !burst.out
-            ? { right: 'calc(env(safe-area-inset-right) + 10px)', top: PIP_TOP, width: pipW, aspectRatio: '16 / 9', opacity: 1, zIndex: 5, border: `2px solid ${tint(bColour, 0.9)}`, boxShadow: `0 0 24px ${tint(bColour, 0.55)}`, background: '#000' }
+            ? film
+              ? { right: 'calc(env(safe-area-inset-right) + 10px)', top: FILM_PIP_TOP, width: pipW, aspectRatio: '16 / 9', opacity: 1, zIndex: 5, border: `1px solid ${tint(FILM_GOLD, 0.8)}`, borderRadius: 6, boxShadow: `0 0 0 4px rgba(0,0,0,.25), 0 0 40px ${tint(bColour, 0.45)}`, background: '#000' }
+              : { right: 'calc(env(safe-area-inset-right) + 10px)', top: PIP_TOP, width: pipW, aspectRatio: '16 / 9', opacity: 1, zIndex: 5, border: `2px solid ${tint(bColour, 0.9)}`, boxShadow: `0 0 24px ${tint(bColour, 0.55)}`, background: '#000' }
             : { left: 0, bottom: 0, width: 4, height: 4, opacity: 0.01, zIndex: 0 }
         }
         data-cut-focus=""
@@ -1535,13 +1612,16 @@ function UfoChase({
         </div>
       )}
       {ready && hint && (
-        <div className="pointer-events-none absolute left-0 right-0 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 66px)', zIndex: 4, zoom: ov }}>
-          <span className="inline-block rounded-full bg-black/55 px-4 py-1.5 text-[clamp(12px,3.4vw,16px)]">
+        <div className="pointer-events-none absolute left-0 right-0 text-center" style={{ top: film ? 'calc(env(safe-area-inset-top) + min(3.2vh, 26px) + 70px)' : 'calc(env(safe-area-inset-top) + 66px)', zIndex: 4, zoom: ov }}>
+          <span className="inline-block rounded-full px-4 py-1.5 text-[clamp(12px,3.4vw,16px)]" style={film ? { ...filmGlass, fontFamily: MAGIC_SERIF, letterSpacing: '0.08em' } : { background: 'rgba(0,0,0,.55)' }}>
             {hoverMouse() ? '← ↑ → ↓ で円盤を動かして、看板をくぐろう' : '指の方へ円盤が飛ぶよ。看板をくぐると映像が大きく流れる'}
           </span>
         </div>
       )}
-      {burst && bf && (
+      {burst && bf && film && (
+        <FilmCredit key={burst.k} title={(bf.work.title || bf.work.text || '').split('\n')[0]} name={bf.person.name} colour={bColour} out={burst.out} testId="chase-card" style={{ position: 'absolute', right: 'calc(env(safe-area-inset-right) + 10px)', width: pipW, top: `calc(${FILM_PIP_TOP} + ${pipW} * 9 / 16 + 12px)`, zIndex: 6 }} />
+      )}
+      {burst && bf && !film && (
         <AnimeCutIn
           key={burst.k}
           out={burst.out}
@@ -1559,10 +1639,11 @@ function UfoChase({
       )}
       {burst && bf && !burst.out && (
         <div className="absolute inset-x-0 flex justify-center gap-2 px-3" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 16px)', zIndex: 7, zoom: Math.min(1.3, ov) }}>
-          <button type="button" onClick={() => onTheater(bf)} className="min-h-[48px] rounded-full px-5 text-sm font-black" style={{ background: bColour, color: '#12051f', boxShadow: `0 0 18px ${tint(bColour, 0.5)}` }} data-testid="chase-theater">
+          <button type="button" onClick={() => onTheater(bf)} className={film ? 'flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[13px] tracking-[0.2em]' : 'min-h-[48px] rounded-full px-5 text-sm font-black'} style={film ? { ...filmGlass, fontFamily: MAGIC_SERIF, borderColor: FILM_GOLD } : { background: bColour, color: '#12051f', boxShadow: `0 0 18px ${tint(bColour, 0.5)}` }} data-testid="chase-theater">
+            {film && <FilmIcon name="play" size={14} />}
             シアターで観る
           </button>
-          <button type="button" onClick={endBurst} className="min-h-[48px] rounded-full border border-white/25 bg-black/50 px-4 text-sm font-bold" data-testid="chase-resume">
+          <button type="button" onClick={endBurst} className={film ? 'min-h-[48px] rounded-full px-4 text-[13px] tracking-[0.2em]' : 'min-h-[48px] rounded-full border border-white/25 bg-black/50 px-4 text-sm font-bold'} style={film ? { ...filmGlass, fontFamily: MAGIC_SERIF } : undefined} data-testid="chase-resume">
             飛びつづける
           </button>
         </div>
@@ -1574,6 +1655,7 @@ function UfoChase({
 // ═══ 空のドライブインシアター ══════════════════════════════════════════════════════════════════════════════════════
 
 function DriveIn({
+  film = false,
   films,
   people,
   ownId,
@@ -1597,6 +1679,8 @@ function DriveIn({
   ov: number;
   onTheater: (f: ShowFilm) => void;
   onLeave: () => void;
+  /** 火星の「映画みたい」ためし: one painted scene with the screen in it, a credit, glass-and-gold controls */
+  film?: boolean;
 }) {
   const n = films.length;
   const [cur, setCur] = useState(0);
@@ -1821,7 +1905,8 @@ function DriveIn({
   const f = films[cur];
   // client 2026-12-08 (R59 on iPad): few riders — the maker whose film is on front and centre, big; four at most around
   const order = useMemo(() => films.map((x) => x.person.id), [films]);
-  const lot = useMemo(() => stageLot(order, f?.person.id ?? order[0] ?? '', ownId), [order, f?.person.id, ownId]);
+  // the film look: fewer — the maker whose film is on and two more (the screen is the one hero)
+  const lot = useMemo(() => stageLot(order, f?.person.id ?? order[0] ?? '', ownId, film ? 3 : 5), [order, f?.person.id, ownId, film]);
   const fc = colourOf(f.person.id, f.work);
   const title = (f.work.title || f.work.text || '').split('\n')[0];
   const box = MARS_SCREENS[SKY_SCREEN];
@@ -1829,6 +1914,122 @@ function DriveIn({
   const frameW = wide ? 'min(66vw, 96vh)' : 'min(96vw, 64vh)';
   const screenTop = wide ? '8vh' : '13vh';
   const pic = theaterOf(f.work, f.person.name).pic ?? f.work.thumbUrl ?? null;
+  const riders = (dim: (p: (typeof lot)[number], playing: boolean) => string | undefined) =>
+    [...lot].reverse().map((p) => {
+      const person = byId.get(p.id);
+      const src = p.mine ? ownRider : shownRider(marsRiderPicture(p.id, person?.works[0] ?? null), marsColourOfWork(p.id, person?.works[0] ?? null));
+      const size = `calc(${p.size} * min(100vw, 75vh))`;
+      const playing = f.person.id === p.id;
+      const hex = colourOf(p.id, person?.works[0] ?? null);
+      return (
+        <button
+          key={p.id}
+          type="button"
+          className="mdPark pointer-events-auto absolute"
+          style={{ left: `calc(${p.x * 100}% - ${size} / 2)`, top: `calc(${(0.47 + 0.41 * p.y) * 100}% - ${size} * 1.5)`, width: size, aspectRatio: '2 / 3', animation: `mdIn .6s ease-out both, mdPark 5s ease-in-out ${-(p.x * 7 + p.y * 3) % 5}s infinite`, zIndex: playing ? 6 : p.y > 0.6 ? 4 : 3, transition: 'left .7s cubic-bezier(.3,.9,.3,1), top .7s cubic-bezier(.3,.9,.3,1), width .7s cubic-bezier(.3,.9,.3,1), filter .7s', filter: dim(p, playing) }}
+          onClick={() => {
+            const i = films.findIndex((x) => x.person.id === p.id);
+            if (i >= 0) show(i);
+          }}
+          aria-label={person?.name ?? 'あなた'}
+          data-cut-focus=""
+          data-testid="drive-disc"
+          data-mine={p.mine ? '1' : undefined}
+        >
+          <i className="absolute inset-x-[12%] bottom-[2%] block h-[10%] rounded-[50%]" style={{ background: `radial-gradient(closest-side, ${tint(hex, playing ? 0.95 : 0.5)}, transparent)`, transform: playing ? 'scale(calc(1 + var(--mp, 0) * 0.35))' : undefined }} />
+          <img src={lightPicture(src, !p.mine)} alt="" draggable={false} className="relative block h-full w-full object-contain" style={{ opacity: 1, transform: playing ? 'translateY(calc(var(--mp, 0) * -7px)) scale(calc(1 + var(--mp, 0) * 0.03))' : undefined, transformOrigin: '50% 90%' }} />
+        </button>
+      );
+    });
+  if (film) {
+    const fbox = wide ? MARS_FILM_SCREEN.driveWide : MARS_FILM_SCREEN.drive;
+    const loop = wide ? MARS_FILM_LOOP.driveWide : MARS_FILM_LOOP.drive;
+    const spots = wide ? MARS_FILM_SPOTS.driveWide : MARS_FILM_SPOTS.drive;
+    // a narrow phone sees only the middle of the picture (cover): a rider whose seat is cut off by the edge stays out
+    const sz = wide ? MARS_FILM_SIZE.driveWide : MARS_FILM_SIZE.drive;
+    const seen = typeof window === 'undefined' ? 1 : Math.min(1, window.innerWidth / window.innerHeight / (sz[0] / sz[1]));
+    const inView = (k: number) => {
+      const [x, , h] = spots[k];
+      const half = (h * (2 / 3) * (sz[1] / sz[0])) / 2;
+      return x - half * 0.6 >= (1 - seen) / 2 && x + half * 0.6 <= 1 - (1 - seen) / 2;
+    };
+    return (
+      <div ref={rootRef} className="absolute inset-0" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => (swipe.current = null)} data-testid="show-drive" data-now={f.work.id} data-film="1">
+        <FilmStage src={wide ? MARS_FILM_PIC.driveWide : MARS_FILM_PIC.drive} loop={loop} mask={wide ? null : MARS_FILM_LOOP.driveMask} size={wide ? MARS_FILM_SIZE.driveWide : MARS_FILM_SIZE.drive} pos={[0.5, 0.42]} testId="film-stage">
+          {/* the painted screen, its film on it: the video sits exactly on the picture's screen */}
+          <button
+            type="button"
+            className="absolute overflow-hidden bg-black"
+            style={{ left: `${fbox[0] * 100}%`, top: `${fbox[1] * 100}%`, width: `${fbox[2] * 100}%`, height: `${fbox[3] * 100}%`, boxShadow: `0 0 60px ${tint(fc, 0.35)}, 0 0 140px ${tint(fc, 0.18)}` }}
+            onClick={() => onTheater(f)}
+            aria-label={`${title || f.person.name}をシアターで観る`}
+            data-cut-focus=""
+            data-testid="drive-screen"
+          >
+            {pic && <img src={pic} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />}
+            <div ref={vidBox} className="absolute inset-0" />
+            {/* the projector's light on the cloth: a soft hot spot and the edges falling off */}
+            <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 70% 80% at 50% 55%, rgba(255,240,215,.10), transparent 70%)', boxShadow: 'inset 0 0 30px rgba(0,0,0,.55)', mixBlendMode: 'screen' }} />
+          </button>
+          {/* the riders on the painted hover seats (the maker whose film is on front and centre), moving with the scene */}
+          {lot.slice(0, spots.length).map((p, k) => {
+            // both sides or neither (a balanced frame: on a narrow phone the maker stands alone, the one hero)
+            if (k > 0 && !(inView(1) && inView(2))) return null;
+            const person = byId.get(p.id);
+            const src = p.mine ? ownRider : shownRider(marsRiderPicture(p.id, person?.works[0] ?? null), marsColourOfWork(p.id, person?.works[0] ?? null));
+            const playing = f.person.id === p.id;
+            const hex = colourOf(p.id, person?.works[0] ?? null);
+            const [x, y, h] = spots[k];
+            return (
+              <div key={p.id} className="absolute" style={{ left: `${x * 100}%`, top: `${y * 100}%`, height: `${h * 100}%`, aspectRatio: '2 / 3', transform: 'translate(-50%, -100%)', zIndex: playing ? 3 : 2 }}>
+                <button
+                  type="button"
+                  className="mdPark relative block h-full w-full"
+                  style={{ animation: `mdIn .6s ease-out both, mdPark 5s ease-in-out ${-k * 1.7}s infinite`, filter: playing ? `drop-shadow(0 0 14px ${tint(fc, 0.5)})` : 'brightness(.66) saturate(.85)' }}
+                  onClick={() => {
+                    const i = films.findIndex((x) => x.person.id === p.id);
+                    if (i >= 0) show(i);
+                  }}
+                  aria-label={person?.name ?? 'あなた'}
+                  data-cut-focus=""
+                  data-testid="drive-disc"
+                  data-mine={p.mine ? '1' : undefined}
+                >
+                  <i className="absolute inset-x-[8%] bottom-[-3%] block h-[9%] rounded-[50%]" style={{ background: `radial-gradient(closest-side, ${tint(playing ? hex : FILM_GOLD, playing ? 0.75 : 0.35)}, transparent)`, transform: playing ? 'scale(calc(1 + var(--mp, 0) * 0.3))' : undefined }} />
+                  <img src={lightPicture(src, !p.mine)} alt="" draggable={false} className="relative block h-full w-full object-contain object-bottom" style={{ transform: playing ? 'translateY(calc(var(--mp, 0) * -6px))' : undefined, transformOrigin: '50% 90%' }} />
+                </button>
+              </div>
+            );
+          })}
+          {/* the credit under the screen, in place of the marquee */}
+          <div className="pointer-events-none absolute inset-x-0" style={{ top: `calc(${(fbox[1] + fbox[3]) * 100}% + 1.6vh)` }}>
+            <FilmCredit key={f.work.id} title={title} name={f.person.name} colour={fc} testId="drive-marquee" />
+          </div>
+        </FilmStage>
+        <FilmLight colour={fc} from={[50, wide ? 30 : 26]} pulseVar />
+        <canvas ref={motesCv} className="pointer-events-none absolute inset-0 h-full w-full" style={{ mixBlendMode: 'screen' }} aria-hidden data-testid="drive-motes" />
+        {/* the controls: a gold hairline for the film's turn, glass, drawn icons */}
+        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 px-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + max(3.2vh, 26px) + 8px)', zIndex: 8 }}>
+          <div className="relative h-px w-full max-w-[480px]" style={{ background: 'rgba(233,201,138,.22)' }}>
+            <div ref={barRef} className="absolute inset-0 origin-left" style={{ background: `linear-gradient(to right, ${tint(FILM_GOLD, 0.4)}, ${FILM_GOLD})`, transform: 'scaleX(0)', boxShadow: `0 0 8px ${tint(FILM_GOLD, 0.7)}` }} />
+          </div>
+          <div className="flex w-full max-w-[480px] items-center justify-between gap-3" style={{ zoom: Math.min(1.25, ov) }}>
+            <button type="button" onClick={() => skip(-1)} disabled={n < 2} aria-label="まえの映像" className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full disabled:opacity-30" style={filmGlass} data-testid="drive-prev">
+              <FilmIcon name="prev" />
+            </button>
+            <button type="button" onClick={() => onTheater(f)} className="flex min-h-[48px] min-w-0 flex-1 items-center justify-center gap-2 truncate rounded-full px-4 text-[13px] tracking-[0.24em]" style={{ ...filmGlass, borderColor: FILM_GOLD, fontFamily: MAGIC_SERIF }} data-testid="drive-theater">
+              <FilmIcon name="play" size={14} />
+              シアターで観る
+            </button>
+            <button type="button" onClick={() => skip(1)} disabled={n < 2} aria-label="つぎの映像" className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full disabled:opacity-30" style={filmGlass} data-testid="drive-next">
+              <FilmIcon name="next" />
+            </button>
+          </div>
+        </div>
+        <style>{DRIVE_CSS}</style>
+      </div>
+    );
+  }
   return (
     <div ref={rootRef} className="absolute inset-0" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => (swipe.current = null)} data-testid="show-drive" data-now={f.work.id}>
       <img src={wide ? MARS_SHOW_PIC.driveWide : MARS_SHOW_PIC.drive} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 70%' }} />
@@ -1882,33 +2083,7 @@ function DriveIn({
 
       {/* the riders (client 2026-12-08): the featured maker front and centre, big; a few others smaller and further back */}
       <div className="pointer-events-none absolute inset-0">
-        {[...lot].reverse().map((p) => {
-          const person = byId.get(p.id);
-          const src = p.mine ? ownRider : shownRider(marsRiderPicture(p.id, person?.works[0] ?? null), marsColourOfWork(p.id, person?.works[0] ?? null));
-          const size = `calc(${p.size} * min(100vw, 75vh))`;
-          const playing = f.person.id === p.id;
-          const hex = colourOf(p.id, person?.works[0] ?? null);
-          return (
-            <button
-              key={p.id}
-              type="button"
-              className="mdPark pointer-events-auto absolute"
-              style={{ left: `calc(${p.x * 100}% - ${size} / 2)`, top: `calc(${(0.47 + 0.41 * p.y) * 100}% - ${size} * 1.5)`, width: size, aspectRatio: '2 / 3', animation: `mdIn .6s ease-out both, mdPark 5s ease-in-out ${-(p.x * 7 + p.y * 3) % 5}s infinite`, zIndex: playing ? 6 : p.y > 0.6 ? 4 : 3, transition: 'left .7s cubic-bezier(.3,.9,.3,1), top .7s cubic-bezier(.3,.9,.3,1), width .7s cubic-bezier(.3,.9,.3,1), filter .7s', filter: playing ? undefined : `brightness(${p.y > 0.6 ? 0.92 : 0.78})` }}
-              onClick={() => {
-                const i = films.findIndex((x) => x.person.id === p.id);
-                if (i >= 0) show(i);
-              }}
-              aria-label={person?.name ?? 'あなた'}
-              // client 2026-12-08: the riders are the stars too — the cut-in keeps off them as it keeps off the screen
-              data-cut-focus=""
-              data-testid="drive-disc"
-              data-mine={p.mine ? '1' : undefined}
-            >
-              <i className="absolute inset-x-[12%] bottom-[2%] block h-[10%] rounded-[50%]" style={{ background: `radial-gradient(closest-side, ${tint(hex, playing ? 0.95 : 0.5)}, transparent)`, transform: playing ? 'scale(calc(1 + var(--mp, 0) * 0.35))' : undefined }} />
-              <img src={lightPicture(src, !p.mine)} alt="" draggable={false} className="relative block h-full w-full object-contain" style={{ opacity: 1, transform: playing ? 'translateY(calc(var(--mp, 0) * -7px)) scale(calc(1 + var(--mp, 0) * 0.03))' : undefined, transformOrigin: '50% 90%' }} />
-            </button>
-          );
-        })}
+        {riders((p, playing) => (playing ? undefined : `brightness(${p.y > 0.6 ? 0.92 : 0.78})`))}
       </div>
       <img src={MARS_SHOW_PIC.deckFront} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-x-0 bottom-0 w-full object-cover object-top" style={{ zIndex: 5, maxHeight: '17vh' }} />
 
