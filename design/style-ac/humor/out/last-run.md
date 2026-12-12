@@ -1,0 +1,28 @@
+# UI art — 2026-12-12T08:06:18.244Z
+
+openai:gpt-image@2.5-sunburst / 24枚 / 約163円
+
+- ✅ antenna/p1-teen-girl (24.6s, 約6.1円)
+- ✅ antenna/p4-man-20s (32.9s, 約9.5円)
+- ✅ antenna/p7-woman-70s (24.8s, 約6.1円)
+- ✅ courier/p1-teen-girl (26.1s, 約6.1円)
+- ✅ courier/p4-man-20s (22.6s, 約6.1円)
+- ✅ courier/p7-woman-70s (22.1s, 約6.1円)
+- ✅ futon/p1-teen-girl (34.9s, 約9.6円)
+- ✅ futon/p4-man-20s (25.0s, 約6.1円)
+- ✅ futon/p7-woman-70s (24.7s, 約6.1円)
+- ✅ goldfish/p1-teen-girl (24.4s, 約6.1円)
+- ✅ goldfish/p4-man-20s (35.2s, 約9.5円)
+- ✅ goldfish/p7-woman-70s (36.7s, 約9.5円)
+- ✅ iceknight/p1-teen-girl (26.3s, 約6.1円)
+- ✅ iceknight/p4-man-20s (25.1s, 約6.1円)
+- ✅ iceknight/p7-woman-70s (26.2s, 約6.1円)
+- ✅ maou/p1-teen-girl (23.2s, 約6.1円)
+- ✅ maou/p4-man-20s (36.9s, 約9.5円)
+- ✅ maou/p7-woman-70s (23.5s, 約6.1円)
+- ✅ pirate/p1-teen-girl (27.1s, 約6.1円)
+- ✅ pirate/p4-man-20s (24.9s, 約6.1円)
+- ✅ pirate/p7-woman-70s (24.0s, 約6.1円)
+- ✅ villain/p1-teen-girl (26.5s, 約6.1円)
+- ✅ villain/p4-man-20s (25.5s, 約6.1円)
+- ✅ villain/p7-woman-70s (25.0s, 約6.1円)

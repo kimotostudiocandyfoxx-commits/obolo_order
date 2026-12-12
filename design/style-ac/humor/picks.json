@@ -1,0 +1,50 @@
+[
+ {
+  "id": "villain",
+  "ja": "悪役俳優（素は良い人）",
+  "desc": "スクリーンでは最凶。楽屋ではポップコーンを配る。",
+  "backdrop": "design/style-ac/personas-v2/out/saturn/bg-velvet.jpg"
+ },
+ {
+  "id": "antenna",
+  "ja": "電波の大魔導士",
+  "desc": "とんがり帽子は、じつはアンテナ。恋の歌しか受信しない。",
+  "backdrop": "design/style-ac/personas-v2/out/saturn/bg-ringmage.jpg"
+ },
+ {
+  "id": "futon",
+  "ja": "お布団の守り神",
+  "desc": "聖なる掛け布団のマント、枕の盾。二度寝を守りぬく。",
+  "backdrop": "design/style-ac/personas-v2/out/saturn/bg-hoodie.jpg"
+ },
+ {
+  "id": "goldfish",
+  "ja": "金魚すくいの達人",
+  "desc": "ポイ一枚で百匹。伝説の屋台荒らし。",
+  "backdrop": "design/style-ac/personas-v2/out/saturn/bg-streetlux.jpg"
+ },
+ {
+  "id": "maou",
+  "ja": "年齢確認される魔王",
+  "desc": "魔界の王。クラブの入口で止められる。",
+  "backdrop": "design/style-ac/personas-v2/out/saturn/bg-beatrider.jpg"
+ },
+ {
+  "id": "iceknight",
+  "ja": "ほめられると溶ける氷の騎士",
+  "desc": "冷たい星の守り手。ほめ言葉に弱い。",
+  "backdrop": "design/style-ac/personas-v2/out/saturn/bg-ringknight.jpg"
+ },
+ {
+  "id": "courier",
+  "ja": "音速の出前持ち",
+  "desc": "どの星より速い。ラーメンは一滴もこぼさない。",
+  "backdrop": "design/style-ac/personas-v2/out/saturn/bg-cosmoidol.jpg"
+ },
+ {
+  "id": "pirate",
+  "ja": "方向音痴の海賊",
+  "desc": "七つの海の大海賊。地図はいつも逆さま。",
+  "backdrop": "design/style-ac/personas-v2/out/saturn/bg-ringdiva.jpg"
+ }
+]

@@ -1,0 +1,80 @@
+{
+ "note": "火星の「映画みたい」ためし（2026-12-12）。ドライブインシアターとUFOチェイスの1まい絵（たて・よこ）。",
+ "dir": "../../../design/style-ac/marsfilm/out",
+ "png": false,
+ "always": "",
+ "maxYen": 100,
+ "expectYen": 60,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "id": "drive-key",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "high",
+   "prompt": "Take only the painting style from the reference frames — no city streets, no classroom, no school furniture or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Looking slightly up at an open-air drive-in theater floating on a high red Mars mesa at night: one single giant movie screen hovering in the sky in the upper-middle of the frame, seen straight on and perfectly frontal, its screen surface a completely flat uniform pure magenta (#FF00FF) rectangle with crisp straight edges and no picture on it, framed by a thin elegant gold-lit frame; a warm golden projector light beam rises from the bottom toward the screen through drifting haze; below, a dark curved viewing deck of polished red stone with a few empty glowing round hover-seats parked in a gentle arc; behind, a deep violet-teal Mars night sky with two small moons, faint aurora and a distant canyon city of soft neon lights in the haze. Strong single focal point on the screen, calm dark lower third. Vertical phone composition. No people. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "id": "drive-wide",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "high",
+   "prompt": "Take only the painting style from the reference frames — no city streets, no classroom, no school furniture or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. Looking slightly up at an open-air drive-in theater floating on a high red Mars mesa at night: one single giant movie screen hovering in the sky in the upper-middle of the frame, seen straight on and perfectly frontal, its screen surface a completely flat uniform pure magenta (#FF00FF) rectangle with crisp straight edges and no picture on it, framed by a thin elegant gold-lit frame; a warm golden projector light beam rises from the bottom toward the screen through drifting haze; below, a dark curved viewing deck of polished red stone with a few empty glowing round hover-seats parked in a gentle arc; behind, a deep violet-teal Mars night sky with two small moons, faint aurora and a distant canyon city of soft neon lights in the haze. Strong single focal point on the screen, calm dark lower third. Wide landscape composition. No people. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "id": "chase-key",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "high",
+   "prompt": "Take only the painting style from the reference frames — no city streets, no classroom, no school furniture or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. First-person view flying fast down the middle of a vast Mars canyon city at dusk: towering sandstone cliffs carved with glowing windows, arches and floating neon signs without letters line both sides and converge to one strong vanishing point at the exact centre of the frame, where a warm low sun glows through dust between the cliffs; a wide clear empty flight corridor in the middle of the frame, no objects in the centre, sky ribbon above in coral and violet, light shafts across the canyon, depth haze, motion feeling. Centre of the frame open and uncluttered. Vertical phone composition. No people. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "id": "chase-wide",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "quality": "high",
+   "prompt": "Take only the painting style from the reference frames — no city streets, no classroom, no school furniture or objects from them. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. Camera never lower than her knees and never looks up her skirt; tasteful, dignified framing. First-person view flying fast down the middle of a vast Mars canyon city at dusk: towering sandstone cliffs carved with glowing windows, arches and floating neon signs without letters line both sides and converge to one strong vanishing point at the exact centre of the frame, where a warm low sun glows through dust between the cliffs; a wide clear empty flight corridor in the middle of the frame, no objects in the centre, sky ribbon above in coral and violet, light shafts across the canyon, depth haze, motion feeling. Centre of the frame open and uncluttered. Wide landscape composition. No people. No text, no labels, no letters, no numbers, no logos."
+  }
+ ]
+}
