@@ -7,10 +7,10 @@
  *    painted page shows through.
  * Pure helpers (cells, hatch) are tested in fx.test.ts; the canvas part only runs in the browser.
  */
-export type FxKind = 'stained' | 'page';
+export type FxKind = 'stained' | 'lancet' | 'page';
 
 /** the bust: the top `frac` of the figure, centred on the head (fractions of the trimmed picture) */
-export const BUST = { stained: 0.34, page: 0.36 } as const;
+export const BUST = { stained: 0.34, lancet: 0.5, page: 0.36 } as const;
 
 /** jittered seeds on a grid (deterministic): about one cell per `cell` px */
 export function seeds(w: number, h: number, cell: number, seed = 7): [number, number][] {
@@ -132,8 +132,8 @@ async function make(src: string, kind: FxKind, W: number, H: number): Promise<st
   const px = d.data;
   const out = new ImageData(W, H);
   const o = out.data;
-  if (kind === 'stained') {
-    const pts = seeds(W, H, Math.max(7, Math.round(W / 15)));
+  if (kind !== 'page') {
+    const pts = seeds(W, H, kind === 'lancet' ? Math.max(6, Math.round(W / 11)) : Math.max(7, Math.round(W / 15)));
     const { lab, border } = cells(W, H, pts, 1.1);
     // each cell's colour over the glass's own (deep blue to violet where the figure is not)
     const sum = new Float64Array(pts.length * 3);
@@ -155,9 +155,11 @@ async function make(src: string, kind: FxKind, W: number, H: number): Promise<st
       const a0 = px[i * 4 + 3] / 255;
       const t0 = ((i / W) | 0) / H;
       const own = [px[i * 4] * a0 + (42 + 50 * t0) * (1 - a0), px[i * 4 + 1] * a0 + (62 - 10 * t0) * (1 - a0), px[i * 4 + 2] * a0 + (160) * (1 - a0)];
-      let r = (sum[L * 3] / n) * 0.55 + own[0] * 0.45;
-      let g = (sum[L * 3 + 1] / n) * 0.55 + own[1] * 0.45;
-      let b = (sum[L * 3 + 2] / n) * 0.55 + own[2] * 0.45;
+      // the lancet (a small window, client 2026-12-12): the figure keeps more of its own picture so it reads at a glance
+      const keep = kind === 'lancet' ? (a0 > 0.5 ? 0.72 : 0.15) : 0.45;
+      let r = (sum[L * 3] / n) * (1 - keep) + own[0] * keep;
+      let g = (sum[L * 3 + 1] / n) * (1 - keep) + own[1] * keep;
+      let b = (sum[L * 3 + 2] / n) * (1 - keep) + own[2] * keep;
       // lifted and saturated: light through coloured glass
       const m = (r + g + b) / 3;
       r = m + (r - m) * 1.45 + 18;
@@ -165,9 +167,10 @@ async function make(src: string, kind: FxKind, W: number, H: number): Promise<st
       b = m + (b - m) * 1.45 + 26;
       // each pane a little toward one of the glass's jewel colours (blue, violet, gold, teal, rose)
       const jw = JEWELS[L % JEWELS.length];
-      r = r * 0.8 + jw[0] * 0.2;
-      g = g * 0.8 + jw[1] * 0.2;
-      b = b * 0.8 + jw[2] * 0.2;
+      const tint = kind === 'lancet' ? (a0 > 0.5 ? 0.08 : 0.35) : 0.2;
+      r = r * (1 - tint) + jw[0] * tint;
+      g = g * (1 - tint) + jw[1] * tint;
+      b = b * (1 - tint) + jw[2] * tint;
       const x = i % W;
       const y = (i / W) | 0;
       const glow = 0.9 + 0.45 * Math.exp(-(((x - W / 2) / (W * 0.55)) ** 2 + ((y - H * 0.35) / (H * 0.6)) ** 2));

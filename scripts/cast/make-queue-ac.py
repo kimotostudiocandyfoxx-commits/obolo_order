@@ -100,7 +100,12 @@ for cid in CAST:
     if cid in SINGLES:
         items.append(paint(cid, cid, "Pose: standing, facing the viewer, in a calm characteristic pose."))
 if not ONLY or 'monban' in ONLY:
-    items.append(paint('monban-close', 'monban', "A close-up from the chest up, the hooded head large, the gold eye glinting, looking down at the viewer. (Not full body: this one is a chest-up close-up filling the picture.)"))
+    close = paint('monban-close', 'monban', '')
+    close['prompt'] = (LOOK + f"This is {CAST['monban'][2]}. A cinematic CLOSE-UP, NOT full body: only his hooded head and chest fill the "
+                       "picture, cut off at the middle of the chest at the bottom edge; the hood fills the top half, the gold eye glinting "
+                       "in the shadow of the hood, looking down at the viewer from a slightly low camera angle. Transparent background: "
+                       "nothing around him, no glow, no halo. No text, no letters, no logos.")
+    items.append(close)
 if not ONLY or 'obolon' in ONLY:
     items.append({'id': 'obolon-back', 'model': SUNBURST, 'w': 1024, 'h': 1024, 'size': [1024, 1024], 'always': False, 'background': 'transparent',
                   'refs': STYLE + ['design/style-ac/charref/obolon/front.alpha.png'],

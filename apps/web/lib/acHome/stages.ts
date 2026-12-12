@@ -20,7 +20,9 @@ export type AcBox = { x: number; y: number; w: number; h: number };
 
 /** the special member's form, anchored on the painting (fractions of the picture; `r` of the picture's width) */
 export type AcForm =
-  | { form: 'stained'; box: AcBox }
+  /** `quad`: the painted window's glass seen in perspective (TL, TR, BR, BL; fractions of the picture) — the glass is set
+   *  into it (client 2026-12-12: as if the window were part of the wall); `box` its bounding box */
+  | { form: 'stained'; box: AcBox; quad?: readonly [Pt, Pt, Pt, Pt] }
   | { form: 'label'; c: Pt; r: number }
   | { form: 'constellation'; box: AcBox }
   | { form: 'reflect'; c: Pt; r: number }
@@ -75,6 +77,10 @@ export type AcStage = {
   /** a crowd home's own rows (portrait), in place of the usual near / middle / far rows — Mercury: its ships spread over the
    * open sea either side of the pier, none on the pier (client 2026-12-11) */
   crowd?: readonly { tier: number; xs: readonly number[]; feet: number; h: number }[];
+  /** client 2026-12-12 (the homes that move): the painting without its hero object (`plate`, also the poster and the
+   *  fallback) as a seamless loop video, and the hero object cut out on its own layer at `box` (fractions of the picture),
+   *  moving slowly in depth — components/acHome/AcStageMotion.tsx */
+  motion?: { plate: string; loop: string; webm?: string; hero: { src: string; box: AcBox; motion: 'balloon' | 'book' } };
 };
 
 /**
@@ -103,8 +109,9 @@ const T = (near: AcTier, mid: AcTier, far: AcTier) => [near, mid, far] as const;
 export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   // the crystal temple (client 2026-12-11: B) — design/style-ac/homes/stage/moon-a.jpg
   moon: {
-    src: '/ac/stage/moon.webp', ...P, focus: [0, 0.4], focusWide: [0.3, 0.4], live: true,
-    portrait: { form: 'stained', box: { x: 0.025, y: 0.3, w: 0.13, h: 0.25 } },
+    src: '/ac/stage/moon.webp', ...P, focus: [0, 0.4], focusWide: [0.3, 0.17], live: true,
+    // client 2026-12-12: the glass sits in the lancet window painted on the left wall (its light falls down to the right)
+    portrait: { form: 'stained', box: { x: 0.0801, y: 0.1276, w: 0.1465, h: 0.2318 }, quad: [[0.1592, 0.1276], [0.2266, 0.1393], [0.1641, 0.3594], [0.0801, 0.3216]] },
     item: { glyph: 'crystal', glow: '#b9c8ff' }, rim: '#c8d7ff',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.718, feet: 0.793, h: 0.189 }, { cx: 0.538, feet: 0.704, h: 0.089 }),
     fly: [{ cx: 0.769, cy: 0.293, h: 0.148 }, { cx: 0.513, cy: 0.429, h: 0.089 }, { cx: 0.62, cy: 0.2, h: 0.07 }],
