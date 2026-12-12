@@ -50,12 +50,14 @@ SHOTS = {
      "A close-up from slightly below eye level, past the blurred heads of two front-row students in the foreground: the teacher's head and shoulders "
      "sharp, the chalkboard behind him, the morning sun from the LEFT windows raking across his face with a warm rim light, dust in the air.",
      ['teacher', 'classmates'], False),
+ 'p1-03-three-b': ('windows', "Three desks jammed shoulder to shoulder in a middle row, all three sitting and facing the FRONT of the room: " + SO + " nearest the camera, then " + MI + " in the middle, then " + YU + " farthest, by the windows; the classmates in the rows behind them, also facing the front. ", MORN,
+     "A bold low three-quarter shot from the FRONT corner on the corridor side, at desk-top height: the three desks form a strong diagonal line receding toward the blazing windows, Souta large and nearest on frame LEFT, Mikie in the middle, Yui farthest; all three seen in three-quarter view from the front, glancing toward the camera side; the window behind them floods the frame with backlight, golden rim light on all three, a lens flare, dust in the shafts; the desk tops hide everything below the waist (no legs or skirts visible).", ['souta', 'yui', 'classmates'], True),
 }
 def queue(names):
     q = json.load(open(Q)); ids = []
     for k in names:
         d, people, light, camera, chars, mi = SHOTS[k]
-        refs = [R + k + '.jpg'] + ([CS('mikie'), FACE] if mi else []) + [CS(c) for c in chars] + [STYLE]
+        refs = [R + k.replace('-b', '') + '.jpg' if k.endswith('-b') else R + k + '.jpg'] + ([CS('mikie'), FACE] if mi else []) + [CS(c) for c in chars] + [STYLE]
         p = (LOCK + HOLLY + "The camera: " + camera + " " + CLS_GEO + cam(d) + people + light
              + ((MIKIE + SAFE) if mi else NOMI + " Every skirt is knee-length and the camera never looks up a skirt. ") + ST + END)
         it = {"id": f"mikiemv/ac/raw/hw-{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
