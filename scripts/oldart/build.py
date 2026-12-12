@@ -50,6 +50,14 @@ def build(it):
         if it['id'] == 'button':  # a border-image frame: fills its old box exactly
             new = new.resize((bw, bh), Image.LANCZOS)
             canvas.alpha_composite(new, (ob[0], ob[1]))
+            # the middle (inside the 90/170 slice, stretched under the label) is made plain so the words read
+            from PIL import ImageFilter
+            box = (178, 52, W - 178, H - 52)
+            mid = canvas.crop(box).filter(ImageFilter.GaussianBlur(26))
+            mask = Image.new('L', mid.size, 0)
+            ImageDraw.Draw(mask).rounded_rectangle((0, 0, mid.width - 1, mid.height - 1), radius=24, fill=255)
+            mask = mask.filter(ImageFilter.GaussianBlur(10))
+            canvas.paste(mid, box[:2], mask)
         else:
             r = min(bw / new.width, bh / new.height)
             new = new.resize((max(1, round(new.width * r)), max(1, round(new.height * r))), Image.LANCZOS)
