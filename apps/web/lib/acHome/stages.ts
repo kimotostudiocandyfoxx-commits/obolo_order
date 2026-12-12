@@ -64,7 +64,13 @@ export type AcStage = {
    * picture). On a crowd home (client 2026-12-11, 似たような場所) the seat and the vehicle float at the same spots on
    * every planet — AC_SEAT_AT / AC_RIDE_AT (fractions of the portrait box) — nudged per planet by `seatAt` / `rideAt`
    * where the painting has its landmark there. */
-  things?: { seat: 'mid' | 'far'; ride: number; mine: Pt; seatAt?: Pt; rideAt?: Pt };
+  things?: {
+    seat: 'mid' | 'far'; ride: number; mine: Pt; seatAt?: Pt; rideAt?: Pt;
+    /** client 2026-12-12: this home's own size for the seat / vehicle (fractions of the portrait height; else AC_SEAT_AT.h / AC_RIDE_AT.h) */
+    seatH?: number; rideH?: number;
+    /** client 2026-12-12: these stand on the painted floor / water (no float, a contact shadow), not hovering in the air */
+    ground?: ('seat' | 'ride')[];
+  };
   /** Saturn: the record the floor is (fractions of the picture: centre, radii) — it turns, a tap spins it */
   record?: { c: Pt; rx: number; ry: number };
   /** the rim light's colour on the figures */
@@ -143,7 +149,9 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     item: { glyph: 'ring', glow: '#ffc9ea' }, rim: '#ffd7eb',
     floor: T({ cx: 0.756, feet: 1.089, h: 0.568 }, { cx: 0.36, feet: 0.69, h: 0.195 }, { cx: 0.62, feet: 0.575, h: 0.101 }),
     fly: [{ cx: 0.244, cy: 0.215, h: 0.142 }, { cx: 0.5, cy: 0.29, h: 0.11 }, { cx: 0.86, cy: 0.37, h: 0.085 }],
-    things: { seat: 'mid', ride: 1, mine: [0.74, 0.47], rideAt: [0.25, 0.36] },
+    // client 2026-12-12: the seat is a single bar-counter stool standing on the record floor (no float); the vehicle, a
+    // sleek record hover racer, hovers low over the floor on the left — both sized for their depth (design/style-ac/satmer)
+    things: { seat: 'mid', ride: 1, mine: [0.74, 0.47], seatAt: [0.66, 0.63], seatH: 0.15, rideAt: [0.27, 0.575], rideH: 0.11, ground: ['seat'] },
     record: { c: [1.02, 1.02], rx: 0.98, ry: 0.5 },
   },
   jupiter: {
@@ -173,7 +181,9 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     item: { glyph: 'note', glow: '#aef0ff' }, rim: '#9ff3e6',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.7, feet: 0.78, h: 0.189 }, { cx: 0.42, feet: 0.66, h: 0.089 }),
     fly: [{ cx: 0.3, cy: 0.215, h: 0.136 }, { cx: 0.74, cy: 0.3, h: 0.11 }, { cx: 0.52, cy: 0.37, h: 0.075 }],
-    things: { seat: 'mid', ride: 1, mine: [-1, -1], rideAt: [0.27, 0.36] },
+    // client 2026-12-12: the seat is a small round wooden raft with a deck chair, floating ON the sea (drawn at the sea's
+    // low camera, no float animation)
+    things: { seat: 'mid', ride: 1, mine: [-1, -1], seatAt: [0.64, 0.66], seatH: 0.16, rideAt: [0.27, 0.36], ground: ['seat'] },
   },
   // client 2026-12-12: the ORIGINAL Mars home (the dark neon plaza under the red ringed planet, the crystal spires, the
   // far neon city, the glowing magenta rings in the floor) repainted in the AC touch (design/style-ac/stages3/mars-old-b.jpg)

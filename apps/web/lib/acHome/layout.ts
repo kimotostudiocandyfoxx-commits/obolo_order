@@ -17,7 +17,7 @@ export type AcSlot =
   | { role: 'portrait'; tier: 0; z: number };
 
 /** a thing on the home: the seat and the vehicle float in their slots; `aura`: your place, a glow on the painted landmark */
-export type AcThing = { kind: HomeObjectKind; cx: number; cy: number; h: number; z: number; aura?: boolean };
+export type AcThing = { kind: HomeObjectKind; cx: number; cy: number; h: number; z: number; aura?: boolean; ground?: boolean };
 
 /** `portraitAt`: the form where it is painted, or null — sideways, its painted place is off the screen (a light figure in the sky, WIDE_FORM_BOX) */
 export type AcPlan = { slots: AcSlot[]; things: AcThing[]; portraitAt: AcForm | null; wide: boolean };
@@ -135,8 +135,9 @@ export function acPlan(stage: AcStage, W: number, H: number, n: number, opts: { 
       // nudged where the painting has its landmark there; the crowd keeps off them (crowdPlan)
       const [scx, scy] = stage.things.seatAt ?? [AC_SEAT_AT.cx, AC_SEAT_AT.cy];
       const [rcx, rcy] = stage.things.rideAt ?? [AC_RIDE_AT.cx, AC_RIDE_AT.cy];
-      things.push({ kind: 'seat', cx: scx, cy: scy, h: AC_SEAT_AT.h, z: 22 });
-      things.push({ kind: 'ride', cx: rcx, cy: rcy, h: AC_RIDE_AT.h, z: 13 });
+      const ground = stage.things.ground ?? [];
+      things.push({ kind: 'seat', cx: scx, cy: scy, h: stage.things.seatH ?? AC_SEAT_AT.h, z: 22, ground: ground.includes('seat') });
+      things.push({ kind: 'ride', cx: rcx, cy: rcy, h: stage.things.rideH ?? AC_RIDE_AT.h, z: 13, ground: ground.includes('ride') });
     } else if (stage.things) {
       const ti = stage.things.seat === 'mid' ? 1 : 2;
       const t = floor[ti];

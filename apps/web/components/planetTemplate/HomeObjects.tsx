@@ -57,7 +57,7 @@ export function HomeObjects({
   still?: boolean;
   /** client 2026-12-11 (AC homes): where each one is on this home (px) and its layer — the AC plan (lib/acHome/layout.ts);
    * `aura`: your place stands on its painted landmark — a small one there, a pulse of light under it */
-  place?: Partial<Record<HomeObjectKind, ObjectBox & { z?: number; aura?: boolean }>>;
+  place?: Partial<Record<HomeObjectKind, ObjectBox & { z?: number; aura?: boolean; ground?: boolean }>>;
   /** client 2026-12-11 (AC homes): the things' own pictures (the AC repaint) */
   artOf?: (kind: HomeObjectKind) => string;
   /** client 2026-12-11 (AC homes): they float in the air with a rune circle, drifting motes and a slow bob */
@@ -166,7 +166,8 @@ export function HomeObjects({
         <button
           key={kind}
           type="button"
-          className={magic ? `${s.obj} ${s.magic}` : s.obj}
+          // client 2026-12-12: a thing standing on the painted floor / water (`ground`) keeps still, with a contact shadow
+          className={magic && !('ground' in b && b.ground) ? `${s.obj} ${s.magic}` : s.obj}
           tabIndex={still ? -1 : undefined}
           data-aura={'aura' in b && b.aura ? '1' : undefined}
           data-kind={kind}
@@ -179,7 +180,7 @@ export function HomeObjects({
           data-testid={`home-object-${kind}`}
           {...pressOf(kind)}
         >
-          {magic ? <MagicUnder aura={'aura' in b && !!b.aura} /> : b.set ? null : b.pad ? <i className={s.pad} aria-hidden /> : <i className={s.shadow} aria-hidden />}
+          {magic && !('ground' in b && b.ground) ? <MagicUnder aura={'aura' in b && !!b.aura} /> : b.set ? null : b.pad ? <i className={s.pad} aria-hidden /> : <i className={s.shadow} aria-hidden />}
           <i className={s.glow} aria-hidden />
           <span className={s.bob}>
             {/* its own little life (the UFO's beam under it) */}
