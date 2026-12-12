@@ -82,10 +82,11 @@ export type AcStage = {
   /** a crowd home's own rows (portrait), in place of the usual near / middle / far rows — Mercury: its ships spread over the
    * open sea either side of the pier, none on the pier (client 2026-12-11) */
   crowd?: readonly { tier: number; xs: readonly number[]; feet: number; h: number }[];
-  /** client 2026-12-12 (the homes that move — B: the whole background as a seamless loop only): the stage's loops
-   *  (each the whole painting, camera locked, calm; warped back onto the painting), one picked per visit —
-   *  components/acHome/AcStageMotion.tsx. The painting (src) is the poster and the fallback. */
-  motion?: { loops: readonly { mp4: string; webm?: string }[] };
+  /** client 2026-12-12 (the homes that move — a cinemagraph): the crisp painting stays; a calm seamless loop of it
+   *  (camera locked, warped back onto the painting, crossfaded) shows only where motion belongs — through its soft mask
+   *  (`mask`: alpha = the painting stays; scripts/home-loop/cinemagraph.py). Several per planet, one picked per visit
+   *  (only that one downloads) — components/acHome/AcStageMotion.tsx. The painting is the poster and the fallback. */
+  motion?: { loops: readonly { mp4: string; webm?: string; mask: string }[] };
   /** client 2026-12-12 (Mars: the full-size riders, blended for a UFO): under each rider a glowing energy saucer in the
    *  neon palette, a faint tractor-beam light below it, a soft neon rim and its reflection on the wet floor
    *  (components/acHome/AcHomeScene.tsx AcHover) */
@@ -181,6 +182,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   uranus: {
     src: '/ac/stage/uranus.webp', ...P, figures: 'mini', floaters: true, focus: [0.1, 0.4], focusWide: [0.2, 0.18], live: true,
+    // client 2026-12-12 (a cinemagraph): the sky and the far waterfalls move; the big balloon, the shop and the path stay
+    motion: { loops: [{ mp4: '/ac/motion/uranus-1.mp4', webm: '/ac/motion/uranus-1.webm', mask: '/ac/motion/uranus-1-mask.png' }] },
     portraitOff: true, portrait: { form: 'emblem', c: [0.286, 0.201], r: 0.085 },
     item: { glyph: 'ring', glow: '#ffd6e8' }, rim: '#ffecd2',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.79, h: 0.189 }, { cx: 0.5, feet: 0.69, h: 0.083 }),
@@ -189,6 +192,9 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   pluto: {
     src: '/ac/stage/pluto.webp', ...P, figures: 'mini', floaters: true, focus: [0.3, 0.4], focusWide: [0.3, 0.2], live: true,
+    // client 2026-12-12 (a cinemagraph): the aurora and the stars move, the snow mist at the bottom drifts; the giant
+    // book, the library and the lanterns stay still
+    motion: { loops: [{ mp4: '/ac/motion/pluto-1.mp4', webm: '/ac/motion/pluto-1.webm', mask: '/ac/motion/pluto-1-mask.png' }] },
     portraitOff: true, portrait: { form: 'page', box: { x: 0.399, y: 0.16, w: 0.226, h: 0.154 } },
     item: { glyph: 'star', glow: '#c9d8ff' }, rim: '#d2e1ff',
     floor: T({ cx: 0.769, feet: 1.095, h: 0.568 }, { cx: 0.3, feet: 0.8, h: 0.189 }, { cx: 0.6, feet: 0.71, h: 0.089 }),

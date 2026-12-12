@@ -5,11 +5,12 @@ import type { AcStage } from '@/lib/acHome/stages';
 import type { AcCover } from '@/lib/acHome/layout';
 
 /**
- * Client 2026-12-12 (the homes that move — B: the whole background as a loop only, "the most gorgeous"): the painted
- * stage plays a seamless Seedance loop of itself (first frame = last frame, camera locked, calm ambient motion; every
- * frame warped back onto the painting, design/style-ac/motion/tools/align.py, so the things and the members stay where
- * their taps are). A planet keeps several loops; one is picked per visit so it never gets old. The painting is the
- * poster and the fallback: it shows first and the video fades in once it plays. Reduced motion: the painting still.
+ * Client 2026-12-12 (the homes that move — a cinemagraph): the crisp painting stays where it should (buildings, the
+ * landmarks, the hero objects, everything a tap lands on), and a calm seamless loop of the same painting (camera
+ * locked, every frame warped back onto it, crossfaded — scripts/home-loop/cinemagraph.py) shows only where motion
+ * belongs (water, sky, aurora, light rays, fog, sparkles): the painting sits on top through the loop's soft mask. A
+ * planet keeps several loops; one is picked per visit and only that one downloads. The painting shows first and the
+ * video fades in once it really plays (iOS low power: it never plays — the painting stays). Reduced motion: still.
  * A tab out of view: paused (a phone's battery).
  */
 export function AcStageMotion({ stage, cover }: { stage: AcStage; cover: AcCover | null; W?: number; H?: number }) {
@@ -68,6 +69,27 @@ export function AcStageMotion({ stage, cover }: { stage: AcStage; cover: AcCover
           {loop.webm && <source src={loop.webm} type="video/webm" />}
           <source src={loop.mp4} type="video/mp4" />
         </video>
+      )}
+      {/* the painting over the loop, except where it moves (the mask) — same box, same cover and position */}
+      {!still && loop && playing && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 block"
+          style={{
+            backgroundImage: `url(${stage.src})`,
+            backgroundSize: 'cover',
+            backgroundPosition: pos,
+            WebkitMaskImage: `url(${loop.mask})`,
+            maskImage: `url(${loop.mask})`,
+            WebkitMaskSize: 'cover',
+            maskSize: 'cover',
+            WebkitMaskPosition: pos,
+            maskPosition: pos,
+            WebkitMaskRepeat: 'no-repeat',
+            maskRepeat: 'no-repeat',
+          }}
+          data-testid="ac-stage-still"
+        />
       )}
     </>
   );
