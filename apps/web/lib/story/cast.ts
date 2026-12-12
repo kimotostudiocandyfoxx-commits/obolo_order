@@ -12,7 +12,7 @@ export interface CastMember {
 }
 
 export const CAST: CastMember[] = [
-  { name: 'KIMORIN', sprite: 'kimorin-1' },
+  { name: 'KIMORIN', sprite: 'kimorin-sun' },
   { name: 'OBOLON', sprite: 'obolon' },
   { name: 'MONBAN' },
   { name: 'バティ', sprite: '@bati' },
