@@ -1,0 +1,1827 @@
+{
+ "note": "残っていた古い絵を AC の絵のタッチで描き直す（依頼主 2026-12-12、design/style-ac/audit-remaining.md）。いまの絵を内容の見本に。scripts/oldart/build.py で同じ場所・同じ大きさに戻す。",
+ "dir": "../../../design/style-ac/oldart/out",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "maxYen": 700,
+ "expectYen": 9,
+ "ledger": "design/style-ac/costs.md",
+ "redo": [],
+ "items": [
+  {
+   "id": "arm-demon",
+   "target": "ui/chatfx/arm-demon.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/arm-demon.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a PAIR of dark demonic forearms and clawed hands with violet smoke, used as a gag overlay; keep the two arms, their pose and placement. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "arm-muscle-crossed",
+   "target": "ui/chatfx/arm-muscle-crossed.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/arm-muscle-crossed.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a pair of hugely muscular arms crossed, with white shirt cuffs, a gag overlay; keep pose and cuffs. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "arm-muscle-fist",
+   "target": "ui/chatfx/arm-muscle-fist.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/arm-muscle-fist.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is one hugely muscular arm raising a fist, white shirt cuff, a gag overlay; keep pose and cuff. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "arm-muscle-flex",
+   "target": "ui/chatfx/arm-muscle-flex.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/arm-muscle-flex.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a pair of muscular arms flexing biceps, white shirt cuffs, a gag overlay; keep pose and cuffs. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "arm-muscle-peace",
+   "target": "ui/chatfx/arm-muscle-peace.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/arm-muscle-peace.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is one hugely muscular arm making a peace sign, white cuff, a gag overlay; keep pose. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "arm-muscle-thumbs",
+   "target": "ui/chatfx/arm-muscle-thumbs.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/arm-muscle-thumbs.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is one hugely muscular arm giving a thumbs up, white cuff, a gag overlay; keep pose. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "arm-robot",
+   "target": "ui/chatfx/arm-robot.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/arm-robot.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a pair of sleek white robot arms with glowing cyan joints, a gag overlay; keep pose. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "arm-rune",
+   "target": "ui/chatfx/arm-rune.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/arm-rune.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a pair of pale forearms covered in glowing silver magic rune tattoos, hands open, a gag overlay; keep pose. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "fx-heroic-eyes",
+   "target": "ui/chatfx/fx-heroic-eyes.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/fx-heroic-eyes.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a pair of intense heroic glowing golden eyes with sharp brows and star sparkles, a gag overlay; keep layout. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "fx-tears",
+   "target": "ui/chatfx/fx-tears.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/fx-tears.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is two dramatic waterfall streams of comic tears with splashes, a gag overlay; keep layout. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bg-celebrate",
+   "target": "ui/chatfx/bg-celebrate.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/bg-celebrate.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a celebration mood background: the crystal Moon temple under a burst of golden light, falling petals and confetti of light. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "bg-laugh",
+   "target": "ui/chatfx/bg-laugh.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/bg-laugh.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a cheerful laughing mood background: bright moonlit crystal terrace, playful sparkles and bubbles of light. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "bg-love",
+   "target": "ui/chatfx/bg-love.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/bg-love.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a romantic mood background: a moonlit balcony with a huge full moon, soft pink glow, floating lanterns and petals. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "bg-magic",
+   "target": "ui/chatfx/bg-magic.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/bg-magic.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a magic mood background: a crystal hall with a huge glowing magic circle and runes spiralling up into the stars. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "bg-storm",
+   "target": "ui/chatfx/bg-storm.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/bg-storm.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a stormy, dramatic mood background: dark storm clouds and lightning over a night city by the water, rain. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "bg-surprise",
+   "target": "ui/chatfx/bg-surprise.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/bg-surprise.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a surprise mood background: a blinding starburst of light exploding from the centre of a night sky over crystal spires, speed rays. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "orb-closed",
+   "target": "ui/bluena/orb-closed.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/orb-closed.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is Bluena, a closed magical crystal orb holding a swirling galaxy, wrapped in gold bands with tiny glowing beads. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "orb-opening",
+   "target": "ui/bluena/orb-opening.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/orb-opening.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is the same Bluena galaxy orb opening, its gold-banded halves just parting with light spilling out. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "orb-open",
+   "target": "ui/bluena/orb-open.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/orb-open.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is the same Bluena galaxy orb fully open into two tilted halves like a shell, light inside. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "phone",
+   "target": "ui/bluena/phone.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/phone.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a small moon phone: a pearl-white rounded device with a deep blue starry screen and one small glowing star. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "book-cover",
+   "target": "ui/book/cover.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/book-cover.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a closed dark navy leather book with gold corner filigree, a small gold owl emblem and a blank gold-framed label on the cover, seen straight on. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "book-desk",
+   "target": "ui/book/desk.jpg",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/book-desk.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a quiet study nook: a wooden desk under a tall arched window looking onto a starry night and the Moon, bookshelves, warm and cool light. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "book-spread",
+   "target": "ui/book/spread.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/book-spread.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is an open blank book seen from above, two cream parchment pages ready to write on, navy leather edges; pages must stay plain and empty. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "button",
+   "target": "ui/parts/button.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/button.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a long, thin, horizontal ornate decision button plaque for an app: deep night-blue enamel centre that is completely PLAIN and EMPTY, a thin elegant gold filigree frame with small crystal accents at both ends; extremely wide and short (about 4 to 1). Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "book-closed",
+   "target": "bati/spellbook/book-closed.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/book-closed.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a closed ancient spell book, brown leather with a gold crescent-moon emblem and gold glow around it. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "book-open",
+   "target": "bati/spellbook/book-open.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/book-open.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is the same spell book open, golden light and sparkles rising from its pages. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "page",
+   "target": "bati/spellbook/page.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/page.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a tall parchment page with an ornate border of gold leaf and glowing small lights along the edges; the inside area is plain parchment, completely empty. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "m-art",
+   "target": "bati/spellbook/m-art.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/m-art.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a round magic seal medallion with an ornate gold rim and an enamel centre showing a paintbrush in swirling fire light. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "m-book",
+   "target": "bati/spellbook/m-book.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/m-book.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a round magic seal medallion with an ornate gold rim and an enamel centre showing an open book with glowing letters. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "m-craft",
+   "target": "bati/spellbook/m-craft.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/m-craft.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a round magic seal medallion with an ornate gold rim and an enamel centre showing crafting tools and a small gear. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "m-game",
+   "target": "bati/spellbook/m-game.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/m-game.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a round magic seal medallion with an ornate gold rim and an enamel centre showing a game controller made of light. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "m-movie",
+   "target": "bati/spellbook/m-movie.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/m-movie.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a round magic seal medallion with an ornate gold rim and an enamel centre showing a film reel and a beam of light. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "m-radio",
+   "target": "bati/spellbook/m-radio.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/m-radio.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a round magic seal medallion with an ornate gold rim and an enamel centre showing an old radio microphone with sound waves. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "m-search",
+   "target": "bati/spellbook/m-search.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/m-search.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a round magic seal medallion with an ornate gold rim and an enamel centre showing a magnifying glass over stars. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "m-song",
+   "target": "bati/spellbook/m-song.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/m-song.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a round magic seal medallion with an ornate gold rim and an enamel centre showing musical notes in a swirl. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "m-voice",
+   "target": "bati/spellbook/m-voice.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/m-voice.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a round magic seal medallion with an ornate gold rim and an enamel centre showing a mouth-shaped sound wave of light. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "m-sealed",
+   "target": "bati/spellbook/m-sealed.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/m-sealed.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a round dark iron magic seal medallion, still locked: dark metal, a faint keyhole and riveted cross bands, no symbol. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "bookshelf",
+   "target": "atelier/bookshelf.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/bookshelf.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a small wooden bookshelf full of colourful books with a little globe on top. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "cat",
+   "target": "atelier/cat.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/cat.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a cream white cat curled up asleep on a round cushion. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "clock",
+   "target": "atelier/clock.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/clock.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a round wall clock with a sleeping crescent-moon face and stars. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "crystal",
+   "target": "atelier/crystal.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/crystal.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a cluster of violet amethyst crystals glowing on a lavender cushion. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "easel",
+   "target": "atelier/easel.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/easel.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a wooden easel with a blank canvas and a paint palette. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "garland",
+   "target": "atelier/garland.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/garland.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a hanging garland of little stars and crescent moons on a string. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "lamp",
+   "target": "atelier/lamp.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/lamp.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a pink glass mushroom-shaped floor lamp glowing softly. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "plant",
+   "target": "atelier/plant.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/plant.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a round-leaf potted plant in a terracotta pot. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "rocket",
+   "target": "atelier/rocket.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/rocket.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a small cream and gold toy rocket standing upright. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "rug",
+   "target": "atelier/rug.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/rug.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a round cream rug with pastel stars, seen at a gentle angle from above. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "shelf",
+   "target": "atelier/shelf.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/shelf.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a small wall shelf with a potted plant, a candle and a hanging bear charm. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "sofa",
+   "target": "atelier/sofa.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/sofa.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a small mint-green two-seat sofa with pink cushions. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "table",
+   "target": "atelier/table.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/table.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a small round wooden side table with a teacup on it. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "window",
+   "target": "atelier/window.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/window.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is an arched window with lace curtains showing a crescent moon and stars outside. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "neptune-arcade",
+   "target": "places/neptune-arcade.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/neptune-arcade.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is Neptune's arcade: an underwater hall of glowing arcade cabinets under a dome of water and light, looking up. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "pluto-door",
+   "target": "places/pluto-door.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/pluto-door.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is Pluto's door: a tall crystal ice doorway standing alone on a snowy plain under the night sky, a warm library glowing inside. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "pluto-library",
+   "target": "places/pluto-library.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/pluto-library.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is Pluto's library: a towering gothic library of ice-blue stone, shelves rising to vaulted arches, a long aisle, snow light. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "venus-radio",
+   "target": "places/venus-radio.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/venus-radio.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is Venus's radio room: a cosy radio booth high above golden sunset clouds, an ON AIR lamp (no letters), a microphone and mixing desk by a big round window. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "kororin-brother",
+   "target": "saturn/kororin-brother.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/kororin-brother.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a kororin: a round takoyaki ball creature with sauce, mayonnaise and bonito flakes on top, round sunglasses, tiny arms, wearing a yellow waistband; the takoyaki brother version. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "kororin-sister",
+   "target": "saturn/kororin-sister.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/kororin-sister.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a kororin: a round takoyaki ball creature with pale tentacle-like hair strands, round sunglasses, a red and brown waistband; the takoyaki sister version. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "kororin-kimorin",
+   "target": "saturn/kororin-kimorin.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/kororin-kimorin.png",
+    "design/style-ac/charref/kimorin/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. The LAST reference picture is the character design to follow for the costume. It is a kororin: a round takoyaki ball creature dressed as KIMORIN (the LAST reference: white fox ears with blue insides, white feather fringe, round sunglasses), a blue-white waistband. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "kororin-kimorin-sing",
+   "target": "saturn/kororin-kimorin-sing.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/kororin-kimorin-sing.png",
+    "design/style-ac/charref/kimorin/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. The LAST reference picture is the character design to follow for the costume. It is the same KIMORIN kororin singing with its mouth wide open. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "kororin-monban",
+   "target": "saturn/kororin-monban.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/kororin-monban.png",
+    "design/style-ac/charref/monban/front.alpha.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. The LAST reference picture is the character design to follow for the costume. It is a kororin: a round takoyaki ball creature wearing MONBAN's black hood (the LAST reference), round sunglasses, a red and gold waistband. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "kororin-dachi",
+   "target": "saturn/kororin-dachi.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/kororin-dachi.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a kororin: a plain round takoyaki ball creature with round sunglasses and a blue waistband (a friend's kororin). Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "kororin-dachi-sing",
+   "target": "saturn/kororin-dachi-sing.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/kororin-dachi-sing.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is the same friend kororin singing, mouth wide open, holding a tiny stick. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "kororin-mine",
+   "target": "saturn/kororin-mine.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/kororin-mine.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a kororin: a plain round takoyaki ball creature with round sunglasses and an orange waistband (your own kororin). Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "kororin-mine-sing",
+   "target": "saturn/kororin-mine-sing.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/kororin-mine-sing.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is the same orange-band kororin singing, mouth open. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "egg-pick-summer",
+   "target": "half/egg-pick-summer.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/egg-pick-summer.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is the summer egg: a pearly egg split in a yin-yang swirl of golden sunlight and a summer sea sky, on a soft summer backdrop. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "egg-pick-winter",
+   "target": "half/egg-pick-winter.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/egg-pick-winter.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is the winter egg: a pearly egg split in a yin-yang swirl of icy white frost with a snowflake and deep blue night, on a snowy backdrop. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "gem-new",
+   "target": "half/gem-new.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/gem-new.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a moon-phase gem: an egg-shaped clear crystal with a thin crescent moon of light inside, dark background. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "gem-half",
+   "target": "half/gem-half.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/gem-half.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a moon-phase gem: an egg-shaped golden crystal with a half moon inside, dark background. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "gem-full",
+   "target": "half/gem-full.webp",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/gem-full.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a moon-phase gem: an egg-shaped golden crystal glowing with a full moon inside, dark background. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "cover-candy",
+   "target": "art/cover-candy.jpg",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/cover-candy.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a square artwork cover: a dreamy candy-coloured night sky with pink clouds and a glowing lantern. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "cover-city",
+   "target": "art/cover-city.jpg",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/cover-city.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a square artwork cover: a neon city at night seen from below. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "cover-dawn",
+   "target": "art/cover-dawn.jpg",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/cover-dawn.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a square artwork cover: a dawn horizon over a calm sea with first light. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "cover-fire",
+   "target": "art/cover-fire.jpg",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/cover-fire.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a square artwork cover: swirling magical flames. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "cover-forest",
+   "target": "art/cover-forest.jpg",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/cover-forest.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a square artwork cover: a mystical forest with light rays. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "cover-moon",
+   "target": "art/cover-moon.jpg",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/cover-moon.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a square artwork cover: a huge full moon over a gently waving sea. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "cover-ocean",
+   "target": "art/cover-ocean.jpg",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/cover-ocean.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a square artwork cover: a deep blue ocean wave under stars. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "cover-rain",
+   "target": "art/cover-rain.jpg",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/cover-rain.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a square artwork cover: rain falling over a quiet night street with reflections. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "cover-sakura",
+   "target": "art/cover-sakura.jpg",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/cover-sakura.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a square artwork cover: cherry blossoms drifting in the moonlight. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "cover-space",
+   "target": "art/cover-space.jpg",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/cover-space.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a square artwork cover: a deep space nebula with stars. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "orb-black",
+   "target": "look/gacha/orbs/black.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/orb-black.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a glass magic orb filled with a swirling black and silver galaxy, glossy highlights. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "orb-blue",
+   "target": "look/gacha/orbs/blue.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/orb-blue.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a glass magic orb filled with a swirling deep blue galaxy, glossy highlights. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "orb-green",
+   "target": "look/gacha/orbs/green.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/orb-green.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a glass magic orb filled with a swirling emerald green galaxy, glossy highlights. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "orb-orange",
+   "target": "look/gacha/orbs/orange.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/orb-orange.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a glass magic orb filled with a swirling warm orange galaxy, glossy highlights. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "orb-pink",
+   "target": "look/gacha/orbs/pink.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/orb-pink.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a glass magic orb filled with a swirling soft pink galaxy, glossy highlights. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "orb-purple",
+   "target": "look/gacha/orbs/purple.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/orb-purple.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a glass magic orb filled with a swirling violet purple galaxy, glossy highlights. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "orb-red",
+   "target": "look/gacha/orbs/red.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/orb-red.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a glass magic orb filled with a swirling crimson red galaxy, glossy highlights. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "orb-sky",
+   "target": "look/gacha/orbs/sky.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/orb-sky.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a glass magic orb filled with a swirling sky blue galaxy, glossy highlights. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "orb-white",
+   "target": "look/gacha/orbs/white.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/orb-white.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a glass magic orb filled with a swirling pearl white galaxy, glossy highlights. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "orb-yellow",
+   "target": "look/gacha/orbs/yellow.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/orb-yellow.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a glass magic orb filled with a swirling golden yellow galaxy, glossy highlights. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "orb-omakase",
+   "target": "look/gacha/orbs/omakase.webp",
+   "kind": "cut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/orb-omakase.png"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a glass magic orb filled with a swirling rainbow galaxy, glossy highlights. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Only the object itself on a fully transparent background: no floor, no backdrop, no frame, no cast shadow on a background, nothing else in the picture, centred with a small margin. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos.",
+   "background": "transparent"
+  },
+  {
+   "id": "icon",
+   "target": "icon-512.png",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/icon.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is an app icon: a perfect black eclipse disc with a radiant painterly golden flame corona ring and a few golden rays, centred on deep black; bold and simple so it reads at small sizes. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "og",
+   "target": "og.jpg",
+   "kind": "plate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/refs/style-ref-1.jpg",
+    "design/style-ac/refs/style-ref-2.jpg",
+    "design/style-ac/oldart/ref/og.jpg"
+   ],
+   "prompt": "The first two reference pictures are ONLY for the painting style - never copy their scenery or any person. The THIRD reference picture is the current app picture to repaint: keep its subject, design, pose, layout, framing and colour scheme so it is clearly the same thing and fits the same place in the app, only repainted in the new style and made more beautiful. It is a wide share banner: a black eclipse disc with a radiant painterly golden flame corona, centred, on a deep starry black sky. Painterly animated feature film look: thick, clearly visible painterly brush strokes and canvas texture (not a smooth digital render, not flat vector, not 3D plastic), like the newest big-screen anime feature film: rich cinematic light, glowing particles, mystical and exciting, refined and elegant. Fill the whole frame edge to edge. No people, no figures, no characters, no animals unless named. No text, no letters, no numbers, no logos."
+  }
+ ]
+}
