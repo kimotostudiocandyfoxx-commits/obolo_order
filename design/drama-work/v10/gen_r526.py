@@ -58,7 +58,10 @@ def queue(names):
     for k in names:
         d, people, light, camera, chars, mi = SHOTS[k]
         refs = [R + k.replace('-b', '') + '.jpg' if k.endswith('-b') else R + k + '.jpg'] + ([CS('mikie'), FACE] if mi else []) + [CS(c) for c in chars] + [STYLE]
-        p = (LOCK + HOLLY + "The camera: " + camera + " " + CLS_GEO + cam(d) + people + light
+        if not d: refs[0] = R + 'hw-' + k + '.jpg'  # free layout spelled out in `people`: re-shoot from the Hollywood take, no layout lock
+        p = ((LOCK + HOLLY + "The camera: " + camera + " " + CLS_GEO + cam(d)) if d else
+             ("Re-shoot the scene of the FIRST reference image (same people, same moment) with the layout described here. " + HOLLY + "The camera: " + camera + " "))
+        p = (p + people + light
              + ((MIKIE + SAFE) if mi else NOMI + " Every skirt is knee-length and the camera never looks up a skirt. ") + ST + END)
         it = {"id": f"mikiemv/ac/raw/hw-{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024], "always": False,
               "refs": refs, "prompt": p}
