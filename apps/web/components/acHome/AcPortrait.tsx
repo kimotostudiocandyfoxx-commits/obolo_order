@@ -50,9 +50,11 @@ export function AcPortrait({
   const form = at?.form ?? 'light';
   let body: ReactNode;
   switch (form) {
-    case 'stained':
-      body = <Stained src={src} w={w} h={h} />;
+    case 'stained': {
+      const q = (at as Extract<AcForm, { form: 'stained' }> | null)?.quad;
+      body = q ? <Lancet src={src} quad={q.map((p) => onScreen(cover, stage, p)).map(([x, y]) => [x - left, y - top] as const)} /> : <Stained src={src} w={w} h={h} />;
       break;
+    }
     case 'label':
       body = <Label src={src} />;
       break;
@@ -78,7 +80,8 @@ export function AcPortrait({
       body = <Light src={src} />;
   }
   // the name just above the form (inside its top for the tall ones)
-  const nameTop = form === 'stained' || form === 'light' || form === 'constellation' ? top + h * 0.04 : Math.max(H * 0.1, top - 22);
+  const inWindow = form === 'stained' && !!(at as Extract<AcForm, { form: 'stained' }> | null)?.quad;
+  const nameTop = inWindow ? (W > H ? Math.max(4, top - 24) : top + h + 6) : form === 'stained' || form === 'light' || form === 'constellation' ? top + h * 0.04 : Math.max(H * 0.1, top - 22);
   return (
     <>
       <button type="button" aria-label={m.name} onClick={onOpen} className="absolute" style={{ left, top, width: w, height: h, zIndex: 2 }} data-testid="ac-portrait" data-form={form}>
@@ -131,6 +134,74 @@ function Stained({ src, w, h }: { src: string; w: number; h: number }) {
           <span className="absolute inset-0 block" style={{ background: 'linear-gradient(180deg,#2a3a8c,#5b3d8f)' }} />
         )}
         <span className="ac-shimmer absolute inset-0 block" style={{ background: 'linear-gradient(115deg, transparent 30%, rgba(255,255,255,.28) 45%, transparent 60%)', backgroundSize: '250% 100%', mixBlendMode: 'screen' }} />
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Moon (client 2026-12-12: the glass must look built into the wall): their figure as a lancet of stained glass set into
+ * the window painted on the hall's left wall — drawn upright in the window's own space and laid onto the painted opening
+ * in perspective (quadMatrix), a pointed head under the painted tracery, saddle bars and lead, moonlight shining through
+ * from behind, and its coloured light falling down to the right across the hall onto the floor, the way the painting's own
+ * rays fall.
+ */
+function Lancet({ src, quad }: { src: string; quad: readonly (readonly [number, number])[] }) {
+  // the window's own space: as tall and narrow as the painted opening
+  const top = Math.hypot(quad[1][0] - quad[0][0], quad[1][1] - quad[0][1]);
+  const side = (Math.hypot(quad[3][0] - quad[0][0], quad[3][1] - quad[0][1]) + Math.hypot(quad[2][0] - quad[1][0], quad[2][1] - quad[1][1])) / 2;
+  const bw = 120;
+  const bh = Math.round((bw * side) / Math.max(1, top));
+  const url = useFx(src, 'lancet', 60, bh / 2);
+  const arch = 'polygon(50% 0, 66% 1.2%, 80% 3.2%, 91% 6%, 98% 9.2%, 100% 11%, 100% 100%, 0 100%, 0 11%, 2% 9.2%, 9% 6%, 20% 3.2%, 34% 1.2%)';
+  // where the light falls: from the window's lower half down to the right, widening onto the floor
+  const [bl, br] = [quad[3], quad[2]];
+  const [ml, mr] = [quad[0].map((v, i) => (v + bl[i]) / 2), quad[1].map((v, i) => (v + br[i]) / 2)];
+  const L = side * 1.55;
+  const dir = [0.62, 1];
+  const end = (p: readonly number[], k: number) => [p[0] + dir[0] * L * k, p[1] + dir[1] * L * k];
+  const [e1, e2] = [end(ml, 1.05), end(br, 1)];
+  const spread = side * 0.5;
+  const ray = [ml, mr, br, [e2[0] + spread, e2[1]], [e1[0] - spread * 0.2, e1[1]], bl].map((p) => `${p[0]},${p[1]}`).join(' ');
+  const pool = end([(bl[0] + br[0]) / 2, (bl[1] + br[1]) / 2], 1.08);
+  return (
+    <span className="pointer-events-none absolute left-0 top-0 block" style={{ width: 0, height: 0, overflow: 'visible' }}>
+      {/* the coloured light falling across the hall, and its pool on the floor */}
+      <svg width={1} height={1} className="ac-twinkle absolute left-0 top-0 overflow-visible" style={{ mixBlendMode: 'screen', filter: 'blur(3px)' }} aria-hidden>
+        <defs>
+          <linearGradient id="ac-lancet-ray" gradientUnits="userSpaceOnUse" x1={ml[0]} y1={ml[1]} x2={pool[0]} y2={pool[1]}>
+            <stop offset="0" stopColor="rgb(205,218,255)" stopOpacity={0.36} />
+            <stop offset="0.45" stopColor="rgb(190,150,255)" stopOpacity={0.17} />
+            <stop offset="0.8" stopColor="rgb(255,214,150)" stopOpacity={0.07} />
+            <stop offset="1" stopColor="rgb(255,214,150)" stopOpacity={0} />
+          </linearGradient>
+          <radialGradient id="ac-lancet-pool">
+            <stop offset="0" stopColor="rgb(165,185,255)" stopOpacity={0.45} />
+            <stop offset="0.5" stopColor="rgb(200,140,255)" stopOpacity={0.2} />
+            <stop offset="0.8" stopColor="rgb(255,210,140)" stopOpacity={0.07} />
+            <stop offset="1" stopColor="rgb(255,210,140)" stopOpacity={0} />
+          </radialGradient>
+        </defs>
+        <polygon points={ray} fill="url(#ac-lancet-ray)" />
+        <ellipse cx={pool[0]} cy={pool[1]} rx={side * 0.75} ry={side * 0.16} fill="url(#ac-lancet-pool)" />
+      </svg>
+      {/* the glass in the window */}
+      <span className="absolute left-0 top-0 block" style={{ width: bw, height: bh, transformOrigin: '0 0', transform: quadMatrix(bw, bh, quad) }}>
+        <span className="absolute inset-[-14%] block" style={{ background: 'radial-gradient(closest-side, rgba(190,205,255,.45), transparent 80%)', mixBlendMode: 'screen', filter: 'blur(6px)' }} />
+        <span className="absolute inset-0 block overflow-hidden" style={{ clipPath: arch }}>
+          {url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={url} alt="" draggable={false} className="absolute inset-0 h-full w-full" style={{ objectFit: 'cover', opacity: 0.95, filter: 'brightness(1.15) saturate(1.15)' }} />
+          ) : (
+            <span className="absolute inset-0 block" style={{ background: 'linear-gradient(180deg,#2a3a8c,#5b3d8f)' }} />
+          )}
+          {/* saddle bars and the lead round the edge */}
+          <span className="absolute inset-0 block" style={{ background: `repeating-linear-gradient(180deg, transparent 0 ${Math.round(bh / 6) - 3}px, rgba(22,18,42,.78) ${Math.round(bh / 6) - 3}px ${Math.round(bh / 6)}px)` }} />
+          <span className="absolute inset-0 block" style={{ boxShadow: 'inset 0 0 0 3px rgba(22,18,42,.85), inset 0 0 14px rgba(10,8,30,.6)' }} />
+          {/* moonlight through the glass from behind (top left), and a slow shimmer */}
+          <span className="absolute inset-0 block" style={{ background: 'linear-gradient(160deg, rgba(235,240,255,.35), rgba(235,240,255,0) 45%)', mixBlendMode: 'screen' }} />
+          <span className="ac-shimmer absolute inset-0 block" style={{ background: 'linear-gradient(115deg, transparent 30%, rgba(255,255,255,.22) 45%, transparent 60%)', backgroundSize: '250% 100%', mixBlendMode: 'screen' }} />
+        </span>
       </span>
     </span>
   );
