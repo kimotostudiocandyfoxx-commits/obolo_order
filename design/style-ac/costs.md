@@ -642,3 +642,4 @@
 | 2026-12-12T00:37 | moonwall-kimorin | 約5.3円 |
 | 2026-12-12T00:37 | halfeggs-base | 約6.8円 |
 | 2026-12-12T00:37 | moonwall-monban | 約5.3円 |
+| 2026-12-12T00:44 | halfeggs-base | 約6.8円 |
