@@ -66,7 +66,7 @@ export function ImpactText({ text, ms, msPerChar, level, hue, style, still = fal
               fontFamily: emph ? DISPLAY : undefined,
               fontWeight: emph ? 800 : 700,
               ...(emph
-                ? { background: 'linear-gradient(180deg,#fffbe8 0%,#f7d77d 55%,#c8902e 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', filter: `drop-shadow(0 0 ${4 + flash * 22}px ${glow}) drop-shadow(0 1px 1px rgba(0,0,0,.6))` }
+                ? { backgroundImage: 'linear-gradient(180deg,#fffbe8 0%,#f7d77d 55%,#c8902e 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', filter: `drop-shadow(0 0 ${4 + flash * 22}px ${glow}) drop-shadow(0 1px 1px rgba(0,0,0,.6))` }
                 : { color: '#fbf8ff', textShadow: `0 0 ${3 + flash * 18}px ${glow}, 0 1px 2px rgba(0,0,0,0.6)` }),
             }}
           >
@@ -112,7 +112,7 @@ export function Onomatopoeia({ word, age, style, hue, side = 1, top = '30%', sti
               fontSize: 66 - i * 5,
               lineHeight: 1,
               WebkitTextStroke: '1.5px rgba(40,20,0,.55)',
-              background: `linear-gradient(180deg,#fff6d6,#f2c66a 60%,hsl(${hue} 70% 55%))`,
+              backgroundImage: `linear-gradient(180deg,#fff6d6,#f2c66a 60%,hsl(${hue} 70% 55%))`,
               WebkitBackgroundClip: 'text',
               backgroundClip: 'text',
               color: 'transparent',
@@ -222,6 +222,124 @@ export function MangaCutIn({ p, pose, name, shout, hue, still = false }: { p: nu
       </div>
       <div className="absolute bottom-[12%] right-[6%]" style={{ fontFamily: MANGA_HEAD, fontSize: 72, color: '#111', WebkitTextStroke: '3px #fff', transform: `rotate(12deg) scale(${0.6 + 0.4 * banner})`, opacity: banner }}>
         ドンッ
+      </div>
+    </div>
+  );
+}
+
+/** a long line steps down in size so it keeps to about three lines (the old chat's rule, a little bigger) */
+const fitOf = (n: number) => (n <= 6 ? 1.5 : n <= 9 ? 1.3 : n <= 13 ? 1.12 : n <= 18 ? 0.98 : n <= 26 ? 0.86 : 0.74);
+
+/**
+ * client 2026-12-13 (chat style lab v3): NO bubble — the line lands big and loud over the scene like the old chat's
+ * lyric words (ChatLyric), in the lower middle over the speaker; it may cover the characters.
+ *  - divine: luminous gold/silver mincho display type, a dark outline for readability, glow + bloom; emphasis gilded
+ *  - manga: heavy brush-like gothic, thick black outline with a white rim, impact lettering, tilted hit words
+ * L1 is already large and readable; L2 / L3 bigger, each character slams in, the line shakes when a hit word lands.
+ * A long line wraps over up to three lines (the size steps down with the length). `still` = reduced motion.
+ */
+export function BigLyric({ text, name, ms, msPerChar, level, hue, style, still = false }: { text: string; name: string; ms: number; msPerChar: number; level: 1 | 2 | 3; hue: number; style: 'divine' | 'manga'; still?: boolean }) {
+  const ch = [...text];
+  const mask = emphasisMask(text);
+  const big = level >= 2;
+  const manga = style === 'manga';
+  const lvScale = level === 3 ? (manga ? 1.18 : 1.28) : level === 2 ? 1.14 : 1;
+  const fs = `calc(clamp(30px, 8.6vw, 54px) * ${fitOf(ch.length) * lvScale})`;
+  // the line shakes for a moment as each hit (emphasis) character lands
+  let shakeK = 0;
+  if (big && !still) {
+    ch.forEach((_, i) => {
+      if (!mask[i] && level !== 3) return;
+      const a = ms - i * msPerChar;
+      if (a >= 0 && a < 220) shakeK = Math.max(shakeK, 1 - a / 220);
+    });
+  }
+  const sx = still ? 0 : Math.sin(ms * 0.09) * 7 * shakeK;
+  const sy = still ? 0 : Math.cos(ms * 0.07) * 5 * shakeK;
+  const glow = `hsl(${hue} 90% 72%)`;
+  return (
+    <div style={{ transform: `translate(${sx}px, ${sy}px)` }}>
+      <div
+        className="mb-1 text-center"
+        style={{
+          fontFamily: manga ? MANGA_HEAD : DISPLAY,
+          fontWeight: 800,
+          fontSize: 15,
+          letterSpacing: '.18em',
+          color: manga ? '#fff' : `hsl(${hue} 85% 78%)`,
+          WebkitTextStroke: manga ? '3px #0d0a12' : '2.5px rgba(10,4,20,.85)',
+          paintOrder: 'stroke fill',
+          textShadow: manga ? '3px 3px 0 #0d0a12' : `0 0 10px hsl(${hue} 90% 60% / .9)`,
+          transform: manga ? 'skewX(-10deg)' : undefined,
+        } as React.CSSProperties}
+      >
+        {name}
+      </div>
+      <div
+        className="text-center"
+        style={{
+          fontFamily: manga ? MANGA_HEAD : DISPLAY,
+          fontWeight: 800,
+          fontSize: fs,
+          lineHeight: 1.18,
+          letterSpacing: manga ? '0' : '.02em',
+          lineBreak: 'strict',
+          wordBreak: 'normal',
+          overflowWrap: 'anywhere',
+          fontFeatureSettings: '"palt" 1',
+        } as React.CSSProperties}
+      >
+        {ch.map((c, i) => {
+          const age = still ? 9999 : ms - i * msPerChar;
+          if (age < 0) return <span key={i} style={{ opacity: 0 }}>{c}</span>;
+          const emph = mask[i] || (level === 3 && !manga);
+          const dur = big ? 180 : 150;
+          const k = clamp(age / dur);
+          // L1: a quick pop (from 1.35×); L2/L3: the slam (from 2.6× with an overshoot)
+          const s = still ? 1 : big ? (k < 1 ? 2.6 - 1.6 * backOut(k) : 1) : k < 1 ? 1.35 - 0.35 * ease(k) : 1;
+          const size = emph && big ? (level === 3 ? (manga ? '1.22em' : '1.18em') : '1.32em') : undefined;
+          const tilt = manga && emph && big ? ((i % 3) - 1) * 6 : 0;
+          const flash = big && !still ? clamp(1 - age / 260) : 0;
+          const base: React.CSSProperties = {
+            display: 'inline-block',
+            transform: `scale(${s}) rotate(${tilt}deg)`,
+            opacity: still ? 1 : Math.min(1, k * 2.4),
+            fontSize: size,
+            paintOrder: 'stroke fill',
+          } as React.CSSProperties;
+          if (manga) {
+            const hit = emph && big;
+            return (
+              <span
+                key={i}
+                style={{
+                  ...base,
+                  fontFamily: MANGA_BODY,
+                  fontWeight: 900,
+                  color: hit ? `hsl(${hue} 95% 60%)` : '#ffffff',
+                  WebkitTextStroke: hit ? '0.07em #0d0a12' : '0.075em #0d0a12',
+                  // a hard ink drop shadow: impact lettering
+                  textShadow: hit ? '0.07em 0.07em 0 #0d0a12, 0 0 0.25em rgba(255,255,255,.55)' : '0.06em 0.06em 0 #0d0a12',
+                }}
+              >
+                {c}
+              </span>
+            );
+          }
+          return (
+            <span
+              key={i}
+              style={{
+                ...base,
+                color: emph ? '#ffd76a' : '#fdfaff',
+                WebkitTextStroke: '0.085em rgba(20,8,0,.95)',
+                textShadow: `0 0 ${0.18 + flash * 0.6}em ${emph ? 'rgba(255,214,110,.95)' : glow}, 0 0 ${0.45 + flash * 0.9}em ${emph ? 'rgba(255,180,60,.6)' : `hsl(${hue} 90% 65% / .55)`}, 0 0.06em 0.05em rgba(0,0,0,.8)`,
+              } as React.CSSProperties}
+            >
+              {c}
+            </span>
+          );
+        })}
       </div>
     </div>
   );

@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RpgCutIn } from '@/components/talk/RpgCutIn';
-import { CrystalBubble, FONT_HREF } from '@/components/talk/RuneText';
-import { ImpactText, MANGA_FONT_HREF, MangaBackdrop, MangaBubble, MangaCutIn, Onomatopoeia } from '@/components/talk/StyleFx';
+import { FONT_HREF } from '@/components/talk/RuneText';
+import { BigLyric, MANGA_FONT_HREF, MangaBackdrop, MangaCutIn, Onomatopoeia } from '@/components/talk/StyleFx';
 import { audioCtx, masterBus, unlockAudio } from '@/lib/onboarding/audio';
 import { CHAT_STYLE_LABEL, CHAT_STYLE_NOTE, CHAT_STYLES, memberStyleYen, readChatStyle, saveChatStyle, type ChatStyle } from '@/lib/talk/chatStyle';
 import { playImpact, playSpecial } from '@/lib/talk/impactSfx';
@@ -18,7 +18,8 @@ import { isTalkMuted } from '@/lib/talk/talkSound';
  *  - バトル漫画 (manga): the same people inked in a battle-manga touch, screentone + speed lines, manga cut-in, ドンッ
  * Motion: the speaker breathes and sways; the camera pushes in on them; an L2 line snap-zooms with a short shake and
  * the others jump in reaction; an L3 line plays the cut-in then FREEZES (a flash, held pose, vignette).
- * Text: L1 calm ink, L2 / L3 characters slam in with emphasis words huge; ゴゴゴ / ドドド by the speaker.
+ * Text (v3, client 2026-12-13): no bubble — big outlined lyric type in the lower middle over the speaker (like the old
+ * chat), L2 / L3 bigger with a slam and a shake; ゴゴゴ / ドドド by the speaker.
  *
  * /lab/chat-style?style=divine|manga — ▶ plays with sound. ?t=12.3 freezes a frame; the recording drives
  * window.__seek(t) and window.__renderAudio() (the whole demo's sound rendered offline as a WAV).
@@ -272,18 +273,10 @@ export default function ChatStyleLab() {
           </>
         )}
 
-        {/* the bubble */}
+        {/* client 2026-12-13 (lab v3): no bubble — the line lands big over the lower middle like the old chat's lyric words */}
         {t >= beat.textAt && (
-          <div className="absolute inset-x-5 top-[8%] z-20" style={{ transform: lv >= 2 && !still ? `scale(${1 + 0.08 * Math.exp(-(t - beat.textAt) * 8)})` : undefined }}>
-            {manga ? (
-              <MangaBubble name={cast.name} level={lv}>
-                <ImpactText text={line.text} ms={(t - beat.textAt) * 1000} msPerChar={beat.ms} hue={cast.hue} level={lv} style="manga" still={still} />
-              </MangaBubble>
-            ) : (
-              <CrystalBubble name={cast.name} hue={cast.hue} level={lv}>
-                <ImpactText text={line.text} ms={(t - beat.textAt) * 1000} msPerChar={beat.ms} hue={cast.hue} level={lv} style="divine" still={still} />
-              </CrystalBubble>
-            )}
+          <div className="pointer-events-none absolute inset-x-3 z-20" style={{ bottom: lv === 3 ? '17%' : '12%' }}>
+            <BigLyric text={line.text} name={cast.name} ms={(t - beat.textAt) * 1000} msPerChar={beat.ms} hue={cast.hue} level={lv} style={look} still={still} />
           </div>
         )}
 
