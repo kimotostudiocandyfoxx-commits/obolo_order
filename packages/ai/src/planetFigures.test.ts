@@ -15,7 +15,7 @@ const LAB_ID: Record<PlanetFigureStyle, string> = {
   pluto: 'pluto-book',
   neptune: 'neptune-bubble',
 };
-const fill = (p: string) => p.replace('{pattern}', FIGURE_SLOTS.pattern).replace('{accessory}', FIGURE_SLOTS.accessory).replace('{top}', FIGURE_SLOTS.top);
+const fill = (p: string) => p.replaceAll('{pattern}', FIGURE_SLOTS.pattern).replaceAll('{accessory}', FIGURE_SLOTS.accessory).replaceAll('{top}', FIGURE_SLOTS.top);
 
 describe('client 2026-11-25: the planet figures are the lab prompts (scripts/art-lab/planet_avatar_prompts.json)', () => {
   for (const [style, id] of Object.entries(LAB_ID) as [PlanetFigureStyle, string][]) {

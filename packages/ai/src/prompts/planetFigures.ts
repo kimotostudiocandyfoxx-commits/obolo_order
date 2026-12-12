@@ -146,6 +146,8 @@ function figurePrompt(style: PlanetFigureStyle, key: string, keyName: string, sl
         `The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. ` +
         `Its colours and patterns come from the character in the FIRST reference picture (${pattern}), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: ${top}; ${accessory} on the face. ` +
         'Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). ' +
+        // client 2026-12-12 (version 6): the member's colours must fill the orb — the master's pale blue made balls pale
+        `COLOUR RULE: the swirling galaxy inside the glass is painted densely and MAINLY in these colours: ${pattern} — they fill most of the orb and are instantly visible; do NOT use the pale blue / lavender of the SECOND reference picture (copy only its glass, face and painting style, never its colours). ` +
         `Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. ${keyEnd(key, keyName)}`
       );
     case 'jupiter':
