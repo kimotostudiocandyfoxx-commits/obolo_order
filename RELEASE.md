@@ -90,3 +90,4 @@
 - R86 2026-12-12T06:12Z 91bef3fc — AC homes fixes (drag, Jupiter wings, crowd motion, clean object cut-outs, own figure), review-round layout fixes, Seedream planet minis with the look's own words (profile look 42.1 mana), Saturn/Mercury touch-ups, chat-style lab
 - R87 2026-12-12T07:49Z fb49e8c9 — Chat styles in production (per-sender アニメ/神々しい/バトル漫画, bought, poses on purchase), AC restyle pass (homes, objects, story plates, cast), shows/rides/sky repainted for 7 planets, AC persona pipeline (off)
 - R88 2026-12-12T08:41Z 904ad441 — Home overlay fix (no old stage under opened views on any planet), silver-white Moon temple and Mercury stages
+- R89 2026-12-12T10:42Z 511538a1 — Mars film mode behind the tester switch (high-quality loop videos for the UFO chase, three heights), readiness test fix, persona v4 design sheets
