@@ -1,30 +1,119 @@
 {
-  "planet": "saturn",
-  "note": "依頼主 2026-12-12：惑星ごとの8択を作り直す（AC の世界・異世界ファンタジーに偏らない・1つだけ無難な「パーカー」）。土星＝音楽・レコード・リング・パステルの虹の環・宇宙のディスコ。物は手に持たない（身につける・浮かせるのはOK）。本人の左手（絵の右側）の手のひらを上に向けて空ける。上品な角度（ひざより下から見上げない・服の中を見せない）。背景は透明。顔・年齢・性別は本人のまま。",
-  "archetypes": [
-    {"id": "saturn-v2-ringdiva", "name": "環の歌姫", "direction": "神々しい", "concept": "土星の環を後光にまとう、天上の聖歌の歌い手",
-     "palette": ["pearl white", "champagne gold", "soft rainbow"], "mainColor": "#F4E9D2",
-     "outfit": "a flowing pearl-white celestial choir robe with layered sheer sleeves and fine champagne-gold embroidery of musical staves, a slim gold collar, and behind the head a softly glowing pastel-rainbow RING floating like a halo (the planet's ring as a halo), small golden stars drifting around the shoulders"},
-    {"id": "saturn-v2-beatrider", "name": "ネオン・ビートライダー", "direction": "未来", "concept": "音で走る未来のDJライダー",
-     "palette": ["chrome lavender", "electric cyan", "deep navy"], "mainColor": "#7FE7FF",
-     "outfit": "a sleek futuristic techwear suit in chrome lavender and deep navy with thin glowing cyan equalizer lines running down the arms and legs, a short cropped high-collar jacket, armoured sneakers with light-up soles, and translucent glowing headphones WORN around the neck (not held)"},
-    {"id": "saturn-v2-ringmage", "name": "星環の魔導楽士", "direction": "神秘", "concept": "星の環と楽譜を織りこんだローブの魔導楽士",
-     "palette": ["midnight indigo", "silver", "violet"], "mainColor": "#3D3A8C",
-     "outfit": "a long midnight-indigo hooded mage-musician robe (hood down) embroidered in silver with ringed planets and flowing musical staves, a wide violet sash, and three small glowing vinyl records slowly ORBITING the figure in the air (floating, not held)"},
-    {"id": "saturn-v2-velvet", "name": "ベルベットの夜会", "direction": "エレガント", "concept": "レコードの溝を模した夜会服の主役",
-     "palette": ["deep plum", "gold", "black"], "mainColor": "#6B1F4B",
-     "outfit": "an elegant deep-plum velvet evening outfit (a tailored long tailcoat with trousers, or a floor-length gown with a high neckline, fitted to the person), with a subtle gold concentric record-groove pattern spiralling across the fabric, black satin lapels, and a small gold crescent-and-ring brooch at the chest"},
-    {"id": "saturn-v2-streetlux", "name": "リング・ストリート", "direction": "ストリートリュクス", "concept": "環のロゴなしモチーフを着こなす高級ストリート",
-     "palette": ["black", "iridescent pastel", "silver"], "mainColor": "#C9B8FF",
-     "outfit": "a luxurious oversized black bomber jacket with an iridescent pastel lining and an abstract planetary-ring stitch pattern (no letters, no logos), a loose hoodie underneath, wide cargo trousers, chunky silver chains worn around the neck, a cap worn backwards, and high-top sneakers"},
-    {"id": "saturn-v2-ringknight", "name": "リズムの守護騎士", "direction": "ヒロイック", "concept": "環を肩当てにした、音楽の星を守る騎士",
-     "palette": ["gold", "ivory", "rainbow cape"], "mainColor": "#E0B04C",
-     "outfit": "elegant light ceremonial armour in gold and ivory with ring-shaped pauldrons, engraved record-groove patterns on the breastplate, and a long flowing cape whose lining is a soft pastel rainbow; no weapon, no shield"},
-    {"id": "saturn-v2-cosmoidol", "name": "コスモ・アイドル", "direction": "ポップ", "concept": "虹の環のステージ衣装の宇宙アイドル",
-     "palette": ["pastel pink", "lilac", "holographic silver"], "mainColor": "#FF9ECF",
-     "outfit": "a sparkling space-idol stage costume in pastel pink and lilac with holographic silver accents, layered ruffles, a short star-trimmed cape, boots, and a hair ornament shaped like a tiny ringed planet; a few small sparkling stars float near the shoulders"},
-    {"id": "saturn-v2-hoodie", "name": "パーカーの旅人", "direction": "無難", "concept": "いつものパーカー。選びやすいけど、ちょっと地味",
-     "palette": ["heather grey", "denim", "white"], "mainColor": "#9AA0A6", "safe": true,
-     "outfit": "a plain everyday heather-grey pullover hoodie (no print, no letters), ordinary blue jeans and simple white sneakers, a small plain backpack worn on the back; ordinary and comfortable, nothing magical"}
-  ]
+ "planet": "saturn",
+ "note": "依頼主 2026-12-12：惑星ごとの8択を作り直す（AC の世界・異世界ファンタジーに偏らない・1つだけ無難な「パーカー」）。土星＝音楽・レコード・リング・パステルの虹の環・宇宙のディスコ。物は手に持たない（身につける・浮かせるのはOK）。本人の左手（絵の右側）の手のひらを上に向けて空ける。上品な角度（ひざより下から見上げない・服の中を見せない）。背景は透明。顔・年齢・性別は本人のまま。",
+ "archetypes": [
+  {
+   "id": "saturn-v2-ringdiva",
+   "name": "環の歌姫",
+   "direction": "神々しい",
+   "concept": "土星の環を後光にまとう、天上の聖歌の歌い手",
+   "palette": [
+    "pearl white",
+    "champagne gold",
+    "soft rainbow"
+   ],
+   "mainColor": "#F4E9D2",
+   "outfit": "a flowing pearl-white celestial choir robe with layered sheer sleeves and fine champagne-gold embroidery of musical staves, a slim gold collar, and behind the head a softly glowing pastel-rainbow RING floating like a halo (the planet's ring as a halo), small golden stars drifting around the shoulders",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-ringdiva.jpg"
+  },
+  {
+   "id": "saturn-v2-beatrider",
+   "name": "ネオン・ビートライダー",
+   "direction": "未来",
+   "concept": "音で走る未来のDJライダー",
+   "palette": [
+    "chrome lavender",
+    "electric cyan",
+    "deep navy"
+   ],
+   "mainColor": "#7FE7FF",
+   "outfit": "a sleek futuristic techwear suit in chrome lavender and deep navy with thin glowing cyan equalizer lines running down the arms and legs, a short cropped high-collar jacket, armoured sneakers with light-up soles, and translucent glowing headphones WORN around the neck (not held)",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-beatrider.jpg"
+  },
+  {
+   "id": "saturn-v2-ringmage",
+   "name": "星環の魔導楽士",
+   "direction": "神秘",
+   "concept": "星の環と楽譜を織りこんだローブの魔導楽士",
+   "palette": [
+    "midnight indigo",
+    "silver",
+    "violet"
+   ],
+   "mainColor": "#3D3A8C",
+   "outfit": "a long midnight-indigo hooded mage-musician robe (hood down) embroidered in silver with ringed planets and flowing musical staves, a wide violet sash, and three small glowing vinyl records slowly ORBITING the figure in the air (floating, not held)",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-ringmage.jpg"
+  },
+  {
+   "id": "saturn-v2-velvet",
+   "name": "ベルベットの夜会",
+   "direction": "エレガント",
+   "concept": "レコードの溝を模した夜会服の主役",
+   "palette": [
+    "deep plum",
+    "gold",
+    "black"
+   ],
+   "mainColor": "#6B1F4B",
+   "outfit": "an elegant deep-plum velvet evening outfit (a tailored long tailcoat with trousers, or a floor-length gown with a high neckline, fitted to the person), with a subtle gold concentric record-groove pattern spiralling across the fabric, black satin lapels, and a small gold crescent-and-ring brooch at the chest",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-velvet.jpg"
+  },
+  {
+   "id": "saturn-v2-streetlux",
+   "name": "リング・ストリート",
+   "direction": "ストリートリュクス",
+   "concept": "環のロゴなしモチーフを着こなす高級ストリート",
+   "palette": [
+    "black",
+    "iridescent pastel",
+    "silver"
+   ],
+   "mainColor": "#C9B8FF",
+   "outfit": "a luxurious oversized black bomber jacket with an iridescent pastel lining and an abstract planetary-ring stitch pattern (no letters, no logos), a loose hoodie underneath, wide cargo trousers, chunky silver chains worn around the neck, a cap worn backwards, and high-top sneakers",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-streetlux.jpg"
+  },
+  {
+   "id": "saturn-v2-ringknight",
+   "name": "リズムの守護騎士",
+   "direction": "ヒロイック",
+   "concept": "環を肩当てにした、音楽の星を守る騎士",
+   "palette": [
+    "gold",
+    "ivory",
+    "rainbow cape"
+   ],
+   "mainColor": "#E0B04C",
+   "outfit": "elegant light ceremonial armour in gold and ivory with ring-shaped pauldrons, engraved record-groove patterns on the breastplate, and a long flowing cape whose lining is a soft pastel rainbow; no weapon, no shield",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-ringknight.jpg"
+  },
+  {
+   "id": "saturn-v2-cosmoidol",
+   "name": "コスモ・アイドル",
+   "direction": "ポップ",
+   "concept": "虹の環のステージ衣装の宇宙アイドル",
+   "palette": [
+    "pastel pink",
+    "lilac",
+    "holographic silver"
+   ],
+   "mainColor": "#FF9ECF",
+   "outfit": "a sparkling space-idol stage costume in pastel pink and lilac with holographic silver accents, layered ruffles, a short star-trimmed cape, boots, and a hair ornament shaped like a tiny ringed planet; a few small sparkling stars float near the shoulders",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-cosmoidol.jpg"
+  },
+  {
+   "id": "saturn-v2-hoodie",
+   "name": "パーカーの旅人",
+   "direction": "無難",
+   "concept": "いつものパーカー。選びやすいけど、ちょっと地味",
+   "palette": [
+    "heather grey",
+    "denim",
+    "white"
+   ],
+   "mainColor": "#9AA0A6",
+   "safe": true,
+   "outfit": "a plain everyday heather-grey pullover hoodie (no print, no letters), ordinary blue jeans and simple white sneakers, a small plain backpack worn on the back; ordinary and comfortable, nothing magical",
+   "backdrop": "design/style-ac/personas-v2/out/saturn/bg-hoodie.jpg"
+  }
+ ]
 }
