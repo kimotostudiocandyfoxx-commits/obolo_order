@@ -60,6 +60,11 @@
    "id": "mars-b1",
    "first": "apps/web/public/ac/stage/mars.webp",
    "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no dolly, no cut — the frame stays exactly the same. Only very slow, calm, gentle ambient motion so the clip loops seamlessly; large objects stay where they are and only breathe very slightly. Motion: the red nebula sky and the stars drift very slowly, the ringed red planet stays still, the neon lights of the far city glow and flicker softly, the magenta neon rings on the floor pulse gently and their reflections shimmer on the wet floor, faint mist drifts low. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves, no people, no characters."
+  },
+  {
+   "id": "mercury-b1",
+   "first": "apps/web/public/ac/stage/mercury.webp",
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no dolly, no cut — the frame stays exactly the same. Only very slow, calm, gentle ambient motion so the clip loops seamlessly; large objects stay where they are and only breathe very slightly. Motion: the aurora ripples and drifts slowly across the night sky, the stars twinkle, the moonlight and the town lights glitter on the gentle waves, the sea rolls very softly toward the viewer; the full moon and the castle towns stay still. Keep the painting exactly as it is — same composition, colours, light and painterly anime film brushwork; nothing new appears, nothing leaves, no people, no characters."
   }
  ],
  "note": "依頼主 2026-12-12：ホームの動きはシネマグラフ（止まった絵の、動くべき所だけ動画）。まずは1つの星に1本だけ。この回：月・土星・海王星・木星・金星（5本・約880円）。水星・火星は合計が約1,500円をこえるので、OK をもらってから。 2026-12-12：水星・火星も OK（各1本）。"
