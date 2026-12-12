@@ -34,7 +34,7 @@ describe('acPlan — the Moon hall (no things)', () => {
 });
 
 /** the slot rule itself (a planet's stage shown full-size, as the Moon is) */
-const FULL = (p: AcPlace) => ({ ...AC_STAGES[p]!, figures: 'fullsize' as const });
+const FULL = (p: AcPlace) => ({ ...AC_STAGES[p]!, figures: 'fullsize' as const, portraitOff: false });
 
 describe('acPlan — a planet (the slot swap)', () => {
   it('portrait phone: the seat takes a floor tier, the vehicle a flying slot — 2 on the floor, 2 flying, the special one', () => {
@@ -139,9 +139,19 @@ describe('acPlan — a crowd planet (client 2026-12-11: kororins, ships, riders,
       for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) expect(Math.abs(s[i].cx - s[j].cx) < 0.05 && Math.abs(s[i].top - s[j].top) < 0.05).toBe(false);
     }
   });
-  it('few members: no portrait until there are 4', () => {
-    expect(acPlan(AC_STAGES.jupiter!, ...PHONE, 3).slots.map((s) => s.role)).not.toContain('portrait');
-    expect(acPlan(AC_STAGES.jupiter!, ...PHONE, 5).slots.map((s) => s.role)).toContain('portrait');
+  it('few members: no portrait until there are 4 (a planet whose form is on)', () => {
+    const on = { ...AC_STAGES.jupiter!, portraitOff: false };
+    expect(acPlan(on, ...PHONE, 3).slots.map((s) => s.role)).not.toContain('portrait');
+    expect(acPlan(on, ...PHONE, 5).slots.map((s) => s.role)).toContain('portrait');
+  });
+  it('client 2026-12-12: no portrait form on any planet but the Moon (phone and sideways)', () => {
+    for (const p of PLANETS)
+      for (const box of [PHONE, IPAD_WIDE]) {
+        const plan = acPlan(AC_STAGES[p]!, box[0], box[1], 20);
+        expect(plan.slots.map((s) => s.role)).not.toContain('portrait');
+        expect(plan.portraitAt).toBeNull();
+      }
+    expect(acPlan(moon, ...PHONE, 20).slots.map((s) => s.role)).toContain('portrait');
   });
 });
 

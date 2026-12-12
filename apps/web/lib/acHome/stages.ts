@@ -47,6 +47,9 @@ export type AcStage = {
   focusWide: Pt;
   live: boolean;
   portrait: AcForm;
+  /** client 2026-12-12: the special member's portrait form is not shown here (a full-size picture among the minis reads
+   * unnaturally) — the form stays in the table so it can come back; only the Moon shows its stained glass now */
+  portraitOff?: boolean;
   /** the planet's magic over each open palm (a placeholder glyph and glow until the items are designed — step 4) */
   item: { glyph: AcGlyph; glow: string };
   /** near, mid, far */
@@ -108,7 +111,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   saturn: {
     src: '/ac/stage/saturn.webp', ...P, figures: 'kororin', focus: [1, 0.4], focusWide: [0.8, 0.15], live: true,
-    portrait: { form: 'label', c: [0.84, 0.173], r: 0.062 },
+    portraitOff: true, portrait: { form: 'label', c: [0.84, 0.173], r: 0.062 },
     item: { glyph: 'ring', glow: '#ffc9ea' }, rim: '#ffd7eb',
     floor: T({ cx: 0.756, feet: 1.089, h: 0.568 }, { cx: 0.36, feet: 0.69, h: 0.195 }, { cx: 0.62, feet: 0.575, h: 0.101 }),
     fly: [{ cx: 0.244, cy: 0.215, h: 0.142 }, { cx: 0.5, cy: 0.29, h: 0.11 }, { cx: 0.86, cy: 0.37, h: 0.085 }],
@@ -117,7 +120,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   jupiter: {
     src: '/ac/stage/jupiter.webp', ...P, figures: 'mini', floaters: true, focus: [0.5, 0.4], focusWide: [0.5, 0.12], live: true,
-    portrait: { form: 'constellation', box: { x: 0.44, y: 0.112, w: 0.18, h: 0.178 } },
+    portraitOff: true, portrait: { form: 'constellation', box: { x: 0.44, y: 0.112, w: 0.18, h: 0.178 } },
     item: { glyph: 'leaf', glow: '#ffd889' }, rim: '#ffd696',
     floor: T({ cx: 0.769, feet: 1.101, h: 0.58 }, { cx: 0.33, feet: 0.86, h: 0.195 }, { cx: 0.62, feet: 0.74, h: 0.095 }),
     fly: [{ cx: 0.821, cy: 0.42, h: 0.124 }, { cx: 0.3, cy: 0.4, h: 0.11 }, { cx: 0.2, cy: 0.6, h: 0.08 }],
@@ -127,7 +130,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   // (design/style-ac/stages2/mercury-pier-a.jpg) — the members' own glowing ships (their DJ boats) spread over the sea
   mercury: {
     src: '/ac/stage/mercury.webp', ...P, figures: 'dedicated', figAspect: 1, focus: [0.5, 0.4], focusWide: [0.5, 0.6], live: true,
-    portrait: { form: 'reflect', c: [0.5, 0.53], r: 0.1 },
+    portraitOff: true, portrait: { form: 'reflect', c: [0.5, 0.53], r: 0.1 },
     item: { glyph: 'note', glow: '#aef0ff' }, rim: '#9ff3e6',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.7, feet: 0.78, h: 0.189 }, { cx: 0.42, feet: 0.66, h: 0.089 }),
     fly: [{ cx: 0.3, cy: 0.215, h: 0.136 }, { cx: 0.74, cy: 0.3, h: 0.11 }, { cx: 0.52, cy: 0.37, h: 0.075 }],
@@ -140,7 +143,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   mars: {
     src: '/ac/stage/mars.webp', ...P, figures: 'dedicated', floaters: true, figAspect: 2 / 3, focus: [0.7, 0.4], focusWide: [0.6, 0.19], live: true,
-    portrait: { form: 'screen', quad: [[0.422, 0.221], [0.83, 0.15], [0.843, 0.439], [0.428, 0.414]] },
+    portraitOff: true, portrait: { form: 'screen', quad: [[0.422, 0.221], [0.83, 0.15], [0.843, 0.439], [0.428, 0.414]] },
     item: { glyph: 'star', glow: '#ff9ed2' }, rim: '#ff9bb8',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.8, h: 0.189 }, { cx: 0.45, feet: 0.69, h: 0.095 }),
     fly: [{ cx: 0.16, cy: 0.33, h: 0.12 }, { cx: 0.8, cy: 0.56, h: 0.083 }, { cx: 0.15, cy: 0.52, h: 0.08 }],
@@ -148,7 +151,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   venus: {
     src: '/ac/stage/venus.webp', ...P, figures: 'mini', floaters: true, focus: [0.6, 0.4], focusWide: [0.5, 0.13], live: true,
-    portrait: { form: 'light', box: { x: 0.31, y: 0.118, w: 0.2, h: 0.33 } },
+    portraitOff: true, portrait: { form: 'light', box: { x: 0.31, y: 0.118, w: 0.2, h: 0.33 } },
     item: { glyph: 'spark', glow: '#ffd39a' }, rim: '#ffdca0',
     floor: T({ cx: 0.244, feet: 1.101, h: 0.568 }, { cx: 0.76, feet: 0.83, h: 0.178 }, { cx: 0.56, feet: 0.79, h: 0.08 }),
     fly: [{ cx: 0.72, cy: 0.21, h: 0.112 }, { cx: 0.82, cy: 0.55, h: 0.1 }, { cx: 0.6, cy: 0.4, h: 0.08 }],
@@ -156,7 +159,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   uranus: {
     src: '/ac/stage/uranus.webp', ...P, figures: 'mini', floaters: true, focus: [0.1, 0.4], focusWide: [0.2, 0.18], live: true,
-    portrait: { form: 'emblem', c: [0.286, 0.201], r: 0.085 },
+    portraitOff: true, portrait: { form: 'emblem', c: [0.286, 0.201], r: 0.085 },
     item: { glyph: 'ring', glow: '#ffd6e8' }, rim: '#ffecd2',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.79, h: 0.189 }, { cx: 0.5, feet: 0.69, h: 0.083 }),
     fly: [{ cx: 0.8, cy: 0.39, h: 0.118 }, { cx: 0.6, cy: 0.3, h: 0.077 }, { cx: 0.14, cy: 0.45, h: 0.08 }],
@@ -164,7 +167,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   pluto: {
     src: '/ac/stage/pluto.webp', ...P, figures: 'mini', floaters: true, focus: [0.3, 0.4], focusWide: [0.3, 0.2], live: true,
-    portrait: { form: 'page', box: { x: 0.399, y: 0.16, w: 0.226, h: 0.154 } },
+    portraitOff: true, portrait: { form: 'page', box: { x: 0.399, y: 0.16, w: 0.226, h: 0.154 } },
     item: { glyph: 'star', glow: '#c9d8ff' }, rim: '#d2e1ff',
     floor: T({ cx: 0.769, feet: 1.095, h: 0.568 }, { cx: 0.3, feet: 0.8, h: 0.189 }, { cx: 0.6, feet: 0.71, h: 0.089 }),
     fly: [{ cx: 0.18, cy: 0.4, h: 0.12 }, { cx: 0.85, cy: 0.39, h: 0.089 }, { cx: 0.5, cy: 0.43, h: 0.075 }],
@@ -172,7 +175,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   },
   neptune: {
     src: '/ac/stage/neptune.webp', ...P, figures: 'mini', floaters: true, focus: [0.8, 0.4], focusWide: [0.7, 0.07], live: true,
-    portrait: { form: 'bubble', c: [0.654, 0.221], r: 0.2 },
+    portraitOff: true, portrait: { form: 'bubble', c: [0.654, 0.221], r: 0.2 },
     item: { glyph: 'drop', glow: '#8fe6ff' }, rim: '#96e6ff',
     floor: T({ cx: 0.244, feet: 1.095, h: 0.568 }, { cx: 0.77, feet: 0.82, h: 0.178 }, { cx: 0.36, feet: 0.75, h: 0.089 }),
     fly: [{ cx: 0.17, cy: 0.37, h: 0.118 }, { cx: 0.82, cy: 0.46, h: 0.11 }, { cx: 0.55, cy: 0.5, h: 0.075 }],

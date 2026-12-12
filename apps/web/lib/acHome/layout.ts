@@ -106,14 +106,16 @@ export function acPlan(stage: AcStage, W: number, H: number, n: number, opts: { 
   const cover = coverOf(stage, W, H);
   const things: AcThing[] = [];
   // the portrait form where it is painted; off the screen: a light figure in the sky (WIDE_FORM_BOX)
-  let portraitAt: AcForm | null = stage.portrait;
+  // client 2026-12-12: a planet whose portrait form is off keeps no room for it (the members and things take it)
+  const formOn = !stage.portraitOff;
+  let portraitAt: AcForm | null = formOn ? stage.portrait : null;
   const fb = formBox(stage.portrait, stage.iw / stage.ih);
   const [fx0, fy0] = onScreen(cover, stage, [fb.x, fb.y]);
   const [fx1, fy1] = onScreen(cover, stage, [fb.x + fb.w, fb.y + fb.h]);
   if (!(fx0 >= -W * 0.02 && fx1 <= W * 1.02 && fy0 >= H * 0.06 && fy1 <= H * 0.92)) portraitAt = null;
   const form = portraitAt ? { l: fx0 / W, r: fx1 / W, t: fy0 / H, b: fy1 / H } : { l: WIDE_FORM_BOX.x, r: WIDE_FORM_BOX.x + WIDE_FORM_BOX.w, t: WIDE_FORM_BOX.y, b: WIDE_FORM_BOX.y + WIDE_FORM_BOX.h };
   /** sideways only: a spot whose middle would sit in the portrait form */
-  const inForm = (cx: number, cy: number) => cx > form.l - 0.04 && cx < form.r + 0.04 && cy > form.t - 0.04 && cy < form.b + 0.04;
+  const inForm = (cx: number, cy: number) => formOn && cx > form.l - 0.04 && cx < form.r + 0.04 && cy > form.t - 0.04 && cy < form.b + 0.04;
   // a thing's spot clear of the portrait form with all of it (its middle and its four sides), not only its middle
   const clearOf = (x: { cx: number; cy: number; h?: number }) => {
     const hh = (x.h ?? 0) / 2;
@@ -168,7 +170,7 @@ export function acPlan(stage: AcStage, W: number, H: number, n: number, opts: { 
     if (seen) things.push({ kind: 'mine', cx: mx / W, cy: my / H, h: 0.09, z: 2, aura: true });
     else things.push({ kind: 'mine', ...WIDE_MINE, z: 12 });
   }
-  const canPortrait = opts.portrait ?? true;
+  const canPortrait = formOn && (opts.portrait ?? true);
   if (stage.figures && stage.figures !== 'fullsize') return crowdPlan(stage, W, H, n, wide, things, canPortrait, inForm, portraitAt);
   const cap = wide ? AC_MAX_WIDE : AC_MAX_SHOWN;
   const shown = Math.max(0, Math.min(n, floor.length + fly.length + (canPortrait ? 1 : 0), cap));
