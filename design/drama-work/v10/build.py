@@ -158,9 +158,9 @@ def base(img, part):
 # ---------- OP shot list (edit time, 16:9 stills h/op-*)
 OPLEN = 45.976
 # times follow the approved OP edit (mk11 build_anime_op_OK), cut changes sit on the lyric lines; HERO slots = Mikie hero shots (M-R513)
-HERO = {10.75: 'op-hero-5-neon', 16.63: 'op-hero-2-gatling', 35.90: 'op-hero-6-gym', 38.28: 'op-hero-4-drill'}
+HERO = {7.50: 'op-hero-snow', 10.40: 'op-neon-a-dynamic', 16.63: 'op-op6-g09-side', 35.90: 'op-hero-6-gym', 38.28: 'op-hero-4-drill'}
 OPSHOTS = [(0.0, 'op9-g01-car-aerial'), (2.40, 'op9-g01-car'), (4.43, 'op7-f1-face-crop'), (5.10, 'op7-f2-face-crop'), (5.77, 'op7-f3-face-crop'), (6.37, 'op9-g07-bust-qa'),
-           (7.90, 'op9-g09-gateout'), (10.75, HERO[10.75]), (12.20, 'op9-g07-face-qb'), (14.16, 'op6-g05-sit'), (16.63, HERO[16.63]),
+           (7.50, HERO[7.50]), (10.40, HERO[10.40]), (12.20, 'op9-g07-face-qb'), (14.16, 'op6-g05-sit'), (16.63, HERO[16.63]),
            (18.93, 'op6-g11-necklace-crop'), (21.36, 'op7-k-car'), (23.00, 'op7-k-phone'), (24.00, 'op6-k5-change'), (25.30, 'op8-k6-run'),
            (26.63, 'op6-c4-bust'), (28.10, 'op9-c4-wide'), (29.50, 'op9-c-gym'), (31.30, 'op9-c-field'), (33.10, 'op3-c4b-feet'),
            (34.73, 'op9-c5-park-kids'), (35.90, HERO[35.90]), (36.90, 'op9-c6-gym-wide-b'), (38.28, HERO[38.28]), (40.10, 'op9-c10-pose-b'), (43.20, 'op7-c8-solo')]
