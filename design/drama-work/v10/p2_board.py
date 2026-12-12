@@ -28,7 +28,8 @@ b('12-04-close-st', ('M','MISAKO⭐︎FANFARE・HARD・TRANCE。98歳'))
 b(('ov','12-05b-judgea-v2',31204,c('98歳！？','放送事故？','名前強すぎww')), d=2.2, note='ざわっ')
 b('12-05c-cards-v2', ('C','そ、それでは披露曲をどうぞ'))
 # 13 (music starts)
-b('13-01r-still-st', d=2.4, note='曲が流れる。MISAKO、立ったまま動かない', music='start')
+b('13-01r-still-st', d=5.0, note='曲が流れる。MISAKO、ポケットに手を入れたまま何もしない（約5秒）', music='start')
+b('13-01c-host-ahem', ('C','あの〜、曲、始まってますよ'))
 b('13-02-angry-v2', ('A','なにをしている！　早く歌え！'), haze=(.48, .20, 1))
 b('13-03-nolyrics-st', ('M','この曲に、歌詞はないわ'))
 b('13-02b-angry-side', ('A','なんだと？'))
@@ -111,6 +112,8 @@ b('end', d=3.5, bgm=('gate', 'stop'))
 
 # M-R520: redesigned audition cuts (new studio). Board name -> p2-x-<cut> image.
 X = {
+"13-01c-host-ahem": "13-01c-host",
+"16-03c-judgec-v3": "16-03c-judgec",
 "10-03-dance-st": "10-03-dance",
 "10-05-judgeb-v2": "10-05-judgeb",
 "10-06-rina-st": "10-06-rina",

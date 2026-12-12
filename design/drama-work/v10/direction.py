@@ -80,6 +80,7 @@ DEFAULT = {'S': '[natural]', 'SN': '[calm, reflective narration]', 'Y': '[natura
            'AI': '[flat, robotic, overly polite]', 'MS': '[low, quiet, calm]', 'R': '[natural]', 'Rn': '[inner voice, quiet, tense]',
            'A': '[stern]', 'B': '[smooth]', 'C': '[polite]', 'M': '[low, slow, commanding]', 'N5': '[bright, polished]', 'K': '[deep, slow, mysterious]'}
 TAG = {
+ 'あの〜、曲、始まってますよ': '[awkward, hesitant, politely pointing it out, small nervous laugh]',
  # --- part 1 ---
  'やべぇ！': '[panicked, just woke up, shouting]',
  '俺の名前はソウタ。遅刻は、今月4回目': '[calm narration, wry, a little self-mocking]',
