@@ -1,0 +1,7 @@
+{
+  "note": "Mars UFO 3D test (client 2026-12-12, about ¥200): the painted UFOs of the chase made into 3D by Hunyuan 3D 3.1 Rapid. pbr false = the painted colours baked into the texture (closest to the painted touch). At most 3 runs in all.",
+  "items": [
+    { "id": "traffic-ufo", "src": "disc-a.jpg", "pbr": false },
+    { "id": "own-ufo", "src": "ufo-back.jpg", "pbr": false }
+  ]
+}
