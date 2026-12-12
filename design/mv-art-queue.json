@@ -77116,30 +77116,7 @@
     }
   ],
   "redo": [
-    "mikiemv/ac/raw/p2-r11-lips-ecu",
-    "mikiemv/ac/raw/p2-r12-topdown",
-    "mikiemv/ac/raw/p2-r13-silhouette",
-    "mikiemv/ac/raw/p2-r14-pearls",
-    "mikiemv/ac/raw/p2-r15-judgeb-gape",
-    "mikiemv/ac/raw/p2-10-06-rina-st",
-    "mikiemv/ac/raw/p2-17-02-announce-v2",
-    "mikiemv/ac/raw/p2-18-plate-street",
-    "mikiemv/ac/raw/p2-10-01-wide",
-    "mikiemv/ac/raw/p2-17-04-two-st",
-    "mikiemv/ac/raw/p2-10-03-dance-st",
-    "mikiemv/ac/raw/p2-14-04-profile-pk",
-    "mikiemv/ac/raw/p2-r02-walk-profile",
-    "mikiemv/ac/raw/p2-r04-high",
-    "mikiemv/ac/raw/p2-17-01-empty",
-    "mikiemv/ac/raw/c6-r06-yui-cup",
-    "mikiemv/ac/raw/p1-00-crossing",
-    "mikiemv/ac/raw/p1-00-river",
-    "mikiemv/ac/raw/p1-00-train",
-    "mikiemv/ac/raw/p1-05-01-wide",
-    "mikiemv/ac/raw/p1-05-09-curry",
-    "mikiemv/ac/raw/p1-05-13c-glasses-off",
-    "mikiemv/ac/raw/op-op7-f3-face-crop",
-    "mikiemv/ac/raw/op-op7-k-car"
+    "mikiemv/ac/raw/p2-10-01-wide"
   ],
   "only": [
     "mikiemv/ac/raw/p2-r11-lips-ecu",
