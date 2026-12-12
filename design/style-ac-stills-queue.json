@@ -4,470 +4,11 @@
   "png": false,
   "always": "",
   "quality": "medium",
-  "maxYen": 330,
+  "maxYen": 300,
   "expectYen": 9,
   "ledger": "design/style-ac/costs.md",
   "redo": [],
   "items": [
-    {
-      "id": "d2-gate-near-ots",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/d2-gate-near-ots.jpg",
-        "design/style-ac/bg/earthgate-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: over KIMORIN's shoulder, the colossal golden gate of the Earth temple ahead, glowing. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "rv-kimorin",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/rv-kimorin.jpg",
-        "design/style-ac/bg/earthgate-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN turns back toward us in front of the gate, curious and a little smug. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "pp-hand",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/pp-hand.jpg",
-        "design/style-ac/bg/earthgate-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: close-up: KIMORIN's white gloved paw holding out a small silver gadget toward us, offering it. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "pp-head",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/pp-head.jpg",
-        "design/style-ac/bg/earthgate-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: close-up from below: the small silver gadget with a glowing ring screen worn on KIMORIN's head, goggles below it. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "pp-show-coat",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/pp-show-coat.jpg",
-        "design/style-ac/bg/earthgate-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: chest-up: KIMORIN in the white coat holding the glowing gadget in both paws, showing it to us. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "d2-invite-hand",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/d2-invite-hand.jpg",
-        "design/style-ac/bg/earthgate-base.jpg",
-        "design/style-ac/charref/monban/front.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is MONBAN: a tall faceless gatekeeper in a long black hooded robe with gold sigil embroidery, a single gold glint in the dark hood (the MONBAN design reference); reference 4 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: at the gate, MONBAN bends and hands a glowing invitation to KIMORIN; warm light from the open gate. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "d2-gate-kimorin-face",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/d2-gate-kimorin-face.jpg",
-        "design/style-ac/bg/earthgate-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: close-up, KIMORIN facing us at the gate, goggles down over his eyes, serious. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "d2-gate-kimorin-face-goggles-up",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/d2-gate-kimorin-face-goggles-up.jpg",
-        "design/style-ac/bg/earthgate-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: close-up, KIMORIN facing us at the gate, goggles pushed up on his forehead, eyes visible. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "tk-kimorin-shock",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/tk-kimorin-shock.jpg",
-        "design/style-ac/bg/greathall-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN in the great hall, jumping back in shock, one paw up, eyes wide. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "d2-hall-noorb-kb",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/d2-hall-noorb-kb.jpg",
-        "design/style-ac/bg/greathall-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: from behind KIMORIN's shoulder, the great hall's golden rings of light ahead, the orb not there yet. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "tk-kimorin",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/tk-kimorin.jpg",
-        "design/style-ac/bg/greathall-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN standing in the great hall under the golden rings, talking. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "d2-hall-sky-monban",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/d2-hall-sky-monban.jpg",
-        "design/style-ac/bg/greathall-base.jpg",
-        "design/style-ac/charref/monban/front.jpg",
-        "design/style-ac/charref/obolon/front.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is MONBAN: a tall faceless gatekeeper in a long black hooded robe with gold sigil embroidery, a single gold glint in the dark hood (the MONBAN design reference); reference 4 is OBOLON: a floating black orb with two calm crescent-moon eyes and a blazing GOLD corona around it (the OBOLON design reference; never a white ring); reference 5 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: wide low shot: MONBAN on the left, the black orb OBOLON floating in the middle under a beam of light, KIMORIN small on the right, the Earth hanging above in the starry sky. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "tk-kimorin-sky2",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/tk-kimorin-sky2.jpg",
-        "design/style-ac/bg/greathall-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN in the hall under the starry sky with the Earth above, thinking, paw at his chin. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "tk-kimorin-cough",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/tk-kimorin-cough.jpg",
-        "design/style-ac/bg/greathall-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN coughs into his paw, embarrassed, under the starry sky with the Earth above. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "tk-kimorin-sly",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/tk-kimorin-sly.jpg",
-        "design/style-ac/bg/greathall-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN with a sly knowing look, paw at his chin, under the starry sky with the Earth above. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "tk-kimorin-surprised2",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/tk-kimorin-surprised2.jpg",
-        "design/style-ac/bg/greathall-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN surprised, paws up, under the starry sky with the Earth above. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "tk-kimorin-wary",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/tk-kimorin-wary.jpg",
-        "design/style-ac/bg/greathall-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN wary, glancing aside, under the starry sky with the Earth above. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "d2-hall-run-goggles-up",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/d2-hall-run-goggles-up.jpg",
-        "design/style-ac/bg/greathall-base.jpg",
-        "design/style-ac/charref/monban/front.jpg",
-        "design/style-ac/charref/obolon/front.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is MONBAN: a tall faceless gatekeeper in a long black hooded robe with gold sigil embroidery, a single gold glint in the dark hood (the MONBAN design reference); reference 4 is OBOLON: a floating black orb with two calm crescent-moon eyes and a blazing GOLD corona around it (the OBOLON design reference; never a white ring); reference 5 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: in the great hall under the golden rings, MONBAN at the back left, OBOLON floating, KIMORIN in front, goggles up, running in. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "gh-hall-low-b",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/gh-hall-low-b.jpg",
-        "design/style-ac/bg/launchhall-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: very low angle: the colossal rocket standing in the launch hall, glowing rings around it, a glowing stair up to its door; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "gh-ots-base-kb",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/gh-ots-base-kb.jpg",
-        "design/style-ac/bg/launchhall-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: over KIMORIN's shoulder (his back and ears in the lower left), the colossal rocket ahead in the launch hall. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "gh-reverse",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/gh-reverse.jpg",
-        "design/style-ac/bg/launchhall-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: reverse shot: from the rocket's foot looking back at the launch hall's dark gothic spires and the starry sky; no characters. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "gh-gem-monban",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/gh-gem-monban.jpg",
-        "design/style-ac/bg/launchhall-base.jpg",
-        "design/style-ac/charref/monban/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is MONBAN: a tall faceless gatekeeper in a long black hooded robe with gold sigil embroidery, a single gold glint in the dark hood (the MONBAN design reference). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: close-up: MONBAN's black-gloved hand holding out a glowing golden gem, the launch hall behind. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "gh-gem-kimorin-c",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/gh-gem-kimorin-c.jpg",
-        "design/style-ac/bg/launchhall-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN, goggles on his head, holding the glowing golden gem in both paws, amazed, its light on his face. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
-    {
-      "id": "bw-kimorin",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1024,
-      "h": 1536,
-      "size": [
-        1024,
-        1536
-      ],
-      "always": false,
-      "refs": [
-        "apps/web/public/onboarding/s/bw-kimorin.jpg",
-        "design/style-ac/bg/moonbowl-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
-      ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN as on his first day: a small fox-like spirit with a white mask-like face with blue markings, big white ears with blue insides, a fluffy white-and-black tail of many plumes — wearing the WHITE LAB COAT and the brass goggles (and the small gadget) exactly as in the first picture; paint his face, fur and proportions like the KIMORIN design reference, but keep the white coat and goggles of the first picture (not the red robe). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: KIMORIN beside the great water bowl in the Moon temple, talking, the bowl glowing in front. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
-    },
     {
       "id": "d2-kimorin-after-nowing",
       "model": "openai:gpt-image@2.5-sunburst",
@@ -861,7 +402,7 @@
       "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 2 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference. The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: dramatic close-up: KIMORIN with a sharp detective look, paw at his chin, one eye glinting, radiating gold light rays behind (cut-in background). Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
     },
     {
-      "id": "sun-gold6-tree-two-1",
+      "id": "rv-kimorin-o",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1024,
       "h": 1536,
@@ -871,17 +412,12 @@
       ],
       "always": false,
       "refs": [
-        "apps/web/public/onboarding/s/sun-gold6-tree-two-1.jpg",
-        "design/style-ac/bg/suntree-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/charref/obolon/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
+        "design/style-ac/stills/rv-kimorin.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference; reference 4 is OBOLON: a floating black orb with two calm crescent-moon eyes and a blazing GOLD corona around it (the OBOLON design reference; never a white ring). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the giant tree of light on the Sun: tiny KIMORIN and OBOLON seen small from behind at the bottom, looking up at it. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
     },
     {
-      "id": "sun-gold6-tree-two-2",
+      "id": "d2-gate-kimorin-face-o",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1024,
       "h": 1536,
@@ -891,17 +427,12 @@
       ],
       "always": false,
       "refs": [
-        "apps/web/public/onboarding/s/sun-gold6-tree-two-2.jpg",
-        "design/style-ac/bg/suntree-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/charref/obolon/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
+        "design/style-ac/stills/d2-gate-kimorin-face.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference; reference 4 is OBOLON: a floating black orb with two calm crescent-moon eyes and a blazing GOLD corona around it (the OBOLON design reference; never a white ring). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the same giant tree of light, KIMORIN and OBOLON tiny at the bottom, a little closer. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
     },
     {
-      "id": "sun-gold6-eclipse-two-2",
+      "id": "d2-gate-kimorin-face-goggles-up-o",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1024,
       "h": 1536,
@@ -911,17 +442,12 @@
       ],
       "always": false,
       "refs": [
-        "apps/web/public/onboarding/s/sun-gold6-eclipse-two-2.jpg",
-        "design/style-ac/bg/suntree-base.jpg",
-        "design/style-ac/charref/kimorin/front.jpg",
-        "design/style-ac/charref/obolon/front.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
+        "design/style-ac/stills/d2-gate-kimorin-face-goggles-up.jpg"
       ],
-      "prompt": "Repaint the FIRST reference picture as the SAME story moment in a new painting style. Keep from it exactly: the composition, the camera position and angle, the framing and crop, which characters are in it and where, their poses, gestures, expressions and props, and the direction of the main light. The SECOND reference picture is the new painted look of this place: paint the background as that place (its architecture, palette and light), seen from the first picture's camera. Character designs to keep (identity, colours, outfit, proportions — only painted in the new style): reference 3 is KIMORIN: a small fox-like spirit with a white mask-like face with blue markings and blue swirl cheeks, big white ears with blue insides, round black sunglasses, a deep red hooded robe with white embroidery and blue jewels, a fluffy white-and-black plumed tail — exactly the KIMORIN design reference; reference 4 is OBOLON: a floating black orb with two calm crescent-moon eyes and a blazing GOLD corona around it (the OBOLON design reference; never a white ring). The LAST two reference pictures are ONLY for the painting style — never copy their scenery or any person. Style: a painterly animated feature film (thick, clearly visible brush strokes and canvas texture, rich cinematic light, glowing particles, deep atmosphere), like the newest big-screen anime feature film: breathtaking, exciting and mystical. The moment: the giant tree of light with a black eclipse orb (OBOLON) rising in front of it, tiny KIMORIN below. Keep everything important inside the middle 84% of the width (the sides are trimmed to 9:16). No other characters, no people, no humans. No text, no letters, no numbers, no logos, no captions."
+      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
     },
     {
-      "id": "moonwall-kimorin",
+      "id": "tk-kimorin-shock-o",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1024,
       "h": 1536,
@@ -931,14 +457,12 @@
       ],
       "always": false,
       "refs": [
-        "design/style-ac/bg/moonwall-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
+        "design/style-ac/stills/tk-kimorin-shock.jpg"
       ],
-      "prompt": "Paint the SAME place as the first reference picture (the rune wall of the Moon's crystal temple) but from a completely different camera: we stand right in front of the glowing rune wall with our back to it and look the OTHER way, low and upward, across the crystal hall toward the far arched entrance and the starry night beyond; the rune wall is NOT in view (only its faint glow on the floor from behind). Painterly animated feature film look (thick, clearly visible brush strokes and canvas texture), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles. Low camera looking UP (見上げる). Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters. Keep the lower third fairly calm. No text. COLOUR: the Moon temple palette — cool violet, silver and moon-white light, deep blue-violet night; NO warm gold."
+      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
     },
     {
-      "id": "moonwall-monban",
+      "id": "tk-kimorin-o",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1024,
       "h": 1536,
@@ -948,14 +472,12 @@
       ],
       "always": false,
       "refs": [
-        "design/style-ac/bg/moonwall-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
+        "design/style-ac/stills/tk-kimorin.jpg"
       ],
-      "prompt": "Paint the SAME place as the first reference picture (the rune wall of the Moon's crystal temple) but from a very different camera: a steep low angle from the side, close to the wall, looking UP along the towering rune wall as it rises into the dark vaulted ceiling, the runes glowing silver-violet, crystal columns framing it; the wall's glowing window is high in the frame. Painterly animated feature film look (thick, clearly visible brush strokes and canvas texture), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles. Low camera looking UP (見上げる). Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters. Keep the lower third fairly calm. No text. COLOUR: the Moon temple palette — cool violet, silver and moon-white light, deep blue-violet night; NO warm gold."
+      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
     },
     {
-      "id": "sunsphere-base",
+      "id": "tk-kimorin-sky2-o",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1024,
       "h": 1536,
@@ -965,11 +487,99 @@
       ],
       "always": false,
       "refs": [
-        "design/style-ac/bg/sunsphere-base.jpg",
-        "design/style-ac/refs/style-ref-1.jpg",
-        "design/style-ac/refs/style-ref-2.jpg"
+        "design/style-ac/stills/tk-kimorin-sky2.jpg"
       ],
-      "prompt": "Paint the place of the first reference picture again, cleaner: on the Sun, a vast plain of golden light under a blazing sky, and above it the huge perfect black sphere (an eclipse-like orb) with a fiery gold corona; a smooth mirror-like golden ground reflecting it. Remove every odd structure, pillar or broken shape: only the sphere, the sky, the light and the ground. Painterly animated feature film look (thick, clearly visible brush strokes and canvas texture), like the newest big-screen anime feature film: breathtaking, exciting and mystical, cinematic light, glowing particles. Low camera looking UP (見上げる). Portrait 2:3. Everything empty: no people, no figures, no creatures, no characters. Keep the lower third fairly calm. No text."
+      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+    },
+    {
+      "id": "tk-kimorin-cough-o",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/stills/tk-kimorin-cough.jpg"
+      ],
+      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+    },
+    {
+      "id": "tk-kimorin-sly-o",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/stills/tk-kimorin-sly.jpg"
+      ],
+      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+    },
+    {
+      "id": "tk-kimorin-surprised2-o",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/stills/tk-kimorin-surprised2.jpg"
+      ],
+      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+    },
+    {
+      "id": "tk-kimorin-wary-o",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/stills/tk-kimorin-wary.jpg"
+      ],
+      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+    },
+    {
+      "id": "d2-hall-run-goggles-up-o",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/stills/d2-hall-run-goggles-up.jpg"
+      ],
+      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
+    },
+    {
+      "id": "bw-kimorin-o",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/stills/bw-kimorin.jpg"
+      ],
+      "prompt": "Edit the first picture: keep everything exactly the same — the same characters, poses, framing, size, colours, brushwork, background and light — and change ONLY KIMORIN's mouth: it is now open as if speaking, a small natural open mouth in the same place. Nothing else changes. No text."
     }
   ]
 }
