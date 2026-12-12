@@ -92,6 +92,12 @@ def phone_shot(kind):
         for nm, c in [('mii_22', 'so good'), ('kpop_ok', '대박'), ('yuzu', 'うまっ')]:
             d.text((x0 + 10, yy), nm, font=FK(max(9, int(w * .045))), fill=(140, 200, 255)); d.text((x0 + 10 + w * .3, yy - 2), c, font=FK(max(10, int(w * .06))), fill='white'); yy += w * .09
     return im
+def phone_ac(kind):
+    # M-R513: the UI sits inside an AC-touch still whose phone screen was painted blank white
+    import phone_scene as P
+    base = Image.open(DA + ('p1-04-ai-phone.jpg' if kind == 'ai' else 'p1-08-phone-ac.jpg')); x0, y0, x1, y1, _ = P.screen_box(base); w, h = x1 - x0, y1 - y0
+    ui = P.ui_ai_wide(w, h, F) if kind == 'ai' else P.ui_notify(w, h, F, PROG) if kind == 'notify' else P.ui_live(w, h, F, FK, Image.open(find('10-02-sing-st', 'p2')))
+    return P.composite(base, ui)[0]
 def live_ui(viewers, comments):
     im = Image.new('RGBA', (WW, HH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rectangle([0, 0, WW, 86], fill=(0, 0, 0, 150))
@@ -145,8 +151,8 @@ def base(img, part):
     if img in ('graph', 'rank', 'vote'): return results(img), None
     if img == 'phone': return wide(trending()), None
     if isinstance(img, tuple): return wide(Image.open(find(img[1], part))), live_ui(img[2], img[3])
-    if img.startswith('UI:'): return wide(phone_ui(img[3:])), None
-    if img.startswith('PH:'): return wide(phone_shot(img[3:])), None
+    if img.startswith('UI:'): return wide(phone_ac(img[3:])), None
+    if img.startswith('PH:'): return wide(phone_ac(img[3:])), None
     if img.startswith('PAN:'): img = img[4:]
     return wide(Image.open(find(img, part))), None
 # ---------- OP shot list (edit time, 16:9 stills h/op-*)
@@ -161,15 +167,35 @@ OPSHOTS = [(0.0, 'op9-g01-car-aerial'), (2.40, 'op9-g01-car'), (4.43, 'op7-f1-fa
 def opimg(nm):
     try: return find('op-' + nm, 'op')
     except FileNotFoundError: return find(nm, 'op')
+# ---------- pacing (M-R514): the silence before each line depends on what came before it
+HOLD = 0.18  # picture holds this long after the last line of a beat
+def pace(prev, cur, same_beat):
+    sp, tx = cur; body = tx.lstrip('…')
+    if prev is None: return 0.35
+    psp, ptx = prev; short = len(body.rstrip('…？！。')) <= 4
+    if tx.startswith('……'): g = 0.75 if psp != sp else 0.6       # a held breath before the line
+    elif short and psp != sp: g = 0.12                              # quick reaction: "え？" "な……"
+    elif ptx.endswith('！') and psp != sp: g = 0.15                 # heated back-and-forth
+    elif ptx.endswith('？') and psp != sp: g = 0.3                  # answer to a question
+    elif psp == sp: g = 0.45 if same_beat else 0.4                  # same speaker goes on
+    else: g = 0.35
+    if psp != sp and len(ptx) > 28 and ptx.endswith(('。', 'わ', 'よ', 'の', '？')) and not tx.startswith('……'): g += 0.3  # let a long speech land
+    if ptx.endswith('……'): g += 0.2
+    if sp in ('M', 'Mi') and psp != sp and not short: g = max(g, 0.5)    # MISAKO and MIKIE never rush an answer
+    return g
 # ---------- timeline
 def timeline(part):
-    B = __import__(f'{part}_board').B; idx = json.load(open(VO + '/index.json')); segs = []; t = 0.0
+    B = __import__(f'{part}_board').B; idx = json.load(open(VO + '/index.json')); segs = []; t = 0.0; prev = None
     for bi, bt in enumerate(B):
         if bt['img'] == 'op':
             segs.append(dict(bi=bi, bt=bt, t=t, dur=OPLEN, lines=[])); t += OPLEN; continue
         lines = []; d = 0.0
-        for sp, tx in bt['lines']:
-            v = idx[key(sp, tx)]; lines.append((sp, tx, t + d + LEAD, v['dur'])); d += LEAD + v['dur'] + TAIL
+        for j, (sp, tx) in enumerate(bt['lines']):
+            v = idx[key(sp, tx)]; g = bt.get('pre', pace(prev, (sp, tx), j > 0)) if j == 0 else pace(prev, (sp, tx), True)
+            g = max(0.0, g - (HOLD if j == 0 and prev else 0.0))
+            lines.append((sp, tx, t + d + g, v['dur'])); d += g + v['dur']; prev = (sp, tx)
+        if lines: d += HOLD
+        else: prev = prev if (bt['d'] or 1.5) < 2.5 else None
         if not lines: d = bt['d'] or 1.5
         segs.append(dict(bi=bi, bt=bt, t=t, dur=d, lines=lines)); t += d
     return segs, t
@@ -205,7 +231,8 @@ def beat_clips(s, part, f0, f1, first):
     def src(nm):
         if isinstance(nm, tuple): nm = nm[1]
         if isinstance(nm, str) and nm.startswith('PAN:'): nm = nm[4:]
-        try: f = find(nm, part); return [f, os.path.getmtime(f)]
+        if isinstance(nm, str) and nm[:3] in ('UI:', 'PH:'): nm = 'p1-04-ai-phone' if nm == 'UI:ai' else 'p1-08-phone-ac'
+        try: f = find(nm, part); return [f, os.path.getmtime(f), 'ph2']
         except Exception: return None
     srcs = [src(n) for n in [bt['img']] + list(bt.get('seq') or [])] + ([vid, os.path.getmtime(vid), round(vstart, 3)] if vid else [])
     spec = json.dumps([bt['img'], bt.get('seq'), bt.get('shake'), bt.get('zoomin'), f1 - f0, first, part, [(st, nm, os.path.getmtime(opimg(nm))) for st, nm in OPSHOTS] if bt['img'] == 'op' else 0, 3, srcs], ensure_ascii=False)
@@ -226,8 +253,8 @@ def beat_clips(s, part, f0, f1, first):
     for i, img in enumerate(imgs):
         a, b = round(n * i / len(imgs)), round(n * (i + 1) / len(imgs)); im, ov = base(img, part); p = f'{CACHE}/{h}_{i}.mp4'; zi = None
         if bt.get('zoomin'):
-            (x0, y0, x1, y1), _ = screen_rect(Image.open(D + 'p1-08-phone.jpg').convert('RGB').resize((SQ, SQ)))
-            zi = (((x0 + x1) / 2 + (WW - SQ) / 2) * 1.5, (y0 + y1) / 2 * 1.5, SQ / (x1 - x0))
+            import phone_scene as P; x0, y0, x1, y1, _ = P.screen_box(Image.open(DA + 'p1-08-phone-ac.jpg'))
+            zi = ((x0 + x1) / 2 * 1.5, (y0 + y1) / 2 * 1.5, min(3.0, HH * 0.8 / (y1 - y0)))
         still_clip(im, ov, b - a, p, shake=bt.get('shake', False), zoomin=zi, fadein=first and i == 0, fadeout=bt['img'] == 'end',
                    zoom=0.0 if img in ('graph', 'rank', 'vote', 'end', 'black') else 0.07)
         parts.append(p)
