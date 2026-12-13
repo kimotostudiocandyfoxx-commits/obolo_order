@@ -10,7 +10,7 @@
  * A density cap keeps the canvas cheap; reduced motion turns every continuous emitter off and makes bursts a still fade.
  */
 import type { BrushKind } from './atlas';
-import type { BrushPalette } from './palette';
+import { MOOD_INKS, type BrushPalette } from './palette';
 
 export type BrushComp = 'source-over' | 'lighter';
 
@@ -61,6 +61,10 @@ export interface StreaksOpts {
 }
 
 export const BRUSH_MAX = 140;
+
+/** the mood presets (client 2026-12-13), named so any screen can ask for one: field.preset('magic.cast', x, y) */
+export const BRUSH_PRESETS = ['mystic.aura', 'mystic.veil', 'magic.cast', 'magic.trail', 'divine.descend', 'divine.halo'] as const;
+export type BrushPreset = (typeof BRUSH_PRESETS)[number];
 
 /** a small seeded random (mulberry32): the same seed gives the same scatter */
 export function seeded(seed: number) {
@@ -243,6 +247,122 @@ export class BrushField {
       const a = this.r(0, Math.PI * 2);
       const v = this.r(60, 180);
       this.add({ ...this.base(m, this.palette.accent), x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, keep: 0.1, size: this.r(5, 12), alpha: 0.9, fadeIn: 0.03, fadeOut: 0.4, life: this.r(0.5, 0.9) }, true);
+    }
+  }
+
+  /** a mood preset at (x, y); size is the effect's rough radius in CSS px */
+  preset(name: BrushPreset, x: number, y: number, size = 120) {
+    if (name === 'mystic.aura') return this.mysticAura(x, y, size);
+    if (name === 'mystic.veil') return this.mysticVeil();
+    if (name === 'magic.cast') return this.magicCast(x, y, size);
+    if (name === 'magic.trail') return this.magicTrail(x, y, size);
+    if (name === 'divine.descend') return this.divineDescend(x, y, size);
+    if (name === 'divine.halo') return this.divineHalo(x, y, size);
+  }
+
+  /** 神秘的: violet ink smoke rising round a point, faint runes appearing and fading on a ring, a teal glimmer */
+  mysticAura(x: number, y: number, r = 120) {
+    const ink = MOOD_INKS.mystic;
+    const still = this.reduced;
+    for (let i = 0; i < 5; i++) {
+      const f = this.pick('smoke', 'bloom');
+      if (!f) break;
+      const a = this.r(0, Math.PI * 2);
+      this.add({ ...this.base(f, i % 2 ? ink.main : ink.glint), x: x + Math.cos(a) * r * 0.5, y: y + Math.sin(a) * r * 0.3, vy: still ? 0 : this.r(-34, -18), vx: still ? 0 : this.r(-8, 8), rot: this.r(-0.3, 0.3), size: r * this.r(0.8, 1.3), grow: still ? 0 : 0.25, alpha: 0.5, fadeIn: 0.6, fadeOut: 1, life: still ? 1.6 : this.r(2.2, 3) }, true);
+    }
+    for (let i = 0; i < 7; i++) {
+      const f = this.pick('rune');
+      if (!f) break;
+      const a = (i / 7) * Math.PI * 2 + this.r(-0.2, 0.2);
+      this.add({ ...this.base(f, ink.glint), x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.6, vy: still ? 0 : -10, size: this.r(14, 24), alpha: 0.85, fadeIn: this.r(0.2, 0.7), fadeOut: 0.6, life: this.r(1.4, 2.2), comp: 'lighter', twinkle: still ? 0 : 1.2 }, true);
+    }
+    for (let i = 0; i < 8; i++) {
+      const f = this.pick('glitter', 'star');
+      if (!f) break;
+      const a = this.r(0, Math.PI * 2);
+      this.add({ ...this.base(f, i % 2 ? ink.second : ink.glint), x: x + Math.cos(a) * r * this.r(0.2, 1.1), y: y + Math.sin(a) * r * this.r(0.2, 0.8), vy: still ? 0 : -12, size: this.r(6, 14), alpha: 0.9, fadeIn: this.r(0.1, 0.8), fadeOut: 0.5, life: this.r(1, 2), comp: 'lighter', twinkle: still ? 0 : this.r(2, 4) }, true);
+    }
+  }
+
+  /** 神秘的: a few long smoke wisps drifting across the whole screen (a calm backdrop for a mystic moment) */
+  mysticVeil() {
+    const ink = MOOD_INKS.mystic;
+    for (let i = 0; i < 6; i++) {
+      const f = this.pick('smoke');
+      if (!f) break;
+      this.add({ ...this.base(f, i % 3 ? ink.main : ink.second), x: this.r(-0.1, 1.1) * this.w, y: this.r(0.2, 1) * this.h, vx: this.reduced ? 0 : this.r(8, 22), vy: this.reduced ? 0 : this.r(-16, -6), rot: this.r(-0.4, 0.4), size: this.w * this.r(0.45, 0.8), grow: this.reduced ? 0 : 0.08, alpha: 0.32, fadeIn: 1.2, fadeOut: 1.6, life: this.r(4, 6) });
+    }
+  }
+
+  /** 魔法的: a brush-drawn glyph circle turning in, spiral trails thrown out, a sparkling burst at the centre */
+  magicCast(x: number, y: number, r = 120) {
+    const ink = MOOD_INKS.magic;
+    const still = this.reduced;
+    const g = this.pick('glyph');
+    if (g) this.add({ ...this.base(g, ink.second), x, y, rot: this.r(0, 1), vr: still ? 0 : 0.9, size: r * (still ? 2 : 1.4), grow: still ? 0 : 0.35, alpha: 0.95, fadeIn: 0.25, fadeOut: 0.7, life: 1.6, comp: 'lighter' }, true);
+    for (let i = 0; i < 4; i++) {
+      const f = this.pick('spiral');
+      if (!f) break;
+      const a = (i / 4) * Math.PI * 2 + this.r(-0.3, 0.3);
+      const v = still ? 0 : this.r(70, 130);
+      this.add({ ...this.base(f, i % 2 ? ink.main : ink.glint), x: x + Math.cos(a) * r * 0.3, y: y + Math.sin(a) * r * 0.3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, keep: 0.3, rot: a, vr: still ? 0 : 2.2, size: r * this.r(0.5, 0.8), alpha: 0.85, fadeIn: 0.1, fadeOut: 0.6, life: 1.1, comp: 'lighter' }, true);
+    }
+    const b = this.pick('burst', 'star');
+    if (b) this.add({ ...this.base(b, ink.glint), x, y, size: r * 0.5, grow: still ? 0 : 1.4, alpha: 1, fadeIn: 0.04, fadeOut: 0.45, life: 0.6, comp: 'lighter' }, true);
+    this.glitterIn(x, y, 10, ink.glint, r);
+  }
+
+  /** 魔法的: a spiralling trail at a moving point (call it every frame, like trail) */
+  magicTrail(x: number, y: number, size = 60) {
+    if (this.reduced) return;
+    const ink = MOOD_INKS.magic;
+    const last = this.lastTrail;
+    this.lastTrail = { x, y };
+    if (last && Math.hypot(x - last.x, y - last.y) < 22) {
+      this.lastTrail = last;
+      return;
+    }
+    const f = this.pick('spiral', 'trail');
+    if (f) this.add({ ...this.base(f, this.rnd() < 0.5 ? ink.main : ink.second), x, y, rot: this.r(0, Math.PI * 2), vr: this.r(-2, 2), size: size * this.r(0.7, 1.1), alpha: 0.8, fadeIn: 0.05, fadeOut: 0.5, life: 0.7, comp: 'lighter' });
+    const g = this.pick('glitter');
+    if (g) this.add({ ...this.base(g, ink.glint), x: x + this.r(-10, 10), y: y + this.r(-10, 10), vy: this.r(10, 40), size: this.r(5, 10), alpha: 1, fadeOut: 0.4, life: 0.7, comp: 'lighter', twinkle: 6 });
+  }
+
+  /** 神々しい: gold rays fanning down from above onto the point, a halo sweep round it, feathers of light drifting down */
+  divineDescend(x: number, y: number, r = 120) {
+    const ink = MOOD_INKS.divine;
+    const still = this.reduced;
+    for (let i = 0; i < 6; i++) {
+      const f = this.pick('ray');
+      if (!f) break;
+      // each ray points down at the point from above, a little fanned; drawn from its far (top) end
+      const a = Math.PI / 2 + (i - 2.5) * 0.12 + this.r(-0.04, 0.04);
+      this.add({ ...this.base(f, i % 2 ? ink.main : ink.second), x, y: y - r * 0.2, rot: a, size: Math.max(this.h * 0.6, r * 3), stretch: still ? 1 : 0.2, vStretch: still ? 0 : 1.6, alpha: 0.55, fadeIn: 0.3, fadeOut: 0.9, life: 1.8, comp: 'lighter', anchor: 1 }, true);
+    }
+    this.divineHalo(x, y, r);
+    for (let i = 0; i < 7; i++) {
+      const f = this.pick('feather');
+      if (!f) break;
+      this.add({ ...this.base(f, ink.glint), x: x + this.r(-1.4, 1.4) * r, y: y - this.r(0.6, 1.8) * r, vx: still ? 0 : this.r(-12, 12), vy: still ? 0 : this.r(20, 45), rot: this.r(-0.8, 0.8), vr: still ? 0 : this.r(-0.8, 0.8), size: this.r(18, 34), alpha: 0.9, fadeIn: 0.3, fadeOut: 0.8, life: this.r(1.8, 2.6), comp: 'lighter' }, true);
+    }
+    this.glitterIn(x, y, 12, ink.glint, r);
+  }
+
+  /** 神々しい: one glowing halo sweep round a point */
+  divineHalo(x: number, y: number, r = 120) {
+    const ink = MOOD_INKS.divine;
+    const f = this.pick('halo', 'rim');
+    if (f) this.add({ ...this.base(f, ink.second), x, y, rot: this.r(-0.3, 0.3), vr: this.reduced ? 0 : 0.6, size: r * 1.8, grow: this.reduced ? 0 : 0.25, alpha: 0.9, fadeIn: 0.2, fadeOut: 0.7, life: 1.4, comp: 'lighter' }, true);
+  }
+
+  /** glints scattered in a ring round a point, in one colour */
+  private glitterIn(x: number, y: number, n: number, colour: string, r: number) {
+    for (let i = 0; i < n; i++) {
+      const f = this.pick('glitter', 'star');
+      if (!f) break;
+      const a = this.r(0, Math.PI * 2);
+      const d = this.r(0.3, 1.2) * r;
+      this.add({ ...this.base(f, colour), x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vy: this.reduced ? 0 : this.r(-30, -5), size: this.r(6, 16), alpha: 1, fadeIn: this.r(0.05, 0.4), fadeOut: 0.5, life: this.r(0.8, 1.6), comp: 'lighter', twinkle: this.reduced ? 0 : this.r(3, 7) }, true);
     }
   }
 

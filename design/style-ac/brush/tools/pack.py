@@ -22,12 +22,15 @@ SRC = os.path.join(ROOT, 'design/style-ac/brush/out/brush')
 PUB = os.path.join(ROOT, 'apps/web/public/brush')
 SHEET = 2048
 KIND = {'bold-long': 'bold', 'bold-mid': 'mid', 'thin': 'thin', 'dry': 'dry', 'glitter': 'glitter', 'motes': 'mote', 'bloom': 'bloom',
-        'sweep': 'sweep', 'stars': 'star', 'rim': 'rim', 'knife': 'knife', 'trail': 'trail'}
+        'sweep': 'sweep', 'stars': 'star', 'rim': 'rim', 'knife': 'knife', 'trail': 'trail',
+        # the three moods (client 2026-12-13): 神秘的 / 魔法的 / 神々しい
+        'smoke': 'smoke', 'rune': 'rune', 'spiral': 'spiral', 'glyph': 'glyph', 'burst': 'burst', 'ray': 'ray', 'halo': 'halo', 'feather': 'feather'}
 # the longest side a sprite keeps (CSS draws them smaller; 2× for sharp phones)
 MAXSIDE = {'sweep': 1024, 'bold': 640, 'trail': 640, 'bloom': 512, 'knife': 512, 'dry': 512, 'mid': 512, 'thin': 512, 'rim': 512,
-           'glitter': 128, 'mote': 128, 'star': 160}
+           'glitter': 128, 'mote': 128, 'star': 160,
+           'smoke': 512, 'rune': 192, 'spiral': 512, 'glyph': 640, 'burst': 384, 'ray': 768, 'halo': 512, 'feather': 256}
 # how far apart broken bits of one stroke may be and still count as one (px at the painted size)
-JOIN = {'glitter': 3, 'mote': 4, 'star': 6, 'sweep': 40, 'dry': 26, 'trail': 26}
+JOIN = {'glitter': 3, 'mote': 4, 'star': 6, 'sweep': 40, 'dry': 26, 'trail': 26, 'smoke': 24, 'rune': 10, 'glyph': 30, 'burst': 18, 'feather': 10, 'spiral': 22}
 
 
 def whiten(rgba):
@@ -60,7 +63,7 @@ def cut(name):
             continue
         ys, xs = sl
         part = (lab[sl] == i) & mask[sl]
-        if part.sum() < (60 if kind in ('glitter', 'mote', 'star') else 900):
+        if part.sum() < (60 if kind in ('glitter', 'mote', 'star', 'rune', 'feather') else 900):
             continue
         y0, y1 = max(0, ys.start - 6), min(H, ys.stop + 6)
         x0, x1 = max(0, xs.start - 6), min(W, xs.stop + 6)

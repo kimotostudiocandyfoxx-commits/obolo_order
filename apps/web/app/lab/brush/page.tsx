@@ -22,6 +22,7 @@ export default function Page() {
   const [streaks, setStreaks] = useState(false);
   const [motes, setMotes] = useState(false);
   const [mover, setMover] = useState(false);
+  const [spiral, setSpiral] = useState(false);
   const [grade, setGrade] = useState(true);
   const [rim, setRim] = useState(true);
   const [sweep, setSweep] = useState(0);
@@ -49,13 +50,14 @@ export default function Page() {
         const x = r.width * (0.5 + 0.36 * Math.sin(t * 1.1));
         const y = r.height * (0.48 + 0.12 * Math.sin(t * 2.2));
         ufo.current.style.transform = `translate(${x - 36}px, ${y - 36}px) rotate(${Math.cos(t * 1.1) * 12}deg)`;
-        brush.trail(x, y);
+        if (spiral) brush.preset('magic.trail', x, y, 70);
+        else brush.trail(x, y);
       }
       raf = requestAnimationFrame(go);
     };
     raf = requestAnimationFrame(go);
     return () => cancelAnimationFrame(raf);
-  }, [mover, brush]);
+  }, [mover, spiral, brush]);
 
   const at = (fx: number, fy: number) => {
     const r = box.current?.getBoundingClientRect();
@@ -64,6 +66,10 @@ export default function Page() {
   const doBloom = () => {
     const [x, y] = at(0.5, 0.5);
     brush.bloom(x, y, 240);
+  };
+  const mood = (name: Parameters<typeof brush.preset>[0], fx = 0.5, fy = 0.45, size = 130) => {
+    const [x, y] = at(fx, fy);
+    brush.preset(name, x, y, size);
   };
   const doGlitter = () => {
     const [x, y] = at(0.82, 0.86);
@@ -86,7 +92,13 @@ export default function Page() {
       [2600, '月の神殿：絵の具の粒＋ふちの光', () => setMotes(true)],
       [3200, '月の神殿：インクのにじみ', () => doBloom()],
       [2000, '月の神殿：きらめき', () => doGlitter()],
-      [2400, '', () => setMotes(false)],
+      [2400, '神秘的：オーラ（インクの煙・ルーン・きらめき）', () => (setMotes(false), mood('mystic.aura'))],
+      [2600, '神秘的：ベール（画面に流れる煙）', () => mood('mystic.veil')],
+      [3400, '魔法的：詠唱（筆で描く魔法陣・渦・はじける光）', () => mood('magic.cast')],
+      [2600, '魔法的：渦の跡', () => (setSpiral(true), setMover(true))],
+      [3600, '神々しい：降臨（金の光の筋・光の輪・光の羽）', () => (setMover(false), setSpiral(false), mood('divine.descend', 0.5, 0.55, 140))],
+      [3400, '神々しい：光の輪', () => mood('divine.halo', 0.5, 0.5, 120)],
+      [2600, '', () => undefined],
     ];
     const timers: ReturnType<typeof setTimeout>[] = [];
     let t = 0;
@@ -148,6 +160,12 @@ export default function Page() {
         <button style={btn} onClick={() => setSweep((n) => n + 1)}>筆でぬりかえ</button>
         <button style={on(grade)} onClick={() => setGrade((v) => !v)}>色調</button>
         <button style={on(rim)} onClick={() => setRim((v) => !v)}>ふちの光</button>
+        <button style={btn} onClick={() => mood('mystic.aura')}>神秘：オーラ</button>
+        <button style={btn} onClick={() => mood('mystic.veil')}>神秘：ベール</button>
+        <button style={btn} onClick={() => mood('magic.cast')}>魔法：詠唱</button>
+        <button style={on(spiral && mover)} onClick={() => (setSpiral(true), setMover((v) => !v))}>魔法：渦の跡</button>
+        <button style={btn} onClick={() => mood('divine.descend', 0.5, 0.55, 140)}>神々しい：降臨</button>
+        <button style={btn} onClick={() => mood('divine.halo')}>神々しい：光の輪</button>
       </div>
     </div>
   );

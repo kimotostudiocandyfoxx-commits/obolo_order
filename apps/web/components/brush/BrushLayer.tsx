@@ -6,12 +6,13 @@
  * its handle or useBrush():
  *   const brush = useBrush();  <BrushLayer ref={brush.ref} planet="mars" />
  *   brush.bloom(x, y); brush.glitter(x, y); brush.trail(x, y) every frame; brush.motes({ dir, rate }); brush.streaks(...)
+ *   brush.preset('magic.cast', x, y) — the three moods: mystic.aura / mystic.veil, magic.cast / magic.trail, divine.descend / divine.halo
  * The loop sleeps when nothing is on it. The pixel ratio is capped at 2. prefers-reduced-motion: no motes, streaks or trails,
  * and bursts are a still fade.
  */
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { loadBrushAtlas, type BrushAtlas } from '@/lib/brush/atlas';
-import { BrushField, particleAlpha, type MotesOpts, type StreaksOpts } from '@/lib/brush/field';
+import { BrushField, particleAlpha, type BrushPreset, type MotesOpts, type StreaksOpts } from '@/lib/brush/field';
 import { brushPalette, type BrushPlanet } from '@/lib/brush/palette';
 
 export interface BrushHandle {
@@ -21,6 +22,8 @@ export interface BrushHandle {
   bloom: (x: number, y: number, size?: number, colour?: string) => void;
   motes: (o: MotesOpts | null) => void;
   streaks: (o: StreaksOpts | null) => void;
+  /** a mood preset: 'mystic.aura' | 'mystic.veil' | 'magic.cast' | 'magic.trail' | 'divine.descend' | 'divine.halo' */
+  preset: (name: BrushPreset, x: number, y: number, size?: number) => void;
 }
 
 export const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -122,6 +125,7 @@ export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: 
       bloom: (x, y, size, colour) => (field.bloom(x, y, size, colour), wake()),
       motes: (o) => (field.motes(o), wake()),
       streaks: (o) => (field.streaks(o), wake()),
+      preset: (name, x, y, size) => (field.preset(name, x, y, size), wake()),
     }),
     [field, wake],
   );
@@ -141,6 +145,7 @@ export function useBrush() {
       bloom: (x: number, y: number, size?: number, colour?: string) => ref.current?.bloom(x, y, size, colour),
       motes: (o: MotesOpts | null) => ref.current?.motes(o),
       streaks: (o: StreaksOpts | null) => ref.current?.streaks(o),
+      preset: (name: BrushPreset, x: number, y: number, size?: number) => ref.current?.preset(name, x, y, size),
     }),
     [],
   );

@@ -29,3 +29,18 @@ export const BRUSH_PALETTES: Record<BrushPlanet, BrushPalette> = {
 };
 
 export const brushPalette = (planet: BrushPlanet | undefined): BrushPalette => BRUSH_PALETTES[planet ?? 'mars'] ?? BRUSH_PALETTES.mars;
+
+/**
+ * client 2026-12-13 — the three moods used across ALL the UI (magic-making, buttons, transitions, chat, homes), the same on
+ * every planet so the mood reads as this world's own:
+ *  - mystic 神秘的: violet ink smoke, faint runes, a violet and teal glimmer
+ *  - magic 魔法的: spiralling trails, brush-drawn glyph circles, sparkling bursts
+ *  - divine 神々しい: gold light rays, halo sweeps, feather-like light, white-gold glitter
+ */
+export type BrushMood = 'mystic' | 'magic' | 'divine';
+
+export const MOOD_INKS: Record<BrushMood, { main: string; second: string; glint: string }> = {
+  mystic: { main: '#8f7fe0', second: '#62d9cc', glint: '#d9ccff' },
+  magic: { main: '#c79bff', second: '#ffcf73', glint: '#fff2c9' },
+  divine: { main: '#ffd98a', second: '#fff0c4', glint: '#fffaf0' },
+};

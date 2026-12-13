@@ -4,7 +4,28 @@
  * A sprite is tinted ONCE per colour into its own small canvas (source-in) and cached: drawing it every frame is then a
  * plain drawImage — no filter, cheap on iPhone Safari.
  */
-export type BrushKind = 'bold' | 'mid' | 'thin' | 'dry' | 'glitter' | 'mote' | 'bloom' | 'sweep' | 'star' | 'rim' | 'knife' | 'trail';
+export type BrushKind =
+  | 'bold'
+  | 'mid'
+  | 'thin'
+  | 'dry'
+  | 'glitter'
+  | 'mote'
+  | 'bloom'
+  | 'sweep'
+  | 'star'
+  | 'rim'
+  | 'knife'
+  | 'trail'
+  // the three moods (client 2026-12-13): 神秘的 smoke and runes, 魔法的 spirals, glyph circles and bursts, 神々しい rays, halos and feathers
+  | 'smoke'
+  | 'rune'
+  | 'spiral'
+  | 'glyph'
+  | 'burst'
+  | 'ray'
+  | 'halo'
+  | 'feather';
 
 export interface BrushFrame {
   /** which atlas sheet */
@@ -33,7 +54,7 @@ export interface BrushAtlas {
 
 export const BRUSH_BASE = '/brush';
 
-const KINDS: BrushKind[] = ['bold', 'mid', 'thin', 'dry', 'glitter', 'mote', 'bloom', 'sweep', 'star', 'rim', 'knife', 'trail'];
+const KINDS: BrushKind[] = ['bold', 'mid', 'thin', 'dry', 'glitter', 'mote', 'bloom', 'sweep', 'star', 'rim', 'knife', 'trail', 'smoke', 'rune', 'spiral', 'glyph', 'burst', 'ray', 'halo', 'feather'];
 
 /** the frame names grouped by kind, each list sorted so a seed picks the same sprite every time */
 export function groupByKind(frames: Record<string, BrushFrame>): Record<BrushKind, string[]> {

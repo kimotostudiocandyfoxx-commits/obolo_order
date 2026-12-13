@@ -93,3 +93,29 @@ describe('brush field (client 2026-12-13)', () => {
     expect(Object.keys(BRUSH_PALETTES)).toHaveLength(9);
   });
 });
+
+describe('brush mood presets (client 2026-12-13)', () => {
+  const MOOD = { ...FRAMES, smoke: ['sm0'], rune: ['r0'], spiral: ['sp0'], glyph: ['gl0'], burst: ['bu0'], ray: ['ra0'], halo: ['h0'], feather: ['fe0'] };
+  it('every preset paints something, lives out and is gone', async () => {
+    const { BRUSH_PRESETS } = await import('./field');
+    for (const name of BRUSH_PRESETS) {
+      const f = new BrushField(BRUSH_PALETTES.moon, { seed: 1 });
+      f.setFrames(MOOD);
+      f.resize(390, 844);
+      f.preset(name, 195, 400);
+      if (name === 'magic.trail') f.preset(name, 260, 400);
+      expect(f.particles.length, name).toBeGreaterThan(0);
+      for (let i = 0; i < 200; i++) f.step(0.05);
+      expect(f.particles.length, name).toBe(0);
+    }
+  });
+  it('reduced motion: the presets stay still', () => {
+    const f = new BrushField(BRUSH_PALETTES.moon, { seed: 1 });
+    f.setFrames(MOOD);
+    f.reduced = true;
+    f.preset('divine.descend', 100, 300);
+    f.preset('magic.cast', 100, 300);
+    f.preset('mystic.aura', 100, 300);
+    expect(f.particles.every((p) => p.vx === 0 && p.vy === 0 && p.vr === 0 && p.grow === 0)).toBe(true);
+  });
+});
