@@ -87,6 +87,20 @@ const run = async (x, model, sized) => {
     if (k > 240) throw new Error('timeout');
   }
 };
+for (const p of queue.depth ?? []) {
+  const outP = `${OUT}/depth-${p.split('/').pop().replace(/\.[a-z]+$/i, '')}.png`;
+  if (existsSync(outP)) continue;
+  try {
+    const d = (await call([{ taskType: 'imageControlNetPreProcess', taskUUID: randomUUID(), inputImage: dataUri(p), preProcessorType: 'depth', outputType: 'URL', outputFormat: 'PNG', includeCost: true }]))[0];
+    const url = d?.guideImageURL ?? d?.imageURL;
+    if (!url) throw new Error(JSON.stringify(d).slice(0, 300));
+    writeFileSync(outP, Buffer.from(await (await fetch(url)).arrayBuffer()));
+    usd += d.cost ?? 0;
+    log.push(`- depth ${p}: $${d.cost ?? '?'} → ${outP}`);
+  } catch (e) {
+    log.push(`- depth ${p}: FAILED ${String(e).slice(0, 400)}`);
+  }
+}
 const missing = queue.items.filter((x) => !pick(x));
 if (queue.requireAll && missing.length) {
   log.push(`- STOPPED before any paid run: no Runware model for ${missing.map((x) => x.id).join(', ')} (requireAll)`);
