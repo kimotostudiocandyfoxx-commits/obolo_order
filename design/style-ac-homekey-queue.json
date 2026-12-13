@@ -1,0 +1,92 @@
+{
+ "note": "依頼主 2026-12-13：火星の旅のキー絵（key3）のタッチを、火星と月のホームの背景にも。GPT 1920×2880 high、MISAKO編の筆の見本、配置はそのまま。A/B 2案ずつ。まだアプリには入れない。",
+ "dir": "../../../design/style-ac/homekey/out",
+ "png": false,
+ "always": "",
+ "maxYen": 90,
+ "expectYen": 17,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "stage-mars-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "apps/web/public/ac/stage/mars.webp",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: it is the home stage of a game screen, so keep its composition, layout and perspective EXACTLY — every building, column, platform, floor area, horizon line, the empty open floor where figures stand, the camera angle and the vanishing point stay in the same place and the same size (other images are laid on top of it at fixed positions). Do not add, remove or move any structure. Repaint it completely in the painting style of the OTHER reference frames (stills from an anime film painted with a palette knife). Take only the painting style and the light from them — none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Glittering painted highlights on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections on polished floors. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; higher contrast and darker, richer shadows than the first image. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no creatures, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "stage-mars-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "apps/web/public/ac/stage/mars.webp",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: it is the home stage of a game screen, so keep its composition, layout and perspective EXACTLY — every building, column, platform, floor area, horizon line, the empty open floor where figures stand, the camera angle and the vanishing point stay in the same place and the same size (other images are laid on top of it at fixed positions). Do not add, remove or move any structure. Repaint it completely in the painting style of the OTHER reference frames (stills from an anime film painted with a palette knife). Take only the painting style and the light from them — none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Glittering painted highlights on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections on polished floors. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; higher contrast and darker, richer shadows than the first image. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. Variant B: push the brushwork a little bolder and the light more dramatic, while keeping every structure in place. No people, no characters, no creatures, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "stage-moon-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "apps/web/public/ac/stage/moon.webp",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: it is the home stage of a game screen, so keep its composition, layout and perspective EXACTLY — every building, column, platform, floor area, horizon line, the empty open floor where figures stand, the camera angle and the vanishing point stay in the same place and the same size (other images are laid on top of it at fixed positions). Do not add, remove or move any structure. Repaint it completely in the painting style of the OTHER reference frames (stills from an anime film painted with a palette knife). Take only the painting style and the light from them — none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Glittering painted highlights on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections on polished floors. Moonlight palette: the Moon temple stays SILVER-WHITE and cool — moon-white marble and crystal, pale silver light, deep cobalt, indigo and violet shadows and night sky. NO golden or amber cast on the whites; warm gold only as a few small accents (tiny lamps, thin trims). Higher contrast and richer shadows than the first image, the white stone glowing with cool silver brush strokes. No people, no characters, no creatures, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "stage-moon-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "apps/web/public/ac/stage/moon.webp",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: it is the home stage of a game screen, so keep its composition, layout and perspective EXACTLY — every building, column, platform, floor area, horizon line, the empty open floor where figures stand, the camera angle and the vanishing point stay in the same place and the same size (other images are laid on top of it at fixed positions). Do not add, remove or move any structure. Repaint it completely in the painting style of the OTHER reference frames (stills from an anime film painted with a palette knife). Take only the painting style and the light from them — none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Glittering painted highlights on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections on polished floors. Moonlight palette: the Moon temple stays SILVER-WHITE and cool — moon-white marble and crystal, pale silver light, deep cobalt, indigo and violet shadows and night sky. NO golden or amber cast on the whites; warm gold only as a few small accents (tiny lamps, thin trims). Higher contrast and richer shadows than the first image, the white stone glowing with cool silver brush strokes. Variant B: push the brushwork a little bolder and the light more dramatic, while keeping every structure in place. No people, no characters, no creatures, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos."
+  }
+ ]
+}
