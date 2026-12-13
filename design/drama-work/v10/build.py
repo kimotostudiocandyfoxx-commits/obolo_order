@@ -45,7 +45,7 @@ def wide(im):
     sq = im.resize((round(HH * im.width / im.height), HH), Image.LANCZOS)
     bg = ImageEnhance.Brightness(im.resize((WW, HH)).filter(ImageFilter.GaussianBlur(40))).enhance(0.45)
     bg.paste(sq, ((WW - sq.width) // 2, 0)); return bg
-HWCLS = {'p1-01-door-i': 'p1-01-door-i', 'p1-03-teacher-scold': 'p1-03-teacher-scold', 'p1-04-pan': 'p1-04-pan',
+HWCLS = {'p1-01-door-i': 'p1-01-door-i-c', 'p1-03-teacher-scold': 'p1-03-teacher-scold', 'p1-04-pan': 'p1-04-pan',
          's1-d17-teacher-turn': 's1-d17-teacher-turn',
          'p1-03-gap-g3': 'p1-03-gap-g3-k',
          'p1-03-my-bust': 'p1-03-my-bust',
@@ -60,14 +60,14 @@ HWCLS = {'p1-01-door-i': 'p1-01-door-i', 'p1-03-teacher-scold': 'p1-03-teacher-s
          's1-d08-sit': 's1-d08-sit-z',
          's1-d11-teacher-in': 's1-d11-teacher-in-c',
          's1-d12-teacher': 's1-d12-teacher-k',
-         's1-d12b-teacher-call': 's1-d12b-teacher-call',
+         's1-d12b-teacher-call': 's1-d12b-teacher-call-c',
          's1-d13-yui-pov-c': 's1-d13-yui-pov-c-z',
          's1-d15-dream': 's1-d15-dream',
          's1-d16-meh': 's1-d16-meh2-b',
          's1-d20-faces': 's1-d20-faces-k',
          's1-d21-doorway': 's1-d21-doorway',
          's1-d22c-backs': 's1-d22c-backs',
-         's1-d23-walk': 's1-d23-walk',
+         's1-d23-walk': 's1-d23-walk-c',
          's1-d24-calm2': 's1-d24-calm2-z'}
 def find(name, part):
     X = __import__('p2_board').X if part == 'p2' else {}
