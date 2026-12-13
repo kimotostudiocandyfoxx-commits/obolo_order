@@ -80604,20 +80604,7 @@
       "prompt": "The scene: THE FLOW: a dark glowing river of liquid light - deep black-violet, its edges shining electric blue-purple, full of tiny star-like sparkles - that moves like water. A vast night aerial over the city: countless thin streams of the FLOW run through every street and join into one huge glowing river that winds away toward the far horizon, where the dark silhouette of an enormous ancient gate stands against the sky. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/intro2-01-yinyang",
-    "mikiemv/ac/raw/intro2-02-sunmoon",
-    "mikiemv/ac/raw/intro2-03-shadow",
-    "mikiemv/ac/raw/intro2-04-dawn",
-    "mikiemv/ac/raw/intro2-05-sing",
-    "mikiemv/ac/raw/intro2-05b-listen",
-    "mikiemv/ac/raw/intro2-06-walk",
-    "mikiemv/ac/raw/intro2-07-seep",
-    "mikiemv/ac/raw/intro2-08-type",
-    "mikiemv/ac/raw/intro2-09-surge",
-    "mikiemv/ac/raw/intro2-10-uturn",
-    "mikiemv/ac/raw/intro2-11-converge"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/intro2-01-yinyang",
     "mikiemv/ac/raw/intro2-02-sunmoon",

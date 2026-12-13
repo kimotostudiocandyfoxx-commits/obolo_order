@@ -1,17 +1,16 @@
-# UI art — 2026-12-13T04:28:05.778Z
+# UI art — 2026-12-13T04:45:10.383Z
 
-openai:gpt-image@2.5-sunburst / 13枚 / 約145円
+openai:gpt-image@2.5-sunburst / 12枚 / 約100円
 
-- ✅ mikiemv/ac/raw/op-hw-09-neon-low-v2
-- ✅ mikiemv/ac/raw/op-hw-22-park-v2
-- ✅ mikiemv/ac/raw/op-hw-23-gym-hero-v2
-- ✅ mikiemv/ac/raw/op-hw-24-line-v2
-- ✅ mikiemv/ac/raw/op-hw-26-pose-v2
-- ✅ mikiemv/ac/raw/op-hw2-02-gate-v2
-- ✅ mikiemv/ac/raw/op-hw2-05-hero-walk-v2
-- ✅ mikiemv/ac/raw/op-hw2-38-lead-v2
-- ✅ mikiemv/ac/raw/op-hw2-party-b-v2
-- ✅ mikiemv/ac/raw/tb-a-embers
-- ✅ mikiemv/ac/raw/tb-b-steel
-- ✅ mikiemv/ac/raw/tb-c-sakura
-- ✅ mikiemv/ac/raw/tb-d-drill
+- ✅ mikiemv/ac/raw/intro2-01-yinyang
+- ✅ mikiemv/ac/raw/intro2-02-sunmoon
+- ✅ mikiemv/ac/raw/intro2-03-shadow
+- ✅ mikiemv/ac/raw/intro2-04-dawn
+- ✅ mikiemv/ac/raw/intro2-05-sing
+- ✅ mikiemv/ac/raw/intro2-05b-listen
+- ✅ mikiemv/ac/raw/intro2-06-walk
+- ✅ mikiemv/ac/raw/intro2-07-seep
+- ✅ mikiemv/ac/raw/intro2-08-type
+- ✅ mikiemv/ac/raw/intro2-09-surge
+- ✅ mikiemv/ac/raw/intro2-10-uturn
+- ✅ mikiemv/ac/raw/intro2-11-converge
