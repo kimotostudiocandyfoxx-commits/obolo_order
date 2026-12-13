@@ -80624,14 +80624,75 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "The scene: The man is the SAME man as in the FIRST reference image (same face, hair, clothes, earphones). The man: an ordinary Japanese office worker in his late twenties (anonymous, not a real person), short black hair, a grey trench coat over a white shirt and dark tie, dark trousers, a black shoulder bag, small white wireless earphones in his ears. THE FLOW: a dark glowing river of liquid light - deep black-violet, its edges shining electric blue-purple, full of tiny star-like sparkles - that moves like water. Seen from behind: he has turned around and walks back the way he came, carried along by the FLOW that runs down the empty street like a river, alone, head bowed over his glowing phone. NO other people anywhere. A wide shot down the street. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d25-intro-close",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/hw-s1-d24-calm2.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. A scene in a Japanese high-school classroom in the morning. The long green chalkboard spans the front wall; the tall windows are on the LEFT wall as seen by the seated students; in every shot here the camera looks toward the chalkboard, so the windows are on frame LEFT. MIKIE, the new transfer student, stands in front of the chalkboard behind the teacher's desk (the lectern), facing the class and the camera squarely, standing straight and calm with relaxed shoulders, giving her self-introduction: her lips are gently closed, a composed, dignified expression; her gatling gauntlet hangs relaxed at her side and the hook rests lightly on the lectern. She wears the school-transfer outfit: a navy blazer over a pink blouse, a sparkling necklace, a KNEE-LENGTH floral skirt. Nothing is written on the chalkboard (blank, only faint chalk smudges). The camera: a frontal close-up at her eye level, Mikie from the chest up, centred, sharp; the blank chalkboard behind her soft; warm morning sun from frame LEFT (the windows) raking across her face and sunglasses with a golden rim light; dust in the air. Use a longer lens (about 85mm) with NO wide-angle distortion, so Mikie looks slim, tall and elegant with natural proportions. Her arms have a normal upper arm down to the elbow and the gear replaces only the forearm (the hook as long as a forearm plus hand, the gatling a little longer).  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt.  Every skirt is knee-length and the camera never looks up a skirt. The LAST-but-one reference image shows this classroom (match its room, light and style). Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d25-intro-mid",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/hw-s1-d24-calm2.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. A scene in a Japanese high-school classroom in the morning. The long green chalkboard spans the front wall; the tall windows are on the LEFT wall as seen by the seated students; in every shot here the camera looks toward the chalkboard, so the windows are on frame LEFT. MIKIE, the new transfer student, stands in front of the chalkboard behind the teacher's desk (the lectern), facing the class and the camera squarely, standing straight and calm with relaxed shoulders, giving her self-introduction: her lips are gently closed, a composed, dignified expression; her gatling gauntlet hangs relaxed at her side and the hook rests lightly on the lectern. She wears the school-transfer outfit: a navy blazer over a pink blouse, a sparkling necklace, a KNEE-LENGTH floral skirt. Nothing is written on the chalkboard (blank, only faint chalk smudges). The camera: a frontal medium shot at standing eye level from the middle of the room, past the blurred heads of two front-row students in the near foreground at the bottom corners; Mikie from the knees up behind the lectern, centred and sharp; the teacher stands a step to her side (frame LEFT) holding a book, looking at the class; light shafts from the windows on frame LEFT. Use a longer lens (about 85mm) with NO wide-angle distortion, so Mikie looks slim, tall and elegant with natural proportions. Her arms have a normal upper arm down to the elbow and the gear replaces only the forearm (the hook as long as a forearm plus hand, the gatling a little longer).  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt.  Every skirt is knee-length and the camera never looks up a skirt. The LAST-but-one reference image shows this classroom (match its room, light and style). Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d25-intro-wide",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/hw-s1-d24-calm2.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. A scene in a Japanese high-school classroom in the morning. The long green chalkboard spans the front wall; the tall windows are on the LEFT wall as seen by the seated students; in every shot here the camera looks toward the chalkboard, so the windows are on frame LEFT. MIKIE, the new transfer student, stands in front of the chalkboard behind the teacher's desk (the lectern), facing the class and the camera squarely, standing straight and calm with relaxed shoulders, giving her self-introduction: her lips are gently closed, a composed, dignified expression; her gatling gauntlet hangs relaxed at her side and the hook rests lightly on the lectern. She wears the school-transfer outfit: a navy blazer over a pink blouse, a sparkling necklace, a KNEE-LENGTH floral skirt. Nothing is written on the chalkboard (blank, only faint chalk smudges). The camera: a wide frontal shot from the back of the room at seated-student eye level, the rows of students seen from behind (all at desks facing the chalkboard, the nearest heads blurred), Mikie standing full body in the centre in front of the long chalkboard, the teacher beside her on frame RIGHT; the whole wide room visible, light shafts from the windows on frame LEFT. THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; exactly SIX columns of single desks stand across the room from the window wall to the corridor wall, every desk separate with a clear walking aisle between each column (no desks pushed together); the side walls are far apart; use a wide lens so the room feels broad. Use a longer lens (about 85mm) with NO wide-angle distortion, so Mikie looks slim, tall and elegant with natural proportions. Her arms have a normal upper arm down to the elbow and the gear replaces only the forearm (the hook as long as a forearm plus hand, the gatling a little longer).  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt.  Every skirt is knee-length and the camera never looks up a skirt. The LAST-but-one reference image shows this classroom (match its room, light and style). Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/hw-s1-d25-intro-close",
+    "mikiemv/ac/raw/hw-s1-d25-intro-mid",
+    "mikiemv/ac/raw/hw-s1-d25-intro-wide"
+  ],
   "only": [
-    "mikiemv/ac/raw/intro2-06-walk",
-    "mikiemv/ac/raw/intro2-07-seep",
-    "mikiemv/ac/raw/intro2-08-type",
-    "mikiemv/ac/raw/intro2-09-surge",
-    "mikiemv/ac/raw/intro2-10-uturn"
+    "mikiemv/ac/raw/hw-s1-d25-intro-close",
+    "mikiemv/ac/raw/hw-s1-d25-intro-mid",
+    "mikiemv/ac/raw/hw-s1-d25-intro-wide"
   ]
 }

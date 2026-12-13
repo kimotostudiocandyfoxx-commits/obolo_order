@@ -80,7 +80,7 @@ STY.update({
  'D': dict(font=('Orbitron.ttf', 176, 'Black'), track=16, gap=170, mat='chrome', star='pink', extrude=18, ext_col=(60, 0, 34), glow=(255, 60, 160),
            bg='tb-d-drill', fl=(255, 170, 220), rules=False, shear=.18),
 })
-def card(W=1920, H=1080, style='C'):
+def card(W=1920, H=1080, style='C2'):
     s = STY[style]; fn, n, var = s['font']; cy = H * .5
     while True:   # fit the whole title inside ~78% of the frame width
         f = font(fn, n, var); k = n / s['font'][1]
