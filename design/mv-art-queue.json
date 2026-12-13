@@ -80725,11 +80725,50 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "The FIRST reference image is the approved composition: keep the SAME camera direction and layout exactly - the backs of two students' heads big and blurred in the near foreground (a girl with a long ponytail on frame LEFT, a boy with messy hair on frame RIGHT), the aisle between the desks running down the middle toward the front, the windows with light shafts on frame LEFT, MIKIE standing behind the lectern in the centre facing the class, the teacher standing beside her on frame RIGHT with his hands folded. Push in further: a long lens (about 100mm) from the same spot, Mikie from the waist up, centred and sharp, the teacher partly in frame on the RIGHT, the two foreground heads only as soft dark shapes in the bottom corners. A scene in a Japanese high-school classroom in the morning. The long green chalkboard spans the front wall; the tall windows are on the LEFT wall as seen by the seated students; in every shot here the camera looks toward the chalkboard, so the windows are on frame LEFT. MIKIE, the new transfer student, stands in front of the chalkboard behind the teacher's desk (the lectern), facing the class and the camera squarely, standing straight and calm with relaxed shoulders, giving her self-introduction: her lips are gently closed, a composed, dignified expression; her gatling gauntlet hangs relaxed at her side and the hook rests lightly on the lectern. She wears the school-transfer outfit: a navy blazer over a pink blouse, a sparkling necklace, a KNEE-LENGTH floral skirt. Nothing is written on the chalkboard (blank, only faint chalk smudges). Use a longer lens (about 85mm) with NO wide-angle distortion, so Mikie looks slim, tall and elegant with natural proportions. Her arms have a normal upper arm down to the elbow and the gear replaces only the forearm (the hook as long as a forearm plus hand, the gatling a little longer).  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt.  Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d16-meh2-a",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/hw-s1-d16-meh.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. Morning class: YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) sits at her desk, turned toward the boy at the desk beside her (only his blurred shoulder and messy black hair in the near foreground on frame LEFT), looking at him. Her expression is only a LITTLE annoyed, light and playful, not angry at all: half-lidded eyes with a sideways glance at him, eyebrows just slightly lowered, lips in a small pout, the corner of her mouth almost about to smile - the face of a girl teasing a friend with 'what's that supposed to mean~'. Subtle and natural, NOT exaggerated, no frown lines, no glare. A medium close-up at seated eye level, Yui from the chest up, sharp; the classmates behind her at their desks facing the camera in soft focus; golden morning sun from the windows on frame RIGHT giving a warm rim light through her ponytail, dust in the air. The SECOND reference image shows this classroom and its light (match the room and style, not the face).  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d16-meh2-b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/hw-s1-d16-meh.jpg",
+        "design/mv-art/out/mikiemv/look/cs-classmates.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. Morning class: YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) sits at her desk with her cheek resting on one hand, her elbow on the desk, turned toward the boy at the desk beside her (his blurred shoulder in the near foreground on frame LEFT). Her expression is only a LITTLE annoyed, light and playful, not angry at all: half-lidded eyes with a sideways glance at him, eyebrows just slightly lowered, lips in a small pout, the corner of her mouth almost about to smile - the face of a girl teasing a friend with 'what's that supposed to mean~'. Subtle and natural, NOT exaggerated, no frown lines, no glare. One cheek a tiny bit puffed. A close shot at seated eye level, Yui from the shoulders up, sharp; the classroom behind her in soft bokeh; golden morning sun from the windows on frame RIGHT, a warm halo around her ponytail. The SECOND reference image shows this classroom and its light (match the room and style, not the face).  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/hw-s1-d16-meh2-a",
+    "mikiemv/ac/raw/hw-s1-d16-meh2-b"
+  ],
   "only": [
-    "mikiemv/ac/raw/hw-s1-d25-intro-lock-a",
-    "mikiemv/ac/raw/hw-s1-d25-intro-lock-b"
+    "mikiemv/ac/raw/hw-s1-d16-meh2-a",
+    "mikiemv/ac/raw/hw-s1-d16-meh2-b"
   ]
 }
