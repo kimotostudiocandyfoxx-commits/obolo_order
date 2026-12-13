@@ -80194,12 +80194,250 @@
         1024
       ],
       "always": false
+    },
+    {
+      "id": "mikiemv/ac/raw/op-hw2-05-hero-walk-v2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-05-hero-walk-n-arm.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Re-shoot the scene of the FIRST reference image (the same place, the same people, the same clothes, the same light and the same moment) with a NEW camera: a smooth side tracking shot at eye level from the garden path's edge, Mikie walking from right to left in profile-three-quarter, framed from the knees up, cherry branches and a stone lantern sliding past in soft focus in the foreground. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. Use a longer lens (about 85mm) with NO wide-angle distortion, so Mikie looks slim, tall and elegant with natural proportions. Her arms have a normal upper arm down to the elbow and the gear replaces only the forearm (the hook as long as a forearm plus hand, the gatling a little longer). Mikie wears the long WHITE kimono-style jacket with pink cherry-blossom embroidery over a pink blouse, a sparkling necklace and a knee-length floral skirt. Her face follows the face reference, her gear the model sheet.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/op-hw2-02-gate-v2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-02-gate-n-arm.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Re-shoot the scene of the FIRST reference image (the same place, the same people, the same clothes, the same light and the same moment) with a NEW camera: a HIGH angle from up on the gate's roof looking down: Mikie steps out of the gateway onto the glowing wet stones next to the red convertible, the lantern-lit approach road stretching away below, petals falling between the camera and her. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. Use a longer lens (about 85mm) with NO wide-angle distortion, so Mikie looks slim, tall and elegant with natural proportions. Her arms have a normal upper arm down to the elbow and the gear replaces only the forearm (the hook as long as a forearm plus hand, the gatling a little longer). Mikie wears the long WHITE kimono-style jacket with pink cherry-blossom embroidery over a pink blouse, a sparkling necklace and a knee-length floral skirt. Her face follows the face reference, her gear the model sheet.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/op-hw-09-neon-low-v2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw-09-neon-low-arm.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Re-shoot the scene of the FIRST reference image (the same place, the same people, the same clothes, the same light and the same moment) with a NEW camera: a telephoto shot at eye level from across the street through passing umbrellas: Mikie walks toward camera framed from the knees up, the neon signs compressed into huge glowing bokeh behind her, rain streaks catching the light. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. Use a longer lens (about 85mm) with NO wide-angle distortion, so Mikie looks slim, tall and elegant with natural proportions. Her arms have a normal upper arm down to the elbow and the gear replaces only the forearm (the hook as long as a forearm plus hand, the gatling a little longer). Mikie wears the long WHITE kimono-style jacket with pink cherry-blossom embroidery over a pink blouse, a sparkling necklace and a knee-length floral skirt. Her face follows the face reference, her gear the model sheet.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/op-hw2-party-b-v2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-party-b-k-arm.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Re-shoot the scene of the FIRST reference image (the same place, the same people, the same clothes, the same light and the same moment) with a NEW camera: a HIGH angle from the ballroom's upper balcony looking down: Mikie walks the red carpet through the parting crowd, chandeliers in the foreground out of focus, camera flashes popping around her, the whole glamorous room spread below. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. Use a longer lens (about 85mm) with NO wide-angle distortion, so Mikie looks slim, tall and elegant with natural proportions. Her arms have a normal upper arm down to the elbow and the gear replaces only the forearm (the hook as long as a forearm plus hand, the gatling a little longer). Mikie wears the long WHITE kimono-style jacket with pink cherry-blossom embroidery over a pink blouse, a sparkling necklace and a knee-length floral skirt. Her face follows the face reference, her gear the model sheet.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/op-hw-22-park-v2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw-22-park-arm.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Re-shoot the scene of the FIRST reference image (the same place, the same people, the same clothes, the same light and the same moment) with a NEW camera: a slightly HIGH angle from the top of the climbing frame: Mikie and the children dance in a neat formation on the sunny playground below, Mikie at the centre, long morning shadows, petals. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. Use a longer lens (about 85mm) with NO wide-angle distortion, so Mikie looks slim, tall and elegant with natural proportions. Her arms have a normal upper arm down to the elbow and the gear replaces only the forearm (the hook as long as a forearm plus hand, the gatling a little longer). Mikie wears a navy blazer over a pink blouse, a sparkling necklace and a knee-length floral skirt. Her face follows the face reference, her gear the model sheet.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/op-hw-24-line-v2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw-24-line-arm.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Re-shoot the scene of the FIRST reference image (the same place, the same people, the same clothes, the same light and the same moment) with a NEW camera: a straight TOP-DOWN overhead shot from the gym ceiling: the dancers form a perfect geometric pattern around Mikie at the centre, their shadows and the light shafts making strong graphic lines on the polished floor. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. Use a longer lens (about 85mm) with NO wide-angle distortion, so Mikie looks slim, tall and elegant with natural proportions. Her arms have a normal upper arm down to the elbow and the gear replaces only the forearm (the hook as long as a forearm plus hand, the gatling a little longer). Mikie wears a navy blazer over a pink blouse, a sparkling necklace and a knee-length floral skirt. Her face follows the face reference, her gear the model sheet.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/op-hw-23-gym-hero-v2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw-23-gym-hero-arm.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Re-shoot the scene of the FIRST reference image (the same place, the same people, the same clothes, the same light and the same moment) with a NEW camera: a medium close shot at eye level, Mikie from the waist up raising her gatling arm high, the crowd behind her a sea of soft blurred motion, the light shafts from the gym windows behind her head. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. Use a longer lens (about 85mm) with NO wide-angle distortion, so Mikie looks slim, tall and elegant with natural proportions. Her arms have a normal upper arm down to the elbow and the gear replaces only the forearm (the hook as long as a forearm plus hand, the gatling a little longer). Mikie wears a navy blazer over a pink blouse, a sparkling necklace and a knee-length floral skirt. Her face follows the face reference, her gear the model sheet.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/op-hw2-38-lead-v2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-38-lead-arm.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Re-shoot the scene of the FIRST reference image (the same place, the same people, the same clothes, the same light and the same moment) with a NEW camera: a HIGH drone shot from in front and above: Mikie walking at the very front, small and clear, the huge crowd stretching behind her all the way to the sunrise horizon, the road and fields glowing. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. Use a longer lens (about 85mm) with NO wide-angle distortion, so Mikie looks slim, tall and elegant with natural proportions. Her arms have a normal upper arm down to the elbow and the gear replaces only the forearm (the hook as long as a forearm plus hand, the gatling a little longer). Mikie wears a navy blazer over a pink blouse, a sparkling necklace and a knee-length floral skirt. Her face follows the face reference, her gear the model sheet.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/op-hw-26-pose-v2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw-26-pose-arm.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Re-shoot the scene of the FIRST reference image (the same place, the same people, the same clothes, the same light and the same moment) with a NEW camera: an eye-level medium shot framed from the knees up with a telephoto lens, Mikie striking the final pose at the school gate, the dancers beside her slightly out of focus, cherry petals streaming between them. Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. Use a longer lens (about 85mm) with NO wide-angle distortion, so Mikie looks slim, tall and elegant with natural proportions. Her arms have a normal upper arm down to the elbow and the gear replaces only the forearm (the hook as long as a forearm plus hand, the gatling a little longer). Mikie wears a navy blazer over a pink blouse, a sparkling necklace and a knee-length floral skirt. Her face follows the face reference, her gear the model sheet.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/tb-a-embers",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "A pure black void with slow drifting golden embers and soft wisps of smoke rising from below, a faint warm haze glowing behind the centre. Cinematic movie-title-sequence background, very dark, rich deep blacks, the CENTRE band of the frame left calm and dark for a title. Absolutely no text, no letters, no numbers, no logos, no watermark, no people."
+    },
+    {
+      "id": "mikiemv/ac/raw/tb-b-steel",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "Dark gunmetal: an extreme macro of brushed black steel and machined chrome edges, one sharp diagonal sweep of cold blue-white light, a few fine sparks, everything falling off into black. Cinematic movie-title-sequence background, very dark, rich deep blacks, the CENTRE band of the frame left calm and dark for a title. Absolutely no text, no letters, no numbers, no logos, no watermark, no people."
+    },
+    {
+      "id": "mikiemv/ac/raw/tb-c-sakura",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "A black night sky with a few pink cherry blossom petals drifting in soft bokeh and fine floating gold dust, deep black in the middle. Cinematic movie-title-sequence background, very dark, rich deep blacks, the CENTRE band of the frame left calm and dark for a title. Absolutely no text, no letters, no numbers, no logos, no watermark, no people."
+    },
+    {
+      "id": "mikiemv/ac/raw/tb-d-drill",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "An extreme dark macro of a spiral chrome drill bit edge-lit in hot pink and gold along its spiral ridges, at the far left and right edges of the frame, sparks flying off it, the rest of the frame black. Cinematic movie-title-sequence background, very dark, rich deep blacks, the CENTRE band of the frame left calm and dark for a title. Absolutely no text, no letters, no numbers, no logos, no watermark, no people."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/op-hw2-05-hero-walk-v2",
+    "mikiemv/ac/raw/op-hw2-02-gate-v2",
+    "mikiemv/ac/raw/op-hw-09-neon-low-v2",
+    "mikiemv/ac/raw/op-hw2-party-b-v2",
+    "mikiemv/ac/raw/op-hw-22-park-v2",
+    "mikiemv/ac/raw/op-hw-24-line-v2",
+    "mikiemv/ac/raw/op-hw-23-gym-hero-v2",
+    "mikiemv/ac/raw/op-hw2-38-lead-v2",
+    "mikiemv/ac/raw/op-hw-26-pose-v2",
+    "mikiemv/ac/raw/tb-a-embers",
+    "mikiemv/ac/raw/tb-b-steel",
+    "mikiemv/ac/raw/tb-c-sakura",
+    "mikiemv/ac/raw/tb-d-drill"
+  ],
   "only": [
-    "mikiemv/ac/raw/p1-04-follow-arm2",
-    "mikiemv/ac/raw/p1-05-r04b-ots-mist-arm2",
-    "mikiemv/ac/raw/c6-mikie-exit-arm2"
+    "mikiemv/ac/raw/op-hw2-05-hero-walk-v2",
+    "mikiemv/ac/raw/op-hw2-02-gate-v2",
+    "mikiemv/ac/raw/op-hw-09-neon-low-v2",
+    "mikiemv/ac/raw/op-hw2-party-b-v2",
+    "mikiemv/ac/raw/op-hw-22-park-v2",
+    "mikiemv/ac/raw/op-hw-24-line-v2",
+    "mikiemv/ac/raw/op-hw-23-gym-hero-v2",
+    "mikiemv/ac/raw/op-hw2-38-lead-v2",
+    "mikiemv/ac/raw/op-hw-26-pose-v2",
+    "mikiemv/ac/raw/tb-a-embers",
+    "mikiemv/ac/raw/tb-b-steel",
+    "mikiemv/ac/raw/tb-c-sakura",
+    "mikiemv/ac/raw/tb-d-drill"
   ]
 }
