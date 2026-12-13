@@ -1,8 +1,12 @@
-# UI art — 2026-12-13T01:22:45.809Z
+# UI art — 2026-12-13T01:50:43.836Z
 
-openai:gpt-image@2.5-sunburst / 4枚 / 約28円
+openai:gpt-image@2.5-sunburst / 8枚 / 約169円
 
-- ✅ mikiemv/ac/raw/op-hw2-02-gate-n
-- ✅ mikiemv/ac/raw/op-hw2-04-tracking-n
-- ✅ mikiemv/ac/raw/op-hw2-05-hero-walk-n
-- ✅ mikiemv/ac/raw/op-hw2-06-waist-n
+- ✅ mikiemv/ac/raw/op-hw2-14-leap-k
+- ✅ mikiemv/ac/raw/op-hw2-16-party-in
+- ✅ mikiemv/ac/raw/op-hw2-19-monday
+- ✅ mikiemv/ac/raw/op-hw2-26-run2
+- ✅ mikiemv/ac/raw/op-hw2-28-run4
+- ✅ mikiemv/ac/raw/op-hw2-35-horizon
+- ✅ mikiemv/ac/raw/op-hw2-38-lead
+- ✅ mikiemv/ac/raw/op-hw2-party-b-k
