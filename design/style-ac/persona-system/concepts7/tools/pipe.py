@@ -1,0 +1,273 @@
+"""Persona v7 pipeline (client 2026-12-13: anyone in the world fits). Run from the repo root.
+  prep            — measure each body once (auto geometry, crop box, zones, skin mask) → crops/<body>.*
+  compose [glob]  — every swap in out/swap: adaptive paste (head + wherever the member's own hair really falls), skin
+                    recolour (hands, wrists, any bare skin) to the member's face, paint-match on the head, QA gate
+                    → final/<id>.jpg, qa.json
+Per body (ours, once): geometry, zones, skin mask. Per member: the canonical heads. Per persona picture: one swap."""
+import json, os, subprocess, sys
+from pathlib import Path
+import cv2
+import numpy as np
+sys.path.insert(0, str(Path(__file__).parent))
+from geom import best_face, head_from_face, yaw  # noqa: E402
+from people import P  # noqa: E402
+
+C7 = Path('design/style-ac/persona-system/concepts7')
+C6 = Path('design/style-ac/persona-system/concepts6')
+PM = str(C6 / 'tools/paintmatch.py')
+MODELS = os.environ.get('FACE_MODELS', '/tmp/claude-0/-home-user-obolo-order/794a7819-a302-59ed-8e14-86bdf35a73e4/scratchpad/p7/models')
+BODIES = {
+    'c09-f-hairless': dict(src=C6 / 'out/body/c09-f-hairless.jpg', g='f', ang='r', kind='hood', hands=[(40, 360, 260, 540), (600, 660, 740, 820)]),
+    'c03-f-hairless': dict(src=C6 / 'out/body/c03-f-hairless.jpg', g='f', ang='f', kind='hood', hands=[(90, 390, 270, 540), (600, 600, 760, 840)]),
+    'c04-m-hairless': dict(src=C6 / 'out/body/c04-m-hairless.jpg', g='m', ang='r', kind='hood', hands=[(60, 400, 300, 580), (270, 620, 420, 780)]),
+    'c04-m-front': dict(src=C6 / 'out/body/c04-m-front.jpg', g='m', ang='f', kind='hood', hands=[(150, 430, 320, 570), (620, 660, 760, 820)]),
+    'h1-f': dict(src=C7 / 'out/body/h1-f.jpg', g='f', ang='r', kind='bare'),
+    'h1-m': dict(src=C7 / 'out/body/h1-m.jpg', g='m', ang='r', kind='bare'),
+}
+OUT_SIZE = {'hood': (1024, 1536), 'bare': (1024, 1280)}
+LIKE_PASS, LEAK_MAX, CUT_MAX, CHROMA_MAX, YAW_MAX = 0.48, 0.35, 0.08, 9.0, 0.22
+
+
+def lab(bgr):
+    return cv2.cvtColor(bgr, cv2.COLOR_BGR2Lab).astype(np.float32) * np.array([100 / 255, 1, 1], np.float32) - np.array([0, 128, 128], np.float32)
+
+
+def unlab(L):
+    x = (L + np.array([0, 128, 128], np.float32)) / np.array([100 / 255, 1, 1], np.float32)
+    return cv2.cvtColor(np.clip(x, 0, 255).astype(np.uint8), cv2.COLOR_Lab2BGR)
+
+
+def cheek_mask(shape, f):
+    """the two cheeks and the chin (between the eye and mouth landmarks), avoiding eyes, brows, lips and hair"""
+    m = np.zeros(shape[:2], np.uint8)
+    rex, rey, lex, ley, nx, ny, rmx, rmy, lmx, lmy = f[4:14]
+    ed = np.hypot(lex - rex, ley - rey)
+    r = max(3, int(ed * 0.16))
+    for (ex, ey), (mx, my) in (((rex, rey), (rmx, rmy)), ((lex, ley), (lmx, lmy))):
+        cv2.circle(m, (int((ex * 0.45 + mx * 0.55)), int((ey * 0.35 + my * 0.65))), r, 255, -1)
+    cv2.circle(m, (int((rmx + lmx) / 2), int((rmy + lmy) / 2 + ed * 0.45)), int(r * 0.8), 255, -1)
+    return m > 0
+
+
+def skin_of(L, sel):
+    """robust skin colour: the middle 20–80 % in lightness (no highlights, no shadows)"""
+    px = L[sel]
+    if len(px) < 20:
+        return None
+    lo, hi = np.percentile(px[:, 0], [20, 80])
+    px = px[(px[:, 0] >= lo) & (px[:, 0] <= hi)]
+    return np.median(px, 0)
+
+
+def ellipse_mask(shape, cx, cy, rx, ry):
+    m = np.zeros(shape[:2], np.uint8)
+    cv2.ellipse(m, (int(cx), int(cy)), (int(rx), int(ry)), 0, 0, 360, 255, -1)
+    return m
+
+
+def prep():
+    (C7 / 'crops').mkdir(exist_ok=True)
+    for b, cfg in BODIES.items():
+        if not Path(cfg['src']).exists():
+            print('skip (not painted yet)', b)
+            continue
+        im = cv2.imread(str(cfg['src']))
+        H, W = im.shape[:2]
+        f = best_face(im, top=0.45)
+        cx, cy, rx, ry, nw, nb = head_from_face(f)
+        if cfg['kind'] == 'hood':
+            cw = int(rx * 4.8); ch = int(cw * 1.5); x0 = cx - cw // 2; y0 = cy - int(rx * 2.0)
+        else:
+            cw = int(rx * 6.8); ch = int(cw * 1.25); x0 = cx - cw // 2; y0 = cy - int(rx * 3.0)
+        x0 = max(0, min(W - cw, x0)); y0 = max(0, min(H - ch, y0))
+        ow, oh = OUT_SIZE[cfg['kind']]
+        cv2.imwrite(str(C7 / f'crops/{b}.png'), cv2.resize(im[y0:y0 + ch, x0:x0 + cw], (ow, oh), interpolation=cv2.INTER_LANCZOS4))
+        base = ellipse_mask(im.shape, cx, cy, rx * 1.12, ry * 1.1)
+        cv2.rectangle(base, (cx - nw, int(cy + 0.6 * ry)), (cx + nw, nb), 255, -1)
+        zone = base.copy()
+        if cfg['kind'] == 'hood':  # inside the hood opening and down the chest, where long hair can fall forward
+            cv2.rectangle(zone, (int(cx - 1.25 * rx), int(cy + 0.3 * ry)), (int(cx + 1.25 * rx), int(cy + 3.4 * ry)), 255, -1)
+        else:  # all around the head (volume: afros, buns) and over the shoulders and upper back
+            zone |= ellipse_mask(im.shape, cx, cy - 0.4 * ry, rx * 2.6, ry * 2.4)
+            cv2.rectangle(zone, (int(cx - 3.0 * rx), int(cy + 0.5 * ry)), (int(cx + 3.0 * rx), int(cy + 4.5 * ry)), 255, -1)
+        crop_rect = np.zeros_like(zone); crop_rect[y0:y0 + ch, x0:x0 + cw] = 255
+        zone &= crop_rect
+        cv2.imwrite(str(C7 / f'crops/{b}.base.png'), base)
+        cv2.imwrite(str(C7 / f'crops/{b}.zone.png'), zone)
+        # the body's bare skin (hands, wrists, collarbones…): inside the figure's silhouette (rembg, once per body), close
+        # in chroma and lightness to the template face's skin, outside the head; small/huge blobs dropped
+        L = lab(im)
+        face_skin = skin_of(L, cheek_mask(im.shape, f))
+        sil = silhouette(cfg['src']) > 128
+        sil = cv2.erode(sil.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        dab = np.hypot(L[..., 1] - face_skin[1], L[..., 2] - face_skin[2])
+        dl = L[..., 0] - face_skin[0]
+        dl = np.where(dl > 0, dl * 0.6, -dl)  # lit palms run brighter than the template face
+        keep = hand_mask(im, L, face_skin, sil, base, cfg.get('hands', []) + cfg.get('bare_skin', []))
+        cv2.imwrite(str(C7 / f'crops/{b}.skin.png'), keep)
+        json.dump({'box': [int(x0), int(y0), int(x0 + cw), int(y0 + ch)], 'head': [cx, cy, rx, ry, nw, nb],
+                   'yaw': yaw(f), 'face_skin': [float(v) for v in face_skin], 'kind': cfg['kind'], 'ang': cfg['ang'],
+                   'g': cfg['g'], 'src': str(cfg['src']), 'skin_px': int((keep > 0).sum())},
+                  open(C7 / f'crops/{b}.json', 'w'), indent=1)
+        print('prep', b, (cx, cy, rx, ry), 'yaw', round(yaw(f), 3), 'skin px', int((keep > 0).sum()))
+
+
+_sess = None
+
+
+def hand_mask(im, L, fs, sil, base, boxes):
+    """bare skin inside our authored boxes (hands, collarbones; drawn once per body): the salient object of a tight crop
+    (rembg isnet on the box, scaled up — separates a lit palm from a warm sky), kept where the colour is skin-like
+    (drops a sleeve cuff), the biggest blob per box"""
+    global _sess
+    from rembg import remove, new_session
+    from PIL import Image
+    _sess = _sess or new_session('isnet-general-use')
+    out = np.zeros(im.shape[:2], np.uint8)
+    away = cv2.dilate(base, np.ones((25, 25), np.uint8)) == 0
+    for (x0, y0, x1, y1) in boxes:
+        cr = Image.fromarray(cv2.cvtColor(im[y0:y1, x0:x1], cv2.COLOR_BGR2RGB)).resize(((x1 - x0) * 2, (y1 - y0) * 2))
+        m = np.array(remove(cr, session=_sess, only_mask=True).convert('L').resize((x1 - x0, y1 - y0))) > 128
+        sub = L[y0:y1, x0:x1]
+        skinlike = (np.hypot(sub[..., 1] - fs[1], sub[..., 2] - fs[2]) < 20) & (np.abs(sub[..., 0] - fs[0]) < 50)
+        m = (m & skinlike & away[y0:y1, x0:x1]).astype(np.uint8)
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+        n, lab_, st, _ = cv2.connectedComponentsWithStats(m)
+        if n > 1:
+            m = (lab_ == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])).astype(np.uint8)
+            out[y0:y1, x0:x1] |= m * 255
+    return out
+
+
+def silhouette(src):
+    """the figure's alpha (rembg isnet), cached next to the crops"""
+    global _sess
+    p = C7 / f'crops/{Path(src).stem}.sil.png'
+    if not p.exists():
+        from rembg import remove, new_session
+        from PIL import Image
+        _sess = _sess or new_session('isnet-general-use')
+        remove(Image.open(src), session=_sess, only_mask=True).save(p)
+    return cv2.imread(str(p), 0)
+
+
+def sface():
+    return cv2.FaceRecognizerSF.create(f'{MODELS}/face_recognition_sface_2021dec.onnx', '')
+
+
+def like(rec, photo, img, box):
+    from geom import best_face as bf
+    def emb(im):
+        f = bf(im)
+        return None if f is None else rec.feature(rec.alignCrop(im, f[:15].astype(np.float32)))
+    x0, y0, x1, y1 = box
+    w = x1 - x0
+    cr = img[max(0, y0): min(img.shape[0], y0 + int(w * 1.0)), max(0, x0): x1]
+    a, b = emb(cv2.imread(photo)), emb(cr)
+    return None if a is None or b is None else float(rec.match(a, b, cv2.FaceRecognizerSF_FR_COSINE))
+
+
+def compose(pat='*'):
+    (C7 / 'final').mkdir(exist_ok=True)
+    rec = sface()
+    qa = json.load(open(C7 / 'qa.json')) if (C7 / 'qa.json').exists() else {}
+    for sw in sorted((C7 / 'out/swap').glob(f'{pat}.jpg')):
+        stem = sw.stem
+        b = next(k for k in BODIES if stem.startswith(k + '-'))
+        who = stem[len(b) + 1:].split('-')[0]
+        g = json.load(open(C7 / f'crops/{b}.json'))
+        body = cv2.imread(g['src'])
+        x0, y0, x1, y1 = g['box']
+        cx, cy, rx, ry, nw, nb = g['head']
+        sw_img = cv2.resize(cv2.imread(str(sw)), (x1 - x0, y1 - y0), interpolation=cv2.INTER_LANCZOS4)
+        full = body.copy(); full[y0:y1, x0:x1] = sw_img
+        base = cv2.imread(str(C7 / f'crops/{b}.base.png'), 0) > 127
+        zone = cv2.imread(str(C7 / f'crops/{b}.zone.png'), 0) > 127
+        crop = np.zeros(base.shape, bool); crop[y0:y1, x0:x1] = True
+        # 1. tone-align the swap to the body on the untouched ring (crop minus zone), per Lab channel
+        Lb, Ls = lab(body), lab(full)
+        ring = crop & ~cv2.dilate(zone.astype(np.uint8), np.ones((15, 15), np.uint8)).astype(bool)
+        if ring.sum() > 500:
+            for c in range(3):
+                ms, ss = Ls[..., c][ring].mean(), Ls[..., c][ring].std() + 1e-3
+                mb, sb = Lb[..., c][ring].mean(), Lb[..., c][ring].std() + 1e-3
+                Ls[..., c] = np.where(crop, (Ls[..., c] - ms) * (sb / ss) + mb, Ls[..., c])
+        # 2. adaptive paste mask: the head always, plus every zone pixel where the swap really painted something new
+        d = np.linalg.norm(Ls - Lb, axis=2)
+        ch = (zone & (d > 18)).astype(np.uint8) * 255
+        ch = cv2.morphologyEx(ch, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        ch = cv2.morphologyEx(ch, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+        n, lab_, st, _ = cv2.connectedComponentsWithStats(ch)
+        seed = cv2.dilate(base.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+        keep = base.copy()
+        for i in range(1, n):
+            comp = lab_ == i
+            if (comp & seed).any() and st[i, cv2.CC_STAT_AREA] > 60:
+                keep |= comp
+        keep &= zone | base
+        # hair that reaches the zone edge (or the crop edge) would be cut off there → the 'cut' check
+        edge = (cv2.dilate(zone.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & ~(cv2.erode(zone.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
+        cut = float((keep & edge & ~base).sum() / max(1, (edge & ~base).sum()))
+        # hood leak: changes just outside the zone (the swap tried to paint beyond it: across the hood rim, the shoulders)
+        out_band = (cv2.dilate(zone.astype(np.uint8), np.ones((29, 29), np.uint8)) > 0) & ~zone & crop
+        leak = float((d[out_band] > 28).mean()) if out_band.any() else 0.0
+        soft = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 3)[..., None]
+        out = unlab(Lb * (1 - soft) + Ls * soft)
+        # 3. skin: the body's bare skin recoloured to the member's face (lightness scaled, chroma shifted) — shading kept
+        f = best_face(out[y0:y1, x0:x1])
+        skin_q = None
+        if f is not None:
+            f = f.copy(); f[0:14:2] += x0; f[1:14:2] += y0
+            Lo = lab(out)
+            face = skin_of(Lo, cheek_mask(out.shape, f))
+            tmpl = np.array(g['face_skin'], np.float32)
+            skm = cv2.imread(str(C7 / f'crops/{b}.skin.png'), 0) > 127
+            if face is not None and skm.any():
+                w = cv2.GaussianBlur(skm.astype(np.float32), (0, 0), 1.5)[..., None]
+                rec_L = Lo.copy()
+                rec_L[..., 0] = Lo[..., 0] * (face[0] / max(5, tmpl[0]))
+                rec_L[..., 1:] = Lo[..., 1:] + (face[1:] - tmpl[1:])
+                out = unlab(Lo * (1 - w) + rec_L * w)
+                hand = skin_of(lab(out), skm)
+                skin_q = {'face': [round(float(v), 1) for v in face], 'hands': None if hand is None else [round(float(v), 1) for v in hand],
+                          'chroma': None if hand is None else round(float(np.hypot(*(hand[1:] - face[1:]))), 1)}
+        raw = C7 / f'final/{stem}.raw.jpg'
+        cv2.imwrite(str(raw), out, [cv2.IMWRITE_JPEG_QUALITY, 92])
+        # 4. paint-match on the head only
+        tmp = C7 / f'final/{stem}.pm.png'
+        hm = C7 / f'final/{stem}.hm.png'
+        cv2.imwrite(str(hm), (base * 255).astype(np.uint8))
+        photo = P[who]['photo']
+        like_raw = like(rec, photo, out, (x0, y0, x1, y1))
+        pm = 'v4'
+        subprocess.run([sys.executable, PM, str(raw), str(hm), str(tmp), 'v4'], check=True, capture_output=True)
+        fin = cv2.imread(str(tmp))
+        lk = like(rec, photo, fin, (x0, y0, x1, y1))
+        if lk is not None and like_raw is not None and lk < LIKE_PASS <= like_raw:
+            subprocess.run([sys.executable, PM, str(raw), str(hm), str(tmp), 'v4l'], check=True, capture_output=True)
+            fin = cv2.imread(str(tmp)); lk = like(rec, photo, fin, (x0, y0, x1, y1)); pm = 'v4l'
+        cv2.imwrite(str(C7 / f'final/{stem}.jpg'), fin, [cv2.IMWRITE_JPEG_QUALITY, 90])
+        tmp.unlink(); hm.unlink()
+        # 5. QA gate
+        ff = best_face(fin[y0:y1, x0:x1])
+        faces_ok = ff is not None and ff[14] > 0.7 and ff[5] < ff[9] < ff[11]  # eyes above the nose above the mouth
+        yw = None if ff is None else yaw(ff)
+        cover = P[who]['cover']
+        q = {'like_raw': like_raw and round(like_raw, 3), 'like': lk and round(lk, 3), 'pm': pm, 'leak': round(leak, 3),
+             'cut': round(cut, 3), 'yaw': yw and round(yw, 3), 'body_yaw': round(g['yaw'], 3), 'face_ok': bool(faces_ok),
+             'skin': skin_q, 'cover': cover}
+        fails = []
+        if lk is None or lk < LIKE_PASS: fails.append('like')
+        if leak > LEAK_MAX: fails.append('leak')
+        if cut > CUT_MAX: fails.append('cut')
+        if not faces_ok: fails.append('face')
+        if yw is None or abs(yw - g['yaw']) > YAW_MAX: fails.append('pose')
+        if skin_q and skin_q['chroma'] is not None and skin_q['chroma'] > CHROMA_MAX: fails.append('skin')
+        q['fails'] = fails; q['pass'] = not fails
+        qa[stem] = q
+        print(stem, 'PASS' if not fails else 'FAIL ' + ','.join(fails), {k: q[k] for k in ('like', 'leak', 'cut', 'yaw', 'body_yaw')}, skin_q and skin_q['chroma'])
+    json.dump(qa, open(C7 / 'qa.json', 'w'), indent=1)
+
+
+if __name__ == '__main__':
+    {'prep': lambda: prep(), 'compose': lambda: compose(sys.argv[2] if len(sys.argv) > 2 else '*')}[sys.argv[1]]()

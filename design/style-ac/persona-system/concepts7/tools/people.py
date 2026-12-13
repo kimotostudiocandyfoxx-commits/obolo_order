@@ -42,3 +42,4 @@ P = {
 }
 for k, v in P.items():
     v.setdefault('photo', f'{C7}/out/photo/{k}.jpg')
+    v.setdefault('face', f'design/style-ac/persona-system/concepts4/refs/{k}-face.jpg' if k.startswith('p') else f'{C7}/refs/{k}-face.jpg')

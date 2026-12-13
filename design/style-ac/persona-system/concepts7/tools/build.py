@@ -70,6 +70,30 @@ def canon_items():
     return out
 
 
+MASKS = {
+ 'kitsune': 'a white Japanese kitsune (fox) HALF-mask covering the forehead, eyes area and nose but leaving the mouth and chin free, with red and gold painted markings and two small fox ears, eye holes open',
+ 'masquerade': 'an elegant masquerade EYE mask in deep violet with fine gold filigree, covering only the area around the eyes and the top of the nose, eye holes open, a thin ribbon at the sides',
+ 'veil': 'a respectful, elegant mystic cloth VEIL covering the lower face from just under the eyes down over the nose, mouth and chin (like a niqab face veil), soft dark indigo fabric with a thin gold embroidered edge, gently draped',
+ 'society': 'a FULL ornate secret-society mask covering the whole face, smooth porcelain white with engraved gold rune lines and a crescent emblem on the forehead, narrow eye slits, calm and mysterious',
+ 'oni': 'a Japanese ONI-style HALF mask covering the upper face (forehead, eyes, nose) with two short horns, deep red lacquer with black and gold details, eye holes open, the mouth free',
+}
+
+
+def masks_items():
+    out = []
+    for k, d in MASKS.items():
+        out.append({'id': f'mask/{k}', 'model': GPT, 'w': 1536, 'h': 1024, 'size': [1536, 1024], 'background': 'transparent',
+                    'quality': 'default', 'refs': ['design/style-ac/levelup/ref/loc-city.jpg', 'design/style-ac/levelup/ref/loc-classroom.jpg'],
+                    'prompt': ('Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache '
+                               'painting with clearly visible brush strokes, simplified bold shapes, minimal line art, warm golden '
+                               'key light with soft bounce. Clearly an illustration, never a photograph. A product-style sheet of '
+                               f'ONE face mask ONLY (no face, no head, no person, no straps behind): {d}. Show the SAME mask three '
+                               'times in a row, evenly spaced, the same size, at face height: LEFT = seen straight from the front; '
+                               "MIDDLE = turned three-quarters to the viewer's LEFT; RIGHT = turned three-quarters to the viewer's "
+                               'RIGHT. Fully transparent background, nothing else in the picture.')})
+    return out
+
+
 def write(name, items, max_yen, expect):
     q = {'note': '依頼主 2026-12-13：ペルソナを世界中のだれにでも（髪・肌・かぶりもの）。架空の人だけ、本番は変えない',
          'dir': '../../../' + C7 + '/out', 'always': '', 'maxYen': max_yen, 'expectYen': expect, 'redo': [],
@@ -78,8 +102,80 @@ def write(name, items, max_yen, expect):
     print(name, len(items), 'items')
 
 
+COVER_HOOD = {
+ 'hijab': 'HEAD COVERING (keep it, the member chose to keep it): her hijab is worn UNDER the hood — the hijab fabric frames her face and covers her hair and neck completely; no hair shows.',
+ 'turban': 'HEAD COVERING (keep it, the member chose to keep it): his turban stays on; the hood sits pushed back around and behind the turban, which shows clearly inside the hood opening. Keep his full beard.',
+ 'cap': 'His flat cap is removed for this hooded outfit (a casual cap, not a religious covering): show his real receding hairline and short white side hair inside the hood.',
+}
+COVER_BARE = {
+ 'hijab': 'HEAD COVERING: keep her hijab exactly, covering her hair and neck and draping over the shoulders; no hair shows.',
+ 'turban': 'HEAD COVERING: keep his turban exactly. Keep his full beard.',
+ 'cap': 'HEAD COVERING: keep his grey flat cap exactly.',
+}
+
+
+def swap_prompt7(k, ang, kind):
+    p = P[k]
+    head = ('Edit the FIRST picture, a crop of a finished character painting. Paint the face, hair and any beard of the real '
+            'person below into it; the template face must disappear completely. The SECOND picture is a photo of that person'
+            + (', the THIRD a face close-up' if p.get('face') else '') + ', and the LAST picture is that same person already '
+            f'painted in this style, {ANGLE[ang]} — match its face, skin tone and angle. The person is {p["desc"]}. Their exact '
+            'face shape, eye shape, nose, mouth, jaw, age and skin tone (exactly as dark or as fair as in the photo, with every '
+            'freckle, patch, mark, wrinkle and any makeup kept) must be clearly recognisable; do not make them younger, lighter '
+            'or prettier, no generic anime face. ')
+    if kind == 'hood':
+        cover = COVER_HOOD.get(p['cover'], '')
+        hair = ('HAIR, true to its real length and texture: short hair stays inside the hood opening framing the face; LONG '
+                'hair (straight, wavy, curly, braids, dreadlocks) comes out of the hood opening and falls naturally FORWARD over '
+                'the front of the shoulders and down the chest, as long as it really is, never cut off, never crossing the hood '
+                'rim at the sides or top; very voluminous hair (an afro) is gently compressed inside the hood with its volume '
+                'filling the opening; a ponytail or bun stays inside the hood; any beard keeps its full length over the chest. '
+                'No stray strands of another colour. ')
+        keep = ('Keep the HOOD exactly (shape, rim, lining, shadow) and every part of the outfit not covered by hair unchanged. ')
+    else:
+        cover = COVER_BARE.get(p['cover'], '')
+        hair = ('The template head is bald: paint the person\'s full real hairstyle with its true length, volume and texture: '
+                'long hair falls naturally over the shoulders and down the back and chest; big hair (an afro) keeps its full '
+                'volume around the head; braids and dreadlocks hang naturally; buns and ponytails sit where they really are; '
+                'short or no hair stays short or bald; any beard keeps its full length. ')
+        keep = 'Keep the clothes, neckline and body unchanged except where hair or beard lies over them. '
+    return (head + cover + ' ' + hair + keep + 'Keep the head angle, tilt, size and position and the light direction, and paint '
+            f'in {STYLE} — simplified painted planes on the face, not a realistic photographic face — one seamless painting.')
+
+
+SWAP_BODIES = {'f': [('c09-f-hairless', 'r', 'hood'), ('c03-f-hairless', 'f', 'hood'), ('h1-f', 'r', 'bare')],
+               'm': [('c04-m-hairless', 'r', 'hood'), ('c04-m-front', 'f', 'hood'), ('h1-m', 'r', 'bare')]}
+OLD_CANON = {('p1', 'f'): f'{C5}/out/canon/p1-gpt.jpg', ('p2', 'f'): f'{C5}/out/canon/p2-gpt.jpg',
+             ('p3', 'f'): f'{C5}/out/canon/p3-gpt.jpg', ('p5', 'f'): f'{C5}/out/canon/p5-gpt.jpg',
+             ('p7', 'f'): f'{C5}/out/canon/p7-gpt.jpg', ('p8', 'f'): f'{C6}/out/canon/p8-f.jpg'}
+
+
+def canon_path(k, ang):
+    if k.startswith('q'):
+        return f'{C7}/out/canon/{k}-{ang}.jpg'
+    return OLD_CANON.get((k, ang), f'{C6}/out/canon/{k}-{ang}.jpg')
+
+
+def swap_items(only=None, tries=1, suffix=''):
+    import os
+    out = []
+    for k, p in P.items():
+        g = 'f' if p['g'] == 'f' else 'm'
+        for b, ang, kind in SWAP_BODIES[g]:
+            if only and (k, b) not in only:
+                continue
+            refs = [f'{C7}/crops/{b}.png', p['photo']] + ([p['face']] if p.get('face') else []) + [canon_path(k, ang)]
+            w, h = (1024, 1536) if kind == 'hood' else (1024, 1280)
+            for t in range(tries):
+                out.append({'id': f'swap/{b}-{k}{suffix}' + (f'-{t + 1}' if t else ''), 'model': SD_PRO, 'w': w, 'h': h,
+                            'size': [w, h], 'always': False, 'refs': refs, 'prompt': swap_prompt7(k, ang, kind)})
+    return out
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'r1':
         write('r1', r1_items(), 70, 5)
     elif sys.argv[1] == 'r2':
-        write('r2', canon_items(), 260, 12)
+        write('r2', canon_items() + masks_items(), 330, 12)
+    elif sys.argv[1] == 'r3':
+        write('r3', swap_items(), 520, 10)
